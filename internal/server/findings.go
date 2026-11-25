@@ -34,6 +34,29 @@ func registerFindings(add routeAdder, db *sql.DB) {
 		}
 		return idResponse(s.Review(r.Context(), pathID(r, "project"), pathID(r, "finding"), v))
 	})
+	add("POST "+finding+"/evidence-sets", 201, func(r *http.Request) (any, error) {
+		var v research.EvidenceSetProposal
+		if err := decode(r, &v); err != nil {
+			return nil, err
+		}
+		return s.ProposeEvidenceSet(r.Context(), pathID(r, "project"), pathID(r, "finding"), v)
+	})
+	add("GET "+finding+"/evidence-sets", 200, func(r *http.Request) (any, error) {
+		after, limit := int64(0), int64(50)
+		for key, dst := range map[string]*int64{"after": &after, "limit": &limit} {
+			if r.URL.Query().Has(key) {
+				n, err := strconv.ParseInt(r.URL.Query().Get(key), 10, 64)
+				if err != nil {
+					return nil, platform.ErrInvalid
+				}
+				*dst = n
+			}
+		}
+		if after < 0 || limit < 1 || limit > 100 {
+			return nil, platform.ErrInvalid
+		}
+		return s.ListEvidenceSets(r.Context(), pathID(r, "project"), pathID(r, "finding"), after, int(limit))
+	})
 	add("POST "+finding+"/acceptances", 201, func(r *http.Request) (any, error) {
 		var v research.Decision
 		if err := decode(r, &v); err != nil {

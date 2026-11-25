@@ -1,7 +1,6 @@
 package server
 
 import (
-	"database/sql"
 	"encoding/base64"
 	"net/http"
 	"strconv"
@@ -10,8 +9,7 @@ import (
 	"github.com/cyy081021/AEGIS/internal/platform"
 )
 
-func registerArtifacts(add routeAdder, db *sql.DB) {
-	store := artifact.Store{DB: db}
+func registerArtifacts(add routeAdder, store artifact.Store) {
 	const root = "/v1/projects/{project}/artifacts"
 	type createRequest struct {
 		MaterialID int64   `json:"material_id"`

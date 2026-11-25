@@ -3,6 +3,7 @@ package main
 import (
 	"context"
 	"database/sql"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"log"
@@ -14,8 +15,11 @@ import (
 	"syscall"
 	"time"
 
+	"github.com/cyy081021/AEGIS/internal/artifact"
 	"github.com/cyy081021/AEGIS/internal/bootstrap"
 	"github.com/cyy081021/AEGIS/internal/catalog"
+	"github.com/cyy081021/AEGIS/internal/checktool"
+	"github.com/cyy081021/AEGIS/internal/execution"
 	"github.com/cyy081021/AEGIS/internal/platform"
 	"github.com/cyy081021/AEGIS/internal/server"
 	"github.com/cyy081021/AEGIS/internal/workflow"
@@ -29,11 +33,11 @@ func main() {
 }
 func run() error {
 	if len(os.Args) == 2 && os.Args[1] == "version" {
-		fmt.Println("0.2.0")
+		fmt.Println("0.3.0")
 		return nil
 	}
-	if len(os.Args) != 2 || (os.Args[1] != "init" && os.Args[1] != "migrate" && os.Args[1] != "serve") {
-		return errors.New("usage: aegis init | migrate | serve | version")
+	if len(os.Args) != 2 || (os.Args[1] != "init" && os.Args[1] != "migrate" && os.Args[1] != "serve" && os.Args[1] != "blob-check") {
+		return errors.New("usage: aegis init | migrate | serve | blob-check | version")
 	}
 	dsn := os.Getenv("AEGIS_DSN")
 	if dsn == "" {
@@ -56,6 +60,31 @@ func run() error {
 	}
 	if err = bootstrap.Check(ctx, db); err != nil {
 		return fmt.Errorf("check schema (run migrate): %w", err)
+	}
+	maxBlob, err := quota("AEGIS_BLOB_MAX_BYTES", 128<<20, 1)
+	if err != nil {
+		return err
+	}
+	projectBytes, err := quota("AEGIS_BLOB_PROJECT_BYTES", 2<<30, 0)
+	if err != nil {
+		return err
+	}
+	blobs, err := artifact.OpenStore(ctx, db, os.Getenv("AEGIS_BLOB_DIR"), maxBlob, projectBytes)
+	if err != nil {
+		return err
+	}
+	if os.Args[1] == "blob-check" {
+		report, err := blobs.ReconcileBlobs(ctx)
+		if err != nil {
+			return err
+		}
+		if err = json.NewEncoder(os.Stdout).Encode(report); err != nil {
+			return err
+		}
+		if report.Missing+report.Corrupt > 0 {
+			return errors.New("blob verification failed")
+		}
+		return nil
 	}
 	workers := 0
 	if raw := os.Getenv("AEGIS_WORKERS"); raw != "" {
@@ -80,7 +109,29 @@ func run() error {
 	if err != nil || !net.ParseIP(host).IsLoopback() {
 		return errors.New("AEGIS_ADDR requires a numeric loopback address and port")
 	}
-	api := server.New(catalog.Store{DB: db}, workflow.Store{DB: db}, func(ctx context.Context, p, a int64) ([]platform.Event, error) { return platform.Events(ctx, db, p, a) }, ids, db)
+	var runner execution.Executor
+	health := "disabled"
+	path, digest := os.Getenv("AEGIS_CHECKSUM_PATH"), os.Getenv("AEGIS_CHECKSUM_SHA256")
+	if path != "" || digest != "" {
+		tool, pinErr := checktool.New(path, digest)
+		if pinErr != nil {
+			health = "unavailable"
+		} else {
+			health = "ready"
+			runner = tool
+			defer tool.Close()
+		}
+	}
+	dir := os.Getenv("AEGIS_STAGE_DIR")
+	if dir == "" {
+		dir = os.TempDir()
+	}
+	manager, err := execution.New(ctx, db, runner, blobs, dir, digest, health)
+	if err != nil {
+		return err
+	}
+	defer manager.Close()
+	api := server.New(catalog.Store{DB: db}, workflow.Store{DB: db}, func(ctx context.Context, p, a int64) ([]platform.Event, error) { return platform.Events(ctx, db, p, a) }, ids, db, manager, blobs)
 	srv := http.Server{Addr: addr, Handler: api, ReadHeaderTimeout: 5 * time.Second, ReadTimeout: 15 * time.Second, WriteTimeout: 25 * time.Second, IdleTimeout: 30 * time.Second, MaxHeaderBytes: 32 << 10}
 	listener, err := net.Listen("tcp", addr)
 	if err != nil {
@@ -105,4 +156,16 @@ func run() error {
 		defer c()
 		return srv.Shutdown(shutdown)
 	}
+}
+
+func quota(key string, fallback, minimum int64) (int64, error) {
+	raw, ok := os.LookupEnv(key)
+	if !ok {
+		return fallback, nil
+	}
+	n, err := strconv.ParseInt(raw, 10, 64)
+	if err != nil || n < minimum {
+		return 0, fmt.Errorf("%s must be a byte count of at least %d", key, minimum)
+	}
+	return n, nil
 }

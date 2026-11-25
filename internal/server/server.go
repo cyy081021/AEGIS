@@ -13,7 +13,9 @@ import (
 	"strings"
 	"time"
 
+	"github.com/cyy081021/AEGIS/internal/artifact"
 	"github.com/cyy081021/AEGIS/internal/catalog"
+	"github.com/cyy081021/AEGIS/internal/execution"
 	"github.com/cyy081021/AEGIS/internal/platform"
 	"github.com/cyy081021/AEGIS/internal/workflow"
 	"github.com/lib/pq"
@@ -39,11 +41,11 @@ type EventReader func(context.Context, int64, int64) ([]platform.Event, error)
 type endpoint func(*http.Request) (any, error)
 type routeAdder func(string, int, endpoint)
 
-func New(c Catalog, jobs Workflows, events EventReader, actors Identities, db *sql.DB) http.Handler {
+func New(c Catalog, jobs Workflows, events EventReader, actors Identities, db *sql.DB, manager *execution.Manager, blobs artifact.Store) http.Handler {
 	mux := http.NewServeMux()
 	add := func(pattern string, status int, fn endpoint) {
 		mux.HandleFunc(pattern, func(w http.ResponseWriter, r *http.Request) {
-			for _, key := range []string{"project", "job"} {
+			for _, key := range []string{"project", "job", "execution"} {
 				if raw := r.PathValue(key); raw != "" && pathID(r, key) <= 0 {
 					fail(w, platform.ErrInvalid)
 					return
@@ -62,7 +64,9 @@ func New(c Catalog, jobs Workflows, events EventReader, actors Identities, db *s
 		})
 	}
 	const path = "/v1/projects/{project}"
-	registerArtifacts(add, db)
+	registerArtifacts(add, blobs)
+	registerArtifactStreams(mux, blobs)
+	registerExecutions(add, manager)
 	registerGraphs(add, db)
 	registerFindings(add, db)
 	add("POST /v1/projects", 201, func(r *http.Request) (any, error) {
@@ -175,7 +179,16 @@ func New(c Catalog, jobs Workflows, events EventReader, actors Identities, db *s
 			_ = json.NewEncoder(w).Encode(map[string]string{"error": "Unauthorized"})
 			return
 		}
-		ctx, cancel := context.WithTimeout(platform.WithActor(r.Context(), actor), 15*time.Second)
+		limit := 15 * time.Second
+		_, pattern := mux.Handler(r)
+		switch pattern {
+		case "POST /v1/projects/{project}/artifact-streams", "POST /v1/projects/{project}/artifacts/{artifact}/streams", "GET /v1/projects/{project}/artifacts/{artifact}/versions/{version}/content":
+			limit = 10 * time.Minute
+			ctrl := http.NewResponseController(w)
+			_ = ctrl.SetReadDeadline(time.Now().Add(limit))
+			_ = ctrl.SetWriteDeadline(time.Now().Add(limit))
+		}
+		ctx, cancel := context.WithTimeout(platform.WithActor(r.Context(), actor), limit)
 		defer cancel()
 		mux.ServeHTTP(w, r.WithContext(ctx))
 	})
@@ -215,6 +228,10 @@ func fail(w http.ResponseWriter, err error) {
 		status = 400
 	case errors.Is(err, platform.ErrConflict):
 		status = 409
+	case errors.Is(err, execution.ErrUnavailable):
+		status = 503
+	case errors.Is(err, execution.ErrBusy):
+		status = 429
 	case errors.As(err, &pg):
 		switch pg.Code {
 		case "23503", "23514", "22021":

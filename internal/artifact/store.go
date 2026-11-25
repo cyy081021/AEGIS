@@ -2,9 +2,11 @@
 package artifact
 
 import (
+	"bytes"
 	"context"
 	"crypto/sha256"
 	"database/sql"
+	"encoding/hex"
 	"errors"
 	"fmt"
 	"strings"
@@ -15,18 +17,27 @@ import (
 
 const MaxBytes = 1 << 20
 
-type Store struct{ DB *sql.DB }
+type Store struct {
+	DB               *sql.DB
+	BlobStore        BlobStore
+	BlobDir          string
+	MaxBlobBytes     int64
+	ProjectBlobBytes int64
+	BlobStoreID      string
+}
 
 type Metadata struct {
-	ID         int64     `json:"id"`
-	ProjectID  int64     `json:"project_id"`
-	MaterialID int64     `json:"material_id"`
-	Name       string    `json:"name"`
-	Filename   string    `json:"filename"`
-	Version    int64     `json:"version"`
-	SHA256     string    `json:"sha256"`
-	ByteLength int       `json:"byte_length"`
-	CreatedAt  time.Time `json:"created_at"`
+	ID             int64     `json:"id"`
+	ProjectID      int64     `json:"project_id"`
+	MaterialID     int64     `json:"material_id"`
+	Name           string    `json:"name"`
+	Filename       string    `json:"filename"`
+	Version        int64     `json:"version"`
+	SHA256         string    `json:"sha256"`
+	ByteLength     int       `json:"byte_length"`
+	CreatedAt      time.Time `json:"created_at"`
+	StorageBackend string    `json:"storage_backend,omitempty"`
+	StorageKey     string    `json:"storage_key,omitempty"`
 }
 
 type Version struct {
@@ -155,7 +166,7 @@ func (s Store) List(ctx context.Context, project, after int64, limit int) ([]Met
 	if err = platform.Authorize(ctx, tx, project, "viewer"); err != nil {
 		return nil, err
 	}
-	rows, err := tx.QueryContext(ctx, `SELECT a.id,a.project_id,a.material_id,a.name,v.filename,v.version,encode(v.sha256,'hex'),octet_length(v.content),v.created_at FROM artifacts a JOIN artifact_versions v ON (a.project_id,a.id,v.version)=(v.project_id,v.artifact_id,a.latest_version) WHERE a.project_id=$1 AND a.id>$2 ORDER BY a.id LIMIT $3`, project, after, limit)
+	rows, err := tx.QueryContext(ctx, `SELECT a.id,a.project_id,a.material_id,a.name,v.filename,v.version,encode(v.sha256,'hex'),coalesce(b.byte_length,octet_length(v.content)),v.created_at,coalesce(b.backend,''),coalesce(b.storage_key,'') FROM artifacts a JOIN artifact_versions v ON (a.project_id,a.id,v.version)=(v.project_id,v.artifact_id,a.latest_version) LEFT JOIN artifact_blob_versions b ON (b.project_id,b.artifact_id,b.version)=(v.project_id,v.artifact_id,v.version) WHERE a.project_id=$1 AND a.id>$2 ORDER BY a.id LIMIT $3`, project, after, limit)
 	if err != nil {
 		return nil, err
 	}
@@ -163,7 +174,7 @@ func (s Store) List(ctx context.Context, project, after int64, limit int) ([]Met
 	out := []Metadata{}
 	for rows.Next() {
 		var m Metadata
-		if err = rows.Scan(&m.ID, &m.ProjectID, &m.MaterialID, &m.Name, &m.Filename, &m.Version, &m.SHA256, &m.ByteLength, &m.CreatedAt); err != nil {
+		if err = rows.Scan(&m.ID, &m.ProjectID, &m.MaterialID, &m.Name, &m.Filename, &m.Version, &m.SHA256, &m.ByteLength, &m.CreatedAt, &m.StorageBackend, &m.StorageKey); err != nil {
 			return nil, err
 		}
 		out = append(out, m)
@@ -175,6 +186,31 @@ func (s Store) List(ctx context.Context, project, after int64, limit int) ([]Met
 		return nil, err
 	}
 	return out, nil
+}
+
+// ContentMetadata returns the length and digest needed for a fixed-length raw
+// HTTP response without loading any content.
+func (s Store) ContentMetadata(ctx context.Context, project, id, version int64) (Metadata, error) {
+	if project <= 0 || id <= 0 || version <= 0 {
+		return Metadata{}, platform.ErrInvalid
+	}
+	tx, err := s.begin(ctx)
+	if err != nil {
+		return Metadata{}, err
+	}
+	defer tx.Rollback()
+	if err = platform.Authorize(ctx, tx, project, "viewer"); err != nil {
+		return Metadata{}, err
+	}
+	var m Metadata
+	err = tx.QueryRowContext(ctx, `SELECT a.id,a.project_id,a.material_id,a.name,v.filename,v.version,encode(v.sha256,'hex'),coalesce(b.byte_length,octet_length(v.content)),v.created_at,coalesce(b.backend,''),coalesce(b.storage_key,'') FROM artifacts a JOIN artifact_versions v ON (a.project_id,a.id)=(v.project_id,v.artifact_id) LEFT JOIN artifact_blob_versions b ON (b.project_id,b.artifact_id,b.version)=(v.project_id,v.artifact_id,v.version) WHERE a.project_id=$1 AND a.id=$2 AND v.version=$3`, project, id, version).Scan(&m.ID, &m.ProjectID, &m.MaterialID, &m.Name, &m.Filename, &m.Version, &m.SHA256, &m.ByteLength, &m.CreatedAt, &m.StorageBackend, &m.StorageKey)
+	if err != nil {
+		return Metadata{}, err
+	}
+	if err = tx.Commit(); err != nil {
+		return Metadata{}, err
+	}
+	return m, nil
 }
 
 func (s Store) Get(ctx context.Context, project, id, version int64) (Version, error) {
@@ -191,10 +227,80 @@ func (s Store) Get(ctx context.Context, project, id, version int64) (Version, er
 	}
 	var out Version
 	out.Version = version
-	err = tx.QueryRowContext(ctx, `SELECT a.id,a.project_id,a.material_id,a.name,v.filename,encode(v.sha256,'hex'),octet_length(v.content),v.created_at,v.content FROM artifacts a JOIN artifact_versions v ON (a.project_id,a.id)=(v.project_id,v.artifact_id) WHERE a.project_id=$1 AND a.id=$2 AND v.version=$3`, project, id, version).Scan(&out.ID, &out.ProjectID, &out.MaterialID, &out.Name, &out.Filename, &out.SHA256, &out.ByteLength, &out.CreatedAt, &out.Content)
+	var length sql.NullInt64
+	var manifestSHA []byte
+	var backend, storageKey string
+	var inlineLength sql.NullInt64
+	err = tx.QueryRowContext(ctx, `SELECT a.id,a.project_id,a.material_id,a.name,v.filename,encode(v.sha256,'hex'),octet_length(v.content),b.byte_length,v.created_at,v.content,coalesce(b.backend,''),coalesce(b.storage_key,''),b.sha256 FROM artifacts a JOIN artifact_versions v ON (a.project_id,a.id)=(v.project_id,v.artifact_id) LEFT JOIN artifact_blob_versions b ON (b.project_id,b.artifact_id,b.version)=(v.project_id,v.artifact_id,v.version) WHERE a.project_id=$1 AND a.id=$2 AND v.version=$3`, project, id, version).Scan(&out.ID, &out.ProjectID, &out.MaterialID, &out.Name, &out.Filename, &out.SHA256, &inlineLength, &length, &out.CreatedAt, &out.Content, &backend, &storageKey, &manifestSHA)
 	if err != nil {
 		return Version{}, err
 	}
+	if !inlineLength.Valid {
+		if !length.Valid || length.Int64 > MaxBytes || length.Int64 < 0 {
+			return Version{}, platform.ErrInvalid
+		}
+		out.ByteLength = int(length.Int64)
+		out.Content = make([]byte, 0, out.ByteLength)
+		versionSHA, decodeErr := hex.DecodeString(out.SHA256)
+		if decodeErr != nil || len(versionSHA) != sha256.Size || !equalBytes(versionSHA, manifestSHA) {
+			return Version{}, errors.New("artifact: blob manifest checksum mismatch")
+		}
+		if backend == "file_sha256" {
+			if s.BlobDir == "" {
+				return Version{}, errors.New("artifact: external blob directory is not configured")
+			}
+			var body bytes.Buffer
+			expected, err := hex.DecodeString(out.SHA256)
+			if err != nil || len(expected) != sha256.Size {
+				return Version{}, errors.New("artifact: invalid stored digest")
+			}
+			if s.BlobStore == nil {
+				return Version{}, errors.New("artifact: external blob store is not configured")
+			}
+			if err := s.BlobStore.ReadTo(ctx, storageKey, length.Int64, expected, &body); err != nil {
+				return Version{}, err
+			}
+			out.Content = body.Bytes()
+			out.StorageBackend = backend
+			out.StorageKey = storageKey
+			if err = tx.Commit(); err != nil {
+				return Version{}, err
+			}
+			return out, nil
+		}
+		rows, e := tx.QueryContext(ctx, `SELECT chunk_no,data FROM artifact_blob_chunks WHERE project_id=$1 AND artifact_id=$2 AND version=$3 ORDER BY chunk_no`, project, id, version)
+		if e != nil {
+			return Version{}, e
+		}
+		h := sha256.New()
+		var count int64
+		var index int64
+		for rows.Next() {
+			var no int64
+			var chunk []byte
+			if e = rows.Scan(&no, &chunk); e != nil {
+				rows.Close()
+				return Version{}, e
+			}
+			if no != index || count+int64(len(chunk)) > length.Int64 {
+				rows.Close()
+				return Version{}, errors.New("artifact: invalid blob chunks")
+			}
+			out.Content = append(out.Content, chunk...)
+			_, _ = h.Write(chunk)
+			count += int64(len(chunk))
+			index++
+		}
+		if e = rows.Err(); e != nil {
+			rows.Close()
+			return Version{}, e
+		}
+		rows.Close()
+		if count != length.Int64 || fmt.Sprintf("%x", h.Sum(nil)) != out.SHA256 {
+			return Version{}, errors.New("artifact: stored content checksum mismatch")
+		}
+	}
+	out.ByteLength = len(out.Content)
 	sum := sha256.Sum256(out.Content)
 	if fmt.Sprintf("%x", sum[:]) != out.SHA256 {
 		return Version{}, errors.New("artifact: stored content checksum mismatch")

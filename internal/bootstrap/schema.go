@@ -15,7 +15,8 @@ var migrations embed.FS
 const lockID int64 = 5270145023
 
 var steps = [...][]string{{"migrations/001_initial.sql"}, {"migrations/002_jobs_v2.sql"},
-	{"migrations/003a_artifact.sql", "migrations/003b_graph.sql", "migrations/003c_findings.sql"}}
+	{"migrations/003a_artifact.sql", "migrations/003b_graph.sql", "migrations/003c_findings.sql"},
+	{"migrations/004a_blob.sql", "migrations/004b_execution.sql", "migrations/004c_review.sql"}}
 
 // Init applies every outstanding version in one transaction.
 // It is safe to call repeatedly.
@@ -117,11 +118,18 @@ func checkSchema(ctx context.Context, q queryRower) error {
 		AND to_regclass('observation_evidence') IS NOT NULL
 		AND to_regclass('graph_edges') IS NOT NULL AND to_regclass('findings') IS NOT NULL
 		AND to_regclass('finding_reviews') IS NOT NULL AND to_regclass('goal_acceptances') IS NOT NULL
+		AND to_regclass('execution_environments') IS NOT NULL AND to_regclass('execution_grants') IS NOT NULL
+		AND to_regclass('executions_recovery') IS NOT NULL AND to_regclass('execution_grant_events') IS NOT NULL
+		AND to_regclass('artifact_blob_chunks') IS NOT NULL AND to_regclass('artifact_blob_versions') IS NOT NULL
+		AND to_regclass('finding_evidence_sets') IS NOT NULL AND to_regclass('finding_evidence_set_items') IS NOT NULL
+		AND to_regclass('artifact_blob_store_identity') IS NOT NULL
 		AND NOT EXISTS (
 			SELECT FROM (VALUES ('materials','retain_material'), ('evidence','retain_evidence'),
 				('artifact_versions','retain_artifact_version'), ('graph_node_versions','retain_graph_version'),
 				('graph_edges','retain_graph_edge'), ('observation_evidence','retain_evidence_link'),
-				('finding_reviews','retain_review'), ('goal_acceptances','retain_acceptance')) AS required(tbl,trig)
+				('finding_reviews','retain_review'), ('goal_acceptances','retain_acceptance'),
+				('artifact_blob_versions','retain_artifact_blob_version'), ('artifact_blob_chunks','retain_artifact_blob_chunk'),
+				('finding_evidence_sets','retain_finding_evidence_set'), ('finding_evidence_set_items','retain_finding_evidence_set_item')) AS required(tbl,trig)
 			WHERE NOT EXISTS (SELECT FROM pg_trigger t WHERE t.tgrelid=to_regclass(required.tbl)
 				AND t.tgname=required.trig AND t.tgenabled IN ('O','A')))
 		AND EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema=current_schema() AND table_name='jobs' AND column_name='revision' AND is_nullable='NO')
