@@ -1,5 +1,21 @@
 # 数据库迁移与恢复
 
+## 升级 v0.2.0 → v0.3.0
+
+1. 停止旧服务与写入者。保留 v0.2.0 二进制、配置和身份文件，对 schema v3 数据库执行 `pg_dump -Fc`。在独立空库中恢复并用旧程序核对项目、制品版本、复核和目标验收。
+2. 在计划的停写窗口用新版 `aegis migrate`。004a、004b 和 004c 在一个事务中变更并校验，完成后版本为 4。旧 BYTEA 原地保留，历史复核与验收继续可读。服务启动检查 schema 和关键对象，迁移失败可排除原因后重试。
+3. 按需设置私有本机 Blob 目录。首次打开会绑定数据库 UUID。将下面命令的 AEGIS_DSN 指向对应阶段的数据库。备份在同一 PostgreSQL 快照下导出数据库和已提交文件清单，并校验每个对象。外置存储启用后同时保留完整 bundle 和受保护的服务配置。
+
+```sh
+python3 ops/blob_backup.py backup --blobs "$AEGIS_BLOB_DIR" --bundle "$NEW_BACKUP"
+AEGIS_DSN="$EMPTY_RESTORE_DSN" python3 ops/blob_backup.py restore --bundle "$NEW_BACKUP" --blobs "$NEW_RESTORE_BLOBS"
+AEGIS_DSN="$EMPTY_RESTORE_DSN" AEGIS_BLOB_DIR="$NEW_RESTORE_BLOBS" aegis blob-check
+```
+
+恢复目标必须是独立空库和新目录。数据库与文件库的 UUID、清单、内容长度和摘要需要匹配。恢复提交结果不明时保留独立目标供核对，业务服务继续使用原库。备份只恢复到其快照时点。v0.2.0 旧程序仅连接恢复后的 v3 库，程序回退不能将 v4 转回 v3。原地降级和备份点之后的增量合并仍未实现。[实际历史库迁移与故障保护测试](../integration/migration_v4.py)
+
+## 历史迁移说明
+
 ## v0.1.1 → v0.2.0
 
 应用 v0.1.1 对应 schema 2，v0.2.0 对应 schema 3。执行下文相同的停写、备份和独立空库恢复演练，用 v0.2.0 运行 aegis migrate 后检查版本为 3，再启动服务。启动时还会检查研究档案所需表及八个历史保留触发器是否启用。只从旧数据继承项目、成员、材料、证据、任务和审计。首次绑定新研究材料须显式上传制品及建立档案关系。

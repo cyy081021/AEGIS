@@ -1,11 +1,12 @@
 # AEGIS
 
-AEGIS 是单机运行的安全研究档案与复核平台。当前代码版本为 **v0.2.0**、数据库 schema 为 **v3**。它在原有项目、成员、材料、证据、模拟工作流和审计内核上，增加了带版本的制品存储、双图、证据链接、研究发现、owner 复核及目标验收。
+AEGIS 是单机运行的研究档案与证据复核平台。v0.3.0 开发分支使用 Go 和 PostgreSQL schema v4，新增大型制品流式读写、本地校验器执行和多证据联合复核。旧材料、模拟任务、制品版本与具名复核记录可继续访问。
 
-当前版本用于验证研究状态能否按项目隔离、保留来源版本并复核历史。它不执行图节点或边，也不运行真实安全分析工具；工作流执行器仍是对登记材料正文计算 SHA-256 的确定性模拟器。**自动化工程验收与人工专业签收是两项工作：人工签收仍待完成。**
+本机校验器读取明确指定的制品版本，记录原始输出和环境。研究人员可在同一复核中引用支持与反驳证据，给出具名判断。工程验证进度及人工签收状态见 [v0.3.0 验收矩阵](docs/VERIFICATION-v0.3.0.md)。
 
 ## 从哪里开始
 
+- [本机执行与授权](docs/EXECUTION-v0.3.0.md)、[大型制品与配额](docs/BLOBS-v0.3.0.md)、[多证据复核](docs/MULTI_REVIEW-v0.3.0.md)、[ADR 0004](docs/adr/0004-local-runtime.md)
 - [架构与模块边界](docs/ARCHITECTURE.md)、[领域模型](docs/DOMAIN_MODEL.md)、[ADR 0003：研究档案设计](docs/adr/0003-research-state.md)
 - [HTTP 接口契约](docs/INTERFACE_CONTRACTS.md)、[制品存储](docs/ARTIFACTS.md)、[双图接口](docs/GRAPHS.md)
 - [迁移与恢复](docs/MIGRATIONS.md)、[产品与版本路线](docs/ROADMAP.md)
@@ -15,7 +16,7 @@ AEGIS 是单机运行的安全研究档案与复核平台。当前代码版本�
 
 所有 HTTP 请求使用 Bearer token 和项目角色授权。项目内新增的制品、图、证据链接、Finding、复核、目标验收和审计事件均通过数据库事务与审计记录一起提交。
 
-- **来源与制品**：原有材料和证据注记；制品按原始字节保存在 PostgreSQL `BYTEA` 中，每版本最多 1 MiB，返回 SHA-256。文件名仅作显示字段。
+- **来源与制品**：原有材料和证据注记；小制品保留原 JSON 接口，大制品经流式 API 写入私有 Blob Store，按配置限制资源并记录 SHA-256。文件名仅作显示字段。
 - **Asset Graph**：记录 component、document 节点及其依赖、包含和文档关系。
 - **Exploration Graph**：记录 goal、observation、fact、hypothesis、conclusion 节点及研究关系。节点版本固定引用制品版本；边固定两端节点版本。
 - **证据与结论**：ObservationEvidence 将观察版本与同一材料的原始证据相连；Finding 固定引用目标和结论版本；owner 逐次记录具名复核，并可对当前确认结果作目标验收。
@@ -25,15 +26,12 @@ REST 路由、请求字段、权限、游标分页和状态码以[接口契约](
 
 ## 本地运行
 
-在 Linux 或 WSL 普通用户环境运行。需要 Go 1.23 或以上、Python 3 和 PostgreSQL 服务端工具；实测工具链与逐项结果见 [v0.2.0 验收记录](docs/VERIFICATION-v0.2.0.md)。首次构建按 go.mod/go.sum 获取依赖。以下脚本各自使用专用临时 PostgreSQL 数据目录或数据库，适合本地工程验收：
+在 Linux 或 WSL 普通用户环境运行。需要 Go 1.23 或以上、Python 3 和 PostgreSQL 服务端工具；工具链与可重跑命令见 [v0.3.0 验收记录](docs/VERIFICATION-v0.3.0.md)。首次构建按 go.mod/go.sum 获取依赖。以下脚本各自使用专用临时 PostgreSQL 数据目录或数据库，适合本地工程验收：
 
 ```sh
 export PATH=/usr/lib/go-1.26/bin:$PATH
 export PGBIN=/usr/lib/postgresql/18/bin
-python3 integration/acceptance.py
-python3 integration/migration.py
-python3 integration/migration_v3.py
-python3 integration/research_acceptance.py
+sh integration/verify_v030.sh
 python3 integration/research_benchmark.py --samples 100
 ```
 

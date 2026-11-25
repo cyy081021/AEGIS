@@ -1,0 +1,696 @@
+{
+  "samples_per_operation": 100,
+  "fixture": "Half asset, half exploration; N-2 pinned edges and N/2 observation/evidence links. New project for each cell.",
+  "latency_unit": "ms, client monotonic HTTP request/response including JSON; nearest rank",
+  "python": "3.14.4",
+  "kernel": "6.18.58.1-microsoft-standard-WSL2",
+  "cpu_count": 32,
+  "cells": [
+    {
+      "nodes": 100,
+      "edges": 98,
+      "evidence_links": 50,
+      "concurrency": 1,
+      "correctness": "passed",
+      "metrics": {
+        "create": {
+          "count": 100,
+          "p50": 8.012,
+          "p95": 9.225,
+          "p99": 9.962,
+          "mean": 8.159,
+          "ops_per_second": 122.014
+        },
+        "read": {
+          "count": 100,
+          "p50": 6.09,
+          "p95": 6.884,
+          "p99": 7.899,
+          "mean": 6.616,
+          "ops_per_second": 150.41
+        },
+        "update": {
+          "count": 100,
+          "p50": 7.793,
+          "p95": 8.856,
+          "p99": 11.562,
+          "mean": 8.399,
+          "ops_per_second": 118.588
+        },
+        "adjacency": {
+          "count": 100,
+          "p50": 6.478,
+          "p95": 7.646,
+          "p99": 9.569,
+          "mean": 7.208,
+          "ops_per_second": 138.024
+        },
+        "evidence_page": {
+          "count": 100,
+          "p50": 6.226,
+          "p95": 7.168,
+          "p99": 7.742,
+          "mean": 6.838,
+          "ops_per_second": 145.514
+        },
+        "archive": {
+          "count": 100,
+          "p50": 7.415,
+          "p95": 8.086,
+          "p99": 8.978,
+          "mean": 7.513,
+          "ops_per_second": 132.504
+        }
+      }
+    },
+    {
+      "nodes": 100,
+      "edges": 98,
+      "evidence_links": 50,
+      "concurrency": 4,
+      "correctness": "passed",
+      "metrics": {
+        "create": {
+          "count": 100,
+          "p50": 8.556,
+          "p95": 13.032,
+          "p99": 72.781,
+          "mean": 11.334,
+          "ops_per_second": 346.927
+        },
+        "read": {
+          "count": 100,
+          "p50": 6.57,
+          "p95": 10.258,
+          "p99": 74.477,
+          "mean": 9.585,
+          "ops_per_second": 408.903
+        },
+        "update": {
+          "count": 100,
+          "p50": 7.812,
+          "p95": 11.223,
+          "p99": 11.894,
+          "mean": 8.235,
+          "ops_per_second": 476.95
+        },
+        "adjacency": {
+          "count": 100,
+          "p50": 6.546,
+          "p95": 9.769,
+          "p99": 82.364,
+          "mean": 9.72,
+          "ops_per_second": 404.541
+        },
+        "evidence_page": {
+          "count": 100,
+          "p50": 6.747,
+          "p95": 8.045,
+          "p99": 10.307,
+          "mean": 6.957,
+          "ops_per_second": 564.493
+        },
+        "archive": {
+          "count": 100,
+          "p50": 7.944,
+          "p95": 12.129,
+          "p99": 91.536,
+          "mean": 11.328,
+          "ops_per_second": 348.361
+        }
+      }
+    },
+    {
+      "nodes": 100,
+      "edges": 98,
+      "evidence_links": 50,
+      "concurrency": 8,
+      "correctness": "passed",
+      "metrics": {
+        "create": {
+          "count": 100,
+          "p50": 12.453,
+          "p95": 81.846,
+          "p99": 88.543,
+          "mean": 18.549,
+          "ops_per_second": 419.107
+        },
+        "read": {
+          "count": 100,
+          "p50": 11.395,
+          "p95": 19.52,
+          "p99": 22.761,
+          "mean": 12.285,
+          "ops_per_second": 628.872
+        },
+        "update": {
+          "count": 100,
+          "p50": 13.489,
+          "p95": 84.028,
+          "p99": 94.99,
+          "mean": 19.808,
+          "ops_per_second": 392.221
+        },
+        "adjacency": {
+          "count": 100,
+          "p50": 12.563,
+          "p95": 77.887,
+          "p99": 80.017,
+          "mean": 17.834,
+          "ops_per_second": 438.48
+        },
+        "evidence_page": {
+          "count": 100,
+          "p50": 11.315,
+          "p95": 64.681,
+          "p99": 68.014,
+          "mean": 15.533,
+          "ops_per_second": 499.787
+        },
+        "archive": {
+          "count": 100,
+          "p50": 12.787,
+          "p95": 20.293,
+          "p99": 21.973,
+          "mean": 13.538,
+          "ops_per_second": 559.384
+        }
+      }
+    },
+    {
+      "nodes": 100,
+      "edges": 98,
+      "evidence_links": 50,
+      "concurrency": 16,
+      "correctness": "passed",
+      "metrics": {
+        "create": {
+          "count": 100,
+          "p50": 22.637,
+          "p95": 83.129,
+          "p99": 92.098,
+          "mean": 30.893,
+          "ops_per_second": 456.828
+        },
+        "read": {
+          "count": 100,
+          "p50": 18.775,
+          "p95": 72.925,
+          "p99": 76.657,
+          "mean": 26.374,
+          "ops_per_second": 569.918
+        },
+        "update": {
+          "count": 100,
+          "p50": 24.517,
+          "p95": 74.315,
+          "p99": 79.605,
+          "mean": 32.741,
+          "ops_per_second": 458.574
+        },
+        "adjacency": {
+          "count": 100,
+          "p50": 21.097,
+          "p95": 31.257,
+          "p99": 39.285,
+          "mean": 21.448,
+          "ops_per_second": 669.407
+        },
+        "evidence_page": {
+          "count": 100,
+          "p50": 21.968,
+          "p95": 104.642,
+          "p99": 108.945,
+          "mean": 33.454,
+          "ops_per_second": 433.389
+        },
+        "archive": {
+          "count": 100,
+          "p50": 24.174,
+          "p95": 31.827,
+          "p99": 35.774,
+          "mean": 24.035,
+          "ops_per_second": 586.397
+        }
+      }
+    },
+    {
+      "nodes": 1000,
+      "edges": 998,
+      "evidence_links": 500,
+      "concurrency": 1,
+      "correctness": "passed",
+      "metrics": {
+        "create": {
+          "count": 100,
+          "p50": 8.107,
+          "p95": 12.586,
+          "p99": 16.1,
+          "mean": 9.603,
+          "ops_per_second": 103.734
+        },
+        "read": {
+          "count": 100,
+          "p50": 6.56,
+          "p95": 7.294,
+          "p99": 7.577,
+          "mean": 6.642,
+          "ops_per_second": 149.841
+        },
+        "update": {
+          "count": 100,
+          "p50": 8.144,
+          "p95": 8.817,
+          "p99": 9.486,
+          "mean": 9.004,
+          "ops_per_second": 110.596
+        },
+        "adjacency": {
+          "count": 100,
+          "p50": 6.42,
+          "p95": 7.727,
+          "p99": 8.351,
+          "mean": 7.335,
+          "ops_per_second": 135.646
+        },
+        "evidence_page": {
+          "count": 100,
+          "p50": 6.263,
+          "p95": 7.145,
+          "p99": 7.436,
+          "mean": 6.33,
+          "ops_per_second": 157.091
+        },
+        "archive": {
+          "count": 100,
+          "p50": 7.584,
+          "p95": 8.252,
+          "p99": 8.691,
+          "mean": 8.199,
+          "ops_per_second": 121.478
+        }
+      }
+    },
+    {
+      "nodes": 1000,
+      "edges": 998,
+      "evidence_links": 500,
+      "concurrency": 4,
+      "correctness": "passed",
+      "metrics": {
+        "create": {
+          "count": 100,
+          "p50": 8.101,
+          "p95": 12.032,
+          "p99": 12.462,
+          "mean": 8.605,
+          "ops_per_second": 455.741
+        },
+        "read": {
+          "count": 100,
+          "p50": 6.441,
+          "p95": 7.326,
+          "p99": 93.06,
+          "mean": 9.888,
+          "ops_per_second": 399.983
+        },
+        "update": {
+          "count": 100,
+          "p50": 9.079,
+          "p95": 12.164,
+          "p99": 12.587,
+          "mean": 9.41,
+          "ops_per_second": 417.137
+        },
+        "adjacency": {
+          "count": 100,
+          "p50": 6.785,
+          "p95": 9.633,
+          "p99": 97.591,
+          "mean": 10.5,
+          "ops_per_second": 374.766
+        },
+        "evidence_page": {
+          "count": 100,
+          "p50": 6.649,
+          "p95": 10.078,
+          "p99": 73.643,
+          "mean": 9.541,
+          "ops_per_second": 411.384
+        },
+        "archive": {
+          "count": 100,
+          "p50": 8.05,
+          "p95": 12.251,
+          "p99": 67.218,
+          "mean": 10.736,
+          "ops_per_second": 367.178
+        }
+      }
+    },
+    {
+      "nodes": 1000,
+      "edges": 998,
+      "evidence_links": 500,
+      "concurrency": 8,
+      "correctness": "passed",
+      "metrics": {
+        "create": {
+          "count": 100,
+          "p50": 11.313,
+          "p95": 16.847,
+          "p99": 18.915,
+          "mean": 12.076,
+          "ops_per_second": 630.326
+        },
+        "read": {
+          "count": 100,
+          "p50": 10.041,
+          "p95": 68.487,
+          "p99": 71.245,
+          "mean": 15.155,
+          "ops_per_second": 508.144
+        },
+        "update": {
+          "count": 100,
+          "p50": 10.868,
+          "p95": 67.621,
+          "p99": 71.713,
+          "mean": 15.941,
+          "ops_per_second": 487.045
+        },
+        "adjacency": {
+          "count": 100,
+          "p50": 10.254,
+          "p95": 72.181,
+          "p99": 78.494,
+          "mean": 15.537,
+          "ops_per_second": 499.474
+        },
+        "evidence_page": {
+          "count": 100,
+          "p50": 8.822,
+          "p95": 69.454,
+          "p99": 74.372,
+          "mean": 14.21,
+          "ops_per_second": 548.405
+        },
+        "archive": {
+          "count": 100,
+          "p50": 11.007,
+          "p95": 17.737,
+          "p99": 18.889,
+          "mean": 11.682,
+          "ops_per_second": 662.627
+        }
+      }
+    },
+    {
+      "nodes": 1000,
+      "edges": 998,
+      "evidence_links": 500,
+      "concurrency": 16,
+      "correctness": "passed",
+      "metrics": {
+        "create": {
+          "count": 100,
+          "p50": 21.86,
+          "p95": 87.04,
+          "p99": 97.332,
+          "mean": 31.661,
+          "ops_per_second": 461.059
+        },
+        "read": {
+          "count": 100,
+          "p50": 19.158,
+          "p95": 68.134,
+          "p99": 72.65,
+          "mean": 26.473,
+          "ops_per_second": 565.425
+        },
+        "update": {
+          "count": 100,
+          "p50": 25.659,
+          "p95": 77.64,
+          "p99": 89.018,
+          "mean": 34.336,
+          "ops_per_second": 433.699
+        },
+        "adjacency": {
+          "count": 100,
+          "p50": 20.381,
+          "p95": 112.42,
+          "p99": 115.998,
+          "mean": 33.615,
+          "ops_per_second": 431.773
+        },
+        "evidence_page": {
+          "count": 100,
+          "p50": 19.112,
+          "p95": 26.293,
+          "p99": 29.029,
+          "mean": 19.468,
+          "ops_per_second": 734.296
+        },
+        "archive": {
+          "count": 100,
+          "p50": 22.731,
+          "p95": 78.811,
+          "p99": 90.449,
+          "mean": 31.015,
+          "ops_per_second": 480.188
+        }
+      }
+    },
+    {
+      "nodes": 10000,
+      "edges": 9998,
+      "evidence_links": 5000,
+      "concurrency": 1,
+      "correctness": "passed",
+      "metrics": {
+        "create": {
+          "count": 100,
+          "p50": 7.955,
+          "p95": 9.177,
+          "p99": 9.492,
+          "mean": 8.739,
+          "ops_per_second": 113.99
+        },
+        "read": {
+          "count": 100,
+          "p50": 6.643,
+          "p95": 7.853,
+          "p99": 8.169,
+          "mean": 6.768,
+          "ops_per_second": 147.045
+        },
+        "update": {
+          "count": 100,
+          "p50": 8.153,
+          "p95": 8.968,
+          "p99": 9.531,
+          "mean": 8.744,
+          "ops_per_second": 113.894
+        },
+        "adjacency": {
+          "count": 100,
+          "p50": 6.348,
+          "p95": 7.12,
+          "p99": 8.036,
+          "mean": 6.959,
+          "ops_per_second": 142.911
+        },
+        "evidence_page": {
+          "count": 100,
+          "p50": 6.186,
+          "p95": 7.071,
+          "p99": 7.925,
+          "mean": 6.811,
+          "ops_per_second": 146.123
+        },
+        "archive": {
+          "count": 100,
+          "p50": 7.742,
+          "p95": 8.416,
+          "p99": 11.396,
+          "mean": 8.404,
+          "ops_per_second": 118.463
+        }
+      }
+    },
+    {
+      "nodes": 10000,
+      "edges": 9998,
+      "evidence_links": 5000,
+      "concurrency": 4,
+      "correctness": "passed",
+      "metrics": {
+        "create": {
+          "count": 100,
+          "p50": 8.917,
+          "p95": 13.527,
+          "p99": 14.874,
+          "mean": 9.364,
+          "ops_per_second": 418.991
+        },
+        "read": {
+          "count": 100,
+          "p50": 6.853,
+          "p95": 9.298,
+          "p99": 58.947,
+          "mean": 8.948,
+          "ops_per_second": 440.285
+        },
+        "update": {
+          "count": 100,
+          "p50": 8.68,
+          "p95": 13.363,
+          "p99": 56.877,
+          "mean": 10.868,
+          "ops_per_second": 360.759
+        },
+        "adjacency": {
+          "count": 100,
+          "p50": 7.048,
+          "p95": 10.517,
+          "p99": 63.397,
+          "mean": 9.382,
+          "ops_per_second": 418.365
+        },
+        "evidence_page": {
+          "count": 100,
+          "p50": 6.566,
+          "p95": 8.093,
+          "p99": 49.917,
+          "mean": 8.415,
+          "ops_per_second": 468.456
+        },
+        "archive": {
+          "count": 100,
+          "p50": 8.774,
+          "p95": 12.487,
+          "p99": 62.007,
+          "mean": 11.085,
+          "ops_per_second": 354.603
+        }
+      }
+    },
+    {
+      "nodes": 10000,
+      "edges": 9998,
+      "evidence_links": 5000,
+      "concurrency": 8,
+      "correctness": "passed",
+      "metrics": {
+        "create": {
+          "count": 100,
+          "p50": 13.037,
+          "p95": 79.948,
+          "p99": 84.024,
+          "mean": 18.807,
+          "ops_per_second": 413.988
+        },
+        "read": {
+          "count": 100,
+          "p50": 10.245,
+          "p95": 15.845,
+          "p99": 17.842,
+          "mean": 10.779,
+          "ops_per_second": 703.85
+        },
+        "update": {
+          "count": 100,
+          "p50": 12.826,
+          "p95": 87.552,
+          "p99": 97.7,
+          "mean": 19.315,
+          "ops_per_second": 403.801
+        },
+        "adjacency": {
+          "count": 100,
+          "p50": 11.234,
+          "p95": 62.66,
+          "p99": 67.446,
+          "mean": 15.924,
+          "ops_per_second": 484.94
+        },
+        "evidence_page": {
+          "count": 100,
+          "p50": 11.055,
+          "p95": 78.689,
+          "p99": 86.135,
+          "mean": 17.101,
+          "ops_per_second": 454.944
+        },
+        "archive": {
+          "count": 100,
+          "p50": 14.452,
+          "p95": 76.116,
+          "p99": 85.994,
+          "mean": 20.027,
+          "ops_per_second": 388.212
+        }
+      }
+    },
+    {
+      "nodes": 10000,
+      "edges": 9998,
+      "evidence_links": 5000,
+      "concurrency": 16,
+      "correctness": "passed",
+      "metrics": {
+        "create": {
+          "count": 100,
+          "p50": 22.342,
+          "p95": 33.255,
+          "p99": 39.225,
+          "mean": 23.881,
+          "ops_per_second": 601.649
+        },
+        "read": {
+          "count": 100,
+          "p50": 20.152,
+          "p95": 102.219,
+          "p99": 113.221,
+          "mean": 30.877,
+          "ops_per_second": 439.235
+        },
+        "update": {
+          "count": 100,
+          "p50": 26.877,
+          "p95": 79.746,
+          "p99": 82.595,
+          "mean": 34.056,
+          "ops_per_second": 424.95
+        },
+        "adjacency": {
+          "count": 100,
+          "p50": 20.165,
+          "p95": 89.232,
+          "p99": 91.689,
+          "mean": 30.674,
+          "ops_per_second": 484.418
+        },
+        "evidence_page": {
+          "count": 100,
+          "p50": 18.3,
+          "p95": 82.475,
+          "p99": 85.947,
+          "mean": 27.625,
+          "ops_per_second": 532.335
+        },
+        "archive": {
+          "count": 100,
+          "p50": 23.018,
+          "p95": 86.232,
+          "p99": 89.939,
+          "mean": 32.984,
+          "ops_per_second": 452.811
+        }
+      }
+    }
+  ],
+  "postgres": "PostgreSQL 18.6 (Ubuntu 18.6-0ubuntu0.26.04.1) on x86_64-pc-linux-gnu, compiled by gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0, 64-bit",
+  "go": "go version go1.26.8 linux/amd64"
+}

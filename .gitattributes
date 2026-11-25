@@ -1,4 +1,5 @@
 # Preserve the recorded byte digests on Windows checkouts.
 docs/benchmarks/*.json text eol=lf
 docs/benchmarks/v0.3.0/* text eol=lf
+docs/benchmarks/v0.3.0/regression.txt -whitespace
 integration/*.sh text eol=lf

@@ -1,0 +1,5 @@
+psql:verify.sql:8: ERROR:  database and restored file inventory differ
+CONTEXT:  PL/pgSQL function inline_code_block line 7 at RAISE
+PASS ab2c7a7 populated v3, failed v4 DDL rolls back, independent pre-upgrade restore readable by old binary
+PASS v3-to-v4 full historical row projection, legacy API and review acceptance preserved
+PASS bundle blocked on active upload, restore pair committed, competing restore published no losing directory, corrupted backup refused

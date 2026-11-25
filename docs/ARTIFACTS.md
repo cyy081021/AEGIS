@@ -1,5 +1,9 @@
 # Artifact storage API
 
+v0.3.0 支持流式上传和下载、外置内容寻址存储以及历史 BYTEA 版本。JSON 客户端可按原约定访问小制品；大版本使用 raw content 端点。配额、运维与 API 参见[流式制品契约](BLOBS-v0.3.0.md)。
+
+## v0.2.0 历史接口与存储形式
+
 Artifacts keep immutable byte content as PostgreSQL `BYTEA` versions. The filename is display metadata only; the server never uses it as a path. Each artifact belongs to one project and one existing material. An identity is unique by `(project_id, material_id, name)`.
 
 All routes require the existing bearer authentication and project membership. Editors can create or append; viewers can list metadata and read a version. Content is transported as standard Base64 and is limited to 1 MiB after decoding. SHA-256 is returned as lowercase hexadecimal and checked whenever stored content is read.

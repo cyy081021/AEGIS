@@ -1,0 +1,732 @@
+{
+  "environment": {
+    "kernel": "6.18.58.1-microsoft-standard-WSL2",
+    "logical_cpus": 32,
+    "python": "3.14.4",
+    "go": "go version go1.26.8 linux/amd64",
+    "postgres": "18.6 (Ubuntu 18.6-0ubuntu0.26.04.1)",
+    "tool_sha256": "753e997f2fa441d745ab0e603a1153d30fc2b6134c84c9d16de957b1553d0632",
+    "source_commit": "1355a2265a2665bd51936eef0ce6d91aa65e0941",
+    "service_sha256": "71db0dbb3d5f09be7c30ff771d617b85cd0169ddafae25e19d96dfbf2ff7e582",
+    "filesystem": "ext4"
+  },
+  "bytes": 4194304,
+  "rounds": [
+    {
+      "round": 1,
+      "values": [
+        {
+          "write_s": 0.02083676600000217,
+          "read_s": 0.014984869000045364,
+          "startup_us": 385,
+          "child_wall_us": 7302,
+          "child_cpu_us": 4138,
+          "peak_rss_kib": 11080,
+          "cancel_s": 0.0370422650000819
+        },
+        {
+          "write_s": 0.021523482000020522,
+          "read_s": 0.013676484000143319,
+          "startup_us": 303,
+          "child_wall_us": 7276,
+          "child_cpu_us": 4942,
+          "peak_rss_kib": 12104,
+          "cancel_s": 0.035544190000109666
+        },
+        {
+          "write_s": 0.021841065999979037,
+          "read_s": 0.012972453999964273,
+          "startup_us": 272,
+          "child_wall_us": 6885,
+          "child_cpu_us": 4581,
+          "peak_rss_kib": 13128,
+          "cancel_s": 0.03695113000003403
+        },
+        {
+          "write_s": 0.022367390999988856,
+          "read_s": 0.013154738000139332,
+          "startup_us": 287,
+          "child_wall_us": 6867,
+          "child_cpu_us": 4629,
+          "peak_rss_kib": 13896,
+          "cancel_s": 0.036383624999871245
+        },
+        {
+          "write_s": 0.02317935399992166,
+          "read_s": 0.014083998999922187,
+          "startup_us": 348,
+          "child_wall_us": 6863,
+          "child_cpu_us": 4330,
+          "peak_rss_kib": 14152,
+          "cancel_s": 0.03887160399995082
+        },
+        {
+          "write_s": 0.020214941999938674,
+          "read_s": 0.013329849000001559,
+          "startup_us": 350,
+          "child_wall_us": 7167,
+          "child_cpu_us": 4845,
+          "peak_rss_kib": 14152,
+          "cancel_s": 0.035342040000159614
+        },
+        {
+          "write_s": 0.020428281000022253,
+          "read_s": 0.01377658599994902,
+          "startup_us": 263,
+          "child_wall_us": 6949,
+          "child_cpu_us": 4610,
+          "peak_rss_kib": 14152,
+          "cancel_s": 0.03438844400011476
+        },
+        {
+          "write_s": 0.021560752999903343,
+          "read_s": 0.015011867000112034,
+          "startup_us": 313,
+          "child_wall_us": 7020,
+          "child_cpu_us": 4744,
+          "peak_rss_kib": 14152,
+          "cancel_s": 0.03420133600002373
+        },
+        {
+          "write_s": 0.020814262000158124,
+          "read_s": 0.012776690999999119,
+          "startup_us": 293,
+          "child_wall_us": 6740,
+          "child_cpu_us": 1275,
+          "peak_rss_kib": 14152,
+          "cancel_s": 0.03434699299987187
+        },
+        {
+          "write_s": 0.021102243000086673,
+          "read_s": 0.012808636999807277,
+          "startup_us": 254,
+          "child_wall_us": 6926,
+          "child_cpu_us": 4522,
+          "peak_rss_kib": 14152,
+          "cancel_s": 0.03417006999984551
+        }
+      ],
+      "latency_ms": {
+        "write_s": {
+          "count": 10,
+          "p50": 21.102,
+          "p95": 23.179,
+          "p99": 23.179,
+          "mean": 21.387
+        },
+        "read_s": {
+          "count": 10,
+          "p50": 13.33,
+          "p95": 15.012,
+          "p99": 15.012,
+          "mean": 13.658
+        },
+        "startup_us": {
+          "count": 10,
+          "p50": 0.293,
+          "p95": 0.385,
+          "p99": 0.385,
+          "mean": 0.307
+        },
+        "child_wall_us": {
+          "count": 10,
+          "p50": 6.926,
+          "p95": 7.302,
+          "p99": 7.302,
+          "mean": 7.0
+        },
+        "child_cpu_us": {
+          "count": 10,
+          "p50": 4.581,
+          "p95": 4.942,
+          "p99": 4.942,
+          "mean": 4.262
+        },
+        "cancel_s": {
+          "count": 10,
+          "p50": 35.342,
+          "p95": 38.872,
+          "p99": 38.872,
+          "mean": 35.724
+        }
+      },
+      "write_mib_s": 187.03078068422786,
+      "read_mib_s": 292.8768527369609,
+      "max_child_rss_kib": 14152,
+      "cleanup": "passed"
+    },
+    {
+      "round": 2,
+      "values": [
+        {
+          "write_s": 0.02164938200007782,
+          "read_s": 0.013758676000179548,
+          "startup_us": 278,
+          "child_wall_us": 6867,
+          "child_cpu_us": 4649,
+          "peak_rss_kib": 14152,
+          "cancel_s": 0.034628810999947746
+        },
+        {
+          "write_s": 0.06663317100014865,
+          "read_s": 0.012529969999832247,
+          "startup_us": 248,
+          "child_wall_us": 6653,
+          "child_cpu_us": 1778,
+          "peak_rss_kib": 14408,
+          "cancel_s": 0.03564652899990506
+        },
+        {
+          "write_s": 0.01935479100006887,
+          "read_s": 0.01272472799996649,
+          "startup_us": 269,
+          "child_wall_us": 6745,
+          "child_cpu_us": 4432,
+          "peak_rss_kib": 14408,
+          "cancel_s": 0.03338547099997413
+        },
+        {
+          "write_s": 0.021504651999975977,
+          "read_s": 0.012454098000034719,
+          "startup_us": 289,
+          "child_wall_us": 6957,
+          "child_cpu_us": 4840,
+          "peak_rss_kib": 14664,
+          "cancel_s": 0.03530538399991201
+        },
+        {
+          "write_s": 0.020440567000150622,
+          "read_s": 0.013336459000129253,
+          "startup_us": 261,
+          "child_wall_us": 6721,
+          "child_cpu_us": 4455,
+          "peak_rss_kib": 14664,
+          "cancel_s": 0.0351986499999839
+        },
+        {
+          "write_s": 0.02059008800006268,
+          "read_s": 0.012593738000077792,
+          "startup_us": 281,
+          "child_wall_us": 6764,
+          "child_cpu_us": 4510,
+          "peak_rss_kib": 14920,
+          "cancel_s": 0.0352962069998739
+        },
+        {
+          "write_s": 0.020168110999975397,
+          "read_s": 0.01224602499996763,
+          "startup_us": 270,
+          "child_wall_us": 6698,
+          "child_cpu_us": 4488,
+          "peak_rss_kib": 14920,
+          "cancel_s": 0.034051293999937116
+        },
+        {
+          "write_s": 0.0211776319999899,
+          "read_s": 0.013564094000003024,
+          "startup_us": 340,
+          "child_wall_us": 6898,
+          "child_cpu_us": 4622,
+          "peak_rss_kib": 14920,
+          "cancel_s": 0.03486404099999163
+        },
+        {
+          "write_s": 0.022459729000047446,
+          "read_s": 0.013284989999874597,
+          "startup_us": 304,
+          "child_wall_us": 7064,
+          "child_cpu_us": 4836,
+          "peak_rss_kib": 14920,
+          "cancel_s": 0.03379437299986421
+        },
+        {
+          "write_s": 0.02094118799982425,
+          "read_s": 0.012706520999927307,
+          "startup_us": 291,
+          "child_wall_us": 6855,
+          "child_cpu_us": 4582,
+          "peak_rss_kib": 14920,
+          "cancel_s": 0.03454867000004924
+        }
+      ],
+      "latency_ms": {
+        "write_s": {
+          "count": 10,
+          "p50": 20.941,
+          "p95": 66.633,
+          "p99": 66.633,
+          "mean": 25.492
+        },
+        "read_s": {
+          "count": 10,
+          "p50": 12.707,
+          "p95": 13.759,
+          "p99": 13.759,
+          "mean": 12.92
+        },
+        "startup_us": {
+          "count": 10,
+          "p50": 0.278,
+          "p95": 0.34,
+          "p99": 0.34,
+          "mean": 0.283
+        },
+        "child_wall_us": {
+          "count": 10,
+          "p50": 6.764,
+          "p95": 7.064,
+          "p99": 7.064,
+          "mean": 6.822
+        },
+        "child_cpu_us": {
+          "count": 10,
+          "p50": 4.51,
+          "p95": 4.84,
+          "p99": 4.84,
+          "mean": 4.319
+        },
+        "cancel_s": {
+          "count": 10,
+          "p50": 34.629,
+          "p95": 35.647,
+          "p99": 35.647,
+          "mean": 34.672
+        }
+      },
+      "write_mib_s": 156.91239648748908,
+      "read_mib_s": 309.59920301117336,
+      "max_child_rss_kib": 14920,
+      "cleanup": "passed"
+    },
+    {
+      "round": 3,
+      "values": [
+        {
+          "write_s": 0.020885100999976203,
+          "read_s": 0.013281697999900643,
+          "startup_us": 309,
+          "child_wall_us": 6910,
+          "child_cpu_us": 4606,
+          "peak_rss_kib": 14920,
+          "cancel_s": 0.03411079899979086
+        },
+        {
+          "write_s": 0.022000495999918712,
+          "read_s": 0.012668423000150142,
+          "startup_us": 288,
+          "child_wall_us": 6892,
+          "child_cpu_us": 4849,
+          "peak_rss_kib": 14920,
+          "cancel_s": 0.03651700999989771
+        },
+        {
+          "write_s": 0.022547316999862232,
+          "read_s": 0.01431637799987584,
+          "startup_us": 335,
+          "child_wall_us": 7083,
+          "child_cpu_us": 4942,
+          "peak_rss_kib": 14920,
+          "cancel_s": 0.03595643000016935
+        },
+        {
+          "write_s": 0.023251669000046604,
+          "read_s": 0.01311017000011816,
+          "startup_us": 397,
+          "child_wall_us": 7853,
+          "child_cpu_us": 5592,
+          "peak_rss_kib": 14920,
+          "cancel_s": 0.03716302899988477
+        },
+        {
+          "write_s": 0.023095904999991035,
+          "read_s": 0.01396231900002931,
+          "startup_us": 430,
+          "child_wall_us": 7231,
+          "child_cpu_us": 1692,
+          "peak_rss_kib": 15124,
+          "cancel_s": 0.035550347000025795
+        },
+        {
+          "write_s": 0.02324655500001427,
+          "read_s": 0.012916880999910063,
+          "startup_us": 352,
+          "child_wall_us": 6915,
+          "child_cpu_us": 4676,
+          "peak_rss_kib": 15124,
+          "cancel_s": 0.03872999800000798
+        },
+        {
+          "write_s": 0.0251714340001854,
+          "read_s": 0.014202221999994435,
+          "startup_us": 655,
+          "child_wall_us": 7584,
+          "child_cpu_us": 4858,
+          "peak_rss_kib": 15124,
+          "cancel_s": 0.0358825060000072
+        },
+        {
+          "write_s": 0.02366283499986821,
+          "read_s": 0.013574080000125832,
+          "startup_us": 313,
+          "child_wall_us": 6925,
+          "child_cpu_us": 4735,
+          "peak_rss_kib": 15380,
+          "cancel_s": 0.0352826449998247
+        },
+        {
+          "write_s": 0.024511573000154385,
+          "read_s": 0.013833083999998053,
+          "startup_us": 295,
+          "child_wall_us": 6953,
+          "child_cpu_us": 4557,
+          "peak_rss_kib": 15380,
+          "cancel_s": 0.03562510300002941
+        },
+        {
+          "write_s": 0.024019555999984732,
+          "read_s": 0.013061825000022509,
+          "startup_us": 326,
+          "child_wall_us": 6891,
+          "child_cpu_us": 4588,
+          "peak_rss_kib": 15380,
+          "cancel_s": 0.03724713799988422
+        }
+      ],
+      "latency_ms": {
+        "write_s": {
+          "count": 10,
+          "p50": 23.247,
+          "p95": 25.171,
+          "p99": 25.171,
+          "mean": 23.239
+        },
+        "read_s": {
+          "count": 10,
+          "p50": 13.282,
+          "p95": 14.316,
+          "p99": 14.316,
+          "mean": 13.493
+        },
+        "startup_us": {
+          "count": 10,
+          "p50": 0.326,
+          "p95": 0.655,
+          "p99": 0.655,
+          "mean": 0.37
+        },
+        "child_wall_us": {
+          "count": 10,
+          "p50": 6.925,
+          "p95": 7.853,
+          "p99": 7.853,
+          "mean": 7.124
+        },
+        "child_cpu_us": {
+          "count": 10,
+          "p50": 4.676,
+          "p95": 5.592,
+          "p99": 5.592,
+          "mean": 4.509
+        },
+        "cancel_s": {
+          "count": 10,
+          "p50": 35.883,
+          "p95": 38.73,
+          "p99": 38.73,
+          "mean": 36.207
+        }
+      },
+      "write_mib_s": 172.12263801643917,
+      "read_mib_s": 296.45642668590284,
+      "max_child_rss_kib": 15380,
+      "cleanup": "passed"
+    },
+    {
+      "round": 4,
+      "values": [
+        {
+          "write_s": 0.023565093999877718,
+          "read_s": 0.013222020999819506,
+          "startup_us": 321,
+          "child_wall_us": 6922,
+          "child_cpu_us": 4732,
+          "peak_rss_kib": 15380,
+          "cancel_s": 0.03701130500007821
+        },
+        {
+          "write_s": 0.022607483000001594,
+          "read_s": 0.013580585999989125,
+          "startup_us": 339,
+          "child_wall_us": 6935,
+          "child_cpu_us": 4634,
+          "peak_rss_kib": 15380,
+          "cancel_s": 0.03398746600009872
+        },
+        {
+          "write_s": 0.022637987000052817,
+          "read_s": 0.012974481999890486,
+          "startup_us": 303,
+          "child_wall_us": 6901,
+          "child_cpu_us": 4624,
+          "peak_rss_kib": 15380,
+          "cancel_s": 0.03558252699986042
+        },
+        {
+          "write_s": 0.023857819000113523,
+          "read_s": 0.012888710999959585,
+          "startup_us": 286,
+          "child_wall_us": 6861,
+          "child_cpu_us": 4574,
+          "peak_rss_kib": 15380,
+          "cancel_s": 0.03512294000006477
+        },
+        {
+          "write_s": 0.0202904350001063,
+          "read_s": 0.013044476999994004,
+          "startup_us": 267,
+          "child_wall_us": 6743,
+          "child_cpu_us": 4556,
+          "peak_rss_kib": 15380,
+          "cancel_s": 0.03410994799992295
+        },
+        {
+          "write_s": 0.021287054000140415,
+          "read_s": 0.013376783000012438,
+          "startup_us": 274,
+          "child_wall_us": 7052,
+          "child_cpu_us": 4694,
+          "peak_rss_kib": 15380,
+          "cancel_s": 0.035883113000181766
+        },
+        {
+          "write_s": 0.025713396999890392,
+          "read_s": 0.013239118999990751,
+          "startup_us": 295,
+          "child_wall_us": 6857,
+          "child_cpu_us": 4632,
+          "peak_rss_kib": 15380,
+          "cancel_s": 0.03474047100007738
+        },
+        {
+          "write_s": 0.020576704999939466,
+          "read_s": 0.015788779999866165,
+          "startup_us": 277,
+          "child_wall_us": 7000,
+          "child_cpu_us": 4687,
+          "peak_rss_kib": 15380,
+          "cancel_s": 0.03658359600012773
+        },
+        {
+          "write_s": 0.022628945999940697,
+          "read_s": 0.01333101699992767,
+          "startup_us": 283,
+          "child_wall_us": 6792,
+          "child_cpu_us": 4577,
+          "peak_rss_kib": 15380,
+          "cancel_s": 0.034869634999949994
+        },
+        {
+          "write_s": 0.021139181000080498,
+          "read_s": 0.012766113999987283,
+          "startup_us": 283,
+          "child_wall_us": 6804,
+          "child_cpu_us": 4616,
+          "peak_rss_kib": 15380,
+          "cancel_s": 0.036549432000128945
+        }
+      ],
+      "latency_ms": {
+        "write_s": {
+          "count": 10,
+          "p50": 22.607,
+          "p95": 25.713,
+          "p99": 25.713,
+          "mean": 22.43
+        },
+        "read_s": {
+          "count": 10,
+          "p50": 13.222,
+          "p95": 15.789,
+          "p99": 15.789,
+          "mean": 13.421
+        },
+        "startup_us": {
+          "count": 10,
+          "p50": 0.283,
+          "p95": 0.339,
+          "p99": 0.339,
+          "mean": 0.293
+        },
+        "child_wall_us": {
+          "count": 10,
+          "p50": 6.861,
+          "p95": 7.052,
+          "p99": 7.052,
+          "mean": 6.887
+        },
+        "child_cpu_us": {
+          "count": 10,
+          "p50": 4.624,
+          "p95": 4.732,
+          "p99": 4.732,
+          "mean": 4.633
+        },
+        "cancel_s": {
+          "count": 10,
+          "p50": 35.123,
+          "p95": 37.011,
+          "p99": 37.011,
+          "mean": 35.444
+        }
+      },
+      "write_mib_s": 178.32932978775284,
+      "read_mib_s": 298.03574327892363,
+      "max_child_rss_kib": 15380,
+      "cleanup": "passed"
+    },
+    {
+      "round": 5,
+      "values": [
+        {
+          "write_s": 0.021541295999895738,
+          "read_s": 0.013264881000168316,
+          "startup_us": 349,
+          "child_wall_us": 6783,
+          "child_cpu_us": 4652,
+          "peak_rss_kib": 15380,
+          "cancel_s": 0.036398441999835995
+        },
+        {
+          "write_s": 0.020558449999953154,
+          "read_s": 0.01296909500001675,
+          "startup_us": 327,
+          "child_wall_us": 7222,
+          "child_cpu_us": 4935,
+          "peak_rss_kib": 15380,
+          "cancel_s": 0.03471637699999519
+        },
+        {
+          "write_s": 0.021318482999959087,
+          "read_s": 0.012649213999793574,
+          "startup_us": 323,
+          "child_wall_us": 6854,
+          "child_cpu_us": 4494,
+          "peak_rss_kib": 15380,
+          "cancel_s": 0.03361295500008055
+        },
+        {
+          "write_s": 0.022570217999827946,
+          "read_s": 0.012604887000179588,
+          "startup_us": 314,
+          "child_wall_us": 6997,
+          "child_cpu_us": 4787,
+          "peak_rss_kib": 15380,
+          "cancel_s": 0.036995022000155586
+        },
+        {
+          "write_s": 0.02134194799987199,
+          "read_s": 0.013338689999955022,
+          "startup_us": 317,
+          "child_wall_us": 6801,
+          "child_cpu_us": 4561,
+          "peak_rss_kib": 15380,
+          "cancel_s": 0.0341919280001548
+        },
+        {
+          "write_s": 0.020582355999977153,
+          "read_s": 0.013036390000024767,
+          "startup_us": 314,
+          "child_wall_us": 6890,
+          "child_cpu_us": 4630,
+          "peak_rss_kib": 15604,
+          "cancel_s": 0.034547389999943334
+        },
+        {
+          "write_s": 0.020927201000176865,
+          "read_s": 0.012676734000024226,
+          "startup_us": 296,
+          "child_wall_us": 7406,
+          "child_cpu_us": 1450,
+          "peak_rss_kib": 15860,
+          "cancel_s": 0.0341790630000105
+        },
+        {
+          "write_s": 0.02278986199985411,
+          "read_s": 0.013670104000084393,
+          "startup_us": 271,
+          "child_wall_us": 7641,
+          "child_cpu_us": 5486,
+          "peak_rss_kib": 15860,
+          "cancel_s": 0.03488343700018959
+        },
+        {
+          "write_s": 0.021000742999831346,
+          "read_s": 0.013333694000039031,
+          "startup_us": 266,
+          "child_wall_us": 6746,
+          "child_cpu_us": 4571,
+          "peak_rss_kib": 15860,
+          "cancel_s": 0.03492593600003602
+        },
+        {
+          "write_s": 0.021506771000076697,
+          "read_s": 0.01231150700004946,
+          "startup_us": 372,
+          "child_wall_us": 7153,
+          "child_cpu_us": 4906,
+          "peak_rss_kib": 15860,
+          "cancel_s": 0.035223536000103195
+        }
+      ],
+      "latency_ms": {
+        "write_s": {
+          "count": 10,
+          "p50": 21.318,
+          "p95": 22.79,
+          "p99": 22.79,
+          "mean": 21.414
+        },
+        "read_s": {
+          "count": 10,
+          "p50": 12.969,
+          "p95": 13.67,
+          "p99": 13.67,
+          "mean": 12.986
+        },
+        "startup_us": {
+          "count": 10,
+          "p50": 0.314,
+          "p95": 0.372,
+          "p99": 0.372,
+          "mean": 0.315
+        },
+        "child_wall_us": {
+          "count": 10,
+          "p50": 6.89,
+          "p95": 7.641,
+          "p99": 7.641,
+          "mean": 7.049
+        },
+        "child_cpu_us": {
+          "count": 10,
+          "p50": 4.63,
+          "p95": 5.486,
+          "p99": 5.486,
+          "mean": 4.447
+        },
+        "cancel_s": {
+          "count": 10,
+          "p50": 34.716,
+          "p95": 36.995,
+          "p99": 36.995,
+          "mean": 34.967
+        }
+      },
+      "write_mib_s": 186.7960171806551,
+      "read_mib_s": 308.0354212387217,
+      "max_child_rss_kib": 15860,
+      "cleanup": "passed"
+    }
+  ],
+  "samples_per_round": 10
+}

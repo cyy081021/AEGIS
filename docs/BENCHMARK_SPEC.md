@@ -1,5 +1,32 @@
 # Benchmark 规范
 
+## v0.3.0 执行与制品
+
+在 Linux/WSL 和实际 PostgreSQL 上运行。每个样本经认证 HTTP 上传一份内容不同的 4 MiB 正常材料，检查实际后端为 file_sha256，读取后重新核对所有字节的摘要，执行一次匹配校验，再取消一次已启动的进程。启动延迟取自 OS 进程创建调用；CPU 时间与峰值 RSS 取自子进程的 wait 统计。取消计时从发送取消请求至观察到终态并确认进程消失。读写吞吐包含 HTTP、授权、读前校验或持久化登记；报告中注明实际承载文件系统。
+
+```sh
+python3 integration/runtime_benchmark.py --rounds 5 --samples 10
+AEGIS_TEST_TMPDIR=/var/tmp python3 integration/runtime_benchmark.py --rounds 5 --samples 10
+python3 integration/platform_benchmark.py --jobs 120 --concurrency 8 --claim-rounds 12 --claim-contenders 16
+python3 integration/research_benchmark.py --samples 100
+go test ./internal/workflow -run '^$' -bench BenchmarkMock -benchtime 100000x -benchmem -count 3
+```
+
+平台队列和图查询各运行三轮。队列对照从 ab2c7a7 构建 v0.2.0，使用相同机器和队列参数。图测试使用 100、1000、10000 个节点，各运行 1、4、8、16 并发。样本数较少时 P95/P99 受单次波动影响，分别报告每轮分位、吞吐、正确性以及跨轮区间。历史 SHA-256 微基准单独保存。[v0.3.0 测量结果](benchmarks/v0.3.0/REPORT.md)
+
+## 持续运行
+
+用两个独立 PostgreSQL 集群、服务与文件库分别运行 1800 秒、3600 秒，循环确定性成功、摘要不符及取消。每约 30 秒保存采样并核对数据库终态计数，检查长期未结束的事务、连接数、存活工具进程、暂存文件与 blob 临时文件。相对初次样本 RSS 增长容差为 128 MiB、服务描述符增长容差为 16，连接数上限 12。退出后再查数据库连接与进程。完整经过指定的工作负载时长，最终清理通过，检查点达到 passed，才能计入长稳通过。
+
+```sh
+python3 integration/endurance_v030.py --seconds 1800 --output "$NEW_30M_JSON"
+python3 integration/endurance_v030.py --seconds 3600 --output "$NEW_60M_JSON"
+python3 integration/endurance_status.py "$NEW_30M_JSON" "$NEW_60M_JSON"
+python3 integration/endurance_status.py --require-complete "$NEW_30M_JSON" "$NEW_60M_JSON"
+```
+
+从相同 Linux 环境读取检查点。普通检查遇到失败、停更或进程消失返回非零，正常在跑会显示已运行秒数；验收模式还要求两项都已完成。
+
 ## 验收对象
 
 输入为 UTF-8 文本 `AEGIS immutable material`，无换行。固定模拟器输出如下。
