@@ -28,7 +28,9 @@ type Catalog interface {
 	Show(context.Context, int64) (catalog.Snapshot, error)
 }
 type Workflows interface {
-	Enqueue(context.Context, int64, int64) (int64, error)
+	EnqueueKey(context.Context, int64, int64, string) (int64, error)
+	Transition(context.Context, int64, int64, int64, string) error
+	Fail(context.Context, int64, int64, int64) error
 	Claim(context.Context, int64, int64) (workflow.Lease, error)
 	Complete(context.Context, int64, int64, int64, workflow.Executor) error
 	Get(context.Context, int64, int64) (workflow.Job, error)
@@ -72,7 +74,7 @@ func New(c Catalog, jobs Workflows, events EventReader, actors Identities) http.
 		if err := decode(r, &v); err != nil {
 			return nil, err
 		}
-		if !actorPattern.MatchString(v.Member) {
+		if !actorPattern.MatchString(v.Member) && v.Member != workflow.SchedulerActor {
 			return nil, platform.ErrInvalid
 		}
 		return nil, c.Grant(r.Context(), pathID(r, "project"), v.Member, v.Role)
@@ -102,9 +104,32 @@ func New(c Catalog, jobs Workflows, events EventReader, actors Identities) http.
 		if err := decode(r, &v); err != nil {
 			return nil, err
 		}
-		return idResponse(jobs.Enqueue(r.Context(), pathID(r, "project"), v.Material))
+		return idResponse(jobs.EnqueueKey(r.Context(), pathID(r, "project"), v.Material, r.Header.Get("Idempotency-Key")))
 	})
 	const job = path + "/jobs/{job}"
+	for _, action := range []string{"cancel", "block", "resume", "retry"} {
+		add("POST "+job+"/"+action, 204, func(r *http.Request) (any, error) {
+			var body struct {
+				Revision *int64 `json:"revision"`
+			}
+			if err := decode(r, &body); err != nil {
+				return nil, err
+			}
+			if body.Revision == nil {
+				return nil, platform.ErrInvalid
+			}
+			return nil, jobs.Transition(r.Context(), pathID(r, "project"), pathID(r, "job"), *body.Revision, action)
+		})
+	}
+	add("POST "+job+"/fail", 204, func(r *http.Request) (any, error) {
+		var body struct {
+			Attempt int64 `json:"attempt"`
+		}
+		if err := decode(r, &body); err != nil {
+			return nil, err
+		}
+		return nil, jobs.Fail(r.Context(), pathID(r, "project"), pathID(r, "job"), body.Attempt)
+	})
 	add("GET "+job, 200, func(r *http.Request) (any, error) {
 		return jobs.Get(r.Context(), pathID(r, "project"), pathID(r, "job"))
 	})

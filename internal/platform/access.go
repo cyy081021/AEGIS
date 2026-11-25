@@ -37,14 +37,6 @@ func Authorize(ctx context.Context, tx *sql.Tx, project int64, minRole string) e
 	return nil
 }
 
-const Schema = `CREATE TABLE IF NOT EXISTS audit_events (
- id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
- project_id bigint NOT NULL REFERENCES projects(id), actor text NOT NULL,
- action text NOT NULL, object_id bigint NOT NULL,
- recorded_at timestamptz NOT NULL DEFAULT clock_timestamp()
-);
-CREATE INDEX IF NOT EXISTS audit_project_idx ON audit_events(project_id,id);`
-
 func Audit(ctx context.Context, tx *sql.Tx, project int64, action string, object int64) error {
 	if Actor(ctx) == "" {
 		return ErrForbidden

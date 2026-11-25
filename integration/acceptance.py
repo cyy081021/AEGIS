@@ -11,6 +11,7 @@ import subprocess
 import tempfile
 import urllib.request
 import urllib.error
+import kernel_cases
 
 ROOT = Path(__file__).resolve().parents[1]
 FIXTURE = "AEGIS immutable material"
@@ -66,7 +67,7 @@ def exercise(tmp, dsn, sql, restart):
     tokens = {actor: secrets.token_urlsafe(32) for actor in ("owner", "ed", "view", "other")}
     identities = tmp / "identities.json"
     identities.write_text(json.dumps({k: hashlib.sha256(v.encode()).hexdigest() for k, v in tokens.items()}))
-    env = dict(os.environ, AEGIS_DSN=dsn, AEGIS_ADDR="127.0.0.1:0", AEGIS_IDENTITIES=str(identities))
+    env = dict(os.environ, AEGIS_DSN=dsn, AEGIS_ADDR="127.0.0.1:0", AEGIS_IDENTITIES=str(identities), AEGIS_WORKERS="0")
     run([binary, "init"], env=env)
     run([binary, "init"], env=env)
     print("PASS schema initialization and replay")
@@ -74,10 +75,10 @@ def exercise(tmp, dsn, sql, restart):
                   cwd=ROOT, env=dict(env, AEGIS_FIXTURE_DSN=dsn))
     print(checked.stdout.strip())
 
-    def request(actor, method, path, data=None, expected=200):
+    def request(actor, method, path, data=None, expected=200, headers=None):
         payload = json.dumps(data).encode() if data is not None else None
         req = urllib.request.Request(base + path, data=payload, method=method,
-                                     headers={"Content-Type": "application/json", "Authorization": "Bearer " + tokens.get(actor, "invalid")})
+                                     headers={"Content-Type": "application/json", "Authorization": "Bearer " + tokens.get(actor, "invalid"), **(headers or {})})
         try:
             # Explicit loopback-only transport, independent of machine proxy settings.
             response = urllib.request.build_opener(urllib.request.ProxyHandler({})).open(req, timeout=12)
@@ -153,8 +154,11 @@ def exercise(tmp, dsn, sql, restart):
         equal((final["state"],final["attempt"],final["result"]),("succeeded",2,EXPECTED))
         print("PASS service kill, PostgreSQL immediate restart, expired lease and stale-worker fencing")
         print("PASS replay, ordered audit and deterministic result")
-        print(json.dumps({"state":final["state"], "attempt":final["attempt"], "result":final["result"],
-                          "events":len(events)},sort_keys=True))
+        fixture = kernel_cases.prepare(request,sql)
+    with service(binary,dict(env,AEGIS_WORKERS="2")) as base:
+        kernel_cases.after_restart(request,fixture)
+    print(json.dumps({"state":final["state"], "attempt":final["attempt"], "result":final["result"],
+                      "events":len(events)},sort_keys=True))
 
 
 if __name__ == "__main__":

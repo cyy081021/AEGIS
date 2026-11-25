@@ -10,6 +10,7 @@ import (
 	"net/http"
 	"os"
 	"os/signal"
+	"strconv"
 	"syscall"
 	"time"
 
@@ -27,8 +28,12 @@ func main() {
 	}
 }
 func run() error {
-	if len(os.Args) != 2 || (os.Args[1] != "init" && os.Args[1] != "serve") {
-		return errors.New("usage: aegis init | serve")
+	if len(os.Args) == 2 && os.Args[1] == "version" {
+		fmt.Println("0.1.1")
+		return nil
+	}
+	if len(os.Args) != 2 || (os.Args[1] != "init" && os.Args[1] != "migrate" && os.Args[1] != "serve") {
+		return errors.New("usage: aegis init | migrate | serve | version")
 	}
 	dsn := os.Getenv("AEGIS_DSN")
 	if dsn == "" {
@@ -40,17 +45,24 @@ func run() error {
 	}
 	defer db.Close()
 	db.SetMaxOpenConns(12)
-	ctx, cancel := context.WithTimeout(context.Background(), 12*time.Second)
+	startupLimit := 12 * time.Second
+	if os.Args[1] != "serve" {
+		startupLimit = 10 * time.Minute
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), startupLimit)
 	defer cancel()
-	if os.Args[1] == "init" {
+	if os.Args[1] == "init" || os.Args[1] == "migrate" {
 		return bootstrap.Init(ctx, db)
 	}
-	var v int
-	if err = db.QueryRowContext(ctx, "SELECT version FROM aegis_version").Scan(&v); err != nil {
-		return fmt.Errorf("check schema (run init first): %w", err)
+	if err = bootstrap.Check(ctx, db); err != nil {
+		return fmt.Errorf("check schema (run migrate): %w", err)
 	}
-	if v != 1 {
-		return errors.New("unsupported AEGIS schema version")
+	workers := 0
+	if raw := os.Getenv("AEGIS_WORKERS"); raw != "" {
+		workers, err = strconv.Atoi(raw)
+		if err != nil || workers < 0 || workers > workflow.MaxWorkers {
+			return fmt.Errorf("AEGIS_WORKERS must be 0..%d", workflow.MaxWorkers)
+		}
 	}
 	data, err := os.ReadFile(os.Getenv("AEGIS_IDENTITIES"))
 	if err != nil {
@@ -77,6 +89,12 @@ func run() error {
 	log.Printf("AEGIS listening on %s", listener.Addr())
 	stop, done := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer done()
+	joined := make(chan struct{})
+	go func() {
+		defer close(joined)
+		_ = workflow.Dispatch(stop, workflow.Store{DB: db}, workers, workflow.Mock{}, func(err error) { log.Printf("scheduler: %v", err) })
+	}()
+	defer func() { done(); <-joined }()
 	ch := make(chan error, 1)
 	go func() { ch <- srv.Serve(listener) }()
 	select {

@@ -1,12 +1,12 @@
 # AEGIS
 
-方案 C 的独立安全研究平台。v0.1 提供单机 Go 服务、PostgreSQL 存储和本地 HTTP API。可以用一份材料演练从登记证据、领取任务到崩溃恢复与审计复核的完整过程。
+方案 C 的独立安全研究平台。v0.1.1 提供单机 Go 服务、PostgreSQL 存储和本地 HTTP API。可以用一份材料演练从登记证据、领取任务到崩溃恢复与审计复核的完整过程。
 
 ## 从哪里开始
 
 - [架构](docs/ARCHITECTURE.md)、[架构决策](docs/adr/0001-single-host.md)、[领域模型](docs/DOMAIN_MODEL.md)
 - [HTTP 接口契约](docs/INTERFACE_CONTRACTS.md)、[工作流与恢复](docs/WORKFLOW_SPEC.md)、[版本路线](docs/ROADMAP.md)
-- [Benchmark 规范与人工验收](docs/BENCHMARK_SPEC.md)、[本次验证记录](docs/VERIFICATION.md)
+- [Benchmark 规范与人工验收](docs/BENCHMARK_SPEC.md)、[v0.1.1 验收与实测](docs/VERIFICATION-v0.1.1.md)、[基线记录](docs/VERIFICATION.md)
 
 ## 跑一遍完整验收
 
@@ -17,9 +17,13 @@
 export PATH=/usr/lib/go-1.26/bin:$PATH
 export PGBIN=/usr/lib/postgresql/18/bin
 python3 integration/acceptance.py
+python3 integration/migration.py
+python3 integration/platform_benchmark.py
 ```
 
 脚本在权限为 0700 的临时目录中建库，使用私有 Unix socket，启动真实服务进程。它会终止自己的进程、重启临时数据库、检查恢复结果并回收测试目录。成功时最后一行输出状态、尝试次数、审计条数和固定摘要。
+
+查看应用版本可运行 `go run ./cmd/aegis version`。已有 v0.1 数据应先停止旧服务并备份，再执行 `go run ./cmd/aegis migrate`。启用自动派发需要设置 AEGIS_WORKERS 并授予相应项目权限。[部署决策](docs/adr/0002-kernel-v011.md) · [工作流配置](docs/WORKFLOW_SPEC.md) · [升级与恢复](docs/MIGRATIONS.md)
 
 ## 使用自己的本地数据库
 

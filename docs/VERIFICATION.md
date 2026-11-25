@@ -1,5 +1,7 @@
 # v0.1 本地验证记录
 
+此页保留 dcb09c4 基线的历史结论。[v0.1.1 验收结果](VERIFICATION-v0.1.1.md)
+
 2026-11-25，Windows 主机上的 WSL Ubuntu，linux/amd64，Go 1.26.8，PostgreSQL 18.6，Intel Core i9-14900HX。运行对象是本目录源码构建出的服务。每轮验收各使用一个新的私有 PostgreSQL 实例。
 
 | 项目 | 实际结果 |

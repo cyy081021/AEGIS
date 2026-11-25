@@ -4,7 +4,7 @@ package catalog
 import (
 	"context"
 	"database/sql"
-	_ "embed"
+
 	"errors"
 	"fmt"
 	"strings"
@@ -12,9 +12,6 @@ import (
 
 	"github.com/cyy081021/AEGIS/internal/platform"
 )
-
-//go:embed schema.sql
-var Schema string
 
 // Store is the catalog persistence boundary. The caller owns DB lifecycle.
 type Store struct{ DB *sql.DB }

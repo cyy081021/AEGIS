@@ -1,4 +1,4 @@
-# v0.1 Benchmark 规范
+# Benchmark 规范
 
 ## 验收对象
 
@@ -23,7 +23,13 @@ sha256:93723cf03e3116bdf2b8b16a649de30683050f5afd72eb0a8bd22e84a7c8be97
 
 执行入口为 `python3 integration/acceptance.py`，具体环境见 README。程序异常或退出码非零即判该轮失败。调度竞争只比较结果集合，无需固定线程先后。测试在专用临时库中实施故障，故障注入只存在于测试代码。
 
-## 性能测量
+## v0.1.1 平台测量
+
+使用真实 loopback HTTP、单机 Go 服务和隔离的 PostgreSQL。每轮创建新库。两组项目分别运行手动入队/竞争领取和四槽位自动派发。固定输入、并发、采样窗口和预期正确性，测量过程不依赖真实 AI。运行 `python3 integration/platform_benchmark.py --jobs 120 --concurrency 8 --claim-rounds 12 --claim-contenders 16`，标准输出为 JSON。
+
+持久化入队从客户端发出请求计到收到 201。竞争请求在 barrier 汇合后发出，延迟样本包含每次成功和预期的 409，轮次吞吐计入轮次准备和状态读取。每轮竞争须恰好一个领取成功。自动队列统计客户端提交至观察到成功的时间，轮询从整批提交完成后开始。另取数据库 created_at 至 updated_at 作为入队事务开始到终态更新的观测。报告 P50/P95/P99、吞吐、审计条数与结果摘要；任一正确性断言失败即中止该次报告。[实测记录](VERIFICATION-v0.1.1.md)
+
+## 摘要微基准
 
 ```sh
 go test ./internal/workflow -run '^$' -bench BenchmarkMock -benchmem -benchtime 100000x -count 3

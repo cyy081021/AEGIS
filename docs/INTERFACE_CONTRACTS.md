@@ -29,4 +29,8 @@
 
 项目创建、授权、材料/证据写入和工作流变更在单个数据库事务中执行；相应审计事件与状态变更原子提交。任务领取增加 attempt，并返回 `lease_until`。已有有效租约时再次领取、领取终态任务、用过期或旧 attempt 完成均返回 409。过期租约允许重新领取。相同成功 attempt 可重放完成请求并返回 204，审计只记录一次；完成后任务结果为 `sha256:<hex>`。数据库外部副作用和真实执行器不属于 v0.1 契约。
 
-初始化命令只允许把 schema 安装到专用空 schema，并写入版本 1；服务启动前应先运行 `aegis init`。本版本拒绝其他 schema 版本。
+## v0.1.1 兼容扩展
+
+任务创建支持可选的 Idempotency-Key 请求头。任务对象多出 revision 字段。任务路径下新增 POST /cancel、/block、/resume、/retry，均要求当前 revision 和 editor 权限；POST /fail 要求当前 attempt 和 editor 权限。成功返回 204。按 ID 领取、完成与查询的原路径保留。成员接口额外接受保留的服务身份 @aegis.scheduler。[完整状态表与重放语义](WORKFLOW_SPEC.md)
+
+服务启动要求 schema v2。aegis migrate 和兼容入口 aegis init 共用迁移逻辑；aegis serve 只读检查版本。aegis version 打印应用版本。
