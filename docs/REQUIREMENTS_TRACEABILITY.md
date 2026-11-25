@@ -12,3 +12,20 @@
 | 8 Core Completion | [目标](ARCHITECTURE_TARGET.md)、[当前](ARCHITECTURE_CURRENT.md)、[差距](ARCHITECTURE_GAP_ANALYSIS.md)、[补全计划](CORE_COMPLETION_PLAN.md)、本表、[技术债](TECHNICAL_DEBT.md) | C01–C09 保持开放，人工专业签收独立记录 |
 | 9 工程验证 | [浏览器与数据库夹具](../integration/workbench_browser_v06.py)、[公共查询基准](../integration/public_query_benchmark_v06.py)、历版短回归 | 使用实际提交的输出，验收状态以[本版报告](VERIFICATION-v0.6-PREVIEW.md)为准 |
 | 10 交付及双线准入 | 启动说明、截图、原始日志、版本路线图和本地提交 | [路线图](ROADMAP.md)，正式发布与前端工程准入分别决定 |
+## Core-0 冻结追踪
+
+状态仅为“设计已登记／实现待验收”。基线上的能力与工程证据保留于上表；以下编号用于未来测试结果、失败记录和人工复审的一对一追踪。
+
+| 差距 | 专项规范 | 首次落地与仍须完成的部分 | 验收编号 |
+|---|---|---|---|
+| C01 Workflow | [工作流](core/WORKFLOW_ENGINE_DESIGN.md) | A 的普通文档 DAG、恢复及具名门；D 的通用步骤配置与恢复扩展 | WF-01 |
+| C02 Runtime | [持续会话](core/AGENT_RUNTIME_DESIGN.md)、[提示](core/PROMPT_SYSTEM_DESIGN.md) | B 的消息及多次调用；D 继续连续交互、长时恢复 | RT-01、PR-01 |
+| C03 Factory | [清单](core/AGENT_FACTORY_DESIGN.md)、[提示](core/PROMPT_SYSTEM_DESIGN.md) | B 的三角色复用、不可变实例装配及用户模板保护 | MF-01、PR-01 |
+| C04 Context | [上下文 P0](core/CONTEXT_MANAGER_DESIGN.md) | A 的检索与 prepared 快照；B/C 的实际输入、历史摘要和跨会话治理 | CX-01、PR-01 |
+| C05 Registry | [能力契约](core/CAPABILITY_SYSTEM_DESIGN.md) | C 的受信版本、依赖、资源与独立授权 | CAP-01 |
+| C06 Skills | [来源与 Skill](core/CAPABILITY_SYSTEM_DESIGN.md) | C 的签名、分发、更新／撤回及兼容验证 | SK-01 |
+| C07 MCP | [适配器](core/CAPABILITY_SYSTEM_DESIGN.md) | C 的只读适配器互操作、断线与清理 | MCP-01 |
+| C08 Provider | [模型接口](core/MODEL_PROVIDER_DESIGN.md)、[提示](core/PROMPT_SYSTEM_DESIGN.md) | B 的 Mock 互操作；C 的真实参数和预算协商、质量评估 | MP-01、PR-01 |
+| C09 工作台 | [17 页接入](core/FRONTEND_INTEGRATION_DESIGN.md) | A–C 小步接入，D 做部署、无障碍、容量、稳定性与用户验收 | UI-01 |
+
+各编号的门槛、原始输出与独立恢复要求以[验收规范](core/CORE_ACCEPTANCE_SPEC.md)为准。新增路由、故障状态或字段含义需同步更新[ADR](adr/0007-core-completion-contracts.md)、专项规范、对应验收编号和前端矩阵。

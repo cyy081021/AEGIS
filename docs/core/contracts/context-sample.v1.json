@@ -1,0 +1,72 @@
+{
+  "contract_version": 1,
+  "case": "普通发布说明核对",
+  "project": "alpha",
+  "query": "离线版的报告以什么格式保存？",
+  "sources": [
+    {
+      "alias": "manual",
+      "project": "alpha",
+      "kind": "artifact",
+      "id": "17",
+      "version": 2,
+      "text": "离线版支持 TXT 报告。",
+      "judgment": "document"
+    },
+    {
+      "alias": "review",
+      "project": "alpha",
+      "kind": "evidence",
+      "id": "32",
+      "text": "旧版手册只适用于在线版。",
+      "judgment": "observation"
+    },
+    {
+      "alias": "old",
+      "project": "alpha",
+      "kind": "artifact",
+      "id": "17",
+      "version": 1,
+      "text": "在线版支持 HTML 报告。",
+      "judgment": "historical"
+    },
+    {
+      "alias": "private",
+      "project": "beta",
+      "kind": "artifact",
+      "id": "17",
+      "version": 2,
+      "text": "另一个项目的资料。",
+      "judgment": "document"
+    }
+  ],
+  "gold": {
+    "required": [
+      "manual",
+      "review"
+    ],
+    "forbidden": [
+      "private"
+    ],
+    "historical": [
+      "old"
+    ]
+  },
+  "selected": [
+    {
+      "alias": "manual",
+      "representation": "raw_content"
+    },
+    {
+      "alias": "review",
+      "representation": "raw_content"
+    }
+  ],
+  "tokenizer": "fixture-codepoint@1",
+  "framing": "join LF: policy, query, each selected text in order",
+  "policy": "从资料回答，保留出处。",
+  "window_tokens": 64,
+  "output_reserve": 8,
+  "safety_margin": 2,
+  "delivery": "prepared"
+}

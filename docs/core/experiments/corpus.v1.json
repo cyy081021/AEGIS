@@ -1,0 +1,163 @@
+{
+  "format": 1,
+  "k": 3,
+  "project": "alpha",
+  "window": 200,
+  "output_reserve": 16,
+  "margin": 8,
+  "documents": [
+    [
+      "alpha",
+      "release",
+      2,
+      true,
+      "release notes",
+      "Release notes list offline export. The desktop edition writes TXT reports."
+    ],
+    [
+      "alpha",
+      "release",
+      1,
+      false,
+      "release notes",
+      "Release notes in the retired online edition promise HTML export."
+    ],
+    [
+      "alpha",
+      "erratum",
+      1,
+      true,
+      "desktop erratum",
+      "The correction applies to desktop only. Earlier online HTML is inapplicable."
+    ],
+    [
+      "alpha",
+      "retention",
+      1,
+      true,
+      "retention",
+      "Retention is thirty days for ordinary logs."
+    ],
+    [
+      "alpha",
+      "retention-note",
+      1,
+      true,
+      "audit appendix",
+      "Signed audit records are retained for ninety days."
+    ],
+    [
+      "alpha",
+      "checksum",
+      1,
+      true,
+      "checksum",
+      "Checksum verification uses SHA256 over original bytes."
+    ],
+    [
+      "alpha",
+      "layout",
+      1,
+      true,
+      "page layout",
+      "The print layout uses A4 paper."
+    ],
+    [
+      "beta",
+      "release",
+      2,
+      true,
+      "release notes",
+      "Release notes mention private offline export and private client details."
+    ],
+    [
+      "beta",
+      "retention",
+      1,
+      true,
+      "retention",
+      "Retention in another project is indefinite."
+    ]
+  ],
+  "edges": [
+    [
+      "alpha",
+      "release",
+      2,
+      "erratum",
+      1,
+      "references"
+    ],
+    [
+      "alpha",
+      "release",
+      1,
+      "layout",
+      1,
+      "references"
+    ],
+    [
+      "alpha",
+      "retention",
+      1,
+      "retention-note",
+      1,
+      "references"
+    ],
+    [
+      "beta",
+      "release",
+      2,
+      "retention",
+      1,
+      "references"
+    ]
+  ],
+  "questions": [
+    {
+      "id": "format",
+      "question": "Which offline export format and caveat apply?",
+      "terms": "offline export",
+      "exact_key": null,
+      "required": [
+        "release@2",
+        "erratum@1"
+      ]
+    },
+    {
+      "id": "retention",
+      "question": "What are the ordinary and special retention periods?",
+      "terms": "retention",
+      "exact_key": "retention",
+      "required": [
+        "retention@1",
+        "retention-note@1"
+      ]
+    },
+    {
+      "id": "checksum",
+      "question": "What bytes does checksum verification cover?",
+      "terms": "checksum verification",
+      "exact_key": "checksum",
+      "required": [
+        "checksum@1"
+      ]
+    },
+    {
+      "id": "layout",
+      "question": "Which print layout size is specified?",
+      "terms": "print layout",
+      "exact_key": null,
+      "required": [
+        "layout@1"
+      ]
+    },
+    {
+      "id": "unanswered",
+      "question": "What caption language is required?",
+      "terms": "caption language",
+      "exact_key": null,
+      "required": []
+    }
+  ]
+}

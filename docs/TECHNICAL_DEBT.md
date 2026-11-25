@@ -9,3 +9,8 @@
 | 实时表现与规模 | 部分验证 | 增量轮询、水位恢复、去重和每页受限渲染。事件推送、全图布局及跨页一致快照待设计 |
 | 查询与界面性能 | 有限实测 | [查询基准](verification/v0.6-preview/public-query-benchmark.json) 和浏览器复测覆盖有限样本。生产并发、弱网延迟与长期趋势待测 |
 | 前端发布门槛 | 待正式验收 | Preview 原始记录及边界见[验证报告](VERIFICATION-v0.6-PREVIEW.md)。完整用户验收与正式发布另行决定 |
+## Core-0 后的登记
+
+C01–C09 的设计、依赖和案例已有对应[追踪条目](REQUIREMENTS_TRACEABILITY.md)。实现、性能和正式签收按各自证据列维护。C04 小语料中，预算打包丢失了一份排名已命中的必要资料，列入 Core-A 的成对来源与预算不足回归；真实供应商 tokenizer 和大语料盲测尚待完成。[实测样本](core/experiments/README.md)
+
+Core-A 首批应验证三个现存接缝：Job/步骤绑定的原子性、成员删除重加的代次围栏、PG 与 Blob 在同一恢复点的旧应用读回。Core-B/C 应补已发送但结果未知的调用处置、具名来源治理和真实适配器互操作。[统一验收规范](core/CORE_ACCEPTANCE_SPEC.md) 不改变上表的长稳和人工签收状态。

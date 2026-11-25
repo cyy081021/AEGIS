@@ -1,0 +1,474 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "AEGIS Core-A contracts v1",
+  "description": "Validate by the named $defs for the route and direction. Existing /v1 endpoints are outside this schema.",
+  "oneOf": [
+    {
+      "$ref": "#/$defs/definition"
+    },
+    {
+      "$ref": "#/$defs/publishDefinition"
+    },
+    {
+      "$ref": "#/$defs/startRun"
+    },
+    {
+      "$ref": "#/$defs/runAction"
+    },
+    {
+      "$ref": "#/$defs/gateDecision"
+    },
+    {
+      "$ref": "#/$defs/prepareSnapshot"
+    },
+    {
+      "$ref": "#/$defs/runAccepted"
+    },
+    {
+      "$ref": "#/$defs/snapshotReceipt"
+    }
+  ],
+  "$defs": {
+    "id": {
+      "type": "string",
+      "pattern": "^[1-9][0-9]{0,18}$",
+      "description": "Decimal positive PostgreSQL bigint. Application also checks <= 9223372036854775807."
+    },
+    "positive": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 2147483647
+    },
+    "digest": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "requestKey": {
+      "type": "string",
+      "pattern": "^[!-~]{1,128}$"
+    },
+    "sourceRef": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "id",
+            "sha256"
+          ],
+          "properties": {
+            "kind": {
+              "enum": [
+                "material",
+                "evidence"
+              ]
+            },
+            "id": {
+              "$ref": "#/$defs/id"
+            },
+            "sha256": {
+              "$ref": "#/$defs/digest"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "id",
+            "version"
+          ],
+          "properties": {
+            "kind": {
+              "enum": [
+                "artifact",
+                "asset",
+                "exploration",
+                "finding"
+              ]
+            },
+            "id": {
+              "$ref": "#/$defs/id"
+            },
+            "version": {
+              "$ref": "#/$defs/positive"
+            }
+          }
+        }
+      ]
+    },
+    "step": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "key",
+        "kind",
+        "needs",
+        "outputs"
+      ],
+      "properties": {
+        "key": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+        },
+        "kind": {
+          "enum": [
+            "material.import_ref@1",
+            "document.checksum@1",
+            "context.extract@1",
+            "evidence.propose_link@1",
+            "human.review_gate@1"
+          ]
+        },
+        "needs": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "step",
+              "port"
+            ],
+            "properties": {
+              "step": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+              },
+              "port": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+              }
+            }
+          },
+          "maxItems": 8,
+          "minItems": 0
+        },
+        "outputs": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+          },
+          "maxItems": 8,
+          "minItems": 1
+        }
+      }
+    },
+    "definition": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "contract_version",
+        "key",
+        "steps"
+      ],
+      "properties": {
+        "contract_version": {
+          "const": 1
+        },
+        "key": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+        },
+        "steps": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/step"
+          },
+          "maxItems": 32,
+          "minItems": 1
+        }
+      }
+    },
+    "publishDefinition": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "contract_version",
+        "key",
+        "steps",
+        "request_key"
+      ],
+      "properties": {
+        "contract_version": {
+          "const": 1
+        },
+        "key": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+        },
+        "steps": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/step"
+          },
+          "maxItems": 32,
+          "minItems": 1
+        },
+        "request_key": {
+          "$ref": "#/$defs/requestKey"
+        }
+      }
+    },
+    "startRun": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "contract_version",
+        "definition_id",
+        "version",
+        "material_id",
+        "request_key"
+      ],
+      "properties": {
+        "contract_version": {
+          "const": 1
+        },
+        "definition_id": {
+          "$ref": "#/$defs/id"
+        },
+        "version": {
+          "$ref": "#/$defs/positive"
+        },
+        "material_id": {
+          "$ref": "#/$defs/id"
+        },
+        "request_key": {
+          "$ref": "#/$defs/requestKey"
+        }
+      }
+    },
+    "runAction": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "action",
+        "expected_revision",
+        "request_key",
+        "reason"
+      ],
+      "properties": {
+        "action": {
+          "enum": [
+            "cancel",
+            "resume",
+            "retry"
+          ]
+        },
+        "expected_revision": {
+          "$ref": "#/$defs/positive"
+        },
+        "request_key": {
+          "$ref": "#/$defs/requestKey"
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000
+        }
+      }
+    },
+    "gateDecision": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "decision",
+        "expected_revision",
+        "request_key",
+        "rationale"
+      ],
+      "properties": {
+        "decision": {
+          "enum": [
+            "accept",
+            "return"
+          ]
+        },
+        "expected_revision": {
+          "$ref": "#/$defs/positive"
+        },
+        "request_key": {
+          "$ref": "#/$defs/requestKey"
+        },
+        "rationale": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000
+        },
+        "review_id": {
+          "$ref": "#/$defs/id"
+        }
+      }
+    },
+    "prepareSnapshot": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "contract_version",
+        "request_key",
+        "query",
+        "source_refs",
+        "purpose",
+        "retrieval_policy_version",
+        "model_profile_ref"
+      ],
+      "properties": {
+        "contract_version": {
+          "const": 1
+        },
+        "request_key": {
+          "$ref": "#/$defs/requestKey"
+        },
+        "query": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2048
+        },
+        "source_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/sourceRef"
+          },
+          "maxItems": 100,
+          "minItems": 0
+        },
+        "purpose": {
+          "enum": [
+            "document_check",
+            "evidence_review",
+            "material_qa"
+          ]
+        },
+        "retrieval_policy_version": {
+          "$ref": "#/$defs/positive"
+        },
+        "model_profile_ref": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "key",
+            "version"
+          ],
+          "properties": {
+            "key": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+            },
+            "version": {
+              "$ref": "#/$defs/positive"
+            }
+          }
+        }
+      }
+    },
+    "runAccepted": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "contract_version",
+        "id",
+        "state",
+        "revision",
+        "definition_version"
+      ],
+      "properties": {
+        "contract_version": {
+          "const": 1
+        },
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "state": {
+          "enum": [
+            "queued",
+            "running",
+            "waiting_review",
+            "blocked",
+            "cancelling",
+            "cancelled",
+            "failed",
+            "succeeded"
+          ]
+        },
+        "revision": {
+          "$ref": "#/$defs/positive"
+        },
+        "definition_version": {
+          "$ref": "#/$defs/positive"
+        }
+      }
+    },
+    "snapshotReceipt": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "contract_version",
+        "id",
+        "state",
+        "index_watermark",
+        "tokenizer_ref",
+        "budget",
+        "selected_count"
+      ],
+      "properties": {
+        "contract_version": {
+          "const": 1
+        },
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "state": {
+          "const": "ready"
+        },
+        "index_watermark": {
+          "type": "string",
+          "pattern": "^(0|[1-9][0-9]*)$"
+        },
+        "tokenizer_ref": {
+          "type": "string",
+          "minLength": 1
+        },
+        "budget": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "window",
+            "input_tokens",
+            "output_reserve",
+            "safety_margin",
+            "measurement"
+          ],
+          "properties": {
+            "window": {
+              "$ref": "#/$defs/positive"
+            },
+            "input_tokens": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "output_reserve": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "safety_margin": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "measurement": {
+              "enum": [
+                "exact",
+                "estimate"
+              ]
+            }
+          }
+        },
+        "selected_count": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    }
+  }
+}

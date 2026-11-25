@@ -8,3 +8,34 @@
 | 4 工作台正式验收 | C09、跨浏览器/无障碍、运行时性能、部署与用户验收 | 公共接口稳定且核心准入通过 | 设计评审、完整长稳结果、人工专业签收与发布决策分别归档 |
 
 本次完成的是已有公共 API 的前端 Preview。v0.4.0 的 2 小时和 4 小时长稳在后续获得明确安排时使用新输出目录执行。本阶段没有启动这两项任务。v0.5 的专业能力及 v0.7 领域适配保持独立审批；前端目录不创建执行能力。[技术债](TECHNICAL_DEBT.md)
+## Core-0 契约冻结与依赖
+
+本节追加于 v0.6 Preview 计划，基线 f4ac069。目标和差距状态分别见[目标架构](ARCHITECTURE_TARGET.md)、[差距审阅](ARCHITECTURE_GAP_ANALYSIS.md)。普通手册和文档问答是首批验收资料。本次切片限定当期实现和测量范围，最终平台能力仍以 ARCHITECTURE_TARGET 及 C01–C09 的完整判据为准。优先级表示实施依赖，验收结果按切片记录。[架构决策](adr/0007-core-completion-contracts.md) · [统一验收规范](core/CORE_ACCEPTANCE_SPEC.md)
+
+| 阶段 | 优先级与依赖 | 可独立验证的交付 |
+|---|---|---|
+| Core-A · 定义、资料上下文与人工门 | P0；以既有项目、WorkUnit、档案版本、授权及审计为根。C01 与 C04 分别开发，通过固定引用合流。 | 一个真实资料导入→校验/带出处的抽取摘要→证据关联草稿→具名门的本机运行。完成 v5→v6 历史升级、两套配对恢复、晚期 DDL 回滚与 17 页旧路径回归。 |
+| Core-B · 装配、提示与交互会话 | P0；消费 A 的来源契约、现有能力描述及明确的 Mock provider。先做 MF-01/PR-01，再做 RT-01/MP-01 的最小闭环。 | 至少三个角色在同一运行时处理普通问答、材料理解、证据复核；多轮消息和调用、checkpoint、拒绝/未知治理、用户自定义提示词差异及精确输入可读回。 |
+| Core-C · 受信接入与检索扩展 | P1；在 A 的身份代次及 B 的调用接口上实现 C05–C08 生命周期、C04 跨会话分层来源与真实 tokenizer。 | 固定普通资料完成签名/撤回、MCP 断线与回收、供应商能力协商与参数对照。真实输入预算及盲评检索 Benchmark 分开验收。 |
+| Core-D · 平台完整性与前端验收 | P1；版本与字段稳定后，C01 完成通用文档工作流扩展、C02 完成连续交互恢复；C09 针对每阶段小步接入。 | 17 页保持兼容，按模块上线 Studio 和 Inspector。独立做跨浏览器/无障碍、真实身份部署、容量、整链恢复和后续被授权的长稳；再交专业人员签收。 |
+
+### Core-A 开发范围
+
+1. **A1 迁移和围栏**。新增 v6 SQL，项目内外键、索引、版本唯一键、成员代次与删除墓碑。先从 f4ac069 建历史 v5 库与 Blob；验证迁移失败完全回滚和独立恢复。旧 API 写入成员也触发代次变化。验收时做一次撤权、同角色重加、旧 attempt 到达的 ABA 竞争。
+2. **A2 定义与 Job 接缝**。一个固定类型目录、不可变定义和实例/步骤/检查点表。支持发布新定义版本、并行校验与抽取汇合、具名人工门、取消／阻塞／重试；工作单元只执行现有普通材料摘要。受管 Job 的产生与步骤绑定在同一事务，既有手工领取及后台扫描走同一权限围栏。输入输出类型与依赖以[样例](core/contracts/document-check.v1.json)为准。
+3. **A3 Context P0 切片**。固定版本/摘要读取、可复核的检索计划和索引水位；在自制资料使用 PG 精确/全文/描述性一跳检索。采用受限的大文件流式摘录、原文/转换/摘要/元数据投影、测试 tokenizer 预算、可审计选集、prepared 快照及按项目读取。A 阶段没有新增模型外呼，实际调用 ledger 接缝在 B 启用，A 只验 prepared。B/C 继续承担多轮历史、跨会话私有摘要和真实供应商 tokenizer。
+4. **A4 打通纵向流程与验证**。新功能经版本化发现开放；保留现有 17 页以及公开只读事件游标。仅为 Catalog 的 run 详情和 Inspector 的新快照增加最小组件，旧服务与功能关闭时仍可操作。真实 Go+PG+浏览器证明一次成功、一次拒绝/退回、API 兼容和重启续读，短批次报告和实际命令写到独立输出目录。
+
+### Core-A 的源码接触面
+
+| 现有入口／文件 | 预期改动及不能破坏的旧行为 |
+|---|---|
+| [schema.go](../internal/bootstrap/schema.go)、[v2 Job 约束](../internal/bootstrap/migrations/002_jobs_v2.sql)、[v5 授权约束](../internal/bootstrap/migrations/005b_agent_caps.sql) | 在 steps 列表追加 v6 及 checkSchema 的结构校验；旧迁移文件只作为依据。用新增的 v6 文件实现表与触发器。 |
+| [catalog.go](../internal/catalog/catalog.go)、[access.go](../internal/platform/access.go) | Grant、Authorize 及成员行锁是权限接缝。新对象验证成员代次；保留项目事务审计和现行事件顺序。 |
+| [queue.go](../internal/workflow/queue.go)、[transitions.go](../internal/workflow/transitions.go)、[scheduler.go](../internal/workflow/scheduler.go)、[workflow.go](../internal/workflow/workflow.go) | 复用入队、attempt、租约和 terminal 检查；在绑定 Job 上额外校验原主体。新增工作流定义与协调代码放在 workflow 模块内独立文件。旧无绑定 Job 的调度与返回保持兼容。 |
+| [agentconfig.go](../internal/agentconfig/agentconfig.go)、[stream.go](../internal/artifact/stream.go)、[store.go](../internal/research/store.go)、[graph.go](../internal/server/graph.go) | 作为现有来源读取与语义依据。在拟新增 internal/contextmanager 实现编排与索引；抽取可共用固定读取接口时保持旧 Build、StreamTo、Review/Accept 和图边的行为。 |
+| [server.go](../internal/server/server.go)、[discovery.go](../internal/server/discovery.go)、[context_contract.go](../internal/server/context_contract.go)、[main.go](../cmd/aegis/main.go) | 在新 Go 文件注册 workflow-definitions、workflow-runs、context-snapshots 路由，装配服务和特性状态；旧路由、错误及部署权限原样测试。 |
+| [archive/index.tsx](../frontend/src/archive/index.tsx)、[api.ts](../frontend/src/api.ts)、[shared.tsx](../frontend/src/shared.tsx)、[events.ts](../frontend/src/events.ts) | 用独立子组件消费新增投影；继续复用现有查询、错误、事件和撤权处理。保留真实来源披露，界面不自行推导授权。 |
+| [migration_v5.py](../integration/migration_v5.py)、[kernel_cases.py](../integration/kernel_cases.py)、[context_contract_v041.py](../integration/context_contract_v041.py)、[workbench_browser_v06.py](../integration/workbench_browser_v06.py) | 新增隔离的 Core-A 迁移、故障和浏览器用例，沿用旧夹具与短回归作为对照。禁止覆盖既有验收/测量归档。 |
+
+**准入与交付边界**：Core-0 提交即可进入 Core-A 的独立设计评审和估算；本提交只冻结本轮工程建议。Core-A 达到 A1–A4 实测条件后才登记已实现切片。尚未实现的核心差距、专业能力主线、2 小时和 4 小时长稳及人工签收继续独立记录。

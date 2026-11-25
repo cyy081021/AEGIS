@@ -15,3 +15,18 @@
 | C09 浏览器与运行接入 | 已接入公共查询、工作台页面与本机身份网关 | 生产部署身份、持续无障碍与跨浏览器验收、端到端容量和长时稳定性 |
 
 维护者改变某项状态时应附实现提交、测试命令、故障边界及原始证据。专业签收由具名研究人员提出。[补全计划](CORE_COMPLETION_PLAN.md)
+## Core-0 源码依赖复核（f4ac069）
+
+| 差距 | 实际入口与约束 | 上游依赖 → 下游消费者 | 本次冻结的完成门 |
+|---|---|---|---|
+| C01 | [Dispatch](../internal/workflow/scheduler.go) → [ClaimNext](../internal/workflow/queue.go) → [Complete/finish](../internal/workflow/transitions.go)。一项 Job 对一份材料，缺步骤和定义。 | 既有成员、Job、审计；固定来源 → 工作流投影 | WF-01 在实库验证确定性依赖、幂等、检查点、人工门、恢复。 |
+| C02 | [Manager.Start](../internal/agentruntime/manager.go) → [execute/invoke/recover](../internal/agentruntime/run.go)；[两个子表](../internal/bootstrap/migrations/005c_agent_sessions.sql)各以 session_id 作 PK。 | C03/C04、Prompt、C08 → Agent Console | RT-01 多轮消息、独立调用、崩溃不重放、旧档案兼容。 |
+| C03 | [ResolveComponents/Build](../internal/agentconfig/agentconfig.go)组装既有 profile/component，未持久化独立实例清单。 | 固定组件、Prompt、C05/C08 描述 → C02 | MF-01 三个角色复用、变更一个组件可解释，授权与意图分开。 |
+| C04 | [readRef/Compile](../internal/agentconfig/agentconfig.go)按显式来源和字节预算；[StreamTo](../internal/artifact/stream.go)可验证原件；[历史视图](../internal/server/context_contract.go)只投影已存档字段。 | 档案、版本、访问控制、模型窗口 → C01/C02/Inspector | CX-01 按版本命中、支持/反驳共存、准确来源、token 守界、权限变更及跨会话事实可核对。 |
+| C05 | [RegisterDefaults/GrantEpoch](../internal/agentcap/registry.go)核对编译期清单和独立 grant；依赖字段存在，缺生命周期解析。 | 可信发布、权限 → C03/C06/C07 | CAP-01 依赖冲突、撤回和过时代次拒绝。 |
+| C06 | [Skill 资源与摘要](../internal/agentcap/mcp.go)为内嵌固定内容，缺受信分发/轮换。 | C05、签名信任根 → 只读档案处理 | SK-01 签名、篡改、撤回及双版本出处实证。 |
+| C07 | [Run](../internal/agentcap/run.go) → [ServeMCP](../internal/agentcap/mcp.go)；[ProbeMCPKey](../internal/agentcap/probe.go)走固定本机只读处理链。 | C05/C06、资源约束 → C02 | MCP-01 多适配器兼容、功能健康、断线及回收。 |
+| C08 | [NewProviders/localModel.Invoke](../internal/agentruntime/provider.go)限定 Mock 和本机；固定响应协议与参数。 | 模型目录和 Prompt → C02/C04 | MP-01 参数协商、真实与模拟互操作、独立拒绝/未知、离线回放。 |
+| C09 | [工作台导航](../frontend/src/navigation.ts)、[身份与页面](../frontend/src/main.tsx)、[事件](../frontend/src/events.ts)、[网关](../frontend/gateway.mjs)已通过本机 Preview；托管/SSO、跨浏览器、容量和长稳待验。 | 所有版本化公开投影 → 17 页和可选 Studio | UI-01 旧/新服务兼容、撤权、事件恢复、可访问性、部署范围、实际性能证据。 |
+
+核心阶段目标分别由[实施计划](CORE_COMPLETION_PLAN.md)和[验收规范](core/CORE_ACCEPTANCE_SPEC.md)承接；本轮没有关闭上述任何差距。

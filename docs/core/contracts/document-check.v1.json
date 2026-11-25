@@ -1,0 +1,70 @@
+{
+  "contract_version": 1,
+  "key": "ordinary-document-check",
+  "steps": [
+    {
+      "key": "import",
+      "kind": "material.import_ref@1",
+      "needs": [],
+      "outputs": [
+        "material_ref"
+      ]
+    },
+    {
+      "key": "verify",
+      "kind": "document.checksum@1",
+      "needs": [
+        {
+          "step": "import",
+          "port": "material_ref"
+        }
+      ],
+      "outputs": [
+        "verified_material"
+      ]
+    },
+    {
+      "key": "summary",
+      "kind": "context.extract@1",
+      "needs": [
+        {
+          "step": "import",
+          "port": "material_ref"
+        }
+      ],
+      "outputs": [
+        "cited_excerpt"
+      ]
+    },
+    {
+      "key": "evidence",
+      "kind": "evidence.propose_link@1",
+      "needs": [
+        {
+          "step": "verify",
+          "port": "verified_material"
+        },
+        {
+          "step": "summary",
+          "port": "cited_excerpt"
+        }
+      ],
+      "outputs": [
+        "evidence_proposal"
+      ]
+    },
+    {
+      "key": "review",
+      "kind": "human.review_gate@1",
+      "needs": [
+        {
+          "step": "evidence",
+          "port": "evidence_proposal"
+        }
+      ],
+      "outputs": [
+        "gate_decision"
+      ]
+    }
+  ]
+}
