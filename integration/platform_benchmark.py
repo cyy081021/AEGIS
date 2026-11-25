@@ -76,6 +76,7 @@ def run_benchmark(args):
         with acceptance.database(tmp) as (dsn, sql, restart):
             binary = tmp / "aegis"
             acceptance.run(["go", "build", "-o", binary, "./cmd/aegis"], cwd=ROOT)
+            result["version"]=acceptance.run([binary,"version"]).stdout.strip()
             # The scheduler identity is internal-only (and is granted project
             # editor role below); external benchmark calls use the owner token.
             tokens = {"owner": secrets.token_urlsafe(32)}

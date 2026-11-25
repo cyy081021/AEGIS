@@ -40,3 +40,26 @@ go test ./internal/workflow -run '^$' -bench BenchmarkMock -benchmem -benchtime 
 ## 人工专业验收
 
 验收人使用两种项目角色走一遍示例，从快照中找到证据的原始材料，再对照审计定位提交、领取和完成者。对恢复前后的材料摘要做独立计算，核实重放只产生一次完成事件。记录测试版本、环境、审核人、日期、通过项和遗留意见。模拟器输出只验证输入一致性，安全发现的专业结论需另行提供领域证据。本轮签收状态见验证记录。
+
+## v0.2.0 图与平台基准
+
+图基准在一个本地临时 PostgreSQL 集群和活跃数据库中依次跑完 12 格；每格创建新项目，但不重启数据库。节点数为 100、1,000、10,000，并发为 1、4、8、16。每格通过 SQL 预置一半 asset、一半 exploration 节点、`N-2` 条固定端点版本的边和 `N/2` 条 observation/evidence 关联；该 SQL 夹具、约束检查及 `ANALYZE` 均在 HTTP 计时窗口之外。每项操作采 100 个客户端单调时钟往返样本，以最近秩计算 P50/P95/P99 和操作吞吐。操作包括创建、读取、更新、邻接查询、证据分页和逻辑归档。读取是 viewer GET 请求，不执行写审计；其延迟不包含审计写入。各格执行正确性断言，失败时采集器以非零退出。
+
+平台基准沿用 v0.1.1 中持久化入队、领取竞争、自动处理端到端延迟和吞吐的计时边界。配对基线从提交 `f2e4f13` 用 `git archive` 导出临时源码快照，在相同环境中运行同一平台采集命令。领取尝试吞吐包括预期的 409；成功领取吞吐只计算赢家。自动处理端到端时间从入队请求开始至首次观察到 `succeeded`，包括排队和轮询发现延迟。配对实测仅描述两次运行的差异，不能证明某项代码改动导致了差异。
+
+在 AEGIS 仓库根目录使用 Bash 运行三项采集：
+
+```sh
+mkdir -p docs/benchmarks
+python3 integration/research_benchmark.py --samples 100 > docs/benchmarks/v020-graph.json
+python3 integration/platform_benchmark.py --jobs 120 --concurrency 8 --claim-rounds 12 --claim-contenders 16 > docs/benchmarks/v020-queue.json
+
+baseline=$(mktemp -d)
+trap 'rm -rf "$baseline"' EXIT
+git archive --format=tar f2e4f13 | tar -xf - -C "$baseline"
+(cd "$baseline" && python3 integration/platform_benchmark.py --jobs 120 --concurrency 8 --claim-rounds 12 --claim-contenders 16) > docs/benchmarks/v011-paired.json
+
+python3 integration/benchmark_report.py
+```
+
+生成器默认从 `docs/benchmarks` 读取输入并将报告写回该目录，不需要仓库外的文件。传入 `--source-dir PATH` 时可从临时目录读取，并将 JSON 证据复制到 `docs/benchmarks`；源与目标相同时会跳过复制。生成前它会校验 12 格、六项操作样本及配对负载/环境和正确性。报告包含源 JSON 的 SHA-256。100 个样本只给出描述性分位数，不构成置信区间。结果仅代表本次单机 WSL2 与隔离数据库配置，不是生产环境性能承诺或服务级目标。

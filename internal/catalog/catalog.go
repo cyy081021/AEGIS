@@ -3,6 +3,7 @@ package catalog
 
 import (
 	"context"
+	"crypto/sha256"
 	"database/sql"
 
 	"errors"
@@ -25,6 +26,7 @@ type Material struct {
 	ID       int64      `json:"id"`
 	Name     string     `json:"name"`
 	Body     string     `json:"body"`
+	SHA256   string     `json:"sha256"`
 	Evidence []Evidence `json:"evidence"`
 }
 
@@ -227,6 +229,7 @@ func (s Store) Show(ctx context.Context, project int64) (Snapshot, error) {
 		}
 		m.Evidence = []Evidence{}
 		byID[m.ID] = len(out.Materials)
+		m.SHA256 = fmt.Sprintf("%x", sha256.Sum256([]byte(m.Body)))
 		out.Materials = append(out.Materials, m)
 	}
 	if err = rows.Err(); err != nil {

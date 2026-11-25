@@ -37,8 +37,9 @@ type Workflows interface {
 }
 type EventReader func(context.Context, int64, int64) ([]platform.Event, error)
 type endpoint func(*http.Request) (any, error)
+type routeAdder func(string, int, endpoint)
 
-func New(c Catalog, jobs Workflows, events EventReader, actors Identities) http.Handler {
+func New(c Catalog, jobs Workflows, events EventReader, actors Identities, db *sql.DB) http.Handler {
 	mux := http.NewServeMux()
 	add := func(pattern string, status int, fn endpoint) {
 		mux.HandleFunc(pattern, func(w http.ResponseWriter, r *http.Request) {
@@ -61,6 +62,9 @@ func New(c Catalog, jobs Workflows, events EventReader, actors Identities) http.
 		})
 	}
 	const path = "/v1/projects/{project}"
+	registerArtifacts(add, db)
+	registerGraphs(add, db)
+	registerFindings(add, db)
 	add("POST /v1/projects", 201, func(r *http.Request) (any, error) {
 		var v struct{ Name string }
 		if err := decode(r, &v); err != nil {

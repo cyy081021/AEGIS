@@ -33,4 +33,24 @@
 
 任务创建支持可选的 Idempotency-Key 请求头。任务对象多出 revision 字段。任务路径下新增 POST /cancel、/block、/resume、/retry，均要求当前 revision 和 editor 权限；POST /fail 要求当前 attempt 和 editor 权限。成功返回 204。按 ID 领取、完成与查询的原路径保留。成员接口额外接受保留的服务身份 @aegis.scheduler。[完整状态表与重放语义](WORKFLOW_SPEC.md)
 
-服务启动要求 schema v2。aegis migrate 和兼容入口 aegis init 共用迁移逻辑；aegis serve 只读检查版本。aegis version 打印应用版本。
+v0.1.1 服务要求 schema v2。aegis migrate 和兼容入口 aegis init 共用迁移逻辑；aegis serve 只读检查版本。aegis version 打印应用版本。
+
+## v0.2.0 研究状态 API
+
+服务要求 schema v3。路径前缀 `P=/v1/projects/{project}`，身份认证和项目角色沿用 v0.1.1。下表的 `F=P/findings/{finding}`。材料快照新字段 sha256 是正文 UTF-8 的小写十六进制摘要。[制品接口与大小限制](ARTIFACTS.md) · [双图、CRUD、关系与游标](GRAPHS.md)
+
+| 方法与路径 | 请求或返回 | 最低角色 |
+| --- | --- | --- |
+| POST P/evidence-links | evidence_id、observation_id、observation_version，返回 201 和 id | editor |
+| GET P/evidence-links；GET P/evidence-links/{id} | 分页或详情，保留引用的观察版本 | viewer |
+| POST P/findings | goal_id、goal_version、conclusion_id、conclusion_version，创建 candidate，revision=1，返回 201 和 id | editor |
+| GET P/findings；GET F | 活动记录分页或单项详情。单项详情也可读取已归档记录 | viewer |
+| POST F/reviews | revision、status、rationale、可选 link_id，返回 201 和复核 id，Finding revision 加一 | owner |
+| GET F/reviews | 含复核人、状态、理由、证据链接、关系 edge_id、时间和生效 revision 的只增历史 | viewer |
+| POST F/acceptances | revision、review_id、rationale，需匹配当前 confirmed 复核，返回 201 和验收 id | owner |
+| GET F/acceptances | 历史验收及固定 goal_id、goal_version，current 表示该 Finding 的复核仍有效 | viewer |
+| DELETE F | JSON 请求体含 revision，归档成功返回 204 | owner |
+
+Finding 的状态为 candidate、confirmed、refuted、insufficient。后面三种状态只能由复核写入。confirmed 和 refuted 都要求非空 link_id，且该链接与 Finding 位于同项目。链接所指的观察版本必须通过有向边连接到该 Finding 固定的结论版本。confirmed 要求 supports，refuted 要求 contradicts。服务将所用 edge_id 与判断一起保存。建立链接时观察必须属于 exploration、类型为 observation，且该观察版本所引制品的原始材料必须等于证据所属材料。理由非空且不超过 4,000 字节。每次复核都可保留此前相反的判断。goal acceptance 只对指定 goal 版本和 Finding 的该次复核生效，其他目标及任务状态独立计算。
+
+上述列表使用 after（排他 ID，默认 0）和 limit（1–100，默认 50），返回 items 和 next_after。分页为按页读取当前状态，持续并发写入时需要审计记录或重读来核对完整档案。无效引用、类型或缺证据返回 400，重名/重复绑定、过期 revision 或验收当前性冲突返回 409，角色不足返回 403，项目内按 ID 查无单项返回 404。修改、历史和审计同事务提交。

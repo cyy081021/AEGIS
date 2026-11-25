@@ -1,4 +1,4 @@
-"""Upgrade a real dcb09c4 database. Only the private test cluster is modified."""
+"""Upgrade a real v1 database through v3 and read its historical v1 restore."""
 import hashlib
 import json
 import os
@@ -85,11 +85,12 @@ def exercise(tmp, dsn, sql):
     rejected([new,"migrate"],env,"jobs_scan_idx")
     check(sql("SELECT version FROM aegis_version"),"1")
     check(sql("SELECT count(*) FROM information_schema.columns WHERE table_schema=current_schema() AND table_name='jobs' AND column_name IN ('revision','request_actor','request_key')"),"0")
+    check(sql("SELECT count(*) FROM information_schema.tables WHERE table_schema=current_schema() AND table_name IN ('artifacts','artifact_versions','graph_nodes','findings')"),"0")
     check(history(sql),before)
     sql("DROP TABLE collision")
     run([new,"migrate"],env=env)
     run([new,"init"],env=env)
-    check(sql("SELECT version FROM aegis_version"),"2")
+    check(sql("SELECT version FROM aegis_version"),"3")
     check(history(sql,v2=True),before)
     check(sql("SELECT count(*) FROM jobs WHERE revision=0 AND request_key IS NULL AND request_actor IS NULL"),"3")
     with service(new,env) as url:
@@ -101,7 +102,7 @@ def exercise(tmp, dsn, sql):
         must(api,"editor","POST",f"{p}/jobs/{jobs[0]}/claim")
         new_id=must(api,"editor","POST",p+"/jobs",{"material_id":m},201)["id"]
         if new_id<=max(jobs):raise AssertionError("sequence failed to advance")
-    print("PASS legacy v1 API data, rollback on late DDL failure, v2 upgrade/replay, migrated roles and new writes")
+    print("PASS legacy v1 API data, rollback on late DDL failure, v1-to-v3 upgrade/replay, migrated roles and new writes")
 
     sql("CREATE DATABASE restored")
     restored=dsn.replace("dbname=postgres","dbname=restored")
@@ -118,7 +119,7 @@ def exercise(tmp, dsn, sql):
     print("PASS separate v1 backup restore including old service, evidence, jobs, roles and audit history")
 
     sql("ALTER TABLE jobs DROP CONSTRAINT jobs_project_id_material_id_fkey")
-    rejected([new,"serve"],env,"schema version 2 is incomplete")
+    rejected([new,"serve"],env,"schema version 3 is incomplete")
     sql("ALTER TABLE aegis_version DROP CONSTRAINT aegis_version_version_check; UPDATE aegis_version SET version=99")
     for cmd in ("serve","migrate"):
         rejected([new,cmd],env,"unsupported AEGIS schema version 99")

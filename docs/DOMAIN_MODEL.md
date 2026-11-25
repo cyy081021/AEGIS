@@ -27,7 +27,22 @@ HTTP bearer token 映射到稳定 actor ID；服务端将 actor 注入请求上�
 
 owner 角色不能通过成员授予操作降级。项目创建、成员变更、材料/证据变更及工作流状态变更均写入审计记录，并与对应写操作处于同一事务。
 
-## 长期领域方向
+## v0.2.0 研究档案
+
+| 实体 | 身份与归属 | 版本、引用与读取 |
+| --- | --- | --- |
+| Artifact / ArtifactVersion | 同项目 Material 下的具名制品 | 版本编号从 1 开始；保存原始字节、文件名、摘要、写入时间 |
+| Asset node | 组件或文档，项目、图、种类和 key 唯一 | 每版标签和制品版本固定，描述包含、依赖和文档关系 |
+| Exploration node | 目标、观察、事实、假设或结论 | 独立命名空间与关系词汇；版本固定引用制品，归档后历史可读 |
+| Edge | 项目内同图、两端版本和种类 | 不可变描述，可按方向分页查询 |
+| ObservationEvidence | 一条原有 Evidence 与一个 observation 版本 | 二者须追溯到相同项目中的同一 Material |
+| Finding | 同项目内 goal 版本和 conclusion 版本构成唯一对 | 新建为 candidate，revision 用于并发复核与归档 |
+| Review | owner 对指定 Finding revision 的具名判断 | 新状态、证据链接、匹配结论版本的支持或反驳关系、理由和发生时间只增保存 |
+| GoalAcceptance | owner 引用当前确认判断的显式验收 | 同一复核只接受一次；后续复核或归档后保留历史，current=false |
+
+项目沿用原 Project 和 members 作为权限边界，旧材料和证据按需绑定新档案。升级不会从旧任务结果自动生成发现。研究图、制品、判断和复核的用途见 [ADR 0003](adr/0003-research-state.md)。
+
+## 初始方案的长期领域方向（v0.1 基线）
 
 目标仍是支持经授权的防御性安全研究，而不是把 v0.1 模拟任务作为产品边界。长期模型应分别表达：
 

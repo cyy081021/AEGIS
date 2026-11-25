@@ -1,0 +1,104 @@
+{
+  "benchmark": "AEGIS platform",
+  "boundaries": {
+    "claim_contention": "simultaneous by-ID POST /jobs/{id}/claim calls in each round against one queued job per round with automatic workers stopped; records request latencies, HTTP statuses and one winner per round",
+    "enqueue_latency": "client monotonic time immediately before POST /jobs through complete 201 response; includes loopback HTTP, auth, DB transaction and audit commit",
+    "processing_latency": "client monotonic time immediately before each processing-phase enqueue POST through first GET /jobs response observing succeeded; includes enqueue response, queue wait, worker claim/execute/complete and polling detection delay",
+    "throughput": "processing-phase job count divided by wall time from first enqueue request start through last observed successful completion"
+  },
+  "correctness": {
+    "all_processing_results_match": true,
+    "audit_event_counts": {
+      "workflow.claim": 120,
+      "workflow.complete": 120,
+      "workflow.enqueue": 120
+    },
+    "database_counts": {
+      "queued_or_running_or_succeeded_jobs": 120,
+      "succeeded": 120,
+      "wrong_result": 0
+    },
+    "duplicate_successes": 0,
+    "exactly_once_successes": true,
+    "expected_result": "sha256:e65c89151851c1ddac8f4db68536921df5edbfae009a9673ba896d60c65dc21e",
+    "isolated_api_project_counts": {
+      "claim_events": 12,
+      "distinct_claimed_jobs": 12,
+      "enqueue_events": 132,
+      "jobs": 132
+    },
+    "processing_jobs": 120,
+    "scheduler_audit_counts": {
+      "claims": 120,
+      "completions": 120,
+      "distinct_claimed_jobs": 120,
+      "distinct_completed_jobs": 120
+    },
+    "unique_processing_job_ids": 120
+  },
+  "environment": {
+    "cpu_count": 32,
+    "database": "temporary PostgreSQL cluster; private Unix socket only",
+    "go": "go version go1.26.8 linux/amd64",
+    "os": "posix",
+    "platform": "linux",
+    "postgresql": "PostgreSQL 18.6 (Ubuntu 18.6-0ubuntu0.26.04.1) on x86_64-pc-linux-gnu, compiled by gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0, 64-bit",
+    "python": "3.14.4",
+    "service_bind": "127.0.0.1 ephemeral port"
+  },
+  "measurements": {
+    "automatic_processing_end_to_end_ms": {
+      "count": 120,
+      "mean": 285.298,
+      "p50": 285.609,
+      "p95": 316.052,
+      "p99": 322.612
+    },
+    "contention": {
+      "attempts": 192,
+      "attempts_per_second": 335.502,
+      "one_winner_in_every_round": true,
+      "request_latency_ms": {
+        "count": 192,
+        "mean": 23.311,
+        "p50": 18.578,
+        "p95": 50.283,
+        "p99": 52.647
+      },
+      "rounds": 12,
+      "status_counts": {
+        "200": 12,
+        "409": 180
+      },
+      "successful_claims_per_second": 20.969,
+      "winner_count": 12
+    },
+    "db_enqueue_to_terminal_update_ms": {
+      "count": 120,
+      "mean": 154.349,
+      "p50": 149.576,
+      "p95": 197.393,
+      "p99": 199.285
+    },
+    "enqueue_requests_finished_seconds_from_first_start": 0.270922,
+    "persisted_enqueue_api_latency_ms": {
+      "count": 120,
+      "mean": 14.27,
+      "p50": 11.065,
+      "p95": 50.73,
+      "p99": 54.623
+    },
+    "persisted_enqueue_throughput_jobs_per_second": 542.22,
+    "processing_throughput_jobs_per_second": 250.178,
+    "processing_window_seconds": 0.479658
+  },
+  "version": "0.2.0",
+  "workload": {
+    "claim_contenders_per_round": 16,
+    "claim_rounds": 12,
+    "enqueue_concurrency": 8,
+    "fixed_task_body_bytes": 52,
+    "jobs": 120,
+    "worker_count": 4
+  }
+}

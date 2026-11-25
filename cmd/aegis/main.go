@@ -29,7 +29,7 @@ func main() {
 }
 func run() error {
 	if len(os.Args) == 2 && os.Args[1] == "version" {
-		fmt.Println("0.1.1")
+		fmt.Println("0.2.0")
 		return nil
 	}
 	if len(os.Args) != 2 || (os.Args[1] != "init" && os.Args[1] != "migrate" && os.Args[1] != "serve") {
@@ -80,7 +80,7 @@ func run() error {
 	if err != nil || !net.ParseIP(host).IsLoopback() {
 		return errors.New("AEGIS_ADDR requires a numeric loopback address and port")
 	}
-	api := server.New(catalog.Store{DB: db}, workflow.Store{DB: db}, func(ctx context.Context, p, a int64) ([]platform.Event, error) { return platform.Events(ctx, db, p, a) }, ids)
+	api := server.New(catalog.Store{DB: db}, workflow.Store{DB: db}, func(ctx context.Context, p, a int64) ([]platform.Event, error) { return platform.Events(ctx, db, p, a) }, ids, db)
 	srv := http.Server{Addr: addr, Handler: api, ReadHeaderTimeout: 5 * time.Second, ReadTimeout: 15 * time.Second, WriteTimeout: 25 * time.Second, IdleTimeout: 30 * time.Second, MaxHeaderBytes: 32 << 10}
 	listener, err := net.Listen("tcp", addr)
 	if err != nil {
