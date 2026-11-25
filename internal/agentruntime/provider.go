@@ -1,0 +1,165 @@
+// Package agentruntime orchestrates explicit, project-scoped archive requests.
+package agentruntime
+
+import (
+	"bytes"
+	"context"
+	"crypto/sha256"
+	"encoding/hex"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"io"
+	"net"
+	"net/http"
+	"net/url"
+	"strings"
+	"time"
+)
+
+type Message struct {
+	Role    string `json:"role"`
+	Content string `json:"content"`
+}
+type Draft struct {
+	Summary   string `json:"summary"`
+	Citations []int  `json:"citations"` // One-based positions in the pinned source list.
+}
+type Provider interface {
+	Identity() string
+	Invoke(context.Context, []Message, int) (Draft, error)
+}
+type Providers map[string]Provider
+
+var errRefused = errors.New("provider refused the invocation")
+var errOutput = errors.New("invalid structured draft")
+var ErrBusy = errors.New("archive session capacity exhausted")
+
+func hash(data []byte) string { h := sha256.Sum256(data); return hex.EncodeToString(h[:]) }
+
+type mockProvider string
+
+func (p mockProvider) Identity() string { return string(p) }
+func (p mockProvider) Invoke(ctx context.Context, messages []Message, count int) (Draft, error) {
+	if err := ctx.Err(); err != nil {
+		return Draft{}, err
+	}
+	switch p {
+	case "mock-refuse":
+		return Draft{}, errRefused
+	case "mock-error":
+		return Draft{}, errors.New("mock service unavailable")
+	case "mock-invalid":
+		return Draft{}, errOutput
+	case "mock-wait":
+		<-ctx.Done()
+		return Draft{}, ctx.Err()
+	}
+	payload, _ := json.Marshal(messages)
+	refs := make([]int, count)
+	for i := range refs {
+		refs[i] = i + 1
+	}
+	return Draft{Summary: fmt.Sprintf("%s archive draft for %d sources, input SHA-256 %s", p, count, hash(payload)), Citations: refs}, nil
+}
+
+// NewProviders accepts an optional deployment-owned numeric loopback address. Project data cannot
+// choose a URL, redirect the client, or grant additional model or tool permissions.
+func NewProviders(endpoint, model string, fixtures bool) (Providers, error) {
+	ps := Providers{"mock-v1": mockProvider("mock-v1"), "mock-v2": mockProvider("mock-v2")}
+	if fixtures {
+		for _, key := range []string{"mock-refuse", "mock-error", "mock-invalid", "mock-wait"} {
+			ps[key] = mockProvider(key)
+		}
+	}
+	if endpoint == "" && model == "" {
+		return ps, nil
+	}
+	u, err := url.Parse(endpoint)
+	if err != nil || u.Scheme != "http" || u.User != nil || u.RawQuery != "" || u.Fragment != "" ||
+		u.Path != "/v1/chat/completions" || !net.ParseIP(u.Hostname()).IsLoopback() || u.Port() == "" || strings.TrimSpace(model) == "" || len(model) > 200 {
+		return nil, errors.New("local provider requires an explicit loopback chat-completions endpoint and model identity")
+	}
+	ps["local"] = &localModel{endpoint, model, &http.Client{Transport: &http.Transport{DisableKeepAlives: true, ResponseHeaderTimeout: 110 * time.Second},
+		CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}}
+	return ps, nil
+}
+
+type localModel struct {
+	endpoint, model string
+	client          *http.Client
+}
+
+func (p *localModel) Identity() string { return p.model }
+
+func (p *localModel) Invoke(ctx context.Context, messages []Message, count int) (Draft, error) {
+	schema := map[string]any{"type": "object", "additionalProperties": false, "required": []string{"summary", "citations"},
+		"properties": map[string]any{"summary": map[string]any{"type": "string", "minLength": 1, "maxLength": 360},
+			"citations": map[string]any{"type": "array", "minItems": 1, "maxItems": count, "items": map[string]any{"type": "integer", "minimum": 1, "maximum": count}}}}
+	payload, err := json.Marshal(map[string]any{"model": p.model, "messages": messages, "stream": false, "temperature": 0, "max_tokens": 768,
+		"response_format": map[string]any{"type": "json_schema", "json_schema": map[string]any{"name": "archive_draft", "strict": true, "schema": schema}}})
+	if err != nil {
+		return Draft{}, err
+	}
+	req, err := http.NewRequestWithContext(ctx, http.MethodPost, p.endpoint, bytes.NewReader(payload))
+	if err != nil {
+		return Draft{}, err
+	}
+	req.Header.Set("Content-Type", "application/json")
+	resp, err := p.client.Do(req)
+	if err != nil {
+		return Draft{}, err
+	}
+	defer resp.Body.Close()
+	if resp.StatusCode != http.StatusOK {
+		return Draft{}, fmt.Errorf("provider HTTP status %d", resp.StatusCode)
+	}
+	data, err := io.ReadAll(io.LimitReader(resp.Body, 65537))
+	if err != nil {
+		return Draft{}, err
+	}
+	if len(data) > 65536 {
+		return Draft{}, errOutput
+	}
+	var envelope struct {
+		Model   string `json:"model"`
+		Choices []struct {
+			Finish  string `json:"finish_reason"`
+			Message struct {
+				Content   string
+				Refusal   string
+				ToolCalls []json.RawMessage `json:"tool_calls"`
+			}
+		}
+	}
+	if json.Unmarshal(data, &envelope) != nil || len(envelope.Choices) != 1 {
+		return Draft{}, errOutput
+	}
+	result := envelope.Choices[0]
+	if result.Message.Refusal != "" || result.Finish == "content_filter" {
+		return Draft{}, errRefused
+	}
+	if envelope.Model != "" && envelope.Model != p.model {
+		return Draft{}, errOutput
+	}
+	if result.Finish != "stop" || len(result.Message.ToolCalls) != 0 {
+		return Draft{}, errOutput
+	}
+	return decodeDraft(result.Message.Content, count)
+}
+func decodeDraft(s string, count int) (Draft, error) {
+	var d Draft
+	dec := json.NewDecoder(strings.NewReader(s))
+	dec.DisallowUnknownFields()
+	if dec.Decode(&d) != nil || dec.Decode(new(any)) != io.EOF || strings.TrimSpace(d.Summary) == "" || len([]rune(d.Summary)) > 2000 || len(d.Citations) == 0 || len(d.Citations) > count {
+		return Draft{}, errOutput
+	}
+	seen := map[int]bool{}
+	for _, n := range d.Citations {
+		if n < 1 || n > count || seen[n] {
+			return Draft{}, errOutput
+		}
+		seen[n] = true
+	}
+	return d, nil
+}

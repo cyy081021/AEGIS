@@ -13,6 +13,8 @@ import (
 	"strings"
 	"time"
 
+	"github.com/cyy081021/AEGIS/internal/agentcap"
+	"github.com/cyy081021/AEGIS/internal/agentruntime"
 	"github.com/cyy081021/AEGIS/internal/artifact"
 	"github.com/cyy081021/AEGIS/internal/catalog"
 	"github.com/cyy081021/AEGIS/internal/execution"
@@ -41,7 +43,7 @@ type EventReader func(context.Context, int64, int64) ([]platform.Event, error)
 type endpoint func(*http.Request) (any, error)
 type routeAdder func(string, int, endpoint)
 
-func New(c Catalog, jobs Workflows, events EventReader, actors Identities, db *sql.DB, manager *execution.Manager, blobs artifact.Store) http.Handler {
+func New(c Catalog, jobs Workflows, events EventReader, actors Identities, db *sql.DB, manager *execution.Manager, blobs artifact.Store, archive *agentruntime.Manager) http.Handler {
 	mux := http.NewServeMux()
 	add := func(pattern string, status int, fn endpoint) {
 		mux.HandleFunc(pattern, func(w http.ResponseWriter, r *http.Request) {
@@ -67,6 +69,9 @@ func New(c Catalog, jobs Workflows, events EventReader, actors Identities, db *s
 	registerArtifacts(add, blobs)
 	registerArtifactStreams(mux, blobs)
 	registerExecutions(add, manager)
+	registerAgentConfigs(add, db)
+	registerAgentCaps(add, db)
+	registerAgentSessions(add, archive)
 	registerGraphs(add, db)
 	registerFindings(add, db)
 	add("POST /v1/projects", 201, func(r *http.Request) (any, error) {
@@ -224,13 +229,13 @@ func fail(w http.ResponseWriter, err error) {
 		status = 403
 	case errors.Is(err, sql.ErrNoRows), errors.Is(err, workflow.ErrNotFound):
 		status = 404
-	case errors.Is(err, platform.ErrInvalid):
+	case errors.Is(err, platform.ErrInvalid), errors.Is(err, agentcap.ErrUnknown), errors.Is(err, agentcap.ErrInput):
 		status = 400
 	case errors.Is(err, platform.ErrConflict):
 		status = 409
-	case errors.Is(err, execution.ErrUnavailable):
+	case errors.Is(err, execution.ErrUnavailable), errors.Is(err, agentruntime.ErrUnavailable):
 		status = 503
-	case errors.Is(err, execution.ErrBusy):
+	case errors.Is(err, execution.ErrBusy), errors.Is(err, agentruntime.ErrBusy):
 		status = 429
 	case errors.As(err, &pg):
 		switch pg.Code {

@@ -1,4 +1,4 @@
-"""Create or restore a v4 database/Blob Store bundle using PostgreSQL client tools."""
+"""Create or restore a schema 4 or 5 database/Blob Store bundle using PostgreSQL client tools."""
 import argparse
 from contextlib import contextmanager
 import hashlib
@@ -126,8 +126,9 @@ def backup(dsn, root, output):
         blobs=bundle/"blobs"
         blobs.mkdir(mode=0o700,parents=True)
         with snapshot(dsn) as query:
-            if query("SELECT version FROM aegis_version")!="4":
-                raise ValueError("bundle command requires schema 4")
+            schema=int(query("SELECT version FROM aegis_version"))
+            if schema not in (4,5):
+                raise ValueError("bundle command requires schema 4 or 5")
             identity=query("SELECT storage_id FROM artifact_blob_store_identity WHERE singleton")
             if (root/MARKER).read_text().strip()!=identity:
                 raise ValueError("database and blob directory identity differ")
@@ -140,7 +141,7 @@ def backup(dsn, root, output):
             marker=blobs/MARKER
             marker.write_text(identity+"\n")
             marker.chmod(0o600)
-            manifest={"schema":4,"storage_id":identity,"db_sha256":digest(bundle/"db.dump"),"objects":keys}
+            manifest={"schema":schema,"storage_id":identity,"db_sha256":digest(bundle/"db.dump"),"objects":keys}
             (bundle/"manifest.json").write_text(json.dumps(manifest,indent=2)+"\n")
         publish(bundle,output)
     return manifest
@@ -154,7 +155,8 @@ def restore(dsn, bundle, target):
 def _restore_locked(dsn, bundle, target):
     manifest=json.loads((bundle/"manifest.json").read_text())
     identity=str(uuid.UUID(manifest["storage_id"]))
-    if manifest["schema"]!=4 or identity!=(bundle/"blobs"/MARKER).read_text().strip():
+    schema=manifest["schema"]
+    if type(schema) is not int or schema not in (4,5) or identity!=(bundle/"blobs"/MARKER).read_text().strip():
         raise ValueError("invalid backup manifest")
     if digest(bundle/"db.dump")!=manifest["db_sha256"]:
         raise ValueError("database archive checksum mismatch")
@@ -176,7 +178,7 @@ def _restore_locked(dsn, bundle, target):
         verify=Path(temp)/"verify.sql"
         verify.write_text(f"""SET LOCAL search_path TO pg_catalog, public;
 DO $$ BEGIN
- IF (SELECT version FROM aegis_version) IS DISTINCT FROM 4
+ IF (SELECT version FROM aegis_version) IS DISTINCT FROM {schema}
  OR (SELECT storage_id FROM artifact_blob_store_identity WHERE singleton) IS DISTINCT FROM '{identity}'::uuid
  OR ({INVENTORY}) IS DISTINCT FROM '{inventory}'::jsonb THEN
  RAISE EXCEPTION 'database and restored file inventory differ'; END IF; END $$;""")
