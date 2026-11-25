@@ -1,0 +1,24 @@
+{
+  "disposition": "stopped_by_user",
+  "requested_utc": "2026-11-25T12:46:54.236872+00:00",
+  "recorded_utc": "2026-11-25T12:46:57.167546+00:00",
+  "requested_seconds": 7200,
+  "source_commit": "5eef98911a885143bf33cf1254a51073d45fc3e8",
+  "controller_pid": 765,
+  "service_pid": 1112,
+  "postgres_pid": 802,
+  "last_heartbeat_s": 183.616,
+  "counters": {
+    "succeeded": 13,
+    "refused": 13,
+    "cancelled": 13
+  },
+  "raw_controller_state": "failed",
+  "raw_controller_error": "URLError(ConnectionRefusedError(111, 'Connection refused'))",
+  "raw_checkpoint_sha256": "4212f6048d252b1467793a25cdbb9a55cc4230c8bcea5ac27ac0cff82ae60d09",
+  "raw_before_stop_sha256": "f4ff5d0298c2e44089a5bef888b612b71a9f7dc0a364055299bfb402ebdfd0a2",
+  "controller_exited": true,
+  "service_exited": true,
+  "postgres_exited": true,
+  "temporary_directory_removed": true
+}
