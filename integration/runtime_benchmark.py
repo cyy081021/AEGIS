@@ -19,14 +19,14 @@ def measure(rounds, samples):
     body = b"0123456789abcdef" * (1<<18)
     report = {"environment":{"kernel":platform.release(),"logical_cpus":os.cpu_count(),"python":platform.python_version(),
                               "go":run(["go","version"]).stdout.strip()}, "bytes":len(body),"rounds":[],"samples_per_round":samples}
-    with tempfile.TemporaryDirectory(prefix="aegis-exec-bench-",dir="/tmp") as folder:
+    with tempfile.TemporaryDirectory(prefix="aegis-exec-bench-",dir=os.getenv("AEGIS_TEST_TMPDIR", "/tmp")) as folder:
         tmp=Path(folder)
         with database(tmp) as (dsn,sql,_):
             binary,env,tokens=setup(tmp,dsn)
             report["environment"].update(postgres=sql("SHOW server_version"),tool_sha256=env["AEGIS_CHECKSUM_SHA256"],
                                          source_commit=run(["git","rev-parse","HEAD"]).stdout.strip(),
                                          service_sha256=hashlib.sha256(binary.read_bytes()).hexdigest(),
-                                         filesystem=run(["stat","-f","-c","%T",tmp]).stdout.strip())
+                                         filesystem=run(["findmnt","-T",tmp,"-no","FSTYPE"]).stdout.strip())
             with running_service(binary,env) as (url,_):
                 api=Client(url,tokens)
                 for batch in range(rounds):

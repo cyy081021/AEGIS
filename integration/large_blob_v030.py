@@ -2,6 +2,7 @@
 import hashlib
 import http.client
 import json
+import os
 from pathlib import Path
 import tempfile
 from urllib.parse import urlsplit
@@ -71,7 +72,7 @@ def exercise(tmp, dsn, sql):
 
 
 if __name__ == "__main__":
-    with tempfile.TemporaryDirectory(prefix="aegis-large-blob-", dir="/tmp") as folder:
+    with tempfile.TemporaryDirectory(prefix="aegis-large-blob-", dir=os.getenv("AEGIS_TEST_TMPDIR", "/tmp")) as folder:
         tmp = Path(folder)
         with database(tmp) as (dsn, sql, _):
             exercise(tmp, dsn, sql)
