@@ -1,0 +1,52 @@
+npm warn deprecated eslint@9.39.5: This version is no longer supported. Please see https://eslint.org/version-support for other options.
+
+added 209 packages in 5s
+npm warn install-scripts 1 package has install scripts not yet covered by allowScripts:
+npm warn install-scripts   esbuild@0.28.2 (postinstall: node install.js)
+npm warn install-scripts
+npm warn install-scripts Run `npm install-scripts ls` to review, or `npm install-scripts approve <pkg>` to allow.
+
+> aegis-research-workbench@0.6.0-preview.1 typecheck
+> tsc --noEmit
+
+
+> aegis-research-workbench@0.6.0-preview.1 lint
+> eslint src --max-warnings=0
+
+
+> aegis-research-workbench@0.6.0-preview.1 test
+> vitest run && node --test gateway.test.mjs
+
+
+ RUN  v3.2.7 /tmp/aegis-build-0sKtv1/frontend
+
+ ✓ src/core.test.ts (3 tests) 4ms
+
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+   Start at  22:54:12
+   Duration  584ms (transform 106ms, setup 0ms, collect 198ms, tests 4ms, environment 0ms, prepare 137ms)
+
+✔ only a loopback Go origin may receive the platform credential (0.937276ms)
+✔ validates identity, protects writes, rotates the cookie and invalidates logout (55.841045ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 148.875286
+
+> aegis-research-workbench@0.6.0-preview.1 build
+> tsc --noEmit && vite build
+
+vite v7.3.8 building client environment for production...
+transforming...
+✓ 1693 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                   0.46 kB │ gzip:   0.32 kB
+dist/assets/index-TYI-QEAP.css   13.71 kB │ gzip:   4.19 kB
+dist/assets/index-Czhap6oQ.js   341.51 kB │ gzip: 105.22 kB
+✓ built in 1.97s
