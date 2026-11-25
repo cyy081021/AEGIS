@@ -1,0 +1,199 @@
+// Package server exposes the local v1 JSON API. Stores enforce authorization.
+package server
+
+import (
+	"context"
+	"crypto/sha256"
+	"database/sql"
+	"encoding/json"
+	"errors"
+	"io"
+	"net/http"
+	"strconv"
+	"strings"
+	"time"
+
+	"github.com/cyy081021/AEGIS/internal/catalog"
+	"github.com/cyy081021/AEGIS/internal/platform"
+	"github.com/cyy081021/AEGIS/internal/workflow"
+	"github.com/lib/pq"
+)
+
+// Storage ports keep HTTP routing independent of persistence.
+type Catalog interface {
+	CreateProject(context.Context, string) (int64, error)
+	Grant(context.Context, int64, string, string) error
+	AddMaterial(context.Context, int64, string, string) (int64, error)
+	AddEvidence(context.Context, int64, int64, string) (int64, error)
+	Show(context.Context, int64) (catalog.Snapshot, error)
+}
+type Workflows interface {
+	Enqueue(context.Context, int64, int64) (int64, error)
+	Claim(context.Context, int64, int64) (workflow.Lease, error)
+	Complete(context.Context, int64, int64, int64, workflow.Executor) error
+	Get(context.Context, int64, int64) (workflow.Job, error)
+}
+type EventReader func(context.Context, int64, int64) ([]platform.Event, error)
+type endpoint func(*http.Request) (any, error)
+
+func New(c Catalog, jobs Workflows, events EventReader, actors Identities) http.Handler {
+	mux := http.NewServeMux()
+	add := func(pattern string, status int, fn endpoint) {
+		mux.HandleFunc(pattern, func(w http.ResponseWriter, r *http.Request) {
+			for _, key := range []string{"project", "job"} {
+				if raw := r.PathValue(key); raw != "" && pathID(r, key) <= 0 {
+					fail(w, platform.ErrInvalid)
+					return
+				}
+			}
+			r.Body = http.MaxBytesReader(w, r.Body, 2<<20)
+			value, err := fn(r)
+			if err != nil {
+				fail(w, err)
+				return
+			}
+			w.WriteHeader(status)
+			if status != http.StatusNoContent {
+				_ = json.NewEncoder(w).Encode(value)
+			}
+		})
+	}
+	const path = "/v1/projects/{project}"
+	add("POST /v1/projects", 201, func(r *http.Request) (any, error) {
+		var v struct{ Name string }
+		if err := decode(r, &v); err != nil {
+			return nil, err
+		}
+		return idResponse(c.CreateProject(r.Context(), v.Name))
+	})
+	add("GET "+path, 200, func(r *http.Request) (any, error) { return c.Show(r.Context(), pathID(r, "project")) })
+	add("PUT "+path+"/members", 204, func(r *http.Request) (any, error) {
+		var v struct{ Member, Role string }
+		if err := decode(r, &v); err != nil {
+			return nil, err
+		}
+		if !actorPattern.MatchString(v.Member) {
+			return nil, platform.ErrInvalid
+		}
+		return nil, c.Grant(r.Context(), pathID(r, "project"), v.Member, v.Role)
+	})
+	add("POST "+path+"/materials", 201, func(r *http.Request) (any, error) {
+		var v struct{ Name, Body string }
+		if err := decode(r, &v); err != nil {
+			return nil, err
+		}
+		return idResponse(c.AddMaterial(r.Context(), pathID(r, "project"), v.Name, v.Body))
+	})
+	type materialRequest struct {
+		Material int64 `json:"material_id"`
+	}
+	add("POST "+path+"/evidence", 201, func(r *http.Request) (any, error) {
+		var v struct {
+			materialRequest
+			Note string
+		}
+		if err := decode(r, &v); err != nil {
+			return nil, err
+		}
+		return idResponse(c.AddEvidence(r.Context(), pathID(r, "project"), v.Material, v.Note))
+	})
+	add("POST "+path+"/jobs", 201, func(r *http.Request) (any, error) {
+		var v materialRequest
+		if err := decode(r, &v); err != nil {
+			return nil, err
+		}
+		return idResponse(jobs.Enqueue(r.Context(), pathID(r, "project"), v.Material))
+	})
+	const job = path + "/jobs/{job}"
+	add("GET "+job, 200, func(r *http.Request) (any, error) {
+		return jobs.Get(r.Context(), pathID(r, "project"), pathID(r, "job"))
+	})
+	add("POST "+job+"/claim", 200, func(r *http.Request) (any, error) {
+		if r.ContentLength != 0 {
+			return nil, platform.ErrInvalid
+		}
+		return jobs.Claim(r.Context(), pathID(r, "project"), pathID(r, "job"))
+	})
+	add("POST "+job+"/complete", 204, func(r *http.Request) (any, error) {
+		var v struct{ Attempt int64 }
+		if err := decode(r, &v); err != nil {
+			return nil, err
+		}
+		if v.Attempt <= 0 {
+			return nil, platform.ErrInvalid
+		}
+		return nil, jobs.Complete(r.Context(), pathID(r, "project"), pathID(r, "job"), v.Attempt, workflow.Mock{})
+	})
+	add("GET "+path+"/audit", 200, func(r *http.Request) (any, error) {
+		var after int64
+		if raw := r.URL.Query().Get("after"); raw != "" {
+			var err error
+			after, err = strconv.ParseInt(raw, 10, 64)
+			if err != nil || after < 0 {
+				return nil, platform.ErrInvalid
+			}
+		}
+		return events(r.Context(), pathID(r, "project"), after)
+	})
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		w.Header().Set("Cache-Control", "no-store")
+		token, has := strings.CutPrefix(r.Header.Get("Authorization"), "Bearer ")
+		actor, ok := actors[sha256.Sum256([]byte(token))]
+		if !has || token == "" || !ok {
+			w.Header().Set("WWW-Authenticate", "Bearer")
+			w.WriteHeader(http.StatusUnauthorized)
+			_ = json.NewEncoder(w).Encode(map[string]string{"error": "Unauthorized"})
+			return
+		}
+		ctx, cancel := context.WithTimeout(platform.WithActor(r.Context(), actor), 15*time.Second)
+		defer cancel()
+		mux.ServeHTTP(w, r.WithContext(ctx))
+	})
+}
+func pathID(r *http.Request, key string) int64 {
+	n, err := strconv.ParseInt(r.PathValue(key), 10, 64)
+	if err != nil {
+		return 0
+	}
+	return n
+}
+func idResponse(id int64, err error) (any, error) {
+	return struct {
+		ID int64 `json:"id"`
+	}{id}, err
+}
+func decode(r *http.Request, dst any) error {
+	dec := json.NewDecoder(r.Body)
+	dec.DisallowUnknownFields()
+	if err := dec.Decode(dst); err != nil {
+		return platform.ErrInvalid
+	}
+	if err := dec.Decode(new(any)); err != io.EOF {
+		return platform.ErrInvalid
+	}
+	return nil
+}
+func fail(w http.ResponseWriter, err error) {
+	status := 500
+	var pg *pq.Error
+	switch {
+	case errors.Is(err, platform.ErrForbidden):
+		status = 403
+	case errors.Is(err, sql.ErrNoRows), errors.Is(err, workflow.ErrNotFound):
+		status = 404
+	case errors.Is(err, platform.ErrInvalid):
+		status = 400
+	case errors.Is(err, platform.ErrConflict):
+		status = 409
+	case errors.As(err, &pg):
+		switch pg.Code {
+		case "23503", "23514", "22021":
+			status = 400
+		case "23505", "40001", "40P01":
+			status = 409
+		}
+	}
+	w.WriteHeader(status)
+	_ = json.NewEncoder(w).Encode(map[string]string{"error": http.StatusText(status)})
+}
