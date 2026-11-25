@@ -43,7 +43,9 @@ type EventReader func(context.Context, int64, int64) ([]platform.Event, error)
 type endpoint func(*http.Request) (any, error)
 type routeAdder func(string, int, endpoint)
 
-func New(c Catalog, jobs Workflows, events EventReader, actors Identities, db *sql.DB, manager *execution.Manager, blobs artifact.Store, archive *agentruntime.Manager) http.Handler {
+var errSystemUnavailable = errors.New("service database unavailable")
+
+func New(c Catalog, jobs Workflows, events EventReader, actors Identities, db *sql.DB, manager *execution.Manager, blobs artifact.Store, archive *agentruntime.Manager, deployment Deployment) http.Handler {
 	mux := http.NewServeMux()
 	add := func(pattern string, status int, fn endpoint) {
 		mux.HandleFunc(pattern, func(w http.ResponseWriter, r *http.Request) {
@@ -72,6 +74,10 @@ func New(c Catalog, jobs Workflows, events EventReader, actors Identities, db *s
 	registerAgentConfigs(add, db)
 	registerAgentCaps(add, db)
 	registerAgentSessions(add, archive)
+	registerPublicLists(add, db)
+	registerContextContract(add, db)
+	registerDiscovery(add, db, deployment)
+	registerProjectViews(add, db)
 	registerGraphs(add, db)
 	registerFindings(add, db)
 	add("POST /v1/projects", 201, func(r *http.Request) (any, error) {
@@ -176,16 +182,21 @@ func New(c Catalog, jobs Workflows, events EventReader, actors Identities, db *s
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
 		w.Header().Set("Cache-Control", "no-store")
+		w.Header().Set("X-AEGIS-API-Version", platform.APIVersion)
+		w.Header().Set("X-Content-Type-Options", "nosniff")
 		token, has := strings.CutPrefix(r.Header.Get("Authorization"), "Bearer ")
 		actor, ok := actors[sha256.Sum256([]byte(token))]
 		if !has || token == "" || !ok {
 			w.Header().Set("WWW-Authenticate", "Bearer")
-			w.WriteHeader(http.StatusUnauthorized)
-			_ = json.NewEncoder(w).Encode(map[string]string{"error": "Unauthorized"})
+			writeAPIError(w, http.StatusUnauthorized)
 			return
 		}
 		limit := 15 * time.Second
 		_, pattern := mux.Handler(r)
+		if pattern == "" {
+			mux.ServeHTTP(&unmatchedRouteWriter{ResponseWriter: w}, r)
+			return
+		}
 		switch pattern {
 		case "POST /v1/projects/{project}/artifact-streams", "POST /v1/projects/{project}/artifacts/{artifact}/streams", "GET /v1/projects/{project}/artifacts/{artifact}/versions/{version}/content":
 			limit = 10 * time.Minute
@@ -233,7 +244,7 @@ func fail(w http.ResponseWriter, err error) {
 		status = 400
 	case errors.Is(err, platform.ErrConflict):
 		status = 409
-	case errors.Is(err, execution.ErrUnavailable), errors.Is(err, agentruntime.ErrUnavailable):
+	case errors.Is(err, execution.ErrUnavailable), errors.Is(err, agentruntime.ErrUnavailable), errors.Is(err, errSystemUnavailable):
 		status = 503
 	case errors.Is(err, execution.ErrBusy), errors.Is(err, agentruntime.ErrBusy):
 		status = 429
@@ -245,6 +256,5 @@ func fail(w http.ResponseWriter, err error) {
 			status = 409
 		}
 	}
-	w.WriteHeader(status)
-	_ = json.NewEncoder(w).Encode(map[string]string{"error": http.StatusText(status)})
+	writeAPIError(w, status)
 }

@@ -1,5 +1,18 @@
 # AEGIS 领域模型
 
+## v0.4.1 客户端如何解释状态
+
+| 对象 | 状态所回答的问题 | 权威记录 |
+|---|---|---|
+| WorkUnit / Job | 调度项是否在队列、已被领取、完成或需人工处理？ | jobs 的 state、revision、attempt |
+| Agent Session | 这次档案分析是否产生了结构合格的模型草稿？ | agent_sessions 的 state、revision 和固定来源 |
+| Model Invocation | 选定模型调用是否开始、返回、拒绝、取消或失败？ | agent_model_invocations 的 state、模型标识和有效消息摘要 |
+| Tool Execution | 本会话的固定材料工具是否运行、成功、跳过或失败？ | agent_tool_executions 的 state、能力键和输出。独立的本机文件校验另见 executions |
+| Finding | 当前研究判断是候选、确认、反驳还是证据不足？ | findings 的 status、revision、证据集合与具名 Review |
+| Acceptance | 哪次具名确认对应的目标验收仍然有效？ | goal_acceptances 引用的 review；历史查询中的 current 表示该条验收是否仍对应当前复核 |
+
+一个 Job 可以关联多次会话。会话成功后，Job 可以仍为 queued，Finding 也可以仍为 candidate。页面分别展示这些状态，导出的会话报告只携带该次草稿及固定来源。
+
 ## v0.4.0 会话与档案
 
 | 对象 | 归属与版本 |

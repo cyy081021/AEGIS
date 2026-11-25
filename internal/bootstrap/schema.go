@@ -19,6 +19,9 @@ var steps = [...][]string{{"migrations/001_initial.sql"}, {"migrations/002_jobs_
 	{"migrations/004a_blob.sql", "migrations/004b_execution.sql", "migrations/004c_review.sql"},
 	{"migrations/005a_agent_config.sql", "migrations/005b_agent_caps.sql", "migrations/005c_agent_sessions.sql"}}
 
+// CurrentVersion is the last migration supported by this binary.
+func CurrentVersion() int { return len(steps) }
+
 // Init applies every outstanding version in one transaction.
 // It is safe to call repeatedly.
 func Init(ctx context.Context, db *sql.DB) error {

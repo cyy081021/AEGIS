@@ -35,7 +35,7 @@ func main() {
 }
 func run() error {
 	if len(os.Args) == 2 && os.Args[1] == "version" {
-		fmt.Println("0.4.0")
+		fmt.Println(platform.Version)
 		return nil
 	}
 	if len(os.Args) == 2 && os.Args[1] == "archive-mcp" {
@@ -148,7 +148,8 @@ func run() error {
 		return err
 	}
 	defer archive.Close()
-	api := server.New(catalog.Store{DB: db}, workflow.Store{DB: db}, func(ctx context.Context, p, a int64) ([]platform.Event, error) { return platform.Events(ctx, db, p, a) }, ids, db, manager, blobs, archive)
+	options := server.Deployment{AutomaticJobs: workers > 0, LocalModel: providers["local"] != nil, LocalVerifier: runner != nil}
+	api := server.New(catalog.Store{DB: db}, workflow.Store{DB: db}, func(ctx context.Context, p, a int64) ([]platform.Event, error) { return platform.Events(ctx, db, p, a) }, ids, db, manager, blobs, archive, options)
 	srv := http.Server{Addr: addr, Handler: api, ReadHeaderTimeout: 5 * time.Second, ReadTimeout: 15 * time.Second, WriteTimeout: 25 * time.Second, IdleTimeout: 30 * time.Second, MaxHeaderBytes: 32 << 10}
 	listener, err := net.Listen("tcp", addr)
 	if err != nil {
