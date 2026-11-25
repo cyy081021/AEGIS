@@ -1,0 +1,36 @@
+{
+  "name": "aegis-research-workbench",
+  "private": true,
+  "version": "0.6.0-preview.1",
+  "type": "module",
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "scripts": {
+    "dev": "vite",
+    "preview": "vite preview",
+    "build": "tsc --noEmit && vite build",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint src",
+    "test": "vitest run && node --test gateway.test.mjs",
+    "e2e": "python3 ../integration/workbench_browser_v06.py --out test-results"
+  },
+  "dependencies": {
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0",
+    "lucide-react": "^0.552.0",
+    "lossless-json": "^4.2.0"
+  },
+  "devDependencies": {
+    "@types/react": "^19.1.0",
+    "@types/react-dom": "^19.1.0",
+    "@vitejs/plugin-react": "^5.0.0",
+    "vite": "^7.2.0",
+    "typescript": "~5.9.3",
+    "eslint": "^9.39.0",
+    "typescript-eslint": "^8.46.0",
+    "eslint-plugin-react-hooks": "^5.2.0",
+    "vitest": "^3.2.4",
+    "playwright": "^1.56.0"
+  }
+}

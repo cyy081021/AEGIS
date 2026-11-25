@@ -1,0 +1,30 @@
+import { describe, it, expect } from "vitest";
+import { parse, stringify } from "./codec";
+import { mergeEvents } from "./events";
+import { pages } from "./navigation";
+describe("public client contracts", () => {
+  it("round-trips a PostgreSQL bigint without precision loss", () => {
+    expect(parse<{ id: string }>('{"id":9007199254740993}').id).toBe(
+      "9007199254740993",
+    );
+    expect(stringify({ id: 9007199254740993n })).toBe(
+      '{"id":9007199254740993}',
+    );
+  });
+  it("deduplicates replayed event IDs and retains the most recent 100", () => {
+    const rows = Array.from({ length: 105 }, (_, i) => ({
+      id: String(9007199254740993n + BigInt(i)),
+      action: "x",
+      actor: "a",
+      object_id: 1,
+      recorded_at: "",
+    }));
+    const result = mergeEvents(rows, rows.slice(50));
+    expect(result).toHaveLength(100);
+    expect(result[0].id).toBe(rows[104].id);
+    expect(result[99].id).toBe(rows[5].id);
+  });
+  it("exposes 17 distinct deep-linkable destinations", () => {
+    expect(new Set(pages.map((p) => p.id)).size).toBe(17);
+  });
+});

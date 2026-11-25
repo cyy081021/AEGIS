@@ -1,6 +1,8 @@
 # AEGIS
 
-AEGIS 是单机运行的研究档案与证据复核平台。当前开发分支为 v0.4.1，使用 Go 和 PostgreSQL schema v5。前端接入契约覆盖项目、材料、任务、档案会话、本机执行、双图、Finding 和增量轮询；有界上下文快照和历史来源投影为会话界面提供来源类型、摘要、预算与哈希说明。材料分析、文档审阅、证据复核和报告生成共用一个档案会话运行时，研究人员通过原有复核流程决定哪些结论可以验收。
+**v0.6 Preview 研究工作台**提供 17 个中文页面，使用下述 v0.4.1 Go 后端与 PostgreSQL schema 5。浏览器入口、启动命令和身份配置见[前端 README](frontend/README.md)。[页面与接口](docs/WORKBENCH_API.md) · [本轮验收](docs/VERIFICATION-v0.6-PREVIEW.md)
+
+AEGIS 是单机运行的研究档案与证据复核平台。当前后端基线为 v0.4.1，使用 Go 和 PostgreSQL schema v5。前端接入契约覆盖项目、材料、任务、档案会话、本机执行、双图、Finding 和增量轮询；有界上下文快照和历史来源投影为会话界面提供来源类型、摘要、预算与哈希说明。材料分析、文档审阅、证据复核和报告生成共用一个档案会话运行时，研究人员通过原有复核流程决定哪些结论可以验收。
 
 前端实施请从[接入清单与页面契约](docs/FRONTEND_API-v0.4.1.md)开始；当前轮短验收入口为 [`integration/verify_v041.sh`](integration/verify_v041.sh)，其中包含[公开列表](integration/public_lists_v041.py)和[上下文来源投影](integration/context_contract_v041.py)用例。本机校验器和多证据复核仍沿用 v0.3.0 接口。历史背景见 [v0.4.0 会话示例](docs/AGENT_RUNTIME.md)、[v0.4.0 验收与长期测试状态](docs/VERIFICATION-v0.4.0.md)及 [v0.3.0 历史验收](docs/VERIFICATION-v0.3.0.md)。
 

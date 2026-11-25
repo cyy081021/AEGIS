@@ -95,3 +95,7 @@ python3 integration/benchmark_report.py
 在 Linux 或 WSL 的仓库根目录运行 `python3 integration/agent_benchmark.py --rounds 3 --samples 10`。各轮单客户端依次测量运行时初始化、授权与持久化来源读取及快照编译、纯提示词编译、空目录首次注册、HTTP 会话提交到持久化确认、提交到观察到终态。每次首次注册使用空 v5 数据库副本，复制数据库及建立连接的时间排除在组件计时之外。会话 HTTP 路径包含本机网络、鉴权与数据库提交。终态观测包括轮询等待。
 
 保留每个样本的秒数、每轮 P50/P95/P99、样本数除以总耗时的串行速率、环境和正确性核对。短批次的高分位数接近最慢样本，多轮给出离散范围。各阶段基准使用不同负载，跨版本趋势需专门的配对实验。[数据与复测](benchmarks/v0.4.0/REPORT.md)
+
+## v0.6 Preview 公共查询与图谱分页
+
+公共查询在一次性 PostgreSQL 实例与真实 Go 服务上运行。九个列表或状态接口各按并发 1、4 测三轮，每格 24 次，计入鉴权、HTTP 与 JSON 解码。每次结果都与同一身份在固定数据上的预读快照比较。每格保留所有样本、最近秩 P50/P95/P99 和整格吞吐。浏览器另以 10,000 个节点与 9,998 条有向边测三轮，分别记录 50 个节点出现在列表、下一页出现以及固定版本邻接图可见的时间。测量含本机网络和浏览器等待。复测命令与环境见[工作台验收报告](VERIFICATION-v0.6-PREVIEW.md)，各轮读数见[公共查询 JSON](verification/v0.6-preview/public-query-benchmark.json) 和[浏览器 JSON](verification/v0.6-preview/graph-render.json)。
