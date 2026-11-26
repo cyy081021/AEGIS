@@ -1,0 +1,22 @@
+=== RUN   TestRunBindsProgramAndFixtureAndBoundsProcess
+--- PASS: TestRunBindsProgramAndFixtureAndBoundsProcess (5.34s)
+=== RUN   TestCounterResultShape
+--- PASS: TestCounterResultShape (0.00s)
+=== RUN   TestELFStructureReadOnlyAndMalformed
+    fixture_test.go:118: B1 bounded child reported 16 sections, 919 raw stdout bytes, cpu_us=1972, max_rss_kib=26640, startup_us=253
+--- PASS: TestELFStructureReadOnlyAndMalformed (0.31s)
+=== RUN   TestCounterOnlyRevisionCannotSupplyStructure
+--- PASS: TestCounterOnlyRevisionCannotSupplyStructure (0.31s)
+=== RUN   TestExecutionUsesVerifiedOpenFileAfterPathReplacement
+--- PASS: TestExecutionUsesVerifiedOpenFileAfterPathReplacement (0.31s)
+=== RUN   TestUnknownToolAndMissingRoleRejected
+--- PASS: TestUnknownToolAndMissingRoleRejected (0.00s)
+=== RUN   TestAuthoredAAndBReleaseFixtures
+--- PASS: TestAuthoredAAndBReleaseFixtures (0.98s)
+=== RUN   TestAuthoredFixtureSelfSandboxEnforcesKernelLimitsAndSocketDenial
+    fixture_test.go:302: effective limits: cpu=2 as_bytes=1357754368 nofile=8 fsize=0 core=0 no_new_privs=1 seccomp=2 socket_errno=1 exec_errno=1 io_uring_setup_errno=1 large_mmap_blocked=true file_write_blocked=true
+--- PASS: TestAuthoredFixtureSelfSandboxEnforcesKernelLimitsAndSocketDenial (0.29s)
+=== RUN   TestSeccompRejectsX32ABIAndIoUringSetup
+--- PASS: TestSeccompRejectsX32ABIAndIoUringSetup (0.00s)
+PASS
+ok  	github.com/cyy081021/AEGIS/internal/r1fixture	7.551s

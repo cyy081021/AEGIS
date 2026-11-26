@@ -1,0 +1,9 @@
+PASS C0 v8 to R1 v9 upgrade
+PASS accepted C0 commit populated a fixed snapshot, completed one synthetic model invocation, and streamed a blob
+PASS live v8 client blocked offline v8-to-v9 upgrade
+PASS pre-upgrade paired DB/blob restore readable by C0 binary
+PASS late R1 DDL failure rolled back all new tables and base version
+PASS schema 9 refuses C0 migrate/serve; no R1 history backfilled; current legacy HTTP reads preserved
+PASS post-upgrade paired DB/blob restore readable by R1 binary
+C1 baseline unavailable
+{"conversation_id": 1, "fixed_snapshot_digest": "b6cb10785d30b70a76651e43966f839caf4c964c16e6209ed46a84b44f1ebfb8", "invocation_id": 1, "material_id": 1, "model_calls": 1, "model_input_sha256": "ceb0fe013090b7cd5dc51d09d588160497974ecc79f621b8f6093dd3506ed8a3", "project_id": 1, "search_id": "1", "snapshot_id": 1}

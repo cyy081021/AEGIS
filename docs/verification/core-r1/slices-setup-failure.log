@@ -1,0 +1,13 @@
+Traceback (most recent call last):
+  File "/mnt/c/Users/11279/Documents/Codex/2026-11-25/referenced-chatgpt-conversation-this-is-an/outputs/AEGIS-Core-R1/integration/core_r1_slices.py", line 214, in <module>
+    exercise(Path(folder),dsn,sql,out)
+    ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/c/Users/11279/Documents/Codex/2026-11-25/referenced-chatgpt-conversation-this-is-an/outputs/AEGIS-Core-R1/integration/core_r1_slices.py", line 68, in exercise
+    with service(binary, env) as url:
+         ~~~~~~~^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/contextlib.py", line 141, in __enter__
+    return next(self.gen)
+  File "/mnt/c/Users/11279/Documents/Codex/2026-11-25/referenced-chatgpt-conversation-this-is-an/outputs/AEGIS-Core-R1/integration/acceptance.py", line 73, in service
+    raise RuntimeError(line)
+RuntimeError: 2026/11/26 18:37:21 artifact: blob directory must be a private non-symlink directory
+

@@ -1,0 +1,62 @@
+RUN go mod verify
+all modules verified
+RUN go vet ./...
+RUN go vet -tags integration ./integration
+RUN go test -race -count=1 ./...
+?   	github.com/cyy081021/AEGIS/cmd/aegis	[no test files]
+?   	github.com/cyy081021/AEGIS/cmd/aegis-checksum	[no test files]
+?   	github.com/cyy081021/AEGIS/cmd/aegis-r1-fixture	[no test files]
+?   	github.com/cyy081021/AEGIS/integration/agentbench	[no test files]
+?   	github.com/cyy081021/AEGIS/integration/container_probe	[no test files]
+ok  	github.com/cyy081021/AEGIS/internal/agentcap	1.034s
+ok  	github.com/cyy081021/AEGIS/internal/agentconfig	1.019s
+ok  	github.com/cyy081021/AEGIS/internal/agentruntime	1.029s
+ok  	github.com/cyy081021/AEGIS/internal/artifact	1.025s
+?   	github.com/cyy081021/AEGIS/internal/bootstrap	[no test files]
+?   	github.com/cyy081021/AEGIS/internal/catalog	[no test files]
+ok  	github.com/cyy081021/AEGIS/internal/checktool	1.929s
+ok  	github.com/cyy081021/AEGIS/internal/contextmanager	1.018s
+ok  	github.com/cyy081021/AEGIS/internal/coreb	1.021s
+?   	github.com/cyy081021/AEGIS/internal/execution	[no test files]
+?   	github.com/cyy081021/AEGIS/internal/platform	[no test files]
+ok  	github.com/cyy081021/AEGIS/internal/r1fixture	7.982s
+?   	github.com/cyy081021/AEGIS/internal/research	[no test files]
+ok  	github.com/cyy081021/AEGIS/internal/server	1.016s
+ok  	github.com/cyy081021/AEGIS/internal/workflow	1.016s
+RUN go run ./cmd/aegis version
+0.4.1-core-a
+RUN env GOFLAGS=-race python3 integration/acceptance.py
+PASS schema initialization and replay
+ok  	github.com/cyy081021/AEGIS/integration	1.352s
+PASS authentication, project roles, evidence provenance and project isolation
+PASS audit failure rolls back the business write
+PASS concurrent claims admit one active attempt
+PASS service kill, PostgreSQL immediate restart, expired lease and stale-worker fencing
+PASS replay, ordered audit and deterministic result
+PASS scoped keyed submission, operator revisions, failure audit rollback, cancel fencing
+PASS automatic scan after restart, expired reclaim, project membership and parked jobs
+{"attempt": 2, "events": 9, "result": "sha256:93723cf03e3116bdf2b8b16a649de30683050f5afd72eb0a8bd22e84a7c8be97", "state": "succeeded"}
+RUN env GOFLAGS=-race python3 integration/research_acceptance.py
+PASS artifact binary hashes, inert filenames, immutable versions, stale revision race and metadata paging
+PASS graph node revision race, pinned adjacency, pagination, archival history and stale endpoint rejection
+PASS v3 backup restores binary content, pinned graph, review history and goal decision
+PASS artifact → assets/observation → evidence → finding → owner review → goal acceptance → restart
+PASS job separation, cross-project and graph rejection, duplicate records, owner role, review CAS, audit rollback and history
+RUN python3 integration/migration.py
+fatal: not a git repository: /mnt/c/Users/11279/Documents/Codex/2026-11-25/referenced-chatgpt-conversation-this-is-an/outputs/AEGIS-Core-R1/C:/Users/11279/Documents/Codex/2026-11-25/referenced-chatgpt-conversation-this-is-an/outputs/AEGIS/.git/worktrees/AEGIS-Core-R1
+Traceback (most recent call last):
+  File "/mnt/c/Users/11279/Documents/Codex/2026-11-25/referenced-chatgpt-conversation-this-is-an/outputs/AEGIS-Core-R1/integration/migration.py", line 134, in <module>
+    exercise(tmp,dsn,sql)
+    ~~~~~~~~^^^^^^^^^^^^^
+  File "/mnt/c/Users/11279/Documents/Codex/2026-11-25/referenced-chatgpt-conversation-this-is-an/outputs/AEGIS-Core-R1/integration/migration.py", line 46, in exercise
+    old = historical_binary(tmp)
+  File "/mnt/c/Users/11279/Documents/Codex/2026-11-25/referenced-chatgpt-conversation-this-is-an/outputs/AEGIS-Core-R1/integration/migration.py", line 24, in historical_binary
+    run(["git", "archive", "--format=tar", "--output", archive, BASE], cwd=ROOT)
+    ~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/c/Users/11279/Documents/Codex/2026-11-25/referenced-chatgpt-conversation-this-is-an/outputs/AEGIS-Core-R1/integration/acceptance.py", line 23, in run
+    return subprocess.run(args, check=True, text=True, capture_output=True, **opts)
+           ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/subprocess.py", line 578, in run
+    raise CalledProcessError(retcode, process.args,
+                             output=stdout, stderr=stderr)
+subprocess.CalledProcessError: Command '['git', 'archive', '--format=tar', '--output', PosixPath('/tmp/aegis-migration-2omtvqbo/baseline.tar'), 'dcb09c431448db5de4b6d18de8ade5804df2d987']' returned non-zero exit status 128.

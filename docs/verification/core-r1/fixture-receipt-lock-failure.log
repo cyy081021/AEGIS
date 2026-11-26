@@ -1,0 +1,18 @@
+Last PostgreSQL error: 2026-11-26 19:07:48.569 CST [3337] ERROR:  canceling statement due to user request
+FIXTURES project=/1 approved_program_sha256=fcd6b915ce651dca4ca1022a1c12a9eb6fc293efd8b3f2ef5ca40fc1e5eed6bb artifacts_before=4
+CHECKPOINT blocked_stream_to=1
+CANCEL state=cancelled outputs=0
+CHECKPOINT blocked_stream_to=1
+REVOKE_REGRANT state=revoked outputs=0
+CHECKPOINT blocked_stream_to=1
+Traceback (most recent call last):
+  File "/mnt/c/Users/11279/Documents/Codex/2026-11-25/referenced-chatgpt-conversation-this-is-an/outputs/AEGIS-Core-R1/integration/core_r1_faults.py", line 238, in <module>
+    exercise(Path(folder), dsn, sql)
+    ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/c/Users/11279/Documents/Codex/2026-11-25/referenced-chatgpt-conversation-this-is-an/outputs/AEGIS-Core-R1/integration/core_r1_faults.py", line 190, in exercise
+    timed = wait_state(api, project, timeout_id, {"timed_out"}, timeout=5)
+  File "/mnt/c/Users/11279/Documents/Codex/2026-11-25/referenced-chatgpt-conversation-this-is-an/outputs/AEGIS-Core-R1/integration/core_r1_faults.py", line 90, in wait_state
+    rec = must(api, "viewer", "GET", f"{project}/research-executions/{execution_id}")
+  File "/mnt/c/Users/11279/Documents/Codex/2026-11-25/referenced-chatgpt-conversation-this-is-an/outputs/AEGIS-Core-R1/integration/http_fixture.py", line 31, in must
+    raise RuntimeError(f"{method} {path}: got HTTP {status}, expected {expected}: {body}")
+RuntimeError: GET /1/research-executions/3: got HTTP 500, expected 200: {'error': 'Internal Server Error', 'code': 'internal_error'}

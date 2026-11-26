@@ -1,0 +1,9 @@
+Last PostgreSQL error: 2026-11-26 19:04:48.529 CST [3358] ERROR:  new row for relation "r1_workflow_inputs" violates check constraint "r1_workflow_inputs_check"
+Traceback (most recent call last):
+  File "/mnt/c/Users/11279/Documents/Codex/2026-11-25/referenced-chatgpt-conversation-this-is-an/outputs/AEGIS-Core-R1/integration/core_r1_slices.py", line 365, in <module>
+    exercise(Path(folder),dsn,sql,out)
+    ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/c/Users/11279/Documents/Codex/2026-11-25/referenced-chatgpt-conversation-this-is-an/outputs/AEGIS-Core-R1/integration/core_r1_slices.py", line 344, in exercise
+    assert len(content)==stored_input["byte_length"] and sha(content)==input_ref["sha256"]
+                         ~~~~~~~~~~~~^^^^^^^^^^^^^^^
+KeyError: 'byte_length'

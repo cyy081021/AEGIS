@@ -1,0 +1,4 @@
+Migration: PASS
+Test: TestR1ResearchLineageConstraints PASS
+Controls: raw output required; running/cancelled/interrupted and missing-output retests rejected; conforms requires a succeeded revised run while an ended old run may fail with raw output; runtime environment tuple mismatch rejected; program input at ordinal 1 accepted; protocol and other fixed inputs matched; project scope, ranges, tuple integrity, idempotent output binding, member removal/re-add, duplicate retest history checked.
+ok  	github.com/cyy081021/AEGIS/integration	0.127s

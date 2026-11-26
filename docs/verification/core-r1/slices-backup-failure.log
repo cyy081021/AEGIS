@@ -1,0 +1,10 @@
+Traceback (most recent call last):
+  File "/mnt/c/Users/11279/Documents/Codex/2026-11-25/referenced-chatgpt-conversation-this-is-an/outputs/AEGIS-Core-R1/integration/core_r1_slices.py", line 214, in <module>
+    exercise(Path(folder),dsn,sql,out)
+    ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/c/Users/11279/Documents/Codex/2026-11-25/referenced-chatgpt-conversation-this-is-an/outputs/AEGIS-Core-R1/integration/core_r1_slices.py", line 189, in exercise
+    blob_backup.backup(dsn,blob_dir,backup)
+    ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/c/Users/11279/Documents/Codex/2026-11-25/referenced-chatgpt-conversation-this-is-an/outputs/AEGIS-Core-R1/ops/blob_backup.py", line 131, in backup
+    raise ValueError("bundle command requires schema 4 through 8")
+ValueError: bundle command requires schema 4 through 8

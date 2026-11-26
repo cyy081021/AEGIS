@@ -1,0 +1,5 @@
+PASS late DDL rollback removed component table, function and triggers
+PASS old rows and old HTTP receipt survived failure
+PASS exact input sizes were backfilled from pinned versions and survived repeat migration
+PASS archive-built writer inserted fresh bindings under the new trigger
+PASS full old and new HTTP receipts matched, including input bytes, lengths and SHA-256

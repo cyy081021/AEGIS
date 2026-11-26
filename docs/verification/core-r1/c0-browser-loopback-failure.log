@@ -1,0 +1,10 @@
+PASS deliberate pin before sending, console draft, reload and invocation-to-snapshot provenance
+PASS browser published a version, ran a pinned document, recorded a named gate, reopened the completed run and prepared source snapshot
+PASS indexed real text, prepared and reopened ranked provenance
+Traceback (most recent call last):
+  File "/mnt/c/Users/11279/Documents/Codex/2026-11-25/referenced-chatgpt-conversation-this-is-an/outputs/AEGIS-Core-R1/integration/browser_core_c0.py", line 23, in <module>
+    exercise(out / "browser-b", opts.windows_browser, extra_script="e2e/conversation.mjs")
+    ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/c/Users/11279/Documents/Codex/2026-11-25/referenced-chatgpt-conversation-this-is-an/outputs/AEGIS-Core-R1/integration/workbench_browser_v06.py", line 115, in exercise
+    raise RuntimeError("Windows loopback could not reach the WSL preview")
+RuntimeError: Windows loopback could not reach the WSL preview
