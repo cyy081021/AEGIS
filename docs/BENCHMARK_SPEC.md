@@ -106,3 +106,7 @@ python3 integration/benchmark_report.py
 ## v0.6 Preview 公共查询与图谱分页
 
 公共查询在一次性 PostgreSQL 实例与真实 Go 服务上运行。九个列表或状态接口各按并发 1、4 测三轮，每格 24 次，计入鉴权、HTTP 与 JSON 解码。每次结果都与同一身份在固定数据上的预读快照比较。每格保留所有样本、最近秩 P50/P95/P99 和整格吞吐。浏览器另以 10,000 个节点与 9,998 条有向边测三轮，分别记录 50 个节点出现在列表、下一页出现以及固定版本邻接图可见的时间。测量含本机网络和浏览器等待。复测命令与环境见[工作台验收报告](VERIFICATION-v0.6-PREVIEW.md)，各轮读数见[公共查询 JSON](verification/v0.6-preview/public-query-benchmark.json) 和[浏览器 JSON](verification/v0.6-preview/graph-render.json)。
+
+## Core-A.1 检索消融与盲测
+
+固定查询的 G0/G1/G2 配对数据、独立自然问句、两种压力集及授权拒绝独立归档。固定题按题去重，实际请求保留并发排程中的重复。10,000 份材料另以轮换策略顺序独立测量「准备回执」和「准备＋取全页出处＋校验」两条路径，两者包含的 HTTP 操作不同。逐样本结果、资源口径、失败尝试及复算命令见 [Core-A.1 验收报告](VERIFICATION-CORE-A1.md)。

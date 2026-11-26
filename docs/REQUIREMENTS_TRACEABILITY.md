@@ -41,3 +41,16 @@
 | C09 工作台 | [17 页接入](core/FRONTEND_INTEGRATION_DESIGN.md) | A–C 小步接入，D 做部署、无障碍、容量、稳定性与用户验收 | UI-01 |
 
 各编号的门槛、原始输出与独立恢复要求以[验收规范](core/CORE_ACCEPTANCE_SPEC.md)为准。新增路由、故障状态或字段含义需同步更新[ADR](adr/0007-core-completion-contracts.md)、专项规范、对应验收编号和前端矩阵。
+
+## Core-A.1 补充追踪
+
+| 需求 | 工程依据 | 核验口径 |
+|---|---|---|
+| C04 / CX-01 内容分组与排名 | `internal/contextmanager/grouped.go`、ADR 0009 | G0/G1/G2 同请求消融，原六题逐项回归。固定题与实际请求分别报告遗漏。 |
+| C04 / 固定出处和隔离 | `007_context_quality.sql`、`internal/server/core_retrieval.go` | 同文材料的名称、ID 和摘要，固定版本邻居，旧快照重读与代次撤销。 |
+| C04 / 独立泛化 | `docs/verification/core-a1/blind/` | 独立语料的实际引用、版本、区间与预算；保留无答案误命中及所有失败。 |
+| C04 / Inspector | `frontend/src/CoreA.tsx`、`frontend/e2e/core-a.mjs` | 浏览器逐项查看名次、排序依据、同文出处、摘录和遗漏状态。 |
+
+本切片的完成范围与剩余验收条件见 `VERIFICATION-CORE-A1.md`。真实 tokenizer、跨会话上下文、动态预算与历史压缩继续开放。
+
+CX-01 的历史重复占位回归已验证。独立集 G2 Recall@5 为 66.00%，必要来源遗漏 34.00%，通用检索质量验收保留开放状态。

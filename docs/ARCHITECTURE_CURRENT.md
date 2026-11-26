@@ -22,3 +22,7 @@ Go 模块化单体继续使用 PostgreSQL schema 5。WorkUnit 使用持久化队
 | 材料、双图、证据和复核 | [研究页面](../frontend/src/research/index.tsx) |
 | 会话、配置、能力、执行和目录 | [运行页面](../frontend/src/archive/index.tsx) |
 | 可信运行与持久化架构 | [v0.4.1 架构](ARCHITECTURE.md)、[接口覆盖矩阵](WORKBENCH_API.md) |
+
+## Core-A.1 检索读侧
+
+Schema 7 增加项目内材料正文摘要索引，快照项可固定同文出处列表。`internal/contextmanager/grouped.go` 实现策略 2、3，`internal/server/core_retrieval.go` 对快照准备人的当前成员代次授权后分页读取。版本化的图、证据与复核仍由各自模块管理。工作台的新快照使用策略 3，旧快照仍按创建时的策略展示。

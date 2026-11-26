@@ -68,3 +68,8 @@ aegis serve
 ## 可重跑的证据
 
 `integration/migration.py` 从本地 Git 对象 dcb09c4 构建旧程序，在真实 PostgreSQL 上使用旧 API 创建成员、材料、证据与三种状态的任务。之后逐表比对历史字段（含审计、租约、结果、ID），注入后段 DDL 失败，验证重试、继续写入、恢复库和不支持版本的行为。运行需要保留该基线提交的 Git 历史、Go、PostgreSQL 工具和支持 tarfile 的 data 提取过滤器的 Python 3。
+# Core-A.1 · schema 6 → 7
+
+`007_context_quality.sql` 在单个事务内为历史材料建立项目内正文摘要索引，并安装新材料的登记触发器。快照策略增加 2、3，候选项新增两个可空字段以保存固定成员及排序说明。历史策略 1 快照沿用原始引用与回执。成员代次、工作流及图关系表沿用 v6 语义。
+
+停写后使用 `ops/blob_backup.py` 制作配对备份。`python3 integration/migration_core_a1.py` 用 `c9d36ba` 编译的程序生成 v6 数据，分别核对两个版本的独立恢复、最终 DDL 注入失败后的 v6 可读性、原快照幂等重放及 v7 恢复后的固定出处页。迁移后的数据库需要支持 schema 7 的二进制；需要返回 v6 时，将升级前的数据库和 Blob 配对备份恢复到独立目录，再由旧程序读取。

@@ -15,7 +15,33 @@ Fixture file SHA-256: `8052913c65b5224ce3a895e019bae5211106341a8bbcc8d47a251a47a
 Blind corpus SHA-256: `4c472deeca6e8332132fe5ffc8dce19392a55ffaae703f9368cc154394845a01`
 Blind gold SHA-256: `c33b948c56c869240593d9e1625cf324f58a848957cd55440984967b157fa2d5`
 
-The full fixture-file hash and the independent canonical corpus/gold hashes were all reproduced before evaluation. The in-tree generator has since evolved to support a split-file layout; do not run it against this frozen primary directory because it would rewrite the manifest and fixture files. The evaluator refuses to run unless all three frozen commitments match. Any content, ordering, encoding, or scoring change requires a new dataset version and new hashes.
+The full fixture-file hash and the independent canonical corpus/gold hashes were all reproduced before evaluation. The in-tree generator has since evolved; its ordinary entry point now verifies this combined frozen fixture and returns without rewriting it. The manifest's generator hash records the original generator that produced the fixture; the current script hash differs. The evaluator refuses to run unless all three frozen commitments match. Any content, ordering, encoding, or scoring change requires a new dataset version and new hashes.
+
+## Primary LIVE HTTP result
+
+The run used production freeze `0e68628fdfce713d83e7d94cb438852059d2e205`, WSL2, Python 3.14.4, and PostgreSQL 18.6. It loaded one identical fixture project (30 alpha materials, 6 separate-project decoys, 15 fixed descriptive graph links) and sent the same 165 requests in the same order to each policy. Every query was the full natural-language question; no gold reference was sent. There were 495 successful snapshots and no failed samples.
+
+| Policy | Recall@5 | Selected recall | Precision@5 | Selected omissions | No-answer empty rate | False evidence | p50 / p95 / p99 POST+GET ms |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| G0 / v1 | 0.2133 | 0.2133 | 0.0427 | 118/150 | 15/15 | 0/15 | 12.65 / 15.78 / 32.67 |
+| G1 / v2 | 0.2133 | 0.2133 | 0.0427 | 118/150 | 15/15 | 0/15 | 13.23 / 17.63 / 28.93 |
+| G2 / v3 | 0.6600 | 0.6600 | 0.1320 | 51/150 | 11/15 | 4/15 | 15.07 / 37.67 / 41.46 |
+
+All returned source hashes and claimed byte ranges validated (range integrity denominator includes only rows with both content and a byte-range claim; 64 claims for G0/G1 and 402 for G2). Gold byte-range equality was zero because returned excerpts were larger than the exact gold line; full interval containment matched 32/150 answerable questions for G0/G1 and 99/150 for G2. This is reported separately from source integrity and retrieval relevance. There were no budget omissions or budget violations. G2 selected a stale edition in 99/150 answerable queries. The primary set did not exercise content aliases: alias pages and duplicate groups were both zero.
+
+All four negative authorization/project probes passed: the beta source reference was rejected in alpha with 404, two outsider requests returned 403, and a foreign-project snapshot read returned 404. See the original full HTTP trace [gzip](live-http-summary.json.gz), corrected offline-scored [summary](live-http-rescored-summary.json) and [gzip](live-http-rescored-summary.json.gz), and [495 per-sample gzip files](live-http-rescored-samples/index.json). The corrected score is a rescore of the captured HTTP responses; no second primary HTTP run occurred.
+
+## Separate alias/rebuttal stress result
+
+`stress/` is independently versioned as `CORE-A1-BLIND-STRESS-1`; its denominator is six questions (four answerable, two unanswerable), and it is not pooled with the primary 165. It places repeated shared-directory paths in the actual source text, contains three identical version-3 handbook bodies in separate folders, gives explicit conflicting edition-2 and edition-3 limits, and pins a supersedes graph link. Its directory and duplicate-alias behavior is measured over the HTTP API.
+
+| Policy | Recall@5, question macro | Recall@5, source-unit weighted | Selected omissions | Alias groups fully paged and hash-checked | No-answer empty rate |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| G0 / v1 | 0.000 | 0.000 | 5/5 | 0/0 | 2/2 |
+| G1 / v2 | 0.000 | 0.000 | 5/5 | 0/0 | 2/2 |
+| G2 / v3 | 0.750 | 0.600 | 2/5 | 3/3 | 2/2 |
+
+G2 selected and byte-validated the pinned evidence for the current limit, directory question, and fixed edition-2 question. It missed both required source units in the bilingual question asking the current limit and the superseded prior value. All nine alias members across three groups were returned and their body digests matched. G2's full-gold-interval coverage was 3/5 required source units; exact interval equality was zero because full handbook excerpts were returned. The graph reference carried graph node version 1 while mapping to the edition-3 or edition-2 source body; those versions are reported separately and were not compared as if they were the same version namespace. All three project/permission probes passed. See the corrected [stress summary](stress/live-http-rescored-summary.json), [raw gzip](stress/live-http-rescored-summary.json.gz), and [18 per-sample gzip files](stress/live-http-rescored-samples/index.json). The first captured score summary is preserved separately as the original raw HTTP evidence.
 
 ## Evaluation contract
 

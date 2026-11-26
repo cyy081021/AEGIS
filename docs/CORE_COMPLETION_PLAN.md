@@ -48,3 +48,9 @@ C01 的通用扩展、C04 的跨会话动态检索及真实 tokenizer 仍保留�
 | [migration_v5.py](../integration/migration_v5.py)、[kernel_cases.py](../integration/kernel_cases.py)、[context_contract_v041.py](../integration/context_contract_v041.py)、[workbench_browser_v06.py](../integration/workbench_browser_v06.py) | 新增隔离的 Core-A 迁移、故障和浏览器用例，沿用旧夹具与短回归作为对照。禁止覆盖既有验收/测量归档。 |
 
 **准入与交付边界**：Core-0 提交即可进入 Core-A 的独立设计评审和估算；本提交只冻结本轮工程建议。Core-A 达到 A1–A4 实测条件后才登记已实现切片。尚未实现的核心差距、专业能力主线、2 小时和 4 小时长稳及人工签收继续独立记录。
+
+## Core-A.1 与 Core-B 交接
+
+Core-A.1 的工程输入是 `c9d36ba`，检索策略冻结于 `0e68628`。先重放原始失败，再核验材料组出处、版本化图关系、独立盲测及 10,000 份材料的实际 HTTP 排程。Core-B 准入以 `VERIFICATION-CORE-A1.md` 中逐项结论为准。真实 tokenizer、动态预算、跨会话检索和历史压缩分别保留验收项，C04 保持开放。
+
+本次历史排程达到遗漏门槛，独立盲测 G2 仍遗漏 51/150。Core-B 整体准入暂缓，后续优先验证固定版本相关性、无答案弃答与新手册族的检索覆盖；已冻结的数据继续用于回归。
