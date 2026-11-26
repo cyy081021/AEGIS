@@ -97,6 +97,19 @@ func InitWith(ctx context.Context, db *sql.DB, install func(context.Context, *sq
 			return fmt.Errorf("apply semantic v1: %w", err)
 		}
 	}
+	var inputSizes bool
+	if err = tx.QueryRowContext(ctx, "SELECT to_regclass('r1_workflow_input_sizes') IS NOT NULL").Scan(&inputSizes); err != nil {
+		return err
+	}
+	if !inputSizes {
+		body, err := migrations.ReadFile("migrations/r1_input_sizes_v1.sql")
+		if err != nil {
+			return err
+		}
+		if _, err = tx.ExecContext(ctx, string(body)); err != nil {
+			return fmt.Errorf("apply R.1 fixed input sizes: %w", err)
+		}
+	}
 	if err = checkSchema(ctx, tx); err != nil {
 		return err
 	}
@@ -157,7 +170,7 @@ func checkSchema(ctx context.Context, q queryRower) error {
         to_regclass('semantic_materials') IS NOT NULL AND to_regclass('semantic_searches') IS NOT NULL AND
         EXISTS (SELECT FROM pg_trigger WHERE tgrelid=to_regclass('semantic_searches') AND tgname='retain_semantic_search' AND tgenabled IN ('O','A')) AND
 		NOT EXISTS (SELECT FROM unnest(ARRAY['execution_input_members','execution_output_members','research_output_evidence','research_execution_retests','r1_workflow_inputs','r1_execution_requests','r1_fixture_grants','r1_fixture_grant_events','r1_workflow_input_sets','r1_output_derivations','execution_fixture_attestations']) rel WHERE to_regclass(rel) IS NULL)
-        AND NOT EXISTS (SELECT FROM (VALUES ('research_output_evidence','retain_research_output_evidence'),('r1_workflow_inputs','retain_r1_workflow_inputs'),('r1_workflow_input_sets','retain_r1_workflow_input_set'),('r1_output_derivations','retain_r1_output_derivation'),('execution_input_members','retain_execution_input_member'),('execution_output_members','validate_execution_output_member'),('research_execution_retests','validate_execution_retest'),('r1_execution_requests','retain_r1_execution_requests')) t(rel,trig) WHERE NOT EXISTS (SELECT FROM pg_trigger WHERE tgrelid=to_regclass(t.rel) AND tgname=t.trig AND tgenabled IN ('O','A')))
+        AND NOT EXISTS (SELECT FROM (VALUES ('research_output_evidence','retain_research_output_evidence'),('r1_workflow_inputs','retain_r1_workflow_inputs'),('r1_workflow_input_sizes','retain_r1_input_size'),('r1_workflow_inputs','capture_r1_input_size'),('r1_workflow_input_sets','retain_r1_workflow_input_set'),('r1_output_derivations','retain_r1_output_derivation'),('execution_input_members','retain_execution_input_member'),('execution_output_members','validate_execution_output_member'),('research_execution_retests','validate_execution_retest'),('r1_execution_requests','retain_r1_execution_requests')) t(rel,trig) WHERE NOT EXISTS (SELECT FROM pg_trigger WHERE tgrelid=to_regclass(t.rel) AND tgname=t.trig AND tgenabled IN ('O','A')))
         AND to_regclass('projects') IS NOT NULL AND to_regclass('members') IS NOT NULL AND to_regclass('materials') IS NOT NULL AND to_regclass('evidence') IS NOT NULL AND to_regclass('audit_events') IS NOT NULL
 		AND to_regclass('jobs') IS NOT NULL AND to_regclass('project_member_epochs') IS NOT NULL
 		AND NOT EXISTS (SELECT FROM unnest(ARRAY['workflow_definitions','workflow_definition_requests','workflow_definition_versions','workflow_runs','workflow_steps','workflow_step_attempts','workflow_checkpoints','workflow_gate_decisions','workflow_operations','jobs_one_per_managed_step_attempt','context_snapshots','context_snapshot_items','context_material_chunks','materials_context_fts_idx','materials_context_name_idx','context_material_identity','context_material_digest_idx','context_search_chunks','context_search_words_idx','context_search_chars_idx']) name WHERE to_regclass(name) IS NULL)

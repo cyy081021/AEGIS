@@ -205,6 +205,27 @@ def exercise(tmp, dsn, sql):
         assert audit["output_members"] == []
         print(f"AUDIT_FAILURE state={audit['state']} reason={audit['reason']} outputs={len(audit['output_members'])}")
 
+        # Let a real successful tool proceed all the way to the terminal audit.
+        # This specifically exercises rollback *after* outputs and evidence were registered.
+        def product_counts():
+            tables = ("artifacts", "artifact_versions", "execution_output_members", "evidence",
+                      "execution_fixture_attestations", "r1_output_derivations")
+            return [int(sql(f"SELECT count(*) FROM {table}")) for table in tables]
+
+        run_id = prepare_run(api, project, definition, bindings, "fault-products-run")
+        before = product_counts()
+        sql("ALTER TABLE audit_events ADD CONSTRAINT fault_r1_product_audit CHECK(action<>'execution.succeeded') NOT VALID")
+        try:
+            product_id = execute(api, project, "a-export-v2", run_id, "fault-products")
+            rejected = wait_state(api, project, product_id, {"interrupted"})
+            assert rejected["reason"] == "terminal transaction unavailable"
+            assert rejected["output_members"] == [] and rejected["engineering_receipt"] is None
+            assert rejected["derivations"] == [] and rejected["evidence_id"] is None
+            assert product_counts() == before
+        finally:
+            sql("ALTER TABLE audit_events DROP CONSTRAINT fault_r1_product_audit")
+        print("SUCCESS_AUDIT_FAILURE rolled_back=artifacts,versions,output_members,evidence,attestation,derivations")
+
         # Kill the serving process with an admitted, blocked execution and recover as unknown.
         run_id = prepare_run(api, project, definition, bindings, "fault-kill-run")
         gate = BlobReadGate(dsn)

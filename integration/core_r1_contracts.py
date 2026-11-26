@@ -32,8 +32,36 @@ cases = [
     ("providerOutcome", success, True), ("providerOutcome", dict(success, status="refused"), False),
     ("providerOutcome", {k:v for k,v in dict(success,status="unknown").items() if k!="draft"}, True),
     ("experimentDraft", dict(draft, confirmed=True), False),
+    ("providerOutcome", dict(success, draft={"summary":"Two public fields.", "citations":[1]}), True),
+    ("experimentDraft", {"summary":"Two public fields.", "citations":[1]}, False),
+    ("versionedWorkflowProfile", dict(workflow, steps=[]), False),
+    ("versionedWorkflowProfile", dict(contract_version=2,profile_ref=ref,
+        slots=[dict(role="observation",kind="observation",cardinality="one")],
+        steps=[dict(key="review",step_contract="human.review_gate@1",resume_class="human_gate",needs=[])]), True),
 ]
 for name, value, expected in cases:
     validator = Draft202012Validator({"$defs": schema["$defs"], "$ref": "#/$defs/"+name})
     assert validator.is_valid(value) == expected, (name, value)
-print(f"PASS {len(cases)} design-schema examples, including refusal, immutable pins and fixed-source namespaces")
+# A pinned result description is selected independently of the provider or role.
+# These fixtures exercise the two-stage validation contract without invoking a model.
+def result_ref(key, spec):
+    encoded = json.dumps(spec, sort_keys=True, separators=(",", ":")).encode()
+    return {"key": key, "version": 1, "sha256": hashlib.sha256(encoded).hexdigest()}
+
+archive = {"type":"object","additionalProperties":False,"required":["summary","citations"],
+           "properties":{"summary":{"type":"string"},"citations":{"type":"array","items":{"type":"integer","minimum":1}}}}
+registry = {k: (result_ref(k,v),v) for k,v in (("archive-draft",archive),("experiment-draft",schema["$defs"]["experimentDraft"]))}
+envelope = Draft202012Validator({"$defs":schema["$defs"],"$ref":"#/$defs/providerOutcome"})
+
+def accepts(message):
+    pin = message["result_schema_ref"]
+    configured = registry.get(pin["key"])
+    return bool(configured and pin == configured[0] and envelope.is_valid(message)
+                and Draft202012Validator(configured[1]).is_valid(message["draft"]))
+
+archive_message = dict(success,result_schema_ref=registry["archive-draft"][0],draft={"summary":"Two fields.", "citations":[1]})
+experiment_message = dict(success,result_schema_ref=registry["experiment-draft"][0])
+assert accepts(archive_message) and accepts(experiment_message)
+assert not accepts(dict(experiment_message,draft=archive_message["draft"]))
+assert not accepts(dict(archive_message,result_schema_ref=dict(registry["archive-draft"][0],sha256="0"*64)))
+print(f"PASS {len(cases)} shape examples and 4 profile-specific result checks, including refused outcomes and exact schema digest")

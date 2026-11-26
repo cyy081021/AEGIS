@@ -6,7 +6,6 @@ import (
 	"bytes"
 	"context"
 	"crypto/sha256"
-	"debug/elf"
 	"encoding/hex"
 	"encoding/json"
 	"errors"
@@ -25,6 +24,7 @@ const (
 	ToolAExportV2  = "a-export-v2"
 	ToolBCounter   = "b-counter"
 	ToolBStructure = "b-elf-structure"
+	StructureFlag  = "--inspect-elf-fd3"
 	MaxInputBytes  = 1 << 20
 	MaxOutputBytes = 1 << 20
 )
@@ -79,7 +79,7 @@ type Result struct {
 }
 
 // Run validates deployment-owned tool configuration, binds raw program/input bytes,
-// then performs one fixed-entry invocation or a read-only ELF metadata parse.
+// then starts the selected fixed entry in a bounded local child process.
 func Run(ctx context.Context, binaryAbsPath, expectedBinarySHA, tool string, inputs []Input, registry Registry) (Result, error) {
 	result := Result{Tool: tool, ExitCode: -1}
 	if ctx == nil {
@@ -132,41 +132,34 @@ func Run(ctx context.Context, binaryAbsPath, expectedBinarySHA, tool string, inp
 	if !ok || !strings.EqualFold(program.SHA256, expectedBinarySHA) {
 		return result, fmt.Errorf("%w: program input is not the approved binary", ErrRejected)
 	}
-	pinned, installed, err := openVerifiedBinary(want, expectedBinarySHA, program.Data)
+	pinned, _, err := openVerifiedBinary(want, expectedBinarySHA, program.Data)
 	if err != nil {
 		return result, err
 	}
 	defer pinned.Close()
 	result.ProgramSHA256 = strings.ToLower(expectedBinarySHA)
 
+	var stdin []byte
 	if tool == ToolBStructure {
-		if len(inputs) != 1 {
-			return result, fmt.Errorf("%w: structure tool accepts only program", ErrRejected)
+		if len(inputs) != 1 || !registry.matchesCounter(config) {
+			return result, fmt.Errorf("%w: structure mode requires the registered B counter and its single fixed program input", ErrRejected)
 		}
-		obs, err := parseELF(installed)
-		if err != nil {
-			return result, err
+	} else {
+		wantRole := "test-input"
+		if tool == ToolBCounter {
+			wantRole = "fixture-input"
 		}
-		result.ExitCode = 0
-		result.Observation, _ = json.Marshal(obs)
-		return result, nil
-	}
-	wantRole := "test-input"
-	if tool == ToolBCounter {
-		wantRole = "fixture-input"
-	}
-	fixture, ok := byRole[wantRole]
-	if !ok || len(inputs) != 2 {
-		return result, fmt.Errorf("%w: expected program and %s", ErrRejected, wantRole)
-	}
-	if len(fixture.Data) > MaxInputBytes {
-		return result, fmt.Errorf("%w: input exceeds limit", ErrRejected)
+		fixture, ok := byRole[wantRole]
+		if !ok || len(inputs) != 2 {
+			return result, fmt.Errorf("%w: expected program and %s", ErrRejected, wantRole)
+		}
+		stdin = fixture.Data
 	}
 	if tool == ToolAExportV1 || tool == ToolAExportV2 {
 		var aInput struct {
 			Records []json.RawMessage `json:"records"`
 		}
-		if err := json.Unmarshal(fixture.Data, &aInput); err != nil || aInput.Records == nil || len(aInput.Records) > 10000 {
+		if err := json.Unmarshal(stdin, &aInput); err != nil || aInput.Records == nil || len(aInput.Records) > 10000 {
 			return result, fmt.Errorf("%w: A fixture input must be a JSON records array", ErrRejected)
 		}
 	}
@@ -188,11 +181,14 @@ func Run(ctx context.Context, binaryAbsPath, expectedBinarySHA, tool string, inp
 		return result, fmt.Errorf("%w: executable fixtures require Linux fd-pinned execution", ErrRejected)
 	}
 	cmd := exec.CommandContext(runCtx, "/proc/self/fd/3") // Executes the already verified open file, never a re-resolved path.
+	if tool == ToolBStructure {
+		cmd.Args = append(cmd.Args, StructureFlag)
+	}
 	cmd.ExtraFiles = []*os.File{pinned}
 	cmd.Dir = workDir
 	cmd.Env = []string{"LANG=C", "LC_ALL=C"}
 	configureCommand(cmd)
-	cmd.Stdin = bytes.NewReader(fixture.Data)
+	cmd.Stdin = bytes.NewReader(stdin)
 	stdout, stderr := &boundedBuffer{}, &boundedBuffer{}
 	cmd.Stdout, cmd.Stderr = stdout, stderr
 	started := time.Now()
@@ -219,6 +215,14 @@ func Run(ctx context.Context, binaryAbsPath, expectedBinarySHA, tool string, inp
 	}
 	if result.StdoutTruncated || result.StderrTruncated {
 		return result, ErrOutputLimit
+	}
+	if tool == ToolBStructure && result.ExitCode == 0 {
+		var parsed ELFObservation
+		if err := json.Unmarshal(result.Stdout, &parsed); err == nil && parsed.Class == "ELFCLASS64" &&
+			(parsed.ByteOrder == "little-endian" || parsed.ByteOrder == "big-endian") &&
+			parsed.Machine != "" && len(parsed.Sections) > 0 && len(parsed.Sections) <= 32 {
+			result.Observation, _ = json.Marshal(parsed)
+		}
 	}
 	if tool == ToolBCounter && !result.StdoutTruncated {
 		var counts map[string]int
@@ -265,36 +269,19 @@ func openVerifiedBinary(path, expected string, supplied []byte) (*os.File, []byt
 	return f, data, nil
 }
 
-func parseELF(data []byte) (ELFObservation, error) {
-	f, err := elf.NewFile(bytes.NewReader(data))
-	if err != nil {
-		return ELFObservation{}, fmt.Errorf("ELF parse: %w", err)
+// ValidateStructureRegistration prevents a separately registered executable from
+// becoming a structure-mode child. Only the fixed B-counter image has that entry.
+func (r Registry) ValidateStructureRegistration() error {
+	if cfg, enabled := r[ToolBStructure]; enabled && !r.matchesCounter(cfg) {
+		return fmt.Errorf("%w: structure mode must use the registered B counter image", ErrRejected)
 	}
-	defer f.Close()
-	class, machine := f.Class.String(), f.Machine.String()
-	order := "unknown"
-	if len(data) > 5 {
-		switch data[5] {
-		case byte(elf.ELFDATA2LSB):
-			order = "little-endian"
-		case byte(elf.ELFDATA2MSB):
-			order = "big-endian"
-		}
-	}
-	o := ELFObservation{Class: class, ByteOrder: order, Machine: machine, Entry: f.Entry, Sections: []Section{}}
-	if f.Class != elf.ELFCLASS64 {
-		return o, fmt.Errorf("unsupported ELF class %s", class)
-	}
-	for _, s := range f.Sections {
-		if len(o.Sections) >= 32 {
-			break
-		}
-		o.Sections = append(o.Sections, Section{s.Name, s.Offset, s.Size})
-		if s.Type == elf.SHT_SYMTAB {
-			o.HasSymbolTable = true
-		}
-	}
-	return o, nil
+	return nil
+}
+
+func (r Registry) matchesCounter(cfg ToolConfig) bool {
+	counter, ok := r[ToolBCounter]
+	return ok && counter.Path != "" && filepath.Clean(counter.Path) == filepath.Clean(cfg.Path) &&
+		validDigest(counter.SHA256) && strings.EqualFold(counter.SHA256, cfg.SHA256)
 }
 func validCounts(m map[string]int) bool {
 	if m == nil {

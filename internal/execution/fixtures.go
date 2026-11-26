@@ -43,6 +43,13 @@ func protocol(tool string) ([]byte, error) {
 	return nil, platform.ErrInvalid
 }
 
+func fixtureAdapterVersion(tool string) string {
+	if tool == r1fixture.ToolBStructure {
+		return "r1@2"
+	}
+	return "r1@1"
+}
+
 // ConfigureFixtures runs once during service startup before HTTP admission.
 func (m *Manager) ConfigureFixtures(ctx context.Context, file string) error {
 	if file == "" {
@@ -57,6 +64,9 @@ func (m *Manager) ConfigureFixtures(ctx context.Context, file string) error {
 	}
 	var reg r1fixture.Registry
 	if err = json.Unmarshal(data, &reg); err != nil {
+		return err
+	}
+	if err = reg.ValidateStructureRegistration(); err != nil {
 		return err
 	}
 	tx, err := m.db.BeginTx(ctx, nil)
@@ -77,7 +87,7 @@ func (m *Manager) ConfigureFixtures(ctx context.Context, file string) error {
 			return err
 		}
 		var id int64
-		err = tx.QueryRowContext(ctx, `INSERT INTO execution_environments(adapter,tool,tool_version,digest,runtime_os,arch,cpu_count,slots,health,conditions) VALUES('builtin-local-fixture',$1,'r1@1',$2,$3,$4,$5,$6,'ready','{"fixed_binary":true,"separate_tool_grant":true,"explicit_workflow_inputs":true}') RETURNING id`, tool, cfg.SHA256, runtime.GOOS, runtime.GOARCH, runtime.NumCPU(), Slots).Scan(&id)
+		err = tx.QueryRowContext(ctx, `INSERT INTO execution_environments(adapter,tool,tool_version,digest,runtime_os,arch,cpu_count,slots,health,conditions) VALUES('builtin-local-fixture',$1,$7,$2,$3,$4,$5,$6,'ready','{"fixed_binary":true,"separate_tool_grant":true,"explicit_workflow_inputs":true}') RETURNING id`, tool, cfg.SHA256, runtime.GOOS, runtime.GOARCH, runtime.NumCPU(), Slots, fixtureAdapterVersion(tool)).Scan(&id)
 		if err != nil {
 			return err
 		}

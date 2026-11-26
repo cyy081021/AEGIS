@@ -52,21 +52,27 @@ func saveFixtureOutputs(ctx context.Context, tx *sql.Tx, a attempt, r r1fixture.
 	if err != nil {
 		return 0, 0, err
 	}
-	_, err = tx.ExecContext(ctx, `INSERT INTO execution_fixture_attestations(project_id,execution_id,fixture_sha256,adapter,adapter_version,manifest,attested_by) VALUES($1,$2,$3,$4,'r1@1',$5,$6)`, a.project, a.id, r.ProgramSHA256, a.fixture.Tool, string(manifest), a.actor)
+	_, err = tx.ExecContext(ctx, `INSERT INTO execution_fixture_attestations(project_id,execution_id,fixture_sha256,adapter,adapter_version,manifest,attested_by) VALUES($1,$2,$3,$4,$5,$6,$7)`, a.project, a.id, r.ProgramSHA256, a.fixture.Tool, fixtureAdapterVersion(a.fixture.Tool), string(manifest), a.actor)
 	return primary, evidence, err
 }
 
 // Every parent is recorded as a concrete member in this execution. Decoding a
-// process result reads stdout; ELF metadata is parsed directly from pinned bytes.
+// process result reads stdout. The ELF record also binds its examined image and protocol.
 func recordFixtureParents(ctx context.Context, tx *sql.Tx, a attempt, role string) error {
-	if role == "parsed" && a.fixture.Tool != r1fixture.ToolBStructure {
-		_, err := tx.ExecContext(ctx, `INSERT INTO r1_output_derivations(project_id,execution_id,output_role,output_ordinal,recipe,raw_role,raw_ordinal)
-			VALUES($1,$2,'parsed',0,$3,'stdout',0)`, a.project, a.id, a.fixture.Tool+"/decode@1")
-		return err
-	}
 	recipe := a.fixture.Tool + "/capture@1"
 	if a.fixture.Tool == r1fixture.ToolBStructure {
-		recipe = a.fixture.Tool + "/inspect@1"
+		recipe = a.fixture.Tool + "/inspect@2"
+	}
+	if role == "parsed" {
+		decodeRecipe := a.fixture.Tool + "/decode@1"
+		if a.fixture.Tool == r1fixture.ToolBStructure {
+			decodeRecipe = recipe
+		}
+		_, err := tx.ExecContext(ctx, `INSERT INTO r1_output_derivations(project_id,execution_id,output_role,output_ordinal,recipe,raw_role,raw_ordinal)
+			VALUES($1,$2,'parsed',0,$3,'stdout',0)`, a.project, a.id, decodeRecipe)
+		if err != nil || a.fixture.Tool != r1fixture.ToolBStructure {
+			return err
+		}
 	}
 	_, err := tx.ExecContext(ctx, `INSERT INTO r1_output_derivations(project_id,execution_id,output_role,output_ordinal,recipe,input_role,input_ordinal)
 		SELECT project_id,execution_id,$3,0,$4,role,ordinal FROM execution_input_members WHERE project_id=$1 AND execution_id=$2`,
@@ -86,9 +92,10 @@ func (m *Manager) ReadFixture(ctx context.Context, p, id int64) (json.RawMessage
 	}
 	var out json.RawMessage
 	e = tx.QueryRowContext(ctx, `SELECT jsonb_build_object('execution_id',x.execution_id,'run_id',x.run_id,'tool',x.tool,'deployment_sha256',x.deployment_digest,'state',e.state,'reason',e.reason,'exit_code',e.exit_code,'evidence_id',e.evidence_id,'input_members',
- (SELECT coalesce(jsonb_agg(to_jsonb(i)||jsonb_build_object('sha256',encode(v.sha256,'hex'),'byte_length',coalesce(b.byte_length,octet_length(v.content))) ORDER BY i.ordinal),'[]')
+ (SELECT coalesce(jsonb_agg(to_jsonb(i)||jsonb_build_object('sha256',encode(v.sha256,'hex'),'byte_length',b.byte_length) ORDER BY i.ordinal),'[]')
   FROM execution_input_members i JOIN artifact_versions v ON (v.project_id,v.artifact_id,v.version)=(i.project_id,i.artifact_id,i.artifact_version)
-  LEFT JOIN artifact_blob_versions b ON (b.project_id,b.artifact_id,b.version)=(v.project_id,v.artifact_id,v.version)
+  LEFT JOIN (r1_workflow_inputs w JOIN r1_workflow_input_sizes b USING (project_id,run_id,ordinal))
+    ON (w.project_id,w.run_id,w.ordinal,w.role,w.artifact_id,w.artifact_version)=(x.project_id,x.run_id,i.ordinal,i.role,i.artifact_id,i.artifact_version)
   WHERE i.project_id=x.project_id AND i.execution_id=x.execution_id),'output_members',
  (SELECT coalesce(jsonb_agg(to_jsonb(o)||jsonb_build_object('sha256',encode(v.sha256,'hex')) ORDER BY o.role,o.ordinal),'[]') FROM execution_output_members o JOIN artifact_versions v ON (v.project_id,v.artifact_id,v.version)=(o.project_id,o.artifact_id,o.artifact_version) WHERE o.project_id=x.project_id AND o.execution_id=x.execution_id), 'derivations',(SELECT coalesce(jsonb_agg(jsonb_strip_nulls(to_jsonb(d)-'project_id'-'execution_id'-'id') ORDER BY d.output_role,d.input_ordinal,d.raw_ordinal),'[]') FROM r1_output_derivations d WHERE d.project_id=x.project_id AND d.execution_id=x.execution_id),
  'environment_id',e.environment_id,'engineering_receipt',(SELECT manifest || jsonb_build_object('adapter',adapter,'adapter_version',adapter_version,'fixture_sha256',fixture_sha256,'recorded_by',attested_by) FROM execution_fixture_attestations WHERE project_id=x.project_id AND execution_id=x.execution_id LIMIT 1))

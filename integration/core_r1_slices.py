@@ -58,7 +58,10 @@ def assert_output_provenance(receipt, tool):
     parsed = [d for d in derivations if d["output_role"] == "parsed"]
     assert parsed, (tool, derivations)
     if tool == "b-elf-structure":
-        parents = {(d["input_role"], d["input_ordinal"]) for d in parsed}
+        assert receipt["engineering_receipt"]["adapter_version"] == "r1@2"
+        assert all(d["recipe"] == "b-elf-structure/inspect@2" for d in parsed)
+        assert [(d["raw_role"],d["raw_ordinal"]) for d in parsed if "raw_role" in d] == [("stdout",0)]
+        parents = {(d["input_role"], d["input_ordinal"]) for d in parsed if "input_role" in d}
         expected = {(m["role"], m["ordinal"]) for m in receipt["input_members"] if m["role"] in ("program", "protocol")}
         assert parents == expected, (tool, expected, parents)
     else:
@@ -102,6 +105,7 @@ def exercise(tmp, dsn, sql, out):
         "captured_before_fixture_run": True,
     }
     save_json(out / "elf-reference.json", elf_reference)
+    elf_reference_sha256 = sha((out / "elf-reference.json").read_bytes())
     cfg = tmp / "fixtures.json"
     save_json(cfg, registry)
     blob_dir = tmp / "blobs"
@@ -195,6 +199,10 @@ def exercise(tmp, dsn, sql, out):
                 assert len(content)==mbr["byte_length"] and sha(content)==mbr["sha256"]
                 output[mbr["role"]]=content.decode()
             record=dict(sample=sample,project=p,inputs=inputs,test_input=data.decode() if data is not None else None,receipt=receipt,output=output)
+            record["process_usage"] = {k:end[k] for k in ("wall_us","startup_us","cpu_us","max_rss_kib")}
+            record["environment"] = end["environment"]
+            if tool == "b-elf-structure":
+                assert end["cpu_us"] > 0 and end["max_rss_kib"] > 0 and end["startup_us"] > 0
             records.append(record)
             return end,record
         base=[{"public_id":"paper","count":7,"internal_note":"TEST-ONLY secret"},{"public_id":"ink","count":0}]
@@ -224,6 +232,7 @@ def exercise(tmp, dsn, sql, out):
             a_negative_controls.append({"case":label,"raw_candidate_output":raw_output.decode(),"property_result":"does_not_conform"})
         _,structure=execute("B","b-elf-structure",None,"b1")
         elf=json.loads(structure["output"]["parsed"])
+        assert json.loads(structure["output"]["stdout"]) == elf
         assert elf["class"]=="ELFCLASS64" and not elf["has_symbol_table"] and "little" in elf["byte_order"].lower()
         ref,sections=elf_reference["header"],elf_reference["sections"]
         assert {".text",".rodata"}.issubset({s["name"] for s in elf["sections"]})
@@ -274,7 +283,10 @@ def exercise(tmp, dsn, sql, out):
         retpath=f"{p}/research/findings/{fid}/retests"
         rec2["retest"]=must(api,"editor","POST",retpath,retest,201)
         assert must(api,"viewer","GET",f"{p}/findings/{fid}")["status"]=="candidate"
-        assert must(api,"viewer","GET",retpath)["items"]
+        rec2["retest_request"] = retest
+        row = next(item for item in must(api,"viewer","GET",retpath)["items"] if item["id"] == rec2["retest"]["id"])
+        assert all(row[field] == value for field,value in retest.items()) and row["actor"] == "editor"
+        rec2["retest_record"] = row
         set_path=f"{p}/findings/{fid}/evidence-sets"
         set1=must(api,"editor","POST",set_path,{"revision":1,"items":[
             {"link_id":rec1["evidence_link_id"],"edge_id":rec1["support_edge_id"]},
@@ -322,7 +334,7 @@ def exercise(tmp, dsn, sql, out):
     save_json(out/"slices.json",{"model_invocations":0,"records":records,"a_negative_controls":a_negative_controls,
         "pre_registered":{"projects":{label:{"project":projects[label][0],"protocol":objectives[label]["protocol"],
         "goal_id":objectives[label]["goal"]["id"],"conclusion_id":objectives[label]["conclusion"]["id"]} for label in ("A","B")},
-        "elf_reference_digest":elf_reference["program_sha256"]},
+        "elf_reference_sha256":elf_reference_sha256,"elf_program_sha256":elf_reference["program_sha256"]},
         "account_review":{"submitter":"editor","reviewer":"owner","both_synthetic_test_accounts":True,
         "evidence_set_change_invalidated_acceptance":True},"coverage_evidence":coverage_evidence,
         "input_count_sealed":True,"synthetic_identities":True,"independent_human_signoff":None,"internal_algorithm":"undetermined"})
@@ -338,6 +350,16 @@ def exercise(tmp, dsn, sql, out):
         for rec in records:
             got=must(api,"viewer","GET",f"{rec['project']}/research-executions/{rec['receipt']['execution_id']}")
             assert got==rec["receipt"]
+            if "precise_links" in rec:
+                path = f"{rec['project']}/research-executions/{got['execution_id']}/output-evidence"
+                assert must(api,"viewer","GET",path) == rec["precise_links"]
+            if "retest_record" in rec:
+                row = rec["retest_record"]
+                path = f"{rec['project']}/research/findings/{row['finding_id']}/retests"
+                restored_rows = must(api,"viewer","GET",path)["items"]
+                assert [r for r in restored_rows if r["id"] == row["id"]] == [row]
+                acceptance_rows = must(api,"viewer","GET",f"{rec['project']}/findings/{row['finding_id']}/acceptances")["items"]
+                assert any(r["id"] == rec["account_review"]["acceptance_id"] and r["current"] is False for r in acceptance_rows)
             for input_ref in rec["inputs"]:
                 content=raw(api,"viewer","GET",f"{rec['project']}/artifacts/{input_ref['id']}/versions/{input_ref['version']}/content")
                 stored_input=next(m for m in got["input_members"] if m["role"]==input_ref["role"] and
@@ -353,7 +375,10 @@ def exercise(tmp, dsn, sql, out):
     with zipfile.ZipFile(archive,"w",compression=zipfile.ZIP_DEFLATED) as bundle:
         for digest,content in sorted(verified_objects.items()):
             assert sha(content)==digest
-            bundle.writestr(f"objects/{digest}",content)
+            entry = zipfile.ZipInfo(f"objects/{digest}", date_time=(1980,1,1,0,0,0))
+            entry.compress_type = zipfile.ZIP_DEFLATED
+            entry.external_attr = 0o100644 << 16
+            bundle.writestr(entry,content)
     print(f"PASS {len(records)} fixture executions; raw outputs and exact bindings in independent DB/Blob restore; A1 fails/A2 conforms; retest leaves Candidate unchanged; separate test-account acceptance invalidated on evidence change; B invalid nonzero. Independent human signatures: 0.")
 
 

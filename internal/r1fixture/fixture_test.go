@@ -3,6 +3,7 @@
 package r1fixture
 
 import (
+	"bytes"
 	"context"
 	"crypto/sha256"
 	"encoding/hex"
@@ -96,32 +97,78 @@ func TestCounterResultShape(t *testing.T) {
 }
 
 func TestELFStructureReadOnlyAndMalformed(t *testing.T) {
-	if runtime.GOOS == "windows" {
-		t.Skip("structure fixture requires local ELF")
-	}
-	path := "/bin/true"
-	path, err := filepath.EvalSymlinks(path)
-	if err != nil {
-		t.Skip(err)
-	}
+	path := buildSource(t, "b_counter.go")
 	data, err := os.ReadFile(path)
 	if err != nil {
-		t.Skip(err)
-	}
-	sum := digest(data)
-	res, err := Run(context.Background(), path, sum, ToolBStructure, []Input{bound("program", "sample-elf", "v1", data)}, Registry{ToolBStructure: {Path: path, SHA256: sum}})
-	if err != nil || res.ExitCode != 0 || !strings.Contains(string(res.Observation), `"class":"ELFCLASS64"`) {
-		t.Fatalf("ELF parse: %+v err=%v", res, err)
-	}
-	bad := []byte("not an ELF")
-	badPath := filepath.Join(t.TempDir(), "bad.elf")
-	if err := os.WriteFile(badPath, bad, 0600); err != nil {
 		t.Fatal(err)
 	}
-	badSum := digest(bad)
-	_, err = Run(context.Background(), badPath, badSum, ToolBStructure, []Input{bound("program", "sample-elf", "bad", bad)}, Registry{ToolBStructure: {Path: badPath, SHA256: badSum}})
-	if err == nil {
-		t.Fatal("corrupt ELF parsed successfully")
+	cfg := ToolConfig{Path: path, SHA256: digest(data)}
+	registry := Registry{ToolBStructure: cfg, ToolBCounter: cfg}
+	pins := []Input{bound("program", "counter", "v1", data)}
+	res, err := Run(context.Background(), path, cfg.SHA256, ToolBStructure, pins, registry)
+	var parsed ELFObservation
+	if err != nil || res.ExitCode != 0 || json.Unmarshal(res.Observation, &parsed) != nil ||
+		parsed.Class != "ELFCLASS64" || parsed.Machine != "EM_X86_64" || parsed.ByteOrder != "little-endian" || parsed.HasSymbolTable {
+		t.Fatalf("ELF structure response: %+v err=%v", res, err)
+	}
+	if strings.TrimSpace(string(res.Stdout)) != string(res.Observation) || len(res.Stderr) != 0 ||
+		res.ChildCPUUs <= 0 || res.ChildMaxRSSKiB <= 0 || res.StartupUs <= 0 {
+		t.Fatalf("missing bounded child capture and resource accounting: %+v", res)
+	}
+	t.Logf("B1 bounded child reported %d sections, %d raw stdout bytes, cpu_us=%d, max_rss_kib=%d, startup_us=%d",
+		len(parsed.Sections), len(res.Stdout), res.ChildCPUUs, res.ChildMaxRSSKiB, res.StartupUs)
+	if _, err := Run(context.Background(), path, cfg.SHA256, ToolBStructure, pins, Registry{ToolBStructure: cfg}); !errors.Is(err, ErrRejected) {
+		t.Fatalf("separate executable accepted for B1: %v", err)
+	}
+	if err := (Registry{ToolBStructure: cfg, ToolBCounter: {Path: path, SHA256: strings.Repeat("0", 64)}}).ValidateStructureRegistration(); !errors.Is(err, ErrRejected) {
+		t.Fatalf("structure registration accepted a different program digest: %v", err)
+	}
+	if err := (Registry{ToolAExportV1: cfg}).ValidateStructureRegistration(); err != nil {
+		t.Fatalf("A-only registry rejected: %v", err)
+	}
+	cancelled, cancel := context.WithCancel(context.Background())
+	cancel()
+	stopped, _ := Run(cancelled, path, cfg.SHA256, ToolBStructure, pins, registry)
+	if stopped.ExitCode == 0 || len(stopped.Observation) != 0 {
+		t.Fatalf("cancelled B1 produced a successful observation: %+v", stopped)
+	}
+	// Exercise the child parser's error path with a truncated copy. The public
+	// adapter separately rejects this digest and never executes the damaged file.
+	badPath := filepath.Join(t.TempDir(), "truncated-counter")
+	if err := os.WriteFile(badPath, data[:16], 0600); err != nil {
+		t.Fatal(err)
+	}
+	bad, err := os.Open(badPath)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer bad.Close()
+	cmd := exec.Command(path, StructureFlag)
+	cmd.ExtraFiles = []*os.File{bad}
+	diagnostic, err := cmd.CombinedOutput()
+	var exit *exec.ExitError
+	if !errors.As(err, &exit) || exit.ExitCode() != 2 || !bytes.Contains(diagnostic, []byte("read fixed ELF")) {
+		t.Fatalf("damaged fixture parser result: %q err=%v", diagnostic, err)
+	}
+	if _, err := Run(context.Background(), path, cfg.SHA256, ToolBStructure, []Input{bound("program", "counter", "damaged", data[:16])}, registry); !errors.Is(err, ErrRejected) {
+		t.Fatalf("damaged program accepted by the public adapter: %v", err)
+	}
+}
+
+// A deployment may still hold a legacy counter that ignores the new fixed
+// argument. Preserve its stdout for review, but never promote counts to ELF facts.
+func TestCounterOnlyRevisionCannotSupplyStructure(t *testing.T) {
+	path := buildHelper(t)
+	data, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	cfg := ToolConfig{Path: path, SHA256: digest(data)}
+	registry := Registry{ToolBStructure: cfg, ToolBCounter: cfg}
+	result, err := Run(context.Background(), path, cfg.SHA256, ToolBStructure,
+		[]Input{bound("program", "counter", "legacy", data)}, registry)
+	if err != nil || result.ExitCode != 0 || strings.TrimSpace(string(result.Stdout)) != "{}" || len(result.Observation) != 0 {
+		t.Fatalf("legacy counter output misclassified: %+v err=%v", result, err)
 	}
 }
 

@@ -39,4 +39,8 @@
 
 `POST /research-executions/{id}/output-evidence` 指定输出的 role、ordinal、既有 Evidence/Observation 链及可选半开字节区间。配对复测写入 `POST /research/findings/{id}/retests`。两者均有同路径 GET，使用原身份和项目授权。原始转录随执行固定全部实验输入；进程输出解析引用该次 stdout；ELF 结构解析直接引用固定文件与协议。配对复测不更新 Finding 或 Acceptance。
 
+Provider v2 的传输回执允许不同 Profile 使用不同业务结果。处理成功回执时必须再按清单中固定的 key、版本和 SHA 选择受信 Schema，检查负载及该轮来源编号。公共工作流设计可引用多种具名步骤、来源种类和恢复类别；部署可用项由登记与授权决定。设计测试覆盖档案和实验两种结果互换时的拒绝，以及描述人工门禁的普通流程。真实会话派发仍使用 v1。
+
+B1 的 `r1@2` 结构适配器与计数工具固定到同一份部署程序。子进程从已核实的只读文件描述符启动，施加资源限制后解析自身。结构记录同时引用原始 stdout、程序和协议。旧版的 `r1@1` 凭据与派生行沿用其原始记录。
+
 运行示例和完整 HTTP 请求见[切片驱动](../../integration/core_r1_slices.py)，设计 Schema 的独立正反例见[契约验证](../../integration/core_r1_contracts.py)。
