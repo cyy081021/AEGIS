@@ -93,3 +93,8 @@ internal/agentruntime/document_review_v1.schema.json text eol=lf
 docs/verification/core-c31/** -text whitespace=trailing-space,cr-at-eol
 docs/verification/core-c31/**/*.gz binary
 docs/verification/core-c31/**/*.log -whitespace
+
+integration/fixtures/core_c31_expansion/** -text whitespace=trailing-space,cr-at-eol
+docs/verification/core-c31-expansion/** -text whitespace=trailing-space,cr-at-eol
+docs/verification/core-c31-expansion/**/*.gz binary
+docs/verification/core-c31-expansion/**/*.log -whitespace
