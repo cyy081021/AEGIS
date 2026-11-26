@@ -7,6 +7,7 @@ import (
 	"errors"
 	"unicode/utf8"
 
+	"github.com/cyy081021/AEGIS/internal/artifact"
 	"github.com/cyy081021/AEGIS/internal/platform"
 )
 
@@ -36,10 +37,12 @@ type FixedExcerpt struct {
 }
 
 type FixedSnapshot struct {
-	ID      int64          `json:"id"`
-	Search  int64          `json:"search_id"`
-	Digest  string         `json:"digest"`
-	Sources []FixedExcerpt `json:"sources"`
+	ContractVersion int                   `json:"contract_version,omitempty"`
+	TypedSources    []ResolvedFixedSource `json:"fixed_sources,omitempty"`
+	ID              int64                 `json:"id"`
+	Search          int64                 `json:"search_id,omitempty"`
+	Digest          string                `json:"digest"`
+	Sources         []FixedExcerpt        `json:"sources,omitempty"`
 }
 
 // A projection of the stored retrieval receipt. Ranking remains independently versioned.
@@ -157,7 +160,7 @@ func Freeze(ctx context.Context, tx *sql.Tx, p int64, req PinRequest) (FixedSnap
 }
 
 // LoadFixed revalidates membership and the frozen digest within the caller's transaction.
-func LoadFixed(ctx context.Context, tx *sql.Tx, p, id int64) (FixedSnapshot, error) {
+func LoadFixed(ctx context.Context, tx *sql.Tx, p, id int64, stores ...artifact.Store) (FixedSnapshot, error) {
 	var result FixedSnapshot
 	if id <= 0 {
 		return result, platform.ErrInvalid
@@ -168,12 +171,23 @@ func LoadFixed(ctx context.Context, tx *sql.Tx, p, id int64) (FixedSnapshot, err
 	actor := platform.Actor(ctx)
 	var gen int64
 	var raw []byte
-	err := tx.QueryRowContext(ctx, `SELECT s.id,s.search_id,s.digest,s.sources,s.generation FROM fixed_context_snapshots s
+	err := tx.QueryRowContext(ctx, `SELECT s.id,coalesce(s.search_id,0),s.digest,s.sources,s.generation,s.contract_version FROM fixed_context_snapshots s
       JOIN project_member_epochs e ON (e.project_id,e.actor,e.generation)=(s.project_id,s.actor,s.generation) AND e.present
-      WHERE s.project_id=$1 AND s.actor=$2 AND s.id=$3`, p, actor, id).Scan(&result.ID, &result.Search, &result.Digest, &raw, &gen)
+      WHERE s.project_id=$1 AND s.actor=$2 AND s.id=$3`, p, actor, id).Scan(&result.ID, &result.Search, &result.Digest, &raw, &gen, &result.ContractVersion)
 	if err != nil {
 		return result, err
 	}
+	if result.ContractVersion == 2 {
+		var blobs artifact.Store
+		if len(stores) > 0 {
+			blobs = stores[0]
+		}
+		return loadTypedFixed(ctx, tx, p, gen, actor, result, raw, blobs)
+	}
+	if result.ContractVersion != 1 {
+		return FixedSnapshot{}, platform.ErrConflict
+	}
+	result.ContractVersion = 0 // Preserve the historical response shape.
 	if err = json.Unmarshal(raw, &result.Sources); err != nil {
 		return result, err
 	}

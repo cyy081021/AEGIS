@@ -2,9 +2,13 @@ package server
 
 import (
 	"context"
+	"crypto/sha256"
 	"database/sql"
 	"encoding/json"
+	"errors"
+	"fmt"
 	"net/http"
+	"strconv"
 
 	"github.com/cyy081021/AEGIS/internal/platform"
 )
@@ -130,7 +134,7 @@ func registerConversationLedger(add routeAdder, db *sql.DB) {
 		if id <= 0 {
 			return nil, platform.ErrInvalid
 		}
-		tx, err := db.BeginTx(ctx, nil)
+		tx, err := db.BeginTx(ctx, &sql.TxOptions{Isolation: sql.LevelRepeatableRead})
 		if err != nil {
 			return nil, err
 		}
@@ -157,6 +161,12 @@ func registerConversationLedger(add routeAdder, db *sql.DB) {
 		}
 		out := map[string]any{"contract_version": 1, "id": id, "conversation_id": conv, "user_seq": seq, "state": state, "input_sha256": hash,
 			"effective_messages": json.RawMessage(messages), "effective_messages_utf8": messages, "source_refs": refs, "provider": provider, "model": model, "context_digest": sourceDigest}
+		if !json.Valid([]byte(messages)) {
+			// Keep the exact persisted evidence readable even when recovery has
+			// isolated a damaged message ledger.
+			out["effective_messages"] = nil
+			out["effective_messages_status"] = "invalid_json"
+		}
 		stage := "prepared"
 		if dispatched {
 			stage = "dispatch_checkpoint"
@@ -168,6 +178,59 @@ func registerConversationLedger(add routeAdder, db *sql.DB) {
 		if snapshotID.Valid {
 			out["context_snapshot_id"] = snapshotID.Int64
 			out["context_snapshot_digest"] = snapshotDigest.String
+		}
+		var contractVersion int
+		var bindings, capacity, plan, raw []byte
+		var capacityStatus, wireHash sql.NullString
+		var reported sql.NullInt64
+		if err = tx.QueryRowContext(ctx, `SELECT m.contract_version,m.contracts,i.capacity,i.capacity_status,i.budget_plan,i.wire_request_sha256,i.provider_prompt_tokens,i.raw_result
+            FROM coreb_invocations i JOIN coreb_conversations c ON(c.project_id,c.id)=(i.project_id,i.conversation_id)
+            JOIN coreb_manifests m ON(m.project_id,m.id)=(c.project_id,c.manifest_id)
+            WHERE i.project_id=$1 AND i.id=$2 AND c.actor=$3`, p, id, platform.Actor(ctx)).Scan(&contractVersion, &bindings, &capacity, &capacityStatus, &plan, &wireHash, &reported, &raw); err != nil {
+			return nil, err
+		}
+		if capacityStatus.Valid || contractVersion == 2 {
+			out["capacity"] = json.RawMessage(capacity)
+			out["capacity_status"] = capacityStatus.String
+			out["budget_plan"] = json.RawMessage(plan)
+			out["provider_prompt_tokens"] = nil
+			if reported.Valid {
+				out["provider_prompt_tokens"] = reported.Int64
+			}
+			if wireHash.Valid {
+				out["wire_request_sha256"] = wireHash.String
+			}
+			if raw != nil {
+				out["raw_result"] = string(raw)
+				out["raw_result_sha256"] = fmt.Sprintf("%x", sha256.Sum256(raw))
+				out["input_evidence"] = "response_recorded"
+			}
+		}
+		if contractVersion == 2 {
+			out["contract_version"] = 2
+			out["contracts"] = json.RawMessage(bindings)
+			var contract struct {
+				Result json.RawMessage `json:"result_schema_ref"`
+			}
+			if err = json.Unmarshal(bindings, &contract); err != nil {
+				return nil, err
+			}
+			out["result_schema_ref"] = contract.Result
+			if dispatched && (state == "succeeded" || state == "refused" || state == "invalid_output" || state == "timed_out" || state == "provider_error" || state == "unknown") {
+				outcome := map[string]any{"invocation_id": strconv.FormatInt(id, 10), "status": state, "result_schema_ref": contract.Result}
+				if state == "succeeded" {
+					var draft string
+					if err = tx.QueryRowContext(ctx, `SELECT content FROM coreb_messages
+                        WHERE project_id=$1 AND conversation_id=$2 AND seq=$3 AND role='assistant'`, p, conv, seq+1).Scan(&draft); err != nil {
+						return nil, err
+					}
+					if !json.Valid([]byte(draft)) {
+						return nil, errors.New("invalid stored conversation draft")
+					}
+					outcome["draft"] = json.RawMessage(draft)
+				}
+				out["provider_outcome"] = outcome
+			}
 		}
 		return out, tx.Commit()
 	})

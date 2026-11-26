@@ -1,0 +1,235 @@
+package agentruntime
+
+import (
+	"bytes"
+	"context"
+	_ "embed"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"io"
+	"net/http"
+	"strings"
+	"unicode/utf8"
+)
+
+// These are the canonical UTF-8 JSON bytes used by R.1's schema registry.
+// The final source-file newline is outside the contract document.
+//
+//go:embed archive_draft_v1.schema.json
+var archiveSchema []byte
+
+//go:embed experiment_draft_v1.schema.json
+var experimentSchema []byte
+
+const ProtocolV2 = "Numerical-loopback chat completions; exact UTF-8 messages; temperature=0; strict JSON Schema; bounded non-streaming response; one-based source indices."
+
+type ContractPin struct {
+	Key     string `json:"key"`
+	Version int    `json:"version"`
+	SHA256  string `json:"sha256"`
+}
+
+func ResultContract(key string) (ContractPin, json.RawMessage, bool) {
+	var src []byte
+	switch key {
+	case "archive-draft":
+		src = archiveSchema
+	case "experiment-draft":
+		src = experimentSchema
+	default:
+		return ContractPin{}, nil, false
+	}
+	src = bytes.TrimSpace(src)
+	return ContractPin{key, 1, hash(src)}, json.RawMessage(src), true
+}
+
+type ContractReply struct {
+	Envelope     []byte
+	Draft        json.RawMessage
+	PromptTokens *int
+}
+
+// ContractProvider reuses the existing local provider and its endpoint validation.
+// The checkpoint stores the hash of exactly the serialized bytes passed to Exchange.
+type ContractProvider interface {
+	Provider
+	PrepareArchive(json.RawMessage, int, int) ([]byte, error)
+	PrepareContract(json.RawMessage, ContractPin, int, int64, int) ([]byte, error)
+	Exchange(context.Context, int64, []byte, ContractPin, int) (ContractReply, error)
+}
+
+func (p *localModel) PrepareContract(messages json.RawMessage, pin ContractPin, reserve int, invocation int64, count int) ([]byte, error) {
+	expected, schema, ok := ResultContract(pin.Key)
+	if !ok || expected != pin || reserve <= 0 || !json.Valid(messages) || invocation <= 0 || count < 1 || count > 16 {
+		return nil, errOutput
+	}
+	// Tighten the grammar for this turn. The pinned business schema remains immutable;
+	// decoding and the independent post-receipt validator both enforce citation bounds.
+	var wire map[string]any
+	if err := json.Unmarshal(schema, &wire); err != nil {
+		return nil, err
+	}
+	props := wire["properties"].(map[string]any)
+	indices := map[string]any{"type": "array", "minItems": 1, "maxItems": count, "items": map[string]any{"type": "integer", "minimum": 1, "maximum": count}}
+	if pin.Key == "archive-draft" {
+		props["citations"] = indices
+		props["summary"] = map[string]any{"type": "string", "minLength": 1, "maxLength": 360}
+	} else {
+		observation := props["observations"].(map[string]any)["items"].(map[string]any)
+		observation["properties"].(map[string]any)["source_indices"] = indices
+	}
+	return json.Marshal(map[string]any{"model": p.model, "messages": messages, "stream": false, "temperature": 0, "max_tokens": reserve,
+		"response_format": map[string]any{"type": "json_schema", "json_schema": map[string]any{"name": strings.ReplaceAll(pin.Key, "-", "_"), "strict": true, "schema": wire}}})
+}
+func (p *localModel) Exchange(ctx context.Context, invocation int64, payload []byte, pin ContractPin, n int) (r ContractReply, err error) {
+	req, err := http.NewRequestWithContext(ctx, http.MethodPost, p.endpoint, bytes.NewReader(payload))
+	if err != nil {
+		return r, err
+	}
+	req.Header.Set("Content-Type", "application/json")
+	req.Header.Set("X-AEGIS-Invocation-ID", fmt.Sprint(invocation))
+	resp, err := p.client.Do(req)
+	if err != nil {
+		return r, err
+	}
+	defer resp.Body.Close()
+	if resp.StatusCode != http.StatusOK {
+		return r, fmt.Errorf("%w: provider HTTP status %d", errService, resp.StatusCode)
+	}
+	body, err := io.ReadAll(io.LimitReader(resp.Body, 65537))
+	if err != nil {
+		return r, err
+	}
+	if len(body) > 65536 || !utf8.Valid(body) {
+		return r, errOutput
+	}
+	r.Envelope = body
+	var envelope struct {
+		Model   string
+		Choices []struct {
+			Finish  string `json:"finish_reason"`
+			Message struct {
+				Content   string
+				Refusal   string
+				ToolCalls []json.RawMessage `json:"tool_calls"`
+			}
+		}
+		Usage struct {
+			PromptTokens *int `json:"prompt_tokens"`
+		}
+	}
+	if json.Unmarshal(body, &envelope) != nil || len(envelope.Choices) != 1 {
+		return r, errOutput
+	}
+	if n := envelope.Usage.PromptTokens; n != nil && *n >= 0 {
+		r.PromptTokens = n
+	}
+	choice := envelope.Choices[0]
+	if choice.Message.Refusal != "" || choice.Finish == "content_filter" {
+		return r, errRefused
+	}
+	if envelope.Model != p.model || choice.Finish != "stop" || len(choice.Message.ToolCalls) != 0 {
+		return r, errOutput
+	}
+	r.Draft, err = validateContractResult(pin, choice.Message.Content, n)
+	return r, err
+}
+
+func validateContractResult(pin ContractPin, raw string, count int) (json.RawMessage, error) {
+	expected, _, ok := ResultContract(pin.Key)
+	if !ok || expected != pin || count < 1 || count > 16 || !utf8.ValidString(raw) || len(raw) > 20000 {
+		return nil, errOutput
+	}
+	if err := uniqueKeys([]byte(raw)); err != nil {
+		return nil, errOutput
+	}
+	if pin.Key == "archive-draft" {
+		var v map[string]json.RawMessage
+		if json.Unmarshal([]byte(raw), &v) != nil || len(v) != 2 || v["summary"] == nil || v["citations"] == nil {
+			return nil, errOutput
+		}
+		draft, err := decodeDraft(raw, count)
+		if err != nil {
+			return nil, err
+		}
+		return json.Marshal(draft)
+	}
+	var obj map[string]json.RawMessage
+	if json.Unmarshal([]byte(raw), &obj) != nil || len(obj) != 3 || string(obj["schema_version"]) != "1" {
+		return nil, errOutput
+	}
+	var observations []map[string]json.RawMessage
+	var limitations []json.RawMessage
+	if json.Unmarshal(obj["observations"], &observations) != nil || observations == nil || len(observations) > 32 ||
+		json.Unmarshal(obj["limitations"], &limitations) != nil || limitations == nil || len(limitations) > 16 {
+		return nil, errOutput
+	}
+	for _, o := range observations {
+		var text *string
+		var refs []int
+		if len(o) != 2 || json.Unmarshal(o["text"], &text) != nil || text == nil || strings.TrimSpace(*text) == "" || utf8.RuneCountInString(*text) > 600 ||
+			json.Unmarshal(o["source_indices"], &refs) != nil || len(refs) == 0 || len(refs) > count {
+			return nil, errOutput
+		}
+		seen := map[int]bool{}
+		for _, i := range refs {
+			if i < 1 || i > count || seen[i] {
+				return nil, errOutput
+			}
+			seen[i] = true
+		}
+	}
+	for _, v := range limitations {
+		var s *string
+		if json.Unmarshal(v, &s) != nil || s == nil || utf8.RuneCountInString(*s) > 600 {
+			return nil, errOutput
+		}
+	}
+	var compact bytes.Buffer
+	if err := json.Compact(&compact, []byte(raw)); err != nil {
+		return nil, errOutput
+	}
+	return compact.Bytes(), nil
+}
+
+// Reject ambiguous object members before Go's last-key-wins decoding.
+func uniqueKeys(raw []byte) error {
+	d := json.NewDecoder(bytes.NewReader(raw))
+	var walk func() error
+	walk = func() error {
+		t, err := d.Token()
+		if err != nil {
+			return err
+		}
+		if t != json.Delim('{') && t != json.Delim('[') {
+			return nil
+		}
+		seen := map[string]bool{}
+		for d.More() {
+			if t == json.Delim('{') {
+				k, err := d.Token()
+				if err != nil {
+					return err
+				}
+				key, ok := k.(string)
+				if !ok || seen[key] {
+					return errors.New("duplicate object member")
+				}
+				seen[key] = true
+			}
+			if err := walk(); err != nil {
+				return err
+			}
+		}
+		_, err = d.Token()
+		return err
+	}
+	if err := walk(); err != nil {
+		return err
+	}
+	if _, err := d.Token(); err != io.EOF {
+		return errOutput
+	}
+	return nil
+}

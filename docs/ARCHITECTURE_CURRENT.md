@@ -44,3 +44,7 @@ Context Inspector 从本人的准备记录中显式固定摘录。Context Manage
 ## Core-R.1 固定本地实验
 
 现有工作流 v2 将有序制品身份、版次、摘要与长度固定到项目内。已授权操作者另行接纳执行，终态事务统一记录原始输出、解析制品和直接父项。复测和精确证据关联进入 Research Store。自制 ELF 结构读取与计数共用一个已核实程序，分别使用受限子进程的两个固定入口。现有会话、模型实际输入账本及其 v1 回执继续沿用。[六组契约与实测](VERIFICATION-CORE-R1.md)
+
+## Core-C.1 新版固定来源与容量
+
+Context Manager 在同一快照身份和成员代次上接纳 Material、Artifact、Execution 输出及 Observation 的固定版本。Core-B 保管每轮最后的消息、部署与结果绑定、预算计划和模型回执。Context Inspector 可以按 Invocation 编号核对准备、派发及回执，对照原生计数与供应商报告。普通档案和实验记录草稿经同一 Conversation 派发。[接口说明](core/CORE_C1_FIXED_CONVERSATION.md)

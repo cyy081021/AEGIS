@@ -202,7 +202,23 @@ func (s Store) StreamTo(ctx context.Context, project, id, version int64, dst io.
 	if _, err = tx.ExecContext(ctx, `SET TRANSACTION ISOLATION LEVEL REPEATABLE READ`); err != nil {
 		return Metadata{}, err
 	}
-	if err = platform.Authorize(ctx, tx, project, "viewer"); err != nil {
+	out, err := s.StreamToTx(ctx, tx, project, id, version, dst)
+	if err != nil {
+		return Metadata{}, err
+	}
+	if err = tx.Commit(); err != nil {
+		return Metadata{}, err
+	}
+	return out, nil
+}
+
+// StreamToTx reads and verifies a pinned version in an existing authorized
+// transaction. Its caller owns the transaction and retains any resource locks.
+func (s Store) StreamToTx(ctx context.Context, tx *sql.Tx, project, id, version int64, dst io.Writer) (Metadata, error) {
+	if tx == nil || project <= 0 || id <= 0 || version <= 0 || dst == nil {
+		return Metadata{}, platform.ErrInvalid
+	}
+	if err := platform.Authorize(ctx, tx, project, "viewer"); err != nil {
 		return Metadata{}, err
 	}
 	var out Metadata
@@ -210,7 +226,7 @@ func (s Store) StreamTo(ctx context.Context, project, id, version int64, dst io.
 	var versionSum, inline []byte
 	var length int64
 	var backend, storageKey string
-	err = tx.QueryRowContext(ctx, `SELECT a.id,a.project_id,a.material_id,a.name,v.filename,v.version,coalesce(b.byte_length,-1),coalesce(b.sha256,v.sha256),v.sha256,v.created_at,v.content,coalesce(b.backend,''),coalesce(b.storage_key,'') FROM artifacts a JOIN artifact_versions v ON (a.project_id,a.id)=(v.project_id,v.artifact_id) LEFT JOIN artifact_blob_versions b ON (b.project_id,b.artifact_id,b.version)=(v.project_id,v.artifact_id,v.version) WHERE a.project_id=$1 AND a.id=$2 AND v.version=$3`, project, id, version).Scan(&out.ID, &out.ProjectID, &out.MaterialID, &out.Name, &out.Filename, &out.Version, &length, &expected, &versionSum, &out.CreatedAt, &inline, &backend, &storageKey)
+	err := tx.QueryRowContext(ctx, `SELECT a.id,a.project_id,a.material_id,a.name,v.filename,v.version,coalesce(b.byte_length,-1),coalesce(b.sha256,v.sha256),v.sha256,v.created_at,v.content,coalesce(b.backend,''),coalesce(b.storage_key,'') FROM artifacts a JOIN artifact_versions v ON (a.project_id,a.id)=(v.project_id,v.artifact_id) LEFT JOIN artifact_blob_versions b ON (b.project_id,b.artifact_id,b.version)=(v.project_id,v.artifact_id,v.version) WHERE a.project_id=$1 AND a.id=$2 AND v.version=$3`, project, id, version).Scan(&out.ID, &out.ProjectID, &out.MaterialID, &out.Name, &out.Filename, &out.Version, &length, &expected, &versionSum, &out.CreatedAt, &inline, &backend, &storageKey)
 	if err != nil {
 		return Metadata{}, err
 	}
@@ -223,9 +239,6 @@ func (s Store) StreamTo(ctx context.Context, project, id, version int64, dst io.
 		}
 		out.ByteLength = len(inline)
 		out.SHA256 = fmt.Sprintf("%x", versionSum)
-		if err = tx.Commit(); err != nil {
-			return Metadata{}, err
-		}
 		return out, nil
 	}
 	if length < 0 || (backend == "pg_chunks" && length > StreamMaxBytes) || len(expected) != sha256.Size {
@@ -248,9 +261,6 @@ func (s Store) StreamTo(ctx context.Context, project, id, version int64, dst io.
 		out.SHA256 = fmt.Sprintf("%x", expected)
 		out.StorageBackend = backend
 		out.StorageKey = storageKey
-		if err = tx.Commit(); err != nil {
-			return Metadata{}, err
-		}
 		return out, nil
 	}
 	if backend != "pg_chunks" {
@@ -308,9 +318,6 @@ func (s Store) StreamTo(ctx context.Context, project, id, version int64, dst io.
 	rows.Close()
 	out.ByteLength = int(length)
 	out.SHA256 = fmt.Sprintf("%x", expected)
-	if err = tx.Commit(); err != nil {
-		return Metadata{}, err
-	}
 	return out, nil
 }
 

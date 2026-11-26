@@ -15,11 +15,15 @@ import (
 	"github.com/cyy081021/AEGIS/internal/agentcap"
 	"github.com/cyy081021/AEGIS/internal/agentconfig"
 	"github.com/cyy081021/AEGIS/internal/agentruntime"
+	"github.com/cyy081021/AEGIS/internal/artifact"
+	"github.com/cyy081021/AEGIS/internal/modelcapacity"
 	"github.com/cyy081021/AEGIS/internal/platform"
 )
 
 type Store struct {
 	DB        *sql.DB
+	Blobs     artifact.Store
+	Capacity  *modelcapacity.Counter
 	Providers agentruntime.Providers
 	cancels   *sync.Map
 }
@@ -31,11 +35,15 @@ func (s *Store) Init() {
 }
 
 type ManifestRequest struct {
-	RequestKey string `json:"request_key"`
-	Profile    string `json:"profile"`
-	Version    int64  `json:"version"`
+	ContractVersion int    `json:"contract_version,omitempty"`
+	ResultProfile   string `json:"result_profile,omitempty"`
+	RequestKey      string `json:"request_key"`
+	Profile         string `json:"profile"`
+	Version         int64  `json:"version"`
 }
 type Manifest struct {
+	Contracts       *Contracts           `json:"contracts,omitempty"`
+	CapacitySHA     string               `json:"capacity_sha256,omitempty"`
 	ContractVersion int                  `json:"contract_version"`
 	ID              int64                `json:"id"`
 	Version         int64                `json:"version"`
@@ -174,97 +182,7 @@ func verifyReplayEpochs(ctx context.Context, tx *sql.Tx, p, inv int64, actor, ca
 }
 
 func (s Store) CreateManifest(ctx context.Context, p int64, q ManifestRequest) (Manifest, error) {
-	if p <= 0 || !validKey(q.RequestKey) || strings.TrimSpace(q.Profile) == "" || q.Version <= 0 {
-		return Manifest{}, platform.ErrInvalid
-	}
-	tx, e := s.DB.BeginTx(ctx, nil)
-	if e != nil {
-		return Manifest{}, e
-	}
-	defer tx.Rollback()
-	if e = platform.Authorize(ctx, tx, p, "owner"); e != nil {
-		return Manifest{}, e
-	}
-	snap, e := agentconfig.Build(ctx, tx, p, agentconfig.Selector{Profile: q.Profile, Version: q.Version}, nil)
-	if e != nil {
-		return Manifest{}, e
-	}
-	// Fixed-source conversations accept only ordinary project materials.
-	if snap.Provider != "local" && !strings.HasPrefix(snap.Provider, "mock-") {
-		return Manifest{}, platform.ErrInvalid
-	}
-	fp, _, e := digest(struct {
-		Profile string
-		Version int64
-	}{q.Profile, q.Version})
-	if e != nil {
-		return Manifest{}, e
-	}
-	requestFP := fp
-	if _, e = tx.ExecContext(ctx, `SELECT pg_advisory_xact_lock(hashtextextended($1,0))`, fmt.Sprintf("coreb-manifest:%d:%s:%s", p, platform.Actor(ctx), q.RequestKey)); e != nil {
-		return Manifest{}, e
-	}
-	if _, e = tx.ExecContext(ctx, `SELECT pg_advisory_xact_lock(hashtextextended($1,0))`, fmt.Sprintf("coreb-manifest-version:%d:%s:%d", p, q.Profile, q.Version)); e != nil {
-		return Manifest{}, e
-	}
-	var priorFP string
-	var priorID int64
-	e = tx.QueryRowContext(ctx, `SELECT fingerprint,manifest_id FROM coreb_manifest_requests WHERE project_id=$1 AND actor=$2 AND request_key=$3`, p, platform.Actor(ctx), q.RequestKey).Scan(&priorFP, &priorID)
-	if e == nil {
-		if priorFP != requestFP {
-			return Manifest{}, platform.ErrConflict
-		}
-		var m Manifest
-		var raw []byte
-		if e = tx.QueryRowContext(ctx, `SELECT id,profile,profile_version,snapshot,digest FROM coreb_manifests WHERE project_id=$1 AND id=$2`, p, priorID).Scan(&m.ID, &m.Profile, &m.Version, &raw, &m.Digest); e != nil {
-			return m, e
-		}
-		if e = json.Unmarshal(raw, &m.Snapshot); e != nil {
-			return m, e
-		}
-		m.ContractVersion = 1
-		return m, tx.Commit()
-	}
-	if !errors.Is(e, sql.ErrNoRows) {
-		return Manifest{}, e
-	}
-	var id, ver int64
-	var raw []byte
-	e = tx.QueryRowContext(ctx, `SELECT id,profile_version FROM coreb_manifests WHERE project_id=$1 AND profile=$2 AND profile_version=$3`, p, q.Profile, q.Version).Scan(&id, &ver)
-	created := false
-	if e == nil {
-		if e = tx.QueryRowContext(ctx, `SELECT snapshot,digest FROM coreb_manifests WHERE project_id=$1 AND id=$2`, p, id).Scan(&raw, &fp); e != nil {
-			return Manifest{}, e
-		}
-		var got agentconfig.Snapshot
-		if e = json.Unmarshal(raw, &got); e != nil {
-			return Manifest{}, e
-		}
-		snap = got
-	}
-	if e != nil && !errors.Is(e, sql.ErrNoRows) {
-		return Manifest{}, e
-	}
-	if id == 0 {
-		fp, raw, e = digest(snap)
-		if e != nil {
-			return Manifest{}, e
-		}
-		if e = tx.QueryRowContext(ctx, `INSERT INTO coreb_manifests(project_id,profile,profile_version,snapshot,digest,created_by) VALUES($1,$2,$3,$4,$5,$6) RETURNING id,profile_version`, p, q.Profile, q.Version, raw, fp, platform.Actor(ctx)).Scan(&id, &ver); e != nil {
-			return Manifest{}, e
-		}
-		created = true
-	}
-	manifestDigest := fp
-	if _, e = tx.ExecContext(ctx, `INSERT INTO coreb_manifest_requests(project_id,actor,request_key,fingerprint,manifest_id) VALUES($1,$2,$3,$4,$5)`, p, platform.Actor(ctx), q.RequestKey, requestFP, id); e != nil {
-		return Manifest{}, e
-	}
-	if created {
-		if e = platform.Audit(ctx, tx, p, "coreb.manifest.publish", id); e != nil {
-			return Manifest{}, e
-		}
-	}
-	return Manifest{1, id, ver, q.Profile, snap, manifestDigest}, tx.Commit()
+	return s.createManifest(ctx, p, q)
 }
 
 func (s Store) ReadManifest(ctx context.Context, p, id int64) (Manifest, error) {
@@ -276,16 +194,10 @@ func (s Store) ReadManifest(ctx context.Context, p, id int64) (Manifest, error) 
 	if e = platform.Authorize(ctx, tx, p, "viewer"); e != nil {
 		return Manifest{}, e
 	}
-	var m Manifest
-	var raw []byte
-	e = tx.QueryRowContext(ctx, `SELECT id,profile,profile_version,snapshot,digest FROM coreb_manifests WHERE project_id=$1 AND id=$2`, p, id).Scan(&m.ID, &m.Profile, &m.Version, &raw, &m.Digest)
+	m, e := readManifest(ctx, tx, p, id)
 	if e != nil {
 		return m, e
 	}
-	if e = json.Unmarshal(raw, &m.Snapshot); e != nil {
-		return m, e
-	}
-	m.ContractVersion = 1
 	return m, tx.Commit()
 }
 
@@ -334,25 +246,17 @@ func (s Store) Create(ctx context.Context, p int64, q CreateRequest) (CreateResu
 	if !errors.Is(e, sql.ErrNoRows) {
 		return CreateResult{}, e
 	}
-	var snapRaw []byte
-	var prof string
-	var ver int64
-	if e = tx.QueryRowContext(ctx, `SELECT snapshot,profile,profile_version FROM coreb_manifests WHERE project_id=$1 AND id=$2`, p, q.Manifest.ID).Scan(&snapRaw, &prof, &ver); e != nil {
-		return CreateResult{}, e
-	}
-	if ver != q.Manifest.Version {
-		return CreateResult{}, platform.ErrConflict
-	}
-	var snap agentconfig.Snapshot
-	if e = json.Unmarshal(snapRaw, &snap); e != nil {
-		return CreateResult{}, e
-	}
-	bound, e := bindTurn(ctx, tx, p, agentconfig.Selector{Profile: prof, Version: ver}, q.Refs, q.ContextSnapshotID)
+	manifest, e := readManifest(ctx, tx, p, q.Manifest.ID)
 	if e != nil {
 		return CreateResult{}, e
 	}
-	if !sameConfig(bound.Config, snap.Config) {
+	ver := manifest.Version
+	if ver != q.Manifest.Version {
 		return CreateResult{}, platform.ErrConflict
+	}
+	bound, e := s.bindTurn(ctx, tx, p, manifest, q.Refs, q.ContextSnapshotID)
+	if e != nil {
+		return CreateResult{}, e
 	}
 	actorGen, modelGen, gen, e := currentEpochs(ctx, tx, p, platform.Actor(ctx), bound.Capability)
 	if e != nil {
@@ -369,15 +273,8 @@ func (s Store) Create(ctx context.Context, p int64, q CreateRequest) (CreateResu
 	if e = tx.QueryRowContext(ctx, `INSERT INTO coreb_messages(project_id,conversation_id,seq,role,content) VALUES($1,$2,1,'user',$3) RETURNING seq`, p, id, q.Message).Scan(&msg); e != nil {
 		return CreateResult{}, e
 	}
-	_, refsRaw, e := digest(bound.Sources)
+	inv, admission, e := s.admitInvocation(ctx, tx, p, id, msg, q.RequestKey, fp, manifest, bound, actorGen, modelGen, gen)
 	if e != nil {
-		return CreateResult{}, e
-	}
-	effective, inputDigest, e := prepareMessages(ctx, tx, p, id, msg, bound.System, bound.Data, bound.Budget)
-	if e != nil {
-		return CreateResult{}, platform.ErrInvalid
-	}
-	if e = tx.QueryRowContext(ctx, `INSERT INTO coreb_invocations(project_id,conversation_id,request_key,fingerprint,user_seq,source_count,source_refs,state,context_digest,provider,model,prompt,user_data,effective_messages,input_sha256,actor_generation,model_generation,grant_generation) VALUES($1,$2,$3,$4,$5,$6,$7::jsonb,'accepted',$8,$9,$10,$11,$12,$13,$14,$15,$16,$17) RETURNING id`, p, id, q.RequestKey, fp, msg, len(bound.Sources), string(refsRaw), bound.Digest, bound.Provider, bound.Model, bound.System, bound.Data, string(effective), inputDigest, actorGen, modelGen, gen).Scan(&inv); e != nil {
 		return CreateResult{}, e
 	}
 	if e = recordBinding(ctx, tx, p, inv, q.ContextSnapshotID); e != nil {
@@ -392,7 +289,9 @@ func (s Store) Create(ctx context.Context, p int64, q CreateRequest) (CreateResu
 	if e = tx.Commit(); e != nil {
 		return CreateResult{}, e
 	}
-	s.dispatch(p, id, inv, platform.Actor(ctx))
+	if admission == "accepted" {
+		s.dispatch(p, id, inv, platform.Actor(ctx))
+	}
 	return CreateResult{1, id, 2, "open", msg, inv}, nil
 }
 
@@ -572,22 +471,13 @@ func (s Store) Append(ctx context.Context, p, id int64, q AppendRequest) (Append
 	if state != "open" || revision != q.Revision {
 		return AppendResult{}, platform.ErrConflict
 	}
-	var prof string
-	var snapRaw []byte
-	e = tx.QueryRowContext(ctx, `SELECT profile,snapshot FROM coreb_manifests WHERE project_id=$1 AND id=$2 AND profile_version=$3`, p, manifestID, manifestVersion).Scan(&prof, &snapRaw)
+	manifest, e := readManifest(ctx, tx, p, manifestID)
 	if e != nil {
 		return AppendResult{}, e
 	}
-	var snap agentconfig.Snapshot
-	if e = json.Unmarshal(snapRaw, &snap); e != nil {
-		return AppendResult{}, e
-	}
-	bound, e := bindTurn(ctx, tx, p, agentconfig.Selector{Profile: prof, Version: manifestVersion}, q.Refs, q.ContextSnapshotID)
+	bound, e := s.bindTurn(ctx, tx, p, manifest, q.Refs, q.ContextSnapshotID)
 	if e != nil {
 		return AppendResult{}, e
-	}
-	if !sameConfig(bound.Config, snap.Config) {
-		return AppendResult{}, platform.ErrConflict
 	}
 	actorGen, modelGen, gen, e = currentEpochs(ctx, tx, p, platform.Actor(ctx), bound.Capability)
 	if e != nil {
@@ -600,15 +490,8 @@ func (s Store) Append(ctx context.Context, p, id int64, q AppendRequest) (Append
 	if e = tx.QueryRowContext(ctx, `INSERT INTO coreb_messages(project_id,conversation_id,seq,role,content) VALUES($1,$2,$3,'user',$4) RETURNING seq`, p, id, seq, q.Content).Scan(&msg); e != nil {
 		return AppendResult{}, e
 	}
-	_, refsRaw, e := digest(bound.Sources)
+	inv, admission, e := s.admitInvocation(ctx, tx, p, id, msg, q.RequestKey, fp, manifest, bound, actorGen, modelGen, gen)
 	if e != nil {
-		return AppendResult{}, e
-	}
-	effective, inputDigest, e := prepareMessages(ctx, tx, p, id, msg, bound.System, bound.Data, bound.Budget)
-	if e != nil {
-		return AppendResult{}, platform.ErrInvalid
-	}
-	if e = tx.QueryRowContext(ctx, `INSERT INTO coreb_invocations(project_id,conversation_id,request_key,fingerprint,user_seq,source_count,source_refs,state,context_digest,provider,model,prompt,user_data,effective_messages,input_sha256,actor_generation,model_generation,grant_generation) VALUES($1,$2,$3,$4,$5,$6,$7::jsonb,'accepted',$8,$9,$10,$11,$12,$13,$14,$15,$16,$17) RETURNING id`, p, id, q.RequestKey, fp, msg, len(bound.Sources), string(refsRaw), bound.Digest, bound.Provider, bound.Model, bound.System, bound.Data, string(effective), inputDigest, actorGen, modelGen, gen).Scan(&inv); e != nil {
 		return AppendResult{}, e
 	}
 	if e = recordBinding(ctx, tx, p, inv, q.ContextSnapshotID); e != nil {
@@ -624,6 +507,8 @@ func (s Store) Append(ctx context.Context, p, id int64, q AppendRequest) (Append
 	if e = tx.Commit(); e != nil {
 		return AppendResult{}, e
 	}
-	s.dispatch(p, id, inv, platform.Actor(ctx))
-	return AppendResult{1, msg, inv, "accepted", revision}, nil
+	if admission == "accepted" {
+		s.dispatch(p, id, inv, platform.Actor(ctx))
+	}
+	return AppendResult{1, msg, inv, admission, revision}, nil
 }

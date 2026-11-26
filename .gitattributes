@@ -60,3 +60,11 @@ docs/verification/core-r1/** -text whitespace=trailing-space,cr-at-eol
 docs/verification/core-r1/**/*.log -whitespace
 docs/verification/core-r1/**/*.png binary
 integration/*r1*.py text eol=lf
+
+# Preserve Core-C.1 measured bytes and embedded provider result contracts.
+internal/agentruntime/*_v1.schema.json text eol=lf
+integration/*c1*.py text eol=lf
+docs/verification/core-c1/** -text whitespace=trailing-space,cr-at-eol
+docs/verification/core-c1/**/*.log -whitespace
+docs/verification/core-c1/**/*.png binary
+docs/verification/core-c1/**/*.zip binary

@@ -1,0 +1,115 @@
+package coreb
+
+import (
+	"context"
+	"crypto/sha256"
+	"database/sql"
+	"encoding/json"
+	"errors"
+	"fmt"
+
+	"github.com/cyy081021/AEGIS/internal/agentruntime"
+	"github.com/cyy081021/AEGIS/internal/modelcapacity"
+	"github.com/cyy081021/AEGIS/internal/platform"
+)
+
+type dispatchContract struct {
+	metered        bool
+	provider       agentruntime.ContractProvider
+	pin            agentruntime.ContractPin
+	payload        []byte
+	expectedTokens int
+}
+
+// Revalidate both identities and the exact template-rendered tokens after an accepted
+// call (including one recovered from disk) has acquired its invocation owner lock.
+func (s Store) preflight(ctx context.Context, tx *sql.Tx, p pending, input []byte, provider, model string, count int) (dispatchContract, string, error) {
+	var d dispatchContract
+	var version int
+	var raw, r []byte
+	var pinned sql.NullString
+	if err := tx.QueryRowContext(ctx, `SELECT m.contract_version,m.contracts,m.capacity_sha256,i.capacity
+        FROM coreb_invocations i JOIN coreb_conversations c ON (c.project_id,c.id)=(i.project_id,i.conversation_id)
+        JOIN coreb_manifests m ON (m.project_id,m.id)=(c.project_id,c.manifest_id)
+        WHERE i.project_id=$1 AND i.id=$2`, p.project, p.invocation).Scan(&version, &raw, &pinned, &r); err != nil {
+		return d, "", err
+	}
+	if version == 1 && len(r) == 0 {
+		// Pending legacy rows accepted before this deployment have no historic token
+		// evidence. Require fresh submission on a newly gated real deployment.
+		if s.Capacity != nil && provider == "local" {
+			return d, "input_changed", nil
+		}
+		return d, "", nil
+	}
+	d.metered = true
+	var contracts Contracts
+	var prior modelcapacity.Report
+	if json.Unmarshal(r, &prior) != nil {
+		return d, "input_changed", nil
+	}
+	if s.Capacity == nil {
+		return d, "counter_unavailable", nil
+	}
+	if s.Capacity.Digest() != prior.ContractSHA256 || (version == 2 && pinned.String != prior.ContractSHA256) {
+		return d, "deployment_changed", nil
+	}
+	prov, ok := s.Providers[provider].(agentruntime.ContractProvider)
+	if !ok || prov.Identity() != model {
+		return d, "unsupported_result_contract", nil
+	}
+	registered, _, _ := agentruntime.ResultContract("archive-draft")
+	if version == 2 {
+		if json.Unmarshal(raw, &contracts) != nil {
+			return d, "input_changed", nil
+		}
+		registered, _, ok = agentruntime.ResultContract(contracts.Result.Key)
+		if !ok || registered != contracts.Result || contracts.Protocol != pin("local-chat-json", 2, []byte(agentruntime.ProtocolV2)) {
+			return d, "unsupported_result_contract", nil
+		}
+	}
+	counted, err := s.Capacity.Check(ctx, input)
+	if errors.Is(err, modelcapacity.ErrBudgetExceeded) {
+		return d, "budget_exceeded", nil
+	}
+	if err != nil {
+		return d, "counter_unavailable", nil
+	}
+	if counted.MessagesSHA256 != prior.MessagesSHA256 || counted.RenderedSHA256 != prior.RenderedSHA256 ||
+		counted.TokenIDsSHA256 != prior.TokenIDsSHA256 || counted.InputTokens != prior.InputTokens {
+		return d, "input_changed", nil
+	}
+	var payload []byte
+	if version == 2 {
+		payload, err = prov.PrepareContract(input, registered, counted.OutputReserve, p.invocation, count)
+	} else {
+		payload, err = prov.PrepareArchive(input, count, counted.OutputReserve)
+	}
+	if err != nil {
+		return d, "unsupported_result_contract", nil
+	}
+	d.provider = prov
+	d.pin = registered
+	d.payload = payload
+	d.expectedTokens = counted.InputTokens
+	return d, "", nil
+}
+
+func rejectPrepared(ctx context.Context, tx *sql.Tx, p pending, reason string) error {
+	if _, err := tx.ExecContext(ctx, `UPDATE coreb_invocations SET state='input_rejected',capacity_status=$3,finished_at=clock_timestamp()
+        WHERE project_id=$1 AND id=$2 AND state='accepted'`, p.project, p.invocation, reason); err != nil {
+		return err
+	}
+	if err := platform.Audit(ctx, tx, p.project, "coreb.invocation."+reason, p.invocation); err != nil {
+		return err
+	}
+	return tx.Commit()
+}
+func recordResponse(ctx context.Context, tx *sql.Tx, p pending, reply agentruntime.ContractReply) error {
+	_, err := tx.ExecContext(ctx, `UPDATE coreb_invocations SET raw_result=$3,provider_prompt_tokens=$4 WHERE project_id=$1 AND id=$2`, p.project, p.invocation, reply.Envelope, reply.PromptTokens)
+	return err
+}
+
+func requestHash(payload []byte) string {
+	return fmt.Sprintf("%x", sha256.Sum256(payload))
+}

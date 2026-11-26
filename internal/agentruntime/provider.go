@@ -9,6 +9,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"github.com/cyy081021/AEGIS/internal/modelcapacity"
 	"io"
 	"net"
 	"net/http"
@@ -88,23 +89,45 @@ func NewProviders(endpoint, model string, fixtures bool) (Providers, error) {
 		return nil, errors.New("local provider requires an explicit loopback chat-completions endpoint and model identity")
 	}
 	ps["local"] = &localModel{endpoint, model, &http.Client{Transport: &http.Transport{DisableKeepAlives: true, ResponseHeaderTimeout: 110 * time.Second},
-		CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}}
+		CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}, nil}
 	return ps, nil
 }
 
 type localModel struct {
 	endpoint, model string
 	client          *http.Client
+	capacity        *modelcapacity.Counter
 }
 
 func (p *localModel) Identity() string { return p.model }
 
-func (p *localModel) Invoke(ctx context.Context, messages []Message, count int) (Draft, error) {
+// WithLocalCapacity installs the deployment gate on every ordinary local-model route.
+func WithLocalCapacity(providers Providers, c *modelcapacity.Counter) {
+	if provider, ok := providers["local"].(*localModel); ok {
+		provider.capacity = c
+	}
+}
+func (p *localModel) PrepareArchive(messages json.RawMessage, count, reserve int) ([]byte, error) {
 	schema := map[string]any{"type": "object", "additionalProperties": false, "required": []string{"summary", "citations"},
 		"properties": map[string]any{"summary": map[string]any{"type": "string", "minLength": 1, "maxLength": 360},
 			"citations": map[string]any{"type": "array", "minItems": 1, "maxItems": count, "items": map[string]any{"type": "integer", "minimum": 1, "maximum": count}}}}
-	payload, err := json.Marshal(map[string]any{"model": p.model, "messages": messages, "stream": false, "temperature": 0, "max_tokens": 768,
+	return json.Marshal(map[string]any{"model": p.model, "messages": messages, "stream": false, "temperature": 0, "max_tokens": min(reserve, 768),
 		"response_format": map[string]any{"type": "json_schema", "json_schema": map[string]any{"name": "archive_draft", "strict": true, "schema": schema}}})
+}
+func (p *localModel) Invoke(ctx context.Context, messages []Message, count int) (Draft, error) {
+	raw, err := json.Marshal(messages)
+	if err != nil {
+		return Draft{}, err
+	}
+	reserve := 768
+	if p.capacity != nil {
+		report, err := p.capacity.Check(ctx, raw)
+		if err != nil {
+			return Draft{}, fmt.Errorf("%w: %w", errService, err)
+		}
+		reserve = report.OutputReserve
+	}
+	payload, err := p.PrepareArchive(raw, count, reserve)
 	if err != nil {
 		return Draft{}, err
 	}

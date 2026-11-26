@@ -1,11 +1,13 @@
 import {useEffect,useState} from "react";
 import {Panel,useRead,useWorkbench} from "./shared";
 
+import {CapacityView, type CapacityDetail} from "./InvocationCapacity";
+
 type ID=number|string;
 type Profile={profile:string;version:number};
 type Material={id:ID;name:string};
 type Manifest={id:ID;version:number;digest:string;profile:string};
-type InvocationDetail={input_sha256:string;context_snapshot_id?:ID;context_snapshot_digest?:string;input_evidence:string;effective_messages:{role:string;content:string}[];source_refs:unknown[]};
+type InvocationDetail=CapacityDetail & {input_sha256:string;context_snapshot_id?:ID;context_snapshot_digest?:string;input_evidence:string;effective_messages:{role:string;content:string}[]|null;source_refs:unknown[]};
 
 function Draft({content}:{content:string}) {
  try {
@@ -19,12 +21,15 @@ function Draft({content}:{content:string}) {
 
 function InputRecord({url}:{url:string}){
  const [open,setOpen]=useState(false);
+ const {navigate}=useWorkbench();
  const read=useRead<InvocationDetail>(open?url:null);
  return <div><button type="button" onClick={()=>setOpen(!open)}>{open?"收起实际输入":"查看调用输入"}</button>
   {open && read.data && <><p>输入 SHA-256 <code>{read.data.input_sha256}</code></p>
   <p>调用证据 · {({"prepared":"已准备","dispatch_checkpoint":"已登记派发","response_recorded":"已记录模型响应"} as Record<string,string>)[read.data.input_evidence]??read.data.input_evidence}</p>
   {read.data.context_snapshot_id && <p>固定来源快照 #{read.data.context_snapshot_id} · <code>{read.data.context_snapshot_digest}</code></p>}
-  {read.data.effective_messages.map((m,i)=><details key={i}><summary>{m.role}</summary><pre>{m.content}</pre></details>)}</>}
+  {read.data.capacity_status && <><CapacityView record={read.data}/><button type="button" onClick={()=>navigate("context",{invocation:url.split("/").at(-1)??""})}>在上下文检查器中查看</button></>}
+  {read.data.effective_messages===null && <p role="alert">调用记录中的消息未能解析。</p>}
+  {read.data.effective_messages?.map((m,i)=><details key={i}><summary>{m.role}</summary><pre>{m.content}</pre></details>)}</>}
   {open && read.error && <p role="alert">{read.error}</p>}</div>;
 }
 type Conversation={id:ID;state:string;revision:number;manifest_id:ID;manifest_version:number;
@@ -41,7 +46,7 @@ export function DocumentConversation({profiles,materials}:{profiles:Profile[];ma
  const [source,setSource]=useState("");
  const [sourceMode,setSourceMode]=useState(params.get("snapshot")?"snapshot":"material");
  const [snapshot,setSnapshot]=useState(params.get("snapshot")??"");
- const pin=useRead<{id:ID;digest:string;sources:{name:string;edition:string;content:string}[]}>(sourceMode==="snapshot" && /^\d+$/.test(snapshot)?root+"/fixed-context-snapshots/"+snapshot:null);
+ const pin=useRead<{id:ID;digest:string;sources?:{name:string;edition?:string;content?:string}[];fixed_sources?:{name:string;role:string;representation:string;content?:string}[]}>(sourceMode==="snapshot" && /^\d+$/.test(snapshot)?root+"/fixed-context-snapshots/"+snapshot:null);
  const ready=sourceMode==="snapshot"?Boolean(pin.data):Boolean(source);
  const [profile,setProfile]=useState("material-analysis");
  const [manifest,setManifest]=useState("");
@@ -90,7 +95,7 @@ export function DocumentConversation({profiles,materials}:{profiles:Profile[];ma
   <form className="stack" onSubmit={e=>{e.preventDefault();void perform(send);}}>
    <label>来源方式<select value={sourceMode} onChange={e=>setSourceMode(e.target.value)}><option value="material">固定材料全文</option><option value="snapshot">固定摘录快照</option></select></label>
    {sourceMode==="snapshot"?<><label>固定摘录快照 ID<input inputMode="numeric" value={snapshot} onChange={e=>setSnapshot(e.target.value)} required/></label>
-    {pin.data && <details><summary>本轮已固定 {pin.data.sources.length} 条摘录</summary>{pin.data.sources.map((x,i)=><p key={i}>{x.name} · {x.edition}<br/>{x.content}</p>)}</details>}
+    {pin.data && <details><summary>本轮已固定 {(pin.data.fixed_sources??pin.data.sources??[]).length} 条摘录</summary>{(pin.data.fixed_sources??pin.data.sources??[]).map((x,i)=><p key={i}>{x.name} · {"representation" in x?x.representation:x.edition}<br/>{x.content}</p>)}</details>}
     {pin.error && <p role="alert">{pin.error}</p>}</>:<label>本轮固定材料<select value={source} onChange={e=>setSource(e.target.value)} required><option value="">选择材料</option>{materials.map(m=><option key={String(m.id)} value={String(m.id)}>{m.name}</option>)}</select></label>}
    <label>文档问题<textarea required value={content} onChange={e=>setContent(e.target.value)}/></label>
    <button disabled={busy||role==="viewer"||!ready||!content.trim()||(!id && !/^\d+$/.test(manifest))|| (!!id && (!data||data.state==="closed"||pending))}>{id?"追加文档问题":"开始文档会话"}</button>

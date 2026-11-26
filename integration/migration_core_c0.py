@@ -118,6 +118,30 @@ def assert_rows_preserved(before, after):
     assert not changed, changed
 
 
+def assert_c1_successor_rows(before, after):
+    """Check every old column and explicitly account for every new one on historical rows."""
+    additions = {
+        "coreb_manifests": {"contract_version": 1, "result_profile": "", "contracts": None, "capacity_sha256": None},
+        "coreb_invocations": {key: None for key in ("capacity", "capacity_status", "budget_plan",
+                                                    "wire_request_sha256", "provider_prompt_tokens", "raw_result")},
+    }
+    for table, old_json in before.items():
+        if table not in additions:
+            assert after[table] == old_json, table
+            continue
+        previous = json.loads(old_json)
+        upgraded = json.loads(after[table])
+        by_id = {row["id"]: row for row in upgraded}
+        assert len(previous) == len(upgraded) == len(by_id), table
+        for old_row in previous:
+            row = by_id.pop(old_row["id"])
+            defaults = additions[table]
+            assert row.keys() == old_row.keys() | defaults.keys(), (table, row.keys())
+            assert all(row[k] == v for k, v in defaults.items()), (table, old_row["id"], defaults)
+            assert {k: row[k] for k in old_row} == old_row, (table, old_row["id"])
+        assert not by_id, table
+
+
 def assert_rows_installed(before, after):
     expected = {key: ("[]" if value == "absent" else value) for key, value in before.items()}
     assert_rows_preserved(expected, after)
@@ -131,7 +155,7 @@ def assert_history_preserved(before, after):
             assert after[key] in ("absent", "0"), (key, value, after[key])
 
 
-def exercise_case(tmp, root_dsn, root_sql, c0, binaries, name, revisions, encoder_url, successor=None):
+def exercise_case(tmp, root_dsn, root_sql, c0, binaries, name, revisions, encoder_url, successor=None, successor_kind="r1"):
     dbname = "c0_" + name.lower()
     root_sql("CREATE DATABASE " + dbname)
     dsn = root_dsn.replace("dbname=postgres", "dbname=" + dbname)
@@ -306,7 +330,11 @@ def exercise_case(tmp, root_dsn, root_sql, c0, binaries, name, revisions, encode
         c0_rows = history_rows(restored_sql, project)
         run([successor, "migrate"], env=restored_env)
         assert restored_sql("SELECT version FROM aegis_version") == "9"
-        assert_rows_preserved(c0_rows, history_rows(restored_sql, project))
+        restored_rows = history_rows(restored_sql, project)
+        if successor_kind == "c1":
+            assert_c1_successor_rows(c0_rows, restored_rows)
+        else:
+            assert_rows_preserved(c0_rows, restored_rows)
         assert restored_sql("SELECT count(*) FROM execution_input_members") == "0"
         with service(successor, restored_env) as url:
             r1_api = Client(url, tokens)
@@ -314,7 +342,7 @@ def exercise_case(tmp, root_dsn, root_sql, c0, binaries, name, revisions, encode
             assert raw(r1_api, "editor", "GET", blob_path) == PAYLOAD
             for feature in features:
                 read_feature(r1_api, project_path, feature, integrated=True)
-        continuation["r1"] = {"schema": 9, "same_history": True, "original_blob_verified": True,
+        continuation[successor_kind] = {"schema": 9, "same_history": True, "original_blob_verified": True,
                               "replayed_features": [feature["kind"] for feature in features]}
     return {**continuation, "path": name, "legacy_binaries": list(revisions), "schema": 8, "semantic_preexisting": semantic,
             "coreb_preexisting": coreb, "late_failure_rolled_back": True, "parallel_replay": True,
@@ -332,7 +360,9 @@ def exercise_case(tmp, root_dsn, root_sql, c0, binaries, name, revisions, encode
 def main():
     import argparse
     parser = argparse.ArgumentParser()
-    parser.add_argument("--through-r1", action="store_true", help="also upgrade each restored C.0 history to the current R.1 binary")
+    options = parser.add_mutually_exclusive_group()
+    options.add_argument("--through-c1", action="store_true", help="verify historical values and every C1 additive field with the C1 binary")
+    options.add_argument("--through-r1", action="store_true", help="also upgrade each restored C.0 history to the current R.1 binary")
     args = parser.parse_args()
     with tempfile.TemporaryDirectory(dir="/tmp") as folder, database(Path(folder)) as (dsn, sql, _), encoder() as encoder_url:
         tmp = Path(folder)
@@ -340,10 +370,11 @@ def main():
         binaries = {revision: build_revision(tmp, revision) for revision in revisions}
         c0 = build_revision(tmp, "39e492dfdaba4f2132880aa32613166e118f85b2")
         successor = None
-        if args.through_r1:
-            successor = tmp / "aegis-r1"
+        kind = "c1" if args.through_c1 else "r1"
+        if args.through_r1 or args.through_c1:
+            successor = tmp / f"aegis-{kind}"
             run(["go", "build", "-o", successor, "./cmd/aegis"], cwd=ROOT)
-        results = [exercise_case(tmp, dsn, sql, c0, binaries, name, chain, encoder_url, successor) for name, chain in MATRIX.items()]
+        results = [exercise_case(tmp, dsn, sql, c0, binaries, name, chain, encoder_url, successor, kind) for name, chain in MATRIX.items()]
         print(json.dumps({"matrix": results}, sort_keys=True))
 
 

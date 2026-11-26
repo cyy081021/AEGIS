@@ -25,6 +25,7 @@ import (
 	"github.com/cyy081021/AEGIS/internal/checktool"
 	"github.com/cyy081021/AEGIS/internal/coreb"
 	"github.com/cyy081021/AEGIS/internal/execution"
+	"github.com/cyy081021/AEGIS/internal/modelcapacity"
 	"github.com/cyy081021/AEGIS/internal/platform"
 	"github.com/cyy081021/AEGIS/internal/server"
 	"github.com/cyy081021/AEGIS/internal/workflow"
@@ -63,13 +64,13 @@ func run() error {
 	ctx, cancel := context.WithTimeout(context.Background(), startupLimit)
 	defer cancel()
 	if os.Args[1] == "init" || os.Args[1] == "migrate" {
-		return bootstrap.InitWith(ctx, db, coreb.EnsureCoreC0Tx)
+		return bootstrap.InitWith(ctx, db, coreb.EnsureCoreC1Tx)
 	}
 	if err = bootstrap.Check(ctx, db); err != nil {
 		return fmt.Errorf("check schema (run migrate): %w", err)
 	}
-	if err = coreb.CheckCoreC0(ctx, db); err != nil {
-		return fmt.Errorf("check Core-C.0 extension schema (run migrate): %w", err)
+	if err = coreb.CheckCoreC1(ctx, db); err != nil {
+		return fmt.Errorf("check conversation extension schema (run migrate): %w", err)
 	}
 	maxBlob, err := quota("AEGIS_BLOB_MAX_BYTES", 128<<20, 1)
 	if err != nil {
@@ -151,7 +152,14 @@ func run() error {
 	if err != nil {
 		return err
 	}
-	coreBStore := coreb.Store{DB: db, Providers: providers}
+	coreBStore := coreb.Store{DB: db, Providers: providers, Blobs: blobs}
+	if path := os.Getenv("AEGIS_MODEL_CAPACITY_FILE"); path != "" {
+		coreBStore.Capacity, err = modelcapacity.Load(path, os.Getenv("AEGIS_MODEL_ENDPOINT"), os.Getenv("AEGIS_MODEL_ID"))
+		if err != nil {
+			return fmt.Errorf("load local model capacity: %w", err)
+		}
+	}
+	agentruntime.WithLocalCapacity(providers, coreBStore.Capacity)
 	coreBStore.Init()
 	if err = coreBStore.Resume(ctx); err != nil {
 		return fmt.Errorf("resume Core-B conversations: %w", err)

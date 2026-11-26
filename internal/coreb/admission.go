@@ -1,0 +1,284 @@
+package coreb
+
+import (
+	"context"
+	"database/sql"
+	"encoding/json"
+	"errors"
+	"unicode/utf8"
+
+	"github.com/cyy081021/AEGIS/internal/contextmanager"
+	"github.com/cyy081021/AEGIS/internal/modelcapacity"
+	"github.com/cyy081021/AEGIS/internal/platform"
+)
+
+type sourceChoice struct {
+	Ordinal        int                       `json:"snapshot_ordinal"`
+	Citation       int                       `json:"citation_index,omitempty"`
+	Required       bool                      `json:"required"`
+	Role           string                    `json:"role"`
+	Representation string                    `json:"representation"`
+	Original       *contextmanager.ByteRange `json:"original_range,omitempty"`
+	Retained       *contextmanager.ByteRange `json:"retained_range,omitempty"`
+	OriginalSHA    string                    `json:"original_excerpt_sha256,omitempty"`
+	RetainedSHA    string                    `json:"retained_excerpt_sha256,omitempty"`
+	OriginalBytes  int                       `json:"original_excerpt_bytes"`
+	RetainedBytes  int                       `json:"retained_excerpt_bytes"`
+	Status         string                    `json:"status"`
+}
+type citation struct {
+	Ordinal  int `json:"snapshot_ordinal"`
+	Citation int `json:"citation_index"`
+	contextmanager.ResolvedFixedSource
+}
+
+func selectFixed(sources []contextmanager.ResolvedFixedSource, limits map[int]int) ([]citation, []sourceChoice) {
+	selected := []citation{}
+	plan := make([]sourceChoice, 0, len(sources))
+	for i, src := range sources {
+		choice := sourceChoice{Ordinal: i + 1, Required: !src.Optional, Role: src.Role, Representation: src.Representation,
+			Original: src.Range, OriginalSHA: src.ExcerptSHA256, OriginalBytes: len(src.Content), Status: "selected"}
+		n, limited := limits[i]
+		if src.Optional && limited && n == 0 {
+			choice.Status = "omitted_optional_budget"
+		} else {
+			if src.Optional && limited && n > 0 && n < len(src.Content) && src.Range != nil && utf8.RuneStart(src.Content[n]) {
+				src.Content = src.Content[:n]
+				src.Range = &contextmanager.ByteRange{Start: src.Range.Start, End: src.Range.Start + int64(n)}
+				src.ExcerptSHA256 = requestHash([]byte(src.Content))
+				choice.Status = "shortened_optional_budget"
+			}
+			choice.RetainedSHA = src.ExcerptSHA256
+			choice.Citation = len(selected) + 1
+			choice.Retained = src.Range
+			choice.RetainedBytes = len(src.Content)
+			selected = append(selected, citation{i + 1, choice.Citation, src})
+		}
+		plan = append(plan, choice)
+	}
+	return selected, plan
+}
+
+// A bounded sequence of valid UTF-8 prefix sizes. Token counts can change at a
+// text boundary, so every candidate is tested using the complete rendered input.
+func optionalPrefixes(src contextmanager.ResolvedFixedSource) []int {
+	if !src.Optional || src.Range == nil || (src.Representation != "original_excerpt" && src.Representation != "converted_text") || len(src.Content) < 2 {
+		return nil
+	}
+	_, first := utf8.DecodeRuneInString(src.Content)
+	var sizes []int
+	for _, n := range []int{len(src.Content) / 2, len(src.Content) / 4, len(src.Content) / 8, first} {
+		for n > 0 && n < len(src.Content) && !utf8.RuneStart(src.Content[n]) {
+			n--
+		}
+		if n > 0 && n < len(src.Content) && (len(sizes) == 0 || n < sizes[len(sizes)-1]) {
+			sizes = append(sizes, n)
+		}
+	}
+	return sizes
+}
+
+type prepared struct {
+	messages              []byte
+	inputHash, data, refs string
+	count                 int
+	capacity, plan        any
+	status, state         string
+}
+
+func (s Store) prepareTurn(ctx context.Context, tx *sql.Tx, p, conv, seq int64, m Manifest, b boundTurn) (prepared, error) {
+	result := prepared{state: "accepted", count: len(b.Sources), data: b.Data}
+	if m.ContractVersion == 1 {
+		_, refs, e := digest(b.Sources)
+		if e != nil {
+			return result, e
+		}
+		result.refs = string(refs)
+		result.messages, result.inputHash, e = prepareMessages(ctx, tx, p, conv, seq, b.System, b.Data, b.Budget, false)
+		if e != nil {
+			return result, platform.ErrInvalid
+		}
+		if b.Provider == "local" && s.Capacity != nil {
+			var sourceData struct {
+				Sources []struct{ Provenance map[string]any }
+			}
+			if e = json.Unmarshal([]byte(b.Data), &sourceData); e != nil {
+				return result, e
+			}
+			for _, src := range sourceData.Sources {
+				if src.Provenance["content_omitted"] != nil {
+					result.status = "profile_byte_limit"
+					result.state = "input_rejected"
+					return result, nil
+				}
+			}
+			r, err := s.Capacity.Check(ctx, result.messages)
+			if ctx.Err() != nil {
+				return result, ctx.Err()
+			}
+			result.status = "prepared"
+			if err == nil || errors.Is(err, modelcapacity.ErrBudgetExceeded) {
+				data, err := json.Marshal(r)
+				if err != nil {
+					return result, err
+				}
+				result.capacity = string(data)
+			}
+			if err != nil {
+				result.state = "input_rejected"
+				result.status = "counter_unavailable"
+				if errors.Is(err, modelcapacity.ErrBudgetExceeded) {
+					result.status = "budget_exceeded"
+				}
+			}
+		}
+		return result, nil
+	}
+	evaluate := func(limits map[int]int) (prepared, error) {
+		result := prepared{state: "accepted"}
+		selected, plan := selectFixed(b.Fixed, limits)
+		data, e := json.Marshal(selected)
+		if e != nil {
+			return result, e
+		}
+		result.data = string(data)
+		result.count = len(selected)
+		// The ledger holds source identity/lineage; the exact bytes occur in effective_messages.
+		for i := range selected {
+			selected[i].Content = ""
+		}
+		refs, e := json.Marshal(selected)
+		if e != nil {
+			return result, e
+		}
+		result.refs = string(refs)
+		planJSON, e := json.Marshal(plan)
+		if e != nil {
+			return result, e
+		}
+		result.plan = string(planJSON)
+		result.messages, result.inputHash, e = prepareMessages(ctx, tx, p, conv, seq, b.System, result.data, 2<<20, true)
+		if e != nil {
+			return result, platform.ErrInvalid
+		}
+		// The project's declared byte cap remains an independent resource limit.
+		if len(result.messages) > b.Budget {
+			result.status = "profile_byte_limit"
+			result.state = "input_rejected"
+			return result, nil
+		}
+		result.status = "prepared"
+		if s.Capacity == nil {
+			result.status = "counter_unavailable"
+		} else if s.Capacity.Digest() != m.CapacitySHA {
+			result.status = "deployment_changed"
+		} else {
+			r, err := s.Capacity.Check(ctx, result.messages)
+			if ctx.Err() != nil {
+				return result, ctx.Err()
+			}
+			if err == nil || errors.Is(err, modelcapacity.ErrBudgetExceeded) {
+				report, e := json.Marshal(r)
+				if e != nil {
+					return result, e
+				}
+				result.capacity = string(report)
+			}
+			switch {
+			case errors.Is(err, modelcapacity.ErrBudgetExceeded):
+				result.status = "budget_exceeded"
+			case err != nil:
+				result.status = "counter_unavailable"
+				result.capacity = nil
+			}
+		}
+		if result.status != "prepared" {
+			result.state = "input_rejected"
+		}
+		return result, nil
+	}
+
+	return chooseOptional(b.Fixed, evaluate)
+}
+
+func isOverBudget(v prepared) bool {
+	return v.status == "budget_exceeded" || v.status == "profile_byte_limit"
+}
+func chooseOptional(sources []contextmanager.ResolvedFixedSource, evaluate func(map[int]int) (prepared, error)) (prepared, error) {
+	all, err := evaluate(nil)
+	if err != nil || !isOverBudget(all) {
+		return all, err
+	}
+	limits := map[int]int{}
+	for i, src := range sources {
+		if src.Optional {
+			limits[i] = 0
+		}
+	}
+	if len(limits) == 0 {
+		return all, nil
+	}
+	best, err := evaluate(limits)
+	if err != nil || best.state != "accepted" {
+		return best, err
+	}
+	// At most one whole and four prefix probes per optional source (16 sources
+	// total). Never guess BPE counts or remove a higher-priority retained span.
+	for i, src := range sources {
+		if !src.Optional {
+			continue
+		}
+		delete(limits, i)
+		v, err := evaluate(limits)
+		if err != nil {
+			return v, err
+		}
+		if v.state == "accepted" {
+			best = v
+			continue
+		}
+		if !isOverBudget(v) {
+			return v, nil
+		}
+		limits[i] = 0
+		for _, n := range optionalPrefixes(src) {
+			limits[i] = n
+			v, err = evaluate(limits)
+			if err != nil {
+				return v, err
+			}
+			if v.state == "accepted" {
+				best = v
+				break
+			}
+			if !isOverBudget(v) {
+				return v, nil
+			}
+			limits[i] = 0
+		}
+	}
+	return best, nil
+}
+
+func (s Store) admitInvocation(ctx context.Context, tx *sql.Tx, p, conv, seq int64, key, fp string, m Manifest, b boundTurn, actorGen, modelGen, capGen int64) (int64, string, error) {
+	v, err := s.prepareTurn(ctx, tx, p, conv, seq, m, b)
+	if err != nil {
+		return 0, "", err
+	}
+	var id int64
+	err = tx.QueryRowContext(ctx, `INSERT INTO coreb_invocations(
+        project_id,conversation_id,request_key,fingerprint,user_seq,source_count,source_refs,state,context_digest,provider,model,prompt,user_data,
+        effective_messages,input_sha256,actor_generation,model_generation,grant_generation,capacity,capacity_status,budget_plan,finished_at)
+        VALUES ($1,$2,$3,$4,$5,$6,$7::jsonb,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,NULLIF($20,''),$21,
+            CASE WHEN $8='input_rejected' THEN clock_timestamp() END) RETURNING id`, p, conv, key, fp, seq, v.count, v.refs, v.state, b.Digest, b.Provider, b.Model, b.System, v.data,
+		string(v.messages), v.inputHash, actorGen, modelGen, capGen, v.capacity, v.status, v.plan).Scan(&id)
+	if err != nil {
+		return 0, "", err
+	}
+	if v.state == "input_rejected" {
+		if err = platform.Audit(ctx, tx, p, "coreb.invocation."+v.status, id); err != nil {
+			return 0, "", err
+		}
+	}
+	return id, v.state, nil
+}

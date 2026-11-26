@@ -6,6 +6,7 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"errors"
+	"net"
 	"time"
 
 	"github.com/cyy081021/AEGIS/internal/agentcap"
@@ -82,10 +83,11 @@ func (s Store) invoke(ctx context.Context, p pending) {
 	var convState, state, provider, model, prompt, effective, expectedHash, capability string
 	var capGen, modelGen, actorGen int64
 	var count int
+	var metered bool
 	if err = tx.QueryRowContext(ctx, `SELECT state FROM coreb_conversations WHERE project_id=$1 AND id=$2 AND actor=$3 FOR UPDATE`, p.project, p.conversation, p.actor).Scan(&convState); err != nil {
 		return
 	}
-	if err = tx.QueryRowContext(ctx, `SELECT state,provider,model,prompt,effective_messages,input_sha256,source_count,actor_generation,model_generation,grant_generation FROM coreb_invocations WHERE project_id=$1 AND conversation_id=$2 AND id=$3 FOR UPDATE`, p.project, p.conversation, p.invocation).Scan(&state, &provider, &model, &prompt, &effective, &expectedHash, &count, &actorGen, &modelGen, &capGen); err != nil {
+	if err = tx.QueryRowContext(ctx, `SELECT state,provider,model,prompt,effective_messages,input_sha256,source_count,actor_generation,model_generation,grant_generation,capacity_status IS NOT NULL FROM coreb_invocations WHERE project_id=$1 AND conversation_id=$2 AND id=$3 FOR UPDATE`, p.project, p.conversation, p.invocation).Scan(&state, &provider, &model, &prompt, &effective, &expectedHash, &count, &actorGen, &modelGen, &capGen, &metered); err != nil {
 		return
 	}
 	if state == "running" {
@@ -130,12 +132,25 @@ func (s Store) invoke(ctx context.Context, p pending) {
 	}
 	raw := []byte(effective)
 	sum := sha256.Sum256(raw)
-	if hex.EncodeToString(sum[:]) != expectedHash {
+	var messages []agentruntime.Message
+	if hex.EncodeToString(sum[:]) != expectedHash || json.Unmarshal(raw, &messages) != nil || len(messages) < 2 || messages[0].Role != "system" || messages[0].Content != prompt {
+		if metered {
+			_ = rejectPrepared(ctx, tx, p, "input_changed")
+		}
 		return
 	}
-	var messages []agentruntime.Message
-	if json.Unmarshal(raw, &messages) != nil || len(messages) < 2 || messages[0].Role != "system" || messages[0].Content != prompt {
+	dispatch, reason, err := s.preflight(ctx, tx, p, raw, provider, model, count)
+	if err != nil {
 		return
+	}
+	if reason != "" {
+		_ = rejectPrepared(ctx, tx, p, reason)
+		return
+	}
+	if dispatch.metered {
+		if _, err = tx.ExecContext(ctx, `UPDATE coreb_invocations SET capacity_status='verified',wire_request_sha256=$3 WHERE project_id=$1 AND id=$2`, p.project, p.invocation, requestHash(dispatch.payload)); err != nil {
+			return
+		}
 	}
 	if _, err = tx.ExecContext(ctx, `UPDATE coreb_invocations SET state='running' WHERE project_id=$1 AND id=$2 AND state='accepted'`, p.project, p.invocation); err != nil {
 		return
@@ -149,8 +164,11 @@ func (s Store) invoke(ctx context.Context, p pending) {
 	prov := s.Providers[provider]
 	var draft agentruntime.Draft
 	var callErr error
+	var reply agentruntime.ContractReply
 	providerUnavailable := prov == nil || prov.Identity() != model
-	if providerUnavailable {
+	if dispatch.metered {
+		reply, callErr = dispatch.provider.Exchange(ctx, p.invocation, dispatch.payload, dispatch.pin, count)
+	} else if providerUnavailable {
 		callErr = errors.New("pinned provider unavailable")
 	} else {
 		draft, callErr = prov.Invoke(ctx, messages, count)
@@ -196,15 +214,18 @@ func (s Store) invoke(ctx context.Context, p pending) {
 	}
 	final := "succeeded"
 	var output []byte
+	if dispatch.metered {
+		if err = recordResponse(finishCtx, finish, p, reply); err != nil {
+			return
+		}
+	}
 	if callErr != nil {
-		if agentruntime.IsRefused(callErr) {
-			final = "refused"
-		} else if providerUnavailable || agentruntime.IsServiceError(callErr) {
+		final = failedInvocationState(callErr, dispatch.metered, providerUnavailable)
+	} else if dispatch.metered {
+		if reply.PromptTokens != nil && *reply.PromptTokens != dispatch.expectedTokens {
 			final = "provider_error"
-		} else if agentruntime.IsInvalidOutput(callErr) {
-			final = "invalid_output"
 		} else {
-			final = "unknown"
+			output = reply.Draft
 		}
 	} else if !ValidDraft(draft, count) {
 		final = "invalid_output"
@@ -233,4 +254,20 @@ func (s Store) invoke(ctx context.Context, p pending) {
 		return
 	}
 	_ = finish.Commit()
+}
+
+func failedInvocationState(err error, metered, providerUnavailable bool) string {
+	var timeout net.Error
+	switch {
+	case metered && (errors.Is(err, context.DeadlineExceeded) || errors.As(err, &timeout) && timeout.Timeout()):
+		return "timed_out"
+	case agentruntime.IsRefused(err):
+		return "refused"
+	case providerUnavailable || agentruntime.IsServiceError(err):
+		return "provider_error"
+	case agentruntime.IsInvalidOutput(err):
+		return "invalid_output"
+	default:
+		return "unknown"
+	}
 }
