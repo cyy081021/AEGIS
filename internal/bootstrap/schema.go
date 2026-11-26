@@ -65,6 +65,15 @@ func Init(ctx context.Context, db *sql.DB) error {
 	if err = applyMigrations(ctx, tx, version); err != nil {
 		return err
 	}
+	var semantic bool
+	if err = tx.QueryRowContext(ctx, "SELECT to_regclass('semantic_schema') IS NOT NULL").Scan(&semantic); err != nil {
+		return err
+	}
+	if !semantic {
+		body, err := migrations.ReadFile("migrations/a3_semantic_v1.sql")
+		if err != nil { return err }
+		if _, err = tx.ExecContext(ctx,string(body)); err != nil { return fmt.Errorf("apply semantic v1: %w", err) }
+	}
 	if err = checkSchema(ctx, tx); err != nil {
 		return err
 	}
@@ -116,6 +125,9 @@ func checkSchema(ctx context.Context, q queryRower) error {
 	}
 	var valid bool
 	err = q.QueryRowContext(ctx, `SELECT
+        (SELECT count(*)=1 AND min(version)=1 FROM semantic_schema) AND
+        to_regclass('semantic_materials') IS NOT NULL AND to_regclass('semantic_searches') IS NOT NULL AND
+        EXISTS (SELECT FROM pg_trigger WHERE tgrelid=to_regclass('semantic_searches') AND tgname='retain_semantic_search' AND tgenabled IN ('O','A')) AND
 		to_regclass('projects') IS NOT NULL AND to_regclass('members') IS NOT NULL AND to_regclass('materials') IS NOT NULL AND to_regclass('evidence') IS NOT NULL AND to_regclass('audit_events') IS NOT NULL
 		AND to_regclass('jobs') IS NOT NULL AND to_regclass('project_member_epochs') IS NOT NULL
 		AND NOT EXISTS (SELECT FROM unnest(ARRAY['workflow_definitions','workflow_definition_requests','workflow_definition_versions','workflow_runs','workflow_steps','workflow_step_attempts','workflow_checkpoints','workflow_gate_decisions','workflow_operations','jobs_one_per_managed_step_attempt','context_snapshots','context_snapshot_items','context_material_chunks','materials_context_fts_idx','materials_context_name_idx','context_material_identity','context_material_digest_idx','context_search_chunks','context_search_words_idx','context_search_chars_idx']) name WHERE to_regclass(name) IS NULL)

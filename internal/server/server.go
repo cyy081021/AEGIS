@@ -80,6 +80,7 @@ func New(c Catalog, jobs Workflows, events EventReader, actors Identities, db *s
 	registerProjectViews(add, db)
 	registerCoreWorkflow(add, db, blobs)
 	registerCoreContext(add, db, blobs)
+	registerSemantic(add, db)
 	registerGraphs(add, db)
 	registerFindings(add, db)
 	add("POST /v1/projects", 201, func(r *http.Request) (any, error) {
