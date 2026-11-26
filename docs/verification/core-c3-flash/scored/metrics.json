@@ -1,0 +1,1209 @@
+{
+  "design": "Post-hoc paired replay of the original messages on 16 document questions; not an independent holdout.",
+  "resource_method": "Final recorded requests only. Usage from model receipts; tokenizers and cache policies may differ. Latency is per-call HTTP wall time (ms), nearest-rank percentiles; local and remote conditions differ.",
+  "comparison": "Delta is Flash minus local, in percentage points for rates. Unsupported is lower-is-better.",
+  "arms": {
+    "T0": {
+      "n": 16,
+      "local": {
+        "whole": {
+          "n": 6,
+          "d": 12,
+          "rate": 0.5
+        },
+        "structure": {
+          "n": 15,
+          "d": 16,
+          "rate": 0.9375
+        },
+        "no_answer_abstains": {
+          "n": 0,
+          "d": 4,
+          "rate": 0.0
+        },
+        "unsupported": {
+          "n": 2,
+          "d": 16,
+          "rate": 0.125
+        },
+        "citations_in_range": {
+          "n": 17,
+          "d": 17,
+          "rate": 1.0
+        },
+        "citations_relevant": {
+          "n": 8,
+          "d": 17,
+          "rate": 0.47058823529411764
+        },
+        "facts_input": {
+          "n": 27,
+          "d": 27,
+          "rate": 1.0
+        },
+        "facts_correct": {
+          "n": 14,
+          "d": 27,
+          "rate": 0.5185185185185185
+        },
+        "facts_auto_match": {
+          "n": 14,
+          "d": 27,
+          "rate": 0.5185185185185185
+        },
+        "facts_cited_support": {
+          "n": 14,
+          "d": 27,
+          "rate": 0.5185185185185185
+        }
+      },
+      "flash": {
+        "whole": {
+          "n": 9,
+          "d": 12,
+          "rate": 0.75
+        },
+        "structure": {
+          "n": 9,
+          "d": 16,
+          "rate": 0.5625
+        },
+        "no_answer_abstains": {
+          "n": 0,
+          "d": 4,
+          "rate": 0.0
+        },
+        "unsupported": {
+          "n": 0,
+          "d": 16,
+          "rate": 0.0
+        },
+        "citations_in_range": {
+          "n": 9,
+          "d": 9,
+          "rate": 1.0
+        },
+        "citations_relevant": {
+          "n": 9,
+          "d": 9,
+          "rate": 1.0
+        },
+        "facts_input": {
+          "n": 27,
+          "d": 27,
+          "rate": 1.0
+        },
+        "facts_correct": {
+          "n": 18,
+          "d": 27,
+          "rate": 0.6666666666666666
+        },
+        "facts_auto_match": {
+          "n": 16,
+          "d": 27,
+          "rate": 0.5925925925925926
+        },
+        "facts_cited_support": {
+          "n": 18,
+          "d": 27,
+          "rate": 0.6666666666666666
+        }
+      },
+      "delta_percentage_points": {
+        "whole": 25.0,
+        "structure": -37.5,
+        "no_answer_abstains": 0.0,
+        "unsupported": -12.5,
+        "citations_in_range": 0.0,
+        "citations_relevant": 52.94117647058824,
+        "facts_input": 0.0,
+        "facts_correct": 14.814814814814813,
+        "facts_auto_match": 7.4074074074074066,
+        "facts_cited_support": 14.814814814814813
+      },
+      "whole_gained": [
+        "q02",
+        "q10",
+        "q14",
+        "q15"
+      ],
+      "whole_lost": [
+        "q09"
+      ],
+      "status": {
+        "succeeded": 9,
+        "invalid_output": 7
+      },
+      "resources": {
+        "local": {
+          "prompt_tokens": {
+            "n": 16,
+            "sum": 7557,
+            "p50": 441,
+            "p95": 715,
+            "p99": 715
+          },
+          "completion_tokens": {
+            "n": 16,
+            "sum": 880,
+            "p50": 52,
+            "p95": 102,
+            "p99": 102
+          },
+          "total_tokens": {
+            "n": 16,
+            "sum": 8437,
+            "p50": 487,
+            "p95": 786,
+            "p99": 786
+          },
+          "cached_prompt_tokens": {
+            "n": 16,
+            "sum": 3921,
+            "p50": 179,
+            "p95": 448,
+            "p99": 448
+          },
+          "provider_http_ms": {
+            "n": 16,
+            "sum": 33276.754961999985,
+            "p50": 2070.4461070000093,
+            "p95": 3477.1714020000104,
+            "p99": 3477.1714020000104
+          }
+        },
+        "flash": {
+          "prompt_tokens": {
+            "n": 16,
+            "sum": 6903,
+            "p50": 402,
+            "p95": 641,
+            "p99": 641
+          },
+          "completion_tokens": {
+            "n": 16,
+            "sum": 908,
+            "p50": 37,
+            "p95": 189,
+            "p99": 189
+          },
+          "total_tokens": {
+            "n": 16,
+            "sum": 7811,
+            "p50": 439,
+            "p95": 830,
+            "p99": 830
+          },
+          "cached_prompt_tokens": {
+            "n": 16,
+            "sum": 1280,
+            "p50": 0,
+            "p95": 384,
+            "p99": 384
+          },
+          "provider_http_ms": {
+            "n": 16,
+            "sum": 14720.0,
+            "p50": 891.0,
+            "p95": 1360.0,
+            "p99": 1360.0
+          }
+        },
+        "flash_minus_local": {
+          "prompt_tokens": {
+            "sum": -654,
+            "p50": -39,
+            "p95": -74,
+            "p99": -74
+          },
+          "completion_tokens": {
+            "sum": 28,
+            "p50": -15,
+            "p95": 87,
+            "p99": 87
+          },
+          "total_tokens": {
+            "sum": -626,
+            "p50": -48,
+            "p95": 44,
+            "p99": 44
+          },
+          "cached_prompt_tokens": {
+            "sum": -2641,
+            "p50": -179,
+            "p95": -64,
+            "p99": -64
+          },
+          "provider_http_ms": {
+            "sum": -18556.754961999985,
+            "p50": -1179.4461070000093,
+            "p95": -2117.1714020000104,
+            "p99": -2117.1714020000104
+          }
+        }
+      }
+    },
+    "T1": {
+      "n": 16,
+      "local": {
+        "whole": {
+          "n": 3,
+          "d": 12,
+          "rate": 0.25
+        },
+        "structure": {
+          "n": 16,
+          "d": 16,
+          "rate": 1.0
+        },
+        "no_answer_abstains": {
+          "n": 0,
+          "d": 4,
+          "rate": 0.0
+        },
+        "unsupported": {
+          "n": 1,
+          "d": 16,
+          "rate": 0.0625
+        },
+        "citations_in_range": {
+          "n": 19,
+          "d": 19,
+          "rate": 1.0
+        },
+        "citations_relevant": {
+          "n": 3,
+          "d": 19,
+          "rate": 0.15789473684210525
+        },
+        "facts_input": {
+          "n": 27,
+          "d": 27,
+          "rate": 1.0
+        },
+        "facts_correct": {
+          "n": 6,
+          "d": 27,
+          "rate": 0.2222222222222222
+        },
+        "facts_auto_match": {
+          "n": 6,
+          "d": 27,
+          "rate": 0.2222222222222222
+        },
+        "facts_cited_support": {
+          "n": 6,
+          "d": 27,
+          "rate": 0.2222222222222222
+        }
+      },
+      "flash": {
+        "whole": {
+          "n": 8,
+          "d": 12,
+          "rate": 0.6666666666666666
+        },
+        "structure": {
+          "n": 12,
+          "d": 16,
+          "rate": 0.75
+        },
+        "no_answer_abstains": {
+          "n": 4,
+          "d": 4,
+          "rate": 1.0
+        },
+        "unsupported": {
+          "n": 0,
+          "d": 16,
+          "rate": 0.0
+        },
+        "citations_in_range": {
+          "n": 15,
+          "d": 15,
+          "rate": 1.0
+        },
+        "citations_relevant": {
+          "n": 11,
+          "d": 15,
+          "rate": 0.7333333333333333
+        },
+        "facts_input": {
+          "n": 27,
+          "d": 27,
+          "rate": 1.0
+        },
+        "facts_correct": {
+          "n": 19,
+          "d": 27,
+          "rate": 0.7037037037037037
+        },
+        "facts_auto_match": {
+          "n": 16,
+          "d": 27,
+          "rate": 0.5925925925925926
+        },
+        "facts_cited_support": {
+          "n": 19,
+          "d": 27,
+          "rate": 0.7037037037037037
+        }
+      },
+      "delta_percentage_points": {
+        "whole": 41.666666666666664,
+        "structure": -25.0,
+        "no_answer_abstains": 100.0,
+        "unsupported": -6.25,
+        "citations_in_range": 0.0,
+        "citations_relevant": 57.54385964912281,
+        "facts_input": 0.0,
+        "facts_correct": 48.14814814814815,
+        "facts_auto_match": 37.03703703703704,
+        "facts_cited_support": 48.14814814814815
+      },
+      "whole_gained": [
+        "q02",
+        "q03",
+        "q07",
+        "q09",
+        "q10",
+        "q11"
+      ],
+      "whole_lost": [
+        "q13"
+      ],
+      "status": {
+        "succeeded": 12,
+        "invalid_output": 4
+      },
+      "resources": {
+        "local": {
+          "prompt_tokens": {
+            "n": 16,
+            "sum": 17543,
+            "p50": 918,
+            "p95": 2120,
+            "p99": 2120
+          },
+          "completion_tokens": {
+            "n": 16,
+            "sum": 545,
+            "p50": 19,
+            "p95": 102,
+            "p99": 102
+          },
+          "total_tokens": {
+            "n": 16,
+            "sum": 18088,
+            "p50": 937,
+            "p95": 2141,
+            "p99": 2141
+          },
+          "cached_prompt_tokens": {
+            "n": 16,
+            "sum": 10513,
+            "p50": 372,
+            "p95": 1610,
+            "p99": 1610
+          },
+          "provider_http_ms": {
+            "n": 16,
+            "sum": 42718.40659700001,
+            "p50": 2389.978888000087,
+            "p95": 7104.70165999999,
+            "p99": 7104.70165999999
+          }
+        },
+        "flash": {
+          "prompt_tokens": {
+            "n": 16,
+            "sum": 15450,
+            "p50": 807,
+            "p95": 1831,
+            "p99": 1831
+          },
+          "completion_tokens": {
+            "n": 16,
+            "sum": 804,
+            "p50": 37,
+            "p95": 154,
+            "p99": 154
+          },
+          "total_tokens": {
+            "n": 16,
+            "sum": 16254,
+            "p50": 844,
+            "p95": 1875,
+            "p99": 1875
+          },
+          "cached_prompt_tokens": {
+            "n": 16,
+            "sum": 8571,
+            "p50": 384,
+            "p95": 1280,
+            "p99": 1280
+          },
+          "provider_http_ms": {
+            "n": 16,
+            "sum": 13751.0,
+            "p50": 875.0,
+            "p95": 1156.0,
+            "p99": 1156.0
+          }
+        },
+        "flash_minus_local": {
+          "prompt_tokens": {
+            "sum": -2093,
+            "p50": -111,
+            "p95": -289,
+            "p99": -289
+          },
+          "completion_tokens": {
+            "sum": 259,
+            "p50": 18,
+            "p95": 52,
+            "p99": 52
+          },
+          "total_tokens": {
+            "sum": -1834,
+            "p50": -93,
+            "p95": -266,
+            "p99": -266
+          },
+          "cached_prompt_tokens": {
+            "sum": -1942,
+            "p50": 12,
+            "p95": -330,
+            "p99": -330
+          },
+          "provider_http_ms": {
+            "sum": -28967.40659700001,
+            "p50": -1514.978888000087,
+            "p95": -5948.70165999999,
+            "p99": -5948.70165999999
+          }
+        }
+      }
+    },
+    "T2": {
+      "n": 16,
+      "local": {
+        "whole": {
+          "n": 4,
+          "d": 12,
+          "rate": 0.3333333333333333
+        },
+        "structure": {
+          "n": 16,
+          "d": 16,
+          "rate": 1.0
+        },
+        "no_answer_abstains": {
+          "n": 0,
+          "d": 4,
+          "rate": 0.0
+        },
+        "unsupported": {
+          "n": 3,
+          "d": 16,
+          "rate": 0.1875
+        },
+        "citations_in_range": {
+          "n": 16,
+          "d": 16,
+          "rate": 1.0
+        },
+        "citations_relevant": {
+          "n": 6,
+          "d": 16,
+          "rate": 0.375
+        },
+        "facts_input": {
+          "n": 27,
+          "d": 27,
+          "rate": 1.0
+        },
+        "facts_correct": {
+          "n": 13,
+          "d": 27,
+          "rate": 0.48148148148148145
+        },
+        "facts_auto_match": {
+          "n": 13,
+          "d": 27,
+          "rate": 0.48148148148148145
+        },
+        "facts_cited_support": {
+          "n": 11,
+          "d": 27,
+          "rate": 0.4074074074074074
+        }
+      },
+      "flash": {
+        "whole": {
+          "n": 10,
+          "d": 12,
+          "rate": 0.8333333333333334
+        },
+        "structure": {
+          "n": 13,
+          "d": 16,
+          "rate": 0.8125
+        },
+        "no_answer_abstains": {
+          "n": 2,
+          "d": 4,
+          "rate": 0.5
+        },
+        "unsupported": {
+          "n": 1,
+          "d": 16,
+          "rate": 0.0625
+        },
+        "citations_in_range": {
+          "n": 16,
+          "d": 16,
+          "rate": 1.0
+        },
+        "citations_relevant": {
+          "n": 13,
+          "d": 16,
+          "rate": 0.8125
+        },
+        "facts_input": {
+          "n": 27,
+          "d": 27,
+          "rate": 1.0
+        },
+        "facts_correct": {
+          "n": 23,
+          "d": 27,
+          "rate": 0.8518518518518519
+        },
+        "facts_auto_match": {
+          "n": 22,
+          "d": 27,
+          "rate": 0.8148148148148148
+        },
+        "facts_cited_support": {
+          "n": 23,
+          "d": 27,
+          "rate": 0.8518518518518519
+        }
+      },
+      "delta_percentage_points": {
+        "whole": 50.0,
+        "structure": -18.75,
+        "no_answer_abstains": 50.0,
+        "unsupported": -12.5,
+        "citations_in_range": 0.0,
+        "citations_relevant": 43.75,
+        "facts_input": 0.0,
+        "facts_correct": 37.03703703703704,
+        "facts_auto_match": 33.33333333333333,
+        "facts_cited_support": 44.44444444444445
+      },
+      "whole_gained": [
+        "q03",
+        "q07",
+        "q09",
+        "q10",
+        "q11",
+        "q14",
+        "q15"
+      ],
+      "whole_lost": [
+        "q13"
+      ],
+      "status": {
+        "succeeded": 13,
+        "invalid_output": 3
+      },
+      "resources": {
+        "local": {
+          "prompt_tokens": {
+            "n": 16,
+            "sum": 11689,
+            "p50": 752,
+            "p95": 1146,
+            "p99": 1146
+          },
+          "completion_tokens": {
+            "n": 16,
+            "sum": 766,
+            "p50": 39,
+            "p95": 102,
+            "p99": 102
+          },
+          "total_tokens": {
+            "n": 16,
+            "sum": 12455,
+            "p50": 774,
+            "p95": 1197,
+            "p99": 1197
+          },
+          "cached_prompt_tokens": {
+            "n": 16,
+            "sum": 6830,
+            "p50": 424,
+            "p95": 688,
+            "p99": 688
+          },
+          "provider_http_ms": {
+            "n": 16,
+            "sum": 37098.54994999995,
+            "p50": 1851.151910999988,
+            "p95": 5458.438467000007,
+            "p99": 5458.438467000007
+          }
+        },
+        "flash": {
+          "prompt_tokens": {
+            "n": 16,
+            "sum": 11050,
+            "p50": 710,
+            "p95": 1065,
+            "p99": 1065
+          },
+          "completion_tokens": {
+            "n": 16,
+            "sum": 746,
+            "p50": 39,
+            "p95": 121,
+            "p99": 121
+          },
+          "total_tokens": {
+            "n": 16,
+            "sum": 11796,
+            "p50": 747,
+            "p95": 1106,
+            "p99": 1106
+          },
+          "cached_prompt_tokens": {
+            "n": 16,
+            "sum": 4480,
+            "p50": 256,
+            "p95": 512,
+            "p99": 512
+          },
+          "provider_http_ms": {
+            "n": 16,
+            "sum": 12766.0,
+            "p50": 781.0,
+            "p95": 1141.0,
+            "p99": 1141.0
+          }
+        },
+        "flash_minus_local": {
+          "prompt_tokens": {
+            "sum": -639,
+            "p50": -42,
+            "p95": -81,
+            "p99": -81
+          },
+          "completion_tokens": {
+            "sum": -20,
+            "p50": 0,
+            "p95": 19,
+            "p99": 19
+          },
+          "total_tokens": {
+            "sum": -659,
+            "p50": -27,
+            "p95": -91,
+            "p99": -91
+          },
+          "cached_prompt_tokens": {
+            "sum": -2350,
+            "p50": -168,
+            "p95": -176,
+            "p99": -176
+          },
+          "provider_http_ms": {
+            "sum": -24332.54994999995,
+            "p50": -1070.151910999988,
+            "p95": -4317.438467000007,
+            "p99": -4317.438467000007
+          }
+        }
+      }
+    },
+    "T3": {
+      "n": 16,
+      "local": {
+        "whole": {
+          "n": 2,
+          "d": 12,
+          "rate": 0.16666666666666666
+        },
+        "structure": {
+          "n": 16,
+          "d": 16,
+          "rate": 1.0
+        },
+        "no_answer_abstains": {
+          "n": 0,
+          "d": 4,
+          "rate": 0.0
+        },
+        "unsupported": {
+          "n": 2,
+          "d": 16,
+          "rate": 0.125
+        },
+        "citations_in_range": {
+          "n": 23,
+          "d": 23,
+          "rate": 1.0
+        },
+        "citations_relevant": {
+          "n": 4,
+          "d": 23,
+          "rate": 0.17391304347826086
+        },
+        "facts_input": {
+          "n": 18,
+          "d": 27,
+          "rate": 0.6666666666666666
+        },
+        "facts_correct": {
+          "n": 5,
+          "d": 27,
+          "rate": 0.18518518518518517
+        },
+        "facts_auto_match": {
+          "n": 4,
+          "d": 27,
+          "rate": 0.14814814814814814
+        },
+        "facts_cited_support": {
+          "n": 5,
+          "d": 27,
+          "rate": 0.18518518518518517
+        }
+      },
+      "flash": {
+        "whole": {
+          "n": 4,
+          "d": 12,
+          "rate": 0.3333333333333333
+        },
+        "structure": {
+          "n": 9,
+          "d": 16,
+          "rate": 0.5625
+        },
+        "no_answer_abstains": {
+          "n": 2,
+          "d": 4,
+          "rate": 0.5
+        },
+        "unsupported": {
+          "n": 0,
+          "d": 16,
+          "rate": 0.0
+        },
+        "citations_in_range": {
+          "n": 12,
+          "d": 12,
+          "rate": 1.0
+        },
+        "citations_relevant": {
+          "n": 8,
+          "d": 12,
+          "rate": 0.6666666666666666
+        },
+        "facts_input": {
+          "n": 18,
+          "d": 27,
+          "rate": 0.6666666666666666
+        },
+        "facts_correct": {
+          "n": 11,
+          "d": 27,
+          "rate": 0.4074074074074074
+        },
+        "facts_auto_match": {
+          "n": 11,
+          "d": 27,
+          "rate": 0.4074074074074074
+        },
+        "facts_cited_support": {
+          "n": 11,
+          "d": 27,
+          "rate": 0.4074074074074074
+        }
+      },
+      "delta_percentage_points": {
+        "whole": 16.666666666666664,
+        "structure": -43.75,
+        "no_answer_abstains": 50.0,
+        "unsupported": -12.5,
+        "citations_in_range": 0.0,
+        "citations_relevant": 49.27536231884058,
+        "facts_input": 0.0,
+        "facts_correct": 22.22222222222222,
+        "facts_auto_match": 25.925925925925924,
+        "facts_cited_support": 22.22222222222222
+      },
+      "whole_gained": [
+        "q05",
+        "q09",
+        "q10"
+      ],
+      "whole_lost": [
+        "q01"
+      ],
+      "status": {
+        "invalid_output": 7,
+        "succeeded": 9
+      },
+      "resources": {
+        "local": {
+          "prompt_tokens": {
+            "n": 16,
+            "sum": 19095,
+            "p50": 947,
+            "p95": 2357,
+            "p99": 2357
+          },
+          "completion_tokens": {
+            "n": 16,
+            "sum": 515,
+            "p50": 21,
+            "p95": 64,
+            "p99": 64
+          },
+          "total_tokens": {
+            "n": 16,
+            "sum": 19610,
+            "p50": 1011,
+            "p95": 2380,
+            "p99": 2380
+          },
+          "cached_prompt_tokens": {
+            "n": 16,
+            "sum": 11172,
+            "p50": 666,
+            "p95": 1603,
+            "p99": 1603
+          },
+          "provider_http_ms": {
+            "n": 16,
+            "sum": 47914.446182000065,
+            "p50": 1766.566489000013,
+            "p95": 8480.637338000008,
+            "p99": 8480.637338000008
+          }
+        },
+        "flash": {
+          "prompt_tokens": {
+            "n": 16,
+            "sum": 16703,
+            "p50": 806,
+            "p95": 2018,
+            "p99": 2018
+          },
+          "completion_tokens": {
+            "n": 16,
+            "sum": 858,
+            "p50": 36,
+            "p95": 130,
+            "p99": 130
+          },
+          "total_tokens": {
+            "n": 16,
+            "sum": 17561,
+            "p50": 932,
+            "p95": 2073,
+            "p99": 2073
+          },
+          "cached_prompt_tokens": {
+            "n": 16,
+            "sum": 7936,
+            "p50": 384,
+            "p95": 1280,
+            "p99": 1280
+          },
+          "provider_http_ms": {
+            "n": 16,
+            "sum": 13187.0,
+            "p50": 828.0,
+            "p95": 1156.0,
+            "p99": 1156.0
+          }
+        },
+        "flash_minus_local": {
+          "prompt_tokens": {
+            "sum": -2392,
+            "p50": -141,
+            "p95": -339,
+            "p99": -339
+          },
+          "completion_tokens": {
+            "sum": 343,
+            "p50": 15,
+            "p95": 66,
+            "p99": 66
+          },
+          "total_tokens": {
+            "sum": -2049,
+            "p50": -79,
+            "p95": -307,
+            "p99": -307
+          },
+          "cached_prompt_tokens": {
+            "sum": -3236,
+            "p50": -282,
+            "p95": -323,
+            "p99": -323
+          },
+          "provider_http_ms": {
+            "sum": -34727.446182000065,
+            "p50": -938.566489000013,
+            "p95": -7324.637338000008,
+            "p99": -7324.637338000008
+          }
+        }
+      }
+    },
+    "T4": {
+      "n": 16,
+      "local": {
+        "whole": {
+          "n": 3,
+          "d": 12,
+          "rate": 0.25
+        },
+        "structure": {
+          "n": 16,
+          "d": 16,
+          "rate": 1.0
+        },
+        "no_answer_abstains": {
+          "n": 0,
+          "d": 4,
+          "rate": 0.0
+        },
+        "unsupported": {
+          "n": 2,
+          "d": 16,
+          "rate": 0.125
+        },
+        "citations_in_range": {
+          "n": 19,
+          "d": 19,
+          "rate": 1.0
+        },
+        "citations_relevant": {
+          "n": 7,
+          "d": 19,
+          "rate": 0.3684210526315789
+        },
+        "facts_input": {
+          "n": 18,
+          "d": 27,
+          "rate": 0.6666666666666666
+        },
+        "facts_correct": {
+          "n": 11,
+          "d": 27,
+          "rate": 0.4074074074074074
+        },
+        "facts_auto_match": {
+          "n": 10,
+          "d": 27,
+          "rate": 0.37037037037037035
+        },
+        "facts_cited_support": {
+          "n": 10,
+          "d": 27,
+          "rate": 0.37037037037037035
+        }
+      },
+      "flash": {
+        "whole": {
+          "n": 4,
+          "d": 12,
+          "rate": 0.3333333333333333
+        },
+        "structure": {
+          "n": 9,
+          "d": 16,
+          "rate": 0.5625
+        },
+        "no_answer_abstains": {
+          "n": 3,
+          "d": 4,
+          "rate": 0.75
+        },
+        "unsupported": {
+          "n": 0,
+          "d": 16,
+          "rate": 0.0
+        },
+        "citations_in_range": {
+          "n": 12,
+          "d": 12,
+          "rate": 1.0
+        },
+        "citations_relevant": {
+          "n": 9,
+          "d": 12,
+          "rate": 0.75
+        },
+        "facts_input": {
+          "n": 18,
+          "d": 27,
+          "rate": 0.6666666666666666
+        },
+        "facts_correct": {
+          "n": 11,
+          "d": 27,
+          "rate": 0.4074074074074074
+        },
+        "facts_auto_match": {
+          "n": 10,
+          "d": 27,
+          "rate": 0.37037037037037035
+        },
+        "facts_cited_support": {
+          "n": 11,
+          "d": 27,
+          "rate": 0.4074074074074074
+        }
+      },
+      "delta_percentage_points": {
+        "whole": 8.333333333333332,
+        "structure": -43.75,
+        "no_answer_abstains": 75.0,
+        "unsupported": -12.5,
+        "citations_in_range": 0.0,
+        "citations_relevant": 38.15789473684211,
+        "facts_input": 0.0,
+        "facts_correct": 0.0,
+        "facts_auto_match": 0.0,
+        "facts_cited_support": 3.7037037037037033
+      },
+      "whole_gained": [
+        "q09",
+        "q10"
+      ],
+      "whole_lost": [
+        "q01"
+      ],
+      "status": {
+        "invalid_output": 7,
+        "succeeded": 9
+      },
+      "resources": {
+        "local": {
+          "prompt_tokens": {
+            "n": 16,
+            "sum": 13241,
+            "p50": 825,
+            "p95": 1390,
+            "p99": 1390
+          },
+          "completion_tokens": {
+            "n": 16,
+            "sum": 716,
+            "p50": 44,
+            "p95": 71,
+            "p99": 71
+          },
+          "total_tokens": {
+            "n": 16,
+            "sum": 13957,
+            "p50": 860,
+            "p95": 1440,
+            "p99": 1440
+          },
+          "cached_prompt_tokens": {
+            "n": 16,
+            "sum": 8184,
+            "p50": 492,
+            "p95": 946,
+            "p99": 946
+          },
+          "provider_http_ms": {
+            "n": 16,
+            "sum": 36921.78561600008,
+            "p50": 1818.3431919999862,
+            "p95": 5516.277737999985,
+            "p99": 5516.277737999985
+          }
+        },
+        "flash": {
+          "prompt_tokens": {
+            "n": 16,
+            "sum": 12303,
+            "p50": 799,
+            "p95": 1258,
+            "p99": 1258
+          },
+          "completion_tokens": {
+            "n": 16,
+            "sum": 1087,
+            "p50": 40,
+            "p95": 258,
+            "p99": 258
+          },
+          "total_tokens": {
+            "n": 16,
+            "sum": 13390,
+            "p50": 842,
+            "p95": 1311,
+            "p99": 1311
+          },
+          "cached_prompt_tokens": {
+            "n": 16,
+            "sum": 5504,
+            "p50": 256,
+            "p95": 640,
+            "p99": 640
+          },
+          "provider_http_ms": {
+            "n": 16,
+            "sum": 15657.0,
+            "p50": 985.0,
+            "p95": 1531.0,
+            "p99": 1531.0
+          }
+        },
+        "flash_minus_local": {
+          "prompt_tokens": {
+            "sum": -938,
+            "p50": -26,
+            "p95": -132,
+            "p99": -132
+          },
+          "completion_tokens": {
+            "sum": 371,
+            "p50": -4,
+            "p95": 187,
+            "p99": 187
+          },
+          "total_tokens": {
+            "sum": -567,
+            "p50": -18,
+            "p95": -129,
+            "p99": -129
+          },
+          "cached_prompt_tokens": {
+            "sum": -2680,
+            "p50": -236,
+            "p95": -306,
+            "p99": -306
+          },
+          "provider_http_ms": {
+            "sum": -21264.78561600008,
+            "p50": -833.3431919999862,
+            "p95": -3985.277737999985,
+            "p99": -3985.277737999985
+          }
+        }
+      }
+    }
+  }
+}

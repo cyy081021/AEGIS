@@ -81,3 +81,7 @@ docs/verification/core-c3/** -text whitespace=trailing-space,cr-at-eol
 docs/verification/core-c3/**/*.log -whitespace
 docs/verification/core-c3/**/*.png binary
 docs/verification/core-c3/**/*.gz binary
+
+# Preserve provider receipts and independently scored Flash trials.
+docs/verification/core-c3-flash/** -text
+docs/verification/core-c3-flash/**/*.gz binary
