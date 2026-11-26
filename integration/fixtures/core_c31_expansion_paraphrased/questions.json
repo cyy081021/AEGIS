@@ -1,0 +1,4586 @@
+[
+  {
+    "id": "m01-now",
+    "project": "p01",
+    "family": "Daily Manual",
+    "query": "What visible week count should I use in the current Daily Manual guide?",
+    "language": "en",
+    "type": "same_language",
+    "scope": {
+      "version": 1,
+      "mode": "current"
+    },
+    "support_facets": [
+      [
+        "visible week count",
+        "可见周数"
+      ]
+    ]
+  },
+  {
+    "id": "m01-past",
+    "project": "p01",
+    "family": "Daily Manual",
+    "query": "我在读Daily Manual旧项目。存档手册当时规定的可见周数是多少？",
+    "language": "zh",
+    "type": "same_language",
+    "scope": {
+      "version": 1,
+      "mode": "historical"
+    },
+    "support_facets": [
+      [
+        "visible week count",
+        "可见周数"
+      ]
+    ]
+  },
+  {
+    "id": "m01-compare",
+    "project": "p01",
+    "family": "Daily Manual",
+    "query": "Compare Daily Manual 1.4 and 2.1. State the visible week count from each edition.",
+    "language": "en",
+    "type": "cross_language",
+    "scope": {
+      "version": 1,
+      "mode": "compare",
+      "editions": [
+        "1.4",
+        "2.1"
+      ]
+    },
+    "support_facets": [
+      [
+        "visible week count",
+        "可见周数"
+      ]
+    ]
+  },
+  {
+    "id": "m01-rule",
+    "project": "p01",
+    "family": "Daily Manual",
+    "query": "Daily Manual在开始日历排程前规定了什么准备事项？",
+    "language": "zh",
+    "type": "same_language",
+    "scope": {
+      "version": 1,
+      "mode": "current"
+    },
+    "support_facets": [
+      [
+        "preparation instruction",
+        "准备规定"
+      ]
+    ]
+  },
+  {
+    "id": "m01-insufficient",
+    "project": "p01",
+    "family": "Daily Manual",
+    "query": "What exact date does the active Daily Manual warranty expire?",
+    "language": "en",
+    "type": "no_answer",
+    "scope": {
+      "version": 1,
+      "mode": "current"
+    },
+    "support_facets": [
+      [
+        "warranty",
+        "保修"
+      ]
+    ]
+  },
+  {
+    "id": "m02-now",
+    "project": "p01",
+    "family": "Desk Guide",
+    "query": "我用Desk Guide做文档编辑。查一下现行默认字号和单位。",
+    "language": "zh",
+    "type": "cross_language",
+    "scope": {
+      "version": 1,
+      "mode": "current"
+    },
+    "support_facets": [
+      [
+        "default font size",
+        "默认字号"
+      ]
+    ]
+  },
+  {
+    "id": "m02-past",
+    "project": "p01",
+    "family": "Desk Guide",
+    "query": "For Desk Guide edition 1.4, please quote the default font size.",
+    "language": "en",
+    "type": "same_language",
+    "scope": {
+      "version": 1,
+      "mode": "edition",
+      "editions": [
+        "1.4"
+      ]
+    },
+    "support_facets": [
+      [
+        "default font size",
+        "默认字号"
+      ]
+    ]
+  },
+  {
+    "id": "m02-compare",
+    "project": "p01",
+    "family": "Desk Guide",
+    "query": "把Desk Guide的1.4与2.1版并列：各版的默认字号分别是多少？",
+    "language": "zh",
+    "type": "cross_language",
+    "scope": {
+      "version": 1,
+      "mode": "compare",
+      "editions": [
+        "1.4",
+        "2.1"
+      ]
+    },
+    "support_facets": [
+      [
+        "default font size",
+        "默认字号"
+      ]
+    ]
+  },
+  {
+    "id": "m02-rule",
+    "project": "p01",
+    "family": "Desk Guide",
+    "query": "What preparation instruction does Desk Guide give for document editing?",
+    "language": "en",
+    "type": "same_language",
+    "scope": {
+      "version": 1,
+      "mode": "current"
+    },
+    "support_facets": [
+      [
+        "preparation instruction",
+        "准备规定"
+      ]
+    ]
+  },
+  {
+    "id": "m02-insufficient",
+    "project": "p01",
+    "family": "Desk Guide",
+    "query": "Desk Guide的文档编辑说明由哪位具名人员签署？",
+    "language": "zh",
+    "type": "no_answer",
+    "scope": {
+      "version": 1,
+      "mode": "current"
+    },
+    "support_facets": [
+      [
+        "signatory",
+        "签署人"
+      ]
+    ]
+  },
+  {
+    "id": "m03-now",
+    "project": "p01",
+    "family": "Bright Notes",
+    "query": "For the active release of Bright Notes, report the value and unit for autosave interval.",
+    "language": "en",
+    "type": "cross_language",
+    "scope": {
+      "version": 1,
+      "mode": "current"
+    },
+    "support_facets": [
+      [
+        "autosave interval",
+        "自动保存间隔"
+      ]
+    ]
+  },
+  {
+    "id": "m03-past",
+    "project": "p01",
+    "family": "Bright Notes",
+    "query": "我在读Bright Notes旧项目。存档手册当时规定的自动保存间隔是多少？",
+    "language": "zh",
+    "type": "same_language",
+    "scope": {
+      "version": 1,
+      "mode": "historical"
+    },
+    "support_facets": [
+      [
+        "autosave interval",
+        "自动保存间隔"
+      ]
+    ]
+  },
+  {
+    "id": "m03-compare",
+    "project": "p01",
+    "family": "Bright Notes",
+    "query": "Compare Bright Notes 3.2 and 4.0. State the autosave interval from each edition.",
+    "language": "en",
+    "type": "cross_language",
+    "scope": {
+      "version": 1,
+      "mode": "compare",
+      "editions": [
+        "3.2",
+        "4.0"
+      ]
+    },
+    "support_facets": [
+      [
+        "autosave interval",
+        "自动保存间隔"
+      ]
+    ]
+  },
+  {
+    "id": "m03-rule",
+    "project": "p01",
+    "family": "Bright Notes",
+    "query": "Bright Notes在开始笔记记录前规定了什么准备事项？",
+    "language": "zh",
+    "type": "cross_language",
+    "scope": {
+      "version": 1,
+      "mode": "current"
+    },
+    "support_facets": [
+      [
+        "preparation instruction",
+        "准备规定"
+      ]
+    ]
+  },
+  {
+    "id": "m03-insufficient",
+    "project": "p01",
+    "family": "Bright Notes",
+    "query": "Which print shop manufactured the current Bright Notes quick guide?",
+    "language": "en",
+    "type": "no_answer",
+    "scope": {
+      "version": 1,
+      "mode": "current"
+    },
+    "support_facets": [
+      [
+        "print shop",
+        "印刷厂"
+      ]
+    ]
+  },
+  {
+    "id": "m04-now",
+    "project": "p01",
+    "family": "Cedar Planner",
+    "query": "按Cedar Planner现行手册，提醒提前量要用多少？",
+    "language": "zh",
+    "type": "same_language",
+    "scope": {
+      "version": 1,
+      "mode": "current"
+    },
+    "support_facets": [
+      [
+        "reminder lead time",
+        "提醒提前量"
+      ]
+    ]
+  },
+  {
+    "id": "m04-past",
+    "project": "p01",
+    "family": "Cedar Planner",
+    "query": "For Cedar Planner edition 1.4, please quote the reminder lead time.",
+    "language": "en",
+    "type": "same_language",
+    "scope": {
+      "version": 1,
+      "mode": "edition",
+      "editions": [
+        "1.4"
+      ]
+    },
+    "support_facets": [
+      [
+        "reminder lead time",
+        "提醒提前量"
+      ]
+    ]
+  },
+  {
+    "id": "m04-compare",
+    "project": "p01",
+    "family": "Cedar Planner",
+    "query": "把Cedar Planner的1.4与4.0版并列：各版的提醒提前量分别是多少？",
+    "language": "zh",
+    "type": "cross_language",
+    "scope": {
+      "version": 1,
+      "mode": "compare",
+      "editions": [
+        "1.4",
+        "4.0"
+      ]
+    },
+    "support_facets": [
+      [
+        "reminder lead time",
+        "提醒提前量"
+      ]
+    ]
+  },
+  {
+    "id": "m04-rule",
+    "project": "p01",
+    "family": "Cedar Planner",
+    "query": "What preparation instruction does Cedar Planner give for task planning?",
+    "language": "en",
+    "type": "cross_language",
+    "scope": {
+      "version": 1,
+      "mode": "current"
+    },
+    "support_facets": [
+      [
+        "preparation instruction",
+        "准备规定"
+      ]
+    ]
+  },
+  {
+    "id": "m04-insufficient",
+    "project": "p01",
+    "family": "Cedar Planner",
+    "query": "Cedar Planner现行手册所附保修登记编号是多少？",
+    "language": "zh",
+    "type": "no_answer",
+    "scope": {
+      "version": 1,
+      "mode": "current"
+    },
+    "support_facets": [
+      [
+        "warranty registration number",
+        "保修登记编号"
+      ]
+    ]
+  },
+  {
+    "id": "m05-now",
+    "project": "p02",
+    "family": "Moss Kit",
+    "query": "I'm preparing label printing with Moss Kit. Can you look up the current left margin and its unit?",
+    "language": "en",
+    "type": "same_language",
+    "scope": {
+      "version": 1,
+      "mode": "current"
+    },
+    "support_facets": [
+      [
+        "left margin",
+        "左边距"
+      ]
+    ]
+  },
+  {
+    "id": "m05-past",
+    "project": "p02",
+    "family": "Moss Kit",
+    "query": "我在读Moss Kit旧项目。存档手册当时规定的左边距是多少？",
+    "language": "zh",
+    "type": "cross_language",
+    "scope": {
+      "version": 1,
+      "mode": "historical"
+    },
+    "support_facets": [
+      [
+        "left margin",
+        "左边距"
+      ]
+    ]
+  },
+  {
+    "id": "m05-compare",
+    "project": "p02",
+    "family": "Moss Kit",
+    "query": "Compare Moss Kit 1.4 and 2.1. State the left margin from each edition.",
+    "language": "en",
+    "type": "same_language",
+    "scope": {
+      "version": 1,
+      "mode": "compare",
+      "editions": [
+        "1.4",
+        "2.1"
+      ]
+    },
+    "support_facets": [
+      [
+        "left margin",
+        "左边距"
+      ]
+    ]
+  },
+  {
+    "id": "m05-rule",
+    "project": "p02",
+    "family": "Moss Kit",
+    "query": "Moss Kit在开始标签打印前规定了什么准备事项？",
+    "language": "zh",
+    "type": "cross_language",
+    "scope": {
+      "version": 1,
+      "mode": "current"
+    },
+    "support_facets": [
+      [
+        "preparation instruction",
+        "准备规定"
+      ]
+    ]
+  },
+  {
+    "id": "m05-insufficient",
+    "project": "p02",
+    "family": "Moss Kit",
+    "query": "What exact date does the active Moss Kit warranty expire?",
+    "language": "en",
+    "type": "no_answer",
+    "scope": {
+      "version": 1,
+      "mode": "current"
+    },
+    "support_facets": [
+      [
+        "warranty",
+        "保修"
+      ]
+    ]
+  },
+  {
+    "id": "m06-now",
+    "project": "p02",
+    "family": "Studio Basics",
+    "query": "请给出Studio Basics有效版里缩略图尺寸的设定值和单位。",
+    "language": "zh",
+    "type": "cross_language",
+    "scope": {
+      "version": 1,
+      "mode": "current"
+    },
+    "support_facets": [
+      [
+        "thumbnail size",
+        "缩略图尺寸"
+      ]
+    ]
+  },
+  {
+    "id": "m06-past",
+    "project": "p02",
+    "family": "Studio Basics",
+    "query": "For Studio Basics edition 1.4, please quote the thumbnail size.",
+    "language": "en",
+    "type": "same_language",
+    "scope": {
+      "version": 1,
+      "mode": "edition",
+      "editions": [
+        "1.4"
+      ]
+    },
+    "support_facets": [
+      [
+        "thumbnail size",
+        "缩略图尺寸"
+      ]
+    ]
+  },
+  {
+    "id": "m06-compare",
+    "project": "p02",
+    "family": "Studio Basics",
+    "query": "把Studio Basics的1.4与2.1版并列：各版的缩略图尺寸分别是多少？",
+    "language": "zh",
+    "type": "cross_language",
+    "scope": {
+      "version": 1,
+      "mode": "compare",
+      "editions": [
+        "1.4",
+        "2.1"
+      ]
+    },
+    "support_facets": [
+      [
+        "thumbnail size",
+        "缩略图尺寸"
+      ]
+    ]
+  },
+  {
+    "id": "m06-rule",
+    "project": "p02",
+    "family": "Studio Basics",
+    "query": "What preparation instruction does Studio Basics give for photo organization?",
+    "language": "en",
+    "type": "same_language",
+    "scope": {
+      "version": 1,
+      "mode": "current"
+    },
+    "support_facets": [
+      [
+        "preparation instruction",
+        "准备规定"
+      ]
+    ]
+  },
+  {
+    "id": "m06-insufficient",
+    "project": "p02",
+    "family": "Studio Basics",
+    "query": "Studio Basics的照片整理说明由哪位具名人员签署？",
+    "language": "zh",
+    "type": "no_answer",
+    "scope": {
+      "version": 1,
+      "mode": "current"
+    },
+    "support_facets": [
+      [
+        "signatory",
+        "签署人"
+      ]
+    ]
+  },
+  {
+    "id": "m07-now",
+    "project": "p02",
+    "family": "Paper Trail",
+    "query": "What scan resolution should I use in the current Paper Trail guide?",
+    "language": "en",
+    "type": "cross_language",
+    "scope": {
+      "version": 1,
+      "mode": "current"
+    },
+    "support_facets": [
+      [
+        "scan resolution",
+        "扫描分辨率"
+      ]
+    ]
+  },
+  {
+    "id": "m07-past",
+    "project": "p02",
+    "family": "Paper Trail",
+    "query": "我在读Paper Trail旧项目。存档手册当时规定的扫描分辨率是多少？",
+    "language": "zh",
+    "type": "cross_language",
+    "scope": {
+      "version": 1,
+      "mode": "historical"
+    },
+    "support_facets": [
+      [
+        "scan resolution",
+        "扫描分辨率"
+      ]
+    ]
+  },
+  {
+    "id": "m07-compare",
+    "project": "p02",
+    "family": "Paper Trail",
+    "query": "Compare Paper Trail 3.2 and 4.0. State the scan resolution from each edition.",
+    "language": "en",
+    "type": "cross_language",
+    "scope": {
+      "version": 1,
+      "mode": "compare",
+      "editions": [
+        "3.2",
+        "4.0"
+      ]
+    },
+    "support_facets": [
+      [
+        "scan resolution",
+        "扫描分辨率"
+      ]
+    ]
+  },
+  {
+    "id": "m07-rule",
+    "project": "p02",
+    "family": "Paper Trail",
+    "query": "Paper Trail在开始收据扫描前规定了什么准备事项？",
+    "language": "zh",
+    "type": "same_language",
+    "scope": {
+      "version": 1,
+      "mode": "current"
+    },
+    "support_facets": [
+      [
+        "preparation instruction",
+        "准备规定"
+      ]
+    ]
+  },
+  {
+    "id": "m07-insufficient",
+    "project": "p02",
+    "family": "Paper Trail",
+    "query": "Which print shop manufactured the current Paper Trail quick guide?",
+    "language": "en",
+    "type": "no_answer",
+    "scope": {
+      "version": 1,
+      "mode": "current"
+    },
+    "support_facets": [
+      [
+        "print shop",
+        "印刷厂"
+      ]
+    ]
+  },
+  {
+    "id": "m08-now",
+    "project": "p02",
+    "family": "Kitchen Card",
+    "query": "我用Kitchen Card做食谱整理。查一下现行份数和单位。",
+    "language": "zh",
+    "type": "same_language",
+    "scope": {
+      "version": 1,
+      "mode": "current"
+    },
+    "support_facets": [
+      [
+        "serving count",
+        "份数"
+      ]
+    ]
+  },
+  {
+    "id": "m08-past",
+    "project": "p02",
+    "family": "Kitchen Card",
+    "query": "For Kitchen Card edition 1.4, please quote the serving count.",
+    "language": "en",
+    "type": "cross_language",
+    "scope": {
+      "version": 1,
+      "mode": "edition",
+      "editions": [
+        "1.4"
+      ]
+    },
+    "support_facets": [
+      [
+        "serving count",
+        "份数"
+      ]
+    ]
+  },
+  {
+    "id": "m08-compare",
+    "project": "p02",
+    "family": "Kitchen Card",
+    "query": "把Kitchen Card的1.4与4.0版并列：各版的份数分别是多少？",
+    "language": "zh",
+    "type": "same_language",
+    "scope": {
+      "version": 1,
+      "mode": "compare",
+      "editions": [
+        "1.4",
+        "4.0"
+      ]
+    },
+    "support_facets": [
+      [
+        "serving count",
+        "份数"
+      ]
+    ]
+  },
+  {
+    "id": "m08-rule",
+    "project": "p02",
+    "family": "Kitchen Card",
+    "query": "What preparation instruction does Kitchen Card give for recipe organizer?",
+    "language": "en",
+    "type": "same_language",
+    "scope": {
+      "version": 1,
+      "mode": "current"
+    },
+    "support_facets": [
+      [
+        "preparation instruction",
+        "准备规定"
+      ]
+    ]
+  },
+  {
+    "id": "m08-insufficient",
+    "project": "p02",
+    "family": "Kitchen Card",
+    "query": "Kitchen Card现行手册所附保修登记编号是多少？",
+    "language": "zh",
+    "type": "no_answer",
+    "scope": {
+      "version": 1,
+      "mode": "current"
+    },
+    "support_facets": [
+      [
+        "warranty registration number",
+        "保修登记编号"
+      ]
+    ]
+  },
+  {
+    "id": "m09-now",
+    "project": "p03",
+    "family": "Green Shelf",
+    "query": "For the active release of Green Shelf, report the value and unit for watering interval.",
+    "language": "en",
+    "type": "same_language",
+    "scope": {
+      "version": 1,
+      "mode": "current"
+    },
+    "support_facets": [
+      [
+        "watering interval",
+        "浇水间隔"
+      ]
+    ]
+  },
+  {
+    "id": "m09-past",
+    "project": "p03",
+    "family": "Green Shelf",
+    "query": "我在读Green Shelf旧项目。存档手册当时规定的浇水间隔是多少？",
+    "language": "zh",
+    "type": "cross_language",
+    "scope": {
+      "version": 1,
+      "mode": "historical"
+    },
+    "support_facets": [
+      [
+        "watering interval",
+        "浇水间隔"
+      ]
+    ]
+  },
+  {
+    "id": "m09-compare",
+    "project": "p03",
+    "family": "Green Shelf",
+    "query": "Compare Green Shelf 1.4 and 2.1. State the watering interval from each edition.",
+    "language": "en",
+    "type": "same_language",
+    "scope": {
+      "version": 1,
+      "mode": "compare",
+      "editions": [
+        "1.4",
+        "2.1"
+      ]
+    },
+    "support_facets": [
+      [
+        "watering interval",
+        "浇水间隔"
+      ]
+    ]
+  },
+  {
+    "id": "m09-rule",
+    "project": "p03",
+    "family": "Green Shelf",
+    "query": "Green Shelf在开始植物养护记录前规定了什么准备事项？",
+    "language": "zh",
+    "type": "cross_language",
+    "scope": {
+      "version": 1,
+      "mode": "current"
+    },
+    "support_facets": [
+      [
+        "preparation instruction",
+        "准备规定"
+      ]
+    ]
+  },
+  {
+    "id": "m09-insufficient",
+    "project": "p03",
+    "family": "Green Shelf",
+    "query": "What exact date does the active Green Shelf warranty expire?",
+    "language": "en",
+    "type": "no_answer",
+    "scope": {
+      "version": 1,
+      "mode": "current"
+    },
+    "support_facets": [
+      [
+        "warranty",
+        "保修"
+      ]
+    ]
+  },
+  {
+    "id": "m10-now",
+    "project": "p03",
+    "family": "Travel Pocket",
+    "query": "按Travel Pocket现行手册，行李重量上限要用多少？",
+    "language": "zh",
+    "type": "cross_language",
+    "scope": {
+      "version": 1,
+      "mode": "current"
+    },
+    "support_facets": [
+      [
+        "bag weight limit",
+        "行李重量上限"
+      ]
+    ]
+  },
+  {
+    "id": "m10-past",
+    "project": "p03",
+    "family": "Travel Pocket",
+    "query": "For Travel Pocket edition 1.4, please quote the bag weight limit.",
+    "language": "en",
+    "type": "cross_language",
+    "scope": {
+      "version": 1,
+      "mode": "edition",
+      "editions": [
+        "1.4"
+      ]
+    },
+    "support_facets": [
+      [
+        "bag weight limit",
+        "行李重量上限"
+      ]
+    ]
+  },
+  {
+    "id": "m10-compare",
+    "project": "p03",
+    "family": "Travel Pocket",
+    "query": "把Travel Pocket的1.4与2.1版并列：各版的行李重量上限分别是多少？",
+    "language": "zh",
+    "type": "cross_language",
+    "scope": {
+      "version": 1,
+      "mode": "compare",
+      "editions": [
+        "1.4",
+        "2.1"
+      ]
+    },
+    "support_facets": [
+      [
+        "bag weight limit",
+        "行李重量上限"
+      ]
+    ]
+  },
+  {
+    "id": "m10-rule",
+    "project": "p03",
+    "family": "Travel Pocket",
+    "query": "What preparation instruction does Travel Pocket give for packing checklist?",
+    "language": "en",
+    "type": "cross_language",
+    "scope": {
+      "version": 1,
+      "mode": "current"
+    },
+    "support_facets": [
+      [
+        "preparation instruction",
+        "准备规定"
+      ]
+    ]
+  },
+  {
+    "id": "m10-insufficient",
+    "project": "p03",
+    "family": "Travel Pocket",
+    "query": "Travel Pocket的旅行打包清单说明由哪位具名人员签署？",
+    "language": "zh",
+    "type": "no_answer",
+    "scope": {
+      "version": 1,
+      "mode": "current"
+    },
+    "support_facets": [
+      [
+        "signatory",
+        "签署人"
+      ]
+    ]
+  },
+  {
+    "id": "m11-now",
+    "project": "p03",
+    "family": "Cycle Route",
+    "query": "I'm preparing bicycle ride log with Cycle Route. Can you look up the current trip page size and its unit?",
+    "language": "en",
+    "type": "cross_language",
+    "scope": {
+      "version": 1,
+      "mode": "current"
+    },
+    "support_facets": [
+      [
+        "trip page size",
+        "行程页容量"
+      ]
+    ]
+  },
+  {
+    "id": "m11-past",
+    "project": "p03",
+    "family": "Cycle Route",
+    "query": "我在读Cycle Route旧项目。存档手册当时规定的行程页容量是多少？",
+    "language": "zh",
+    "type": "same_language",
+    "scope": {
+      "version": 1,
+      "mode": "historical"
+    },
+    "support_facets": [
+      [
+        "trip page size",
+        "行程页容量"
+      ]
+    ]
+  },
+  {
+    "id": "m11-compare",
+    "project": "p03",
+    "family": "Cycle Route",
+    "query": "Compare Cycle Route 3.2 and 4.0. State the trip page size from each edition.",
+    "language": "en",
+    "type": "cross_language",
+    "scope": {
+      "version": 1,
+      "mode": "compare",
+      "editions": [
+        "3.2",
+        "4.0"
+      ]
+    },
+    "support_facets": [
+      [
+        "trip page size",
+        "行程页容量"
+      ]
+    ]
+  },
+  {
+    "id": "m11-rule",
+    "project": "p03",
+    "family": "Cycle Route",
+    "query": "Cycle Route在开始骑行记录前规定了什么准备事项？",
+    "language": "zh",
+    "type": "cross_language",
+    "scope": {
+      "version": 1,
+      "mode": "current"
+    },
+    "support_facets": [
+      [
+        "preparation instruction",
+        "准备规定"
+      ]
+    ]
+  },
+  {
+    "id": "m11-insufficient",
+    "project": "p03",
+    "family": "Cycle Route",
+    "query": "Which print shop manufactured the current Cycle Route quick guide?",
+    "language": "en",
+    "type": "no_answer",
+    "scope": {
+      "version": 1,
+      "mode": "current"
+    },
+    "support_facets": [
+      [
+        "print shop",
+        "印刷厂"
+      ]
+    ]
+  },
+  {
+    "id": "m12-now",
+    "project": "p03",
+    "family": "Home Ledger",
+    "query": "请给出Home Ledger有效版里月度支出上限的设定值和单位。",
+    "language": "zh",
+    "type": "same_language",
+    "scope": {
+      "version": 1,
+      "mode": "current"
+    },
+    "support_facets": [
+      [
+        "monthly spending cap",
+        "月度支出上限"
+      ]
+    ]
+  },
+  {
+    "id": "m12-past",
+    "project": "p03",
+    "family": "Home Ledger",
+    "query": "For Home Ledger edition 1.4, please quote the monthly spending cap.",
+    "language": "en",
+    "type": "cross_language",
+    "scope": {
+      "version": 1,
+      "mode": "edition",
+      "editions": [
+        "1.4"
+      ]
+    },
+    "support_facets": [
+      [
+        "monthly spending cap",
+        "月度支出上限"
+      ]
+    ]
+  },
+  {
+    "id": "m12-compare",
+    "project": "p03",
+    "family": "Home Ledger",
+    "query": "把Home Ledger的1.4与4.0版并列：各版的月度支出上限分别是多少？",
+    "language": "zh",
+    "type": "same_language",
+    "scope": {
+      "version": 1,
+      "mode": "compare",
+      "editions": [
+        "1.4",
+        "4.0"
+      ]
+    },
+    "support_facets": [
+      [
+        "monthly spending cap",
+        "月度支出上限"
+      ]
+    ]
+  },
+  {
+    "id": "m12-rule",
+    "project": "p03",
+    "family": "Home Ledger",
+    "query": "What preparation instruction does Home Ledger give for household budget?",
+    "language": "en",
+    "type": "same_language",
+    "scope": {
+      "version": 1,
+      "mode": "current"
+    },
+    "support_facets": [
+      [
+        "preparation instruction",
+        "准备规定"
+      ]
+    ]
+  },
+  {
+    "id": "m12-insufficient",
+    "project": "p03",
+    "family": "Home Ledger",
+    "query": "Home Ledger现行手册所附保修登记编号是多少？",
+    "language": "zh",
+    "type": "no_answer",
+    "scope": {
+      "version": 1,
+      "mode": "current"
+    },
+    "support_facets": [
+      [
+        "warranty registration number",
+        "保修登记编号"
+      ]
+    ]
+  },
+  {
+    "id": "m13-now",
+    "project": "p04",
+    "family": "Quiet Room",
+    "query": "What meter refresh interval should I use in the current Quiet Room guide?",
+    "language": "en",
+    "type": "same_language",
+    "scope": {
+      "version": 1,
+      "mode": "current"
+    },
+    "support_facets": [
+      [
+        "meter refresh interval",
+        "电平表刷新间隔"
+      ]
+    ]
+  },
+  {
+    "id": "m13-past",
+    "project": "p04",
+    "family": "Quiet Room",
+    "query": "我在读Quiet Room旧项目。存档手册当时规定的电平表刷新间隔是多少？",
+    "language": "zh",
+    "type": "same_language",
+    "scope": {
+      "version": 1,
+      "mode": "historical"
+    },
+    "support_facets": [
+      [
+        "meter refresh interval",
+        "电平表刷新间隔"
+      ]
+    ]
+  },
+  {
+    "id": "m13-compare",
+    "project": "p04",
+    "family": "Quiet Room",
+    "query": "Compare Quiet Room 1.4 and 2.1. State the meter refresh interval from each edition.",
+    "language": "en",
+    "type": "cross_language",
+    "scope": {
+      "version": 1,
+      "mode": "compare",
+      "editions": [
+        "1.4",
+        "2.1"
+      ]
+    },
+    "support_facets": [
+      [
+        "meter refresh interval",
+        "电平表刷新间隔"
+      ]
+    ]
+  },
+  {
+    "id": "m13-rule",
+    "project": "p04",
+    "family": "Quiet Room",
+    "query": "Quiet Room在开始音频设置前规定了什么准备事项？",
+    "language": "zh",
+    "type": "same_language",
+    "scope": {
+      "version": 1,
+      "mode": "current"
+    },
+    "support_facets": [
+      [
+        "preparation instruction",
+        "准备规定"
+      ]
+    ]
+  },
+  {
+    "id": "m13-insufficient",
+    "project": "p04",
+    "family": "Quiet Room",
+    "query": "What exact date does the active Quiet Room warranty expire?",
+    "language": "en",
+    "type": "no_answer",
+    "scope": {
+      "version": 1,
+      "mode": "current"
+    },
+    "support_facets": [
+      [
+        "warranty",
+        "保修"
+      ]
+    ]
+  },
+  {
+    "id": "m14-now",
+    "project": "p04",
+    "family": "Color Corner",
+    "query": "我用Color Corner做绘图工具。查一下现行画布宽度和单位。",
+    "language": "zh",
+    "type": "cross_language",
+    "scope": {
+      "version": 1,
+      "mode": "current"
+    },
+    "support_facets": [
+      [
+        "canvas width",
+        "画布宽度"
+      ]
+    ]
+  },
+  {
+    "id": "m14-past",
+    "project": "p04",
+    "family": "Color Corner",
+    "query": "For Color Corner edition 1.4, please quote the canvas width.",
+    "language": "en",
+    "type": "same_language",
+    "scope": {
+      "version": 1,
+      "mode": "edition",
+      "editions": [
+        "1.4"
+      ]
+    },
+    "support_facets": [
+      [
+        "canvas width",
+        "画布宽度"
+      ]
+    ]
+  },
+  {
+    "id": "m14-compare",
+    "project": "p04",
+    "family": "Color Corner",
+    "query": "把Color Corner的1.4与2.1版并列：各版的画布宽度分别是多少？",
+    "language": "zh",
+    "type": "cross_language",
+    "scope": {
+      "version": 1,
+      "mode": "compare",
+      "editions": [
+        "1.4",
+        "2.1"
+      ]
+    },
+    "support_facets": [
+      [
+        "canvas width",
+        "画布宽度"
+      ]
+    ]
+  },
+  {
+    "id": "m14-rule",
+    "project": "p04",
+    "family": "Color Corner",
+    "query": "What preparation instruction does Color Corner give for drawing tools?",
+    "language": "en",
+    "type": "same_language",
+    "scope": {
+      "version": 1,
+      "mode": "current"
+    },
+    "support_facets": [
+      [
+        "preparation instruction",
+        "准备规定"
+      ]
+    ]
+  },
+  {
+    "id": "m14-insufficient",
+    "project": "p04",
+    "family": "Color Corner",
+    "query": "Color Corner的绘图工具说明由哪位具名人员签署？",
+    "language": "zh",
+    "type": "no_answer",
+    "scope": {
+      "version": 1,
+      "mode": "current"
+    },
+    "support_facets": [
+      [
+        "signatory",
+        "签署人"
+      ]
+    ]
+  },
+  {
+    "id": "m15-now",
+    "project": "p04",
+    "family": "Pantry Map",
+    "query": "For the active release of Pantry Map, report the value and unit for minimum stock level.",
+    "language": "en",
+    "type": "cross_language",
+    "scope": {
+      "version": 1,
+      "mode": "current"
+    },
+    "support_facets": [
+      [
+        "minimum stock level",
+        "最低库存量"
+      ]
+    ]
+  },
+  {
+    "id": "m15-past",
+    "project": "p04",
+    "family": "Pantry Map",
+    "query": "我在读Pantry Map旧项目。存档手册当时规定的最低库存量是多少？",
+    "language": "zh",
+    "type": "same_language",
+    "scope": {
+      "version": 1,
+      "mode": "historical"
+    },
+    "support_facets": [
+      [
+        "minimum stock level",
+        "最低库存量"
+      ]
+    ]
+  },
+  {
+    "id": "m15-compare",
+    "project": "p04",
+    "family": "Pantry Map",
+    "query": "Compare Pantry Map 3.2 and 4.0. State the minimum stock level from each edition.",
+    "language": "en",
+    "type": "cross_language",
+    "scope": {
+      "version": 1,
+      "mode": "compare",
+      "editions": [
+        "3.2",
+        "4.0"
+      ]
+    },
+    "support_facets": [
+      [
+        "minimum stock level",
+        "最低库存量"
+      ]
+    ]
+  },
+  {
+    "id": "m15-rule",
+    "project": "p04",
+    "family": "Pantry Map",
+    "query": "Pantry Map在开始食品库存前规定了什么准备事项？",
+    "language": "zh",
+    "type": "cross_language",
+    "scope": {
+      "version": 1,
+      "mode": "current"
+    },
+    "support_facets": [
+      [
+        "preparation instruction",
+        "准备规定"
+      ]
+    ]
+  },
+  {
+    "id": "m15-insufficient",
+    "project": "p04",
+    "family": "Pantry Map",
+    "query": "Which print shop manufactured the current Pantry Map quick guide?",
+    "language": "en",
+    "type": "no_answer",
+    "scope": {
+      "version": 1,
+      "mode": "current"
+    },
+    "support_facets": [
+      [
+        "print shop",
+        "印刷厂"
+      ]
+    ]
+  },
+  {
+    "id": "m16-now",
+    "project": "p04",
+    "family": "Garden Tags",
+    "query": "按Garden Tags现行手册，目录行数上限要用多少？",
+    "language": "zh",
+    "type": "same_language",
+    "scope": {
+      "version": 1,
+      "mode": "current"
+    },
+    "support_facets": [
+      [
+        "catalog row limit",
+        "目录行数上限"
+      ]
+    ]
+  },
+  {
+    "id": "m16-past",
+    "project": "p04",
+    "family": "Garden Tags",
+    "query": "For Garden Tags edition 1.4, please quote the catalog row limit.",
+    "language": "en",
+    "type": "same_language",
+    "scope": {
+      "version": 1,
+      "mode": "edition",
+      "editions": [
+        "1.4"
+      ]
+    },
+    "support_facets": [
+      [
+        "catalog row limit",
+        "目录行数上限"
+      ]
+    ]
+  },
+  {
+    "id": "m16-compare",
+    "project": "p04",
+    "family": "Garden Tags",
+    "query": "把Garden Tags的1.4与4.0版并列：各版的目录行数上限分别是多少？",
+    "language": "zh",
+    "type": "cross_language",
+    "scope": {
+      "version": 1,
+      "mode": "compare",
+      "editions": [
+        "1.4",
+        "4.0"
+      ]
+    },
+    "support_facets": [
+      [
+        "catalog row limit",
+        "目录行数上限"
+      ]
+    ]
+  },
+  {
+    "id": "m16-rule",
+    "project": "p04",
+    "family": "Garden Tags",
+    "query": "What preparation instruction does Garden Tags give for seed catalog?",
+    "language": "en",
+    "type": "cross_language",
+    "scope": {
+      "version": 1,
+      "mode": "current"
+    },
+    "support_facets": [
+      [
+        "preparation instruction",
+        "准备规定"
+      ]
+    ]
+  },
+  {
+    "id": "m16-insufficient",
+    "project": "p04",
+    "family": "Garden Tags",
+    "query": "Garden Tags现行手册所附保修登记编号是多少？",
+    "language": "zh",
+    "type": "no_answer",
+    "scope": {
+      "version": 1,
+      "mode": "current"
+    },
+    "support_facets": [
+      [
+        "warranty registration number",
+        "保修登记编号"
+      ]
+    ]
+  },
+  {
+    "id": "m17-now",
+    "project": "p05",
+    "family": "Route Book",
+    "query": "I'm preparing commute planner with Route Book. Can you look up the current departure buffer and its unit?",
+    "language": "en",
+    "type": "same_language",
+    "scope": {
+      "version": 1,
+      "mode": "current"
+    },
+    "support_facets": [
+      [
+        "departure buffer",
+        "出发预留时间"
+      ]
+    ]
+  },
+  {
+    "id": "m17-past",
+    "project": "p05",
+    "family": "Route Book",
+    "query": "我在读Route Book旧项目。存档手册当时规定的出发预留时间是多少？",
+    "language": "zh",
+    "type": "cross_language",
+    "scope": {
+      "version": 1,
+      "mode": "historical"
+    },
+    "support_facets": [
+      [
+        "departure buffer",
+        "出发预留时间"
+      ]
+    ]
+  },
+  {
+    "id": "m17-compare",
+    "project": "p05",
+    "family": "Route Book",
+    "query": "Compare Route Book 1.4 and 2.1. State the departure buffer from each edition.",
+    "language": "en",
+    "type": "same_language",
+    "scope": {
+      "version": 1,
+      "mode": "compare",
+      "editions": [
+        "1.4",
+        "2.1"
+      ]
+    },
+    "support_facets": [
+      [
+        "departure buffer",
+        "出发预留时间"
+      ]
+    ]
+  },
+  {
+    "id": "m17-rule",
+    "project": "p05",
+    "family": "Route Book",
+    "query": "Route Book在开始通勤规划前规定了什么准备事项？",
+    "language": "zh",
+    "type": "cross_language",
+    "scope": {
+      "version": 1,
+      "mode": "current"
+    },
+    "support_facets": [
+      [
+        "preparation instruction",
+        "准备规定"
+      ]
+    ]
+  },
+  {
+    "id": "m17-insufficient",
+    "project": "p05",
+    "family": "Route Book",
+    "query": "What exact date does the active Route Book warranty expire?",
+    "language": "en",
+    "type": "no_answer",
+    "scope": {
+      "version": 1,
+      "mode": "current"
+    },
+    "support_facets": [
+      [
+        "warranty",
+        "保修"
+      ]
+    ]
+  },
+  {
+    "id": "m18-now",
+    "project": "p05",
+    "family": "Craft Bench",
+    "query": "请给出Craft Bench有效版里针距的设定值和单位。",
+    "language": "zh",
+    "type": "cross_language",
+    "scope": {
+      "version": 1,
+      "mode": "current"
+    },
+    "support_facets": [
+      [
+        "stitch length",
+        "针距"
+      ]
+    ]
+  },
+  {
+    "id": "m18-past",
+    "project": "p05",
+    "family": "Craft Bench",
+    "query": "For Craft Bench edition 1.4, please quote the stitch length.",
+    "language": "en",
+    "type": "same_language",
+    "scope": {
+      "version": 1,
+      "mode": "edition",
+      "editions": [
+        "1.4"
+      ]
+    },
+    "support_facets": [
+      [
+        "stitch length",
+        "针距"
+      ]
+    ]
+  },
+  {
+    "id": "m18-compare",
+    "project": "p05",
+    "family": "Craft Bench",
+    "query": "把Craft Bench的1.4与2.1版并列：各版的针距分别是多少？",
+    "language": "zh",
+    "type": "cross_language",
+    "scope": {
+      "version": 1,
+      "mode": "compare",
+      "editions": [
+        "1.4",
+        "2.1"
+      ]
+    },
+    "support_facets": [
+      [
+        "stitch length",
+        "针距"
+      ]
+    ]
+  },
+  {
+    "id": "m18-rule",
+    "project": "p05",
+    "family": "Craft Bench",
+    "query": "What preparation instruction does Craft Bench give for sewing project log?",
+    "language": "en",
+    "type": "same_language",
+    "scope": {
+      "version": 1,
+      "mode": "current"
+    },
+    "support_facets": [
+      [
+        "preparation instruction",
+        "准备规定"
+      ]
+    ]
+  },
+  {
+    "id": "m18-insufficient",
+    "project": "p05",
+    "family": "Craft Bench",
+    "query": "Craft Bench的缝纫项目记录说明由哪位具名人员签署？",
+    "language": "zh",
+    "type": "no_answer",
+    "scope": {
+      "version": 1,
+      "mode": "current"
+    },
+    "support_facets": [
+      [
+        "signatory",
+        "签署人"
+      ]
+    ]
+  },
+  {
+    "id": "m19-now",
+    "project": "p05",
+    "family": "Clean Home",
+    "query": "What notification delay should I use in the current Clean Home guide?",
+    "language": "en",
+    "type": "cross_language",
+    "scope": {
+      "version": 1,
+      "mode": "current"
+    },
+    "support_facets": [
+      [
+        "notification delay",
+        "通知延时"
+      ]
+    ]
+  },
+  {
+    "id": "m19-past",
+    "project": "p05",
+    "family": "Clean Home",
+    "query": "我在读Clean Home旧项目。存档手册当时规定的通知延时是多少？",
+    "language": "zh",
+    "type": "cross_language",
+    "scope": {
+      "version": 1,
+      "mode": "historical"
+    },
+    "support_facets": [
+      [
+        "notification delay",
+        "通知延时"
+      ]
+    ]
+  },
+  {
+    "id": "m19-compare",
+    "project": "p05",
+    "family": "Clean Home",
+    "query": "Compare Clean Home 3.2 and 4.0. State the notification delay from each edition.",
+    "language": "en",
+    "type": "cross_language",
+    "scope": {
+      "version": 1,
+      "mode": "compare",
+      "editions": [
+        "3.2",
+        "4.0"
+      ]
+    },
+    "support_facets": [
+      [
+        "notification delay",
+        "通知延时"
+      ]
+    ]
+  },
+  {
+    "id": "m19-rule",
+    "project": "p05",
+    "family": "Clean Home",
+    "query": "Clean Home在开始洗衣提醒前规定了什么准备事项？",
+    "language": "zh",
+    "type": "same_language",
+    "scope": {
+      "version": 1,
+      "mode": "current"
+    },
+    "support_facets": [
+      [
+        "preparation instruction",
+        "准备规定"
+      ]
+    ]
+  },
+  {
+    "id": "m19-insufficient",
+    "project": "p05",
+    "family": "Clean Home",
+    "query": "Which print shop manufactured the current Clean Home quick guide?",
+    "language": "en",
+    "type": "no_answer",
+    "scope": {
+      "version": 1,
+      "mode": "current"
+    },
+    "support_facets": [
+      [
+        "print shop",
+        "印刷厂"
+      ]
+    ]
+  },
+  {
+    "id": "m20-now",
+    "project": "p05",
+    "family": "Pet Routine",
+    "query": "我用Pet Routine做宠物护理笔记。查一下现行笔记保留期和单位。",
+    "language": "zh",
+    "type": "same_language",
+    "scope": {
+      "version": 1,
+      "mode": "current"
+    },
+    "support_facets": [
+      [
+        "note retention",
+        "笔记保留期"
+      ]
+    ]
+  },
+  {
+    "id": "m20-past",
+    "project": "p05",
+    "family": "Pet Routine",
+    "query": "For Pet Routine edition 1.4, please quote the note retention.",
+    "language": "en",
+    "type": "cross_language",
+    "scope": {
+      "version": 1,
+      "mode": "edition",
+      "editions": [
+        "1.4"
+      ]
+    },
+    "support_facets": [
+      [
+        "note retention",
+        "笔记保留期"
+      ]
+    ]
+  },
+  {
+    "id": "m20-compare",
+    "project": "p05",
+    "family": "Pet Routine",
+    "query": "把Pet Routine的1.4与4.0版并列：各版的笔记保留期分别是多少？",
+    "language": "zh",
+    "type": "same_language",
+    "scope": {
+      "version": 1,
+      "mode": "compare",
+      "editions": [
+        "1.4",
+        "4.0"
+      ]
+    },
+    "support_facets": [
+      [
+        "note retention",
+        "笔记保留期"
+      ]
+    ]
+  },
+  {
+    "id": "m20-rule",
+    "project": "p05",
+    "family": "Pet Routine",
+    "query": "What preparation instruction does Pet Routine give for pet care journal?",
+    "language": "en",
+    "type": "same_language",
+    "scope": {
+      "version": 1,
+      "mode": "current"
+    },
+    "support_facets": [
+      [
+        "preparation instruction",
+        "准备规定"
+      ]
+    ]
+  },
+  {
+    "id": "m20-insufficient",
+    "project": "p05",
+    "family": "Pet Routine",
+    "query": "Pet Routine现行手册所附保修登记编号是多少？",
+    "language": "zh",
+    "type": "no_answer",
+    "scope": {
+      "version": 1,
+      "mode": "current"
+    },
+    "support_facets": [
+      [
+        "warranty registration number",
+        "保修登记编号"
+      ]
+    ]
+  },
+  {
+    "id": "m21-now",
+    "project": "p06",
+    "family": "Workshop Notes",
+    "query": "For the active release of Workshop Notes, report the value and unit for shelf capacity.",
+    "language": "en",
+    "type": "same_language",
+    "scope": {
+      "version": 1,
+      "mode": "current"
+    },
+    "support_facets": [
+      [
+        "shelf capacity",
+        "货架容量"
+      ]
+    ]
+  },
+  {
+    "id": "m21-past",
+    "project": "p06",
+    "family": "Workshop Notes",
+    "query": "我在读Workshop Notes旧项目。存档手册当时规定的货架容量是多少？",
+    "language": "zh",
+    "type": "cross_language",
+    "scope": {
+      "version": 1,
+      "mode": "historical"
+    },
+    "support_facets": [
+      [
+        "shelf capacity",
+        "货架容量"
+      ]
+    ]
+  },
+  {
+    "id": "m21-compare",
+    "project": "p06",
+    "family": "Workshop Notes",
+    "query": "Compare Workshop Notes 1.4 and 2.1. State the shelf capacity from each edition.",
+    "language": "en",
+    "type": "same_language",
+    "scope": {
+      "version": 1,
+      "mode": "compare",
+      "editions": [
+        "1.4",
+        "2.1"
+      ]
+    },
+    "support_facets": [
+      [
+        "shelf capacity",
+        "货架容量"
+      ]
+    ]
+  },
+  {
+    "id": "m21-rule",
+    "project": "p06",
+    "family": "Workshop Notes",
+    "query": "Workshop Notes在开始工具库存前规定了什么准备事项？",
+    "language": "zh",
+    "type": "cross_language",
+    "scope": {
+      "version": 1,
+      "mode": "current"
+    },
+    "support_facets": [
+      [
+        "preparation instruction",
+        "准备规定"
+      ]
+    ]
+  },
+  {
+    "id": "m21-insufficient",
+    "project": "p06",
+    "family": "Workshop Notes",
+    "query": "What exact date does the active Workshop Notes warranty expire?",
+    "language": "en",
+    "type": "no_answer",
+    "scope": {
+      "version": 1,
+      "mode": "current"
+    },
+    "support_facets": [
+      [
+        "warranty",
+        "保修"
+      ]
+    ]
+  },
+  {
+    "id": "m22-now",
+    "project": "p06",
+    "family": "Window Garden",
+    "query": "按Window Garden现行手册，照片记录间隔要用多少？",
+    "language": "zh",
+    "type": "cross_language",
+    "scope": {
+      "version": 1,
+      "mode": "current"
+    },
+    "support_facets": [
+      [
+        "photo log interval",
+        "照片记录间隔"
+      ]
+    ]
+  },
+  {
+    "id": "m22-past",
+    "project": "p06",
+    "family": "Window Garden",
+    "query": "For Window Garden edition 1.4, please quote the photo log interval.",
+    "language": "en",
+    "type": "cross_language",
+    "scope": {
+      "version": 1,
+      "mode": "edition",
+      "editions": [
+        "1.4"
+      ]
+    },
+    "support_facets": [
+      [
+        "photo log interval",
+        "照片记录间隔"
+      ]
+    ]
+  },
+  {
+    "id": "m22-compare",
+    "project": "p06",
+    "family": "Window Garden",
+    "query": "把Window Garden的1.4与2.1版并列：各版的照片记录间隔分别是多少？",
+    "language": "zh",
+    "type": "cross_language",
+    "scope": {
+      "version": 1,
+      "mode": "compare",
+      "editions": [
+        "1.4",
+        "2.1"
+      ]
+    },
+    "support_facets": [
+      [
+        "photo log interval",
+        "照片记录间隔"
+      ]
+    ]
+  },
+  {
+    "id": "m22-rule",
+    "project": "p06",
+    "family": "Window Garden",
+    "query": "What preparation instruction does Window Garden give for indoor gardening?",
+    "language": "en",
+    "type": "cross_language",
+    "scope": {
+      "version": 1,
+      "mode": "current"
+    },
+    "support_facets": [
+      [
+        "preparation instruction",
+        "准备规定"
+      ]
+    ]
+  },
+  {
+    "id": "m22-insufficient",
+    "project": "p06",
+    "family": "Window Garden",
+    "query": "Window Garden的室内园艺说明由哪位具名人员签署？",
+    "language": "zh",
+    "type": "no_answer",
+    "scope": {
+      "version": 1,
+      "mode": "current"
+    },
+    "support_facets": [
+      [
+        "signatory",
+        "签署人"
+      ]
+    ]
+  },
+  {
+    "id": "m23-now",
+    "project": "p06",
+    "family": "Desk Organizer",
+    "query": "I'm preparing file management with Desk Organizer. Can you look up the current folder depth limit and its unit?",
+    "language": "en",
+    "type": "cross_language",
+    "scope": {
+      "version": 1,
+      "mode": "current"
+    },
+    "support_facets": [
+      [
+        "folder depth limit",
+        "文件夹层级上限"
+      ]
+    ]
+  },
+  {
+    "id": "m23-past",
+    "project": "p06",
+    "family": "Desk Organizer",
+    "query": "我在读Desk Organizer旧项目。存档手册当时规定的文件夹层级上限是多少？",
+    "language": "zh",
+    "type": "same_language",
+    "scope": {
+      "version": 1,
+      "mode": "historical"
+    },
+    "support_facets": [
+      [
+        "folder depth limit",
+        "文件夹层级上限"
+      ]
+    ]
+  },
+  {
+    "id": "m23-compare",
+    "project": "p06",
+    "family": "Desk Organizer",
+    "query": "Compare Desk Organizer 3.2 and 4.0. State the folder depth limit from each edition.",
+    "language": "en",
+    "type": "cross_language",
+    "scope": {
+      "version": 1,
+      "mode": "compare",
+      "editions": [
+        "3.2",
+        "4.0"
+      ]
+    },
+    "support_facets": [
+      [
+        "folder depth limit",
+        "文件夹层级上限"
+      ]
+    ]
+  },
+  {
+    "id": "m23-rule",
+    "project": "p06",
+    "family": "Desk Organizer",
+    "query": "Desk Organizer在开始文件管理前规定了什么准备事项？",
+    "language": "zh",
+    "type": "cross_language",
+    "scope": {
+      "version": 1,
+      "mode": "current"
+    },
+    "support_facets": [
+      [
+        "preparation instruction",
+        "准备规定"
+      ]
+    ]
+  },
+  {
+    "id": "m23-insufficient",
+    "project": "p06",
+    "family": "Desk Organizer",
+    "query": "Which print shop manufactured the current Desk Organizer quick guide?",
+    "language": "en",
+    "type": "no_answer",
+    "scope": {
+      "version": 1,
+      "mode": "current"
+    },
+    "support_facets": [
+      [
+        "print shop",
+        "印刷厂"
+      ]
+    ]
+  },
+  {
+    "id": "m24-now",
+    "project": "p06",
+    "family": "Travel Journal",
+    "query": "请给出Travel Journal有效版里地图缩略图数的设定值和单位。",
+    "language": "zh",
+    "type": "same_language",
+    "scope": {
+      "version": 1,
+      "mode": "current"
+    },
+    "support_facets": [
+      [
+        "map thumbnail count",
+        "地图缩略图数"
+      ]
+    ]
+  },
+  {
+    "id": "m24-past",
+    "project": "p06",
+    "family": "Travel Journal",
+    "query": "For Travel Journal edition 1.4, please quote the map thumbnail count.",
+    "language": "en",
+    "type": "cross_language",
+    "scope": {
+      "version": 1,
+      "mode": "edition",
+      "editions": [
+        "1.4"
+      ]
+    },
+    "support_facets": [
+      [
+        "map thumbnail count",
+        "地图缩略图数"
+      ]
+    ]
+  },
+  {
+    "id": "m24-compare",
+    "project": "p06",
+    "family": "Travel Journal",
+    "query": "把Travel Journal的1.4与4.0版并列：各版的地图缩略图数分别是多少？",
+    "language": "zh",
+    "type": "same_language",
+    "scope": {
+      "version": 1,
+      "mode": "compare",
+      "editions": [
+        "1.4",
+        "4.0"
+      ]
+    },
+    "support_facets": [
+      [
+        "map thumbnail count",
+        "地图缩略图数"
+      ]
+    ]
+  },
+  {
+    "id": "m24-rule",
+    "project": "p06",
+    "family": "Travel Journal",
+    "query": "What preparation instruction does Travel Journal give for trip planning?",
+    "language": "en",
+    "type": "same_language",
+    "scope": {
+      "version": 1,
+      "mode": "current"
+    },
+    "support_facets": [
+      [
+        "preparation instruction",
+        "准备规定"
+      ]
+    ]
+  },
+  {
+    "id": "m24-insufficient",
+    "project": "p06",
+    "family": "Travel Journal",
+    "query": "Travel Journal现行手册所附保修登记编号是多少？",
+    "language": "zh",
+    "type": "no_answer",
+    "scope": {
+      "version": 1,
+      "mode": "current"
+    },
+    "support_facets": [
+      [
+        "warranty registration number",
+        "保修登记编号"
+      ]
+    ]
+  },
+  {
+    "id": "m25-now",
+    "project": "p07",
+    "family": "Alder Atlas",
+    "query": "What tile overlap should I use in the current Alder Atlas guide?",
+    "language": "en",
+    "type": "same_language",
+    "scope": {
+      "version": 1,
+      "mode": "current"
+    },
+    "support_facets": [
+      [
+        "tile overlap",
+        "瓦片重叠宽度"
+      ]
+    ]
+  },
+  {
+    "id": "m25-past",
+    "project": "p07",
+    "family": "Alder Atlas",
+    "query": "我在读Alder Atlas旧项目。存档手册当时规定的瓦片重叠宽度是多少？",
+    "language": "zh",
+    "type": "same_language",
+    "scope": {
+      "version": 1,
+      "mode": "historical"
+    },
+    "support_facets": [
+      [
+        "tile overlap",
+        "瓦片重叠宽度"
+      ]
+    ]
+  },
+  {
+    "id": "m25-compare",
+    "project": "p07",
+    "family": "Alder Atlas",
+    "query": "Compare Alder Atlas 1.4 and 2.1. State the tile overlap from each edition.",
+    "language": "en",
+    "type": "cross_language",
+    "scope": {
+      "version": 1,
+      "mode": "compare",
+      "editions": [
+        "1.4",
+        "2.1"
+      ]
+    },
+    "support_facets": [
+      [
+        "tile overlap",
+        "瓦片重叠宽度"
+      ]
+    ]
+  },
+  {
+    "id": "m25-rule",
+    "project": "p07",
+    "family": "Alder Atlas",
+    "query": "Alder Atlas在开始地图切片前规定了什么准备事项？",
+    "language": "zh",
+    "type": "same_language",
+    "scope": {
+      "version": 1,
+      "mode": "current"
+    },
+    "support_facets": [
+      [
+        "preparation instruction",
+        "准备规定"
+      ]
+    ]
+  },
+  {
+    "id": "m25-insufficient",
+    "project": "p07",
+    "family": "Alder Atlas",
+    "query": "What exact date does the active Alder Atlas warranty expire?",
+    "language": "en",
+    "type": "no_answer",
+    "scope": {
+      "version": 1,
+      "mode": "current"
+    },
+    "support_facets": [
+      [
+        "warranty",
+        "保修"
+      ]
+    ]
+  },
+  {
+    "id": "m26-now",
+    "project": "p07",
+    "family": "Tin Sparrow",
+    "query": "我用Tin Sparrow做字幕校对。查一下现行阅读速度上限和单位。",
+    "language": "zh",
+    "type": "cross_language",
+    "scope": {
+      "version": 1,
+      "mode": "current"
+    },
+    "support_facets": [
+      [
+        "maximum reading speed",
+        "阅读速度上限"
+      ]
+    ]
+  },
+  {
+    "id": "m26-past",
+    "project": "p07",
+    "family": "Tin Sparrow",
+    "query": "For Tin Sparrow edition 1.4, please quote the maximum reading speed.",
+    "language": "en",
+    "type": "same_language",
+    "scope": {
+      "version": 1,
+      "mode": "edition",
+      "editions": [
+        "1.4"
+      ]
+    },
+    "support_facets": [
+      [
+        "maximum reading speed",
+        "阅读速度上限"
+      ]
+    ]
+  },
+  {
+    "id": "m26-compare",
+    "project": "p07",
+    "family": "Tin Sparrow",
+    "query": "把Tin Sparrow的1.4与2.1版并列：各版的阅读速度上限分别是多少？",
+    "language": "zh",
+    "type": "cross_language",
+    "scope": {
+      "version": 1,
+      "mode": "compare",
+      "editions": [
+        "1.4",
+        "2.1"
+      ]
+    },
+    "support_facets": [
+      [
+        "maximum reading speed",
+        "阅读速度上限"
+      ]
+    ]
+  },
+  {
+    "id": "m26-rule",
+    "project": "p07",
+    "family": "Tin Sparrow",
+    "query": "What preparation instruction does Tin Sparrow give for subtitle proofreading?",
+    "language": "en",
+    "type": "same_language",
+    "scope": {
+      "version": 1,
+      "mode": "current"
+    },
+    "support_facets": [
+      [
+        "preparation instruction",
+        "准备规定"
+      ]
+    ]
+  },
+  {
+    "id": "m26-insufficient",
+    "project": "p07",
+    "family": "Tin Sparrow",
+    "query": "Tin Sparrow的字幕校对说明由哪位具名人员签署？",
+    "language": "zh",
+    "type": "no_answer",
+    "scope": {
+      "version": 1,
+      "mode": "current"
+    },
+    "support_facets": [
+      [
+        "signatory",
+        "签署人"
+      ]
+    ]
+  },
+  {
+    "id": "m27-now",
+    "project": "p07",
+    "family": "Meadow Relay",
+    "query": "For the active release of Meadow Relay, report the value and unit for display duration.",
+    "language": "en",
+    "type": "cross_language",
+    "scope": {
+      "version": 1,
+      "mode": "current"
+    },
+    "support_facets": [
+      [
+        "display duration",
+        "展示时长"
+      ]
+    ]
+  },
+  {
+    "id": "m27-past",
+    "project": "p07",
+    "family": "Meadow Relay",
+    "query": "我在读Meadow Relay旧项目。存档手册当时规定的展示时长是多少？",
+    "language": "zh",
+    "type": "same_language",
+    "scope": {
+      "version": 1,
+      "mode": "historical"
+    },
+    "support_facets": [
+      [
+        "display duration",
+        "展示时长"
+      ]
+    ]
+  },
+  {
+    "id": "m27-compare",
+    "project": "p07",
+    "family": "Meadow Relay",
+    "query": "Compare Meadow Relay 3.2 and 4.0. State the display duration from each edition.",
+    "language": "en",
+    "type": "cross_language",
+    "scope": {
+      "version": 1,
+      "mode": "compare",
+      "editions": [
+        "3.2",
+        "4.0"
+      ]
+    },
+    "support_facets": [
+      [
+        "display duration",
+        "展示时长"
+      ]
+    ]
+  },
+  {
+    "id": "m27-rule",
+    "project": "p07",
+    "family": "Meadow Relay",
+    "query": "Meadow Relay在开始展览标牌前规定了什么准备事项？",
+    "language": "zh",
+    "type": "cross_language",
+    "scope": {
+      "version": 1,
+      "mode": "current"
+    },
+    "support_facets": [
+      [
+        "preparation instruction",
+        "准备规定"
+      ]
+    ]
+  },
+  {
+    "id": "m27-insufficient",
+    "project": "p07",
+    "family": "Meadow Relay",
+    "query": "Which print shop manufactured the current Meadow Relay quick guide?",
+    "language": "en",
+    "type": "no_answer",
+    "scope": {
+      "version": 1,
+      "mode": "current"
+    },
+    "support_facets": [
+      [
+        "print shop",
+        "印刷厂"
+      ]
+    ]
+  },
+  {
+    "id": "m28-now",
+    "project": "p07",
+    "family": "Opal Folder",
+    "query": "按Opal Folder现行手册，起始索引列要用多少？",
+    "language": "zh",
+    "type": "same_language",
+    "scope": {
+      "version": 1,
+      "mode": "current"
+    },
+    "support_facets": [
+      [
+        "first index column",
+        "起始索引列"
+      ]
+    ]
+  },
+  {
+    "id": "m28-past",
+    "project": "p07",
+    "family": "Opal Folder",
+    "query": "For Opal Folder edition 1.4, please quote the first index column.",
+    "language": "en",
+    "type": "same_language",
+    "scope": {
+      "version": 1,
+      "mode": "edition",
+      "editions": [
+        "1.4"
+      ]
+    },
+    "support_facets": [
+      [
+        "first index column",
+        "起始索引列"
+      ]
+    ]
+  },
+  {
+    "id": "m28-compare",
+    "project": "p07",
+    "family": "Opal Folder",
+    "query": "把Opal Folder的1.4与4.0版并列：各版的起始索引列分别是多少？",
+    "language": "zh",
+    "type": "cross_language",
+    "scope": {
+      "version": 1,
+      "mode": "compare",
+      "editions": [
+        "1.4",
+        "4.0"
+      ]
+    },
+    "support_facets": [
+      [
+        "first index column",
+        "起始索引列"
+      ]
+    ]
+  },
+  {
+    "id": "m28-rule",
+    "project": "p07",
+    "family": "Opal Folder",
+    "query": "What preparation instruction does Opal Folder give for worksheet indexing?",
+    "language": "en",
+    "type": "cross_language",
+    "scope": {
+      "version": 1,
+      "mode": "current"
+    },
+    "support_facets": [
+      [
+        "preparation instruction",
+        "准备规定"
+      ]
+    ]
+  },
+  {
+    "id": "m28-insufficient",
+    "project": "p07",
+    "family": "Opal Folder",
+    "query": "Opal Folder现行手册所附保修登记编号是多少？",
+    "language": "zh",
+    "type": "no_answer",
+    "scope": {
+      "version": 1,
+      "mode": "current"
+    },
+    "support_facets": [
+      [
+        "warranty registration number",
+        "保修登记编号"
+      ]
+    ]
+  },
+  {
+    "id": "m29-now",
+    "project": "p08",
+    "family": "Thread Finch",
+    "query": "I'm preparing knitting diagram with Thread Finch. Can you look up the current grid interval and its unit?",
+    "language": "en",
+    "type": "same_language",
+    "scope": {
+      "version": 1,
+      "mode": "current"
+    },
+    "support_facets": [
+      [
+        "grid interval",
+        "网格间距"
+      ]
+    ]
+  },
+  {
+    "id": "m29-past",
+    "project": "p08",
+    "family": "Thread Finch",
+    "query": "我在读Thread Finch旧项目。存档手册当时规定的网格间距是多少？",
+    "language": "zh",
+    "type": "cross_language",
+    "scope": {
+      "version": 1,
+      "mode": "historical"
+    },
+    "support_facets": [
+      [
+        "grid interval",
+        "网格间距"
+      ]
+    ]
+  },
+  {
+    "id": "m29-compare",
+    "project": "p08",
+    "family": "Thread Finch",
+    "query": "Compare Thread Finch 1.4 and 2.1. State the grid interval from each edition.",
+    "language": "en",
+    "type": "same_language",
+    "scope": {
+      "version": 1,
+      "mode": "compare",
+      "editions": [
+        "1.4",
+        "2.1"
+      ]
+    },
+    "support_facets": [
+      [
+        "grid interval",
+        "网格间距"
+      ]
+    ]
+  },
+  {
+    "id": "m29-rule",
+    "project": "p08",
+    "family": "Thread Finch",
+    "query": "Thread Finch在开始编织图解前规定了什么准备事项？",
+    "language": "zh",
+    "type": "cross_language",
+    "scope": {
+      "version": 1,
+      "mode": "current"
+    },
+    "support_facets": [
+      [
+        "preparation instruction",
+        "准备规定"
+      ]
+    ]
+  },
+  {
+    "id": "m29-insufficient",
+    "project": "p08",
+    "family": "Thread Finch",
+    "query": "What exact date does the active Thread Finch warranty expire?",
+    "language": "en",
+    "type": "no_answer",
+    "scope": {
+      "version": 1,
+      "mode": "current"
+    },
+    "support_facets": [
+      [
+        "warranty",
+        "保修"
+      ]
+    ]
+  },
+  {
+    "id": "m30-now",
+    "project": "p08",
+    "family": "Marsh Album",
+    "query": "请给出Marsh Album有效版里凭证缩略图宽度的设定值和单位。",
+    "language": "zh",
+    "type": "cross_language",
+    "scope": {
+      "version": 1,
+      "mode": "current"
+    },
+    "support_facets": [
+      [
+        "voucher thumbnail width",
+        "凭证缩略图宽度"
+      ]
+    ]
+  },
+  {
+    "id": "m30-past",
+    "project": "p08",
+    "family": "Marsh Album",
+    "query": "For Marsh Album edition 1.4, please quote the voucher thumbnail width.",
+    "language": "en",
+    "type": "same_language",
+    "scope": {
+      "version": 1,
+      "mode": "edition",
+      "editions": [
+        "1.4"
+      ]
+    },
+    "support_facets": [
+      [
+        "voucher thumbnail width",
+        "凭证缩略图宽度"
+      ]
+    ]
+  },
+  {
+    "id": "m30-compare",
+    "project": "p08",
+    "family": "Marsh Album",
+    "query": "把Marsh Album的1.4与2.1版并列：各版的凭证缩略图宽度分别是多少？",
+    "language": "zh",
+    "type": "cross_language",
+    "scope": {
+      "version": 1,
+      "mode": "compare",
+      "editions": [
+        "1.4",
+        "2.1"
+      ]
+    },
+    "support_facets": [
+      [
+        "voucher thumbnail width",
+        "凭证缩略图宽度"
+      ]
+    ]
+  },
+  {
+    "id": "m30-rule",
+    "project": "p08",
+    "family": "Marsh Album",
+    "query": "What preparation instruction does Marsh Album give for herbarium records?",
+    "language": "en",
+    "type": "same_language",
+    "scope": {
+      "version": 1,
+      "mode": "current"
+    },
+    "support_facets": [
+      [
+        "preparation instruction",
+        "准备规定"
+      ]
+    ]
+  },
+  {
+    "id": "m30-insufficient",
+    "project": "p08",
+    "family": "Marsh Album",
+    "query": "Marsh Album的标本册记录说明由哪位具名人员签署？",
+    "language": "zh",
+    "type": "no_answer",
+    "scope": {
+      "version": 1,
+      "mode": "current"
+    },
+    "support_facets": [
+      [
+        "signatory",
+        "签署人"
+      ]
+    ]
+  },
+  {
+    "id": "m31-now",
+    "project": "p08",
+    "family": "Juniper Tray",
+    "query": "What divider count should I use in the current Juniper Tray guide?",
+    "language": "en",
+    "type": "cross_language",
+    "scope": {
+      "version": 1,
+      "mode": "current"
+    },
+    "support_facets": [
+      [
+        "divider count",
+        "分隔片数量"
+      ]
+    ]
+  },
+  {
+    "id": "m31-past",
+    "project": "p08",
+    "family": "Juniper Tray",
+    "query": "我在读Juniper Tray旧项目。存档手册当时规定的分隔片数量是多少？",
+    "language": "zh",
+    "type": "cross_language",
+    "scope": {
+      "version": 1,
+      "mode": "historical"
+    },
+    "support_facets": [
+      [
+        "divider count",
+        "分隔片数量"
+      ]
+    ]
+  },
+  {
+    "id": "m31-compare",
+    "project": "p08",
+    "family": "Juniper Tray",
+    "query": "Compare Juniper Tray 3.2 and 4.0. State the divider count from each edition.",
+    "language": "en",
+    "type": "cross_language",
+    "scope": {
+      "version": 1,
+      "mode": "compare",
+      "editions": [
+        "3.2",
+        "4.0"
+      ]
+    },
+    "support_facets": [
+      [
+        "divider count",
+        "分隔片数量"
+      ]
+    ]
+  },
+  {
+    "id": "m31-rule",
+    "project": "p08",
+    "family": "Juniper Tray",
+    "query": "Juniper Tray在开始文具分类前规定了什么准备事项？",
+    "language": "zh",
+    "type": "same_language",
+    "scope": {
+      "version": 1,
+      "mode": "current"
+    },
+    "support_facets": [
+      [
+        "preparation instruction",
+        "准备规定"
+      ]
+    ]
+  },
+  {
+    "id": "m31-insufficient",
+    "project": "p08",
+    "family": "Juniper Tray",
+    "query": "Which print shop manufactured the current Juniper Tray quick guide?",
+    "language": "en",
+    "type": "no_answer",
+    "scope": {
+      "version": 1,
+      "mode": "current"
+    },
+    "support_facets": [
+      [
+        "print shop",
+        "印刷厂"
+      ]
+    ]
+  },
+  {
+    "id": "m32-now",
+    "project": "p08",
+    "family": "Flint Binder",
+    "query": "我用Flint Binder做阅读清单导出。查一下现行导出批量和单位。",
+    "language": "zh",
+    "type": "same_language",
+    "scope": {
+      "version": 1,
+      "mode": "current"
+    },
+    "support_facets": [
+      [
+        "export batch size",
+        "导出批量"
+      ]
+    ]
+  },
+  {
+    "id": "m32-past",
+    "project": "p08",
+    "family": "Flint Binder",
+    "query": "For Flint Binder edition 1.4, please quote the export batch size.",
+    "language": "en",
+    "type": "cross_language",
+    "scope": {
+      "version": 1,
+      "mode": "edition",
+      "editions": [
+        "1.4"
+      ]
+    },
+    "support_facets": [
+      [
+        "export batch size",
+        "导出批量"
+      ]
+    ]
+  },
+  {
+    "id": "m32-compare",
+    "project": "p08",
+    "family": "Flint Binder",
+    "query": "把Flint Binder的1.4与4.0版并列：各版的导出批量分别是多少？",
+    "language": "zh",
+    "type": "same_language",
+    "scope": {
+      "version": 1,
+      "mode": "compare",
+      "editions": [
+        "1.4",
+        "4.0"
+      ]
+    },
+    "support_facets": [
+      [
+        "export batch size",
+        "导出批量"
+      ]
+    ]
+  },
+  {
+    "id": "m32-rule",
+    "project": "p08",
+    "family": "Flint Binder",
+    "query": "What preparation instruction does Flint Binder give for reading list export?",
+    "language": "en",
+    "type": "same_language",
+    "scope": {
+      "version": 1,
+      "mode": "current"
+    },
+    "support_facets": [
+      [
+        "preparation instruction",
+        "准备规定"
+      ]
+    ]
+  },
+  {
+    "id": "m32-insufficient",
+    "project": "p08",
+    "family": "Flint Binder",
+    "query": "Flint Binder现行手册所附保修登记编号是多少？",
+    "language": "zh",
+    "type": "no_answer",
+    "scope": {
+      "version": 1,
+      "mode": "current"
+    },
+    "support_facets": [
+      [
+        "warranty registration number",
+        "保修登记编号"
+      ]
+    ]
+  },
+  {
+    "id": "m33-now",
+    "project": "p09",
+    "family": "River Lantern",
+    "query": "For the active release of River Lantern, report the value and unit for symbol inset.",
+    "language": "en",
+    "type": "same_language",
+    "scope": {
+      "version": 1,
+      "mode": "current"
+    },
+    "support_facets": [
+      [
+        "symbol inset",
+        "图标内缩距离"
+      ]
+    ]
+  },
+  {
+    "id": "m33-past",
+    "project": "p09",
+    "family": "River Lantern",
+    "query": "我在读River Lantern旧项目。存档手册当时规定的图标内缩距离是多少？",
+    "language": "zh",
+    "type": "cross_language",
+    "scope": {
+      "version": 1,
+      "mode": "historical"
+    },
+    "support_facets": [
+      [
+        "symbol inset",
+        "图标内缩距离"
+      ]
+    ]
+  },
+  {
+    "id": "m33-compare",
+    "project": "p09",
+    "family": "River Lantern",
+    "query": "Compare River Lantern 1.4 and 2.1. State the symbol inset from each edition.",
+    "language": "en",
+    "type": "same_language",
+    "scope": {
+      "version": 1,
+      "mode": "compare",
+      "editions": [
+        "1.4",
+        "2.1"
+      ]
+    },
+    "support_facets": [
+      [
+        "symbol inset",
+        "图标内缩距离"
+      ]
+    ]
+  },
+  {
+    "id": "m33-rule",
+    "project": "p09",
+    "family": "River Lantern",
+    "query": "River Lantern在开始步道标牌排版前规定了什么准备事项？",
+    "language": "zh",
+    "type": "cross_language",
+    "scope": {
+      "version": 1,
+      "mode": "current"
+    },
+    "support_facets": [
+      [
+        "preparation instruction",
+        "准备规定"
+      ]
+    ]
+  },
+  {
+    "id": "m33-insufficient",
+    "project": "p09",
+    "family": "River Lantern",
+    "query": "What exact date does the active River Lantern warranty expire?",
+    "language": "en",
+    "type": "no_answer",
+    "scope": {
+      "version": 1,
+      "mode": "current"
+    },
+    "support_facets": [
+      [
+        "warranty",
+        "保修"
+      ]
+    ]
+  },
+  {
+    "id": "m34-now",
+    "project": "p09",
+    "family": "Quartz Table",
+    "query": "按Quartz Table现行手册，轴标签内边距要用多少？",
+    "language": "zh",
+    "type": "cross_language",
+    "scope": {
+      "version": 1,
+      "mode": "current"
+    },
+    "support_facets": [
+      [
+        "axis label padding",
+        "轴标签内边距"
+      ]
+    ]
+  },
+  {
+    "id": "m34-past",
+    "project": "p09",
+    "family": "Quartz Table",
+    "query": "For Quartz Table edition 1.4, please quote the axis label padding.",
+    "language": "en",
+    "type": "cross_language",
+    "scope": {
+      "version": 1,
+      "mode": "edition",
+      "editions": [
+        "1.4"
+      ]
+    },
+    "support_facets": [
+      [
+        "axis label padding",
+        "轴标签内边距"
+      ]
+    ]
+  },
+  {
+    "id": "m34-compare",
+    "project": "p09",
+    "family": "Quartz Table",
+    "query": "把Quartz Table的1.4与2.1版并列：各版的轴标签内边距分别是多少？",
+    "language": "zh",
+    "type": "cross_language",
+    "scope": {
+      "version": 1,
+      "mode": "compare",
+      "editions": [
+        "1.4",
+        "2.1"
+      ]
+    },
+    "support_facets": [
+      [
+        "axis label padding",
+        "轴标签内边距"
+      ]
+    ]
+  },
+  {
+    "id": "m34-rule",
+    "project": "p09",
+    "family": "Quartz Table",
+    "query": "What preparation instruction does Quartz Table give for chart labeling?",
+    "language": "en",
+    "type": "cross_language",
+    "scope": {
+      "version": 1,
+      "mode": "current"
+    },
+    "support_facets": [
+      [
+        "preparation instruction",
+        "准备规定"
+      ]
+    ]
+  },
+  {
+    "id": "m34-insufficient",
+    "project": "p09",
+    "family": "Quartz Table",
+    "query": "Quartz Table的图表标注说明由哪位具名人员签署？",
+    "language": "zh",
+    "type": "no_answer",
+    "scope": {
+      "version": 1,
+      "mode": "current"
+    },
+    "support_facets": [
+      [
+        "signatory",
+        "签署人"
+      ]
+    ]
+  },
+  {
+    "id": "m35-now",
+    "project": "p09",
+    "family": "Reed Rack",
+    "query": "I'm preparing book cart organizer with Reed Rack. Can you look up the current drawer marker width and its unit?",
+    "language": "en",
+    "type": "cross_language",
+    "scope": {
+      "version": 1,
+      "mode": "current"
+    },
+    "support_facets": [
+      [
+        "drawer marker width",
+        "抽屉标签宽度"
+      ]
+    ]
+  },
+  {
+    "id": "m35-past",
+    "project": "p09",
+    "family": "Reed Rack",
+    "query": "我在读Reed Rack旧项目。存档手册当时规定的抽屉标签宽度是多少？",
+    "language": "zh",
+    "type": "same_language",
+    "scope": {
+      "version": 1,
+      "mode": "historical"
+    },
+    "support_facets": [
+      [
+        "drawer marker width",
+        "抽屉标签宽度"
+      ]
+    ]
+  },
+  {
+    "id": "m35-compare",
+    "project": "p09",
+    "family": "Reed Rack",
+    "query": "Compare Reed Rack 3.2 and 4.0. State the drawer marker width from each edition.",
+    "language": "en",
+    "type": "cross_language",
+    "scope": {
+      "version": 1,
+      "mode": "compare",
+      "editions": [
+        "3.2",
+        "4.0"
+      ]
+    },
+    "support_facets": [
+      [
+        "drawer marker width",
+        "抽屉标签宽度"
+      ]
+    ]
+  },
+  {
+    "id": "m35-rule",
+    "project": "p09",
+    "family": "Reed Rack",
+    "query": "Reed Rack在开始书车整理前规定了什么准备事项？",
+    "language": "zh",
+    "type": "cross_language",
+    "scope": {
+      "version": 1,
+      "mode": "current"
+    },
+    "support_facets": [
+      [
+        "preparation instruction",
+        "准备规定"
+      ]
+    ]
+  },
+  {
+    "id": "m35-insufficient",
+    "project": "p09",
+    "family": "Reed Rack",
+    "query": "Which print shop manufactured the current Reed Rack quick guide?",
+    "language": "en",
+    "type": "no_answer",
+    "scope": {
+      "version": 1,
+      "mode": "current"
+    },
+    "support_facets": [
+      [
+        "print shop",
+        "印刷厂"
+      ]
+    ]
+  },
+  {
+    "id": "m36-now",
+    "project": "p09",
+    "family": "Fog Almanac",
+    "query": "请给出Fog Almanac有效版里说明栏宽度的设定值和单位。",
+    "language": "zh",
+    "type": "same_language",
+    "scope": {
+      "version": 1,
+      "mode": "current"
+    },
+    "support_facets": [
+      [
+        "caption column width",
+        "说明栏宽度"
+      ]
+    ]
+  },
+  {
+    "id": "m36-past",
+    "project": "p09",
+    "family": "Fog Almanac",
+    "query": "For Fog Almanac edition 1.4, please quote the caption column width.",
+    "language": "en",
+    "type": "cross_language",
+    "scope": {
+      "version": 1,
+      "mode": "edition",
+      "editions": [
+        "1.4"
+      ]
+    },
+    "support_facets": [
+      [
+        "caption column width",
+        "说明栏宽度"
+      ]
+    ]
+  },
+  {
+    "id": "m36-compare",
+    "project": "p09",
+    "family": "Fog Almanac",
+    "query": "把Fog Almanac的1.4与4.0版并列：各版的说明栏宽度分别是多少？",
+    "language": "zh",
+    "type": "same_language",
+    "scope": {
+      "version": 1,
+      "mode": "compare",
+      "editions": [
+        "1.4",
+        "4.0"
+      ]
+    },
+    "support_facets": [
+      [
+        "caption column width",
+        "说明栏宽度"
+      ]
+    ]
+  },
+  {
+    "id": "m36-rule",
+    "project": "p09",
+    "family": "Fog Almanac",
+    "query": "What preparation instruction does Fog Almanac give for yearbook layout?",
+    "language": "en",
+    "type": "same_language",
+    "scope": {
+      "version": 1,
+      "mode": "current"
+    },
+    "support_facets": [
+      [
+        "preparation instruction",
+        "准备规定"
+      ]
+    ]
+  },
+  {
+    "id": "m36-insufficient",
+    "project": "p09",
+    "family": "Fog Almanac",
+    "query": "Fog Almanac现行手册所附保修登记编号是多少？",
+    "language": "zh",
+    "type": "no_answer",
+    "scope": {
+      "version": 1,
+      "mode": "current"
+    },
+    "support_facets": [
+      [
+        "warranty registration number",
+        "保修登记编号"
+      ]
+    ]
+  },
+  {
+    "id": "m37-now",
+    "project": "p10",
+    "family": "Pear Weave",
+    "query": "What sample edge allowance should I use in the current Pear Weave guide?",
+    "language": "en",
+    "type": "same_language",
+    "scope": {
+      "version": 1,
+      "mode": "current"
+    },
+    "support_facets": [
+      [
+        "sample edge allowance",
+        "样布留边"
+      ]
+    ]
+  },
+  {
+    "id": "m37-past",
+    "project": "p10",
+    "family": "Pear Weave",
+    "query": "我在读Pear Weave旧项目。存档手册当时规定的样布留边是多少？",
+    "language": "zh",
+    "type": "same_language",
+    "scope": {
+      "version": 1,
+      "mode": "historical"
+    },
+    "support_facets": [
+      [
+        "sample edge allowance",
+        "样布留边"
+      ]
+    ]
+  },
+  {
+    "id": "m37-compare",
+    "project": "p10",
+    "family": "Pear Weave",
+    "query": "Compare Pear Weave 1.4 and 2.1. State the sample edge allowance from each edition.",
+    "language": "en",
+    "type": "cross_language",
+    "scope": {
+      "version": 1,
+      "mode": "compare",
+      "editions": [
+        "1.4",
+        "2.1"
+      ]
+    },
+    "support_facets": [
+      [
+        "sample edge allowance",
+        "样布留边"
+      ]
+    ]
+  },
+  {
+    "id": "m37-rule",
+    "project": "p10",
+    "family": "Pear Weave",
+    "query": "Pear Weave在开始布样归档前规定了什么准备事项？",
+    "language": "zh",
+    "type": "same_language",
+    "scope": {
+      "version": 1,
+      "mode": "current"
+    },
+    "support_facets": [
+      [
+        "preparation instruction",
+        "准备规定"
+      ]
+    ]
+  },
+  {
+    "id": "m37-insufficient",
+    "project": "p10",
+    "family": "Pear Weave",
+    "query": "What exact date does the active Pear Weave warranty expire?",
+    "language": "en",
+    "type": "no_answer",
+    "scope": {
+      "version": 1,
+      "mode": "current"
+    },
+    "support_facets": [
+      [
+        "warranty",
+        "保修"
+      ]
+    ]
+  },
+  {
+    "id": "m38-now",
+    "project": "p10",
+    "family": "Dune Stamp",
+    "query": "我用Dune Stamp做压印机设置记录。查一下现行卡片间距和单位。",
+    "language": "zh",
+    "type": "cross_language",
+    "scope": {
+      "version": 1,
+      "mode": "current"
+    },
+    "support_facets": [
+      [
+        "card spacing",
+        "卡片间距"
+      ]
+    ]
+  },
+  {
+    "id": "m38-past",
+    "project": "p10",
+    "family": "Dune Stamp",
+    "query": "For Dune Stamp edition 1.4, please quote the card spacing.",
+    "language": "en",
+    "type": "same_language",
+    "scope": {
+      "version": 1,
+      "mode": "edition",
+      "editions": [
+        "1.4"
+      ]
+    },
+    "support_facets": [
+      [
+        "card spacing",
+        "卡片间距"
+      ]
+    ]
+  },
+  {
+    "id": "m38-compare",
+    "project": "p10",
+    "family": "Dune Stamp",
+    "query": "把Dune Stamp的1.4与2.1版并列：各版的卡片间距分别是多少？",
+    "language": "zh",
+    "type": "cross_language",
+    "scope": {
+      "version": 1,
+      "mode": "compare",
+      "editions": [
+        "1.4",
+        "2.1"
+      ]
+    },
+    "support_facets": [
+      [
+        "card spacing",
+        "卡片间距"
+      ]
+    ]
+  },
+  {
+    "id": "m38-rule",
+    "project": "p10",
+    "family": "Dune Stamp",
+    "query": "What preparation instruction does Dune Stamp give for embosser setup record?",
+    "language": "en",
+    "type": "same_language",
+    "scope": {
+      "version": 1,
+      "mode": "current"
+    },
+    "support_facets": [
+      [
+        "preparation instruction",
+        "准备规定"
+      ]
+    ]
+  },
+  {
+    "id": "m38-insufficient",
+    "project": "p10",
+    "family": "Dune Stamp",
+    "query": "Dune Stamp的压印机设置记录说明由哪位具名人员签署？",
+    "language": "zh",
+    "type": "no_answer",
+    "scope": {
+      "version": 1,
+      "mode": "current"
+    },
+    "support_facets": [
+      [
+        "signatory",
+        "签署人"
+      ]
+    ]
+  },
+  {
+    "id": "m39-now",
+    "project": "p10",
+    "family": "Basin Sketch",
+    "query": "For the active release of Basin Sketch, report the value and unit for review zoom.",
+    "language": "en",
+    "type": "cross_language",
+    "scope": {
+      "version": 1,
+      "mode": "current"
+    },
+    "support_facets": [
+      [
+        "review zoom",
+        "审阅缩放比例"
+      ]
+    ]
+  },
+  {
+    "id": "m39-past",
+    "project": "p10",
+    "family": "Basin Sketch",
+    "query": "我在读Basin Sketch旧项目。存档手册当时规定的审阅缩放比例是多少？",
+    "language": "zh",
+    "type": "same_language",
+    "scope": {
+      "version": 1,
+      "mode": "historical"
+    },
+    "support_facets": [
+      [
+        "review zoom",
+        "审阅缩放比例"
+      ]
+    ]
+  },
+  {
+    "id": "m39-compare",
+    "project": "p10",
+    "family": "Basin Sketch",
+    "query": "Compare Basin Sketch 3.2 and 4.0. State the review zoom from each edition.",
+    "language": "en",
+    "type": "cross_language",
+    "scope": {
+      "version": 1,
+      "mode": "compare",
+      "editions": [
+        "3.2",
+        "4.0"
+      ]
+    },
+    "support_facets": [
+      [
+        "review zoom",
+        "审阅缩放比例"
+      ]
+    ]
+  },
+  {
+    "id": "m39-rule",
+    "project": "p10",
+    "family": "Basin Sketch",
+    "query": "Basin Sketch在开始插图审阅前规定了什么准备事项？",
+    "language": "zh",
+    "type": "cross_language",
+    "scope": {
+      "version": 1,
+      "mode": "current"
+    },
+    "support_facets": [
+      [
+        "preparation instruction",
+        "准备规定"
+      ]
+    ]
+  },
+  {
+    "id": "m39-insufficient",
+    "project": "p10",
+    "family": "Basin Sketch",
+    "query": "Which print shop manufactured the current Basin Sketch quick guide?",
+    "language": "en",
+    "type": "no_answer",
+    "scope": {
+      "version": 1,
+      "mode": "current"
+    },
+    "support_facets": [
+      [
+        "print shop",
+        "印刷厂"
+      ]
+    ]
+  },
+  {
+    "id": "m40-now",
+    "project": "p10",
+    "family": "Linen Dot",
+    "query": "按Linen Dot现行手册，行间距要用多少？",
+    "language": "zh",
+    "type": "same_language",
+    "scope": {
+      "version": 1,
+      "mode": "current"
+    },
+    "support_facets": [
+      [
+        "row gap",
+        "行间距"
+      ]
+    ]
+  },
+  {
+    "id": "m40-past",
+    "project": "p10",
+    "family": "Linen Dot",
+    "query": "For Linen Dot edition 1.4, please quote the row gap.",
+    "language": "en",
+    "type": "same_language",
+    "scope": {
+      "version": 1,
+      "mode": "edition",
+      "editions": [
+        "1.4"
+      ]
+    },
+    "support_facets": [
+      [
+        "row gap",
+        "行间距"
+      ]
+    ]
+  },
+  {
+    "id": "m40-compare",
+    "project": "p10",
+    "family": "Linen Dot",
+    "query": "把Linen Dot的1.4与4.0版并列：各版的行间距分别是多少？",
+    "language": "zh",
+    "type": "cross_language",
+    "scope": {
+      "version": 1,
+      "mode": "compare",
+      "editions": [
+        "1.4",
+        "4.0"
+      ]
+    },
+    "support_facets": [
+      [
+        "row gap",
+        "行间距"
+      ]
+    ]
+  },
+  {
+    "id": "m40-rule",
+    "project": "p10",
+    "family": "Linen Dot",
+    "query": "What preparation instruction does Linen Dot give for mosaic planning?",
+    "language": "en",
+    "type": "cross_language",
+    "scope": {
+      "version": 1,
+      "mode": "current"
+    },
+    "support_facets": [
+      [
+        "preparation instruction",
+        "准备规定"
+      ]
+    ]
+  },
+  {
+    "id": "m40-insufficient",
+    "project": "p10",
+    "family": "Linen Dot",
+    "query": "Linen Dot现行手册所附保修登记编号是多少？",
+    "language": "zh",
+    "type": "no_answer",
+    "scope": {
+      "version": 1,
+      "mode": "current"
+    },
+    "support_facets": [
+      [
+        "warranty registration number",
+        "保修登记编号"
+      ]
+    ]
+  },
+  {
+    "id": "m41-now",
+    "project": "p11",
+    "family": "Pebble Post",
+    "query": "I'm preparing mail sorting guide with Pebble Post. Can you look up the current slot card height and its unit?",
+    "language": "en",
+    "type": "same_language",
+    "scope": {
+      "version": 1,
+      "mode": "current"
+    },
+    "support_facets": [
+      [
+        "slot card height",
+        "格口卡高度"
+      ]
+    ]
+  },
+  {
+    "id": "m41-past",
+    "project": "p11",
+    "family": "Pebble Post",
+    "query": "我在读Pebble Post旧项目。存档手册当时规定的格口卡高度是多少？",
+    "language": "zh",
+    "type": "cross_language",
+    "scope": {
+      "version": 1,
+      "mode": "historical"
+    },
+    "support_facets": [
+      [
+        "slot card height",
+        "格口卡高度"
+      ]
+    ]
+  },
+  {
+    "id": "m41-compare",
+    "project": "p11",
+    "family": "Pebble Post",
+    "query": "Compare Pebble Post 1.4 and 2.1. State the slot card height from each edition.",
+    "language": "en",
+    "type": "same_language",
+    "scope": {
+      "version": 1,
+      "mode": "compare",
+      "editions": [
+        "1.4",
+        "2.1"
+      ]
+    },
+    "support_facets": [
+      [
+        "slot card height",
+        "格口卡高度"
+      ]
+    ]
+  },
+  {
+    "id": "m41-rule",
+    "project": "p11",
+    "family": "Pebble Post",
+    "query": "Pebble Post在开始邮件分类指南前规定了什么准备事项？",
+    "language": "zh",
+    "type": "cross_language",
+    "scope": {
+      "version": 1,
+      "mode": "current"
+    },
+    "support_facets": [
+      [
+        "preparation instruction",
+        "准备规定"
+      ]
+    ]
+  },
+  {
+    "id": "m41-insufficient",
+    "project": "p11",
+    "family": "Pebble Post",
+    "query": "What exact date does the active Pebble Post warranty expire?",
+    "language": "en",
+    "type": "no_answer",
+    "scope": {
+      "version": 1,
+      "mode": "current"
+    },
+    "support_facets": [
+      [
+        "warranty",
+        "保修"
+      ]
+    ]
+  },
+  {
+    "id": "m42-now",
+    "project": "p11",
+    "family": "Ash Meadow",
+    "query": "请给出Ash Meadow有效版里排练分段时长的设定值和单位。",
+    "language": "zh",
+    "type": "cross_language",
+    "scope": {
+      "version": 1,
+      "mode": "current"
+    },
+    "support_facets": [
+      [
+        "rehearsal segment length",
+        "排练分段时长"
+      ]
+    ]
+  },
+  {
+    "id": "m42-past",
+    "project": "p11",
+    "family": "Ash Meadow",
+    "query": "For Ash Meadow edition 1.4, please quote the rehearsal segment length.",
+    "language": "en",
+    "type": "same_language",
+    "scope": {
+      "version": 1,
+      "mode": "edition",
+      "editions": [
+        "1.4"
+      ]
+    },
+    "support_facets": [
+      [
+        "rehearsal segment length",
+        "排练分段时长"
+      ]
+    ]
+  },
+  {
+    "id": "m42-compare",
+    "project": "p11",
+    "family": "Ash Meadow",
+    "query": "把Ash Meadow的1.4与2.1版并列：各版的排练分段时长分别是多少？",
+    "language": "zh",
+    "type": "cross_language",
+    "scope": {
+      "version": 1,
+      "mode": "compare",
+      "editions": [
+        "1.4",
+        "2.1"
+      ]
+    },
+    "support_facets": [
+      [
+        "rehearsal segment length",
+        "排练分段时长"
+      ]
+    ]
+  },
+  {
+    "id": "m42-rule",
+    "project": "p11",
+    "family": "Ash Meadow",
+    "query": "What preparation instruction does Ash Meadow give for choir rehearsal notes?",
+    "language": "en",
+    "type": "same_language",
+    "scope": {
+      "version": 1,
+      "mode": "current"
+    },
+    "support_facets": [
+      [
+        "preparation instruction",
+        "准备规定"
+      ]
+    ]
+  },
+  {
+    "id": "m42-insufficient",
+    "project": "p11",
+    "family": "Ash Meadow",
+    "query": "Ash Meadow的合唱排练记录说明由哪位具名人员签署？",
+    "language": "zh",
+    "type": "no_answer",
+    "scope": {
+      "version": 1,
+      "mode": "current"
+    },
+    "support_facets": [
+      [
+        "signatory",
+        "签署人"
+      ]
+    ]
+  },
+  {
+    "id": "m43-now",
+    "project": "p11",
+    "family": "Ribbon Ferry",
+    "query": "What print bleed should I use in the current Ribbon Ferry guide?",
+    "language": "en",
+    "type": "cross_language",
+    "scope": {
+      "version": 1,
+      "mode": "current"
+    },
+    "support_facets": [
+      [
+        "print bleed",
+        "印刷出血宽度"
+      ]
+    ]
+  },
+  {
+    "id": "m43-past",
+    "project": "p11",
+    "family": "Ribbon Ferry",
+    "query": "我在读Ribbon Ferry旧项目。存档手册当时规定的印刷出血宽度是多少？",
+    "language": "zh",
+    "type": "cross_language",
+    "scope": {
+      "version": 1,
+      "mode": "historical"
+    },
+    "support_facets": [
+      [
+        "print bleed",
+        "印刷出血宽度"
+      ]
+    ]
+  },
+  {
+    "id": "m43-compare",
+    "project": "p11",
+    "family": "Ribbon Ferry",
+    "query": "Compare Ribbon Ferry 3.2 and 4.0. State the print bleed from each edition.",
+    "language": "en",
+    "type": "cross_language",
+    "scope": {
+      "version": 1,
+      "mode": "compare",
+      "editions": [
+        "3.2",
+        "4.0"
+      ]
+    },
+    "support_facets": [
+      [
+        "print bleed",
+        "印刷出血宽度"
+      ]
+    ]
+  },
+  {
+    "id": "m43-rule",
+    "project": "p11",
+    "family": "Ribbon Ferry",
+    "query": "Ribbon Ferry在开始票券模板前规定了什么准备事项？",
+    "language": "zh",
+    "type": "same_language",
+    "scope": {
+      "version": 1,
+      "mode": "current"
+    },
+    "support_facets": [
+      [
+        "preparation instruction",
+        "准备规定"
+      ]
+    ]
+  },
+  {
+    "id": "m43-insufficient",
+    "project": "p11",
+    "family": "Ribbon Ferry",
+    "query": "Which print shop manufactured the current Ribbon Ferry quick guide?",
+    "language": "en",
+    "type": "no_answer",
+    "scope": {
+      "version": 1,
+      "mode": "current"
+    },
+    "support_facets": [
+      [
+        "print shop",
+        "印刷厂"
+      ]
+    ]
+  },
+  {
+    "id": "m44-now",
+    "project": "p11",
+    "family": "Clay Cabinet",
+    "query": "我用Clay Cabinet做展签编辑。查一下现行说明行数上限和单位。",
+    "language": "zh",
+    "type": "same_language",
+    "scope": {
+      "version": 1,
+      "mode": "current"
+    },
+    "support_facets": [
+      [
+        "caption line limit",
+        "说明行数上限"
+      ]
+    ]
+  },
+  {
+    "id": "m44-past",
+    "project": "p11",
+    "family": "Clay Cabinet",
+    "query": "For Clay Cabinet edition 1.4, please quote the caption line limit.",
+    "language": "en",
+    "type": "cross_language",
+    "scope": {
+      "version": 1,
+      "mode": "edition",
+      "editions": [
+        "1.4"
+      ]
+    },
+    "support_facets": [
+      [
+        "caption line limit",
+        "说明行数上限"
+      ]
+    ]
+  },
+  {
+    "id": "m44-compare",
+    "project": "p11",
+    "family": "Clay Cabinet",
+    "query": "把Clay Cabinet的1.4与4.0版并列：各版的说明行数上限分别是多少？",
+    "language": "zh",
+    "type": "same_language",
+    "scope": {
+      "version": 1,
+      "mode": "compare",
+      "editions": [
+        "1.4",
+        "4.0"
+      ]
+    },
+    "support_facets": [
+      [
+        "caption line limit",
+        "说明行数上限"
+      ]
+    ]
+  },
+  {
+    "id": "m44-rule",
+    "project": "p11",
+    "family": "Clay Cabinet",
+    "query": "What preparation instruction does Clay Cabinet give for museum label editing?",
+    "language": "en",
+    "type": "same_language",
+    "scope": {
+      "version": 1,
+      "mode": "current"
+    },
+    "support_facets": [
+      [
+        "preparation instruction",
+        "准备规定"
+      ]
+    ]
+  },
+  {
+    "id": "m44-insufficient",
+    "project": "p11",
+    "family": "Clay Cabinet",
+    "query": "Clay Cabinet现行手册所附保修登记编号是多少？",
+    "language": "zh",
+    "type": "no_answer",
+    "scope": {
+      "version": 1,
+      "mode": "current"
+    },
+    "support_facets": [
+      [
+        "warranty registration number",
+        "保修登记编号"
+      ]
+    ]
+  },
+  {
+    "id": "m45-now",
+    "project": "p12",
+    "family": "Mint Dial",
+    "query": "For the active release of Mint Dial, report the value and unit for indicator diameter.",
+    "language": "en",
+    "type": "same_language",
+    "scope": {
+      "version": 1,
+      "mode": "current"
+    },
+    "support_facets": [
+      [
+        "indicator diameter",
+        "指示器直径"
+      ]
+    ]
+  },
+  {
+    "id": "m45-past",
+    "project": "p12",
+    "family": "Mint Dial",
+    "query": "我在读Mint Dial旧项目。存档手册当时规定的指示器直径是多少？",
+    "language": "zh",
+    "type": "cross_language",
+    "scope": {
+      "version": 1,
+      "mode": "historical"
+    },
+    "support_facets": [
+      [
+        "indicator diameter",
+        "指示器直径"
+      ]
+    ]
+  },
+  {
+    "id": "m45-compare",
+    "project": "p12",
+    "family": "Mint Dial",
+    "query": "Compare Mint Dial 1.4 and 2.1. State the indicator diameter from each edition.",
+    "language": "en",
+    "type": "same_language",
+    "scope": {
+      "version": 1,
+      "mode": "compare",
+      "editions": [
+        "1.4",
+        "2.1"
+      ]
+    },
+    "support_facets": [
+      [
+        "indicator diameter",
+        "指示器直径"
+      ]
+    ]
+  },
+  {
+    "id": "m45-rule",
+    "project": "p12",
+    "family": "Mint Dial",
+    "query": "Mint Dial在开始表盘预览工具前规定了什么准备事项？",
+    "language": "zh",
+    "type": "cross_language",
+    "scope": {
+      "version": 1,
+      "mode": "current"
+    },
+    "support_facets": [
+      [
+        "preparation instruction",
+        "准备规定"
+      ]
+    ]
+  },
+  {
+    "id": "m45-insufficient",
+    "project": "p12",
+    "family": "Mint Dial",
+    "query": "What exact date does the active Mint Dial warranty expire?",
+    "language": "en",
+    "type": "no_answer",
+    "scope": {
+      "version": 1,
+      "mode": "current"
+    },
+    "support_facets": [
+      [
+        "warranty",
+        "保修"
+      ]
+    ]
+  },
+  {
+    "id": "m46-now",
+    "project": "p12",
+    "family": "Slate Orchid",
+    "query": "按Slate Orchid现行手册，释义框宽度要用多少？",
+    "language": "zh",
+    "type": "cross_language",
+    "scope": {
+      "version": 1,
+      "mode": "current"
+    },
+    "support_facets": [
+      [
+        "definition box width",
+        "释义框宽度"
+      ]
+    ]
+  },
+  {
+    "id": "m46-past",
+    "project": "p12",
+    "family": "Slate Orchid",
+    "query": "For Slate Orchid edition 1.4, please quote the definition box width.",
+    "language": "en",
+    "type": "cross_language",
+    "scope": {
+      "version": 1,
+      "mode": "edition",
+      "editions": [
+        "1.4"
+      ]
+    },
+    "support_facets": [
+      [
+        "definition box width",
+        "释义框宽度"
+      ]
+    ]
+  },
+  {
+    "id": "m46-compare",
+    "project": "p12",
+    "family": "Slate Orchid",
+    "query": "把Slate Orchid的1.4与2.1版并列：各版的释义框宽度分别是多少？",
+    "language": "zh",
+    "type": "cross_language",
+    "scope": {
+      "version": 1,
+      "mode": "compare",
+      "editions": [
+        "1.4",
+        "2.1"
+      ]
+    },
+    "support_facets": [
+      [
+        "definition box width",
+        "释义框宽度"
+      ]
+    ]
+  },
+  {
+    "id": "m46-rule",
+    "project": "p12",
+    "family": "Slate Orchid",
+    "query": "What preparation instruction does Slate Orchid give for illustrated glossary?",
+    "language": "en",
+    "type": "cross_language",
+    "scope": {
+      "version": 1,
+      "mode": "current"
+    },
+    "support_facets": [
+      [
+        "preparation instruction",
+        "准备规定"
+      ]
+    ]
+  },
+  {
+    "id": "m46-insufficient",
+    "project": "p12",
+    "family": "Slate Orchid",
+    "query": "Slate Orchid的插图词汇表说明由哪位具名人员签署？",
+    "language": "zh",
+    "type": "no_answer",
+    "scope": {
+      "version": 1,
+      "mode": "current"
+    },
+    "support_facets": [
+      [
+        "signatory",
+        "签署人"
+      ]
+    ]
+  },
+  {
+    "id": "m47-now",
+    "project": "p12",
+    "family": "Thistle Studio",
+    "query": "I'm preparing film contact sheets with Thistle Studio. Can you look up the current frames per column and its unit?",
+    "language": "en",
+    "type": "cross_language",
+    "scope": {
+      "version": 1,
+      "mode": "current"
+    },
+    "support_facets": [
+      [
+        "frames per column",
+        "每列帧数"
+      ]
+    ]
+  },
+  {
+    "id": "m47-past",
+    "project": "p12",
+    "family": "Thistle Studio",
+    "query": "我在读Thistle Studio旧项目。存档手册当时规定的每列帧数是多少？",
+    "language": "zh",
+    "type": "same_language",
+    "scope": {
+      "version": 1,
+      "mode": "historical"
+    },
+    "support_facets": [
+      [
+        "frames per column",
+        "每列帧数"
+      ]
+    ]
+  },
+  {
+    "id": "m47-compare",
+    "project": "p12",
+    "family": "Thistle Studio",
+    "query": "Compare Thistle Studio 3.2 and 4.0. State the frames per column from each edition.",
+    "language": "en",
+    "type": "cross_language",
+    "scope": {
+      "version": 1,
+      "mode": "compare",
+      "editions": [
+        "3.2",
+        "4.0"
+      ]
+    },
+    "support_facets": [
+      [
+        "frames per column",
+        "每列帧数"
+      ]
+    ]
+  },
+  {
+    "id": "m47-rule",
+    "project": "p12",
+    "family": "Thistle Studio",
+    "query": "Thistle Studio在开始胶片接触印相前规定了什么准备事项？",
+    "language": "zh",
+    "type": "cross_language",
+    "scope": {
+      "version": 1,
+      "mode": "current"
+    },
+    "support_facets": [
+      [
+        "preparation instruction",
+        "准备规定"
+      ]
+    ]
+  },
+  {
+    "id": "m47-insufficient",
+    "project": "p12",
+    "family": "Thistle Studio",
+    "query": "Which print shop manufactured the current Thistle Studio quick guide?",
+    "language": "en",
+    "type": "no_answer",
+    "scope": {
+      "version": 1,
+      "mode": "current"
+    },
+    "support_facets": [
+      [
+        "print shop",
+        "印刷厂"
+      ]
+    ]
+  },
+  {
+    "id": "m48-now",
+    "project": "p12",
+    "family": "Copper Meadow",
+    "query": "请给出Copper Meadow有效版里来客行距的设定值和单位。",
+    "language": "zh",
+    "type": "same_language",
+    "scope": {
+      "version": 1,
+      "mode": "current"
+    },
+    "support_facets": [
+      [
+        "guest row spacing",
+        "来客行距"
+      ]
+    ]
+  },
+  {
+    "id": "m48-past",
+    "project": "p12",
+    "family": "Copper Meadow",
+    "query": "For Copper Meadow edition 1.4, please quote the guest row spacing.",
+    "language": "en",
+    "type": "cross_language",
+    "scope": {
+      "version": 1,
+      "mode": "edition",
+      "editions": [
+        "1.4"
+      ]
+    },
+    "support_facets": [
+      [
+        "guest row spacing",
+        "来客行距"
+      ]
+    ]
+  },
+  {
+    "id": "m48-compare",
+    "project": "p12",
+    "family": "Copper Meadow",
+    "query": "把Copper Meadow的1.4与4.0版并列：各版的来客行距分别是多少？",
+    "language": "zh",
+    "type": "same_language",
+    "scope": {
+      "version": 1,
+      "mode": "compare",
+      "editions": [
+        "1.4",
+        "4.0"
+      ]
+    },
+    "support_facets": [
+      [
+        "guest row spacing",
+        "来客行距"
+      ]
+    ]
+  },
+  {
+    "id": "m48-rule",
+    "project": "p12",
+    "family": "Copper Meadow",
+    "query": "What preparation instruction does Copper Meadow give for workshop attendance sheets?",
+    "language": "en",
+    "type": "same_language",
+    "scope": {
+      "version": 1,
+      "mode": "current"
+    },
+    "support_facets": [
+      [
+        "preparation instruction",
+        "准备规定"
+      ]
+    ]
+  },
+  {
+    "id": "m48-insufficient",
+    "project": "p12",
+    "family": "Copper Meadow",
+    "query": "Copper Meadow现行手册所附保修登记编号是多少？",
+    "language": "zh",
+    "type": "no_answer",
+    "scope": {
+      "version": 1,
+      "mode": "current"
+    },
+    "support_facets": [
+      [
+        "warranty registration number",
+        "保修登记编号"
+      ]
+    ]
+  }
+]
