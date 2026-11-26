@@ -71,8 +71,12 @@ func Init(ctx context.Context, db *sql.DB) error {
 	}
 	if !semantic {
 		body, err := migrations.ReadFile("migrations/a3_semantic_v1.sql")
-		if err != nil { return err }
-		if _, err = tx.ExecContext(ctx,string(body)); err != nil { return fmt.Errorf("apply semantic v1: %w", err) }
+		if err != nil {
+			return err
+		}
+		if _, err = tx.ExecContext(ctx, string(body)); err != nil {
+			return fmt.Errorf("apply semantic v1: %w", err)
+		}
 	}
 	if err = checkSchema(ctx, tx); err != nil {
 		return err
