@@ -43,8 +43,9 @@ def exercise(tmp,dsn,sql):
         original=[must(api,"viewer","GET",x) for x in paths]
     tables=sql("""SELECT string_agg(quote_ident(relname),',' ORDER BY relname) FROM pg_class
  WHERE relnamespace=current_schema()::regnamespace AND relkind='r' AND relname<>'aegis_version'""").split(",")
+    columns = {t: sql(f"SELECT string_agg(quote_ident(attname),\x27,\x27 ORDER BY attnum) FROM pg_attribute WHERE attrelid=\x27{t}\x27::regclass AND attnum>0 AND NOT attisdropped") for t in tables}
     def history():
-        return {t:sql(f"SELECT md5(coalesce(jsonb_agg(to_jsonb(q) ORDER BY to_jsonb(q))::text,'')) FROM {t} q") for t in tables}
+        return {t:sql(f"SELECT md5(coalesce(jsonb_agg(to_jsonb(q) ORDER BY to_jsonb(q))::text,'')) FROM (SELECT {columns[t]} FROM {t}) q") for t in tables}
     before=history()
     bundle=tmp/"pre-v5"
     check(blob_backup.backup(dsn,blob,bundle)["schema"],4)
@@ -65,7 +66,7 @@ def exercise(tmp,dsn,sql):
         check(execution.raw(api,"viewer","GET",p+f"/artifacts/{item['id']}/versions/1/content"),body)
     run([new,"migrate"],env=env)
     run([new,"migrate"],env=env)
-    check(sql("SELECT version FROM aegis_version"),"5")
+    check(sql("SELECT version FROM aegis_version"),"6")
     check(history(),before)
     sql("ALTER TABLE members DISABLE TRIGGER invalidate_agent_capability_role")
     guarded=subprocess.run([new,"serve"],env=env,capture_output=True,text=True,timeout=8)
@@ -81,7 +82,7 @@ def exercise(tmp,dsn,sql):
         result=wait(api,p,sid)
         check(result["state"],"succeeded")
     latest=tmp/"post-v5"
-    check(blob_backup.backup(dsn,blob,latest)["schema"],5)
+    check(blob_backup.backup(dsn,blob,latest)["schema"],6)
     sql("CREATE DATABASE post_upgrade")
     post=dsn.replace("dbname=postgres","dbname=post_upgrade")
     fresh=tmp/"v5-restore"
@@ -92,7 +93,7 @@ def exercise(tmp,dsn,sql):
         check(start(api,p,key),sid)
         check(execution.raw(api,"viewer","GET",p+f"/artifacts/{item['id']}/versions/1/content"),body)
     print(f"PASS e846c25 v4 real execution/legacy review/file, {len(tables)} historical tables compared, late DDL rollback")
-    print("PASS missing role-revocation guard blocks startup; separate v4 restore with old binary; v5 paired restore with exact archive snapshot, invocation and draft")
+    print("PASS missing role-revocation guard blocks startup; separate v4 restore with old binary; v6 paired restore with exact archive snapshot, invocation and draft")
 
 
 if __name__=="__main__":

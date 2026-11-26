@@ -34,7 +34,7 @@ def historical_v2(tmp):
 def snapshot(sql):
     tables = [("projects", "id"), ("members", "project_id,actor"), ("materials", "id"),
               ("evidence", "id"), ("jobs", "id"), ("audit_events", "id")]
-    result = {name: json.loads(sql(f"SELECT json_agg(to_jsonb(r) ORDER BY {order}) FROM {name} r"))
+    result = {name: json.loads(sql(f"SELECT json_agg(to_jsonb(r) - ARRAY['managed_actor','managed_actor_generation','managed_generation','managed_run_id','managed_step_key'] ORDER BY {order}) FROM {name} r"))
               for name, order in tables}
     return result
 
@@ -87,7 +87,7 @@ def exercise(tmp, dsn, sql):
     run([pg / "psql", "-XAt", "-v", "ON_ERROR_STOP=1", dsn, "-c", "DROP TABLE collision"])
     run([new, "migrate"], env=env)
     run([new, "init"], env=env)
-    check(sql("SELECT version FROM aegis_version"), "5")
+    check(sql("SELECT version FROM aegis_version"), "6")
     check(snapshot(sql), before)
     revisions = json.loads(sql("SELECT json_agg(json_build_object('id',id,'revision',revision) ORDER BY id) FROM jobs"))
     check(revisions, [{"id": int(blocked), "revision": 1}, {"id": int(queued), "revision": 0}])
@@ -104,7 +104,7 @@ def exercise(tmp, dsn, sql):
                         {"material_id": material, "name": "new archive for old material", "filename": "sample.txt",
                          "content_base64": "djM="}, 201)
         check(must(api, "viewer", "GET", f"{project}/artifacts/{artifact['id']}/versions/1")["content_base64"], "djM=")
-    print("PASS v2→v5 migration preserves full legacy rows, rolls back late DDL conflict, and replays cleanly")
+    print("PASS v2→v6 migration preserves full legacy rows, rolls back late DDL conflict, and replays cleanly")
 
     run([pg / "psql", "-XAt", "-v", "ON_ERROR_STOP=1", dsn, "-c", "CREATE DATABASE restored_v2"])
     restored = dsn.replace("dbname=postgres", "dbname=restored_v2")
@@ -121,9 +121,9 @@ def exercise(tmp, dsn, sql):
 
     sql("ALTER TABLE finding_reviews DISABLE TRIGGER retain_review")
     refused = subprocess.run([new, "serve"], env=env, text=True, capture_output=True, timeout=8)
-    if refused.returncode == 0 or "schema version 5 is incomplete" not in refused.stderr:
+    if refused.returncode == 0 or "schema version 6 is incomplete" not in refused.stderr:
         raise AssertionError(("disabled review history guard", refused.stderr))
-    print("PASS service refuses v5 with disabled review history guard")
+    print("PASS service refuses v6 with disabled review history guard")
 
 
 if __name__ == "__main__":

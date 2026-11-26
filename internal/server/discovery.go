@@ -72,6 +72,8 @@ func features(d Deployment) []feature {
 		{9, "general-agent-loop", catalogState{"unavailable", "unverified", "none", "unavailable"}},
 		{10, "multi-step-workflow", catalogState{"unavailable", "unverified", "none", "unavailable"}},
 		{11, "workflow-catalog", catalogState{"implemented", "verified", "read_only", "available"}},
+		{12, "document-workflow", catalogState{"implemented", "unverified", "local", switchState(d.AutomaticJobs)}},
+		{13, "context-snapshots", catalogState{"implemented", "unverified", "local", "available"}},
 	}
 }
 

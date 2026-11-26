@@ -1,3 +1,4 @@
+import { CorePanel } from "../CoreA";
 import {
   useEffect,
   useMemo,
@@ -1009,6 +1010,7 @@ function ContextPage() {
         title="上下文与来源检查"
         subtitle="核对会话输入记录与逐源交付状态，或按需查看材料正文和不可变制品版本。模型来源均按不可信资料处理。"
       />
+      <CorePanel view="context"/>
       <Panel title="检查视图">
         <div className="toolbar">
           <Button
@@ -1786,8 +1788,9 @@ function WorkflowPage() {
     <main className="stack">
       <PageHeader
         title="工作流目录"
-        subtitle="区分已有服务端描述、四个内置档案预设与仅供前端讨论的路线图。目录项本身没有独立启动接口。"
+        subtitle="按固定版本运行文档核对，或查看内置档案预设和规划目录。"
       />
+      <CorePanel view="workflow"/>
       <Panel
         title="服务端目录：内置预设与现有预览"
         action={

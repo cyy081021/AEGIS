@@ -37,7 +37,7 @@ def history(sql, v2=False):
                          ("evidence","id"), ("jobs","id"), ("audit_events","id")]:
         value = "to_jsonb(r)"
         if v2 and table == "jobs":
-            value += " - 'revision' - 'request_actor' - 'request_key'"
+            value += " - ARRAY['managed_actor','managed_actor_generation','managed_generation','managed_run_id','managed_step_key'] - 'revision' - 'request_actor' - 'request_key'"
         rows[table] = json.loads(sql(f"SELECT json_agg({value} ORDER BY {order}) FROM {table} r"))
     return rows
 
@@ -90,7 +90,7 @@ def exercise(tmp, dsn, sql):
     sql("DROP TABLE collision")
     run([new,"migrate"],env=env)
     run([new,"init"],env=env)
-    check(sql("SELECT version FROM aegis_version"),"5")
+    check(sql("SELECT version FROM aegis_version"),"6")
     check(history(sql,v2=True),before)
     check(sql("SELECT count(*) FROM jobs WHERE revision=0 AND request_key IS NULL AND request_actor IS NULL"),"3")
     with service(new,env) as url:
@@ -119,7 +119,7 @@ def exercise(tmp, dsn, sql):
     print("PASS separate v1 backup restore including old service, evidence, jobs, roles and audit history")
 
     sql("ALTER TABLE jobs DROP CONSTRAINT jobs_project_id_material_id_fkey")
-    rejected([new,"serve"],env,"schema version 5 is incomplete")
+    rejected([new,"serve"],env,"schema version 6 is incomplete")
     sql("ALTER TABLE aegis_version DROP CONSTRAINT aegis_version_version_check; UPDATE aegis_version SET version=99")
     for cmd in ("serve","migrate"):
         rejected([new,cmd],env,"unsupported AEGIS schema version 99")

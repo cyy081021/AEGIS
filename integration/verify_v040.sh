@@ -12,4 +12,4 @@ for suite in agent_config_v040 agent_v040 migration_v5; do
     echo "RUN python3 integration/$suite.py"
     python3 "integration/$suite.py"
 done
-echo 'PASS archive runtime, configuration and v4-to-v5 migration'
+echo 'PASS archive runtime, configuration and v4-to-current migration'

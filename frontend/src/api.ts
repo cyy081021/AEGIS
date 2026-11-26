@@ -14,8 +14,9 @@ export class ApiError extends Error {
   constructor(
     public status: number,
     public code: string,
+    public reason?: string,
   ) {
-    super(messages[status] ?? "读取失败");
+    super((messages[status] ?? "读取失败") + (reason ? " · " + reason : ""));
   }
 }
 export class ApiClient {
@@ -52,10 +53,10 @@ export class ApiClient {
     if (!response.ok) {
       if (response.status === 401 || response.status === 403)
         this.onDenied(response.status, path);
-      const problem: { code?: string } = await response
+      const problem: { code?: string; reason?: string } = await response
         .json()
         .catch(() => ({}));
-      throw new ApiError(response.status, problem.code ?? "unavailable");
+      throw new ApiError(response.status, problem.code ?? "unavailable", problem.reason);
     }
     return response.status === 204
       ? (undefined as T)

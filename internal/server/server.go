@@ -78,6 +78,8 @@ func New(c Catalog, jobs Workflows, events EventReader, actors Identities, db *s
 	registerContextContract(add, db)
 	registerDiscovery(add, db, deployment)
 	registerProjectViews(add, db)
+	registerCoreWorkflow(add, db, blobs)
+	registerCoreContext(add, db, blobs)
 	registerGraphs(add, db)
 	registerFindings(add, db)
 	add("POST /v1/projects", 201, func(r *http.Request) (any, error) {
@@ -255,6 +257,11 @@ func fail(w http.ResponseWriter, err error) {
 		case "23505", "40001", "40P01":
 			status = 409
 		}
+	}
+	var reason interface{ SafeReason() string }
+	if status < 500 && errors.As(err, &reason) {
+		writeAPIErrorReason(w, status, reason.SafeReason())
+		return
 	}
 	writeAPIError(w, status)
 }

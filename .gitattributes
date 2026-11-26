@@ -9,3 +9,10 @@ docs/verification/v0.6-preview/*.txt text eol=lf -whitespace
 docs/verification/v0.6-preview/*.json text eol=lf
 docs/verification/v0.6-preview/*.png binary
 integration/*.sh text eol=lf
+
+# Keep Core-A evidence and reproducibility hashes stable across checkouts.
+docs/verification/core-a/**/*.json text eol=lf
+docs/verification/core-a/**/*.log text eol=lf -whitespace
+docs/verification/core-a/**/*.png binary
+docs/verification/core-a/**/*.gz binary
+integration/context_core_a_benchmark*.py text eol=lf

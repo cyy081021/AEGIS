@@ -33,6 +33,13 @@ func (s Store) Transition(ctx context.Context, project, job, revision int64, act
 	if err = platform.Authorize(ctx, tx, project, "editor"); err != nil {
 		return err
 	}
+	managed, err := checkManagedJob(ctx, tx, project, job)
+	if err != nil {
+		return err
+	}
+	if managed {
+		return platform.ErrConflict
+	}
 	var state string
 	var actual int64
 	err = tx.QueryRowContext(ctx, "SELECT state,revision FROM jobs WHERE project_id=$1 AND id=$2 FOR UPDATE", project, job).Scan(&state, &actual)
@@ -76,6 +83,9 @@ func (s Store) finish(ctx context.Context, project, job, attempt int64, failed b
 	if err = platform.Authorize(ctx, tx, project, "editor"); err != nil {
 		return err
 	}
+	if _, err = checkManagedJob(ctx, tx, project, job); err != nil {
+		return err
+	}
 	state, action := "succeeded", "workflow.complete"
 	var value any = result
 	if failed {
@@ -107,6 +117,10 @@ func (s Store) finish(ctx context.Context, project, job, attempt int64, failed b
 	}
 	if n != 1 {
 		return stale()
+	}
+	if _, err = tx.ExecContext(ctx, `UPDATE workflow_step_attempts a SET state=$3,finished_at=clock_timestamp(),error_code=CASE WHEN $3='failed' THEN 'job_failed' ELSE NULL END
+	 FROM jobs j WHERE j.project_id=$1 AND j.id=$2 AND a.project_id=j.project_id AND a.run_id=j.managed_run_id AND a.step_key=j.managed_step_key AND a.job_id=j.id AND a.job_attempt=$4 AND a.state='running'`, project, job, state, attempt); err != nil {
+		return err
 	}
 	if err = platform.Audit(ctx, tx, project, action, job); err != nil {
 		return err
@@ -145,6 +159,9 @@ func (s Store) loadInput(ctx context.Context, project, job, attempt int64) (stri
 	}
 	defer tx.Rollback()
 	if err = platform.Authorize(ctx, tx, project, "editor"); err != nil {
+		return "", false, err
+	}
+	if _, err = checkManagedJob(ctx, tx, project, job); err != nil {
 		return "", false, err
 	}
 	var state, body string

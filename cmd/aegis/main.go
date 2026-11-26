@@ -163,7 +163,14 @@ func run() error {
 		defer close(joined)
 		_ = workflow.Dispatch(stop, workflow.Store{DB: db}, workers, workflow.Mock{}, func(err error) { log.Printf("scheduler: %v", err) })
 	}()
-	defer func() { done(); <-joined }()
+	coreJoined := make(chan struct{})
+	go func() {
+		defer close(coreJoined)
+		if workers > 0 {
+			workflow.NewCore(db, blobs).Dispatch(stop, workers)
+		}
+	}()
+	defer func() { done(); <-joined; <-coreJoined }()
 	ch := make(chan error, 1)
 	go func() { ch <- srv.Serve(listener) }()
 	select {

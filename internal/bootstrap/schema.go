@@ -17,7 +17,8 @@ const lockID int64 = 5270145023
 var steps = [...][]string{{"migrations/001_initial.sql"}, {"migrations/002_jobs_v2.sql"},
 	{"migrations/003a_artifact.sql", "migrations/003b_graph.sql", "migrations/003c_findings.sql"},
 	{"migrations/004a_blob.sql", "migrations/004b_execution.sql", "migrations/004c_review.sql"},
-	{"migrations/005a_agent_config.sql", "migrations/005b_agent_caps.sql", "migrations/005c_agent_sessions.sql"}}
+	{"migrations/005a_agent_config.sql", "migrations/005b_agent_caps.sql", "migrations/005c_agent_sessions.sql"},
+	{"migrations/006a_members.sql", "migrations/006b_workflow.sql", "migrations/006c_context.sql", "migrations/006d_version.sql"}}
 
 // CurrentVersion is the last migration supported by this binary.
 func CurrentVersion() int { return len(steps) }
@@ -116,7 +117,12 @@ func checkSchema(ctx context.Context, q queryRower) error {
 	var valid bool
 	err = q.QueryRowContext(ctx, `SELECT
 		to_regclass('projects') IS NOT NULL AND to_regclass('members') IS NOT NULL AND to_regclass('materials') IS NOT NULL AND to_regclass('evidence') IS NOT NULL AND to_regclass('audit_events') IS NOT NULL
-		AND to_regclass('jobs') IS NOT NULL
+		AND to_regclass('jobs') IS NOT NULL AND to_regclass('project_member_epochs') IS NOT NULL
+		AND NOT EXISTS (SELECT FROM unnest(ARRAY['workflow_definitions','workflow_definition_requests','workflow_definition_versions','workflow_runs','workflow_steps','workflow_step_attempts','workflow_checkpoints','workflow_gate_decisions','workflow_operations','jobs_one_per_managed_step_attempt','context_snapshots','context_snapshot_items','context_material_chunks','materials_context_fts_idx','materials_context_name_idx']) name WHERE to_regclass(name) IS NULL)
+		AND NOT EXISTS (SELECT FROM (VALUES ('jobs','workflow_steps'),('workflow_checkpoints','workflow_step_attempts'),('workflow_steps','workflow_runs'),
+			('workflow_gate_decisions','workflow_steps'),('context_snapshot_items','context_snapshots'),('context_material_chunks','materials')) link(child,parent)
+			WHERE NOT EXISTS (SELECT FROM pg_constraint WHERE conrelid=to_regclass(link.child) AND confrelid=to_regclass(link.parent) AND contype='f' AND convalidated))
+		AND EXISTS (SELECT FROM pg_constraint WHERE conrelid='jobs'::regclass AND conname='jobs_managed_binding_shape' AND convalidated)
 		AND to_regclass('artifacts') IS NOT NULL AND to_regclass('artifact_versions') IS NOT NULL
 		AND to_regclass('graph_nodes') IS NOT NULL AND to_regclass('graph_node_versions') IS NOT NULL
 		AND to_regclass('observation_evidence') IS NOT NULL
@@ -133,14 +139,17 @@ func checkSchema(ctx context.Context, q queryRower) error {
 		AND to_regclass('agent_capability_grant_events') IS NOT NULL
 		AND to_regclass('agent_tool_executions') IS NOT NULL AND to_regclass('agent_model_invocations') IS NOT NULL
 		AND NOT EXISTS (
-			SELECT FROM (VALUES ('materials','retain_material'), ('evidence','retain_evidence'),
+			SELECT FROM (VALUES ('materials','retain_material'), ('materials','index_context_material'), ('evidence','retain_evidence'),
 				('artifact_versions','retain_artifact_version'), ('graph_node_versions','retain_graph_version'),
 				('graph_edges','retain_graph_edge'), ('observation_evidence','retain_evidence_link'),
 				('finding_reviews','retain_review'), ('goal_acceptances','retain_acceptance'),
 				('artifact_blob_versions','retain_artifact_blob_version'), ('artifact_blob_chunks','retain_artifact_blob_chunk'),
 				('finding_evidence_sets','retain_finding_evidence_set'), ('finding_evidence_set_items','retain_finding_evidence_set_item'),
 				('agent_profile_versions','retain_agent_profile_version'), ('agent_config_component_versions','retain_agent_config_component_version'),
-				('members','invalidate_agent_capability_role')) AS required(tbl,trig)
+				('workflow_definition_versions','retain_workflow_definition_version'), ('workflow_gate_decisions','retain_workflow_gate_decision'),
+				('workflow_step_attempts','retain_workflow_step_attempt'), ('workflow_checkpoints','retain_workflow_checkpoint'),
+				('context_snapshots','retain_context_snapshot'), ('context_snapshot_items','retain_context_snapshot_item'),
+				('members','track_member_epoch'), ('members','invalidate_agent_capability_role')) AS required(tbl,trig)
 			WHERE NOT EXISTS (SELECT FROM pg_trigger t WHERE t.tgrelid=to_regclass(required.tbl)
 				AND t.tgname=required.trig AND t.tgenabled IN ('O','A')))
 		AND EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema=current_schema() AND table_name='jobs' AND column_name='revision' AND is_nullable='NO')

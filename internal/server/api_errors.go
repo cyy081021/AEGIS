@@ -7,6 +7,10 @@ import (
 
 // Keep the v1 error string for earlier clients. New clients branch on code.
 func writeAPIError(w http.ResponseWriter, status int) {
+	writeAPIErrorReason(w, status, "")
+}
+
+func writeAPIErrorReason(w http.ResponseWriter, status int, reason string) {
 	codes := map[int]string{
 		400: "invalid_request", 401: "unauthenticated", 403: "forbidden", 404: "not_found",
 		405: "method_not_allowed", 409: "conflict", 429: "capacity_exceeded", 503: "unavailable",
@@ -18,9 +22,10 @@ func writeAPIError(w http.ResponseWriter, status int) {
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(status)
 	_ = json.NewEncoder(w).Encode(struct {
-		Error string `json:"error"`
-		Code  string `json:"code"`
-	}{http.StatusText(status), code})
+		Error  string `json:"error"`
+		Code   string `json:"code"`
+		Reason string `json:"reason,omitempty"`
+	}{http.StatusText(status), code, reason})
 }
 
 // The standard mux owns method matching and the Allow header. Translate its

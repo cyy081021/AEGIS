@@ -51,6 +51,7 @@ def exercise(tmp, dsn, sql):
         assert previous["state"] == "succeeded"
         old_detail = project + f"/agent-sessions/{sid}"
     assert sql("SELECT version FROM aegis_version") == "5"
+    run([current, "migrate"], env=env)
     env["AEGIS_AGENT_FIXTURES"] = "1"
     with service(current, env) as base:
         api = Client(base, tokens)
@@ -59,8 +60,8 @@ def exercise(tmp, dsn, sql):
             return must(platform, "viewer", "GET", path)
         assert get("/identity") == {"actor": "viewer"}
         status = get("/system/status")
-        assert status == {"api_version": "v1", "service_version": "0.4.1",
-                          "schema_version": 5, "database": "ready", "deployment": "single_host",
+        assert status == {"api_version": "v1", "service_version": "0.4.1-core-a",
+                          "schema_version": 6, "database": "ready", "deployment": "single_host",
                           "v040_endurance": "deferred"}
         auth = {"Authorization": "Bearer " + tokens["viewer"]}
         with urllib.request.build_opener(urllib.request.ProxyHandler({})).open(
@@ -146,7 +147,7 @@ def exercise(tmp, dsn, sql):
         for path in (old_detail + "/context", old_detail + "/report", project + "/events", project + "/events/head"):
             must(api, "viewer", "GET", path, expected=403)
         assert must(api, "owner", "GET", old_detail) == previous
-    print("PASS actual v0.4.0 archive opened by v0.4.1 on schema 5; old session and pinned report survive restart")
+    print("PASS actual v0.4.0 archive upgraded from schema 5; old session and pinned report survive restart")
     print("PASS public version/error/header/identity/status; catalog pagination, schemas, previews cannot start sessions")
     print("PASS reporting, event cursor replay, two-project isolation, revocation and allowlisted output")
 

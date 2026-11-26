@@ -19,7 +19,13 @@ EXPECTED = "sha256:93723cf03e3116bdf2b8b16a649de30683050f5afd72eb0a8bd22e84a7c8b
 
 
 def run(args, **opts):
-    return subprocess.run(args, check=True, text=True, capture_output=True, **opts)
+    try:
+        return subprocess.run(args, check=True, text=True, capture_output=True, **opts)
+    except subprocess.CalledProcessError as error:
+        if error.stderr:
+            import sys
+            print(error.stderr.rstrip(), file=sys.stderr)
+        raise
 
 
 @contextmanager
@@ -42,22 +48,44 @@ def database(tmp):
     start()
     try:
         yield f"host={tmp} port=5432 dbname=postgres user=fixture sslmode=disable", sql, restart
+    except Exception:
+        import sys
+        errors = [line for line in (tmp / "pg.log").read_text(errors="replace").splitlines() if "ERROR:" in line]
+        if errors:
+            print("Last PostgreSQL error:", errors[-1], file=sys.stderr)
+        raise
     finally:
         stop("fast")
 
 
 @contextmanager
 def service(binary, env):
+    from collections import deque
+    from threading import Thread
+    import sys
     proc = subprocess.Popen([binary, "serve"], env=env, stderr=subprocess.PIPE, text=True)
+    recent = deque(maxlen=30)
+    reader = None
     try:
         line = proc.stderr.readline()
         match = re.search(r"listening on (127\.0\.0\.1:\d+)", line)
         if not match:
             raise RuntimeError(line)
+        def drain():
+            for message in proc.stderr:
+                recent.append(message.rstrip())
+        reader = Thread(target=drain, daemon=True)
+        reader.start()
         yield "http://" + match[1] + "/v1/projects"
+    except Exception:
+        for diagnostic in dict.fromkeys(recent):
+            print(diagnostic, file=sys.stderr)
+        raise
     finally:
         proc.kill()
         proc.wait(timeout=10)
+        if reader:
+            reader.join(timeout=2)
         proc.stderr.close()
 
 

@@ -28,7 +28,7 @@ TABLES = ("projects","materials","members","evidence","jobs","audit_events","art
 def history(sql):
     # v4 adds nullable evidence_set_version to two old tables; compare all v3 fields.
     return {table:json.loads(sql(f"""SELECT coalesce(jsonb_agg(v ORDER BY v),'[]')
- FROM (SELECT to_jsonb(r) - 'evidence_set_version' AS v FROM {table} r) t""")) for table in TABLES}
+ FROM (SELECT to_jsonb(r) - ARRAY['managed_actor','managed_actor_generation','managed_generation','managed_run_id','managed_step_key'] - 'evidence_set_version' AS v FROM {table} r) t""")) for table in TABLES}
 
 
 def reviewed_fixture(api):
@@ -108,7 +108,7 @@ def exercise(tmp,dsn,sql):
         check([must(api,"viewer","GET",x) for x in paths],old_reads)
     run([new,"migrate"],env=env)
     run([new,"migrate"],env=env)
-    check(sql("SELECT version FROM aegis_version"),"5")
+    check(sql("SELECT version FROM aegis_version"),"6")
     check(history(sql),before)
     root=tmp/"source-blobs";root.mkdir(mode=0o700)
     env["AEGIS_BLOB_DIR"]=str(root)
@@ -219,7 +219,7 @@ def exercise(tmp,dsn,sql):
     check(blob_backup.once(refused_dsn,"SELECT to_regclass('aegis_version') IS NULL"),"t")
     check((tmp/"unpublished-store").exists(),False)
     print("PASS ab2c7a7 populated v3, failed v4 DDL rolls back, independent pre-upgrade restore readable by old binary")
-    print("PASS v3-to-v5 full historical row projection, legacy API and review acceptance preserved")
+    print("PASS v3-to-v6 full historical row projection, legacy API and review acceptance preserved")
     print("PASS bundle blocked on active upload, restore pair committed, competing restore published no losing directory, corrupted backup refused")
 
 

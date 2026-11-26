@@ -64,16 +64,24 @@ def seeds(api, sql):
                 job=job,session=sid,link=link,edge=eid,execution=run,large=large[1:],largeFirst=large_nodes[0])
 
 
-def exercise(out,windows):
+def exercise(out,windows,core_a=False):
     out=out.resolve()
     out.mkdir(parents=True,exist_ok=True)
     with tempfile.TemporaryDirectory(prefix="aegis-ui-",dir="/tmp") as d:
         tmp=Path(d)
         with database(tmp) as (dsn,sql,_):
             binary,env,tokens=local.setup(tmp,dsn)
+            if core_a:
+                env["AEGIS_WORKERS"] = "2"
             with service(binary,env) as base:
                 api=Client(base,tokens)
                 seed=seeds(api,sql)
+                if core_a:
+                    from core_a_fixtures import grant_scheduler
+                    project="/"+seed["project"]
+                    grant_scheduler(api,project)
+                    seed["review"]=must(api,"owner","POST",project+f"/findings/{seed['finding']}/reviews",{
+                        "revision":2,"status":"confirmed","evidence_set_version":1,"rationale":"Checked the pinned text and observation"},201)["id"]
                 with socket.socket() as s:
                     s.bind(("127.0.0.1",0));port=s.getsockname()[1]
                 origin=f"http://127.0.0.1:{port}"
@@ -93,7 +101,8 @@ def exercise(out,windows):
                             except OSError: time.sleep(.1)
                         else:raise RuntimeError("preview unavailable")
                         target=subprocess.check_output(["wslpath","-w",str(out)],text=True).strip() if windows else str(out)
-                        with subprocess.Popen([node_browser,"e2e/browser.mjs"],cwd=web,stdin=subprocess.PIPE,stdout=subprocess.PIPE,text=True) as browser:
+                        script = "e2e/core-a.mjs" if core_a else "e2e/browser.mjs"
+                        with subprocess.Popen([node_browser,script],cwd=web,stdin=subprocess.PIPE,stdout=subprocess.PIPE,text=True) as browser:
                             def reply(msg):
                                 browser.stdin.write(json.dumps(msg)+"\n");browser.stdin.flush()
                             reply(dict(seed,origin=origin,out=target,keys={a:tokens[a] for a in ("owner","viewer")}))
@@ -125,5 +134,6 @@ if __name__=="__main__":
     p=argparse.ArgumentParser()
     p.add_argument("--out",required=True,type=Path)
     p.add_argument("--windows-browser",action="store_true")
+    p.add_argument("--core-a",action="store_true")
     args=p.parse_args()
-    exercise(args.out,args.windows_browser)
+    exercise(args.out,args.windows_browser,args.core_a)
