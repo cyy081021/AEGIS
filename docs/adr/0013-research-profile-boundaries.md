@@ -1,10 +1,10 @@
-# ADR 0013 草案 · 研究 Profile、固定来源与实验出处的公共边界
+# ADR 0013 · 研究 Profile、固定来源与实验出处的公共边界
 
-**状态为提议，待独立架构评审。** 本次只交付设计和审阅对照。既有 [ADR 0007](0007-core-completion-contracts.md)、[0008](0008-core-a-document-slice.md)、[0011](0011-independent-document-tracks.md)和[0012](0012-fixed-context-integration.md)继续定义已发布行为。决策对象为同一进程和 PostgreSQL 内的公共接口。例子使用自制资料和具名人员选择的本地只读工具。
+**状态为六组公共契约有条件批准，实施范围为 Core-R.1。** 签批依据为 ACR-01 评审提交 a1666ba 和本次用户架构决议。工程验证、独立人员签收及完整能力验收继续分别记录。既有 [ADR 0007](0007-core-completion-contracts.md)、[0008](0008-core-a-document-slice.md)、[0011](0011-independent-document-tracks.md)和[0012](0012-fixed-context-integration.md)继续定义已发布行为。决策对象为同一进程和 PostgreSQL 内的公共接口。例子使用自制资料和具名人员选择的本地只读工具。
 
-## 需要批准的接口变化
+## 已批准的接口变化
 
-以下是逻辑字段；对外路径、表名及组件迁移号留待独立评审并与当时的 Core-C 分支协调。现有公开 v1 不增加新的必填字段。
+[R.1 契约与共享接口差异](../core/CORE_R1_CONTRACTS.md)记录实施版本、旧写者和 C.1 兼容边界。现有公开 v1 不增加新的必填字段。
 
 | 对象与契约 | 新版字段与不变量 | 首个读写方 |
 |---|---|---|
@@ -28,4 +28,4 @@
 
 沿用单材料入口并把第二个输入写进自由文本，无法由数据库核验第二个版本或其权限。新建整套调度器、会话和图会产生平行的状态与审计链。建议保留已验证的服务和状态，在边界增设可版本化的输入、结果和来源关系。
 
-独立架构师需分别决定新增契约版本、旧写进程兼容策略、允许的首批来源种类、人员独立性规则及两项本地试验的审批范围。通过设计评审后，仍须按[切片验收](../reviews/acr-01/CONTROLLED_RESEARCH_SLICES.md)与[分期路线](../reviews/acr-01/REVISED_CORE_ROADMAP.md)获取工程证据。
+六组设计获有条件准入。执行限于固定本地夹具，实际模型输入账本复用 Core-B，旧写进程需要版本围栏。SDK 须单独验明，任何已有共享接口冲突先提交兼容影响。仍须按[切片验收](../reviews/acr-01/CONTROLLED_RESEARCH_SLICES.md)与[分期路线](../reviews/acr-01/REVISED_CORE_ROADMAP.md)获取工程证据。
