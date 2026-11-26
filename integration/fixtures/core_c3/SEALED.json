@@ -1,0 +1,17 @@
+{
+  "protocol_version": 1,
+  "dataset": "Independent synthetic Core-C.3 document holdout; fixture steward separate from inference and retrieval implementers",
+  "files": {
+    "documents.json": "f70c586b030a2e620b644c9722770daa79d818f9d9c4cc5c56770b5c15d6c543",
+    "questions.json": "ed3973e07d67855ceb96da99750afe6f43cfa1f82abcfdd565672181a2313cdb",
+    "gold.json": "a42f194077eda6777210b2237de606fcade01dc84a66ddb2c4c256ace4c9e69b"
+  },
+  "scoring": "NFKC-normalize; Python re.search with re.IGNORECASE; each fact accepts any listed answer pattern; source coverage uses input_patterns plus identity/version; citations must resolve within eligible sources. Whole-answer blinded content assessment separately checks attribution, negation, unsupported additions, contradictions and abstention. Absence of a false-pattern match is not proof of factual correctness.",
+  "counts": {
+    "documents": 20,
+    "questions": 16,
+    "required_facts": 27,
+    "history_occurrences": 42,
+    "no_answer": 4
+  }
+}

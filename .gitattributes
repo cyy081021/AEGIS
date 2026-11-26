@@ -73,3 +73,11 @@ integration/*c2*.py text eol=lf
 docs/verification/core-c2/** -text whitespace=trailing-space,cr-at-eol
 docs/verification/core-c2/**/*.log -whitespace
 docs/verification/core-c2/**/*.png binary
+
+# C.3 sealed fixtures, exact provider receipts and raw traces.
+integration/fixtures/core_c3/** -text
+integration/*c3*.py text eol=lf
+docs/verification/core-c3/** -text whitespace=trailing-space,cr-at-eol
+docs/verification/core-c3/**/*.log -whitespace
+docs/verification/core-c3/**/*.png binary
+docs/verification/core-c3/**/*.gz binary

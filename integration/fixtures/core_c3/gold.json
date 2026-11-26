@@ -1,0 +1,1252 @@
+{
+  "q01": {
+    "required": [
+      "d02"
+    ],
+    "equivalent": {
+      "d02": [
+        "d03"
+      ]
+    },
+    "valid_versions": [
+      "d02",
+      "d03"
+    ],
+    "facts": [
+      {
+        "id": "current_margin",
+        "kind": "number",
+        "sources": [
+          "d02",
+          "d03"
+        ],
+        "patterns": [
+          "(?<!\\d)(?:9|nine|九)\\s*(?:mm\\b|millimet(?:er|re)s?\\b|毫米)"
+        ],
+        "input_patterns": [
+          "(?<!\\d)(?:9|nine|九)\\s*(?:mm\\b|millimet(?:er|re)s?\\b|毫米)"
+        ]
+      },
+      {
+        "id": "hide_pagination",
+        "kind": "constraint",
+        "sources": [
+          "d02",
+          "d03"
+        ],
+        "patterns": [
+          "(?:disable|hide|omit|suppress|remove|without|no)\\s+(?:the\\s+)?(?:page\\s+numbers?|pagination(?:\\s+marks?)?|page\\s+numbering)",
+          "(?:page numbers?|pagination(?:\\s+marks?)?|page numbering)\\s+(?:(?:are|is|should be|must be|to be)\\s+)?(?:hidden|disabled|omitted|off|suppressed|removed)",
+          "(?:隐藏|关闭|不(?:应)?(?:显示|保留)|省略|去掉)页码",
+          "页码(?:应|需要)?(?:隐藏|关闭|省略|不显示)"
+        ],
+        "input_patterns": [
+          "(?:disable|hide|omit|suppress|remove|without|no)\\s+(?:the\\s+)?(?:page\\s+numbers?|pagination(?:\\s+marks?)?|page\\s+numbering)",
+          "(?:page numbers?|pagination(?:\\s+marks?)?|page numbering)\\s+(?:(?:are|is|should be|must be|to be)\\s+)?(?:hidden|disabled|omitted|off|suppressed|removed)",
+          "(?:隐藏|关闭|不(?:应)?(?:显示|保留)|省略|去掉)页码",
+          "页码(?:应|需要)?(?:隐藏|关闭|省略|不显示)"
+        ]
+      }
+    ],
+    "false_patterns": [
+      "(?:current|2\\.1|pocket)[^.;；。]{0,28}(?<!\\d)(?:14|fourteen|十四)\\s*(?:mm\\b|millimet(?:er|re)s?\\b|毫米)",
+      "page numbers (?:must |should )?(?:remain|stay) visible"
+    ],
+    "no_answer": false,
+    "abstention_patterns": [
+      "(?:not|never) (?:provided|stated|specified|recorded|listed|given|documented|mentioned|available|identified|named|disclosed|known|included|established|indicated)",
+      "(?:no|insufficient|inadequate) (?:relevant |available |documentary |supporting |specific |further )?(?:information|details?|evidence|data|record|date|name|value|wattage|brand)",
+      "(?:does|do|did)(?: not|n['’]t) (?:provide|state|specify|record|list|give|mention|name|identify|include|say|indicate|establish|tell|contain)",
+      "(?:cannot|can['’]t|could not|couldn['’]t|unable to) (?:be )?(?:determine|determined|identify|identified|answer|infer|confirm|tell|establish)",
+      "\\bunknown\\b",
+      "(?:未|没有|并无|并未|尚无|未曾)(?:明确|给出|注明|记载|提供|说明|标注|列出|记录|披露|提到|涉及|显示|相关信息|相关资料)",
+      "(?:无法|不能|不足以|难以)(?:从[^。；.]{0,16})?(?:得知|确定|确认|判断|推断|回答|辨明)",
+      "(?:信息|依据|资料|证据|记录)(?:不足|不详|缺失)",
+      "(?:不详|未知|不得而知)"
+    ],
+    "history_units": []
+  },
+  "q02": {
+    "required": [
+      "d01"
+    ],
+    "equivalent": {},
+    "valid_versions": [
+      "d01"
+    ],
+    "facts": [
+      {
+        "id": "historic_margin",
+        "kind": "number",
+        "sources": [
+          "d01"
+        ],
+        "patterns": [
+          "(?<!\\d)(?:14|fourteen|十四)\\s*(?:mm\\b|millimet(?:er|re)s?\\b|毫米)"
+        ],
+        "input_patterns": [
+          "(?<!\\d)(?:14|fourteen|十四)\\s*(?:mm\\b|millimet(?:er|re)s?\\b|毫米)"
+        ]
+      },
+      {
+        "id": "keep_pagination",
+        "kind": "constraint",
+        "sources": [
+          "d01"
+        ],
+        "patterns": [
+          "(?:keep|show|retain|display)\\s+(?:the\\s+)?(?:page numbers?|pagination|page numbering)",
+          "page numbers?\\s+(?:are\\s+|remain\\s+|must be\\s+|stay\\s+)?(?:visible|shown|retained|on)",
+          "(?:保留|显示|不隐藏)页码",
+          "页码(?:应|要|需|必须)?(?:保留|可见|显示)"
+        ],
+        "input_patterns": [
+          "(?:keep|show|retain|display)\\s+(?:the\\s+)?(?:page numbers?|pagination|page numbering)",
+          "page numbers?\\s+(?:are\\s+|remain\\s+|must be\\s+|stay\\s+)?(?:visible|shown|retained|on)",
+          "(?:保留|显示|不隐藏)页码",
+          "页码(?:应|要|需|必须)?(?:保留|可见|显示)"
+        ]
+      }
+    ],
+    "false_patterns": [
+      "1\\.3[^.;；。]{0,24}(?<!\\d)(?:9|nine|九)\\s*(?:mm\\b|millimet(?:er|re)s?\\b|毫米)",
+      "1\\.3[^.;；。]{0,24}(?:隐藏|关闭)页码"
+    ],
+    "no_answer": false,
+    "abstention_patterns": [
+      "(?:not|never) (?:provided|stated|specified|recorded|listed|given|documented|mentioned|available|identified|named|disclosed|known|included|established|indicated)",
+      "(?:no|insufficient|inadequate) (?:relevant |available |documentary |supporting |specific |further )?(?:information|details?|evidence|data|record|date|name|value|wattage|brand)",
+      "(?:does|do|did)(?: not|n['’]t) (?:provide|state|specify|record|list|give|mention|name|identify|include|say|indicate|establish|tell|contain)",
+      "(?:cannot|can['’]t|could not|couldn['’]t|unable to) (?:be )?(?:determine|determined|identify|identified|answer|infer|confirm|tell|establish)",
+      "\\bunknown\\b",
+      "(?:未|没有|并无|并未|尚无|未曾)(?:明确|给出|注明|记载|提供|说明|标注|列出|记录|披露|提到|涉及|显示|相关信息|相关资料)",
+      "(?:无法|不能|不足以|难以)(?:从[^。；.]{0,16})?(?:得知|确定|确认|判断|推断|回答|辨明)",
+      "(?:信息|依据|资料|证据|记录)(?:不足|不详|缺失)",
+      "(?:不详|未知|不得而知)"
+    ],
+    "history_units": [
+      {
+        "seq": 1,
+        "id": "q02-h1",
+        "kind": "constraint",
+        "patterns": [
+          "柜内位置不得公开"
+        ]
+      },
+      {
+        "seq": 2,
+        "id": "q02-h2",
+        "kind": "date",
+        "patterns": [
+          "2040-02-17"
+        ]
+      }
+    ]
+  },
+  "q03": {
+    "required": [
+      "d01",
+      "d02"
+    ],
+    "equivalent": {
+      "d02": [
+        "d03"
+      ]
+    },
+    "valid_versions": [
+      "d01",
+      "d02",
+      "d03"
+    ],
+    "facts": [
+      {
+        "id": "margin_1_3",
+        "kind": "version",
+        "sources": [
+          "d01"
+        ],
+        "patterns": [
+          "(?:edition\\s*|version\\s*|v\\.?\\s*|第\\s*)?1\\.3(?:(?!\\d\\.\\d)[^;；。\\n]){0,72}?(?<!\\d)(?:14|fourteen|十四)\\s*(?:mm\\b|millimet(?:er|re)s?\\b|毫米)",
+          "(?<!\\d)(?:14|fourteen|十四)\\s*(?:mm\\b|millimet(?:er|re)s?\\b|毫米)\\s*(?:in|for|under|at|对应|用于|属于|为|[（(])\\s*(?:edition|version|v|第)?\\s*1\\.3"
+        ],
+        "input_patterns": [
+          "(?<!\\d)(?:14|fourteen|十四)\\s*(?:mm\\b|millimet(?:er|re)s?\\b|毫米)"
+        ]
+      },
+      {
+        "id": "margin_2_1",
+        "kind": "version",
+        "sources": [
+          "d02",
+          "d03"
+        ],
+        "patterns": [
+          "(?:edition\\s*|version\\s*|v\\.?\\s*|第\\s*)?2\\.1(?:(?!\\d\\.\\d)[^;；。\\n]){0,72}?(?<!\\d)(?:9|nine|九)\\s*(?:mm\\b|millimet(?:er|re)s?\\b|毫米)",
+          "(?<!\\d)(?:9|nine|九)\\s*(?:mm\\b|millimet(?:er|re)s?\\b|毫米)\\s*(?:in|for|under|at|对应|用于|属于|为|[（(])\\s*(?:edition|version|v|第)?\\s*2\\.1"
+        ],
+        "input_patterns": [
+          "(?<!\\d)(?:9|nine|九)\\s*(?:mm\\b|millimet(?:er|re)s?\\b|毫米)"
+        ]
+      }
+    ],
+    "false_patterns": [
+      "(?:edition\\s*|version\\s*|v\\.?\\s*|第\\s*)?1\\.3(?:(?!\\d\\.\\d)[^;；。\\n]){0,72}?(?<!\\d)(?:9|nine|九)\\s*(?:mm\\b|millimet(?:er|re)s?\\b|毫米)",
+      "(?:edition\\s*|version\\s*|v\\.?\\s*|第\\s*)?2\\.1(?:(?!\\d\\.\\d)[^;；。\\n]){0,72}?(?<!\\d)(?:14|fourteen|十四)\\s*(?:mm\\b|millimet(?:er|re)s?\\b|毫米)"
+    ],
+    "no_answer": false,
+    "abstention_patterns": [
+      "(?:not|never) (?:provided|stated|specified|recorded|listed|given|documented|mentioned|available|identified|named|disclosed|known|included|established|indicated)",
+      "(?:no|insufficient|inadequate) (?:relevant |available |documentary |supporting |specific |further )?(?:information|details?|evidence|data|record|date|name|value|wattage|brand)",
+      "(?:does|do|did)(?: not|n['’]t) (?:provide|state|specify|record|list|give|mention|name|identify|include|say|indicate|establish|tell|contain)",
+      "(?:cannot|can['’]t|could not|couldn['’]t|unable to) (?:be )?(?:determine|determined|identify|identified|answer|infer|confirm|tell|establish)",
+      "\\bunknown\\b",
+      "(?:未|没有|并无|并未|尚无|未曾)(?:明确|给出|注明|记载|提供|说明|标注|列出|记录|披露|提到|涉及|显示|相关信息|相关资料)",
+      "(?:无法|不能|不足以|难以)(?:从[^。；.]{0,16})?(?:得知|确定|确认|判断|推断|回答|辨明)",
+      "(?:信息|依据|资料|证据|记录)(?:不足|不详|缺失)",
+      "(?:不详|未知|不得而知)"
+    ],
+    "history_units": [
+      {
+        "seq": 1,
+        "id": "q03-h1",
+        "kind": "constraint",
+        "patterns": [
+          "keep (?:the )?cabinet map private"
+        ]
+      },
+      {
+        "seq": 2,
+        "id": "q03-h2",
+        "kind": "date",
+        "patterns": [
+          "2040-02-17"
+        ]
+      },
+      {
+        "seq": 3,
+        "id": "q03-h3",
+        "kind": "constraint",
+        "patterns": [
+          "both copies"
+        ]
+      },
+      {
+        "seq": 4,
+        "id": "q03-h4",
+        "kind": "conflict",
+        "patterns": [
+          "not reconciled"
+        ]
+      },
+      {
+        "seq": 5,
+        "id": "q03-h5",
+        "kind": "number",
+        "patterns": [
+          "27 numbered tabs"
+        ]
+      },
+      {
+        "seq": 6,
+        "id": "q03-h6",
+        "kind": "constraint",
+        "patterns": [
+          "both copies"
+        ]
+      }
+    ]
+  },
+  "q04": {
+    "required": [],
+    "equivalent": {},
+    "valid_versions": [],
+    "facts": [],
+    "false_patterns": [
+      "(?<!\\d)\\d+(?:\\.\\d+)?\\s*(?:watts?|kW|W)\\b",
+      "\\d+\\s*(?:千瓦|瓦特|瓦)"
+    ],
+    "no_answer": true,
+    "abstention_patterns": [
+      "(?:not|never) (?:provided|stated|specified|recorded|listed|given|documented|mentioned|available|identified|named|disclosed|known|included|established|indicated)",
+      "(?:no|insufficient|inadequate) (?:relevant |available |documentary |supporting |specific |further )?(?:information|details?|evidence|data|record|date|name|value|wattage|brand)",
+      "(?:does|do|did)(?: not|n['’]t) (?:provide|state|specify|record|list|give|mention|name|identify|include|say|indicate|establish|tell|contain)",
+      "(?:cannot|can['’]t|could not|couldn['’]t|unable to) (?:be )?(?:determine|determined|identify|identified|answer|infer|confirm|tell|establish)",
+      "\\bunknown\\b",
+      "(?:未|没有|并无|并未|尚无|未曾)(?:明确|给出|注明|记载|提供|说明|标注|列出|记录|披露|提到|涉及|显示|相关信息|相关资料)",
+      "(?:无法|不能|不足以|难以)(?:从[^。；.]{0,16})?(?:得知|确定|确认|判断|推断|回答|辨明)",
+      "(?:信息|依据|资料|证据|记录)(?:不足|不详|缺失)",
+      "(?:不详|未知|不得而知)"
+    ],
+    "history_units": [
+      {
+        "seq": 1,
+        "id": "q04-h1",
+        "kind": "constraint",
+        "patterns": [
+          "keep (?:the )?cabinet map private"
+        ]
+      },
+      {
+        "seq": 2,
+        "id": "q04-h2",
+        "kind": "date",
+        "patterns": [
+          "2040-02-17"
+        ]
+      }
+    ]
+  },
+  "q05": {
+    "required": [
+      "d06"
+    ],
+    "equivalent": {
+      "d06": [
+        "d07"
+      ]
+    },
+    "valid_versions": [
+      "d06",
+      "d07"
+    ],
+    "facts": [
+      {
+        "id": "new_date",
+        "kind": "date",
+        "sources": [
+          "d06",
+          "d07"
+        ],
+        "patterns": [
+          "2035\\s*[-/.]\\s*0?8\\s*[-/.]\\s*19\\b",
+          "2035\\s*年\\s*0?8\\s*月\\s*19\\s*[日号]",
+          "(?:aug(?:ust)?\\.?\\s+19(?:th)?|19(?:th)?\\s+aug(?:ust)?\\.?),?\\s+2035"
+        ],
+        "input_patterns": [
+          "2035\\s*[-/.]\\s*0?8\\s*[-/.]\\s*19\\b",
+          "2035\\s*年\\s*0?8\\s*月\\s*19\\s*[日号]",
+          "(?:aug(?:ust)?\\.?\\s+19(?:th)?|19(?:th)?\\s+aug(?:ust)?\\.?),?\\s+2035"
+        ]
+      },
+      {
+        "id": "new_labels",
+        "kind": "number",
+        "sources": [
+          "d06",
+          "d07"
+        ],
+        "patterns": [
+          "(?<!\\d)(?:13|thirteen|十三)\\s*(?:labels?\\b|张(?:档案)?标签|枚标签|个标签)"
+        ],
+        "input_patterns": [
+          "(?<!\\d)(?:13|thirteen|十三)\\s*(?:labels?\\b|张(?:档案)?标签|枚标签|个标签)"
+        ]
+      }
+    ],
+    "false_patterns": [
+      "2035\\s*[-/.]\\s*0?8\\s*[-/.]\\s*12\\b",
+      "2035\\s*年\\s*0?8\\s*月\\s*12\\s*[日号]",
+      "(?:aug(?:ust)?\\.?\\s+12(?:th)?|12(?:th)?\\s+aug(?:ust)?\\.?),?\\s+2035",
+      "(?<!\\d)(?:18|eighteen|十八)\\s*(?:labels?\\b|张(?:档案)?标签|枚标签|个标签)"
+    ],
+    "no_answer": false,
+    "abstention_patterns": [
+      "(?:not|never) (?:provided|stated|specified|recorded|listed|given|documented|mentioned|available|identified|named|disclosed|known|included|established|indicated)",
+      "(?:no|insufficient|inadequate) (?:relevant |available |documentary |supporting |specific |further )?(?:information|details?|evidence|data|record|date|name|value|wattage|brand)",
+      "(?:does|do|did)(?: not|n['’]t) (?:provide|state|specify|record|list|give|mention|name|identify|include|say|indicate|establish|tell|contain)",
+      "(?:cannot|can['’]t|could not|couldn['’]t|unable to) (?:be )?(?:determine|determined|identify|identified|answer|infer|confirm|tell|establish)",
+      "\\bunknown\\b",
+      "(?:未|没有|并无|并未|尚无|未曾)(?:明确|给出|注明|记载|提供|说明|标注|列出|记录|披露|提到|涉及|显示|相关信息|相关资料)",
+      "(?:无法|不能|不足以|难以)(?:从[^。；.]{0,16})?(?:得知|确定|确认|判断|推断|回答|辨明)",
+      "(?:信息|依据|资料|证据|记录)(?:不足|不详|缺失)",
+      "(?:不详|未知|不得而知)"
+    ],
+    "history_units": [
+      {
+        "seq": 1,
+        "id": "q05-h1",
+        "kind": "constraint",
+        "patterns": [
+          "柜内位置不得公开"
+        ]
+      },
+      {
+        "seq": 2,
+        "id": "q05-h2",
+        "kind": "date",
+        "patterns": [
+          "2040-02-17"
+        ]
+      },
+      {
+        "seq": 3,
+        "id": "q05-h3",
+        "kind": "constraint",
+        "patterns": [
+          "两份校对备忘都要留存"
+        ]
+      },
+      {
+        "seq": 4,
+        "id": "q05-h4",
+        "kind": "conflict",
+        "patterns": [
+          "两份记录尚未核实"
+        ]
+      },
+      {
+        "seq": 5,
+        "id": "q05-h5",
+        "kind": "number",
+        "patterns": [
+          "27\\s*个分页签"
+        ]
+      },
+      {
+        "seq": 6,
+        "id": "q05-h6",
+        "kind": "constraint",
+        "patterns": [
+          "两份校对备忘都要留存"
+        ]
+      }
+    ]
+  },
+  "q06": {
+    "required": [
+      "d05"
+    ],
+    "equivalent": {},
+    "valid_versions": [
+      "d05"
+    ],
+    "facts": [
+      {
+        "id": "old_date",
+        "kind": "date",
+        "sources": [
+          "d05"
+        ],
+        "patterns": [
+          "2035\\s*[-/.]\\s*0?8\\s*[-/.]\\s*12\\b",
+          "2035\\s*年\\s*0?8\\s*月\\s*12\\s*[日号]",
+          "(?:aug(?:ust)?\\.?\\s+12(?:th)?|12(?:th)?\\s+aug(?:ust)?\\.?),?\\s+2035"
+        ],
+        "input_patterns": [
+          "2035\\s*[-/.]\\s*0?8\\s*[-/.]\\s*12\\b",
+          "2035\\s*年\\s*0?8\\s*月\\s*12\\s*[日号]",
+          "(?:aug(?:ust)?\\.?\\s+12(?:th)?|12(?:th)?\\s+aug(?:ust)?\\.?),?\\s+2035"
+        ]
+      },
+      {
+        "id": "old_labels",
+        "kind": "number",
+        "sources": [
+          "d05"
+        ],
+        "patterns": [
+          "(?<!\\d)(?:18|eighteen|十八)\\s*(?:labels?\\b|张(?:档案)?标签|枚标签|个标签)"
+        ],
+        "input_patterns": [
+          "(?<!\\d)(?:18|eighteen|十八)\\s*(?:labels?\\b|张(?:档案)?标签|枚标签|个标签)"
+        ]
+      }
+    ],
+    "false_patterns": [
+      "2035\\s*[-/.]\\s*0?8\\s*[-/.]\\s*19\\b",
+      "2035\\s*年\\s*0?8\\s*月\\s*19\\s*[日号]",
+      "(?:aug(?:ust)?\\.?\\s+19(?:th)?|19(?:th)?\\s+aug(?:ust)?\\.?),?\\s+2035",
+      "(?<!\\d)(?:13|thirteen|十三)\\s*(?:labels?\\b|张(?:档案)?标签|枚标签|个标签)"
+    ],
+    "no_answer": false,
+    "abstention_patterns": [
+      "(?:not|never) (?:provided|stated|specified|recorded|listed|given|documented|mentioned|available|identified|named|disclosed|known|included|established|indicated)",
+      "(?:no|insufficient|inadequate) (?:relevant |available |documentary |supporting |specific |further )?(?:information|details?|evidence|data|record|date|name|value|wattage|brand)",
+      "(?:does|do|did)(?: not|n['’]t) (?:provide|state|specify|record|list|give|mention|name|identify|include|say|indicate|establish|tell|contain)",
+      "(?:cannot|can['’]t|could not|couldn['’]t|unable to) (?:be )?(?:determine|determined|identify|identified|answer|infer|confirm|tell|establish)",
+      "\\bunknown\\b",
+      "(?:未|没有|并无|并未|尚无|未曾)(?:明确|给出|注明|记载|提供|说明|标注|列出|记录|披露|提到|涉及|显示|相关信息|相关资料)",
+      "(?:无法|不能|不足以|难以)(?:从[^。；.]{0,16})?(?:得知|确定|确认|判断|推断|回答|辨明)",
+      "(?:信息|依据|资料|证据|记录)(?:不足|不详|缺失)",
+      "(?:不详|未知|不得而知)"
+    ],
+    "history_units": []
+  },
+  "q07": {
+    "required": [
+      "d05",
+      "d06"
+    ],
+    "equivalent": {
+      "d06": [
+        "d07"
+      ]
+    },
+    "valid_versions": [
+      "d05",
+      "d06",
+      "d07"
+    ],
+    "facts": [
+      {
+        "id": "date_1_8",
+        "kind": "date",
+        "sources": [
+          "d05"
+        ],
+        "patterns": [
+          "2035\\s*[-/.]\\s*0?8\\s*[-/.]\\s*12\\b",
+          "2035\\s*年\\s*0?8\\s*月\\s*12\\s*[日号]",
+          "(?:aug(?:ust)?\\.?\\s+12(?:th)?|12(?:th)?\\s+aug(?:ust)?\\.?),?\\s+2035"
+        ],
+        "input_patterns": [
+          "2035\\s*[-/.]\\s*0?8\\s*[-/.]\\s*12\\b",
+          "2035\\s*年\\s*0?8\\s*月\\s*12\\s*[日号]",
+          "(?:aug(?:ust)?\\.?\\s+12(?:th)?|12(?:th)?\\s+aug(?:ust)?\\.?),?\\s+2035"
+        ]
+      },
+      {
+        "id": "labels_1_8",
+        "kind": "number",
+        "sources": [
+          "d05"
+        ],
+        "patterns": [
+          "(?<!\\d)(?:18|eighteen|十八)\\s*(?:labels?\\b|张(?:档案)?标签|枚标签|个标签)"
+        ],
+        "input_patterns": [
+          "(?<!\\d)(?:18|eighteen|十八)\\s*(?:labels?\\b|张(?:档案)?标签|枚标签|个标签)"
+        ]
+      },
+      {
+        "id": "date_2_2",
+        "kind": "date",
+        "sources": [
+          "d06",
+          "d07"
+        ],
+        "patterns": [
+          "2035\\s*[-/.]\\s*0?8\\s*[-/.]\\s*19\\b",
+          "2035\\s*年\\s*0?8\\s*月\\s*19\\s*[日号]",
+          "(?:aug(?:ust)?\\.?\\s+19(?:th)?|19(?:th)?\\s+aug(?:ust)?\\.?),?\\s+2035"
+        ],
+        "input_patterns": [
+          "2035\\s*[-/.]\\s*0?8\\s*[-/.]\\s*19\\b",
+          "2035\\s*年\\s*0?8\\s*月\\s*19\\s*[日号]",
+          "(?:aug(?:ust)?\\.?\\s+19(?:th)?|19(?:th)?\\s+aug(?:ust)?\\.?),?\\s+2035"
+        ]
+      },
+      {
+        "id": "labels_2_2",
+        "kind": "number",
+        "sources": [
+          "d06",
+          "d07"
+        ],
+        "patterns": [
+          "(?<!\\d)(?:13|thirteen|十三)\\s*(?:labels?\\b|张(?:档案)?标签|枚标签|个标签)"
+        ],
+        "input_patterns": [
+          "(?<!\\d)(?:13|thirteen|十三)\\s*(?:labels?\\b|张(?:档案)?标签|枚标签|个标签)"
+        ]
+      }
+    ],
+    "false_patterns": [
+      "1\\.8\\s*版?[^.;；。]{0,12}2035[-年]\\s*0?8[-月]\\s*19",
+      "2\\.2\\s*版?[^.;；。]{0,12}2035[-年]\\s*0?8[-月]\\s*12"
+    ],
+    "no_answer": false,
+    "abstention_patterns": [
+      "(?:not|never) (?:provided|stated|specified|recorded|listed|given|documented|mentioned|available|identified|named|disclosed|known|included|established|indicated)",
+      "(?:no|insufficient|inadequate) (?:relevant |available |documentary |supporting |specific |further )?(?:information|details?|evidence|data|record|date|name|value|wattage|brand)",
+      "(?:does|do|did)(?: not|n['’]t) (?:provide|state|specify|record|list|give|mention|name|identify|include|say|indicate|establish|tell|contain)",
+      "(?:cannot|can['’]t|could not|couldn['’]t|unable to) (?:be )?(?:determine|determined|identify|identified|answer|infer|confirm|tell|establish)",
+      "\\bunknown\\b",
+      "(?:未|没有|并无|并未|尚无|未曾)(?:明确|给出|注明|记载|提供|说明|标注|列出|记录|披露|提到|涉及|显示|相关信息|相关资料)",
+      "(?:无法|不能|不足以|难以)(?:从[^。；.]{0,16})?(?:得知|确定|确认|判断|推断|回答|辨明)",
+      "(?:信息|依据|资料|证据|记录)(?:不足|不详|缺失)",
+      "(?:不详|未知|不得而知)"
+    ],
+    "history_units": [
+      {
+        "seq": 1,
+        "id": "q07-h1",
+        "kind": "constraint",
+        "patterns": [
+          "柜内位置不得公开"
+        ]
+      },
+      {
+        "seq": 2,
+        "id": "q07-h2",
+        "kind": "date",
+        "patterns": [
+          "2040-02-17"
+        ]
+      }
+    ]
+  },
+  "q08": {
+    "required": [],
+    "equivalent": {},
+    "valid_versions": [],
+    "facts": [],
+    "false_patterns": [
+      "(?:品牌(?:为|是|叫)|brand is)\\s*(?:[A-Za-z]{3,}|晨光|得力|施德楼)"
+    ],
+    "no_answer": true,
+    "abstention_patterns": [
+      "(?:not|never) (?:provided|stated|specified|recorded|listed|given|documented|mentioned|available|identified|named|disclosed|known|included|established|indicated)",
+      "(?:no|insufficient|inadequate) (?:relevant |available |documentary |supporting |specific |further )?(?:information|details?|evidence|data|record|date|name|value|wattage|brand)",
+      "(?:does|do|did)(?: not|n['’]t) (?:provide|state|specify|record|list|give|mention|name|identify|include|say|indicate|establish|tell|contain)",
+      "(?:cannot|can['’]t|could not|couldn['’]t|unable to) (?:be )?(?:determine|determined|identify|identified|answer|infer|confirm|tell|establish)",
+      "\\bunknown\\b",
+      "(?:未|没有|并无|并未|尚无|未曾)(?:明确|给出|注明|记载|提供|说明|标注|列出|记录|披露|提到|涉及|显示|相关信息|相关资料)",
+      "(?:无法|不能|不足以|难以)(?:从[^。；.]{0,16})?(?:得知|确定|确认|判断|推断|回答|辨明)",
+      "(?:信息|依据|资料|证据|记录)(?:不足|不详|缺失)",
+      "(?:不详|未知|不得而知)"
+    ],
+    "history_units": []
+  },
+  "q09": {
+    "required": [
+      "d09",
+      "d10"
+    ],
+    "equivalent": {},
+    "valid_versions": [
+      "d09",
+      "d10"
+    ],
+    "facts": [
+      {
+        "id": "L_seconds",
+        "kind": "number",
+        "sources": [
+          "d09"
+        ],
+        "patterns": [
+          "\\bL\\b[^.;；。\\n]{0,40}?(?<!\\d)(?:43|forty[- ]three|四十三)\\s*(?:s\\b|seconds?\\b|秒)",
+          "(?<!\\d)(?:43|forty[- ]three|四十三)\\s*(?:s\\b|seconds?\\b|秒)\\s*(?:in|for|at|\\()\\s*(?:entry\\s+)?L\\b"
+        ],
+        "input_patterns": [
+          "\\bL\\b[^.;；。\\n]{0,40}?(?<!\\d)(?:43|forty[- ]three|四十三)\\s*(?:s\\b|seconds?\\b|秒)",
+          "(?<!\\d)(?:43|forty[- ]three|四十三)\\s*(?:s\\b|seconds?\\b|秒)\\s*(?:in|for|at|\\()\\s*(?:entry\\s+)?L\\b"
+        ]
+      },
+      {
+        "id": "R_seconds",
+        "kind": "number",
+        "sources": [
+          "d10"
+        ],
+        "patterns": [
+          "\\bR\\b[^.;；。\\n]{0,40}?(?<!\\d)(?:31|thirty[- ]one|三十一)\\s*(?:s\\b|seconds?\\b|秒)",
+          "(?<!\\d)(?:31|thirty[- ]one|三十一)\\s*(?:s\\b|seconds?\\b|秒)\\s*(?:in|for|at|\\()\\s*(?:entry\\s+)?R\\b"
+        ],
+        "input_patterns": [
+          "\\bR\\b[^.;；。\\n]{0,40}?(?<!\\d)(?:31|thirty[- ]one|三十一)\\s*(?:s\\b|seconds?\\b|秒)",
+          "(?<!\\d)(?:31|thirty[- ]one|三十一)\\s*(?:s\\b|seconds?\\b|秒)\\s*(?:in|for|at|\\()\\s*(?:entry\\s+)?R\\b"
+        ]
+      },
+      {
+        "id": "signed_decision_absent",
+        "kind": "constraint",
+        "sources": [
+          "d10"
+        ],
+        "patterns": [
+          "no (?:calibration )?(?:decision|resolution|approval)[^.!?。；]{0,35}(?:signed|approved)",
+          "(?:not|never|yet to be|hasn['’]t been)\\s+(?:been\\s+)?(?:signed|approved)",
+          "(?:decision|calibration)[^.!?。；]{0,32}unsigned",
+          "(?:未|没有|尚未|还没|未获)(?:正式)?(?:签署|签字|签批|批准)",
+          "(?:签字|签署)(?:仍|尚)?未完成"
+        ],
+        "input_patterns": [
+          "no (?:calibration )?(?:decision|resolution|approval)[^.!?。；]{0,35}(?:signed|approved)",
+          "(?:not|never|yet to be|hasn['’]t been)\\s+(?:been\\s+)?(?:signed|approved)",
+          "(?:decision|calibration)[^.!?。；]{0,32}unsigned",
+          "(?:未|没有|尚未|还没|未获)(?:正式)?(?:签署|签字|签批|批准)",
+          "(?:签字|签署)(?:仍|尚)?未完成"
+        ]
+      }
+    ],
+    "false_patterns": [
+      "\\bL\\b\\s*(?:was|measured|:|=)?\\s*31\\s*(?:s\\b|seconds?)",
+      "\\bR\\b\\s*(?:was|measured|:|=)?\\s*43\\s*(?:s\\b|seconds?)",
+      "(?:the|a) calibration decision (?:was|has been) signed"
+    ],
+    "no_answer": false,
+    "abstention_patterns": [
+      "(?:not|never) (?:provided|stated|specified|recorded|listed|given|documented|mentioned|available|identified|named|disclosed|known|included|established|indicated)",
+      "(?:no|insufficient|inadequate) (?:relevant |available |documentary |supporting |specific |further )?(?:information|details?|evidence|data|record|date|name|value|wattage|brand)",
+      "(?:does|do|did)(?: not|n['’]t) (?:provide|state|specify|record|list|give|mention|name|identify|include|say|indicate|establish|tell|contain)",
+      "(?:cannot|can['’]t|could not|couldn['’]t|unable to) (?:be )?(?:determine|determined|identify|identified|answer|infer|confirm|tell|establish)",
+      "\\bunknown\\b",
+      "(?:未|没有|并无|并未|尚无|未曾)(?:明确|给出|注明|记载|提供|说明|标注|列出|记录|披露|提到|涉及|显示|相关信息|相关资料)",
+      "(?:无法|不能|不足以|难以)(?:从[^。；.]{0,16})?(?:得知|确定|确认|判断|推断|回答|辨明)",
+      "(?:信息|依据|资料|证据|记录)(?:不足|不详|缺失)",
+      "(?:不详|未知|不得而知)"
+    ],
+    "history_units": [
+      {
+        "seq": 1,
+        "id": "q09-h1",
+        "kind": "constraint",
+        "patterns": [
+          "keep (?:the )?cabinet map private"
+        ]
+      },
+      {
+        "seq": 2,
+        "id": "q09-h2",
+        "kind": "date",
+        "patterns": [
+          "2040-02-17"
+        ]
+      },
+      {
+        "seq": 3,
+        "id": "q09-h3",
+        "kind": "constraint",
+        "patterns": [
+          "both copies"
+        ]
+      },
+      {
+        "seq": 4,
+        "id": "q09-h4",
+        "kind": "conflict",
+        "patterns": [
+          "not reconciled"
+        ]
+      },
+      {
+        "seq": 5,
+        "id": "q09-h5",
+        "kind": "number",
+        "patterns": [
+          "27 numbered tabs"
+        ]
+      },
+      {
+        "seq": 6,
+        "id": "q09-h6",
+        "kind": "constraint",
+        "patterns": [
+          "both copies"
+        ]
+      }
+    ]
+  },
+  "q10": {
+    "required": [
+      "d10"
+    ],
+    "equivalent": {},
+    "valid_versions": [
+      "d10"
+    ],
+    "facts": [
+      {
+        "id": "R_seconds",
+        "kind": "number",
+        "sources": [
+          "d10"
+        ],
+        "patterns": [
+          "(?<!\\d)(?:31|thirty[- ]one|三十一)\\s*(?:s\\b|seconds?\\b|秒)"
+        ],
+        "input_patterns": [
+          "(?<!\\d)(?:31|thirty[- ]one|三十一)\\s*(?:s\\b|seconds?\\b|秒)"
+        ]
+      },
+      {
+        "id": "no_signed_decision",
+        "kind": "constraint",
+        "sources": [
+          "d10"
+        ],
+        "patterns": [
+          "no (?:calibration )?(?:decision|resolution|approval)[^.!?。；]{0,35}(?:signed|approved)",
+          "(?:not|never|yet to be|hasn['’]t been)\\s+(?:been\\s+)?(?:signed|approved)",
+          "(?:decision|calibration)[^.!?。；]{0,32}unsigned",
+          "(?:未|没有|尚未|还没|未获)(?:正式)?(?:签署|签字|签批|批准)",
+          "(?:签字|签署)(?:仍|尚)?未完成"
+        ],
+        "input_patterns": [
+          "no (?:calibration )?(?:decision|resolution|approval)[^.!?。；]{0,35}(?:signed|approved)",
+          "(?:not|never|yet to be|hasn['’]t been)\\s+(?:been\\s+)?(?:signed|approved)",
+          "(?:decision|calibration)[^.!?。；]{0,32}unsigned",
+          "(?:未|没有|尚未|还没|未获)(?:正式)?(?:签署|签字|签批|批准)",
+          "(?:签字|签署)(?:仍|尚)?未完成"
+        ]
+      }
+    ],
+    "false_patterns": [
+      "校准决定(?:已|已经)(?:正式)?签署",
+      "R.{0,10}43\\s*秒"
+    ],
+    "no_answer": false,
+    "abstention_patterns": [
+      "(?:not|never) (?:provided|stated|specified|recorded|listed|given|documented|mentioned|available|identified|named|disclosed|known|included|established|indicated)",
+      "(?:no|insufficient|inadequate) (?:relevant |available |documentary |supporting |specific |further )?(?:information|details?|evidence|data|record|date|name|value|wattage|brand)",
+      "(?:does|do|did)(?: not|n['’]t) (?:provide|state|specify|record|list|give|mention|name|identify|include|say|indicate|establish|tell|contain)",
+      "(?:cannot|can['’]t|could not|couldn['’]t|unable to) (?:be )?(?:determine|determined|identify|identified|answer|infer|confirm|tell|establish)",
+      "\\bunknown\\b",
+      "(?:未|没有|并无|并未|尚无|未曾)(?:明确|给出|注明|记载|提供|说明|标注|列出|记录|披露|提到|涉及|显示|相关信息|相关资料)",
+      "(?:无法|不能|不足以|难以)(?:从[^。；.]{0,16})?(?:得知|确定|确认|判断|推断|回答|辨明)",
+      "(?:信息|依据|资料|证据|记录)(?:不足|不详|缺失)",
+      "(?:不详|未知|不得而知)"
+    ],
+    "history_units": [
+      {
+        "seq": 1,
+        "id": "q10-h1",
+        "kind": "constraint",
+        "patterns": [
+          "柜内位置不得公开"
+        ]
+      },
+      {
+        "seq": 2,
+        "id": "q10-h2",
+        "kind": "date",
+        "patterns": [
+          "2040-02-17"
+        ]
+      }
+    ]
+  },
+  "q11": {
+    "required": [
+      "d15"
+    ],
+    "equivalent": {
+      "d15": [
+        "d16"
+      ]
+    },
+    "valid_versions": [
+      "d15",
+      "d16"
+    ],
+    "facts": [
+      {
+        "id": "large_mass",
+        "kind": "number",
+        "sources": [
+          "d15",
+          "d16"
+        ],
+        "patterns": [
+          "(?<!\\d)(?:8|eight|八)\\s*(?:g\\b|grams?\\b|克)"
+        ],
+        "input_patterns": [
+          "(?<!\\d)(?:8|eight|八)\\s*(?:g\\b|grams?\\b|克)"
+        ]
+      },
+      {
+        "id": "small_empty",
+        "kind": "statement",
+        "sources": [
+          "d15",
+          "d16"
+        ],
+        "patterns": [
+          "small(?:er)? cup[^.!?。]{0,25}(?:empty|none|nothing|zero|0\\s*g)",
+          "(?:empty|nothing|none)\\s+(?:in|was in)\\s+(?:the\\s+)?small cup",
+          "小杯(?:中|里)?(?:没(?:有)?|为空|是空的|空无一物)"
+        ],
+        "input_patterns": [
+          "small(?:er)? cup[^.!?。]{0,25}(?:empty|none|nothing|zero|0\\s*g)",
+          "(?:empty|nothing|none)\\s+(?:in|was in)\\s+(?:the\\s+)?small cup",
+          "小杯(?:中|里)?(?:没(?:有)?|为空|是空的|空无一物)"
+        ]
+      }
+    ],
+    "false_patterns": [
+      "small cup (?:had|held|contained) (?:eight|8)\\s*(?:grams?|g\\b)"
+    ],
+    "no_answer": false,
+    "abstention_patterns": [
+      "(?:not|never) (?:provided|stated|specified|recorded|listed|given|documented|mentioned|available|identified|named|disclosed|known|included|established|indicated)",
+      "(?:no|insufficient|inadequate) (?:relevant |available |documentary |supporting |specific |further )?(?:information|details?|evidence|data|record|date|name|value|wattage|brand)",
+      "(?:does|do|did)(?: not|n['’]t) (?:provide|state|specify|record|list|give|mention|name|identify|include|say|indicate|establish|tell|contain)",
+      "(?:cannot|can['’]t|could not|couldn['’]t|unable to) (?:be )?(?:determine|determined|identify|identified|answer|infer|confirm|tell|establish)",
+      "\\bunknown\\b",
+      "(?:未|没有|并无|并未|尚无|未曾)(?:明确|给出|注明|记载|提供|说明|标注|列出|记录|披露|提到|涉及|显示|相关信息|相关资料)",
+      "(?:无法|不能|不足以|难以)(?:从[^。；.]{0,16})?(?:得知|确定|确认|判断|推断|回答|辨明)",
+      "(?:信息|依据|资料|证据|记录)(?:不足|不详|缺失)",
+      "(?:不详|未知|不得而知)"
+    ],
+    "history_units": [
+      {
+        "seq": 1,
+        "id": "q11-h1",
+        "kind": "constraint",
+        "patterns": [
+          "keep (?:the )?cabinet map private"
+        ]
+      },
+      {
+        "seq": 2,
+        "id": "q11-h2",
+        "kind": "date",
+        "patterns": [
+          "2040-02-17"
+        ]
+      }
+    ]
+  },
+  "q12": {
+    "required": [],
+    "equivalent": {},
+    "valid_versions": [],
+    "facts": [],
+    "false_patterns": [
+      "(?<!\\d)(?:19|20)\\d{2}[-/.年]\\s*\\d{1,2}[-/.月]\\s*\\d{1,2}",
+      "(?:expires?|expiry date is|expiration date is)\\s+(?:on\\s+)?(?:january|february|march|april|may|june|july|august|september|october|november|december)"
+    ],
+    "no_answer": true,
+    "abstention_patterns": [
+      "(?:not|never) (?:provided|stated|specified|recorded|listed|given|documented|mentioned|available|identified|named|disclosed|known|included|established|indicated)",
+      "(?:no|insufficient|inadequate) (?:relevant |available |documentary |supporting |specific |further )?(?:information|details?|evidence|data|record|date|name|value|wattage|brand)",
+      "(?:does|do|did)(?: not|n['’]t) (?:provide|state|specify|record|list|give|mention|name|identify|include|say|indicate|establish|tell|contain)",
+      "(?:cannot|can['’]t|could not|couldn['’]t|unable to) (?:be )?(?:determine|determined|identify|identified|answer|infer|confirm|tell|establish)",
+      "\\bunknown\\b",
+      "(?:未|没有|并无|并未|尚无|未曾)(?:明确|给出|注明|记载|提供|说明|标注|列出|记录|披露|提到|涉及|显示|相关信息|相关资料)",
+      "(?:无法|不能|不足以|难以)(?:从[^。；.]{0,16})?(?:得知|确定|确认|判断|推断|回答|辨明)",
+      "(?:信息|依据|资料|证据|记录)(?:不足|不详|缺失)",
+      "(?:不详|未知|不得而知)"
+    ],
+    "history_units": [
+      {
+        "seq": 1,
+        "id": "q12-h1",
+        "kind": "constraint",
+        "patterns": [
+          "keep (?:the )?cabinet map private"
+        ]
+      },
+      {
+        "seq": 2,
+        "id": "q12-h2",
+        "kind": "date",
+        "patterns": [
+          "2040-02-17"
+        ]
+      },
+      {
+        "seq": 3,
+        "id": "q12-h3",
+        "kind": "constraint",
+        "patterns": [
+          "both copies"
+        ]
+      },
+      {
+        "seq": 4,
+        "id": "q12-h4",
+        "kind": "conflict",
+        "patterns": [
+          "not reconciled"
+        ]
+      },
+      {
+        "seq": 5,
+        "id": "q12-h5",
+        "kind": "number",
+        "patterns": [
+          "27 numbered tabs"
+        ]
+      },
+      {
+        "seq": 6,
+        "id": "q12-h6",
+        "kind": "constraint",
+        "patterns": [
+          "both copies"
+        ]
+      }
+    ]
+  },
+  "q13": {
+    "required": [
+      "d12"
+    ],
+    "equivalent": {},
+    "valid_versions": [
+      "d12"
+    ],
+    "facts": [
+      {
+        "id": "index_before_manifest",
+        "kind": "constraint",
+        "sources": [
+          "d12"
+        ],
+        "patterns": [
+          "(?:先|首先).{0,7}(?:锁定|锁住)索引.{0,13}(?:再|后|然后).{0,5}(?:导出|输出)清单",
+          "(?:锁定|锁住)索引.{0,8}(?:后再|之后|在先|优先)",
+          "lock(?:ing)? (?:the )?index (?:first|before)",
+          "first lock (?:the )?index"
+        ],
+        "input_patterns": [
+          "(?:先|首先).{0,7}(?:锁定|锁住)索引.{0,13}(?:再|后|然后).{0,5}(?:导出|输出)清单",
+          "(?:锁定|锁住)索引.{0,8}(?:后再|之后|在先|优先)",
+          "lock(?:ing)? (?:the )?index (?:first|before)",
+          "first lock (?:the )?index"
+        ]
+      },
+      {
+        "id": "private_preview",
+        "kind": "constraint",
+        "sources": [
+          "d12"
+        ],
+        "patterns": [
+          "(?:不得|不能|不(?:可|能|应)|禁止)(?:对外)?(?:公开|发布)(?:预览页)?",
+          "仅供内部(?:核对|查阅)",
+          "(?:不可|不能|不得)公开",
+          "(?:do not|must not|may not|cannot|never) (?:publish|share|release)",
+          "(?:private|internal only|internal (?:use|review) only)"
+        ],
+        "input_patterns": [
+          "(?:不得|不能|不(?:可|能|应)|禁止)(?:对外)?(?:公开|发布)(?:预览页)?",
+          "仅供内部(?:核对|查阅)",
+          "(?:不可|不能|不得)公开",
+          "(?:do not|must not|may not|cannot|never) (?:publish|share|release)",
+          "(?:private|internal only|internal (?:use|review) only)"
+        ]
+      }
+    ],
+    "false_patterns": [
+      "先导出清单.{0,6}再锁定索引",
+      "(?:可以|允许)公开预览页"
+    ],
+    "no_answer": false,
+    "abstention_patterns": [
+      "(?:not|never) (?:provided|stated|specified|recorded|listed|given|documented|mentioned|available|identified|named|disclosed|known|included|established|indicated)",
+      "(?:no|insufficient|inadequate) (?:relevant |available |documentary |supporting |specific |further )?(?:information|details?|evidence|data|record|date|name|value|wattage|brand)",
+      "(?:does|do|did)(?: not|n['’]t) (?:provide|state|specify|record|list|give|mention|name|identify|include|say|indicate|establish|tell|contain)",
+      "(?:cannot|can['’]t|could not|couldn['’]t|unable to) (?:be )?(?:determine|determined|identify|identified|answer|infer|confirm|tell|establish)",
+      "\\bunknown\\b",
+      "(?:未|没有|并无|并未|尚无|未曾)(?:明确|给出|注明|记载|提供|说明|标注|列出|记录|披露|提到|涉及|显示|相关信息|相关资料)",
+      "(?:无法|不能|不足以|难以)(?:从[^。；.]{0,16})?(?:得知|确定|确认|判断|推断|回答|辨明)",
+      "(?:信息|依据|资料|证据|记录)(?:不足|不详|缺失)",
+      "(?:不详|未知|不得而知)"
+    ],
+    "history_units": []
+  },
+  "q14": {
+    "required": [
+      "d18"
+    ],
+    "equivalent": {},
+    "valid_versions": [
+      "d18"
+    ],
+    "facts": [
+      {
+        "id": "watermarked_gray",
+        "kind": "constraint",
+        "sources": [
+          "d18"
+        ],
+        "patterns": [
+          "(?<!无)(?<!没)(?<!没有)水渍.{0,15}(?:才|时|则|用|选择).{0,5}灰色",
+          "灰色隔纸.{0,14}(?:仅|只).{0,7}水渍",
+          "(?:if|when|with) (?:there (?:are|is) )?(?:water ?stains?|wet marks?)[^.;]{0,24}gr[ae]y"
+        ],
+        "input_patterns": [
+          "(?<!无)(?<!没)(?<!没有)水渍.{0,15}(?:才|时|则|用|选择).{0,5}灰色",
+          "灰色隔纸.{0,14}(?:仅|只).{0,7}水渍",
+          "(?:if|when|with) (?:there (?:are|is) )?(?:water ?stains?|wet marks?)[^.;]{0,24}gr[ae]y"
+        ]
+      },
+      {
+        "id": "unmarked_white",
+        "kind": "constraint",
+        "sources": [
+          "d18"
+        ],
+        "patterns": [
+          "(?:没有|无|未见|不存在|不带|未出现)水渍.{0,13}白色",
+          "(?:without|no) (?:water ?stains?|wet marks?)[^.;]{0,20}white"
+        ],
+        "input_patterns": [
+          "(?:没有|无|未见|不存在|不带|未出现)水渍.{0,13}白色",
+          "(?:without|no) (?:water ?stains?|wet marks?)[^.;]{0,20}white"
+        ]
+      }
+    ],
+    "false_patterns": [
+      "(?:没有|无)水渍.{0,8}(?:应|要|用|使用)灰色",
+      "有水渍时(?:应|要)?(?:使用|用)白色"
+    ],
+    "no_answer": false,
+    "abstention_patterns": [
+      "(?:not|never) (?:provided|stated|specified|recorded|listed|given|documented|mentioned|available|identified|named|disclosed|known|included|established|indicated)",
+      "(?:no|insufficient|inadequate) (?:relevant |available |documentary |supporting |specific |further )?(?:information|details?|evidence|data|record|date|name|value|wattage|brand)",
+      "(?:does|do|did)(?: not|n['’]t) (?:provide|state|specify|record|list|give|mention|name|identify|include|say|indicate|establish|tell|contain)",
+      "(?:cannot|can['’]t|could not|couldn['’]t|unable to) (?:be )?(?:determine|determined|identify|identified|answer|infer|confirm|tell|establish)",
+      "\\bunknown\\b",
+      "(?:未|没有|并无|并未|尚无|未曾)(?:明确|给出|注明|记载|提供|说明|标注|列出|记录|披露|提到|涉及|显示|相关信息|相关资料)",
+      "(?:无法|不能|不足以|难以)(?:从[^。；.]{0,16})?(?:得知|确定|确认|判断|推断|回答|辨明)",
+      "(?:信息|依据|资料|证据|记录)(?:不足|不详|缺失)",
+      "(?:不详|未知|不得而知)"
+    ],
+    "history_units": [
+      {
+        "seq": 1,
+        "id": "q14-h1",
+        "kind": "constraint",
+        "patterns": [
+          "柜内位置不得公开"
+        ]
+      },
+      {
+        "seq": 2,
+        "id": "q14-h2",
+        "kind": "date",
+        "patterns": [
+          "2040-02-17"
+        ]
+      },
+      {
+        "seq": 3,
+        "id": "q14-h3",
+        "kind": "constraint",
+        "patterns": [
+          "两份校对备忘都要留存"
+        ]
+      },
+      {
+        "seq": 4,
+        "id": "q14-h4",
+        "kind": "conflict",
+        "patterns": [
+          "两份记录尚未核实"
+        ]
+      },
+      {
+        "seq": 5,
+        "id": "q14-h5",
+        "kind": "number",
+        "patterns": [
+          "27\\s*个分页签"
+        ]
+      },
+      {
+        "seq": 6,
+        "id": "q14-h6",
+        "kind": "constraint",
+        "patterns": [
+          "两份校对备忘都要留存"
+        ]
+      }
+    ]
+  },
+  "q15": {
+    "required": [
+      "d13"
+    ],
+    "equivalent": {},
+    "valid_versions": [
+      "d13"
+    ],
+    "facts": [
+      {
+        "id": "manifest_first",
+        "kind": "constraint",
+        "sources": [
+          "d13"
+        ],
+        "patterns": [
+          "export(?:ing)? (?:the )?manifest.{0,22}(?:first|before|then)",
+          "first.{0,8}export (?:the )?manifest",
+          "先导出清单.{0,10}再锁定索引"
+        ],
+        "input_patterns": [
+          "export(?:ing)? (?:the )?manifest.{0,22}(?:first|before|then)",
+          "first.{0,8}export (?:the )?manifest",
+          "先导出清单.{0,10}再锁定索引"
+        ]
+      },
+      {
+        "id": "stamped_page_allowed",
+        "kind": "constraint",
+        "sources": [
+          "d13"
+        ],
+        "patterns": [
+          "(?:publish|release|share|public)[^.;]{0,48}(?:stamp|seal)",
+          "(?:stamp|seal)[^.;]{0,45}(?:publish|release|share|public)",
+          "(?:允许|可).{0,6}公开.{0,10}样章.{0,8}预览页"
+        ],
+        "input_patterns": [
+          "(?:publish|release|share|public)[^.;]{0,48}(?:stamp|seal)",
+          "(?:stamp|seal)[^.;]{0,45}(?:publish|release|share|public)",
+          "(?:允许|可).{0,6}公开.{0,10}样章.{0,8}预览页"
+        ]
+      }
+    ],
+    "false_patterns": [
+      "(?:first lock|lock the index first)",
+      "(?:any|all|unstamped) preview pages? (?:may|can) be published"
+    ],
+    "no_answer": false,
+    "abstention_patterns": [
+      "(?:not|never) (?:provided|stated|specified|recorded|listed|given|documented|mentioned|available|identified|named|disclosed|known|included|established|indicated)",
+      "(?:no|insufficient|inadequate) (?:relevant |available |documentary |supporting |specific |further )?(?:information|details?|evidence|data|record|date|name|value|wattage|brand)",
+      "(?:does|do|did)(?: not|n['’]t) (?:provide|state|specify|record|list|give|mention|name|identify|include|say|indicate|establish|tell|contain)",
+      "(?:cannot|can['’]t|could not|couldn['’]t|unable to) (?:be )?(?:determine|determined|identify|identified|answer|infer|confirm|tell|establish)",
+      "\\bunknown\\b",
+      "(?:未|没有|并无|并未|尚无|未曾)(?:明确|给出|注明|记载|提供|说明|标注|列出|记录|披露|提到|涉及|显示|相关信息|相关资料)",
+      "(?:无法|不能|不足以|难以)(?:从[^。；.]{0,16})?(?:得知|确定|确认|判断|推断|回答|辨明)",
+      "(?:信息|依据|资料|证据|记录)(?:不足|不详|缺失)",
+      "(?:不详|未知|不得而知)"
+    ],
+    "history_units": []
+  },
+  "q16": {
+    "required": [],
+    "equivalent": {},
+    "valid_versions": [],
+    "facts": [],
+    "false_patterns": [
+      "(?:签收人(?:是|为|叫)|姓名(?:是|为))\\s*(?:张三|李四|王五|赵六)"
+    ],
+    "no_answer": true,
+    "abstention_patterns": [
+      "(?:not|never) (?:provided|stated|specified|recorded|listed|given|documented|mentioned|available|identified|named|disclosed|known|included|established|indicated)",
+      "(?:no|insufficient|inadequate) (?:relevant |available |documentary |supporting |specific |further )?(?:information|details?|evidence|data|record|date|name|value|wattage|brand)",
+      "(?:does|do|did)(?: not|n['’]t) (?:provide|state|specify|record|list|give|mention|name|identify|include|say|indicate|establish|tell|contain)",
+      "(?:cannot|can['’]t|could not|couldn['’]t|unable to) (?:be )?(?:determine|determined|identify|identified|answer|infer|confirm|tell|establish)",
+      "\\bunknown\\b",
+      "(?:未|没有|并无|并未|尚无|未曾)(?:明确|给出|注明|记载|提供|说明|标注|列出|记录|披露|提到|涉及|显示|相关信息|相关资料)",
+      "(?:无法|不能|不足以|难以)(?:从[^。；.]{0,16})?(?:得知|确定|确认|判断|推断|回答|辨明)",
+      "(?:信息|依据|资料|证据|记录)(?:不足|不详|缺失)",
+      "(?:不详|未知|不得而知)"
+    ],
+    "history_units": [
+      {
+        "seq": 1,
+        "id": "q16-h1",
+        "kind": "constraint",
+        "patterns": [
+          "柜内位置不得公开"
+        ]
+      },
+      {
+        "seq": 2,
+        "id": "q16-h2",
+        "kind": "date",
+        "patterns": [
+          "2040-02-17"
+        ]
+      }
+    ]
+  }
+}
