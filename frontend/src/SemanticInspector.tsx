@@ -5,6 +5,31 @@ type Hit = {material_id: string | number; name: string; edition: string; languag
 type Receipt = {id: string; state: string; policy: string; model: string; items: Hit[]; used: number; budget: number; indexed_materials: number; unindexed_materials: number};
 const reasons: Record<string,string> = {selected:"已选入", edition_scope:"版次范围不适用", edition_mismatch:"指定版本不匹配", insufficient_relevance:"相关资料不足", weak_support:"相关性不足", budget_exceeded:"预算不足"};
 
+function PinSelection({receipt}:{receipt:Receipt}) {
+ const {api,project,role,navigate}=useWorkbench();
+ const [selected,setSelected]=useState<string[]>([]);
+ const [busy,setBusy]=useState(false);
+ const [error,setError]=useState("");
+ const available=receipt.items.filter(hit=>hit.selected);
+ if(!available.length || role==="viewer")return null;
+ async function freeze(){
+  setBusy(true);setError("");
+  try {
+   const sources=available.filter(h=>selected.includes(String(h.material_id))).map(h=>({
+    material_id:BigInt(h.material_id),sha256:h.sha256,range_start:h.range_start,range_end:h.range_end
+   }));
+   const snap=await api.post<{id:string|number}>("/projects/"+project+"/fixed-context-snapshots",{search_id:BigInt(receipt.id),sources});
+   navigate("agent",{snapshot:String(snap.id)});
+  }catch(e){setError(e instanceof Error?e.message:"固定摘录失败");}finally{setBusy(false);}
+ }
+ return <fieldset><legend>固定本轮会话来源</legend>{available.map(h=>{
+  const id=String(h.material_id);
+  return <label key={id}><input type="checkbox" checked={selected.includes(id)} onChange={e=>setSelected(e.target.checked?[...selected,id]:selected.filter(x=>x!==id))}/>
+   {h.name} · {h.edition} · 字节 [{h.range_start}, {h.range_end})</label>;
+ })}<button type="button" disabled={busy||!selected.length||selected.length>16} onClick={freeze}>固定摘录并打开会话</button>
+ {error && <p role="alert">{error}</p>}</fieldset>;
+}
+
 export function SemanticInspector() {
  const {api,project,role,page,navigate,params} = useWorkbench();
  const [query,setQuery]=useState("");
@@ -40,6 +65,7 @@ export function SemanticInspector() {
   {(error||saved.error) && <p role="alert">{error||saved.error}</p>}
   {result && <div className="stack"><p>准备记录 #{result.id} · {result.state} · {result.policy} · {result.model}</p>
    <p>已索引 {result.indexed_materials} 份，未索引 {result.unindexed_materials} 份。预算 {result.used}/{result.budget} 个测试计数单位。</p>
+   <PinSelection key={String(result.id)} receipt={result}/>
    {result.items.map(h=><details key={String(h.material_id)}><summary>{h.name} · {h.edition} · {reasons[h.reason]??h.reason}</summary>
     <p>材料 #{h.material_id} · {h.language} · 语义 {h.semantic.toFixed(3)} · 词法 {h.lexical.toFixed(3)} · 综合 {h.score.toFixed(3)}</p>
     {h.supporting_material_id && <p>同族同版的双语段落来自材料 #{h.supporting_material_id}，段落相似度 {h.passage_similarity?.toFixed(3)}。</p>}

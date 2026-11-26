@@ -22,8 +22,35 @@ func EnsureSchema(ctx context.Context, db *sql.DB) error {
 		return err
 	}
 	defer tx.Rollback()
-	if _, err = tx.ExecContext(ctx, `SELECT pg_advisory_xact_lock(hashtextextended('aegis:coreb:migration',0))`); err != nil {
+	if err = EnsureSchemaTx(ctx, tx); err != nil {
 		return err
+	}
+	return tx.Commit()
+}
+
+// EnsureSchemaTx installs Core-B inside the caller's migration transaction.
+func EnsureSchemaTx(ctx context.Context, tx *sql.Tx) error {
+	var err error
+	if _, err := tx.ExecContext(ctx, `SELECT pg_advisory_xact_lock(hashtextextended('aegis:coreb:migration',0))`); err != nil {
+		return err
+	}
+	var installed bool
+	if err = tx.QueryRowContext(ctx, `SELECT to_regclass('coreb_schema_marker') IS NOT NULL`).Scan(&installed); err != nil {
+		return err
+	}
+	if installed {
+		if err = CheckSchemaTx(ctx, tx); err != nil {
+			return fmt.Errorf("existing Core-B schema is incomplete: %w", err)
+		}
+		return nil
+	} else {
+		var partial bool
+		if err = tx.QueryRowContext(ctx, `SELECT EXISTS (SELECT 1 FROM pg_class WHERE relnamespace=current_schema()::regnamespace AND relname LIKE 'coreb_%' AND relkind IN ('r','p','v','m','S','f'))`).Scan(&partial); err != nil {
+			return err
+		}
+		if partial {
+			return errors.New("Core-B schema objects exist without coreb_schema_marker")
+		}
 	}
 	stmts := []string{
 		`CREATE TABLE IF NOT EXISTS coreb_schema_marker (singleton boolean PRIMARY KEY DEFAULT true CHECK(singleton), version integer NOT NULL CHECK(version=1))`,
@@ -61,25 +88,36 @@ func EnsureSchema(ctx context.Context, db *sql.DB) error {
 	if current != 1 {
 		return errors.New("unsupported Core-B schema version")
 	}
-	return tx.Commit()
+	return nil
 }
 
 // CheckSchema is read-only and is used by serve after the normal base check.
 func CheckSchema(ctx context.Context, db *sql.DB) error {
+	return checkCoreBSchema(ctx, db)
+}
+
+type corebSchemaQueryer interface {
+	QueryRowContext(context.Context, string, ...any) *sql.Row
+}
+
+func checkCoreBSchema(ctx context.Context, q corebSchemaQueryer) error {
 	var version int
-	if err := db.QueryRowContext(ctx, `SELECT version FROM aegis_version`).Scan(&version); err != nil {
+	if err := q.QueryRowContext(ctx, `SELECT version FROM aegis_version`).Scan(&version); err != nil {
 		return err
 	}
 	if version != 8 {
 		return fmt.Errorf("Core-B requires base schema 8, got %d", version)
 	}
 	var ok bool
-	err := db.QueryRowContext(ctx, `SELECT (SELECT version=1 FROM coreb_schema_marker WHERE singleton)
+	err := q.QueryRowContext(ctx, `SELECT (SELECT count(*)=1 AND min(version)=1 FROM coreb_schema_marker)
 	 AND to_regclass('coreb_manifests') IS NOT NULL AND to_regclass('coreb_manifest_requests') IS NOT NULL
 	 AND to_regclass('coreb_conversations') IS NOT NULL AND to_regclass('coreb_messages') IS NOT NULL
 	 AND to_regclass('coreb_invocations') IS NOT NULL
 	 AND EXISTS(SELECT 1 FROM pg_trigger WHERE tgname='retain_coreb_manifest' AND tgrelid='coreb_manifests'::regclass AND tgenabled IN ('O','A'))
-	 AND EXISTS(SELECT 1 FROM pg_trigger WHERE tgname='retain_coreb_message' AND tgrelid='coreb_messages'::regclass AND tgenabled IN ('O','A'))`).Scan(&ok)
+	 AND EXISTS(SELECT 1 FROM pg_trigger WHERE tgname='retain_coreb_message' AND tgrelid='coreb_messages'::regclass AND tgenabled IN ('O','A'))
+	 AND NOT EXISTS (SELECT FROM (VALUES ('coreb_invocations','source_refs'),('coreb_invocations','effective_messages'),('coreb_invocations','input_sha256'),('coreb_invocations','actor_generation'),('coreb_conversations','actor_generation')) AS required(tbl,col)
+	   WHERE NOT EXISTS (SELECT FROM information_schema.columns c WHERE c.table_schema=current_schema() AND c.table_name=required.tbl AND c.column_name=required.col AND c.is_nullable='NO'))
+	 AND EXISTS (SELECT 1 FROM pg_indexes WHERE schemaname=current_schema() AND indexname='coreb_one_pending_turn' AND indexdef LIKE 'CREATE UNIQUE INDEX%')`).Scan(&ok)
 	if err != nil {
 		return err
 	}

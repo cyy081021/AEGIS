@@ -1,0 +1,45 @@
+import assert from "node:assert/strict";
+import {createInterface} from "node:readline";
+import path from "node:path";
+import {chromium} from "playwright";
+
+const input=createInterface({input:process.stdin});
+const f=JSON.parse((await input[Symbol.asyncIterator]().next()).value);
+const browser=await chromium.launch(process.platform==="win32"?{executablePath:"C:/Program Files/Google/Chrome/Application/chrome.exe"}:{});
+const page=await browser.newPage({viewport:{width:1440,height:1000},locale:"zh-CN"});
+const errors=[];
+page.on("pageerror",e=>errors.push(e.message));
+const click=name=>page.getByRole("button",{name,exact:true}).click();
+try {
+ await page.goto(f.origin);
+ await page.getByLabel("访问令牌").fill(f.keys.owner);
+ await click("连接");
+ await page.getByRole("navigation").waitFor();
+ await page.goto(f.origin+"/#/context?project="+f.project);
+ await page.getByText("登记或更新材料索引",{exact:true}).click();
+ await page.getByLabel("索引材料").selectOption(String(f.material));
+ await page.getByLabel("手册族").fill("Atlas");
+ await page.getByLabel("资料版次").fill("1.2");await page.getByLabel("正文语言").fill("en");
+ await click("更新索引");await page.getByText(/^已登记/).waitFor();
+ await page.getByLabel("检索策略").selectOption("g8");
+ await page.getByLabel("文档检索问题").fill("Atlas 1.2 stores release notes as plain text.");
+ await click("准备多语言来源");
+ const group=page.getByRole("group",{name:"固定本轮会话来源"});
+ await group.waitFor();
+ assert.equal(await group.getByRole("button").isEnabled(),false);
+ await group.getByRole("checkbox").first().check();
+ await click("固定摘录并打开会话");
+ await page.getByText("本轮已固定 1 条摘录").waitFor();
+ await click("发布固定实例清单");await page.getByText("清单摘要",{exact:false}).waitFor();
+ await page.getByLabel("文档问题").fill("Which format does the pinned passage describe?");
+ await click("开始文档会话");
+ await page.locator("summary").filter({hasText:"succeeded"}).first().waitFor();
+ await page.reload();
+ await page.locator("summary").filter({hasText:"succeeded"}).first().click();
+ await click("查看调用输入");
+ await page.getByText(/固定来源快照 #/).waitFor();
+ await page.getByText(/已记录模型响应/).waitFor();
+ assert.deepEqual(errors,[]);
+ await page.screenshot({path:path.join(f.out,"fixed-input.png")});
+ console.log("PASS deliberate pin before sending, console draft, reload and invocation-to-snapshot provenance");
+} finally {await browser.close();input.close();process.stdin.destroy();}

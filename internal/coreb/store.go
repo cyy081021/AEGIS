@@ -49,8 +49,9 @@ type CreateRequest struct {
 		ID      int64 `json:"id"`
 		Version int64 `json:"version"`
 	} `json:"manifest"`
-	Message string            `json:"message"`
-	Refs    []agentconfig.Ref `json:"refs"`
+	Message           string            `json:"message"`
+	Refs              []agentconfig.Ref `json:"refs"`
+	ContextSnapshotID int64             `json:"context_snapshot_id,omitempty"`
 }
 type CreateResult struct {
 	ContractVersion int    `json:"contract_version"`
@@ -61,10 +62,11 @@ type CreateResult struct {
 	InvocationID    int64  `json:"invocation_id"`
 }
 type AppendRequest struct {
-	RequestKey string            `json:"request_key"`
-	Revision   int64             `json:"revision"`
-	Content    string            `json:"content"`
-	Refs       []agentconfig.Ref `json:"refs"`
+	RequestKey        string            `json:"request_key"`
+	Revision          int64             `json:"revision"`
+	Content           string            `json:"content"`
+	Refs              []agentconfig.Ref `json:"refs"`
+	ContextSnapshotID int64             `json:"context_snapshot_id,omitempty"`
 }
 type AppendResult struct {
 	ContractVersion int    `json:"contract_version"`
@@ -288,13 +290,8 @@ func (s Store) ReadManifest(ctx context.Context, p, id int64) (Manifest, error) 
 }
 
 func (s Store) Create(ctx context.Context, p int64, q CreateRequest) (CreateResult, error) {
-	if p <= 0 || !validKey(q.RequestKey) || q.Manifest.ID <= 0 || q.Manifest.Version <= 0 || strings.TrimSpace(q.Message) == "" || len([]rune(q.Message)) > 20000 || len(q.Refs) < 1 || len(q.Refs) > 16 {
+	if p <= 0 || !validKey(q.RequestKey) || q.Manifest.ID <= 0 || q.Manifest.Version <= 0 || strings.TrimSpace(q.Message) == "" || len([]rune(q.Message)) > 20000 || !validSourceChoice(q.ContextSnapshotID, q.Refs) {
 		return CreateResult{}, platform.ErrInvalid
-	}
-	for _, r := range q.Refs {
-		if r.Kind != "material" || r.ID <= 0 || r.Version != 0 {
-			return CreateResult{}, platform.ErrInvalid
-		}
 	}
 	fp, _, e := digest(q)
 	if e != nil {
@@ -350,7 +347,7 @@ func (s Store) Create(ctx context.Context, p int64, q CreateRequest) (CreateResu
 	if e = json.Unmarshal(snapRaw, &snap); e != nil {
 		return CreateResult{}, e
 	}
-	bound, e := agentconfig.Build(ctx, tx, p, agentconfig.Selector{Profile: prof, Version: ver}, q.Refs)
+	bound, e := bindTurn(ctx, tx, p, agentconfig.Selector{Profile: prof, Version: ver}, q.Refs, q.ContextSnapshotID)
 	if e != nil {
 		return CreateResult{}, e
 	}
@@ -372,7 +369,7 @@ func (s Store) Create(ctx context.Context, p int64, q CreateRequest) (CreateResu
 	if e = tx.QueryRowContext(ctx, `INSERT INTO coreb_messages(project_id,conversation_id,seq,role,content) VALUES($1,$2,1,'user',$3) RETURNING seq`, p, id, q.Message).Scan(&msg); e != nil {
 		return CreateResult{}, e
 	}
-	_, refsRaw, e := digest(q.Refs)
+	_, refsRaw, e := digest(bound.Sources)
 	if e != nil {
 		return CreateResult{}, e
 	}
@@ -380,7 +377,10 @@ func (s Store) Create(ctx context.Context, p int64, q CreateRequest) (CreateResu
 	if e != nil {
 		return CreateResult{}, platform.ErrInvalid
 	}
-	if e = tx.QueryRowContext(ctx, `INSERT INTO coreb_invocations(project_id,conversation_id,request_key,fingerprint,user_seq,source_count,source_refs,state,context_digest,provider,model,prompt,user_data,effective_messages,input_sha256,actor_generation,model_generation,grant_generation) VALUES($1,$2,$3,$4,$5,$6,$7::jsonb,'accepted',$8,$9,$10,$11,$12,$13,$14,$15,$16,$17) RETURNING id`, p, id, q.RequestKey, fp, msg, len(q.Refs), string(refsRaw), bound.Digest, bound.Provider, bound.Model, bound.System, bound.Data, string(effective), inputDigest, actorGen, modelGen, gen).Scan(&inv); e != nil {
+	if e = tx.QueryRowContext(ctx, `INSERT INTO coreb_invocations(project_id,conversation_id,request_key,fingerprint,user_seq,source_count,source_refs,state,context_digest,provider,model,prompt,user_data,effective_messages,input_sha256,actor_generation,model_generation,grant_generation) VALUES($1,$2,$3,$4,$5,$6,$7::jsonb,'accepted',$8,$9,$10,$11,$12,$13,$14,$15,$16,$17) RETURNING id`, p, id, q.RequestKey, fp, msg, len(bound.Sources), string(refsRaw), bound.Digest, bound.Provider, bound.Model, bound.System, bound.Data, string(effective), inputDigest, actorGen, modelGen, gen).Scan(&inv); e != nil {
+		return CreateResult{}, e
+	}
+	if e = recordBinding(ctx, tx, p, inv, q.ContextSnapshotID); e != nil {
 		return CreateResult{}, e
 	}
 	if _, e = tx.ExecContext(ctx, `UPDATE coreb_conversations SET next_seq=2,revision=2 WHERE project_id=$1 AND id=$2`, p, id); e != nil {
@@ -501,13 +501,8 @@ func (s Store) Read(ctx context.Context, p, id int64) (Conversation, error) {
 }
 
 func (s Store) Append(ctx context.Context, p, id int64, q AppendRequest) (AppendResult, error) {
-	if p <= 0 || id <= 0 || !validKey(q.RequestKey) || q.Revision <= 0 || strings.TrimSpace(q.Content) == "" || len([]rune(q.Content)) > 20000 || len(q.Refs) < 1 || len(q.Refs) > 16 {
+	if p <= 0 || id <= 0 || !validKey(q.RequestKey) || q.Revision <= 0 || strings.TrimSpace(q.Content) == "" || len([]rune(q.Content)) > 20000 || !validSourceChoice(q.ContextSnapshotID, q.Refs) {
 		return AppendResult{}, platform.ErrInvalid
-	}
-	for _, r := range q.Refs {
-		if r.Kind != "material" || r.ID <= 0 || r.Version != 0 {
-			return AppendResult{}, platform.ErrInvalid
-		}
 	}
 	fp, _, e := digest(q)
 	if e != nil {
@@ -587,7 +582,7 @@ func (s Store) Append(ctx context.Context, p, id int64, q AppendRequest) (Append
 	if e = json.Unmarshal(snapRaw, &snap); e != nil {
 		return AppendResult{}, e
 	}
-	bound, e := agentconfig.Build(ctx, tx, p, agentconfig.Selector{Profile: prof, Version: manifestVersion}, q.Refs)
+	bound, e := bindTurn(ctx, tx, p, agentconfig.Selector{Profile: prof, Version: manifestVersion}, q.Refs, q.ContextSnapshotID)
 	if e != nil {
 		return AppendResult{}, e
 	}
@@ -605,7 +600,7 @@ func (s Store) Append(ctx context.Context, p, id int64, q AppendRequest) (Append
 	if e = tx.QueryRowContext(ctx, `INSERT INTO coreb_messages(project_id,conversation_id,seq,role,content) VALUES($1,$2,$3,'user',$4) RETURNING seq`, p, id, seq, q.Content).Scan(&msg); e != nil {
 		return AppendResult{}, e
 	}
-	_, refsRaw, e := digest(q.Refs)
+	_, refsRaw, e := digest(bound.Sources)
 	if e != nil {
 		return AppendResult{}, e
 	}
@@ -613,7 +608,10 @@ func (s Store) Append(ctx context.Context, p, id int64, q AppendRequest) (Append
 	if e != nil {
 		return AppendResult{}, platform.ErrInvalid
 	}
-	if e = tx.QueryRowContext(ctx, `INSERT INTO coreb_invocations(project_id,conversation_id,request_key,fingerprint,user_seq,source_count,source_refs,state,context_digest,provider,model,prompt,user_data,effective_messages,input_sha256,actor_generation,model_generation,grant_generation) VALUES($1,$2,$3,$4,$5,$6,$7::jsonb,'accepted',$8,$9,$10,$11,$12,$13,$14,$15,$16,$17) RETURNING id`, p, id, q.RequestKey, fp, msg, len(q.Refs), string(refsRaw), bound.Digest, bound.Provider, bound.Model, bound.System, bound.Data, string(effective), inputDigest, actorGen, modelGen, gen).Scan(&inv); e != nil {
+	if e = tx.QueryRowContext(ctx, `INSERT INTO coreb_invocations(project_id,conversation_id,request_key,fingerprint,user_seq,source_count,source_refs,state,context_digest,provider,model,prompt,user_data,effective_messages,input_sha256,actor_generation,model_generation,grant_generation) VALUES($1,$2,$3,$4,$5,$6,$7::jsonb,'accepted',$8,$9,$10,$11,$12,$13,$14,$15,$16,$17) RETURNING id`, p, id, q.RequestKey, fp, msg, len(bound.Sources), string(refsRaw), bound.Digest, bound.Provider, bound.Model, bound.System, bound.Data, string(effective), inputDigest, actorGen, modelGen, gen).Scan(&inv); e != nil {
+		return AppendResult{}, e
+	}
+	if e = recordBinding(ctx, tx, p, inv, q.ContextSnapshotID); e != nil {
 		return AppendResult{}, e
 	}
 	revision++

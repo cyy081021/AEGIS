@@ -14,7 +14,7 @@ from http_fixture import Client,must
 from migration_v4 import blob_backup
 import runtime_v030 as local
 
-def exercise(tmp,dsn,sql,url):
+def exercise(tmp,dsn,sql,url,out):
     binary,env,tokens=local.setup(tmp,dsn)
     env["AEGIS_EMBEDDING_URL"]=url
     with service(binary,env) as origin:
@@ -93,9 +93,13 @@ def exercise(tmp,dsn,sql,url):
         stats[conc]["ops_per_s"]=len(times)/sum(x["wall_s"] for x in cells)
     evidence=dict(corpus_size=2,rounds=3,postgres=sql("SHOW server_version"),host=platform.platform(),timings=raw,summary=stats,
         checks=["index-update","scope","explicit-edition","current","historical","budget","member-generation","audit-rollback","restart","bundle-restore"])
-    (ROOT/"docs/verification/core-a3/http-regression.json").write_text(json.dumps(evidence,indent=2)+"\n")
+    out.write_text(json.dumps(evidence,indent=2)+"\n")
     print(json.dumps(stats))
 
 if __name__=="__main__":
+    import argparse
+    ap=argparse.ArgumentParser()
+    ap.add_argument("--out",type=Path,default=ROOT/"docs/verification/core-a3/http-regression.json")
+    opts=ap.parse_args()
     with tempfile.TemporaryDirectory(dir="/tmp") as folder,database(Path(folder)) as (dsn,sql,_),encoder() as url:
-        exercise(Path(folder),dsn,sql,url)
+        exercise(Path(folder),dsn,sql,url,opts.out)

@@ -26,6 +26,13 @@ func CurrentVersion() int { return len(steps) }
 // Init applies every outstanding version in one transaction.
 // It is safe to call repeatedly.
 func Init(ctx context.Context, db *sql.DB) error {
+	return InitWith(ctx, db, nil)
+}
+
+// InitWith applies the base schema and semantic v1, then runs an optional
+// extension installer before committing. The callback shares the base schema's
+// transaction so a later component failure rolls back the entire upgrade.
+func InitWith(ctx context.Context, db *sql.DB, install func(context.Context, *sql.Tx) error) error {
 	tx, err := db.BeginTx(ctx, nil)
 	if err != nil {
 		return err
@@ -80,6 +87,11 @@ func Init(ctx context.Context, db *sql.DB) error {
 	}
 	if err = checkSchema(ctx, tx); err != nil {
 		return err
+	}
+	if install != nil {
+		if err = install(ctx, tx); err != nil {
+			return err
+		}
 	}
 	return tx.Commit()
 }

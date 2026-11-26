@@ -82,6 +82,7 @@ func New(c Catalog, jobs Workflows, events EventReader, actors Identities, db *s
 	registerCoreWorkflow(add, db, blobs)
 	registerCoreContext(add, db, blobs)
 	registerSemantic(add, db)
+	registerFixedContext(add, db)
 	registerFactoryViews(add, db)
 	registerConversationLedger(add, db)
 	coreStore := coreb.Store{DB: db}

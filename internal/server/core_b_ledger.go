@@ -142,14 +142,33 @@ func registerConversationLedger(add routeAdder, db *sql.DB) {
 		var refs json.RawMessage
 		var hash, state, provider, model, sourceDigest string
 		var conv, seq int64
-		err = tx.QueryRowContext(ctx, `SELECT c.id,i.user_seq,i.state,i.input_sha256,i.effective_messages,i.source_refs,i.provider,i.model,i.context_digest
+		var dispatched bool
+		var snapshotID sql.NullInt64
+		var snapshotDigest sql.NullString
+		err = tx.QueryRowContext(ctx, `SELECT c.id,i.user_seq,i.state,i.input_sha256,i.effective_messages,i.source_refs,i.provider,i.model,i.context_digest,s.id,s.digest,
+    EXISTS(SELECT FROM audit_events a WHERE a.project_id=i.project_id AND a.object_id=i.id AND a.action='coreb.invocation.dispatch')
   FROM coreb_invocations i JOIN coreb_conversations c ON (c.project_id,c.id)=(i.project_id,i.conversation_id)
   JOIN project_member_epochs e ON (e.project_id,e.actor,e.generation)=(c.project_id,c.actor,i.actor_generation) AND e.present
-  WHERE i.project_id=$1 AND i.id=$2 AND c.actor=$3`, p, id, platform.Actor(ctx)).Scan(&conv, &seq, &state, &hash, &messages, &refs, &provider, &model, &sourceDigest)
+  LEFT JOIN fixed_context_invocations b ON (b.project_id,b.invocation_id)=(i.project_id,i.id)
+  LEFT JOIN fixed_context_snapshots s ON (s.project_id,s.id,s.actor,s.generation)=(b.project_id,b.snapshot_id,c.actor,i.actor_generation)
+  WHERE i.project_id=$1 AND i.id=$2 AND c.actor=$3`, p, id, platform.Actor(ctx)).Scan(&conv, &seq, &state, &hash, &messages, &refs, &provider, &model, &sourceDigest, &snapshotID, &snapshotDigest, &dispatched)
 		if err != nil {
 			return nil, err
 		}
-		return map[string]any{"contract_version": 1, "id": id, "conversation_id": conv, "user_seq": seq, "state": state, "input_sha256": hash,
-			"effective_messages": json.RawMessage(messages), "effective_messages_utf8": messages, "source_refs": refs, "provider": provider, "model": model, "context_digest": sourceDigest}, tx.Commit()
+		out := map[string]any{"contract_version": 1, "id": id, "conversation_id": conv, "user_seq": seq, "state": state, "input_sha256": hash,
+			"effective_messages": json.RawMessage(messages), "effective_messages_utf8": messages, "source_refs": refs, "provider": provider, "model": model, "context_digest": sourceDigest}
+		stage := "prepared"
+		if dispatched {
+			stage = "dispatch_checkpoint"
+		}
+		if state == "succeeded" || state == "refused" || state == "invalid_output" {
+			stage = "response_recorded"
+		}
+		out["input_evidence"] = stage
+		if snapshotID.Valid {
+			out["context_snapshot_id"] = snapshotID.Int64
+			out["context_snapshot_digest"] = snapshotDigest.String
+		}
+		return out, tx.Commit()
 	})
 }

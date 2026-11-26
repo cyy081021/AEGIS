@@ -38,7 +38,7 @@ try {
   await page.getByText(new RegExp("复核 #" + fixture.review + "$")).first().waitFor();
   await capture("workflow-restored.png");
   await page.goto(url("context"));
-  await page.getByLabel("检索问题").fill("Atlas");
+  await page.getByLabel("检索问题", {exact:true}).fill("Atlas");
   await page.getByLabel("固定来源材料").selectOption([String(fixture.material)]);
   await click("准备并保存快照");
   await status("prepared");
