@@ -3,7 +3,6 @@ import argparse
 from concurrent.futures import ThreadPoolExecutor
 import json
 import math
-import os
 from pathlib import Path
 import platform
 import tempfile
@@ -76,11 +75,11 @@ def exercise(tmp,dsn,sql,restart,out):
                         rid=row['run_id']
                         cps=json.loads(sql(f"""SELECT jsonb_agg(jsonb_build_object('step',step_key,'attempt',attempt,
                             'commit_ms',extract(epoch FROM (pg_xact_commit_timestamp(xmin)-created_at))*1000) ORDER BY step_key) FROM workflow_checkpoints WHERE run_id={rid}"""))
-                        claims=json.loads(sql(f"""SELECT coalesce(jsonb_agg(jsonb_build_object('job_id',job_id,'claim_ms',ms) ORDER BY job_id),'[]') FROM
-                            (SELECT job_id,extract(epoch FROM (min(at) FILTER(WHERE state='running')-
+                        claims=json.loads(sql(f"""SELECT coalesce(jsonb_agg(jsonb_build_object('job_id',job_id,'claim_ms',ms,'claim_count',claim_count) ORDER BY job_id),'[]') FROM
+                            (SELECT job_id,count(*) FILTER(WHERE state='running') claim_count,extract(epoch FROM (min(at) FILTER(WHERE state='running')-
                             min(pg_xact_commit_timestamp(xmin)) FILTER(WHERE state='queued')))*1000 ms FROM bench_job_log WHERE run_id={rid} GROUP BY job_id) t"""))
                         assert len(cps)==size and len({c['step'] for c in cps})==size and all(x["attempt"]==1 for x in cps),cps
-                        assert len(claims)==size-1 and all(x["claim_ms"] is not None and x["claim_ms"]>=0 for x in claims),claims
+                        assert len(claims)==size-1 and all(x["claim_count"]==1 and x["claim_ms"] is not None and x["claim_ms"]>=0 for x in claims),claims
                         all_claim.extend(q["claim_ms"] for q in claims)
                         all_commits.extend(q["commit_ms"] for q in cps)
                         row.update(size=size,concurrency=concurrency,round=rep+1,checkpoints=cps,claims=claims)

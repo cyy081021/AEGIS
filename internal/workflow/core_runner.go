@@ -53,38 +53,51 @@ func (c *Core) RunOnce(ctx context.Context) error {
 	if c == nil || c.DB == nil {
 		return platform.ErrInvalid
 	}
-	rows, err := c.DB.QueryContext(ctx, `SELECT project_id,id FROM workflow_runs WHERE state IN ('queued','running','cancelling') ORDER BY updated_at,project_id,id LIMIT 100`)
-	if err != nil {
-		return err
+	const pageSize = 100
+	type runRef struct {
+		project, id int64
+		updated     time.Time
 	}
-	type runRef struct{ project, id int64 }
-	refs := []runRef{}
-	for rows.Next() {
-		var x runRef
-		if err = rows.Scan(&x.project, &x.id); err != nil {
-			rows.Close()
+	var cursor runRef
+	for {
+		rows, err := c.DB.QueryContext(ctx, `SELECT r.project_id,r.id,r.updated_at FROM workflow_runs r
+			JOIN members m ON m.project_id=r.project_id AND m.actor=$1 AND m.role IN ('owner','editor')
+			WHERE r.state IN ('queued','running','cancelling') AND (r.updated_at,r.id)>($2,$3)
+			ORDER BY r.updated_at,r.id LIMIT $4`, platform.Actor(ctx), cursor.updated, cursor.id, pageSize)
+		if err != nil {
 			return err
 		}
-		refs = append(refs, x)
-	}
-	if err = rows.Err(); err != nil {
+		var refs []runRef
+		for rows.Next() {
+			var ref runRef
+			if err = rows.Scan(&ref.project, &ref.id, &ref.updated); err != nil {
+				rows.Close()
+				return err
+			}
+			refs = append(refs, ref)
+		}
+		err = rows.Err()
 		rows.Close()
-		return err
-	}
-	rows.Close()
-	for _, x := range refs {
-		progressed, e := c.advanceRun(ctx, x.project, x.id)
-		if e != nil {
+		if err != nil {
+			return err
+		}
+		for _, ref := range refs {
+			progressed, e := c.advanceRun(ctx, ref.project, ref.id)
 			if errors.Is(e, platform.ErrForbidden) || errors.Is(e, platform.ErrConflict) || errors.Is(e, sql.ErrNoRows) {
 				continue
 			}
-			return e
+			if e != nil {
+				return e
+			}
+			if progressed {
+				return nil
+			}
 		}
-		if progressed {
+		if len(refs) < pageSize {
 			return nil
 		}
+		cursor = refs[len(refs)-1]
 	}
-	return nil
 }
 
 type coreRun struct {
@@ -175,8 +188,11 @@ func (c *Core) advanceRun(ctx context.Context, p, runID int64) (bool, error) {
 	}
 	// Pure read steps can be retried with the same fixed inputs after their
 	// short database lease expires. They never call an external provider.
-	err = tx.QueryRowContext(ctx, `SELECT step_key,kind,state,generation,current_attempt,revision,needs FROM workflow_steps WHERE project_id=$1 AND run_id=$2 AND state='running' AND kind<>'document.checksum@1' AND lease_until<=clock_timestamp() ORDER BY step_key LIMIT 1 FOR UPDATE`, p, runID).Scan(&s.key, &s.kind, &s.state, &s.generation, &s.attempt, &s.revision, &s.needsJSON)
+	err = tx.QueryRowContext(ctx, `SELECT step_key,kind,state,generation,current_attempt,revision,needs FROM workflow_steps WHERE project_id=$1 AND run_id=$2 AND state='running' AND kind<>'document.checksum@1' AND (lease_until<=clock_timestamp() OR kind='human.review_gate@1') ORDER BY step_key LIMIT 1 FOR UPDATE`, p, runID).Scan(&s.key, &s.kind, &s.state, &s.generation, &s.attempt, &s.revision, &s.needsJSON)
 	if err == nil {
+		if s.kind == "human.review_gate@1" {
+			return openDocumentGate(ctx, tx, p, runID, s)
+		}
 		// Fence the expired executor before starting a new attempt. Reusing its
 		// attempt and generation lets a slow pre-expiry worker win the checkpoint
 		// CAS after this worker has taken over.
@@ -227,6 +243,9 @@ func (c *Core) advanceRun(ctx context.Context, p, runID int64) (bool, error) {
 	}
 	if _, err = tx.ExecContext(ctx, `INSERT INTO workflow_step_attempts(project_id,run_id,step_key,attempt,state,actor,actor_generation,step_generation) VALUES($1,$2,$3,$4,'running',$5,$6,$7)`, p, runID, s.key, nextAttempt, SchedulerActor, r.generation, s.generation); err != nil {
 		return false, err
+	}
+	if s.kind == "human.review_gate@1" {
+		return openDocumentGate(ctx, tx, p, runID, s)
 	}
 	if s.kind == "document.checksum@1" {
 		var jobID int64
@@ -392,46 +411,6 @@ func (c *Core) executeDirect(ctx context.Context, p, runID int64, r coreRun, s c
 		out = map[string]any{"cited_excerpt": map[string]any{"context_snapshot_id": receipt.ID, "items": refs, "extractor": "contextmanager@1"}}
 	case "evidence.propose_link@1":
 		out = map[string]any{"evidence_proposal": map[string]any{"status": "draft", "material_id": r.material, "sources": evidenceSources, "verified_material": inputs["verified_material"], "cited_excerpt": inputs["cited_excerpt"], "note": "proposed association; no evidence link was created"}}
-	case "human.review_gate@1":
-		tx, err = c.DB.BeginTx(ctx, nil)
-		if err != nil {
-			return err
-		}
-		defer tx.Rollback()
-		if err = platform.Authorize(ctx, tx, p, "editor"); err != nil {
-			return err
-		}
-		gen, err = platform.MemberEpoch(ctx, tx, p, r.actor, "editor")
-		if err != nil || gen != r.generation {
-			if err != nil {
-				return err
-			}
-			return platform.ErrForbidden
-		}
-		var runState, stepState string
-		var stepGen, stepAttempt int64
-		if err = tx.QueryRowContext(ctx, "SELECT state FROM workflow_runs WHERE project_id=$1 AND id=$2 FOR UPDATE", p, runID).Scan(&runState); err != nil {
-			return err
-		}
-		if err = tx.QueryRowContext(ctx, "SELECT state,generation,current_attempt FROM workflow_steps WHERE project_id=$1 AND run_id=$2 AND step_key=$3 FOR UPDATE", p, runID, s.key).Scan(&stepState, &stepGen, &stepAttempt); err != nil {
-			return err
-		}
-		if (runState != "running" && runState != "queued") || stepState != "running" || stepGen != s.generation || stepAttempt != attempt {
-			return platform.ErrConflict
-		}
-		if _, err = tx.ExecContext(ctx, `UPDATE workflow_steps SET state='waiting_review',lease_until=NULL,revision=revision+1 WHERE project_id=$1 AND run_id=$2 AND step_key=$3 AND state='running' AND current_attempt=$4`, p, runID, s.key, attempt); err != nil {
-			return err
-		}
-		if _, err = tx.ExecContext(ctx, `UPDATE workflow_step_attempts SET state='succeeded',finished_at=clock_timestamp() WHERE project_id=$1 AND run_id=$2 AND step_key=$3 AND attempt=$4 AND state='running'`, p, runID, s.key, attempt); err != nil {
-			return err
-		}
-		if _, err = tx.ExecContext(ctx, `UPDATE workflow_runs SET state='waiting_review',revision=revision+1,updated_at=clock_timestamp() WHERE project_id=$1 AND id=$2`, p, runID); err != nil {
-			return err
-		}
-		if err = platform.Audit(ctx, tx, p, "workflow.gate.ready", runID); err != nil {
-			return err
-		}
-		return tx.Commit()
 	default:
 		return platform.ErrInvalid
 	}
@@ -468,6 +447,35 @@ func (c *Core) executeDirect(ctx context.Context, p, runID int64, r coreRun, s c
 		return err
 	}
 	return tx.Commit()
+}
+
+// Open the human gate in the transaction that recorded its attempt. A crash
+// can leave the step ready or the gate visible, never half-published.
+func openDocumentGate(ctx context.Context, tx *sql.Tx, project, run int64, step coreStep) (bool, error) {
+	result, err := tx.ExecContext(ctx, `UPDATE workflow_steps SET state='waiting_review',lease_until=NULL,revision=revision+1
+		WHERE project_id=$1 AND run_id=$2 AND step_key=$3 AND current_attempt=$4 AND generation=$5 AND state='running'`,
+		project, run, step.key, step.attempt, step.generation)
+	if err != nil {
+		return false, err
+	}
+	n, err := result.RowsAffected()
+	if err != nil {
+		return false, err
+	}
+	if n != 1 {
+		return false, platform.ErrConflict
+	}
+	if _, err = tx.ExecContext(ctx, `UPDATE workflow_step_attempts SET state='succeeded',finished_at=clock_timestamp()
+		WHERE project_id=$1 AND run_id=$2 AND step_key=$3 AND attempt=$4 AND state='running'`, project, run, step.key, step.attempt); err != nil {
+		return false, err
+	}
+	if _, err = tx.ExecContext(ctx, `UPDATE workflow_runs SET state='waiting_review',revision=revision+1,updated_at=clock_timestamp() WHERE project_id=$1 AND id=$2`, project, run); err != nil {
+		return false, err
+	}
+	if err = platform.Audit(ctx, tx, project, "workflow.gate.ready", run); err != nil {
+		return false, err
+	}
+	return true, tx.Commit()
 }
 
 func readStepInputs(ctx context.Context, tx *sql.Tx, p, runID int64, needsJSON []byte) (map[string]any, error) {

@@ -11,7 +11,7 @@ from core_a_fixtures import (DEFINITION, await_run, context_request, grant_sched
                              material_ref, publish, validate)
 from http_fixture import Client, must
 from migration_v4 import reviewed_fixture
-from research_acceptance import check, prepare, node
+from research_acceptance import BODY, check, node
 import runtime_v030 as local
 
 def repeated(fn):
@@ -42,7 +42,8 @@ def exercise(tmp,dsn,sql,restart):
     with service(exe,env) as base:
         api=Client(base,tokens)
         p,material,paths=reviewed_fixture(api)
-        other,foreign,_=prepare(api)
+        other,foreign,other_paths=reviewed_fixture(api)
+        foreign_review=must(api,"viewer","GET",next(u for u in other_paths if u.endswith("/reviews")))["items"][0]["id"]
         grant_scheduler(api,p)
         # An immutable old judgment must survive both successful and returned gates.
         judgments=[u for u in paths if "/findings/" in u]
@@ -78,8 +79,9 @@ def exercise(tmp,dsn,sql,restart):
         check(receipts[0]["state"],"ready")
         check(sql("SELECT count(*) FROM agent_model_invocations"),"0")
         must(api,"editor","POST",p+"/context-snapshots",dict(req,query="different"),409)
-        status,_=api.request("editor","POST",p+"/context-snapshots",context_request([material_ref(foreign,"invalid")],"foreign"))
-        assert status in (400,404),status
+        # The digest and foreign ID are valid and this identity belongs to both projects.
+        must(api,"editor","POST",p+"/context-snapshots",context_request([material_ref(foreign,BODY.decode())],"foreign"),404)
+        check(sql("SELECT count(*) FROM context_snapshots WHERE request_key='foreign'"),"0")
         must(api,"outside","GET",p+f"/context-snapshots/{snap}",expected=403)
         must(api,"editor","GET",other+f"/context-snapshots/{snap}",expected=404)
         # Previous snapshot policy remains private to its preparing membership generation.
@@ -130,10 +132,11 @@ def exercise(tmp,dsn,sql,restart):
         check(v2["version"],2)
         check(fixed["digest"],must(api,"viewer","GET",p+f"/workflow-definitions/{defn['id']}/versions/1")["digest"])
     restart()
-    # Crash on either side of the Job durable completion. Only this disposable process is killed.
+    # Terminate the service while a specific transaction is parked in the disposable DB.
     for label,table,event,clause in (
             ("binding","jobs","UPDATE","NEW.managed_run_id IS NOT NULL AND NEW.state='running'"),
-            ("completed_job","workflow_checkpoints","INSERT","NEW.step_key='verify'")):
+            ("completed_job","workflow_checkpoints","INSERT","NEW.step_key='verify'"),
+            ("opening_gate","workflow_runs","UPDATE","NEW.state='waiting_review' AND OLD.state='running'")):
         sql(f"""CREATE FUNCTION hold_{label}() RETURNS trigger LANGUAGE plpgsql AS $$
             BEGIN PERFORM pg_sleep(30); RETURN NEW; END $$;
             CREATE TRIGGER hold_{label} BEFORE {event} ON {table} FOR EACH ROW WHEN ({clause}) EXECUTE FUNCTION hold_{label}()""")
@@ -141,7 +144,14 @@ def exercise(tmp,dsn,sql,restart):
             with service(exe,boot):
                 until(sql,"SELECT count(*)>0 FROM pg_stat_activity WHERE wait_event='PgSleep'","t")
                 print("OBSERVED recoverable crash boundary "+label,flush=True)
-        finally: sql(f"DROP TRIGGER hold_{label} ON {table}")
+        finally:
+            # The service has exited. Abort only its parked PostgreSQL session
+            # to finish disconnect cleanup immediately instead of waiting 30 s.
+            sql("SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE datname=current_database() AND wait_event='PgSleep'")
+            sql(f"DROP TRIGGER hold_{label} ON {table}")
+        if label=="opening_gate":
+            check(sql(f"SELECT count(*) FROM workflow_step_attempts WHERE run_id={int(rid)} AND step_key='review'"),"0")
+            check(sql(f"SELECT count(*) FROM workflow_gate_decisions WHERE run_id={int(rid)}"),"0")
     with service(exe,boot) as base:
         api=Client(base,tokens)
         run=await_run(api,p,rid,["waiting_review"])
@@ -157,6 +167,7 @@ def exercise(tmp,dsn,sql,restart):
         assert str(old_review["link_id"]) in [row["link_id"] for row in pins["observation_links"]]
         data={"decision":"accept","expected_revision":run["revision"],"request_key":"signed-by-owner","review_id":str(old_review["id"]),"rationale":"Both document references checked"}
         must(api,"editor","POST",gate,data,403)
+        must(api,"owner","POST",gate,dict(data,review_id=str(foreign_review)),409)
         outside=pins["review_candidates"][0]
         assert outside["goal_version"]==1 and outside["conclusion_version"]==1
         must(api,"owner","POST",gate,dict(data,review_id="9000000"),409)
