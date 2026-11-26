@@ -1,4 +1,5 @@
 import { CorePanel } from "../CoreA";
+import { DocumentConversation } from "../DocumentConversation";
 import {
   useEffect,
   useMemo,
@@ -655,6 +656,7 @@ function SessionPage() {
           <Button onClick={() => navigate("workflows")}>查看工作流目录</Button>
         }
       />
+      <DocumentConversation key={project+":"+actor} profiles={profiles} materials={materials}/>
       <Panel title="发起档案分析草稿">
         <PageError
           error={workError || materialError || artifactError || profileError}

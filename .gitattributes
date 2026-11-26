@@ -30,3 +30,9 @@ docs/verification/core-a2/**/*.gz binary
 docs/verification/core-a2/**/*.png binary
 docs/verification/core-a2/**/*.json whitespace=trailing-space,cr-at-eol
 integration/core_a2*.py text eol=lf
+
+docs/verification/core-b/** -text
+docs/verification/core-b/**/*.log -whitespace
+docs/verification/core-b/**/*.gz binary
+docs/verification/core-b/**/*.png binary
+integration/core_b*.py text eol=lf

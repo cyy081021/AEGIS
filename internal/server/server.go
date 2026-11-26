@@ -17,6 +17,7 @@ import (
 	"github.com/cyy081021/AEGIS/internal/agentruntime"
 	"github.com/cyy081021/AEGIS/internal/artifact"
 	"github.com/cyy081021/AEGIS/internal/catalog"
+	"github.com/cyy081021/AEGIS/internal/coreb"
 	"github.com/cyy081021/AEGIS/internal/execution"
 	"github.com/cyy081021/AEGIS/internal/platform"
 	"github.com/cyy081021/AEGIS/internal/workflow"
@@ -45,7 +46,7 @@ type routeAdder func(string, int, endpoint)
 
 var errSystemUnavailable = errors.New("service database unavailable")
 
-func New(c Catalog, jobs Workflows, events EventReader, actors Identities, db *sql.DB, manager *execution.Manager, blobs artifact.Store, archive *agentruntime.Manager, deployment Deployment) http.Handler {
+func New(c Catalog, jobs Workflows, events EventReader, actors Identities, db *sql.DB, manager *execution.Manager, blobs artifact.Store, archive *agentruntime.Manager, deployment Deployment, coreStores ...coreb.Store) http.Handler {
 	mux := http.NewServeMux()
 	add := func(pattern string, status int, fn endpoint) {
 		mux.HandleFunc(pattern, func(w http.ResponseWriter, r *http.Request) {
@@ -80,6 +81,15 @@ func New(c Catalog, jobs Workflows, events EventReader, actors Identities, db *s
 	registerProjectViews(add, db)
 	registerCoreWorkflow(add, db, blobs)
 	registerCoreContext(add, db, blobs)
+	registerFactoryViews(add, db)
+	registerConversationLedger(add, db)
+	coreStore := coreb.Store{DB: db}
+	if len(coreStores) > 0 {
+		coreStore = coreStores[0]
+	} else {
+		coreStore.Init()
+	}
+	registerCoreB(add, coreStore)
 	registerGraphs(add, db)
 	registerFindings(add, db)
 	add("POST /v1/projects", 201, func(r *http.Request) (any, error) {

@@ -21,6 +21,7 @@ import (
 	"github.com/cyy081021/AEGIS/internal/bootstrap"
 	"github.com/cyy081021/AEGIS/internal/catalog"
 	"github.com/cyy081021/AEGIS/internal/checktool"
+	"github.com/cyy081021/AEGIS/internal/coreb"
 	"github.com/cyy081021/AEGIS/internal/execution"
 	"github.com/cyy081021/AEGIS/internal/platform"
 	"github.com/cyy081021/AEGIS/internal/server"
@@ -61,10 +62,16 @@ func run() error {
 	ctx, cancel := context.WithTimeout(context.Background(), startupLimit)
 	defer cancel()
 	if os.Args[1] == "init" || os.Args[1] == "migrate" {
-		return bootstrap.Init(ctx, db)
+		if err = bootstrap.Init(ctx, db); err != nil {
+			return err
+		}
+		return coreb.EnsureSchema(ctx, db)
 	}
 	if err = bootstrap.Check(ctx, db); err != nil {
 		return fmt.Errorf("check schema (run migrate): %w", err)
+	}
+	if err = coreb.CheckSchema(ctx, db); err != nil {
+		return fmt.Errorf("check Core-B extension schema: %w", err)
 	}
 	maxBlob, err := quota("AEGIS_BLOB_MAX_BYTES", 128<<20, 1)
 	if err != nil {
@@ -143,13 +150,18 @@ func run() error {
 	if err != nil {
 		return err
 	}
+	coreBStore := coreb.Store{DB: db, Providers: providers}
+	coreBStore.Init()
+	if err = coreBStore.Resume(ctx); err != nil {
+		return fmt.Errorf("resume Core-B conversations: %w", err)
+	}
 	archive, err := agentruntime.New(db, providers)
 	if err != nil {
 		return err
 	}
 	defer archive.Close()
 	options := server.Deployment{AutomaticJobs: workers > 0, LocalModel: providers["local"] != nil, LocalVerifier: runner != nil}
-	api := server.New(catalog.Store{DB: db}, workflow.Store{DB: db}, func(ctx context.Context, p, a int64) ([]platform.Event, error) { return platform.Events(ctx, db, p, a) }, ids, db, manager, blobs, archive, options)
+	api := server.New(catalog.Store{DB: db}, workflow.Store{DB: db}, func(ctx context.Context, p, a int64) ([]platform.Event, error) { return platform.Events(ctx, db, p, a) }, ids, db, manager, blobs, archive, options, coreBStore)
 	srv := http.Server{Addr: addr, Handler: api, ReadHeaderTimeout: 5 * time.Second, ReadTimeout: 15 * time.Second, WriteTimeout: 25 * time.Second, IdleTimeout: 30 * time.Second, MaxHeaderBytes: 32 << 10}
 	listener, err := net.Listen("tcp", addr)
 	if err != nil {

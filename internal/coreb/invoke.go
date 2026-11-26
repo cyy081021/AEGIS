@@ -1,0 +1,236 @@
+package coreb
+
+import (
+	"context"
+	"crypto/sha256"
+	"encoding/hex"
+	"encoding/json"
+	"errors"
+	"time"
+
+	"github.com/cyy081021/AEGIS/internal/agentcap"
+	"github.com/cyy081021/AEGIS/internal/agentruntime"
+	"github.com/cyy081021/AEGIS/internal/platform"
+)
+
+type pending struct {
+	project, conversation, invocation int64
+	actor                             string
+}
+
+func (s Store) dispatch(project, conversation, invocation int64, actor string) {
+	ctx, cancel := context.WithTimeout(context.Background(), 120*time.Second)
+	if s.cancels != nil {
+		s.cancels.Store(invocation, cancel)
+	}
+	go func() {
+		defer cancel()
+		if s.cancels != nil {
+			defer s.cancels.Delete(invocation)
+		}
+		s.invoke(ctx, pending{project, conversation, invocation, actor})
+	}()
+}
+
+// Resume retries only accepted invocations, whose persisted checkpoint proves
+// that no provider request was dispatched. Running invocations are reconciled
+// under the same process-owned advisory lock and become unknown, never replayed.
+func (s Store) Resume(ctx context.Context) error {
+	rows, err := s.DB.QueryContext(ctx, `SELECT i.project_id,i.conversation_id,i.id,c.actor FROM coreb_invocations i JOIN coreb_conversations c ON(c.project_id,c.id)=(i.project_id,i.conversation_id) WHERE i.state IN ('accepted','running') ORDER BY i.id`)
+	if err != nil {
+		return err
+	}
+	var items []pending
+	for rows.Next() {
+		var p pending
+		if err = rows.Scan(&p.project, &p.conversation, &p.invocation, &p.actor); err != nil {
+			rows.Close()
+			return err
+		}
+		items = append(items, p)
+	}
+	if err = rows.Err(); err != nil {
+		rows.Close()
+		return err
+	}
+	rows.Close()
+	for _, p := range items {
+		s.dispatch(p.project, p.conversation, p.invocation, p.actor)
+	}
+	return nil
+}
+
+func (s Store) invoke(ctx context.Context, p pending) {
+	ctx = platform.WithActor(ctx, p.actor)
+	conn, err := s.DB.Conn(ctx)
+	if err != nil {
+		return
+	}
+	defer conn.Close()
+	var locked bool
+	if err = conn.QueryRowContext(ctx, `SELECT pg_try_advisory_lock(hashtextextended('coreb:invocation:'||$1::text,0))`, p.invocation).Scan(&locked); err != nil || !locked {
+		return
+	}
+	defer func() {
+		_, _ = conn.ExecContext(context.Background(), `SELECT pg_advisory_unlock(hashtextextended('coreb:invocation:'||$1::text,0))`, p.invocation)
+	}()
+	tx, err := conn.BeginTx(ctx, nil)
+	if err != nil {
+		return
+	}
+	defer tx.Rollback()
+	var convState, state, provider, model, prompt, effective, expectedHash, capability string
+	var capGen, modelGen, actorGen int64
+	var count int
+	if err = tx.QueryRowContext(ctx, `SELECT state FROM coreb_conversations WHERE project_id=$1 AND id=$2 AND actor=$3 FOR UPDATE`, p.project, p.conversation, p.actor).Scan(&convState); err != nil {
+		return
+	}
+	if err = tx.QueryRowContext(ctx, `SELECT state,provider,model,prompt,effective_messages,input_sha256,source_count,actor_generation,model_generation,grant_generation FROM coreb_invocations WHERE project_id=$1 AND conversation_id=$2 AND id=$3 FOR UPDATE`, p.project, p.conversation, p.invocation).Scan(&state, &provider, &model, &prompt, &effective, &expectedHash, &count, &actorGen, &modelGen, &capGen); err != nil {
+		return
+	}
+	if state == "running" {
+		if _, err = tx.ExecContext(ctx, `UPDATE coreb_invocations SET state='unknown',finished_at=clock_timestamp() WHERE project_id=$1 AND id=$2 AND state='running'`, p.project, p.invocation); err != nil {
+			return
+		}
+		if err = platform.Audit(ctx, tx, p.project, "coreb.invocation.unknown", p.invocation); err != nil {
+			return
+		}
+		_ = tx.Commit()
+		return
+	}
+	if state != "accepted" {
+		return
+	}
+	if convState != "open" {
+		if _, err = tx.ExecContext(ctx, `UPDATE coreb_invocations SET state='cancelled',finished_at=clock_timestamp() WHERE project_id=$1 AND id=$2 AND state='accepted'`, p.project, p.invocation); err == nil {
+			_ = tx.Commit()
+		}
+		return
+	}
+	if err = tx.QueryRowContext(ctx, `SELECT m.snapshot->'config'->>'capability' FROM coreb_manifests m JOIN coreb_conversations c ON(c.project_id,c.manifest_id)=(m.project_id,m.id) WHERE c.project_id=$1 AND c.id=$2`, p.project, p.conversation).Scan(&capability); err != nil {
+		return
+	}
+	modelNow, e := agentcap.GrantEpoch(ctx, tx, p.project, agentcap.ModelInvokeKey)
+	if e != nil && !errors.Is(e, platform.ErrForbidden) {
+		return
+	}
+	capNow, capErr := agentcap.GrantEpoch(ctx, tx, p.project, capability)
+	if capErr != nil && !errors.Is(capErr, platform.ErrForbidden) {
+		return
+	}
+	var actorNow int64
+	actorErr := tx.QueryRowContext(ctx, `SELECT generation FROM project_member_epochs WHERE project_id=$1 AND actor=$2 AND present`, p.project, p.actor).Scan(&actorNow)
+	if errors.Is(e, platform.ErrForbidden) || errors.Is(capErr, platform.ErrForbidden) || actorErr != nil || modelNow != modelGen || capNow != capGen || actorNow != actorGen {
+		if _, err = tx.ExecContext(ctx, `UPDATE coreb_invocations SET state='revoked',finished_at=clock_timestamp() WHERE project_id=$1 AND id=$2 AND state='accepted'`, p.project, p.invocation); err == nil {
+			if err = platform.Audit(ctx, tx, p.project, "coreb.invocation.revoked", p.invocation); err == nil {
+				_ = tx.Commit()
+			}
+		}
+		return
+	}
+	raw := []byte(effective)
+	sum := sha256.Sum256(raw)
+	if hex.EncodeToString(sum[:]) != expectedHash {
+		return
+	}
+	var messages []agentruntime.Message
+	if json.Unmarshal(raw, &messages) != nil || len(messages) < 2 || messages[0].Role != "system" || messages[0].Content != prompt {
+		return
+	}
+	if _, err = tx.ExecContext(ctx, `UPDATE coreb_invocations SET state='running' WHERE project_id=$1 AND id=$2 AND state='accepted'`, p.project, p.invocation); err != nil {
+		return
+	}
+	if err = platform.Audit(ctx, tx, p.project, "coreb.invocation.dispatch", p.invocation); err != nil {
+		return
+	}
+	if err = tx.Commit(); err != nil {
+		return
+	}
+	prov := s.Providers[provider]
+	var draft agentruntime.Draft
+	var callErr error
+	providerUnavailable := prov == nil || prov.Identity() != model
+	if providerUnavailable {
+		callErr = errors.New("pinned provider unavailable")
+	} else {
+		draft, callErr = prov.Invoke(ctx, messages, count)
+	}
+	finishCtx, finishCancel := context.WithTimeout(context.Background(), 10*time.Second)
+	defer finishCancel()
+	finishCtx = platform.WithActor(finishCtx, p.actor)
+	finish, err := conn.BeginTx(finishCtx, nil)
+	if err != nil {
+		return
+	}
+	defer finish.Rollback()
+	if err = finish.QueryRowContext(finishCtx, `SELECT state FROM coreb_conversations WHERE project_id=$1 AND id=$2 AND actor=$3 FOR UPDATE`, p.project, p.conversation, p.actor).Scan(&convState); err != nil {
+		return
+	}
+	if err = finish.QueryRowContext(finishCtx, `SELECT state FROM coreb_invocations WHERE project_id=$1 AND id=$2 FOR UPDATE`, p.project, p.invocation).Scan(&state); err != nil || state != "running" {
+		return
+	}
+	if convState != "open" {
+		if _, err = finish.ExecContext(finishCtx, `UPDATE coreb_invocations SET state='unknown',finished_at=clock_timestamp() WHERE project_id=$1 AND id=$2 AND state='running'`, p.project, p.invocation); err == nil {
+			if err = platform.Audit(finishCtx, finish, p.project, "coreb.invocation.unknown", p.invocation); err == nil {
+				_ = finish.Commit()
+			}
+		}
+		return
+	}
+	modelNow, e = agentcap.GrantEpoch(finishCtx, finish, p.project, agentcap.ModelInvokeKey)
+	if e != nil && !errors.Is(e, platform.ErrForbidden) {
+		return
+	}
+	capNow, capErr = agentcap.GrantEpoch(finishCtx, finish, p.project, capability)
+	if capErr != nil && !errors.Is(capErr, platform.ErrForbidden) {
+		return
+	}
+	actorErr = finish.QueryRowContext(finishCtx, `SELECT generation FROM project_member_epochs WHERE project_id=$1 AND actor=$2 AND present`, p.project, p.actor).Scan(&actorNow)
+	if errors.Is(e, platform.ErrForbidden) || errors.Is(capErr, platform.ErrForbidden) || actorErr != nil || modelNow != modelGen || capNow != capGen || actorNow != actorGen {
+		if _, err = finish.ExecContext(finishCtx, `UPDATE coreb_invocations SET state='revoked',finished_at=clock_timestamp() WHERE project_id=$1 AND id=$2 AND state='running'`, p.project, p.invocation); err == nil {
+			if err = platform.Audit(finishCtx, finish, p.project, "coreb.invocation.revoked", p.invocation); err == nil {
+				_ = finish.Commit()
+			}
+		}
+		return
+	}
+	final := "succeeded"
+	var output []byte
+	if callErr != nil {
+		if agentruntime.IsRefused(callErr) {
+			final = "refused"
+		} else if providerUnavailable || agentruntime.IsServiceError(callErr) {
+			final = "provider_error"
+		} else if agentruntime.IsInvalidOutput(callErr) {
+			final = "invalid_output"
+		} else {
+			final = "unknown"
+		}
+	} else if !ValidDraft(draft, count) {
+		final = "invalid_output"
+	} else {
+		output, err = json.Marshal(draft)
+		if err != nil {
+			return
+		}
+	}
+	if final == "succeeded" {
+		var next int64
+		if err = finish.QueryRowContext(finishCtx, `SELECT next_seq FROM coreb_conversations WHERE project_id=$1 AND id=$2`, p.project, p.conversation).Scan(&next); err != nil {
+			return
+		}
+		if _, err = finish.ExecContext(finishCtx, `INSERT INTO coreb_messages(project_id,conversation_id,seq,role,content) VALUES($1,$2,$3,'assistant',$4)`, p.project, p.conversation, next, string(output)); err != nil {
+			return
+		}
+		if _, err = finish.ExecContext(finishCtx, `UPDATE coreb_conversations SET revision=revision+1,next_seq=next_seq+1,updated_at=clock_timestamp() WHERE project_id=$1 AND id=$2 AND state='open'`, p.project, p.conversation); err != nil {
+			return
+		}
+	}
+	if _, err = finish.ExecContext(finishCtx, `UPDATE coreb_invocations SET state=$3,finished_at=clock_timestamp() WHERE project_id=$1 AND id=$2 AND state='running'`, p.project, p.invocation, final); err != nil {
+		return
+	}
+	if err = platform.Audit(finishCtx, finish, p.project, "coreb.invocation."+final, p.invocation); err != nil {
+		return
+	}
+	_ = finish.Commit()
+}

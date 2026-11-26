@@ -64,7 +64,7 @@ def seeds(api, sql):
                 job=job,session=sid,link=link,edge=eid,execution=run,large=large[1:],largeFirst=large_nodes[0])
 
 
-def exercise(out,windows,core_a=False):
+def exercise(out,windows,core_a=False,extra_script=None,after_seed=None):
     out=out.resolve()
     out.mkdir(parents=True,exist_ok=True)
     with tempfile.TemporaryDirectory(prefix="aegis-ui-",dir="/tmp") as d:
@@ -76,6 +76,8 @@ def exercise(out,windows,core_a=False):
             with service(binary,env) as base:
                 api=Client(base,tokens)
                 seed=seeds(api,sql)
+                if after_seed:
+                    after_seed(api,seed)
                 if core_a:
                     from core_a_fixtures import grant_scheduler
                     project="/"+seed["project"]
@@ -112,7 +114,7 @@ def exercise(out,windows,core_a=False):
                             else:
                                 raise RuntimeError("Windows loopback could not reach the WSL preview")
                         target=subprocess.check_output(["wslpath","-w",str(out)],text=True).strip() if windows else str(out)
-                        script = "e2e/core-a.mjs" if core_a else "e2e/browser.mjs"
+                        script = extra_script or ("e2e/core-a.mjs" if core_a else "e2e/browser.mjs")
                         with subprocess.Popen([node_browser,script],cwd=web,stdin=subprocess.PIPE,stdout=subprocess.PIPE,text=True) as browser:
                             def reply(msg):
                                 browser.stdin.write(json.dumps(msg)+"\n");browser.stdin.flush()
