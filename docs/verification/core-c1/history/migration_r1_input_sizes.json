@@ -1,0 +1,82 @@
+{
+  "status": "PASS",
+  "previous_build_sha": "4c9114b92b956e04f6652c82d51860ad3f62b2f2",
+  "postgres": "18.6 (Ubuntu 18.6-0ubuntu0.26.04.1)",
+  "base_schema": 9,
+  "source_storage": [
+    "file_sha256",
+    "inline",
+    "file_sha256"
+  ],
+  "pins": [
+    {
+      "kind": "artifact",
+      "role": "program",
+      "id": "2",
+      "version": 1,
+      "sha256": "fcd6b915ce651dca4ca1022a1c12a9eb6fc293efd8b3f2ef5ca40fc1e5eed6bb"
+    },
+    {
+      "kind": "artifact",
+      "role": "protocol",
+      "id": "3",
+      "version": 1,
+      "sha256": "ba0f28b3b5abd6167a8e9d4c4f895570bbac06714899e0f6596bde2eff1e3966"
+    },
+    {
+      "kind": "artifact",
+      "role": "test-input",
+      "id": "4",
+      "version": 1,
+      "sha256": "bed6e199c513c1d2c6e1d1c539b3ac6fec5e8698af24ccbddbbf42184ff92e2a"
+    }
+  ],
+  "resulting_size_rows": [
+    {
+      "project_id": 1,
+      "run_id": 1,
+      "ordinal": 0,
+      "byte_length": 2310270
+    },
+    {
+      "project_id": 1,
+      "run_id": 1,
+      "ordinal": 1,
+      "byte_length": 192
+    },
+    {
+      "project_id": 1,
+      "run_id": 1,
+      "ordinal": 2,
+      "byte_length": 46
+    },
+    {
+      "project_id": 1,
+      "run_id": 2,
+      "ordinal": 0,
+      "byte_length": 2310270
+    },
+    {
+      "project_id": 1,
+      "run_id": 2,
+      "ordinal": 1,
+      "byte_length": 192
+    },
+    {
+      "project_id": 1,
+      "run_id": 2,
+      "ordinal": 2,
+      "byte_length": 46
+    }
+  ],
+  "prior_execution_id": 1,
+  "post_upgrade_archived_writer_execution_id": 2,
+  "injected_failure_stderr": "2026/11/26 19:48:07 apply R.1 fixed input sizes: pq: injected end of size component installation",
+  "checks": [
+    "late DDL rollback removed component table, function and triggers",
+    "old rows and old HTTP receipt survived failure",
+    "exact input sizes were backfilled from pinned versions and survived repeat migration",
+    "archive-built writer inserted fresh bindings under the new trigger",
+    "full old and new HTTP receipts matched, including input bytes, lengths and SHA-256"
+  ]
+}

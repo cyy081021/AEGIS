@@ -1,0 +1,3 @@
+RUN python3 integration/core_b_revocation.py
+PASS exact provider message array; grant revoked and restored during dispatch; late draft rejected, one HTTP call
+EXIT 0 elapsed_s=2.41

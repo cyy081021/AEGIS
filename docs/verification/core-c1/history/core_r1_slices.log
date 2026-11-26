@@ -1,0 +1,3 @@
+RUN python3 integration/core_r1_slices.py --out docs/verification/core-c1/history/r1-slices
+PASS 11 fixture executions; raw outputs and exact bindings in independent DB/Blob restore; A1 fails/A2 conforms; retest leaves Candidate unchanged; separate test-account acceptance invalidated on evidence change; B invalid nonzero. Independent human signatures: 0.
+EXIT 0 elapsed_s=9.28

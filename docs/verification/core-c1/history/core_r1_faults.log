@@ -1,0 +1,16 @@
+RUN python3 integration/core_r1_faults.py
+FIXTURES project=/1 approved_program_sha256=d236717669aeb6ed3432bbd5f0d96c8e30ed6676dc641234890df91a3125ac36 artifacts_before=4
+CHECKPOINT blocked_stream_to=1
+CANCEL state=cancelled outputs=0
+CHECKPOINT blocked_stream_to=1
+REVOKE_REGRANT state=revoked outputs=0
+CHECKPOINT blocked_stream_to=1
+TIMEOUT state=timed_out outputs=0
+CHECKPOINT blocked_stream_to=1
+AUDIT_FAILURE state=interrupted reason=terminal transaction unavailable outputs=0
+SUCCESS_AUDIT_FAILURE rolled_back=artifacts,versions,output_members,evidence,attestation,derivations
+CHECKPOINT blocked_stream_to=1
+HARD_KILL service_exit=-9 execution=6
+RECOVERY state=interrupted replay_id_same=True outputs=0 artifacts_delta=0
+PASS R.1 HTTP fault controls on isolated database; interrupted replay did not create duplicate output products
+EXIT 0 elapsed_s=5.86

@@ -1,0 +1,14 @@
+Last PostgreSQL error: 2026-11-26 19:47:44.721 CST [29965] ERROR:  injected C1 component marker failure
+Traceback (most recent call last):
+  File "/mnt/c/Users/11279/Documents/Codex/2026-11-25/referenced-chatgpt-conversation-this-is-an/outputs/AEGIS-Core-C1/integration/core_c1_joint.py", line 258, in <module>
+    for role in ("viewer","editor"):
+  File "/mnt/c/Users/11279/Documents/Codex/2026-11-25/referenced-chatgpt-conversation-this-is-an/outputs/AEGIS-Core-C1/integration/migration_core_c1.py", line 151, in exercise
+    native(new,env,tokens,data,sql)
+    ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/c/Users/11279/Documents/Codex/2026-11-25/referenced-chatgpt-conversation-this-is-an/outputs/AEGIS-Core-C1/integration/core_c1_joint.py", line 258, in <lambda>
+    for role in ("viewer","editor"):
+    
+  File "/mnt/c/Users/11279/Documents/Codex/2026-11-25/referenced-chatgpt-conversation-this-is-an/outputs/AEGIS-Core-C1/integration/core_c1_joint.py", line 178, in models
+    legacy_wire=calls[-1]
+           ^^^^^^^^^^^^^^
+AssertionError: {'limitations': [], 'observations': [{'source_indices': [1], 'text': 'The local export contains one paper record.'}], 'schema_version': 1}

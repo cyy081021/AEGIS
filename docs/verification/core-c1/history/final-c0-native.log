@@ -1,0 +1,3 @@
+RUN python3 integration/core_c0_model.py --server /mnt/c/Users/11279/Documents/Codex/2026-11-25/referenced-chatgpt-conversation-this-is-an/work/v040-inference/runtime/llama-b12681/llama-server --model /mnt/c/Users/11279/Documents/Codex/2026-11-25/referenced-chatgpt-conversation-this-is-an/work/v040-inference/qwen2.5-0.5b-instruct-q4_k_m.gguf
+PASS real model, exact wire input, fixed excerpt, cited answer and independent DB/blob restore: {'summary': 'The supported export format is plain text.', 'citations': [1]}
+EXIT 0 elapsed_s=11.91

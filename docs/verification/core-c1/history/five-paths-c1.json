@@ -1,0 +1,231 @@
+{
+  "matrix": [
+    {
+      "blob_bytes": 558000,
+      "blob_sha256": "74681cd89c0eecb43b38d7e54dccc2ffc8a9281e85488819de42090b83a71e28",
+      "c0_backup_objects": 1,
+      "c0_pair_restored": true,
+      "c1": {
+        "original_blob_verified": true,
+        "replayed_features": [],
+        "same_history": true,
+        "schema": 9
+      },
+      "coreb_preexisting": false,
+      "data_counts_preserved": {
+        "conversations": "absent",
+        "invocations": "absent",
+        "manifests": "absent",
+        "materials": "1",
+        "member_epochs": "[[\"editor\", 1, true], [\"owner\", 1, true], [\"viewer\", 3, true]]",
+        "members": "3",
+        "messages": "absent",
+        "semantic": "absent",
+        "semantic_materials": "absent"
+      },
+      "historical_rows_sha256": {},
+      "incomplete_component_rejected": false,
+      "incomplete_component_serve_rejected": false,
+      "late_ddl_error": "2026/11/26 19:50:07 pq: late C0 fixture failure",
+      "late_failure_rolled_back": true,
+      "legacy_backup_objects": 1,
+      "legacy_binaries": [
+        "66d1f49c43fb706676fa4c20cdbfa2976b8c4cf1"
+      ],
+      "legacy_pair_restored_by_old_binary": true,
+      "parallel_replay": true,
+      "path": "A2_to_C0",
+      "schema": 8,
+      "semantic_preexisting": false
+    },
+    {
+      "blob_bytes": 558000,
+      "blob_sha256": "74681cd89c0eecb43b38d7e54dccc2ffc8a9281e85488819de42090b83a71e28",
+      "c0_backup_objects": 1,
+      "c0_pair_restored": true,
+      "c1": {
+        "original_blob_verified": true,
+        "replayed_features": [
+          "semantic"
+        ],
+        "same_history": true,
+        "schema": 9
+      },
+      "coreb_preexisting": false,
+      "data_counts_preserved": {
+        "conversations": "absent",
+        "invocations": "absent",
+        "manifests": "absent",
+        "materials": "1",
+        "member_epochs": "[[\"editor\", 1, true], [\"owner\", 1, true], [\"viewer\", 3, true]]",
+        "members": "3",
+        "messages": "absent",
+        "semantic": "1",
+        "semantic_materials": "1"
+      },
+      "historical_rows_sha256": {
+        "semantic_materials": "a2c74128e622a894d99f7c939a7f23423708389b92b2a9c335472d77c93879dc",
+        "semantic_searches": "c22fd77501797faf9cf1e7c2cf9d4e6c3148baf4c6523b1e4ba2797fed9f2aa3"
+      },
+      "incomplete_component_rejected": false,
+      "incomplete_component_serve_rejected": false,
+      "late_ddl_error": "2026/11/26 19:50:11 pq: late C0 fixture failure",
+      "late_failure_rolled_back": true,
+      "legacy_backup_objects": 1,
+      "legacy_binaries": [
+        "22f576f"
+      ],
+      "legacy_pair_restored_by_old_binary": true,
+      "parallel_replay": true,
+      "path": "A3_to_C0",
+      "schema": 8,
+      "semantic_preexisting": true
+    },
+    {
+      "blob_bytes": 558000,
+      "blob_sha256": "74681cd89c0eecb43b38d7e54dccc2ffc8a9281e85488819de42090b83a71e28",
+      "c0_backup_objects": 1,
+      "c0_pair_restored": true,
+      "c1": {
+        "original_blob_verified": true,
+        "replayed_features": [
+          "coreb"
+        ],
+        "same_history": true,
+        "schema": 9
+      },
+      "coreb_preexisting": true,
+      "data_counts_preserved": {
+        "conversations": "1",
+        "invocations": "1",
+        "manifests": "1",
+        "materials": "1",
+        "member_epochs": "[[\"editor\", 1, true], [\"owner\", 1, true], [\"viewer\", 3, true]]",
+        "members": "3",
+        "messages": "2",
+        "semantic": "absent",
+        "semantic_materials": "absent"
+      },
+      "historical_rows_sha256": {
+        "coreb_conversations": "e5e06786797ba5bd19cf02bf20e4819946acf86d2c1aeeb356be0e5a8f784bfd",
+        "coreb_invocations": "799e98c28413ceb7bab40c318af31b6a26171ac9cd8835e92ea1dfcb4d7909a6",
+        "coreb_manifest_requests": "4bc6fc78eeb825621d25e81d04c5e1389719725fa443baca187f4963552cb70c",
+        "coreb_manifests": "1abfe21379975b94c4fb445c10a838a41d87024ccf62f1c0c1217cb16246e677",
+        "coreb_messages": "7811f97d4b9072e5b4b28d8f1edea41a8d249d836b8e662b664744c99635db4b"
+      },
+      "incomplete_component_rejected": true,
+      "incomplete_component_serve_rejected": true,
+      "late_ddl_error": "2026/11/26 19:50:15 pq: late C0 fixture failure",
+      "late_failure_rolled_back": true,
+      "legacy_backup_objects": 1,
+      "legacy_binaries": [
+        "e4c1da0"
+      ],
+      "legacy_pair_restored_by_old_binary": true,
+      "parallel_replay": true,
+      "path": "B_to_C0",
+      "schema": 8,
+      "semantic_preexisting": false
+    },
+    {
+      "blob_bytes": 558000,
+      "blob_sha256": "74681cd89c0eecb43b38d7e54dccc2ffc8a9281e85488819de42090b83a71e28",
+      "c0_backup_objects": 1,
+      "c0_pair_restored": true,
+      "c1": {
+        "original_blob_verified": true,
+        "replayed_features": [
+          "semantic",
+          "coreb"
+        ],
+        "same_history": true,
+        "schema": 9
+      },
+      "coreb_preexisting": true,
+      "data_counts_preserved": {
+        "conversations": "1",
+        "invocations": "1",
+        "manifests": "1",
+        "materials": "1",
+        "member_epochs": "[[\"editor\", 1, true], [\"owner\", 1, true], [\"viewer\", 3, true]]",
+        "members": "3",
+        "messages": "2",
+        "semantic": "1",
+        "semantic_materials": "1"
+      },
+      "historical_rows_sha256": {
+        "coreb_conversations": "9f5a9e8ac7d170a3cca02848702d4d47ea49b4e73354b4f904e30eafc833693a",
+        "coreb_invocations": "7bf404c8f87413b4301fb7ea2af203872b60c6b9e7a306e51114f5a7b00f6bca",
+        "coreb_manifest_requests": "4bc6fc78eeb825621d25e81d04c5e1389719725fa443baca187f4963552cb70c",
+        "coreb_manifests": "9479cac7d9f9897dbbdcad155bcc908c35b8f51afb89ee659f2bfe5db34f4bd0",
+        "coreb_messages": "57821193b28ef47d6e257b748ae54c72c3f985d292188a029e0247f521ce4da5",
+        "semantic_materials": "a2c74128e622a894d99f7c939a7f23423708389b92b2a9c335472d77c93879dc",
+        "semantic_searches": "c22fd77501797faf9cf1e7c2cf9d4e6c3148baf4c6523b1e4ba2797fed9f2aa3"
+      },
+      "incomplete_component_rejected": true,
+      "incomplete_component_serve_rejected": true,
+      "late_ddl_error": "2026/11/26 19:50:20 pq: late C0 fixture failure",
+      "late_failure_rolled_back": true,
+      "legacy_backup_objects": 1,
+      "legacy_binaries": [
+        "22f576f",
+        "e4c1da0"
+      ],
+      "legacy_pair_restored_by_old_binary": true,
+      "parallel_replay": true,
+      "path": "A3_B_C0",
+      "schema": 8,
+      "semantic_preexisting": true
+    },
+    {
+      "blob_bytes": 558000,
+      "blob_sha256": "74681cd89c0eecb43b38d7e54dccc2ffc8a9281e85488819de42090b83a71e28",
+      "c0_backup_objects": 1,
+      "c0_pair_restored": true,
+      "c1": {
+        "original_blob_verified": true,
+        "replayed_features": [
+          "coreb",
+          "semantic"
+        ],
+        "same_history": true,
+        "schema": 9
+      },
+      "coreb_preexisting": true,
+      "data_counts_preserved": {
+        "conversations": "1",
+        "invocations": "1",
+        "manifests": "1",
+        "materials": "1",
+        "member_epochs": "[[\"editor\", 1, true], [\"owner\", 1, true], [\"viewer\", 3, true]]",
+        "members": "3",
+        "messages": "2",
+        "semantic": "1",
+        "semantic_materials": "1"
+      },
+      "historical_rows_sha256": {
+        "coreb_conversations": "b3ae64f55f9ccfae4ca02e54c2c20701c96a110c7d782e6a27fcde4022f146b5",
+        "coreb_invocations": "a91a1caf83d6dc9822badc90e866dcb7c6ad64e8abc08deaff44955737a84945",
+        "coreb_manifest_requests": "4bc6fc78eeb825621d25e81d04c5e1389719725fa443baca187f4963552cb70c",
+        "coreb_manifests": "0c428f2cb7928ed6d963ff62feee76e5f5bde93f633a1d9286a019f909fbd2ea",
+        "coreb_messages": "2f7e95e866e63456e6d7f3446a4b18cfb1fecc07d8cd69c7a75ebf5eb1a765f6",
+        "semantic_materials": "a2c74128e622a894d99f7c939a7f23423708389b92b2a9c335472d77c93879dc",
+        "semantic_searches": "c22fd77501797faf9cf1e7c2cf9d4e6c3148baf4c6523b1e4ba2797fed9f2aa3"
+      },
+      "incomplete_component_rejected": true,
+      "incomplete_component_serve_rejected": true,
+      "late_ddl_error": "2026/11/26 19:50:26 pq: late C0 fixture failure",
+      "late_failure_rolled_back": true,
+      "legacy_backup_objects": 1,
+      "legacy_binaries": [
+        "e4c1da0",
+        "22f576f"
+      ],
+      "legacy_pair_restored_by_old_binary": true,
+      "parallel_replay": true,
+      "path": "B_A3_C0",
+      "schema": 8,
+      "semantic_preexisting": true
+    }
+  ]
+}

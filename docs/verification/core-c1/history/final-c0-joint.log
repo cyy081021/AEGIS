@@ -1,0 +1,60 @@
+RUN python3 integration/core_c0_joint.py --out docs/verification/core-c1/history/final-c0/joint.json
+{
+  "checks": [
+    "context.freeze audit failure rolls back snapshot, binding, conversation, message, invocation and audit counts; no provider request",
+    "same fixed selection concurrently freezes to one snapshot ID and one context.freeze audit",
+    "G8 over real PostgreSQL with pinned local HTTP encoder; explicit subrange frozen",
+    "wrong SHA, out-of-bounds range, cross-project source, cross-identity read and unselected candidate rejection",
+    "conversation create audit failure rolls back conversation, message, invocation, binding and provider dispatch",
+    "conversation creation rejects refs mixed with context_snapshot_id without writes or dispatch",
+    "controlled local model received byte-for-byte ledger messages; fixed JSON carries excerpt and provenance; unselected candidate absent",
+    "conversation append rejects refs mixed with context_snapshot_id without writes or dispatch",
+    "source re-index/relabel does not change frozen snapshot or the first turn's historical input",
+    "cancel after provider dispatch preserves a closed conversation and rejects the late result",
+    "runtime grant revoked and restored in flight cannot write a late assistant message",
+    "main service restart recovers dispatched call as unknown and reads the same persisted fixed snapshot",
+    "member revoke/regrant ABA invalidates old search and snapshot access"
+  ],
+  "model": "controllable loopback HTTP",
+  "encoder": "pinned local HTTP encoder",
+  "input_evidence": {
+    "first_turn_after_reply": "response_recorded",
+    "cancelled_call_while_provider_blocked": "dispatch_checkpoint",
+    "revoked_call_while_provider_blocked": "dispatch_checkpoint",
+    "recovered_unknown_after_restart": "dispatch_checkpoint"
+  },
+  "concurrent_freeze": {
+    "requests": 5,
+    "snapshot_ids": [
+      2,
+      2,
+      2,
+      2,
+      2
+    ],
+    "snapshot_rows_added": 1,
+    "freeze_audit_rows_added": 1,
+    "conversation_message_invocation_rows_added": 0,
+    "provider_requests_added": 0
+  },
+  "snapshot": {
+    "id": 2,
+    "digest": "efcfa58c2920d857eb096b78621357fe3405037b5f9820e33001b4ad22ba183e",
+    "search_id": 1,
+    "selected_material_id": 1,
+    "range": [
+      29,
+      67
+    ],
+    "excerpt_sha256": "3b1b22392121d099c73363dd455908d0dafa02c8577711b49aa79f6997520d96"
+  },
+  "restart_outbound": {
+    "before_restart": 5,
+    "after_recovery": 5,
+    "additional": 0
+  },
+  "fault_injection_constraints_remaining": 0,
+  "postgres": "18.6 (Ubuntu 18.6-0ubuntu0.26.04.1)",
+  "command": "python3 integration/core_c0_joint.py"
+}
+EXIT 0 elapsed_s=4.58

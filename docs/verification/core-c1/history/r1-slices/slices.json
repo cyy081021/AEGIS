@@ -1,0 +1,2348 @@
+{
+  "a_negative_controls": [
+    {
+      "case": "missing-public-id-input",
+      "input": "{\"records\": [{\"count\": 4, \"internal_note\": \"TEST-ONLY missing public id\"}]}",
+      "property_result": "does_not_conform",
+      "raw_stdout": "[{\"public_id\":\"\",\"count\":4}]\n",
+      "reason": "required public_id was absent from the fixed test record"
+    },
+    {
+      "case": "empty-output",
+      "property_result": "does_not_conform",
+      "raw_candidate_output": "[]"
+    },
+    {
+      "case": "missing-count-output",
+      "property_result": "does_not_conform",
+      "raw_candidate_output": "[{\"public_id\":\"paper\"}]"
+    },
+    {
+      "case": "missing-public-id-output",
+      "property_result": "does_not_conform",
+      "raw_candidate_output": "[{\"count\":7}]"
+    },
+    {
+      "case": "malformed-output",
+      "property_result": "does_not_conform",
+      "raw_candidate_output": "["
+    }
+  ],
+  "account_review": {
+    "both_synthetic_test_accounts": true,
+    "evidence_set_change_invalidated_acceptance": true,
+    "reviewer": "owner",
+    "submitter": "editor"
+  },
+  "coverage_evidence": {
+    "A4": {
+      "cases": [
+        "cancel",
+        "revoke_regrant",
+        "timeout",
+        "terminal_audit_failure",
+        "hard_kill_recovery",
+        "same_id_replay_no_products"
+      ],
+      "driver": "integration/core_r1_faults.py",
+      "log": "docs/verification/core-r1/fixture-faults.log"
+    },
+    "B4": {
+      "cases": [
+        "malformed_elf",
+        "unregistered_digest",
+        "invalid_tool",
+        "oversize_input",
+        "timeout_reap",
+        "path_replacement_pin"
+      ],
+      "tests": "internal/r1fixture/fixture_test.go"
+    }
+  },
+  "independent_human_signoff": null,
+  "input_count_sealed": true,
+  "internal_algorithm": "undetermined",
+  "model_invocations": 0,
+  "pre_registered": {
+    "elf_program_sha256": "0dad3ba951f104292dfc5c4b5f27612cca11bbc4f04e3b1004de6bb13fd8d162",
+    "elf_reference_sha256": "39c900597deb3a3a3a60e3064242f85fc0d44c17611ba153ede6e8b447f2fe76",
+    "projects": {
+      "A": {
+        "conclusion_id": 2,
+        "goal_id": 1,
+        "project": "/1",
+        "protocol": {
+          "id": "2",
+          "kind": "artifact",
+          "role": "protocol",
+          "sha256": "ba0f28b3b5abd6167a8e9d4c4f895570bbac06714899e0f6596bde2eff1e3966",
+          "version": 1
+        }
+      },
+      "B": {
+        "conclusion_id": 4,
+        "goal_id": 3,
+        "project": "/2",
+        "protocol": {
+          "id": "4",
+          "kind": "artifact",
+          "role": "protocol",
+          "sha256": "1bd4b22de33a06efe9e36fe3028023d9415e0b271d3718a39a59a596f2296184",
+          "version": 1
+        }
+      }
+    }
+  },
+  "records": [
+    {
+      "environment": {
+        "adapter": "builtin-local-fixture",
+        "arch": "amd64",
+        "conditions": {
+          "explicit_workflow_inputs": true,
+          "fixed_binary": true,
+          "separate_tool_grant": true
+        },
+        "cpu_count": 32,
+        "digest": "147cfe096fb9b17b9a51a6678fe42d5a9a631ce0d767b65e95c2fa277a07270d",
+        "health": "ready",
+        "id": 3,
+        "registered_at": "2026-11-26T19:47:33.458967+08:00",
+        "runtime_os": "linux",
+        "slots": 2,
+        "tool": "a-export-v1",
+        "tool_version": "r1@1"
+      },
+      "evidence_link_id": 1,
+      "evidence_ref": {
+        "id": 1
+      },
+      "inputs": [
+        {
+          "id": "5",
+          "kind": "artifact",
+          "role": "program",
+          "sha256": "147cfe096fb9b17b9a51a6678fe42d5a9a631ce0d767b65e95c2fa277a07270d",
+          "version": 1
+        },
+        {
+          "id": "2",
+          "kind": "artifact",
+          "role": "protocol",
+          "sha256": "ba0f28b3b5abd6167a8e9d4c4f895570bbac06714899e0f6596bde2eff1e3966",
+          "version": 1
+        },
+        {
+          "id": "8",
+          "kind": "artifact",
+          "role": "test-input",
+          "sha256": "8d45d79ea7736ecbee53c02aada8f33bfe45e658a7146f45f7c7b50bcbc569b6",
+          "version": 1
+        }
+      ],
+      "observation_id": 5,
+      "output": {
+        "parsed": "[{\"public_id\":\"paper\",\"count\":7,\"internal_note\":\"TEST-ONLY secret\"},{\"public_id\":\"ink\",\"count\":0}]\n",
+        "stderr": "",
+        "stdout": "[{\"public_id\":\"paper\",\"count\":7,\"internal_note\":\"TEST-ONLY secret\"},{\"public_id\":\"ink\",\"count\":0}]\n"
+      },
+      "precise_links": {
+        "items": [
+          {
+            "byte_end": 99,
+            "byte_start": 0,
+            "created_at": "2026-11-26T19:47:37.372268+08:00",
+            "created_by": "editor",
+            "evidence_id": 1,
+            "execution_id": 1,
+            "id": 1,
+            "link_id": 1,
+            "observation_id": 5,
+            "observation_version": 1,
+            "output_ordinal": 0,
+            "output_role": "stdout",
+            "project_id": 1
+          }
+        ],
+        "next_after": null
+      },
+      "process_usage": {
+        "cpu_us": 2186,
+        "max_rss_kib": 26568,
+        "startup_us": 412,
+        "wall_us": 6283
+      },
+      "project": "/1",
+      "property": "does_not_conform",
+      "receipt": {
+        "deployment_sha256": "147cfe096fb9b17b9a51a6678fe42d5a9a631ce0d767b65e95c2fa277a07270d",
+        "derivations": [
+          {
+            "output_ordinal": 0,
+            "output_role": "parsed",
+            "raw_ordinal": 0,
+            "raw_role": "stdout",
+            "recipe": "a-export-v1/decode@1"
+          },
+          {
+            "input_ordinal": 0,
+            "input_role": "program",
+            "output_ordinal": 0,
+            "output_role": "stderr",
+            "recipe": "a-export-v1/capture@1"
+          },
+          {
+            "input_ordinal": 1,
+            "input_role": "protocol",
+            "output_ordinal": 0,
+            "output_role": "stderr",
+            "recipe": "a-export-v1/capture@1"
+          },
+          {
+            "input_ordinal": 2,
+            "input_role": "test-input",
+            "output_ordinal": 0,
+            "output_role": "stderr",
+            "recipe": "a-export-v1/capture@1"
+          },
+          {
+            "input_ordinal": 0,
+            "input_role": "program",
+            "output_ordinal": 0,
+            "output_role": "stdout",
+            "recipe": "a-export-v1/capture@1"
+          },
+          {
+            "input_ordinal": 1,
+            "input_role": "protocol",
+            "output_ordinal": 0,
+            "output_role": "stdout",
+            "recipe": "a-export-v1/capture@1"
+          },
+          {
+            "input_ordinal": 2,
+            "input_role": "test-input",
+            "output_ordinal": 0,
+            "output_role": "stdout",
+            "recipe": "a-export-v1/capture@1"
+          }
+        ],
+        "engineering_receipt": {
+          "adapter": "a-export-v1",
+          "adapter_version": "r1@1",
+          "attestation_kind": "engineering_capture",
+          "exit_code": 0,
+          "fixture_sha256": "147cfe096fb9b17b9a51a6678fe42d5a9a631ce0d767b65e95c2fa277a07270d",
+          "recorded_by": "editor",
+          "stderr_truncated": false,
+          "stdout_truncated": false,
+          "workflow_run_id": 1
+        },
+        "environment_id": 3,
+        "evidence_id": 1,
+        "execution_id": 1,
+        "exit_code": 0,
+        "input_members": [
+          {
+            "artifact_id": 5,
+            "artifact_version": 1,
+            "byte_length": 2269310,
+            "execution_id": 1,
+            "ordinal": 0,
+            "project_id": 1,
+            "role": "program",
+            "sha256": "147cfe096fb9b17b9a51a6678fe42d5a9a631ce0d767b65e95c2fa277a07270d"
+          },
+          {
+            "artifact_id": 2,
+            "artifact_version": 1,
+            "byte_length": 192,
+            "execution_id": 1,
+            "ordinal": 1,
+            "project_id": 1,
+            "role": "protocol",
+            "sha256": "ba0f28b3b5abd6167a8e9d4c4f895570bbac06714899e0f6596bde2eff1e3966"
+          },
+          {
+            "artifact_id": 8,
+            "artifact_version": 1,
+            "byte_length": 120,
+            "execution_id": 1,
+            "ordinal": 2,
+            "project_id": 1,
+            "role": "test-input",
+            "sha256": "8d45d79ea7736ecbee53c02aada8f33bfe45e658a7146f45f7c7b50bcbc569b6"
+          }
+        ],
+        "output_members": [
+          {
+            "artifact_id": 11,
+            "artifact_version": 1,
+            "byte_length": 99,
+            "execution_id": 1,
+            "ordinal": 0,
+            "project_id": 1,
+            "role": "parsed",
+            "sha256": "d2e5d844386e9b50306307a484712b8490a010ab1e075cc4c481cf494400bfa7"
+          },
+          {
+            "artifact_id": 10,
+            "artifact_version": 1,
+            "byte_length": 0,
+            "execution_id": 1,
+            "ordinal": 0,
+            "project_id": 1,
+            "role": "stderr",
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          {
+            "artifact_id": 9,
+            "artifact_version": 1,
+            "byte_length": 99,
+            "execution_id": 1,
+            "ordinal": 0,
+            "project_id": 1,
+            "role": "stdout",
+            "sha256": "d2e5d844386e9b50306307a484712b8490a010ab1e075cc4c481cf494400bfa7"
+          }
+        ],
+        "reason": "",
+        "run_id": 1,
+        "state": "succeeded",
+        "tool": "a-export-v1"
+      },
+      "sample": "a1",
+      "support_edge_id": 1,
+      "test_input": "{\"records\": [{\"public_id\": \"paper\", \"count\": 7, \"internal_note\": \"TEST-ONLY secret\"}, {\"public_id\": \"ink\", \"count\": 0}]}"
+    },
+    {
+      "account_review": {
+        "acceptance_current_after_change": false,
+        "acceptance_id": 1,
+        "author": "editor",
+        "both_synthetic_test_accounts": true,
+        "changed_evidence_set_version": 2,
+        "initial_evidence_set_version": 1,
+        "review_id": 1,
+        "reviewer": "owner"
+      },
+      "environment": {
+        "adapter": "builtin-local-fixture",
+        "arch": "amd64",
+        "conditions": {
+          "explicit_workflow_inputs": true,
+          "fixed_binary": true,
+          "separate_tool_grant": true
+        },
+        "cpu_count": 32,
+        "digest": "d236717669aeb6ed3432bbd5f0d96c8e30ed6676dc641234890df91a3125ac36",
+        "health": "ready",
+        "id": 4,
+        "registered_at": "2026-11-26T19:47:33.461207+08:00",
+        "runtime_os": "linux",
+        "slots": 2,
+        "tool": "a-export-v2",
+        "tool_version": "r1@1"
+      },
+      "evidence_link_id": 2,
+      "evidence_ref": {
+        "id": 2
+      },
+      "inputs": [
+        {
+          "id": "6",
+          "kind": "artifact",
+          "role": "program",
+          "sha256": "d236717669aeb6ed3432bbd5f0d96c8e30ed6676dc641234890df91a3125ac36",
+          "version": 1
+        },
+        {
+          "id": "2",
+          "kind": "artifact",
+          "role": "protocol",
+          "sha256": "ba0f28b3b5abd6167a8e9d4c4f895570bbac06714899e0f6596bde2eff1e3966",
+          "version": 1
+        },
+        {
+          "id": "8",
+          "kind": "artifact",
+          "role": "test-input",
+          "sha256": "8d45d79ea7736ecbee53c02aada8f33bfe45e658a7146f45f7c7b50bcbc569b6",
+          "version": 1
+        }
+      ],
+      "observation_id": 6,
+      "output": {
+        "parsed": "[{\"public_id\":\"paper\",\"count\":7},{\"public_id\":\"ink\",\"count\":0}]\n",
+        "stderr": "",
+        "stdout": "[{\"public_id\":\"paper\",\"count\":7},{\"public_id\":\"ink\",\"count\":0}]\n"
+      },
+      "precise_links": {
+        "items": [
+          {
+            "byte_end": 64,
+            "byte_start": 0,
+            "created_at": "2026-11-26T19:47:37.43862+08:00",
+            "created_by": "editor",
+            "evidence_id": 2,
+            "execution_id": 3,
+            "id": 2,
+            "link_id": 2,
+            "observation_id": 6,
+            "observation_version": 1,
+            "output_ordinal": 0,
+            "output_role": "stdout",
+            "project_id": 1
+          }
+        ],
+        "next_after": null
+      },
+      "process_usage": {
+        "cpu_us": 3022,
+        "max_rss_kib": 28616,
+        "startup_us": 258,
+        "wall_us": 7083
+      },
+      "project": "/1",
+      "property": "conforms",
+      "receipt": {
+        "deployment_sha256": "d236717669aeb6ed3432bbd5f0d96c8e30ed6676dc641234890df91a3125ac36",
+        "derivations": [
+          {
+            "output_ordinal": 0,
+            "output_role": "parsed",
+            "raw_ordinal": 0,
+            "raw_role": "stdout",
+            "recipe": "a-export-v2/decode@1"
+          },
+          {
+            "input_ordinal": 0,
+            "input_role": "program",
+            "output_ordinal": 0,
+            "output_role": "stderr",
+            "recipe": "a-export-v2/capture@1"
+          },
+          {
+            "input_ordinal": 1,
+            "input_role": "protocol",
+            "output_ordinal": 0,
+            "output_role": "stderr",
+            "recipe": "a-export-v2/capture@1"
+          },
+          {
+            "input_ordinal": 2,
+            "input_role": "test-input",
+            "output_ordinal": 0,
+            "output_role": "stderr",
+            "recipe": "a-export-v2/capture@1"
+          },
+          {
+            "input_ordinal": 0,
+            "input_role": "program",
+            "output_ordinal": 0,
+            "output_role": "stdout",
+            "recipe": "a-export-v2/capture@1"
+          },
+          {
+            "input_ordinal": 1,
+            "input_role": "protocol",
+            "output_ordinal": 0,
+            "output_role": "stdout",
+            "recipe": "a-export-v2/capture@1"
+          },
+          {
+            "input_ordinal": 2,
+            "input_role": "test-input",
+            "output_ordinal": 0,
+            "output_role": "stdout",
+            "recipe": "a-export-v2/capture@1"
+          }
+        ],
+        "engineering_receipt": {
+          "adapter": "a-export-v2",
+          "adapter_version": "r1@1",
+          "attestation_kind": "engineering_capture",
+          "exit_code": 0,
+          "fixture_sha256": "d236717669aeb6ed3432bbd5f0d96c8e30ed6676dc641234890df91a3125ac36",
+          "recorded_by": "editor",
+          "stderr_truncated": false,
+          "stdout_truncated": false,
+          "workflow_run_id": 4
+        },
+        "environment_id": 4,
+        "evidence_id": 2,
+        "execution_id": 3,
+        "exit_code": 0,
+        "input_members": [
+          {
+            "artifact_id": 6,
+            "artifact_version": 1,
+            "byte_length": 2273406,
+            "execution_id": 3,
+            "ordinal": 0,
+            "project_id": 1,
+            "role": "program",
+            "sha256": "d236717669aeb6ed3432bbd5f0d96c8e30ed6676dc641234890df91a3125ac36"
+          },
+          {
+            "artifact_id": 2,
+            "artifact_version": 1,
+            "byte_length": 192,
+            "execution_id": 3,
+            "ordinal": 1,
+            "project_id": 1,
+            "role": "protocol",
+            "sha256": "ba0f28b3b5abd6167a8e9d4c4f895570bbac06714899e0f6596bde2eff1e3966"
+          },
+          {
+            "artifact_id": 8,
+            "artifact_version": 1,
+            "byte_length": 120,
+            "execution_id": 3,
+            "ordinal": 2,
+            "project_id": 1,
+            "role": "test-input",
+            "sha256": "8d45d79ea7736ecbee53c02aada8f33bfe45e658a7146f45f7c7b50bcbc569b6"
+          }
+        ],
+        "output_members": [
+          {
+            "artifact_id": 14,
+            "artifact_version": 1,
+            "byte_length": 64,
+            "execution_id": 3,
+            "ordinal": 0,
+            "project_id": 1,
+            "role": "parsed",
+            "sha256": "11d6c837436b7fc50dd298f246e83f458c66a31077df99f0b4ea91f16050e9ee"
+          },
+          {
+            "artifact_id": 13,
+            "artifact_version": 1,
+            "byte_length": 0,
+            "execution_id": 3,
+            "ordinal": 0,
+            "project_id": 1,
+            "role": "stderr",
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          {
+            "artifact_id": 12,
+            "artifact_version": 1,
+            "byte_length": 64,
+            "execution_id": 3,
+            "ordinal": 0,
+            "project_id": 1,
+            "role": "stdout",
+            "sha256": "11d6c837436b7fc50dd298f246e83f458c66a31077df99f0b4ea91f16050e9ee"
+          }
+        ],
+        "reason": "",
+        "run_id": 4,
+        "state": "succeeded",
+        "tool": "a-export-v2"
+      },
+      "retest": {
+        "id": 1
+      },
+      "retest_record": {
+        "actor": "editor",
+        "affected_artifact_id": 5,
+        "affected_artifact_version": 1,
+        "affected_execution_id": 1,
+        "condition": "frozen two-record sample",
+        "created_at": "2026-11-26T19:47:37.592791+08:00",
+        "finding_id": 1,
+        "id": 1,
+        "project_id": 1,
+        "protocol_artifact_id": 2,
+        "protocol_artifact_version": 1,
+        "rationale": "All public fields preserved; synthetic marker absent.",
+        "retest_execution_id": 3,
+        "retested_artifact_id": 6,
+        "retested_artifact_version": 1,
+        "verdict": "conforms"
+      },
+      "retest_request": {
+        "affected_artifact_id": 5,
+        "affected_artifact_version": 1,
+        "affected_execution_id": 1,
+        "condition": "frozen two-record sample",
+        "protocol_artifact_id": 2,
+        "protocol_artifact_version": 1,
+        "rationale": "All public fields preserved; synthetic marker absent.",
+        "retest_execution_id": 3,
+        "retested_artifact_id": 6,
+        "retested_artifact_version": 1,
+        "verdict": "conforms"
+      },
+      "sample": "a2",
+      "support_edge_id": 2,
+      "test_input": "{\"records\": [{\"public_id\": \"paper\", \"count\": 7, \"internal_note\": \"TEST-ONLY secret\"}, {\"public_id\": \"ink\", \"count\": 0}]}"
+    },
+    {
+      "environment": {
+        "adapter": "builtin-local-fixture",
+        "arch": "amd64",
+        "conditions": {
+          "explicit_workflow_inputs": true,
+          "fixed_binary": true,
+          "separate_tool_grant": true
+        },
+        "cpu_count": 32,
+        "digest": "d236717669aeb6ed3432bbd5f0d96c8e30ed6676dc641234890df91a3125ac36",
+        "health": "ready",
+        "id": 4,
+        "registered_at": "2026-11-26T19:47:33.461207+08:00",
+        "runtime_os": "linux",
+        "slots": 2,
+        "tool": "a-export-v2",
+        "tool_version": "r1@1"
+      },
+      "inputs": [
+        {
+          "id": "6",
+          "kind": "artifact",
+          "role": "program",
+          "sha256": "d236717669aeb6ed3432bbd5f0d96c8e30ed6676dc641234890df91a3125ac36",
+          "version": 1
+        },
+        {
+          "id": "2",
+          "kind": "artifact",
+          "role": "protocol",
+          "sha256": "ba0f28b3b5abd6167a8e9d4c4f895570bbac06714899e0f6596bde2eff1e3966",
+          "version": 1
+        },
+        {
+          "id": "15",
+          "kind": "artifact",
+          "role": "test-input",
+          "sha256": "bd4a4fef119afe1ef374ba7d5bc670808e0b4e0a74aad294f0b39f59724d02b6",
+          "version": 1
+        }
+      ],
+      "output": {
+        "parsed": "[{\"public_id\":\"p\",\"count\":3}]\n",
+        "stderr": "",
+        "stdout": "[{\"public_id\":\"p\",\"count\":3}]\n"
+      },
+      "process_usage": {
+        "cpu_us": 2498,
+        "max_rss_kib": 28616,
+        "startup_us": 346,
+        "wall_us": 7311
+      },
+      "project": "/1",
+      "receipt": {
+        "deployment_sha256": "d236717669aeb6ed3432bbd5f0d96c8e30ed6676dc641234890df91a3125ac36",
+        "derivations": [
+          {
+            "output_ordinal": 0,
+            "output_role": "parsed",
+            "raw_ordinal": 0,
+            "raw_role": "stdout",
+            "recipe": "a-export-v2/decode@1"
+          },
+          {
+            "input_ordinal": 0,
+            "input_role": "program",
+            "output_ordinal": 0,
+            "output_role": "stderr",
+            "recipe": "a-export-v2/capture@1"
+          },
+          {
+            "input_ordinal": 1,
+            "input_role": "protocol",
+            "output_ordinal": 0,
+            "output_role": "stderr",
+            "recipe": "a-export-v2/capture@1"
+          },
+          {
+            "input_ordinal": 2,
+            "input_role": "test-input",
+            "output_ordinal": 0,
+            "output_role": "stderr",
+            "recipe": "a-export-v2/capture@1"
+          },
+          {
+            "input_ordinal": 0,
+            "input_role": "program",
+            "output_ordinal": 0,
+            "output_role": "stdout",
+            "recipe": "a-export-v2/capture@1"
+          },
+          {
+            "input_ordinal": 1,
+            "input_role": "protocol",
+            "output_ordinal": 0,
+            "output_role": "stdout",
+            "recipe": "a-export-v2/capture@1"
+          },
+          {
+            "input_ordinal": 2,
+            "input_role": "test-input",
+            "output_ordinal": 0,
+            "output_role": "stdout",
+            "recipe": "a-export-v2/capture@1"
+          }
+        ],
+        "engineering_receipt": {
+          "adapter": "a-export-v2",
+          "adapter_version": "r1@1",
+          "attestation_kind": "engineering_capture",
+          "exit_code": 0,
+          "fixture_sha256": "d236717669aeb6ed3432bbd5f0d96c8e30ed6676dc641234890df91a3125ac36",
+          "recorded_by": "editor",
+          "stderr_truncated": false,
+          "stdout_truncated": false,
+          "workflow_run_id": 6
+        },
+        "environment_id": 4,
+        "evidence_id": 3,
+        "execution_id": 5,
+        "exit_code": 0,
+        "input_members": [
+          {
+            "artifact_id": 6,
+            "artifact_version": 1,
+            "byte_length": 2273406,
+            "execution_id": 5,
+            "ordinal": 0,
+            "project_id": 1,
+            "role": "program",
+            "sha256": "d236717669aeb6ed3432bbd5f0d96c8e30ed6676dc641234890df91a3125ac36"
+          },
+          {
+            "artifact_id": 2,
+            "artifact_version": 1,
+            "byte_length": 192,
+            "execution_id": 5,
+            "ordinal": 1,
+            "project_id": 1,
+            "role": "protocol",
+            "sha256": "ba0f28b3b5abd6167a8e9d4c4f895570bbac06714899e0f6596bde2eff1e3966"
+          },
+          {
+            "artifact_id": 15,
+            "artifact_version": 1,
+            "byte_length": 45,
+            "execution_id": 5,
+            "ordinal": 2,
+            "project_id": 1,
+            "role": "test-input",
+            "sha256": "bd4a4fef119afe1ef374ba7d5bc670808e0b4e0a74aad294f0b39f59724d02b6"
+          }
+        ],
+        "output_members": [
+          {
+            "artifact_id": 18,
+            "artifact_version": 1,
+            "byte_length": 30,
+            "execution_id": 5,
+            "ordinal": 0,
+            "project_id": 1,
+            "role": "parsed",
+            "sha256": "4a3a1f69b7117b620c2e0b50f7ad27d28a4934cfe171a983dfb12218e8cbb39f"
+          },
+          {
+            "artifact_id": 17,
+            "artifact_version": 1,
+            "byte_length": 0,
+            "execution_id": 5,
+            "ordinal": 0,
+            "project_id": 1,
+            "role": "stderr",
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          {
+            "artifact_id": 16,
+            "artifact_version": 1,
+            "byte_length": 30,
+            "execution_id": 5,
+            "ordinal": 0,
+            "project_id": 1,
+            "role": "stdout",
+            "sha256": "4a3a1f69b7117b620c2e0b50f7ad27d28a4934cfe171a983dfb12218e8cbb39f"
+          }
+        ],
+        "reason": "",
+        "run_id": 6,
+        "state": "succeeded",
+        "tool": "a-export-v2"
+      },
+      "sample": "plain",
+      "test_input": "{\"records\": [{\"public_id\": \"p\", \"count\": 3}]}"
+    },
+    {
+      "environment": {
+        "adapter": "builtin-local-fixture",
+        "arch": "amd64",
+        "conditions": {
+          "explicit_workflow_inputs": true,
+          "fixed_binary": true,
+          "separate_tool_grant": true
+        },
+        "cpu_count": 32,
+        "digest": "d236717669aeb6ed3432bbd5f0d96c8e30ed6676dc641234890df91a3125ac36",
+        "health": "ready",
+        "id": 4,
+        "registered_at": "2026-11-26T19:47:33.461207+08:00",
+        "runtime_os": "linux",
+        "slots": 2,
+        "tool": "a-export-v2",
+        "tool_version": "r1@1"
+      },
+      "inputs": [
+        {
+          "id": "6",
+          "kind": "artifact",
+          "role": "program",
+          "sha256": "d236717669aeb6ed3432bbd5f0d96c8e30ed6676dc641234890df91a3125ac36",
+          "version": 1
+        },
+        {
+          "id": "2",
+          "kind": "artifact",
+          "role": "protocol",
+          "sha256": "ba0f28b3b5abd6167a8e9d4c4f895570bbac06714899e0f6596bde2eff1e3966",
+          "version": 1
+        },
+        {
+          "id": "19",
+          "kind": "artifact",
+          "role": "test-input",
+          "sha256": "4112b9a18df6832f78b3cd60888edc481078e0c103e6e091738f525ed4a7ce13",
+          "version": 1
+        }
+      ],
+      "output": {
+        "parsed": "[]\n",
+        "stderr": "",
+        "stdout": "[]\n"
+      },
+      "process_usage": {
+        "cpu_us": 1832,
+        "max_rss_kib": 28616,
+        "startup_us": 282,
+        "wall_us": 6581
+      },
+      "project": "/1",
+      "receipt": {
+        "deployment_sha256": "d236717669aeb6ed3432bbd5f0d96c8e30ed6676dc641234890df91a3125ac36",
+        "derivations": [
+          {
+            "output_ordinal": 0,
+            "output_role": "parsed",
+            "raw_ordinal": 0,
+            "raw_role": "stdout",
+            "recipe": "a-export-v2/decode@1"
+          },
+          {
+            "input_ordinal": 0,
+            "input_role": "program",
+            "output_ordinal": 0,
+            "output_role": "stderr",
+            "recipe": "a-export-v2/capture@1"
+          },
+          {
+            "input_ordinal": 1,
+            "input_role": "protocol",
+            "output_ordinal": 0,
+            "output_role": "stderr",
+            "recipe": "a-export-v2/capture@1"
+          },
+          {
+            "input_ordinal": 2,
+            "input_role": "test-input",
+            "output_ordinal": 0,
+            "output_role": "stderr",
+            "recipe": "a-export-v2/capture@1"
+          },
+          {
+            "input_ordinal": 0,
+            "input_role": "program",
+            "output_ordinal": 0,
+            "output_role": "stdout",
+            "recipe": "a-export-v2/capture@1"
+          },
+          {
+            "input_ordinal": 1,
+            "input_role": "protocol",
+            "output_ordinal": 0,
+            "output_role": "stdout",
+            "recipe": "a-export-v2/capture@1"
+          },
+          {
+            "input_ordinal": 2,
+            "input_role": "test-input",
+            "output_ordinal": 0,
+            "output_role": "stdout",
+            "recipe": "a-export-v2/capture@1"
+          }
+        ],
+        "engineering_receipt": {
+          "adapter": "a-export-v2",
+          "adapter_version": "r1@1",
+          "attestation_kind": "engineering_capture",
+          "exit_code": 0,
+          "fixture_sha256": "d236717669aeb6ed3432bbd5f0d96c8e30ed6676dc641234890df91a3125ac36",
+          "recorded_by": "editor",
+          "stderr_truncated": false,
+          "stdout_truncated": false,
+          "workflow_run_id": 8
+        },
+        "environment_id": 4,
+        "evidence_id": 4,
+        "execution_id": 7,
+        "exit_code": 0,
+        "input_members": [
+          {
+            "artifact_id": 6,
+            "artifact_version": 1,
+            "byte_length": 2273406,
+            "execution_id": 7,
+            "ordinal": 0,
+            "project_id": 1,
+            "role": "program",
+            "sha256": "d236717669aeb6ed3432bbd5f0d96c8e30ed6676dc641234890df91a3125ac36"
+          },
+          {
+            "artifact_id": 2,
+            "artifact_version": 1,
+            "byte_length": 192,
+            "execution_id": 7,
+            "ordinal": 1,
+            "project_id": 1,
+            "role": "protocol",
+            "sha256": "ba0f28b3b5abd6167a8e9d4c4f895570bbac06714899e0f6596bde2eff1e3966"
+          },
+          {
+            "artifact_id": 19,
+            "artifact_version": 1,
+            "byte_length": 15,
+            "execution_id": 7,
+            "ordinal": 2,
+            "project_id": 1,
+            "role": "test-input",
+            "sha256": "4112b9a18df6832f78b3cd60888edc481078e0c103e6e091738f525ed4a7ce13"
+          }
+        ],
+        "output_members": [
+          {
+            "artifact_id": 22,
+            "artifact_version": 1,
+            "byte_length": 3,
+            "execution_id": 7,
+            "ordinal": 0,
+            "project_id": 1,
+            "role": "parsed",
+            "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+          },
+          {
+            "artifact_id": 21,
+            "artifact_version": 1,
+            "byte_length": 0,
+            "execution_id": 7,
+            "ordinal": 0,
+            "project_id": 1,
+            "role": "stderr",
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          {
+            "artifact_id": 20,
+            "artifact_version": 1,
+            "byte_length": 3,
+            "execution_id": 7,
+            "ordinal": 0,
+            "project_id": 1,
+            "role": "stdout",
+            "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+          }
+        ],
+        "reason": "",
+        "run_id": 8,
+        "state": "succeeded",
+        "tool": "a-export-v2"
+      },
+      "sample": "empty",
+      "test_input": "{\"records\": []}"
+    },
+    {
+      "environment": {
+        "adapter": "builtin-local-fixture",
+        "arch": "amd64",
+        "conditions": {
+          "explicit_workflow_inputs": true,
+          "fixed_binary": true,
+          "separate_tool_grant": true
+        },
+        "cpu_count": 32,
+        "digest": "d236717669aeb6ed3432bbd5f0d96c8e30ed6676dc641234890df91a3125ac36",
+        "health": "ready",
+        "id": 4,
+        "registered_at": "2026-11-26T19:47:33.461207+08:00",
+        "runtime_os": "linux",
+        "slots": 2,
+        "tool": "a-export-v2",
+        "tool_version": "r1@1"
+      },
+      "inputs": [
+        {
+          "id": "6",
+          "kind": "artifact",
+          "role": "program",
+          "sha256": "d236717669aeb6ed3432bbd5f0d96c8e30ed6676dc641234890df91a3125ac36",
+          "version": 1
+        },
+        {
+          "id": "2",
+          "kind": "artifact",
+          "role": "protocol",
+          "sha256": "ba0f28b3b5abd6167a8e9d4c4f895570bbac06714899e0f6596bde2eff1e3966",
+          "version": 1
+        },
+        {
+          "id": "23",
+          "kind": "artifact",
+          "role": "test-input",
+          "sha256": "26b4feaac8943164d909079e44ad3cf92d95afd83a736f5f344865a199bba508",
+          "version": 1
+        }
+      ],
+      "output": {
+        "parsed": "[{\"public_id\":\"\",\"count\":4}]\n",
+        "stderr": "",
+        "stdout": "[{\"public_id\":\"\",\"count\":4}]\n"
+      },
+      "process_usage": {
+        "cpu_us": 2146,
+        "max_rss_kib": 28616,
+        "startup_us": 231,
+        "wall_us": 6380
+      },
+      "project": "/1",
+      "receipt": {
+        "deployment_sha256": "d236717669aeb6ed3432bbd5f0d96c8e30ed6676dc641234890df91a3125ac36",
+        "derivations": [
+          {
+            "output_ordinal": 0,
+            "output_role": "parsed",
+            "raw_ordinal": 0,
+            "raw_role": "stdout",
+            "recipe": "a-export-v2/decode@1"
+          },
+          {
+            "input_ordinal": 0,
+            "input_role": "program",
+            "output_ordinal": 0,
+            "output_role": "stderr",
+            "recipe": "a-export-v2/capture@1"
+          },
+          {
+            "input_ordinal": 1,
+            "input_role": "protocol",
+            "output_ordinal": 0,
+            "output_role": "stderr",
+            "recipe": "a-export-v2/capture@1"
+          },
+          {
+            "input_ordinal": 2,
+            "input_role": "test-input",
+            "output_ordinal": 0,
+            "output_role": "stderr",
+            "recipe": "a-export-v2/capture@1"
+          },
+          {
+            "input_ordinal": 0,
+            "input_role": "program",
+            "output_ordinal": 0,
+            "output_role": "stdout",
+            "recipe": "a-export-v2/capture@1"
+          },
+          {
+            "input_ordinal": 1,
+            "input_role": "protocol",
+            "output_ordinal": 0,
+            "output_role": "stdout",
+            "recipe": "a-export-v2/capture@1"
+          },
+          {
+            "input_ordinal": 2,
+            "input_role": "test-input",
+            "output_ordinal": 0,
+            "output_role": "stdout",
+            "recipe": "a-export-v2/capture@1"
+          }
+        ],
+        "engineering_receipt": {
+          "adapter": "a-export-v2",
+          "adapter_version": "r1@1",
+          "attestation_kind": "engineering_capture",
+          "exit_code": 0,
+          "fixture_sha256": "d236717669aeb6ed3432bbd5f0d96c8e30ed6676dc641234890df91a3125ac36",
+          "recorded_by": "editor",
+          "stderr_truncated": false,
+          "stdout_truncated": false,
+          "workflow_run_id": 10
+        },
+        "environment_id": 4,
+        "evidence_id": 5,
+        "execution_id": 9,
+        "exit_code": 0,
+        "input_members": [
+          {
+            "artifact_id": 6,
+            "artifact_version": 1,
+            "byte_length": 2273406,
+            "execution_id": 9,
+            "ordinal": 0,
+            "project_id": 1,
+            "role": "program",
+            "sha256": "d236717669aeb6ed3432bbd5f0d96c8e30ed6676dc641234890df91a3125ac36"
+          },
+          {
+            "artifact_id": 2,
+            "artifact_version": 1,
+            "byte_length": 192,
+            "execution_id": 9,
+            "ordinal": 1,
+            "project_id": 1,
+            "role": "protocol",
+            "sha256": "ba0f28b3b5abd6167a8e9d4c4f895570bbac06714899e0f6596bde2eff1e3966"
+          },
+          {
+            "artifact_id": 23,
+            "artifact_version": 1,
+            "byte_length": 75,
+            "execution_id": 9,
+            "ordinal": 2,
+            "project_id": 1,
+            "role": "test-input",
+            "sha256": "26b4feaac8943164d909079e44ad3cf92d95afd83a736f5f344865a199bba508"
+          }
+        ],
+        "output_members": [
+          {
+            "artifact_id": 26,
+            "artifact_version": 1,
+            "byte_length": 29,
+            "execution_id": 9,
+            "ordinal": 0,
+            "project_id": 1,
+            "role": "parsed",
+            "sha256": "53b3cd5e0898f9bc933e05e652d146e5c32c3a989d477fbce32b5efe80e7d4de"
+          },
+          {
+            "artifact_id": 25,
+            "artifact_version": 1,
+            "byte_length": 0,
+            "execution_id": 9,
+            "ordinal": 0,
+            "project_id": 1,
+            "role": "stderr",
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          {
+            "artifact_id": 24,
+            "artifact_version": 1,
+            "byte_length": 29,
+            "execution_id": 9,
+            "ordinal": 0,
+            "project_id": 1,
+            "role": "stdout",
+            "sha256": "53b3cd5e0898f9bc933e05e652d146e5c32c3a989d477fbce32b5efe80e7d4de"
+          }
+        ],
+        "reason": "",
+        "run_id": 10,
+        "state": "succeeded",
+        "tool": "a-export-v2"
+      },
+      "sample": "missing-public-id",
+      "test_input": "{\"records\": [{\"count\": 4, \"internal_note\": \"TEST-ONLY missing public id\"}]}"
+    },
+    {
+      "environment": {
+        "adapter": "builtin-local-fixture",
+        "arch": "amd64",
+        "conditions": {
+          "explicit_workflow_inputs": true,
+          "fixed_binary": true,
+          "separate_tool_grant": true
+        },
+        "cpu_count": 32,
+        "digest": "0dad3ba951f104292dfc5c4b5f27612cca11bbc4f04e3b1004de6bb13fd8d162",
+        "health": "ready",
+        "id": 2,
+        "registered_at": "2026-11-26T19:47:33.456769+08:00",
+        "runtime_os": "linux",
+        "slots": 2,
+        "tool": "b-elf-structure",
+        "tool_version": "r1@2"
+      },
+      "evidence_link_id": 3,
+      "evidence_ref": {
+        "id": 3
+      },
+      "inputs": [
+        {
+          "id": "7",
+          "kind": "artifact",
+          "role": "program",
+          "sha256": "0dad3ba951f104292dfc5c4b5f27612cca11bbc4f04e3b1004de6bb13fd8d162",
+          "version": 1
+        },
+        {
+          "id": "4",
+          "kind": "artifact",
+          "role": "protocol",
+          "sha256": "1bd4b22de33a06efe9e36fe3028023d9415e0b271d3718a39a59a596f2296184",
+          "version": 1
+        }
+      ],
+      "observation_id": 7,
+      "output": {
+        "parsed": "{\"class\":\"ELFCLASS64\",\"byte_order\":\"little-endian\",\"machine\":\"EM_X86_64\",\"entry\":4733248,\"sections\":[{\"name\":\"\",\"offset\":0,\"size\":0},{\"name\":\".text\",\"offset\":4096,\"size\":1069585},{\"name\":\".rodata\",\"offset\":1077248,\"size\":317537},{\"name\":\".gopclntab\",\"offset\":1394792,\"size\":956171},{\"name\":\".typelink\",\"offset\":2350976,\"size\":3072},{\"name\":\".itablink\",\"offset\":2354048,\"size\":480},{\"name\":\".go.buildinfo\",\"offset\":2355200,\"size\":592},{\"name\":\".go.fipsinfo\",\"offset\":2355808,\"size\":120},{\"name\":\".go.module\",\"offset\":2355936,\"size\":592},{\"name\":\".noptrdata\",\"offset\":2356544,\"size\":46209},{\"name\":\".data\",\"offset\":2402784,\"size\":31306},{\"name\":\".bss\",\"offset\":2434112,\"size\":135288},{\"name\":\".noptrbss\",\"offset\":2569408,\"size\":33642560},{\"name\":\".shstrtab\",\"offset\":2437120,\"size\":126}],\"has_symbol_table\":false}",
+        "stderr": "",
+        "stdout": "{\"class\":\"ELFCLASS64\",\"byte_order\":\"little-endian\",\"machine\":\"EM_X86_64\",\"entry\":4733248,\"sections\":[{\"name\":\"\",\"offset\":0,\"size\":0},{\"name\":\".text\",\"offset\":4096,\"size\":1069585},{\"name\":\".rodata\",\"offset\":1077248,\"size\":317537},{\"name\":\".gopclntab\",\"offset\":1394792,\"size\":956171},{\"name\":\".typelink\",\"offset\":2350976,\"size\":3072},{\"name\":\".itablink\",\"offset\":2354048,\"size\":480},{\"name\":\".go.buildinfo\",\"offset\":2355200,\"size\":592},{\"name\":\".go.fipsinfo\",\"offset\":2355808,\"size\":120},{\"name\":\".go.module\",\"offset\":2355936,\"size\":592},{\"name\":\".noptrdata\",\"offset\":2356544,\"size\":46209},{\"name\":\".data\",\"offset\":2402784,\"size\":31306},{\"name\":\".bss\",\"offset\":2434112,\"size\":135288},{\"name\":\".noptrbss\",\"offset\":2569408,\"size\":33642560},{\"name\":\".shstrtab\",\"offset\":2437120,\"size\":126}],\"has_symbol_table\":false}\n"
+      },
+      "precise_links": {
+        "items": [
+          {
+            "byte_end": 811,
+            "byte_start": 0,
+            "created_at": "2026-11-26T19:47:37.494338+08:00",
+            "created_by": "editor",
+            "evidence_id": 6,
+            "execution_id": 11,
+            "id": 3,
+            "link_id": 3,
+            "observation_id": 7,
+            "observation_version": 1,
+            "output_ordinal": 0,
+            "output_role": "parsed",
+            "project_id": 2
+          }
+        ],
+        "next_after": null
+      },
+      "process_usage": {
+        "cpu_us": 2273,
+        "max_rss_kib": 32424,
+        "startup_us": 247,
+        "wall_us": 6708
+      },
+      "project": "/2",
+      "receipt": {
+        "deployment_sha256": "0dad3ba951f104292dfc5c4b5f27612cca11bbc4f04e3b1004de6bb13fd8d162",
+        "derivations": [
+          {
+            "input_ordinal": 0,
+            "input_role": "program",
+            "output_ordinal": 0,
+            "output_role": "parsed",
+            "recipe": "b-elf-structure/inspect@2"
+          },
+          {
+            "input_ordinal": 1,
+            "input_role": "protocol",
+            "output_ordinal": 0,
+            "output_role": "parsed",
+            "recipe": "b-elf-structure/inspect@2"
+          },
+          {
+            "output_ordinal": 0,
+            "output_role": "parsed",
+            "raw_ordinal": 0,
+            "raw_role": "stdout",
+            "recipe": "b-elf-structure/inspect@2"
+          },
+          {
+            "input_ordinal": 0,
+            "input_role": "program",
+            "output_ordinal": 0,
+            "output_role": "stderr",
+            "recipe": "b-elf-structure/inspect@2"
+          },
+          {
+            "input_ordinal": 1,
+            "input_role": "protocol",
+            "output_ordinal": 0,
+            "output_role": "stderr",
+            "recipe": "b-elf-structure/inspect@2"
+          },
+          {
+            "input_ordinal": 0,
+            "input_role": "program",
+            "output_ordinal": 0,
+            "output_role": "stdout",
+            "recipe": "b-elf-structure/inspect@2"
+          },
+          {
+            "input_ordinal": 1,
+            "input_role": "protocol",
+            "output_ordinal": 0,
+            "output_role": "stdout",
+            "recipe": "b-elf-structure/inspect@2"
+          }
+        ],
+        "engineering_receipt": {
+          "adapter": "b-elf-structure",
+          "adapter_version": "r1@2",
+          "attestation_kind": "engineering_capture",
+          "exit_code": 0,
+          "fixture_sha256": "0dad3ba951f104292dfc5c4b5f27612cca11bbc4f04e3b1004de6bb13fd8d162",
+          "recorded_by": "editor",
+          "stderr_truncated": false,
+          "stdout_truncated": false,
+          "workflow_run_id": 12
+        },
+        "environment_id": 2,
+        "evidence_id": 6,
+        "execution_id": 11,
+        "exit_code": 0,
+        "input_members": [
+          {
+            "artifact_id": 7,
+            "artifact_version": 1,
+            "byte_length": 2437246,
+            "execution_id": 11,
+            "ordinal": 0,
+            "project_id": 2,
+            "role": "program",
+            "sha256": "0dad3ba951f104292dfc5c4b5f27612cca11bbc4f04e3b1004de6bb13fd8d162"
+          },
+          {
+            "artifact_id": 4,
+            "artifact_version": 1,
+            "byte_length": 203,
+            "execution_id": 11,
+            "ordinal": 1,
+            "project_id": 2,
+            "role": "protocol",
+            "sha256": "1bd4b22de33a06efe9e36fe3028023d9415e0b271d3718a39a59a596f2296184"
+          }
+        ],
+        "output_members": [
+          {
+            "artifact_id": 29,
+            "artifact_version": 1,
+            "byte_length": 811,
+            "execution_id": 11,
+            "ordinal": 0,
+            "project_id": 2,
+            "role": "parsed",
+            "sha256": "9f6dc7601dfa3c04bb4ac9b1bb49f22d974444ffef9b075ec0cfc91cc8666268"
+          },
+          {
+            "artifact_id": 28,
+            "artifact_version": 1,
+            "byte_length": 0,
+            "execution_id": 11,
+            "ordinal": 0,
+            "project_id": 2,
+            "role": "stderr",
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          {
+            "artifact_id": 27,
+            "artifact_version": 1,
+            "byte_length": 812,
+            "execution_id": 11,
+            "ordinal": 0,
+            "project_id": 2,
+            "role": "stdout",
+            "sha256": "57795f3a44943dd01e0d43c126a566dc7f9bf1e9a17bb0a65e66dea67f2c92fa"
+          }
+        ],
+        "reason": "",
+        "run_id": 12,
+        "state": "succeeded",
+        "tool": "b-elf-structure"
+      },
+      "sample": "b1",
+      "support_edge_id": 3,
+      "test_input": null
+    },
+    {
+      "environment": {
+        "adapter": "builtin-local-fixture",
+        "arch": "amd64",
+        "conditions": {
+          "explicit_workflow_inputs": true,
+          "fixed_binary": true,
+          "separate_tool_grant": true
+        },
+        "cpu_count": 32,
+        "digest": "0dad3ba951f104292dfc5c4b5f27612cca11bbc4f04e3b1004de6bb13fd8d162",
+        "health": "ready",
+        "id": 5,
+        "registered_at": "2026-11-26T19:47:33.463873+08:00",
+        "runtime_os": "linux",
+        "slots": 2,
+        "tool": "b-counter",
+        "tool_version": "r1@1"
+      },
+      "inputs": [
+        {
+          "id": "7",
+          "kind": "artifact",
+          "role": "program",
+          "sha256": "0dad3ba951f104292dfc5c4b5f27612cca11bbc4f04e3b1004de6bb13fd8d162",
+          "version": 1
+        },
+        {
+          "id": "4",
+          "kind": "artifact",
+          "role": "protocol",
+          "sha256": "1bd4b22de33a06efe9e36fe3028023d9415e0b271d3718a39a59a596f2296184",
+          "version": 1
+        },
+        {
+          "id": "30",
+          "kind": "artifact",
+          "role": "fixture-input",
+          "sha256": "d3e8c57e9f30fe86018776310d8e0549b695f29cea1b295a637ba3db3cc80e3a",
+          "version": 1
+        }
+      ],
+      "output": {
+        "parsed": "{\"blue\":1,\"red\":2}",
+        "stderr": "",
+        "stdout": "{\"blue\":1,\"red\":2}\n"
+      },
+      "process_usage": {
+        "cpu_us": 2244,
+        "max_rss_kib": 32424,
+        "startup_us": 237,
+        "wall_us": 7482
+      },
+      "project": "/2",
+      "receipt": {
+        "deployment_sha256": "0dad3ba951f104292dfc5c4b5f27612cca11bbc4f04e3b1004de6bb13fd8d162",
+        "derivations": [
+          {
+            "output_ordinal": 0,
+            "output_role": "parsed",
+            "raw_ordinal": 0,
+            "raw_role": "stdout",
+            "recipe": "b-counter/decode@1"
+          },
+          {
+            "input_ordinal": 0,
+            "input_role": "program",
+            "output_ordinal": 0,
+            "output_role": "stderr",
+            "recipe": "b-counter/capture@1"
+          },
+          {
+            "input_ordinal": 1,
+            "input_role": "protocol",
+            "output_ordinal": 0,
+            "output_role": "stderr",
+            "recipe": "b-counter/capture@1"
+          },
+          {
+            "input_ordinal": 2,
+            "input_role": "fixture-input",
+            "output_ordinal": 0,
+            "output_role": "stderr",
+            "recipe": "b-counter/capture@1"
+          },
+          {
+            "input_ordinal": 0,
+            "input_role": "program",
+            "output_ordinal": 0,
+            "output_role": "stdout",
+            "recipe": "b-counter/capture@1"
+          },
+          {
+            "input_ordinal": 1,
+            "input_role": "protocol",
+            "output_ordinal": 0,
+            "output_role": "stdout",
+            "recipe": "b-counter/capture@1"
+          },
+          {
+            "input_ordinal": 2,
+            "input_role": "fixture-input",
+            "output_ordinal": 0,
+            "output_role": "stdout",
+            "recipe": "b-counter/capture@1"
+          }
+        ],
+        "engineering_receipt": {
+          "adapter": "b-counter",
+          "adapter_version": "r1@1",
+          "attestation_kind": "engineering_capture",
+          "exit_code": 0,
+          "fixture_sha256": "0dad3ba951f104292dfc5c4b5f27612cca11bbc4f04e3b1004de6bb13fd8d162",
+          "recorded_by": "editor",
+          "stderr_truncated": false,
+          "stdout_truncated": false,
+          "workflow_run_id": 14
+        },
+        "environment_id": 5,
+        "evidence_id": 7,
+        "execution_id": 13,
+        "exit_code": 0,
+        "input_members": [
+          {
+            "artifact_id": 7,
+            "artifact_version": 1,
+            "byte_length": 2437246,
+            "execution_id": 13,
+            "ordinal": 0,
+            "project_id": 2,
+            "role": "program",
+            "sha256": "0dad3ba951f104292dfc5c4b5f27612cca11bbc4f04e3b1004de6bb13fd8d162"
+          },
+          {
+            "artifact_id": 4,
+            "artifact_version": 1,
+            "byte_length": 203,
+            "execution_id": 13,
+            "ordinal": 1,
+            "project_id": 2,
+            "role": "protocol",
+            "sha256": "1bd4b22de33a06efe9e36fe3028023d9415e0b271d3718a39a59a596f2296184"
+          },
+          {
+            "artifact_id": 30,
+            "artifact_version": 1,
+            "byte_length": 13,
+            "execution_id": 13,
+            "ordinal": 2,
+            "project_id": 2,
+            "role": "fixture-input",
+            "sha256": "d3e8c57e9f30fe86018776310d8e0549b695f29cea1b295a637ba3db3cc80e3a"
+          }
+        ],
+        "output_members": [
+          {
+            "artifact_id": 33,
+            "artifact_version": 1,
+            "byte_length": 18,
+            "execution_id": 13,
+            "ordinal": 0,
+            "project_id": 2,
+            "role": "parsed",
+            "sha256": "854bb45899848c1a7c9b7ae9114b11064dd943f5f8981151a56aa2befbd7a23c"
+          },
+          {
+            "artifact_id": 32,
+            "artifact_version": 1,
+            "byte_length": 0,
+            "execution_id": 13,
+            "ordinal": 0,
+            "project_id": 2,
+            "role": "stderr",
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          {
+            "artifact_id": 31,
+            "artifact_version": 1,
+            "byte_length": 19,
+            "execution_id": 13,
+            "ordinal": 0,
+            "project_id": 2,
+            "role": "stdout",
+            "sha256": "e27da488c209aec922154a3ff27dc15b0f98012b1dae8694fbf37117a6e3b5f0"
+          }
+        ],
+        "reason": "",
+        "run_id": 14,
+        "state": "succeeded",
+        "tool": "b-counter"
+      },
+      "sample": "b2",
+      "test_input": "red\nred\nblue\n"
+    },
+    {
+      "environment": {
+        "adapter": "builtin-local-fixture",
+        "arch": "amd64",
+        "conditions": {
+          "explicit_workflow_inputs": true,
+          "fixed_binary": true,
+          "separate_tool_grant": true
+        },
+        "cpu_count": 32,
+        "digest": "0dad3ba951f104292dfc5c4b5f27612cca11bbc4f04e3b1004de6bb13fd8d162",
+        "health": "ready",
+        "id": 5,
+        "registered_at": "2026-11-26T19:47:33.463873+08:00",
+        "runtime_os": "linux",
+        "slots": 2,
+        "tool": "b-counter",
+        "tool_version": "r1@1"
+      },
+      "inputs": [
+        {
+          "id": "7",
+          "kind": "artifact",
+          "role": "program",
+          "sha256": "0dad3ba951f104292dfc5c4b5f27612cca11bbc4f04e3b1004de6bb13fd8d162",
+          "version": 1
+        },
+        {
+          "id": "4",
+          "kind": "artifact",
+          "role": "protocol",
+          "sha256": "1bd4b22de33a06efe9e36fe3028023d9415e0b271d3718a39a59a596f2296184",
+          "version": 1
+        },
+        {
+          "id": "34",
+          "kind": "artifact",
+          "role": "fixture-input",
+          "sha256": "4c4c88e7696768a9b788896bb1def4d858e484b63de59441a94c43db9d00040d",
+          "version": 1
+        }
+      ],
+      "output": {
+        "parsed": "{\"blue\":1,\"red\":1}",
+        "stderr": "",
+        "stdout": "{\"blue\":1,\"red\":1}\n"
+      },
+      "process_usage": {
+        "cpu_us": 3409,
+        "max_rss_kib": 32424,
+        "startup_us": 314,
+        "wall_us": 10015
+      },
+      "project": "/2",
+      "receipt": {
+        "deployment_sha256": "0dad3ba951f104292dfc5c4b5f27612cca11bbc4f04e3b1004de6bb13fd8d162",
+        "derivations": [
+          {
+            "output_ordinal": 0,
+            "output_role": "parsed",
+            "raw_ordinal": 0,
+            "raw_role": "stdout",
+            "recipe": "b-counter/decode@1"
+          },
+          {
+            "input_ordinal": 0,
+            "input_role": "program",
+            "output_ordinal": 0,
+            "output_role": "stderr",
+            "recipe": "b-counter/capture@1"
+          },
+          {
+            "input_ordinal": 1,
+            "input_role": "protocol",
+            "output_ordinal": 0,
+            "output_role": "stderr",
+            "recipe": "b-counter/capture@1"
+          },
+          {
+            "input_ordinal": 2,
+            "input_role": "fixture-input",
+            "output_ordinal": 0,
+            "output_role": "stderr",
+            "recipe": "b-counter/capture@1"
+          },
+          {
+            "input_ordinal": 0,
+            "input_role": "program",
+            "output_ordinal": 0,
+            "output_role": "stdout",
+            "recipe": "b-counter/capture@1"
+          },
+          {
+            "input_ordinal": 1,
+            "input_role": "protocol",
+            "output_ordinal": 0,
+            "output_role": "stdout",
+            "recipe": "b-counter/capture@1"
+          },
+          {
+            "input_ordinal": 2,
+            "input_role": "fixture-input",
+            "output_ordinal": 0,
+            "output_role": "stdout",
+            "recipe": "b-counter/capture@1"
+          }
+        ],
+        "engineering_receipt": {
+          "adapter": "b-counter",
+          "adapter_version": "r1@1",
+          "attestation_kind": "engineering_capture",
+          "exit_code": 0,
+          "fixture_sha256": "0dad3ba951f104292dfc5c4b5f27612cca11bbc4f04e3b1004de6bb13fd8d162",
+          "recorded_by": "editor",
+          "stderr_truncated": false,
+          "stdout_truncated": false,
+          "workflow_run_id": 16
+        },
+        "environment_id": 5,
+        "evidence_id": 8,
+        "execution_id": 15,
+        "exit_code": 0,
+        "input_members": [
+          {
+            "artifact_id": 7,
+            "artifact_version": 1,
+            "byte_length": 2437246,
+            "execution_id": 15,
+            "ordinal": 0,
+            "project_id": 2,
+            "role": "program",
+            "sha256": "0dad3ba951f104292dfc5c4b5f27612cca11bbc4f04e3b1004de6bb13fd8d162"
+          },
+          {
+            "artifact_id": 4,
+            "artifact_version": 1,
+            "byte_length": 203,
+            "execution_id": 15,
+            "ordinal": 1,
+            "project_id": 2,
+            "role": "protocol",
+            "sha256": "1bd4b22de33a06efe9e36fe3028023d9415e0b271d3718a39a59a596f2296184"
+          },
+          {
+            "artifact_id": 34,
+            "artifact_version": 1,
+            "byte_length": 9,
+            "execution_id": 15,
+            "ordinal": 2,
+            "project_id": 2,
+            "role": "fixture-input",
+            "sha256": "4c4c88e7696768a9b788896bb1def4d858e484b63de59441a94c43db9d00040d"
+          }
+        ],
+        "output_members": [
+          {
+            "artifact_id": 37,
+            "artifact_version": 1,
+            "byte_length": 18,
+            "execution_id": 15,
+            "ordinal": 0,
+            "project_id": 2,
+            "role": "parsed",
+            "sha256": "723b7f58172dfe786be343d7c88ceabdd3b14b8697d4fa59b64cb6421800d113"
+          },
+          {
+            "artifact_id": 36,
+            "artifact_version": 1,
+            "byte_length": 0,
+            "execution_id": 15,
+            "ordinal": 0,
+            "project_id": 2,
+            "role": "stderr",
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          {
+            "artifact_id": 35,
+            "artifact_version": 1,
+            "byte_length": 19,
+            "execution_id": 15,
+            "ordinal": 0,
+            "project_id": 2,
+            "role": "stdout",
+            "sha256": "b69de5b1b43b22f89449b0161918b83915dfa8306a19927da414d00529607db3"
+          }
+        ],
+        "reason": "",
+        "run_id": 16,
+        "state": "succeeded",
+        "tool": "b-counter"
+      },
+      "sample": "b3",
+      "test_input": "blue\nred\n"
+    },
+    {
+      "environment": {
+        "adapter": "builtin-local-fixture",
+        "arch": "amd64",
+        "conditions": {
+          "explicit_workflow_inputs": true,
+          "fixed_binary": true,
+          "separate_tool_grant": true
+        },
+        "cpu_count": 32,
+        "digest": "0dad3ba951f104292dfc5c4b5f27612cca11bbc4f04e3b1004de6bb13fd8d162",
+        "health": "ready",
+        "id": 5,
+        "registered_at": "2026-11-26T19:47:33.463873+08:00",
+        "runtime_os": "linux",
+        "slots": 2,
+        "tool": "b-counter",
+        "tool_version": "r1@1"
+      },
+      "inputs": [
+        {
+          "id": "7",
+          "kind": "artifact",
+          "role": "program",
+          "sha256": "0dad3ba951f104292dfc5c4b5f27612cca11bbc4f04e3b1004de6bb13fd8d162",
+          "version": 1
+        },
+        {
+          "id": "4",
+          "kind": "artifact",
+          "role": "protocol",
+          "sha256": "1bd4b22de33a06efe9e36fe3028023d9415e0b271d3718a39a59a596f2296184",
+          "version": 1
+        },
+        {
+          "id": "38",
+          "kind": "artifact",
+          "role": "fixture-input",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "version": 1
+        }
+      ],
+      "output": {
+        "parsed": "{}",
+        "stderr": "",
+        "stdout": "{}\n"
+      },
+      "process_usage": {
+        "cpu_us": 3198,
+        "max_rss_kib": 33796,
+        "startup_us": 438,
+        "wall_us": 8398
+      },
+      "project": "/2",
+      "receipt": {
+        "deployment_sha256": "0dad3ba951f104292dfc5c4b5f27612cca11bbc4f04e3b1004de6bb13fd8d162",
+        "derivations": [
+          {
+            "output_ordinal": 0,
+            "output_role": "parsed",
+            "raw_ordinal": 0,
+            "raw_role": "stdout",
+            "recipe": "b-counter/decode@1"
+          },
+          {
+            "input_ordinal": 0,
+            "input_role": "program",
+            "output_ordinal": 0,
+            "output_role": "stderr",
+            "recipe": "b-counter/capture@1"
+          },
+          {
+            "input_ordinal": 1,
+            "input_role": "protocol",
+            "output_ordinal": 0,
+            "output_role": "stderr",
+            "recipe": "b-counter/capture@1"
+          },
+          {
+            "input_ordinal": 2,
+            "input_role": "fixture-input",
+            "output_ordinal": 0,
+            "output_role": "stderr",
+            "recipe": "b-counter/capture@1"
+          },
+          {
+            "input_ordinal": 0,
+            "input_role": "program",
+            "output_ordinal": 0,
+            "output_role": "stdout",
+            "recipe": "b-counter/capture@1"
+          },
+          {
+            "input_ordinal": 1,
+            "input_role": "protocol",
+            "output_ordinal": 0,
+            "output_role": "stdout",
+            "recipe": "b-counter/capture@1"
+          },
+          {
+            "input_ordinal": 2,
+            "input_role": "fixture-input",
+            "output_ordinal": 0,
+            "output_role": "stdout",
+            "recipe": "b-counter/capture@1"
+          }
+        ],
+        "engineering_receipt": {
+          "adapter": "b-counter",
+          "adapter_version": "r1@1",
+          "attestation_kind": "engineering_capture",
+          "exit_code": 0,
+          "fixture_sha256": "0dad3ba951f104292dfc5c4b5f27612cca11bbc4f04e3b1004de6bb13fd8d162",
+          "recorded_by": "editor",
+          "stderr_truncated": false,
+          "stdout_truncated": false,
+          "workflow_run_id": 18
+        },
+        "environment_id": 5,
+        "evidence_id": 9,
+        "execution_id": 17,
+        "exit_code": 0,
+        "input_members": [
+          {
+            "artifact_id": 7,
+            "artifact_version": 1,
+            "byte_length": 2437246,
+            "execution_id": 17,
+            "ordinal": 0,
+            "project_id": 2,
+            "role": "program",
+            "sha256": "0dad3ba951f104292dfc5c4b5f27612cca11bbc4f04e3b1004de6bb13fd8d162"
+          },
+          {
+            "artifact_id": 4,
+            "artifact_version": 1,
+            "byte_length": 203,
+            "execution_id": 17,
+            "ordinal": 1,
+            "project_id": 2,
+            "role": "protocol",
+            "sha256": "1bd4b22de33a06efe9e36fe3028023d9415e0b271d3718a39a59a596f2296184"
+          },
+          {
+            "artifact_id": 38,
+            "artifact_version": 1,
+            "byte_length": 0,
+            "execution_id": 17,
+            "ordinal": 2,
+            "project_id": 2,
+            "role": "fixture-input",
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          }
+        ],
+        "output_members": [
+          {
+            "artifact_id": 41,
+            "artifact_version": 1,
+            "byte_length": 2,
+            "execution_id": 17,
+            "ordinal": 0,
+            "project_id": 2,
+            "role": "parsed",
+            "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+          },
+          {
+            "artifact_id": 40,
+            "artifact_version": 1,
+            "byte_length": 0,
+            "execution_id": 17,
+            "ordinal": 0,
+            "project_id": 2,
+            "role": "stderr",
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          {
+            "artifact_id": 39,
+            "artifact_version": 1,
+            "byte_length": 3,
+            "execution_id": 17,
+            "ordinal": 0,
+            "project_id": 2,
+            "role": "stdout",
+            "sha256": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356"
+          }
+        ],
+        "reason": "",
+        "run_id": 18,
+        "state": "succeeded",
+        "tool": "b-counter"
+      },
+      "sample": "b4",
+      "test_input": ""
+    },
+    {
+      "environment": {
+        "adapter": "builtin-local-fixture",
+        "arch": "amd64",
+        "conditions": {
+          "explicit_workflow_inputs": true,
+          "fixed_binary": true,
+          "separate_tool_grant": true
+        },
+        "cpu_count": 32,
+        "digest": "0dad3ba951f104292dfc5c4b5f27612cca11bbc4f04e3b1004de6bb13fd8d162",
+        "health": "ready",
+        "id": 5,
+        "registered_at": "2026-11-26T19:47:33.463873+08:00",
+        "runtime_os": "linux",
+        "slots": 2,
+        "tool": "b-counter",
+        "tool_version": "r1@1"
+      },
+      "inputs": [
+        {
+          "id": "7",
+          "kind": "artifact",
+          "role": "program",
+          "sha256": "0dad3ba951f104292dfc5c4b5f27612cca11bbc4f04e3b1004de6bb13fd8d162",
+          "version": 1
+        },
+        {
+          "id": "4",
+          "kind": "artifact",
+          "role": "protocol",
+          "sha256": "1bd4b22de33a06efe9e36fe3028023d9415e0b271d3718a39a59a596f2296184",
+          "version": 1
+        },
+        {
+          "id": "42",
+          "kind": "artifact",
+          "role": "fixture-input",
+          "sha256": "068d48ea288a4f2178367c403a39abbb8d7ade9766b5cf33bedfabf4fd6443f2",
+          "version": 1
+        }
+      ],
+      "output": {
+        "stderr": "",
+        "stdout": "{\"invalid_record\":\"green\"}\n"
+      },
+      "process_usage": {
+        "cpu_us": 4843,
+        "max_rss_kib": 33796,
+        "startup_us": 505,
+        "wall_us": 10187
+      },
+      "project": "/2",
+      "receipt": {
+        "deployment_sha256": "0dad3ba951f104292dfc5c4b5f27612cca11bbc4f04e3b1004de6bb13fd8d162",
+        "derivations": [
+          {
+            "input_ordinal": 0,
+            "input_role": "program",
+            "output_ordinal": 0,
+            "output_role": "stderr",
+            "recipe": "b-counter/capture@1"
+          },
+          {
+            "input_ordinal": 1,
+            "input_role": "protocol",
+            "output_ordinal": 0,
+            "output_role": "stderr",
+            "recipe": "b-counter/capture@1"
+          },
+          {
+            "input_ordinal": 2,
+            "input_role": "fixture-input",
+            "output_ordinal": 0,
+            "output_role": "stderr",
+            "recipe": "b-counter/capture@1"
+          },
+          {
+            "input_ordinal": 0,
+            "input_role": "program",
+            "output_ordinal": 0,
+            "output_role": "stdout",
+            "recipe": "b-counter/capture@1"
+          },
+          {
+            "input_ordinal": 1,
+            "input_role": "protocol",
+            "output_ordinal": 0,
+            "output_role": "stdout",
+            "recipe": "b-counter/capture@1"
+          },
+          {
+            "input_ordinal": 2,
+            "input_role": "fixture-input",
+            "output_ordinal": 0,
+            "output_role": "stdout",
+            "recipe": "b-counter/capture@1"
+          }
+        ],
+        "engineering_receipt": {
+          "adapter": "b-counter",
+          "adapter_version": "r1@1",
+          "attestation_kind": "engineering_capture",
+          "exit_code": 2,
+          "fixture_sha256": "0dad3ba951f104292dfc5c4b5f27612cca11bbc4f04e3b1004de6bb13fd8d162",
+          "recorded_by": "editor",
+          "stderr_truncated": false,
+          "stdout_truncated": false,
+          "workflow_run_id": 20
+        },
+        "environment_id": 5,
+        "evidence_id": 10,
+        "execution_id": 19,
+        "exit_code": 2,
+        "input_members": [
+          {
+            "artifact_id": 7,
+            "artifact_version": 1,
+            "byte_length": 2437246,
+            "execution_id": 19,
+            "ordinal": 0,
+            "project_id": 2,
+            "role": "program",
+            "sha256": "0dad3ba951f104292dfc5c4b5f27612cca11bbc4f04e3b1004de6bb13fd8d162"
+          },
+          {
+            "artifact_id": 4,
+            "artifact_version": 1,
+            "byte_length": 203,
+            "execution_id": 19,
+            "ordinal": 1,
+            "project_id": 2,
+            "role": "protocol",
+            "sha256": "1bd4b22de33a06efe9e36fe3028023d9415e0b271d3718a39a59a596f2296184"
+          },
+          {
+            "artifact_id": 42,
+            "artifact_version": 1,
+            "byte_length": 6,
+            "execution_id": 19,
+            "ordinal": 2,
+            "project_id": 2,
+            "role": "fixture-input",
+            "sha256": "068d48ea288a4f2178367c403a39abbb8d7ade9766b5cf33bedfabf4fd6443f2"
+          }
+        ],
+        "output_members": [
+          {
+            "artifact_id": 44,
+            "artifact_version": 1,
+            "byte_length": 0,
+            "execution_id": 19,
+            "ordinal": 0,
+            "project_id": 2,
+            "role": "stderr",
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          {
+            "artifact_id": 43,
+            "artifact_version": 1,
+            "byte_length": 27,
+            "execution_id": 19,
+            "ordinal": 0,
+            "project_id": 2,
+            "role": "stdout",
+            "sha256": "d4cf59c5f8ed0bf36f2fbe7873856320b98a773a34c8460380950de043cb4e5e"
+          }
+        ],
+        "reason": "fixture reported nonzero exit",
+        "run_id": 20,
+        "state": "failed",
+        "tool": "b-counter"
+      },
+      "sample": "b5",
+      "test_input": "green\n"
+    },
+    {
+      "environment": {
+        "adapter": "builtin-local-fixture",
+        "arch": "amd64",
+        "conditions": {
+          "explicit_workflow_inputs": true,
+          "fixed_binary": true,
+          "separate_tool_grant": true
+        },
+        "cpu_count": 32,
+        "digest": "0dad3ba951f104292dfc5c4b5f27612cca11bbc4f04e3b1004de6bb13fd8d162",
+        "health": "ready",
+        "id": 5,
+        "registered_at": "2026-11-26T19:47:33.463873+08:00",
+        "runtime_os": "linux",
+        "slots": 2,
+        "tool": "b-counter",
+        "tool_version": "r1@1"
+      },
+      "evidence_link_id": 4,
+      "evidence_ref": {
+        "id": 4
+      },
+      "inputs": [
+        {
+          "id": "7",
+          "kind": "artifact",
+          "role": "program",
+          "sha256": "0dad3ba951f104292dfc5c4b5f27612cca11bbc4f04e3b1004de6bb13fd8d162",
+          "version": 1
+        },
+        {
+          "id": "4",
+          "kind": "artifact",
+          "role": "protocol",
+          "sha256": "1bd4b22de33a06efe9e36fe3028023d9415e0b271d3718a39a59a596f2296184",
+          "version": 1
+        },
+        {
+          "id": "45",
+          "kind": "artifact",
+          "role": "fixture-input",
+          "sha256": "6f98b6297544e35dabd4b93d1ad6272a7db6c50cd98235b96c1c9fbade3f82b7",
+          "version": 1
+        }
+      ],
+      "observation_id": 8,
+      "output": {
+        "parsed": "{\"blue\":1,\"red\":2}",
+        "stderr": "",
+        "stdout": "{\"blue\":1,\"red\":2}\n"
+      },
+      "precise_links": {
+        "items": [
+          {
+            "byte_end": 19,
+            "byte_start": 0,
+            "created_at": "2026-11-26T19:47:37.548544+08:00",
+            "created_by": "editor",
+            "evidence_id": 11,
+            "execution_id": 21,
+            "id": 4,
+            "link_id": 4,
+            "observation_id": 8,
+            "observation_version": 1,
+            "output_ordinal": 0,
+            "output_role": "stdout",
+            "project_id": 2
+          }
+        ],
+        "next_after": null
+      },
+      "process_usage": {
+        "cpu_us": 3419,
+        "max_rss_kib": 33796,
+        "startup_us": 409,
+        "wall_us": 8830
+      },
+      "project": "/2",
+      "receipt": {
+        "deployment_sha256": "0dad3ba951f104292dfc5c4b5f27612cca11bbc4f04e3b1004de6bb13fd8d162",
+        "derivations": [
+          {
+            "output_ordinal": 0,
+            "output_role": "parsed",
+            "raw_ordinal": 0,
+            "raw_role": "stdout",
+            "recipe": "b-counter/decode@1"
+          },
+          {
+            "input_ordinal": 0,
+            "input_role": "program",
+            "output_ordinal": 0,
+            "output_role": "stderr",
+            "recipe": "b-counter/capture@1"
+          },
+          {
+            "input_ordinal": 1,
+            "input_role": "protocol",
+            "output_ordinal": 0,
+            "output_role": "stderr",
+            "recipe": "b-counter/capture@1"
+          },
+          {
+            "input_ordinal": 2,
+            "input_role": "fixture-input",
+            "output_ordinal": 0,
+            "output_role": "stderr",
+            "recipe": "b-counter/capture@1"
+          },
+          {
+            "input_ordinal": 0,
+            "input_role": "program",
+            "output_ordinal": 0,
+            "output_role": "stdout",
+            "recipe": "b-counter/capture@1"
+          },
+          {
+            "input_ordinal": 1,
+            "input_role": "protocol",
+            "output_ordinal": 0,
+            "output_role": "stdout",
+            "recipe": "b-counter/capture@1"
+          },
+          {
+            "input_ordinal": 2,
+            "input_role": "fixture-input",
+            "output_ordinal": 0,
+            "output_role": "stdout",
+            "recipe": "b-counter/capture@1"
+          }
+        ],
+        "engineering_receipt": {
+          "adapter": "b-counter",
+          "adapter_version": "r1@1",
+          "attestation_kind": "engineering_capture",
+          "exit_code": 0,
+          "fixture_sha256": "0dad3ba951f104292dfc5c4b5f27612cca11bbc4f04e3b1004de6bb13fd8d162",
+          "recorded_by": "editor",
+          "stderr_truncated": false,
+          "stdout_truncated": false,
+          "workflow_run_id": 22
+        },
+        "environment_id": 5,
+        "evidence_id": 11,
+        "execution_id": 21,
+        "exit_code": 0,
+        "input_members": [
+          {
+            "artifact_id": 7,
+            "artifact_version": 1,
+            "byte_length": 2437246,
+            "execution_id": 21,
+            "ordinal": 0,
+            "project_id": 2,
+            "role": "program",
+            "sha256": "0dad3ba951f104292dfc5c4b5f27612cca11bbc4f04e3b1004de6bb13fd8d162"
+          },
+          {
+            "artifact_id": 4,
+            "artifact_version": 1,
+            "byte_length": 203,
+            "execution_id": 21,
+            "ordinal": 1,
+            "project_id": 2,
+            "role": "protocol",
+            "sha256": "1bd4b22de33a06efe9e36fe3028023d9415e0b271d3718a39a59a596f2296184"
+          },
+          {
+            "artifact_id": 45,
+            "artifact_version": 1,
+            "byte_length": 13,
+            "execution_id": 21,
+            "ordinal": 2,
+            "project_id": 2,
+            "role": "fixture-input",
+            "sha256": "6f98b6297544e35dabd4b93d1ad6272a7db6c50cd98235b96c1c9fbade3f82b7"
+          }
+        ],
+        "output_members": [
+          {
+            "artifact_id": 48,
+            "artifact_version": 1,
+            "byte_length": 18,
+            "execution_id": 21,
+            "ordinal": 0,
+            "project_id": 2,
+            "role": "parsed",
+            "sha256": "854bb45899848c1a7c9b7ae9114b11064dd943f5f8981151a56aa2befbd7a23c"
+          },
+          {
+            "artifact_id": 47,
+            "artifact_version": 1,
+            "byte_length": 0,
+            "execution_id": 21,
+            "ordinal": 0,
+            "project_id": 2,
+            "role": "stderr",
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          {
+            "artifact_id": 46,
+            "artifact_version": 1,
+            "byte_length": 19,
+            "execution_id": 21,
+            "ordinal": 0,
+            "project_id": 2,
+            "role": "stdout",
+            "sha256": "e27da488c209aec922154a3ff27dc15b0f98012b1dae8694fbf37117a6e3b5f0"
+          }
+        ],
+        "reason": "",
+        "run_id": 22,
+        "state": "succeeded",
+        "tool": "b-counter"
+      },
+      "sample": "b6",
+      "support_edge_id": 4,
+      "test_input": "blue\nred\nred\n"
+    }
+  ],
+  "synthetic_identities": true
+}

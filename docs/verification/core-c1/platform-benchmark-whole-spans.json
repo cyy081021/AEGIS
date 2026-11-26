@@ -1,0 +1,4142 @@
+{
+  "started_utc": "2026-11-26T11:47:25.591592+00:00",
+  "single_client": true,
+  "blocks": 3,
+  "repetitions_per_case_per_block": 4,
+  "methods": {
+    "freeze_us": "Monotonic HTTP POST through first response and JSON decode; fresh snapshot, immutable source membership and audit committed. Each request uses a distinct same-size UTF-8 byte range. Disk reads verify the complete 1.3 MB object.",
+    "selection_us": "Go production prepareTurn only; source binding and manifest resolution before timer. Includes DB question/history read, selection, exact template/tokenizer call(s), serialization, hashing and budget decision. No invocation INSERT or generation in this measurement.",
+    "admission_us": "Public POST /conversations through full reply; includes fixed-source verification, PG history, exact token budget, invocation/binding INSERT, audit and COMMIT. Background model generation can overlap this interval.",
+    "terminal_us": "Same public POST start through terminal HTTP ledger read; includes native generation on accepted requests and polling at 35ms.",
+    "insert_us": "PostgreSQL pg_stat_statements total_exec_time per-call delta on the actual production invocation INSERT and FK binding INSERT; both must have exactly one call. Excludes parse/plan, network, other SQL and transaction COMMIT.",
+    "rss": "Visible /proc process-tree VmRSS sum sampled during each block every ~2 ms plus sampling time. Shared pages may be counted repeatedly. PG includes fixture introspection. Go test harness allocated bytes/live heap reported per prepareTurn. Per-statement PG RSS cannot be isolated.",
+    "stats": "Nearest rank. Operations per active second = n / cumulative duration of this measured operation, not concurrent service capacity. Warm filesystem caches; no cache reset. First measurements retained. Budget cases rotated every repetition. Short runs support no trend inference."
+  },
+  "environment": {
+    "os": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.43",
+    "cpu": "Intel(R) Core(TM) i9-14900HX",
+    "go": "go version go1.26.8 linux/amd64",
+    "postgres": "18.6 (Ubuntu 18.6-0ubuntu0.26.04.1)",
+    "go_max_procs_env": null,
+    "llama_threads": 4,
+    "llama_slots": 1,
+    "deployment": {
+      "version": "llama.cpp-text-chat@1",
+      "model": "aegis-synthetic",
+      "model_sha256": "74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db",
+      "template_sha256": "4e9918361c284a93880606d182d64da6a9fe97cdc1f5c5a78c1c8840444246fc",
+      "build_info": "b12681-d141011c2",
+      "context_window": 4096,
+      "output_reserve": 128,
+      "safety_margin": 64
+    }
+  },
+  "input_bytes": {
+    "disk_artifact": 1344000,
+    "postgres_material_body": 2048,
+    "optional_or_required_appendix": 9000
+  },
+  "freeze_trials": [
+    {
+      "block": 1,
+      "trial": 1,
+      "case": "material",
+      "id": 4,
+      "duration_us": 6556.202
+    },
+    {
+      "block": 1,
+      "trial": 1,
+      "case": "artifact",
+      "id": 5,
+      "duration_us": 9382.318
+    },
+    {
+      "block": 1,
+      "trial": 2,
+      "case": "artifact",
+      "id": 6,
+      "duration_us": 10387.068
+    },
+    {
+      "block": 1,
+      "trial": 2,
+      "case": "material",
+      "id": 7,
+      "duration_us": 7362.378
+    },
+    {
+      "block": 1,
+      "trial": 3,
+      "case": "material",
+      "id": 8,
+      "duration_us": 6528.671
+    },
+    {
+      "block": 1,
+      "trial": 3,
+      "case": "artifact",
+      "id": 9,
+      "duration_us": 11254.977
+    },
+    {
+      "block": 1,
+      "trial": 4,
+      "case": "artifact",
+      "id": 10,
+      "duration_us": 10186.182
+    },
+    {
+      "block": 1,
+      "trial": 4,
+      "case": "material",
+      "id": 11,
+      "duration_us": 6836.615
+    },
+    {
+      "block": 2,
+      "trial": 1,
+      "case": "artifact",
+      "id": 12,
+      "duration_us": 11010.713
+    },
+    {
+      "block": 2,
+      "trial": 1,
+      "case": "material",
+      "id": 13,
+      "duration_us": 7508.657
+    },
+    {
+      "block": 2,
+      "trial": 2,
+      "case": "material",
+      "id": 14,
+      "duration_us": 7042.946
+    },
+    {
+      "block": 2,
+      "trial": 2,
+      "case": "artifact",
+      "id": 15,
+      "duration_us": 9983.107
+    },
+    {
+      "block": 2,
+      "trial": 3,
+      "case": "artifact",
+      "id": 16,
+      "duration_us": 9152.658
+    },
+    {
+      "block": 2,
+      "trial": 3,
+      "case": "material",
+      "id": 17,
+      "duration_us": 6501.805
+    },
+    {
+      "block": 2,
+      "trial": 4,
+      "case": "material",
+      "id": 18,
+      "duration_us": 6553.665
+    },
+    {
+      "block": 2,
+      "trial": 4,
+      "case": "artifact",
+      "id": 19,
+      "duration_us": 8853.272
+    },
+    {
+      "block": 3,
+      "trial": 1,
+      "case": "material",
+      "id": 20,
+      "duration_us": 7404.691
+    },
+    {
+      "block": 3,
+      "trial": 1,
+      "case": "artifact",
+      "id": 21,
+      "duration_us": 10262.812
+    },
+    {
+      "block": 3,
+      "trial": 2,
+      "case": "artifact",
+      "id": 22,
+      "duration_us": 10722.333
+    },
+    {
+      "block": 3,
+      "trial": 2,
+      "case": "material",
+      "id": 23,
+      "duration_us": 7371.945
+    },
+    {
+      "block": 3,
+      "trial": 3,
+      "case": "material",
+      "id": 24,
+      "duration_us": 9817.625
+    },
+    {
+      "block": 3,
+      "trial": 3,
+      "case": "artifact",
+      "id": 25,
+      "duration_us": 11147.324
+    },
+    {
+      "block": 3,
+      "trial": 4,
+      "case": "artifact",
+      "id": 26,
+      "duration_us": 11378.32
+    },
+    {
+      "block": 3,
+      "trial": 4,
+      "case": "material",
+      "id": 27,
+      "duration_us": 8634.572
+    }
+  ],
+  "selection_trials": [
+    {
+      "allocated_bytes": 261312,
+      "available_tokens": 3904,
+      "block": 1,
+      "budget_plan": [
+        {
+          "snapshot_ordinal": 1,
+          "citation_index": 1,
+          "required": true,
+          "role": "manual",
+          "representation": "original_excerpt",
+          "original_range": {
+            "start": 0,
+            "end": 47
+          },
+          "retained_range": {
+            "start": 0,
+            "end": 47
+          },
+          "original_excerpt_bytes": 47,
+          "retained_excerpt_bytes": 47,
+          "status": "selected"
+        }
+      ],
+      "capacity_status": "prepared",
+      "case": "required_fits",
+      "duration_us": 10868.287,
+      "heap_live_bytes_at_return": 1472704,
+      "input_sha256": "c3bb30df5412f06056dbd84756f1b3923b601365fc5a0dbd61552846542a77c7",
+      "input_tokens": 350,
+      "state": "accepted",
+      "trial": 1
+    },
+    {
+      "allocated_bytes": 747040,
+      "available_tokens": 3904,
+      "block": 1,
+      "budget_plan": [
+        {
+          "snapshot_ordinal": 1,
+          "citation_index": 1,
+          "required": true,
+          "role": "manual",
+          "representation": "original_excerpt",
+          "original_range": {
+            "start": 0,
+            "end": 47
+          },
+          "retained_range": {
+            "start": 0,
+            "end": 47
+          },
+          "original_excerpt_bytes": 47,
+          "retained_excerpt_bytes": 47,
+          "status": "selected"
+        },
+        {
+          "snapshot_ordinal": 2,
+          "required": false,
+          "role": "appendix",
+          "representation": "original_excerpt",
+          "original_range": {
+            "start": 0,
+            "end": 9000
+          },
+          "original_excerpt_bytes": 9000,
+          "retained_excerpt_bytes": 0,
+          "status": "omitted_optional_budget"
+        }
+      ],
+      "capacity_status": "prepared",
+      "case": "optional_overflow",
+      "duration_us": 26120.016,
+      "heap_live_bytes_at_return": 2352232,
+      "input_sha256": "c3bb30df5412f06056dbd84756f1b3923b601365fc5a0dbd61552846542a77c7",
+      "input_tokens": 350,
+      "state": "accepted",
+      "trial": 1
+    },
+    {
+      "allocated_bytes": 674584,
+      "available_tokens": 3904,
+      "block": 1,
+      "budget_plan": [
+        {
+          "snapshot_ordinal": 1,
+          "citation_index": 1,
+          "required": true,
+          "role": "manual",
+          "representation": "original_excerpt",
+          "original_range": {
+            "start": 0,
+            "end": 47
+          },
+          "retained_range": {
+            "start": 0,
+            "end": 47
+          },
+          "original_excerpt_bytes": 47,
+          "retained_excerpt_bytes": 47,
+          "status": "selected"
+        },
+        {
+          "snapshot_ordinal": 2,
+          "citation_index": 2,
+          "required": true,
+          "role": "appendix",
+          "representation": "original_excerpt",
+          "original_range": {
+            "start": 0,
+            "end": 9000
+          },
+          "retained_range": {
+            "start": 0,
+            "end": 9000
+          },
+          "original_excerpt_bytes": 9000,
+          "retained_excerpt_bytes": 9000,
+          "status": "selected"
+        }
+      ],
+      "capacity_status": "budget_exceeded",
+      "case": "required_overflow",
+      "duration_us": 26947.775,
+      "heap_live_bytes_at_return": 1393384,
+      "input_sha256": "104fdddd7061e251aedcbb2c5edd10e0c6094519b0ba1bba8edc6d54a81ea09d",
+      "input_tokens": 5045,
+      "state": "input_rejected",
+      "trial": 1
+    },
+    {
+      "allocated_bytes": 645752,
+      "available_tokens": 3904,
+      "block": 1,
+      "budget_plan": [
+        {
+          "snapshot_ordinal": 1,
+          "citation_index": 1,
+          "required": true,
+          "role": "manual",
+          "representation": "original_excerpt",
+          "original_range": {
+            "start": 0,
+            "end": 47
+          },
+          "retained_range": {
+            "start": 0,
+            "end": 47
+          },
+          "original_excerpt_bytes": 47,
+          "retained_excerpt_bytes": 47,
+          "status": "selected"
+        },
+        {
+          "snapshot_ordinal": 2,
+          "required": false,
+          "role": "appendix",
+          "representation": "original_excerpt",
+          "original_range": {
+            "start": 0,
+            "end": 9000
+          },
+          "original_excerpt_bytes": 9000,
+          "retained_excerpt_bytes": 0,
+          "status": "omitted_optional_budget"
+        }
+      ],
+      "capacity_status": "prepared",
+      "case": "optional_overflow",
+      "duration_us": 23495.404,
+      "heap_live_bytes_at_return": 2156528,
+      "input_sha256": "c3bb30df5412f06056dbd84756f1b3923b601365fc5a0dbd61552846542a77c7",
+      "input_tokens": 350,
+      "state": "accepted",
+      "trial": 2
+    },
+    {
+      "allocated_bytes": 537448,
+      "available_tokens": 3904,
+      "block": 1,
+      "budget_plan": [
+        {
+          "snapshot_ordinal": 1,
+          "citation_index": 1,
+          "required": true,
+          "role": "manual",
+          "representation": "original_excerpt",
+          "original_range": {
+            "start": 0,
+            "end": 47
+          },
+          "retained_range": {
+            "start": 0,
+            "end": 47
+          },
+          "original_excerpt_bytes": 47,
+          "retained_excerpt_bytes": 47,
+          "status": "selected"
+        },
+        {
+          "snapshot_ordinal": 2,
+          "citation_index": 2,
+          "required": true,
+          "role": "appendix",
+          "representation": "original_excerpt",
+          "original_range": {
+            "start": 0,
+            "end": 9000
+          },
+          "retained_range": {
+            "start": 0,
+            "end": 9000
+          },
+          "original_excerpt_bytes": 9000,
+          "retained_excerpt_bytes": 9000,
+          "status": "selected"
+        }
+      ],
+      "capacity_status": "budget_exceeded",
+      "case": "required_overflow",
+      "duration_us": 14193.956,
+      "heap_live_bytes_at_return": 2806000,
+      "input_sha256": "104fdddd7061e251aedcbb2c5edd10e0c6094519b0ba1bba8edc6d54a81ea09d",
+      "input_tokens": 5045,
+      "state": "input_rejected",
+      "trial": 2
+    },
+    {
+      "allocated_bytes": 102896,
+      "available_tokens": 3904,
+      "block": 1,
+      "budget_plan": [
+        {
+          "snapshot_ordinal": 1,
+          "citation_index": 1,
+          "required": true,
+          "role": "manual",
+          "representation": "original_excerpt",
+          "original_range": {
+            "start": 0,
+            "end": 47
+          },
+          "retained_range": {
+            "start": 0,
+            "end": 47
+          },
+          "original_excerpt_bytes": 47,
+          "retained_excerpt_bytes": 47,
+          "status": "selected"
+        }
+      ],
+      "capacity_status": "prepared",
+      "case": "required_fits",
+      "duration_us": 7212.37,
+      "heap_live_bytes_at_return": 2932632,
+      "input_sha256": "c3bb30df5412f06056dbd84756f1b3923b601365fc5a0dbd61552846542a77c7",
+      "input_tokens": 350,
+      "state": "accepted",
+      "trial": 2
+    },
+    {
+      "allocated_bytes": 653184,
+      "available_tokens": 3904,
+      "block": 1,
+      "budget_plan": [
+        {
+          "snapshot_ordinal": 1,
+          "citation_index": 1,
+          "required": true,
+          "role": "manual",
+          "representation": "original_excerpt",
+          "original_range": {
+            "start": 0,
+            "end": 47
+          },
+          "retained_range": {
+            "start": 0,
+            "end": 47
+          },
+          "original_excerpt_bytes": 47,
+          "retained_excerpt_bytes": 47,
+          "status": "selected"
+        },
+        {
+          "snapshot_ordinal": 2,
+          "citation_index": 2,
+          "required": true,
+          "role": "appendix",
+          "representation": "original_excerpt",
+          "original_range": {
+            "start": 0,
+            "end": 9000
+          },
+          "retained_range": {
+            "start": 0,
+            "end": 9000
+          },
+          "original_excerpt_bytes": 9000,
+          "retained_excerpt_bytes": 9000,
+          "status": "selected"
+        }
+      ],
+      "capacity_status": "budget_exceeded",
+      "case": "required_overflow",
+      "duration_us": 16066.546,
+      "heap_live_bytes_at_return": 1697776,
+      "input_sha256": "104fdddd7061e251aedcbb2c5edd10e0c6094519b0ba1bba8edc6d54a81ea09d",
+      "input_tokens": 5045,
+      "state": "input_rejected",
+      "trial": 3
+    },
+    {
+      "allocated_bytes": 179152,
+      "available_tokens": 3904,
+      "block": 1,
+      "budget_plan": [
+        {
+          "snapshot_ordinal": 1,
+          "citation_index": 1,
+          "required": true,
+          "role": "manual",
+          "representation": "original_excerpt",
+          "original_range": {
+            "start": 0,
+            "end": 47
+          },
+          "retained_range": {
+            "start": 0,
+            "end": 47
+          },
+          "original_excerpt_bytes": 47,
+          "retained_excerpt_bytes": 47,
+          "status": "selected"
+        }
+      ],
+      "capacity_status": "prepared",
+      "case": "required_fits",
+      "duration_us": 7664.023,
+      "heap_live_bytes_at_return": 1908536,
+      "input_sha256": "c3bb30df5412f06056dbd84756f1b3923b601365fc5a0dbd61552846542a77c7",
+      "input_tokens": 350,
+      "state": "accepted",
+      "trial": 3
+    },
+    {
+      "allocated_bytes": 694552,
+      "available_tokens": 3904,
+      "block": 1,
+      "budget_plan": [
+        {
+          "snapshot_ordinal": 1,
+          "citation_index": 1,
+          "required": true,
+          "role": "manual",
+          "representation": "original_excerpt",
+          "original_range": {
+            "start": 0,
+            "end": 47
+          },
+          "retained_range": {
+            "start": 0,
+            "end": 47
+          },
+          "original_excerpt_bytes": 47,
+          "retained_excerpt_bytes": 47,
+          "status": "selected"
+        },
+        {
+          "snapshot_ordinal": 2,
+          "required": false,
+          "role": "appendix",
+          "representation": "original_excerpt",
+          "original_range": {
+            "start": 0,
+            "end": 9000
+          },
+          "original_excerpt_bytes": 9000,
+          "retained_excerpt_bytes": 0,
+          "status": "omitted_optional_budget"
+        }
+      ],
+      "capacity_status": "prepared",
+      "case": "optional_overflow",
+      "duration_us": 22109.976,
+      "heap_live_bytes_at_return": 2736336,
+      "input_sha256": "c3bb30df5412f06056dbd84756f1b3923b601365fc5a0dbd61552846542a77c7",
+      "input_tokens": 350,
+      "state": "accepted",
+      "trial": 3
+    },
+    {
+      "allocated_bytes": 107456,
+      "available_tokens": 3904,
+      "block": 1,
+      "budget_plan": [
+        {
+          "snapshot_ordinal": 1,
+          "citation_index": 1,
+          "required": true,
+          "role": "manual",
+          "representation": "original_excerpt",
+          "original_range": {
+            "start": 0,
+            "end": 47
+          },
+          "retained_range": {
+            "start": 0,
+            "end": 47
+          },
+          "original_excerpt_bytes": 47,
+          "retained_excerpt_bytes": 47,
+          "status": "selected"
+        }
+      ],
+      "capacity_status": "prepared",
+      "case": "required_fits",
+      "duration_us": 7230.842,
+      "heap_live_bytes_at_return": 2867776,
+      "input_sha256": "c3bb30df5412f06056dbd84756f1b3923b601365fc5a0dbd61552846542a77c7",
+      "input_tokens": 350,
+      "state": "accepted",
+      "trial": 4
+    },
+    {
+      "allocated_bytes": 812656,
+      "available_tokens": 3904,
+      "block": 1,
+      "budget_plan": [
+        {
+          "snapshot_ordinal": 1,
+          "citation_index": 1,
+          "required": true,
+          "role": "manual",
+          "representation": "original_excerpt",
+          "original_range": {
+            "start": 0,
+            "end": 47
+          },
+          "retained_range": {
+            "start": 0,
+            "end": 47
+          },
+          "original_excerpt_bytes": 47,
+          "retained_excerpt_bytes": 47,
+          "status": "selected"
+        },
+        {
+          "snapshot_ordinal": 2,
+          "required": false,
+          "role": "appendix",
+          "representation": "original_excerpt",
+          "original_range": {
+            "start": 0,
+            "end": 9000
+          },
+          "original_excerpt_bytes": 9000,
+          "retained_excerpt_bytes": 0,
+          "status": "omitted_optional_budget"
+        }
+      ],
+      "capacity_status": "prepared",
+      "case": "optional_overflow",
+      "duration_us": 23522.15,
+      "heap_live_bytes_at_return": 1854352,
+      "input_sha256": "c3bb30df5412f06056dbd84756f1b3923b601365fc5a0dbd61552846542a77c7",
+      "input_tokens": 350,
+      "state": "accepted",
+      "trial": 4
+    },
+    {
+      "allocated_bytes": 680888,
+      "available_tokens": 3904,
+      "block": 1,
+      "budget_plan": [
+        {
+          "snapshot_ordinal": 1,
+          "citation_index": 1,
+          "required": true,
+          "role": "manual",
+          "representation": "original_excerpt",
+          "original_range": {
+            "start": 0,
+            "end": 47
+          },
+          "retained_range": {
+            "start": 0,
+            "end": 47
+          },
+          "original_excerpt_bytes": 47,
+          "retained_excerpt_bytes": 47,
+          "status": "selected"
+        },
+        {
+          "snapshot_ordinal": 2,
+          "citation_index": 2,
+          "required": true,
+          "role": "appendix",
+          "representation": "original_excerpt",
+          "original_range": {
+            "start": 0,
+            "end": 9000
+          },
+          "retained_range": {
+            "start": 0,
+            "end": 9000
+          },
+          "original_excerpt_bytes": 9000,
+          "retained_excerpt_bytes": 9000,
+          "status": "selected"
+        }
+      ],
+      "capacity_status": "budget_exceeded",
+      "case": "required_overflow",
+      "duration_us": 13531.66,
+      "heap_live_bytes_at_return": 2674272,
+      "input_sha256": "104fdddd7061e251aedcbb2c5edd10e0c6094519b0ba1bba8edc6d54a81ea09d",
+      "input_tokens": 5045,
+      "state": "input_rejected",
+      "trial": 4
+    },
+    {
+      "allocated_bytes": 770552,
+      "available_tokens": 3904,
+      "block": 2,
+      "budget_plan": [
+        {
+          "snapshot_ordinal": 1,
+          "citation_index": 1,
+          "required": true,
+          "role": "manual",
+          "representation": "original_excerpt",
+          "original_range": {
+            "start": 0,
+            "end": 47
+          },
+          "retained_range": {
+            "start": 0,
+            "end": 47
+          },
+          "original_excerpt_bytes": 47,
+          "retained_excerpt_bytes": 47,
+          "status": "selected"
+        },
+        {
+          "snapshot_ordinal": 2,
+          "required": false,
+          "role": "appendix",
+          "representation": "original_excerpt",
+          "original_range": {
+            "start": 0,
+            "end": 9000
+          },
+          "original_excerpt_bytes": 9000,
+          "retained_excerpt_bytes": 0,
+          "status": "omitted_optional_budget"
+        }
+      ],
+      "capacity_status": "prepared",
+      "case": "optional_overflow",
+      "duration_us": 21238.228,
+      "heap_live_bytes_at_return": 1648896,
+      "input_sha256": "c3bb30df5412f06056dbd84756f1b3923b601365fc5a0dbd61552846542a77c7",
+      "input_tokens": 350,
+      "state": "accepted",
+      "trial": 1
+    },
+    {
+      "allocated_bytes": 643568,
+      "available_tokens": 3904,
+      "block": 2,
+      "budget_plan": [
+        {
+          "snapshot_ordinal": 1,
+          "citation_index": 1,
+          "required": true,
+          "role": "manual",
+          "representation": "original_excerpt",
+          "original_range": {
+            "start": 0,
+            "end": 47
+          },
+          "retained_range": {
+            "start": 0,
+            "end": 47
+          },
+          "original_excerpt_bytes": 47,
+          "retained_excerpt_bytes": 47,
+          "status": "selected"
+        },
+        {
+          "snapshot_ordinal": 2,
+          "citation_index": 2,
+          "required": true,
+          "role": "appendix",
+          "representation": "original_excerpt",
+          "original_range": {
+            "start": 0,
+            "end": 9000
+          },
+          "retained_range": {
+            "start": 0,
+            "end": 9000
+          },
+          "original_excerpt_bytes": 9000,
+          "retained_excerpt_bytes": 9000,
+          "status": "selected"
+        }
+      ],
+      "capacity_status": "budget_exceeded",
+      "case": "required_overflow",
+      "duration_us": 15712.085,
+      "heap_live_bytes_at_return": 2434072,
+      "input_sha256": "104fdddd7061e251aedcbb2c5edd10e0c6094519b0ba1bba8edc6d54a81ea09d",
+      "input_tokens": 5045,
+      "state": "input_rejected",
+      "trial": 1
+    },
+    {
+      "allocated_bytes": 142688,
+      "available_tokens": 3904,
+      "block": 2,
+      "budget_plan": [
+        {
+          "snapshot_ordinal": 1,
+          "citation_index": 1,
+          "required": true,
+          "role": "manual",
+          "representation": "original_excerpt",
+          "original_range": {
+            "start": 0,
+            "end": 47
+          },
+          "retained_range": {
+            "start": 0,
+            "end": 47
+          },
+          "original_excerpt_bytes": 47,
+          "retained_excerpt_bytes": 47,
+          "status": "selected"
+        }
+      ],
+      "capacity_status": "prepared",
+      "case": "required_fits",
+      "duration_us": 8953.475,
+      "heap_live_bytes_at_return": 2600432,
+      "input_sha256": "c3bb30df5412f06056dbd84756f1b3923b601365fc5a0dbd61552846542a77c7",
+      "input_tokens": 350,
+      "state": "accepted",
+      "trial": 1
+    },
+    {
+      "allocated_bytes": 689912,
+      "available_tokens": 3904,
+      "block": 2,
+      "budget_plan": [
+        {
+          "snapshot_ordinal": 1,
+          "citation_index": 1,
+          "required": true,
+          "role": "manual",
+          "representation": "original_excerpt",
+          "original_range": {
+            "start": 0,
+            "end": 47
+          },
+          "retained_range": {
+            "start": 0,
+            "end": 47
+          },
+          "original_excerpt_bytes": 47,
+          "retained_excerpt_bytes": 47,
+          "status": "selected"
+        },
+        {
+          "snapshot_ordinal": 2,
+          "citation_index": 2,
+          "required": true,
+          "role": "appendix",
+          "representation": "original_excerpt",
+          "original_range": {
+            "start": 0,
+            "end": 9000
+          },
+          "retained_range": {
+            "start": 0,
+            "end": 9000
+          },
+          "original_excerpt_bytes": 9000,
+          "retained_excerpt_bytes": 9000,
+          "status": "selected"
+        }
+      ],
+      "capacity_status": "budget_exceeded",
+      "case": "required_overflow",
+      "duration_us": 20174.498,
+      "heap_live_bytes_at_return": 1649352,
+      "input_sha256": "104fdddd7061e251aedcbb2c5edd10e0c6094519b0ba1bba8edc6d54a81ea09d",
+      "input_tokens": 5045,
+      "state": "input_rejected",
+      "trial": 2
+    },
+    {
+      "allocated_bytes": 179672,
+      "available_tokens": 3904,
+      "block": 2,
+      "budget_plan": [
+        {
+          "snapshot_ordinal": 1,
+          "citation_index": 1,
+          "required": true,
+          "role": "manual",
+          "representation": "original_excerpt",
+          "original_range": {
+            "start": 0,
+            "end": 47
+          },
+          "retained_range": {
+            "start": 0,
+            "end": 47
+          },
+          "original_excerpt_bytes": 47,
+          "retained_excerpt_bytes": 47,
+          "status": "selected"
+        }
+      ],
+      "capacity_status": "prepared",
+      "case": "required_fits",
+      "duration_us": 7050.954,
+      "heap_live_bytes_at_return": 1859896,
+      "input_sha256": "c3bb30df5412f06056dbd84756f1b3923b601365fc5a0dbd61552846542a77c7",
+      "input_tokens": 350,
+      "state": "accepted",
+      "trial": 2
+    },
+    {
+      "allocated_bytes": 896360,
+      "available_tokens": 3904,
+      "block": 2,
+      "budget_plan": [
+        {
+          "snapshot_ordinal": 1,
+          "citation_index": 1,
+          "required": true,
+          "role": "manual",
+          "representation": "original_excerpt",
+          "original_range": {
+            "start": 0,
+            "end": 47
+          },
+          "retained_range": {
+            "start": 0,
+            "end": 47
+          },
+          "original_excerpt_bytes": 47,
+          "retained_excerpt_bytes": 47,
+          "status": "selected"
+        },
+        {
+          "snapshot_ordinal": 2,
+          "required": false,
+          "role": "appendix",
+          "representation": "original_excerpt",
+          "original_range": {
+            "start": 0,
+            "end": 9000
+          },
+          "original_excerpt_bytes": 9000,
+          "retained_excerpt_bytes": 0,
+          "status": "omitted_optional_budget"
+        }
+      ],
+      "capacity_status": "prepared",
+      "case": "optional_overflow",
+      "duration_us": 23774.541,
+      "heap_live_bytes_at_return": 1675976,
+      "input_sha256": "c3bb30df5412f06056dbd84756f1b3923b601365fc5a0dbd61552846542a77c7",
+      "input_tokens": 350,
+      "state": "accepted",
+      "trial": 2
+    },
+    {
+      "allocated_bytes": 135512,
+      "available_tokens": 3904,
+      "block": 2,
+      "budget_plan": [
+        {
+          "snapshot_ordinal": 1,
+          "citation_index": 1,
+          "required": true,
+          "role": "manual",
+          "representation": "original_excerpt",
+          "original_range": {
+            "start": 0,
+            "end": 47
+          },
+          "retained_range": {
+            "start": 0,
+            "end": 47
+          },
+          "original_excerpt_bytes": 47,
+          "retained_excerpt_bytes": 47,
+          "status": "selected"
+        }
+      ],
+      "capacity_status": "prepared",
+      "case": "required_fits",
+      "duration_us": 8554.843,
+      "heap_live_bytes_at_return": 1841968,
+      "input_sha256": "c3bb30df5412f06056dbd84756f1b3923b601365fc5a0dbd61552846542a77c7",
+      "input_tokens": 350,
+      "state": "accepted",
+      "trial": 3
+    },
+    {
+      "allocated_bytes": 808296,
+      "available_tokens": 3904,
+      "block": 2,
+      "budget_plan": [
+        {
+          "snapshot_ordinal": 1,
+          "citation_index": 1,
+          "required": true,
+          "role": "manual",
+          "representation": "original_excerpt",
+          "original_range": {
+            "start": 0,
+            "end": 47
+          },
+          "retained_range": {
+            "start": 0,
+            "end": 47
+          },
+          "original_excerpt_bytes": 47,
+          "retained_excerpt_bytes": 47,
+          "status": "selected"
+        },
+        {
+          "snapshot_ordinal": 2,
+          "required": false,
+          "role": "appendix",
+          "representation": "original_excerpt",
+          "original_range": {
+            "start": 0,
+            "end": 9000
+          },
+          "original_excerpt_bytes": 9000,
+          "retained_excerpt_bytes": 0,
+          "status": "omitted_optional_budget"
+        }
+      ],
+      "capacity_status": "prepared",
+      "case": "optional_overflow",
+      "duration_us": 24356.203,
+      "heap_live_bytes_at_return": 1575264,
+      "input_sha256": "c3bb30df5412f06056dbd84756f1b3923b601365fc5a0dbd61552846542a77c7",
+      "input_tokens": 350,
+      "state": "accepted",
+      "trial": 3
+    },
+    {
+      "allocated_bytes": 569784,
+      "available_tokens": 3904,
+      "block": 2,
+      "budget_plan": [
+        {
+          "snapshot_ordinal": 1,
+          "citation_index": 1,
+          "required": true,
+          "role": "manual",
+          "representation": "original_excerpt",
+          "original_range": {
+            "start": 0,
+            "end": 47
+          },
+          "retained_range": {
+            "start": 0,
+            "end": 47
+          },
+          "original_excerpt_bytes": 47,
+          "retained_excerpt_bytes": 47,
+          "status": "selected"
+        },
+        {
+          "snapshot_ordinal": 2,
+          "citation_index": 2,
+          "required": true,
+          "role": "appendix",
+          "representation": "original_excerpt",
+          "original_range": {
+            "start": 0,
+            "end": 9000
+          },
+          "retained_range": {
+            "start": 0,
+            "end": 9000
+          },
+          "original_excerpt_bytes": 9000,
+          "retained_excerpt_bytes": 9000,
+          "status": "selected"
+        }
+      ],
+      "capacity_status": "budget_exceeded",
+      "case": "required_overflow",
+      "duration_us": 14183.124,
+      "heap_live_bytes_at_return": 2284224,
+      "input_sha256": "104fdddd7061e251aedcbb2c5edd10e0c6094519b0ba1bba8edc6d54a81ea09d",
+      "input_tokens": 5045,
+      "state": "input_rejected",
+      "trial": 3
+    },
+    {
+      "allocated_bytes": 763160,
+      "available_tokens": 3904,
+      "block": 2,
+      "budget_plan": [
+        {
+          "snapshot_ordinal": 1,
+          "citation_index": 1,
+          "required": true,
+          "role": "manual",
+          "representation": "original_excerpt",
+          "original_range": {
+            "start": 0,
+            "end": 47
+          },
+          "retained_range": {
+            "start": 0,
+            "end": 47
+          },
+          "original_excerpt_bytes": 47,
+          "retained_excerpt_bytes": 47,
+          "status": "selected"
+        },
+        {
+          "snapshot_ordinal": 2,
+          "required": false,
+          "role": "appendix",
+          "representation": "original_excerpt",
+          "original_range": {
+            "start": 0,
+            "end": 9000
+          },
+          "original_excerpt_bytes": 9000,
+          "retained_excerpt_bytes": 0,
+          "status": "omitted_optional_budget"
+        }
+      ],
+      "capacity_status": "prepared",
+      "case": "optional_overflow",
+      "duration_us": 21050.353,
+      "heap_live_bytes_at_return": 1625560,
+      "input_sha256": "c3bb30df5412f06056dbd84756f1b3923b601365fc5a0dbd61552846542a77c7",
+      "input_tokens": 350,
+      "state": "accepted",
+      "trial": 4
+    },
+    {
+      "allocated_bytes": 548456,
+      "available_tokens": 3904,
+      "block": 2,
+      "budget_plan": [
+        {
+          "snapshot_ordinal": 1,
+          "citation_index": 1,
+          "required": true,
+          "role": "manual",
+          "representation": "original_excerpt",
+          "original_range": {
+            "start": 0,
+            "end": 47
+          },
+          "retained_range": {
+            "start": 0,
+            "end": 47
+          },
+          "original_excerpt_bytes": 47,
+          "retained_excerpt_bytes": 47,
+          "status": "selected"
+        },
+        {
+          "snapshot_ordinal": 2,
+          "citation_index": 2,
+          "required": true,
+          "role": "appendix",
+          "representation": "original_excerpt",
+          "original_range": {
+            "start": 0,
+            "end": 9000
+          },
+          "retained_range": {
+            "start": 0,
+            "end": 9000
+          },
+          "original_excerpt_bytes": 9000,
+          "retained_excerpt_bytes": 9000,
+          "status": "selected"
+        }
+      ],
+      "capacity_status": "budget_exceeded",
+      "case": "required_overflow",
+      "duration_us": 14735.273,
+      "heap_live_bytes_at_return": 2290328,
+      "input_sha256": "104fdddd7061e251aedcbb2c5edd10e0c6094519b0ba1bba8edc6d54a81ea09d",
+      "input_tokens": 5045,
+      "state": "input_rejected",
+      "trial": 4
+    },
+    {
+      "allocated_bytes": 102320,
+      "available_tokens": 3904,
+      "block": 2,
+      "budget_plan": [
+        {
+          "snapshot_ordinal": 1,
+          "citation_index": 1,
+          "required": true,
+          "role": "manual",
+          "representation": "original_excerpt",
+          "original_range": {
+            "start": 0,
+            "end": 47
+          },
+          "retained_range": {
+            "start": 0,
+            "end": 47
+          },
+          "original_excerpt_bytes": 47,
+          "retained_excerpt_bytes": 47,
+          "status": "selected"
+        }
+      ],
+      "capacity_status": "prepared",
+      "case": "required_fits",
+      "duration_us": 6912.225,
+      "heap_live_bytes_at_return": 2415376,
+      "input_sha256": "c3bb30df5412f06056dbd84756f1b3923b601365fc5a0dbd61552846542a77c7",
+      "input_tokens": 350,
+      "state": "accepted",
+      "trial": 4
+    },
+    {
+      "allocated_bytes": 556656,
+      "available_tokens": 3904,
+      "block": 3,
+      "budget_plan": [
+        {
+          "snapshot_ordinal": 1,
+          "citation_index": 1,
+          "required": true,
+          "role": "manual",
+          "representation": "original_excerpt",
+          "original_range": {
+            "start": 0,
+            "end": 47
+          },
+          "retained_range": {
+            "start": 0,
+            "end": 47
+          },
+          "original_excerpt_bytes": 47,
+          "retained_excerpt_bytes": 47,
+          "status": "selected"
+        },
+        {
+          "snapshot_ordinal": 2,
+          "citation_index": 2,
+          "required": true,
+          "role": "appendix",
+          "representation": "original_excerpt",
+          "original_range": {
+            "start": 0,
+            "end": 9000
+          },
+          "retained_range": {
+            "start": 0,
+            "end": 9000
+          },
+          "original_excerpt_bytes": 9000,
+          "retained_excerpt_bytes": 9000,
+          "status": "selected"
+        }
+      ],
+      "capacity_status": "budget_exceeded",
+      "case": "required_overflow",
+      "duration_us": 14692.337,
+      "heap_live_bytes_at_return": 1647264,
+      "input_sha256": "104fdddd7061e251aedcbb2c5edd10e0c6094519b0ba1bba8edc6d54a81ea09d",
+      "input_tokens": 5045,
+      "state": "input_rejected",
+      "trial": 1
+    },
+    {
+      "allocated_bytes": 107184,
+      "available_tokens": 3904,
+      "block": 3,
+      "budget_plan": [
+        {
+          "snapshot_ordinal": 1,
+          "citation_index": 1,
+          "required": true,
+          "role": "manual",
+          "representation": "original_excerpt",
+          "original_range": {
+            "start": 0,
+            "end": 47
+          },
+          "retained_range": {
+            "start": 0,
+            "end": 47
+          },
+          "original_excerpt_bytes": 47,
+          "retained_excerpt_bytes": 47,
+          "status": "selected"
+        }
+      ],
+      "capacity_status": "prepared",
+      "case": "required_fits",
+      "duration_us": 6540.426,
+      "heap_live_bytes_at_return": 1782088,
+      "input_sha256": "c3bb30df5412f06056dbd84756f1b3923b601365fc5a0dbd61552846542a77c7",
+      "input_tokens": 350,
+      "state": "accepted",
+      "trial": 1
+    },
+    {
+      "allocated_bytes": 762584,
+      "available_tokens": 3904,
+      "block": 3,
+      "budget_plan": [
+        {
+          "snapshot_ordinal": 1,
+          "citation_index": 1,
+          "required": true,
+          "role": "manual",
+          "representation": "original_excerpt",
+          "original_range": {
+            "start": 0,
+            "end": 47
+          },
+          "retained_range": {
+            "start": 0,
+            "end": 47
+          },
+          "original_excerpt_bytes": 47,
+          "retained_excerpt_bytes": 47,
+          "status": "selected"
+        },
+        {
+          "snapshot_ordinal": 2,
+          "required": false,
+          "role": "appendix",
+          "representation": "original_excerpt",
+          "original_range": {
+            "start": 0,
+            "end": 9000
+          },
+          "original_excerpt_bytes": 9000,
+          "retained_excerpt_bytes": 0,
+          "status": "omitted_optional_budget"
+        }
+      ],
+      "capacity_status": "prepared",
+      "case": "optional_overflow",
+      "duration_us": 19274.119,
+      "heap_live_bytes_at_return": 1420848,
+      "input_sha256": "c3bb30df5412f06056dbd84756f1b3923b601365fc5a0dbd61552846542a77c7",
+      "input_tokens": 350,
+      "state": "accepted",
+      "trial": 1
+    },
+    {
+      "allocated_bytes": 180480,
+      "available_tokens": 3904,
+      "block": 3,
+      "budget_plan": [
+        {
+          "snapshot_ordinal": 1,
+          "citation_index": 1,
+          "required": true,
+          "role": "manual",
+          "representation": "original_excerpt",
+          "original_range": {
+            "start": 0,
+            "end": 47
+          },
+          "retained_range": {
+            "start": 0,
+            "end": 47
+          },
+          "original_excerpt_bytes": 47,
+          "retained_excerpt_bytes": 47,
+          "status": "selected"
+        }
+      ],
+      "capacity_status": "prepared",
+      "case": "required_fits",
+      "duration_us": 6276.025,
+      "heap_live_bytes_at_return": 1631776,
+      "input_sha256": "c3bb30df5412f06056dbd84756f1b3923b601365fc5a0dbd61552846542a77c7",
+      "input_tokens": 350,
+      "state": "accepted",
+      "trial": 2
+    },
+    {
+      "allocated_bytes": 781632,
+      "available_tokens": 3904,
+      "block": 3,
+      "budget_plan": [
+        {
+          "snapshot_ordinal": 1,
+          "citation_index": 1,
+          "required": true,
+          "role": "manual",
+          "representation": "original_excerpt",
+          "original_range": {
+            "start": 0,
+            "end": 47
+          },
+          "retained_range": {
+            "start": 0,
+            "end": 47
+          },
+          "original_excerpt_bytes": 47,
+          "retained_excerpt_bytes": 47,
+          "status": "selected"
+        },
+        {
+          "snapshot_ordinal": 2,
+          "required": false,
+          "role": "appendix",
+          "representation": "original_excerpt",
+          "original_range": {
+            "start": 0,
+            "end": 9000
+          },
+          "original_excerpt_bytes": 9000,
+          "retained_excerpt_bytes": 0,
+          "status": "omitted_optional_budget"
+        }
+      ],
+      "capacity_status": "prepared",
+      "case": "optional_overflow",
+      "duration_us": 18356.084,
+      "heap_live_bytes_at_return": 2547600,
+      "input_sha256": "c3bb30df5412f06056dbd84756f1b3923b601365fc5a0dbd61552846542a77c7",
+      "input_tokens": 350,
+      "state": "accepted",
+      "trial": 2
+    },
+    {
+      "allocated_bytes": 562216,
+      "available_tokens": 3904,
+      "block": 3,
+      "budget_plan": [
+        {
+          "snapshot_ordinal": 1,
+          "citation_index": 1,
+          "required": true,
+          "role": "manual",
+          "representation": "original_excerpt",
+          "original_range": {
+            "start": 0,
+            "end": 47
+          },
+          "retained_range": {
+            "start": 0,
+            "end": 47
+          },
+          "original_excerpt_bytes": 47,
+          "retained_excerpt_bytes": 47,
+          "status": "selected"
+        },
+        {
+          "snapshot_ordinal": 2,
+          "citation_index": 2,
+          "required": true,
+          "role": "appendix",
+          "representation": "original_excerpt",
+          "original_range": {
+            "start": 0,
+            "end": 9000
+          },
+          "retained_range": {
+            "start": 0,
+            "end": 9000
+          },
+          "original_excerpt_bytes": 9000,
+          "retained_excerpt_bytes": 9000,
+          "status": "selected"
+        }
+      ],
+      "capacity_status": "budget_exceeded",
+      "case": "required_overflow",
+      "duration_us": 11863.46,
+      "heap_live_bytes_at_return": 1537776,
+      "input_sha256": "104fdddd7061e251aedcbb2c5edd10e0c6094519b0ba1bba8edc6d54a81ea09d",
+      "input_tokens": 5045,
+      "state": "input_rejected",
+      "trial": 2
+    },
+    {
+      "allocated_bytes": 645896,
+      "available_tokens": 3904,
+      "block": 3,
+      "budget_plan": [
+        {
+          "snapshot_ordinal": 1,
+          "citation_index": 1,
+          "required": true,
+          "role": "manual",
+          "representation": "original_excerpt",
+          "original_range": {
+            "start": 0,
+            "end": 47
+          },
+          "retained_range": {
+            "start": 0,
+            "end": 47
+          },
+          "original_excerpt_bytes": 47,
+          "retained_excerpt_bytes": 47,
+          "status": "selected"
+        },
+        {
+          "snapshot_ordinal": 2,
+          "required": false,
+          "role": "appendix",
+          "representation": "original_excerpt",
+          "original_range": {
+            "start": 0,
+            "end": 9000
+          },
+          "original_excerpt_bytes": 9000,
+          "retained_excerpt_bytes": 0,
+          "status": "omitted_optional_budget"
+        }
+      ],
+      "capacity_status": "prepared",
+      "case": "optional_overflow",
+      "duration_us": 17615.489,
+      "heap_live_bytes_at_return": 2302376,
+      "input_sha256": "c3bb30df5412f06056dbd84756f1b3923b601365fc5a0dbd61552846542a77c7",
+      "input_tokens": 350,
+      "state": "accepted",
+      "trial": 3
+    },
+    {
+      "allocated_bytes": 537112,
+      "available_tokens": 3904,
+      "block": 3,
+      "budget_plan": [
+        {
+          "snapshot_ordinal": 1,
+          "citation_index": 1,
+          "required": true,
+          "role": "manual",
+          "representation": "original_excerpt",
+          "original_range": {
+            "start": 0,
+            "end": 47
+          },
+          "retained_range": {
+            "start": 0,
+            "end": 47
+          },
+          "original_excerpt_bytes": 47,
+          "retained_excerpt_bytes": 47,
+          "status": "selected"
+        },
+        {
+          "snapshot_ordinal": 2,
+          "citation_index": 2,
+          "required": true,
+          "role": "appendix",
+          "representation": "original_excerpt",
+          "original_range": {
+            "start": 0,
+            "end": 9000
+          },
+          "retained_range": {
+            "start": 0,
+            "end": 9000
+          },
+          "original_excerpt_bytes": 9000,
+          "retained_excerpt_bytes": 9000,
+          "status": "selected"
+        }
+      ],
+      "capacity_status": "budget_exceeded",
+      "case": "required_overflow",
+      "duration_us": 12082.746,
+      "heap_live_bytes_at_return": 2951976,
+      "input_sha256": "104fdddd7061e251aedcbb2c5edd10e0c6094519b0ba1bba8edc6d54a81ea09d",
+      "input_tokens": 5045,
+      "state": "input_rejected",
+      "trial": 3
+    },
+    {
+      "allocated_bytes": 102320,
+      "available_tokens": 3904,
+      "block": 3,
+      "budget_plan": [
+        {
+          "snapshot_ordinal": 1,
+          "citation_index": 1,
+          "required": true,
+          "role": "manual",
+          "representation": "original_excerpt",
+          "original_range": {
+            "start": 0,
+            "end": 47
+          },
+          "retained_range": {
+            "start": 0,
+            "end": 47
+          },
+          "original_excerpt_bytes": 47,
+          "retained_excerpt_bytes": 47,
+          "status": "selected"
+        }
+      ],
+      "capacity_status": "prepared",
+      "case": "required_fits",
+      "duration_us": 6323.453,
+      "heap_live_bytes_at_return": 3077968,
+      "input_sha256": "c3bb30df5412f06056dbd84756f1b3923b601365fc5a0dbd61552846542a77c7",
+      "input_tokens": 350,
+      "state": "accepted",
+      "trial": 3
+    },
+    {
+      "allocated_bytes": 595240,
+      "available_tokens": 3904,
+      "block": 3,
+      "budget_plan": [
+        {
+          "snapshot_ordinal": 1,
+          "citation_index": 1,
+          "required": true,
+          "role": "manual",
+          "representation": "original_excerpt",
+          "original_range": {
+            "start": 0,
+            "end": 47
+          },
+          "retained_range": {
+            "start": 0,
+            "end": 47
+          },
+          "original_excerpt_bytes": 47,
+          "retained_excerpt_bytes": 47,
+          "status": "selected"
+        },
+        {
+          "snapshot_ordinal": 2,
+          "citation_index": 2,
+          "required": true,
+          "role": "appendix",
+          "representation": "original_excerpt",
+          "original_range": {
+            "start": 0,
+            "end": 9000
+          },
+          "retained_range": {
+            "start": 0,
+            "end": 9000
+          },
+          "original_excerpt_bytes": 9000,
+          "retained_excerpt_bytes": 9000,
+          "status": "selected"
+        }
+      ],
+      "capacity_status": "budget_exceeded",
+      "case": "required_overflow",
+      "duration_us": 12664.787,
+      "heap_live_bytes_at_return": 1796160,
+      "input_sha256": "104fdddd7061e251aedcbb2c5edd10e0c6094519b0ba1bba8edc6d54a81ea09d",
+      "input_tokens": 5045,
+      "state": "input_rejected",
+      "trial": 4
+    },
+    {
+      "allocated_bytes": 146368,
+      "available_tokens": 3904,
+      "block": 3,
+      "budget_plan": [
+        {
+          "snapshot_ordinal": 1,
+          "citation_index": 1,
+          "required": true,
+          "role": "manual",
+          "representation": "original_excerpt",
+          "original_range": {
+            "start": 0,
+            "end": 47
+          },
+          "retained_range": {
+            "start": 0,
+            "end": 47
+          },
+          "original_excerpt_bytes": 47,
+          "retained_excerpt_bytes": 47,
+          "status": "selected"
+        }
+      ],
+      "capacity_status": "prepared",
+      "case": "required_fits",
+      "duration_us": 5258.302,
+      "heap_live_bytes_at_return": 1972104,
+      "input_sha256": "c3bb30df5412f06056dbd84756f1b3923b601365fc5a0dbd61552846542a77c7",
+      "input_tokens": 350,
+      "state": "accepted",
+      "trial": 4
+    },
+    {
+      "allocated_bytes": 706296,
+      "available_tokens": 3904,
+      "block": 3,
+      "budget_plan": [
+        {
+          "snapshot_ordinal": 1,
+          "citation_index": 1,
+          "required": true,
+          "role": "manual",
+          "representation": "original_excerpt",
+          "original_range": {
+            "start": 0,
+            "end": 47
+          },
+          "retained_range": {
+            "start": 0,
+            "end": 47
+          },
+          "original_excerpt_bytes": 47,
+          "retained_excerpt_bytes": 47,
+          "status": "selected"
+        },
+        {
+          "snapshot_ordinal": 2,
+          "required": false,
+          "role": "appendix",
+          "representation": "original_excerpt",
+          "original_range": {
+            "start": 0,
+            "end": 9000
+          },
+          "original_excerpt_bytes": 9000,
+          "retained_excerpt_bytes": 0,
+          "status": "omitted_optional_budget"
+        }
+      ],
+      "capacity_status": "prepared",
+      "case": "optional_overflow",
+      "duration_us": 20922.788,
+      "heap_live_bytes_at_return": 2789648,
+      "input_sha256": "c3bb30df5412f06056dbd84756f1b3923b601365fc5a0dbd61552846542a77c7",
+      "input_tokens": 350,
+      "state": "accepted",
+      "trial": 4
+    }
+  ],
+  "admission_trials": [
+    {
+      "block": 1,
+      "trial": 1,
+      "case": "required_fits",
+      "admission_us": 24893.273,
+      "terminal_us": 2100710.49,
+      "pg_insert": {
+        "invocation": {
+          "calls": 1,
+          "ms": 0.460345,
+          "wal_bytes": 5671,
+          "block_hits": 61
+        },
+        "binding": {
+          "calls": 1,
+          "ms": 0.257734,
+          "wal_bytes": 349,
+          "block_hits": 39
+        }
+      },
+      "invocation_id": 1,
+      "state": "succeeded",
+      "input_tokens": 350,
+      "wire_sha256": "ae122c0c308d265d262115058b37d1dcd1a515923125ae2d74d888eeede0d63a",
+      "budget_plan": [
+        {
+          "role": "manual",
+          "status": "selected",
+          "required": true,
+          "citation_index": 1,
+          "original_range": {
+            "end": 47,
+            "start": 0
+          },
+          "representation": "original_excerpt",
+          "retained_range": {
+            "end": 47,
+            "start": 0
+          },
+          "snapshot_ordinal": 1,
+          "original_excerpt_bytes": 47,
+          "retained_excerpt_bytes": 47
+        }
+      ]
+    },
+    {
+      "block": 1,
+      "trial": 1,
+      "case": "optional_overflow",
+      "admission_us": 44281.914,
+      "terminal_us": 734846.653,
+      "pg_insert": {
+        "invocation": {
+          "calls": 1,
+          "ms": 0.28801999999999994,
+          "wal_bytes": 5120,
+          "block_hits": 20
+        },
+        "binding": {
+          "calls": 1,
+          "ms": 0.14841899999999997,
+          "wal_bytes": 259,
+          "block_hits": 10
+        }
+      },
+      "invocation_id": 2,
+      "state": "succeeded",
+      "input_tokens": 350,
+      "wire_sha256": "ae122c0c308d265d262115058b37d1dcd1a515923125ae2d74d888eeede0d63a",
+      "budget_plan": [
+        {
+          "role": "manual",
+          "status": "selected",
+          "required": true,
+          "citation_index": 1,
+          "original_range": {
+            "end": 47,
+            "start": 0
+          },
+          "representation": "original_excerpt",
+          "retained_range": {
+            "end": 47,
+            "start": 0
+          },
+          "snapshot_ordinal": 1,
+          "original_excerpt_bytes": 47,
+          "retained_excerpt_bytes": 47
+        },
+        {
+          "role": "appendix",
+          "status": "omitted_optional_budget",
+          "required": false,
+          "original_range": {
+            "end": 9000,
+            "start": 0
+          },
+          "representation": "original_excerpt",
+          "snapshot_ordinal": 2,
+          "original_excerpt_bytes": 9000,
+          "retained_excerpt_bytes": 0
+        }
+      ]
+    },
+    {
+      "block": 1,
+      "trial": 1,
+      "case": "required_overflow",
+      "admission_us": 34730.462,
+      "terminal_us": 44101.601,
+      "pg_insert": {
+        "invocation": {
+          "calls": 1,
+          "ms": 0.43166799999999994,
+          "wal_bytes": 13745,
+          "block_hits": 20
+        },
+        "binding": {
+          "calls": 1,
+          "ms": 0.126224,
+          "wal_bytes": 259,
+          "block_hits": 10
+        }
+      },
+      "invocation_id": 3,
+      "state": "input_rejected",
+      "input_tokens": 5045,
+      "wire_sha256": null,
+      "budget_plan": [
+        {
+          "role": "manual",
+          "status": "selected",
+          "required": true,
+          "citation_index": 1,
+          "original_range": {
+            "end": 47,
+            "start": 0
+          },
+          "representation": "original_excerpt",
+          "retained_range": {
+            "end": 47,
+            "start": 0
+          },
+          "snapshot_ordinal": 1,
+          "original_excerpt_bytes": 47,
+          "retained_excerpt_bytes": 47
+        },
+        {
+          "role": "appendix",
+          "status": "selected",
+          "required": true,
+          "citation_index": 2,
+          "original_range": {
+            "end": 9000,
+            "start": 0
+          },
+          "representation": "original_excerpt",
+          "retained_range": {
+            "end": 9000,
+            "start": 0
+          },
+          "snapshot_ordinal": 2,
+          "original_excerpt_bytes": 9000,
+          "retained_excerpt_bytes": 9000
+        }
+      ]
+    },
+    {
+      "block": 1,
+      "trial": 2,
+      "case": "optional_overflow",
+      "admission_us": 39874.892,
+      "terminal_us": 695453.455,
+      "pg_insert": {
+        "invocation": {
+          "calls": 1,
+          "ms": 0.21711100000000005,
+          "wal_bytes": 5120,
+          "block_hits": 20
+        },
+        "binding": {
+          "calls": 1,
+          "ms": 0.13886500000000002,
+          "wal_bytes": 259,
+          "block_hits": 10
+        }
+      },
+      "invocation_id": 4,
+      "state": "succeeded",
+      "input_tokens": 350,
+      "wire_sha256": "ae122c0c308d265d262115058b37d1dcd1a515923125ae2d74d888eeede0d63a",
+      "budget_plan": [
+        {
+          "role": "manual",
+          "status": "selected",
+          "required": true,
+          "citation_index": 1,
+          "original_range": {
+            "end": 47,
+            "start": 0
+          },
+          "representation": "original_excerpt",
+          "retained_range": {
+            "end": 47,
+            "start": 0
+          },
+          "snapshot_ordinal": 1,
+          "original_excerpt_bytes": 47,
+          "retained_excerpt_bytes": 47
+        },
+        {
+          "role": "appendix",
+          "status": "omitted_optional_budget",
+          "required": false,
+          "original_range": {
+            "end": 9000,
+            "start": 0
+          },
+          "representation": "original_excerpt",
+          "snapshot_ordinal": 2,
+          "original_excerpt_bytes": 9000,
+          "retained_excerpt_bytes": 0
+        }
+      ]
+    },
+    {
+      "block": 1,
+      "trial": 2,
+      "case": "required_overflow",
+      "admission_us": 38869.205,
+      "terminal_us": 49283.489,
+      "pg_insert": {
+        "invocation": {
+          "calls": 1,
+          "ms": 0.577553,
+          "wal_bytes": 5504,
+          "block_hits": 21
+        },
+        "binding": {
+          "calls": 1,
+          "ms": 0.14090499999999995,
+          "wal_bytes": 259,
+          "block_hits": 10
+        }
+      },
+      "invocation_id": 5,
+      "state": "input_rejected",
+      "input_tokens": 5045,
+      "wire_sha256": null,
+      "budget_plan": [
+        {
+          "role": "manual",
+          "status": "selected",
+          "required": true,
+          "citation_index": 1,
+          "original_range": {
+            "end": 47,
+            "start": 0
+          },
+          "representation": "original_excerpt",
+          "retained_range": {
+            "end": 47,
+            "start": 0
+          },
+          "snapshot_ordinal": 1,
+          "original_excerpt_bytes": 47,
+          "retained_excerpt_bytes": 47
+        },
+        {
+          "role": "appendix",
+          "status": "selected",
+          "required": true,
+          "citation_index": 2,
+          "original_range": {
+            "end": 9000,
+            "start": 0
+          },
+          "representation": "original_excerpt",
+          "retained_range": {
+            "end": 9000,
+            "start": 0
+          },
+          "snapshot_ordinal": 2,
+          "original_excerpt_bytes": 9000,
+          "retained_excerpt_bytes": 9000
+        }
+      ]
+    },
+    {
+      "block": 1,
+      "trial": 2,
+      "case": "required_fits",
+      "admission_us": 29062.861,
+      "terminal_us": 745100.642,
+      "pg_insert": {
+        "invocation": {
+          "calls": 1,
+          "ms": 0.2858299999999998,
+          "wal_bytes": 5032,
+          "block_hits": 22
+        },
+        "binding": {
+          "calls": 1,
+          "ms": 0.13820299999999996,
+          "wal_bytes": 259,
+          "block_hits": 10
+        }
+      },
+      "invocation_id": 6,
+      "state": "succeeded",
+      "input_tokens": 350,
+      "wire_sha256": "ae122c0c308d265d262115058b37d1dcd1a515923125ae2d74d888eeede0d63a",
+      "budget_plan": [
+        {
+          "role": "manual",
+          "status": "selected",
+          "required": true,
+          "citation_index": 1,
+          "original_range": {
+            "end": 47,
+            "start": 0
+          },
+          "representation": "original_excerpt",
+          "retained_range": {
+            "end": 47,
+            "start": 0
+          },
+          "snapshot_ordinal": 1,
+          "original_excerpt_bytes": 47,
+          "retained_excerpt_bytes": 47
+        }
+      ]
+    },
+    {
+      "block": 1,
+      "trial": 3,
+      "case": "required_overflow",
+      "admission_us": 36054.402,
+      "terminal_us": 50383.573,
+      "pg_insert": {
+        "invocation": {
+          "calls": 1,
+          "ms": 0.3342330000000002,
+          "wal_bytes": 5504,
+          "block_hits": 19
+        },
+        "binding": {
+          "calls": 1,
+          "ms": 0.05323,
+          "wal_bytes": 259,
+          "block_hits": 10
+        }
+      },
+      "invocation_id": 7,
+      "state": "input_rejected",
+      "input_tokens": 5045,
+      "wire_sha256": null,
+      "budget_plan": [
+        {
+          "role": "manual",
+          "status": "selected",
+          "required": true,
+          "citation_index": 1,
+          "original_range": {
+            "end": 47,
+            "start": 0
+          },
+          "representation": "original_excerpt",
+          "retained_range": {
+            "end": 47,
+            "start": 0
+          },
+          "snapshot_ordinal": 1,
+          "original_excerpt_bytes": 47,
+          "retained_excerpt_bytes": 47
+        },
+        {
+          "role": "appendix",
+          "status": "selected",
+          "required": true,
+          "citation_index": 2,
+          "original_range": {
+            "end": 9000,
+            "start": 0
+          },
+          "representation": "original_excerpt",
+          "retained_range": {
+            "end": 9000,
+            "start": 0
+          },
+          "snapshot_ordinal": 2,
+          "original_excerpt_bytes": 9000,
+          "retained_excerpt_bytes": 9000
+        }
+      ]
+    },
+    {
+      "block": 1,
+      "trial": 3,
+      "case": "required_fits",
+      "admission_us": 30907.83,
+      "terminal_us": 650239.616,
+      "pg_insert": {
+        "invocation": {
+          "calls": 1,
+          "ms": 0.336573,
+          "wal_bytes": 5032,
+          "block_hits": 22
+        },
+        "binding": {
+          "calls": 1,
+          "ms": 0.058170000000000055,
+          "wal_bytes": 259,
+          "block_hits": 10
+        }
+      },
+      "invocation_id": 8,
+      "state": "succeeded",
+      "input_tokens": 350,
+      "wire_sha256": "ae122c0c308d265d262115058b37d1dcd1a515923125ae2d74d888eeede0d63a",
+      "budget_plan": [
+        {
+          "role": "manual",
+          "status": "selected",
+          "required": true,
+          "citation_index": 1,
+          "original_range": {
+            "end": 47,
+            "start": 0
+          },
+          "representation": "original_excerpt",
+          "retained_range": {
+            "end": 47,
+            "start": 0
+          },
+          "snapshot_ordinal": 1,
+          "original_excerpt_bytes": 47,
+          "retained_excerpt_bytes": 47
+        }
+      ]
+    },
+    {
+      "block": 1,
+      "trial": 3,
+      "case": "optional_overflow",
+      "admission_us": 46309.328,
+      "terminal_us": 732474.218,
+      "pg_insert": {
+        "invocation": {
+          "calls": 1,
+          "ms": 0.3977200000000001,
+          "wal_bytes": 5120,
+          "block_hits": 22
+        },
+        "binding": {
+          "calls": 1,
+          "ms": 0.060688000000000075,
+          "wal_bytes": 259,
+          "block_hits": 10
+        }
+      },
+      "invocation_id": 9,
+      "state": "succeeded",
+      "input_tokens": 350,
+      "wire_sha256": "ae122c0c308d265d262115058b37d1dcd1a515923125ae2d74d888eeede0d63a",
+      "budget_plan": [
+        {
+          "role": "manual",
+          "status": "selected",
+          "required": true,
+          "citation_index": 1,
+          "original_range": {
+            "end": 47,
+            "start": 0
+          },
+          "representation": "original_excerpt",
+          "retained_range": {
+            "end": 47,
+            "start": 0
+          },
+          "snapshot_ordinal": 1,
+          "original_excerpt_bytes": 47,
+          "retained_excerpt_bytes": 47
+        },
+        {
+          "role": "appendix",
+          "status": "omitted_optional_budget",
+          "required": false,
+          "original_range": {
+            "end": 9000,
+            "start": 0
+          },
+          "representation": "original_excerpt",
+          "snapshot_ordinal": 2,
+          "original_excerpt_bytes": 9000,
+          "retained_excerpt_bytes": 0
+        }
+      ]
+    },
+    {
+      "block": 1,
+      "trial": 4,
+      "case": "required_fits",
+      "admission_us": 39045.333,
+      "terminal_us": 702678.913,
+      "pg_insert": {
+        "invocation": {
+          "calls": 1,
+          "ms": 0.2414480000000001,
+          "wal_bytes": 5032,
+          "block_hits": 22
+        },
+        "binding": {
+          "calls": 1,
+          "ms": 0.04937400000000003,
+          "wal_bytes": 259,
+          "block_hits": 10
+        }
+      },
+      "invocation_id": 10,
+      "state": "succeeded",
+      "input_tokens": 350,
+      "wire_sha256": "ae122c0c308d265d262115058b37d1dcd1a515923125ae2d74d888eeede0d63a",
+      "budget_plan": [
+        {
+          "role": "manual",
+          "status": "selected",
+          "required": true,
+          "citation_index": 1,
+          "original_range": {
+            "end": 47,
+            "start": 0
+          },
+          "representation": "original_excerpt",
+          "retained_range": {
+            "end": 47,
+            "start": 0
+          },
+          "snapshot_ordinal": 1,
+          "original_excerpt_bytes": 47,
+          "retained_excerpt_bytes": 47
+        }
+      ]
+    },
+    {
+      "block": 1,
+      "trial": 4,
+      "case": "optional_overflow",
+      "admission_us": 39941.799,
+      "terminal_us": 633432.126,
+      "pg_insert": {
+        "invocation": {
+          "calls": 1,
+          "ms": 0.21902799999999978,
+          "wal_bytes": 5120,
+          "block_hits": 20
+        },
+        "binding": {
+          "calls": 1,
+          "ms": 0.048222999999999905,
+          "wal_bytes": 259,
+          "block_hits": 10
+        }
+      },
+      "invocation_id": 11,
+      "state": "succeeded",
+      "input_tokens": 350,
+      "wire_sha256": "ae122c0c308d265d262115058b37d1dcd1a515923125ae2d74d888eeede0d63a",
+      "budget_plan": [
+        {
+          "role": "manual",
+          "status": "selected",
+          "required": true,
+          "citation_index": 1,
+          "original_range": {
+            "end": 47,
+            "start": 0
+          },
+          "representation": "original_excerpt",
+          "retained_range": {
+            "end": 47,
+            "start": 0
+          },
+          "snapshot_ordinal": 1,
+          "original_excerpt_bytes": 47,
+          "retained_excerpt_bytes": 47
+        },
+        {
+          "role": "appendix",
+          "status": "omitted_optional_budget",
+          "required": false,
+          "original_range": {
+            "end": 9000,
+            "start": 0
+          },
+          "representation": "original_excerpt",
+          "snapshot_ordinal": 2,
+          "original_excerpt_bytes": 9000,
+          "retained_excerpt_bytes": 0
+        }
+      ]
+    },
+    {
+      "block": 1,
+      "trial": 4,
+      "case": "required_overflow",
+      "admission_us": 32270.812,
+      "terminal_us": 39621.142,
+      "pg_insert": {
+        "invocation": {
+          "calls": 1,
+          "ms": 0.2775829999999999,
+          "wal_bytes": 5504,
+          "block_hits": 19
+        },
+        "binding": {
+          "calls": 1,
+          "ms": 0.08820199999999989,
+          "wal_bytes": 319,
+          "block_hits": 10
+        }
+      },
+      "invocation_id": 12,
+      "state": "input_rejected",
+      "input_tokens": 5045,
+      "wire_sha256": null,
+      "budget_plan": [
+        {
+          "role": "manual",
+          "status": "selected",
+          "required": true,
+          "citation_index": 1,
+          "original_range": {
+            "end": 47,
+            "start": 0
+          },
+          "representation": "original_excerpt",
+          "retained_range": {
+            "end": 47,
+            "start": 0
+          },
+          "snapshot_ordinal": 1,
+          "original_excerpt_bytes": 47,
+          "retained_excerpt_bytes": 47
+        },
+        {
+          "role": "appendix",
+          "status": "selected",
+          "required": true,
+          "citation_index": 2,
+          "original_range": {
+            "end": 9000,
+            "start": 0
+          },
+          "representation": "original_excerpt",
+          "retained_range": {
+            "end": 9000,
+            "start": 0
+          },
+          "snapshot_ordinal": 2,
+          "original_excerpt_bytes": 9000,
+          "retained_excerpt_bytes": 9000
+        }
+      ]
+    },
+    {
+      "block": 2,
+      "trial": 1,
+      "case": "optional_overflow",
+      "admission_us": 26746.344,
+      "terminal_us": 503907.458,
+      "pg_insert": {
+        "invocation": {
+          "calls": 1,
+          "ms": 0.19814600000000038,
+          "wal_bytes": 5120,
+          "block_hits": 22
+        },
+        "binding": {
+          "calls": 1,
+          "ms": 0.033501,
+          "wal_bytes": 259,
+          "block_hits": 10
+        }
+      },
+      "invocation_id": 13,
+      "state": "succeeded",
+      "input_tokens": 350,
+      "wire_sha256": "ae122c0c308d265d262115058b37d1dcd1a515923125ae2d74d888eeede0d63a",
+      "budget_plan": [
+        {
+          "role": "manual",
+          "status": "selected",
+          "required": true,
+          "citation_index": 1,
+          "original_range": {
+            "end": 47,
+            "start": 0
+          },
+          "representation": "original_excerpt",
+          "retained_range": {
+            "end": 47,
+            "start": 0
+          },
+          "snapshot_ordinal": 1,
+          "original_excerpt_bytes": 47,
+          "retained_excerpt_bytes": 47
+        },
+        {
+          "role": "appendix",
+          "status": "omitted_optional_budget",
+          "required": false,
+          "original_range": {
+            "end": 9000,
+            "start": 0
+          },
+          "representation": "original_excerpt",
+          "snapshot_ordinal": 2,
+          "original_excerpt_bytes": 9000,
+          "retained_excerpt_bytes": 0
+        }
+      ]
+    },
+    {
+      "block": 2,
+      "trial": 1,
+      "case": "required_overflow",
+      "admission_us": 21310.498,
+      "terminal_us": 27761.178,
+      "pg_insert": {
+        "invocation": {
+          "calls": 1,
+          "ms": 0.22255300000000044,
+          "wal_bytes": 5504,
+          "block_hits": 19
+        },
+        "binding": {
+          "calls": 1,
+          "ms": 0.05787999999999993,
+          "wal_bytes": 319,
+          "block_hits": 10
+        }
+      },
+      "invocation_id": 14,
+      "state": "input_rejected",
+      "input_tokens": 5045,
+      "wire_sha256": null,
+      "budget_plan": [
+        {
+          "role": "manual",
+          "status": "selected",
+          "required": true,
+          "citation_index": 1,
+          "original_range": {
+            "end": 47,
+            "start": 0
+          },
+          "representation": "original_excerpt",
+          "retained_range": {
+            "end": 47,
+            "start": 0
+          },
+          "snapshot_ordinal": 1,
+          "original_excerpt_bytes": 47,
+          "retained_excerpt_bytes": 47
+        },
+        {
+          "role": "appendix",
+          "status": "selected",
+          "required": true,
+          "citation_index": 2,
+          "original_range": {
+            "end": 9000,
+            "start": 0
+          },
+          "representation": "original_excerpt",
+          "retained_range": {
+            "end": 9000,
+            "start": 0
+          },
+          "snapshot_ordinal": 2,
+          "original_excerpt_bytes": 9000,
+          "retained_excerpt_bytes": 9000
+        }
+      ]
+    },
+    {
+      "block": 2,
+      "trial": 1,
+      "case": "required_fits",
+      "admission_us": 19007.275,
+      "terminal_us": 498443.028,
+      "pg_insert": {
+        "invocation": {
+          "calls": 1,
+          "ms": 0.17406399999999955,
+          "wal_bytes": 5032,
+          "block_hits": 20
+        },
+        "binding": {
+          "calls": 1,
+          "ms": 0.04976599999999998,
+          "wal_bytes": 259,
+          "block_hits": 10
+        }
+      },
+      "invocation_id": 15,
+      "state": "succeeded",
+      "input_tokens": 350,
+      "wire_sha256": "ae122c0c308d265d262115058b37d1dcd1a515923125ae2d74d888eeede0d63a",
+      "budget_plan": [
+        {
+          "role": "manual",
+          "status": "selected",
+          "required": true,
+          "citation_index": 1,
+          "original_range": {
+            "end": 47,
+            "start": 0
+          },
+          "representation": "original_excerpt",
+          "retained_range": {
+            "end": 47,
+            "start": 0
+          },
+          "snapshot_ordinal": 1,
+          "original_excerpt_bytes": 47,
+          "retained_excerpt_bytes": 47
+        }
+      ]
+    },
+    {
+      "block": 2,
+      "trial": 2,
+      "case": "required_overflow",
+      "admission_us": 23181.313,
+      "terminal_us": 29535.951,
+      "pg_insert": {
+        "invocation": {
+          "calls": 1,
+          "ms": 0.22983900000000013,
+          "wal_bytes": 5504,
+          "block_hits": 19
+        },
+        "binding": {
+          "calls": 1,
+          "ms": 0.057282000000000055,
+          "wal_bytes": 259,
+          "block_hits": 10
+        }
+      },
+      "invocation_id": 16,
+      "state": "input_rejected",
+      "input_tokens": 5045,
+      "wire_sha256": null,
+      "budget_plan": [
+        {
+          "role": "manual",
+          "status": "selected",
+          "required": true,
+          "citation_index": 1,
+          "original_range": {
+            "end": 47,
+            "start": 0
+          },
+          "representation": "original_excerpt",
+          "retained_range": {
+            "end": 47,
+            "start": 0
+          },
+          "snapshot_ordinal": 1,
+          "original_excerpt_bytes": 47,
+          "retained_excerpt_bytes": 47
+        },
+        {
+          "role": "appendix",
+          "status": "selected",
+          "required": true,
+          "citation_index": 2,
+          "original_range": {
+            "end": 9000,
+            "start": 0
+          },
+          "representation": "original_excerpt",
+          "retained_range": {
+            "end": 9000,
+            "start": 0
+          },
+          "snapshot_ordinal": 2,
+          "original_excerpt_bytes": 9000,
+          "retained_excerpt_bytes": 9000
+        }
+      ]
+    },
+    {
+      "block": 2,
+      "trial": 2,
+      "case": "required_fits",
+      "admission_us": 19485.574,
+      "terminal_us": 499482.993,
+      "pg_insert": {
+        "invocation": {
+          "calls": 1,
+          "ms": 0.20120900000000042,
+          "wal_bytes": 5032,
+          "block_hits": 22
+        },
+        "binding": {
+          "calls": 1,
+          "ms": 0.057771999999999935,
+          "wal_bytes": 259,
+          "block_hits": 10
+        }
+      },
+      "invocation_id": 17,
+      "state": "succeeded",
+      "input_tokens": 350,
+      "wire_sha256": "ae122c0c308d265d262115058b37d1dcd1a515923125ae2d74d888eeede0d63a",
+      "budget_plan": [
+        {
+          "role": "manual",
+          "status": "selected",
+          "required": true,
+          "citation_index": 1,
+          "original_range": {
+            "end": 47,
+            "start": 0
+          },
+          "representation": "original_excerpt",
+          "retained_range": {
+            "end": 47,
+            "start": 0
+          },
+          "snapshot_ordinal": 1,
+          "original_excerpt_bytes": 47,
+          "retained_excerpt_bytes": 47
+        }
+      ]
+    },
+    {
+      "block": 2,
+      "trial": 2,
+      "case": "optional_overflow",
+      "admission_us": 29808.483,
+      "terminal_us": 562717.604,
+      "pg_insert": {
+        "invocation": {
+          "calls": 1,
+          "ms": 0.2040620000000004,
+          "wal_bytes": 5120,
+          "block_hits": 22
+        },
+        "binding": {
+          "calls": 1,
+          "ms": 0.06009299999999995,
+          "wal_bytes": 259,
+          "block_hits": 10
+        }
+      },
+      "invocation_id": 18,
+      "state": "succeeded",
+      "input_tokens": 350,
+      "wire_sha256": "ae122c0c308d265d262115058b37d1dcd1a515923125ae2d74d888eeede0d63a",
+      "budget_plan": [
+        {
+          "role": "manual",
+          "status": "selected",
+          "required": true,
+          "citation_index": 1,
+          "original_range": {
+            "end": 47,
+            "start": 0
+          },
+          "representation": "original_excerpt",
+          "retained_range": {
+            "end": 47,
+            "start": 0
+          },
+          "snapshot_ordinal": 1,
+          "original_excerpt_bytes": 47,
+          "retained_excerpt_bytes": 47
+        },
+        {
+          "role": "appendix",
+          "status": "omitted_optional_budget",
+          "required": false,
+          "original_range": {
+            "end": 9000,
+            "start": 0
+          },
+          "representation": "original_excerpt",
+          "snapshot_ordinal": 2,
+          "original_excerpt_bytes": 9000,
+          "retained_excerpt_bytes": 0
+        }
+      ]
+    },
+    {
+      "block": 2,
+      "trial": 3,
+      "case": "required_fits",
+      "admission_us": 19604.666,
+      "terminal_us": 504387.44,
+      "pg_insert": {
+        "invocation": {
+          "calls": 1,
+          "ms": 0.2651110000000001,
+          "wal_bytes": 5032,
+          "block_hits": 20
+        },
+        "binding": {
+          "calls": 1,
+          "ms": 0.07352099999999995,
+          "wal_bytes": 259,
+          "block_hits": 10
+        }
+      },
+      "invocation_id": 19,
+      "state": "succeeded",
+      "input_tokens": 350,
+      "wire_sha256": "ae122c0c308d265d262115058b37d1dcd1a515923125ae2d74d888eeede0d63a",
+      "budget_plan": [
+        {
+          "role": "manual",
+          "status": "selected",
+          "required": true,
+          "citation_index": 1,
+          "original_range": {
+            "end": 47,
+            "start": 0
+          },
+          "representation": "original_excerpt",
+          "retained_range": {
+            "end": 47,
+            "start": 0
+          },
+          "snapshot_ordinal": 1,
+          "original_excerpt_bytes": 47,
+          "retained_excerpt_bytes": 47
+        }
+      ]
+    },
+    {
+      "block": 2,
+      "trial": 3,
+      "case": "optional_overflow",
+      "admission_us": 29048.267,
+      "terminal_us": 589002.475,
+      "pg_insert": {
+        "invocation": {
+          "calls": 1,
+          "ms": 0.2224820000000003,
+          "wal_bytes": 5120,
+          "block_hits": 22
+        },
+        "binding": {
+          "calls": 1,
+          "ms": 0.06253799999999998,
+          "wal_bytes": 259,
+          "block_hits": 10
+        }
+      },
+      "invocation_id": 20,
+      "state": "succeeded",
+      "input_tokens": 350,
+      "wire_sha256": "ae122c0c308d265d262115058b37d1dcd1a515923125ae2d74d888eeede0d63a",
+      "budget_plan": [
+        {
+          "role": "manual",
+          "status": "selected",
+          "required": true,
+          "citation_index": 1,
+          "original_range": {
+            "end": 47,
+            "start": 0
+          },
+          "representation": "original_excerpt",
+          "retained_range": {
+            "end": 47,
+            "start": 0
+          },
+          "snapshot_ordinal": 1,
+          "original_excerpt_bytes": 47,
+          "retained_excerpt_bytes": 47
+        },
+        {
+          "role": "appendix",
+          "status": "omitted_optional_budget",
+          "required": false,
+          "original_range": {
+            "end": 9000,
+            "start": 0
+          },
+          "representation": "original_excerpt",
+          "snapshot_ordinal": 2,
+          "original_excerpt_bytes": 9000,
+          "retained_excerpt_bytes": 0
+        }
+      ]
+    },
+    {
+      "block": 2,
+      "trial": 3,
+      "case": "required_overflow",
+      "admission_us": 36561.546,
+      "terminal_us": 46251.636,
+      "pg_insert": {
+        "invocation": {
+          "calls": 1,
+          "ms": 0.31566199999999967,
+          "wal_bytes": 5504,
+          "block_hits": 21
+        },
+        "binding": {
+          "calls": 1,
+          "ms": 0.05531599999999992,
+          "wal_bytes": 259,
+          "block_hits": 10
+        }
+      },
+      "invocation_id": 21,
+      "state": "input_rejected",
+      "input_tokens": 5045,
+      "wire_sha256": null,
+      "budget_plan": [
+        {
+          "role": "manual",
+          "status": "selected",
+          "required": true,
+          "citation_index": 1,
+          "original_range": {
+            "end": 47,
+            "start": 0
+          },
+          "representation": "original_excerpt",
+          "retained_range": {
+            "end": 47,
+            "start": 0
+          },
+          "snapshot_ordinal": 1,
+          "original_excerpt_bytes": 47,
+          "retained_excerpt_bytes": 47
+        },
+        {
+          "role": "appendix",
+          "status": "selected",
+          "required": true,
+          "citation_index": 2,
+          "original_range": {
+            "end": 9000,
+            "start": 0
+          },
+          "representation": "original_excerpt",
+          "retained_range": {
+            "end": 9000,
+            "start": 0
+          },
+          "snapshot_ordinal": 2,
+          "original_excerpt_bytes": 9000,
+          "retained_excerpt_bytes": 9000
+        }
+      ]
+    },
+    {
+      "block": 2,
+      "trial": 4,
+      "case": "optional_overflow",
+      "admission_us": 52489.216,
+      "terminal_us": 668244.669,
+      "pg_insert": {
+        "invocation": {
+          "calls": 1,
+          "ms": 0.22548100000000026,
+          "wal_bytes": 5120,
+          "block_hits": 20
+        },
+        "binding": {
+          "calls": 1,
+          "ms": 0.10699900000000007,
+          "wal_bytes": 259,
+          "block_hits": 10
+        }
+      },
+      "invocation_id": 22,
+      "state": "succeeded",
+      "input_tokens": 350,
+      "wire_sha256": "ae122c0c308d265d262115058b37d1dcd1a515923125ae2d74d888eeede0d63a",
+      "budget_plan": [
+        {
+          "role": "manual",
+          "status": "selected",
+          "required": true,
+          "citation_index": 1,
+          "original_range": {
+            "end": 47,
+            "start": 0
+          },
+          "representation": "original_excerpt",
+          "retained_range": {
+            "end": 47,
+            "start": 0
+          },
+          "snapshot_ordinal": 1,
+          "original_excerpt_bytes": 47,
+          "retained_excerpt_bytes": 47
+        },
+        {
+          "role": "appendix",
+          "status": "omitted_optional_budget",
+          "required": false,
+          "original_range": {
+            "end": 9000,
+            "start": 0
+          },
+          "representation": "original_excerpt",
+          "snapshot_ordinal": 2,
+          "original_excerpt_bytes": 9000,
+          "retained_excerpt_bytes": 0
+        }
+      ]
+    },
+    {
+      "block": 2,
+      "trial": 4,
+      "case": "required_overflow",
+      "admission_us": 32536.39,
+      "terminal_us": 40926.355,
+      "pg_insert": {
+        "invocation": {
+          "calls": 1,
+          "ms": 0.30459700000000023,
+          "wal_bytes": 5504,
+          "block_hits": 21
+        },
+        "binding": {
+          "calls": 1,
+          "ms": 0.05569599999999997,
+          "wal_bytes": 259,
+          "block_hits": 10
+        }
+      },
+      "invocation_id": 23,
+      "state": "input_rejected",
+      "input_tokens": 5045,
+      "wire_sha256": null,
+      "budget_plan": [
+        {
+          "role": "manual",
+          "status": "selected",
+          "required": true,
+          "citation_index": 1,
+          "original_range": {
+            "end": 47,
+            "start": 0
+          },
+          "representation": "original_excerpt",
+          "retained_range": {
+            "end": 47,
+            "start": 0
+          },
+          "snapshot_ordinal": 1,
+          "original_excerpt_bytes": 47,
+          "retained_excerpt_bytes": 47
+        },
+        {
+          "role": "appendix",
+          "status": "selected",
+          "required": true,
+          "citation_index": 2,
+          "original_range": {
+            "end": 9000,
+            "start": 0
+          },
+          "representation": "original_excerpt",
+          "retained_range": {
+            "end": 9000,
+            "start": 0
+          },
+          "snapshot_ordinal": 2,
+          "original_excerpt_bytes": 9000,
+          "retained_excerpt_bytes": 9000
+        }
+      ]
+    },
+    {
+      "block": 2,
+      "trial": 4,
+      "case": "required_fits",
+      "admission_us": 22851.75,
+      "terminal_us": 509694.759,
+      "pg_insert": {
+        "invocation": {
+          "calls": 1,
+          "ms": 0.19668099999999988,
+          "wal_bytes": 5032,
+          "block_hits": 20
+        },
+        "binding": {
+          "calls": 1,
+          "ms": 0.043580000000000174,
+          "wal_bytes": 259,
+          "block_hits": 10
+        }
+      },
+      "invocation_id": 24,
+      "state": "succeeded",
+      "input_tokens": 350,
+      "wire_sha256": "ae122c0c308d265d262115058b37d1dcd1a515923125ae2d74d888eeede0d63a",
+      "budget_plan": [
+        {
+          "role": "manual",
+          "status": "selected",
+          "required": true,
+          "citation_index": 1,
+          "original_range": {
+            "end": 47,
+            "start": 0
+          },
+          "representation": "original_excerpt",
+          "retained_range": {
+            "end": 47,
+            "start": 0
+          },
+          "snapshot_ordinal": 1,
+          "original_excerpt_bytes": 47,
+          "retained_excerpt_bytes": 47
+        }
+      ]
+    },
+    {
+      "block": 3,
+      "trial": 1,
+      "case": "required_overflow",
+      "admission_us": 28529.096,
+      "terminal_us": 36900.521,
+      "pg_insert": {
+        "invocation": {
+          "calls": 1,
+          "ms": 0.30404300000000006,
+          "wal_bytes": 5504,
+          "block_hits": 23
+        },
+        "binding": {
+          "calls": 1,
+          "ms": 0.08075400000000021,
+          "wal_bytes": 259,
+          "block_hits": 10
+        }
+      },
+      "invocation_id": 25,
+      "state": "input_rejected",
+      "input_tokens": 5045,
+      "wire_sha256": null,
+      "budget_plan": [
+        {
+          "role": "manual",
+          "status": "selected",
+          "required": true,
+          "citation_index": 1,
+          "original_range": {
+            "end": 47,
+            "start": 0
+          },
+          "representation": "original_excerpt",
+          "retained_range": {
+            "end": 47,
+            "start": 0
+          },
+          "snapshot_ordinal": 1,
+          "original_excerpt_bytes": 47,
+          "retained_excerpt_bytes": 47
+        },
+        {
+          "role": "appendix",
+          "status": "selected",
+          "required": true,
+          "citation_index": 2,
+          "original_range": {
+            "end": 9000,
+            "start": 0
+          },
+          "representation": "original_excerpt",
+          "retained_range": {
+            "end": 9000,
+            "start": 0
+          },
+          "snapshot_ordinal": 2,
+          "original_excerpt_bytes": 9000,
+          "retained_excerpt_bytes": 9000
+        }
+      ]
+    },
+    {
+      "block": 3,
+      "trial": 1,
+      "case": "required_fits",
+      "admission_us": 20527.466,
+      "terminal_us": 558254.417,
+      "pg_insert": {
+        "invocation": {
+          "calls": 1,
+          "ms": 0.18036600000000025,
+          "wal_bytes": 5032,
+          "block_hits": 20
+        },
+        "binding": {
+          "calls": 1,
+          "ms": 0.059178000000000175,
+          "wal_bytes": 259,
+          "block_hits": 10
+        }
+      },
+      "invocation_id": 26,
+      "state": "succeeded",
+      "input_tokens": 350,
+      "wire_sha256": "ae122c0c308d265d262115058b37d1dcd1a515923125ae2d74d888eeede0d63a",
+      "budget_plan": [
+        {
+          "role": "manual",
+          "status": "selected",
+          "required": true,
+          "citation_index": 1,
+          "original_range": {
+            "end": 47,
+            "start": 0
+          },
+          "representation": "original_excerpt",
+          "retained_range": {
+            "end": 47,
+            "start": 0
+          },
+          "snapshot_ordinal": 1,
+          "original_excerpt_bytes": 47,
+          "retained_excerpt_bytes": 47
+        }
+      ]
+    },
+    {
+      "block": 3,
+      "trial": 1,
+      "case": "optional_overflow",
+      "admission_us": 28469.825,
+      "terminal_us": 517792.186,
+      "pg_insert": {
+        "invocation": {
+          "calls": 1,
+          "ms": 0.1829869999999998,
+          "wal_bytes": 5120,
+          "block_hits": 20
+        },
+        "binding": {
+          "calls": 1,
+          "ms": 0.06487100000000012,
+          "wal_bytes": 259,
+          "block_hits": 10
+        }
+      },
+      "invocation_id": 27,
+      "state": "succeeded",
+      "input_tokens": 350,
+      "wire_sha256": "ae122c0c308d265d262115058b37d1dcd1a515923125ae2d74d888eeede0d63a",
+      "budget_plan": [
+        {
+          "role": "manual",
+          "status": "selected",
+          "required": true,
+          "citation_index": 1,
+          "original_range": {
+            "end": 47,
+            "start": 0
+          },
+          "representation": "original_excerpt",
+          "retained_range": {
+            "end": 47,
+            "start": 0
+          },
+          "snapshot_ordinal": 1,
+          "original_excerpt_bytes": 47,
+          "retained_excerpt_bytes": 47
+        },
+        {
+          "role": "appendix",
+          "status": "omitted_optional_budget",
+          "required": false,
+          "original_range": {
+            "end": 9000,
+            "start": 0
+          },
+          "representation": "original_excerpt",
+          "snapshot_ordinal": 2,
+          "original_excerpt_bytes": 9000,
+          "retained_excerpt_bytes": 0
+        }
+      ]
+    },
+    {
+      "block": 3,
+      "trial": 2,
+      "case": "required_fits",
+      "admission_us": 19824.579,
+      "terminal_us": 514075.749,
+      "pg_insert": {
+        "invocation": {
+          "calls": 1,
+          "ms": 0.2307680000000003,
+          "wal_bytes": 5032,
+          "block_hits": 20
+        },
+        "binding": {
+          "calls": 1,
+          "ms": 0.05797799999999986,
+          "wal_bytes": 259,
+          "block_hits": 10
+        }
+      },
+      "invocation_id": 28,
+      "state": "succeeded",
+      "input_tokens": 350,
+      "wire_sha256": "ae122c0c308d265d262115058b37d1dcd1a515923125ae2d74d888eeede0d63a",
+      "budget_plan": [
+        {
+          "role": "manual",
+          "status": "selected",
+          "required": true,
+          "citation_index": 1,
+          "original_range": {
+            "end": 47,
+            "start": 0
+          },
+          "representation": "original_excerpt",
+          "retained_range": {
+            "end": 47,
+            "start": 0
+          },
+          "snapshot_ordinal": 1,
+          "original_excerpt_bytes": 47,
+          "retained_excerpt_bytes": 47
+        }
+      ]
+    },
+    {
+      "block": 3,
+      "trial": 2,
+      "case": "optional_overflow",
+      "admission_us": 40018.005,
+      "terminal_us": 539672.708,
+      "pg_insert": {
+        "invocation": {
+          "calls": 1,
+          "ms": 0.39541299999999957,
+          "wal_bytes": 5120,
+          "block_hits": 22
+        },
+        "binding": {
+          "calls": 1,
+          "ms": 0.07621000000000011,
+          "wal_bytes": 259,
+          "block_hits": 10
+        }
+      },
+      "invocation_id": 29,
+      "state": "succeeded",
+      "input_tokens": 350,
+      "wire_sha256": "ae122c0c308d265d262115058b37d1dcd1a515923125ae2d74d888eeede0d63a",
+      "budget_plan": [
+        {
+          "role": "manual",
+          "status": "selected",
+          "required": true,
+          "citation_index": 1,
+          "original_range": {
+            "end": 47,
+            "start": 0
+          },
+          "representation": "original_excerpt",
+          "retained_range": {
+            "end": 47,
+            "start": 0
+          },
+          "snapshot_ordinal": 1,
+          "original_excerpt_bytes": 47,
+          "retained_excerpt_bytes": 47
+        },
+        {
+          "role": "appendix",
+          "status": "omitted_optional_budget",
+          "required": false,
+          "original_range": {
+            "end": 9000,
+            "start": 0
+          },
+          "representation": "original_excerpt",
+          "snapshot_ordinal": 2,
+          "original_excerpt_bytes": 9000,
+          "retained_excerpt_bytes": 0
+        }
+      ]
+    },
+    {
+      "block": 3,
+      "trial": 2,
+      "case": "required_overflow",
+      "admission_us": 29810.303,
+      "terminal_us": 36442.14,
+      "pg_insert": {
+        "invocation": {
+          "calls": 1,
+          "ms": 0.4670539999999992,
+          "wal_bytes": 5504,
+          "block_hits": 39
+        },
+        "binding": {
+          "calls": 1,
+          "ms": 0.15933399999999986,
+          "wal_bytes": 259,
+          "block_hits": 16
+        }
+      },
+      "invocation_id": 30,
+      "state": "input_rejected",
+      "input_tokens": 5045,
+      "wire_sha256": null,
+      "budget_plan": [
+        {
+          "role": "manual",
+          "status": "selected",
+          "required": true,
+          "citation_index": 1,
+          "original_range": {
+            "end": 47,
+            "start": 0
+          },
+          "representation": "original_excerpt",
+          "retained_range": {
+            "end": 47,
+            "start": 0
+          },
+          "snapshot_ordinal": 1,
+          "original_excerpt_bytes": 47,
+          "retained_excerpt_bytes": 47
+        },
+        {
+          "role": "appendix",
+          "status": "selected",
+          "required": true,
+          "citation_index": 2,
+          "original_range": {
+            "end": 9000,
+            "start": 0
+          },
+          "representation": "original_excerpt",
+          "retained_range": {
+            "end": 9000,
+            "start": 0
+          },
+          "snapshot_ordinal": 2,
+          "original_excerpt_bytes": 9000,
+          "retained_excerpt_bytes": 9000
+        }
+      ]
+    },
+    {
+      "block": 3,
+      "trial": 3,
+      "case": "optional_overflow",
+      "admission_us": 28213.754,
+      "terminal_us": 509265.174,
+      "pg_insert": {
+        "invocation": {
+          "calls": 1,
+          "ms": 0.22689800000000027,
+          "wal_bytes": 5120,
+          "block_hits": 20
+        },
+        "binding": {
+          "calls": 1,
+          "ms": 0.10161700000000007,
+          "wal_bytes": 259,
+          "block_hits": 10
+        }
+      },
+      "invocation_id": 31,
+      "state": "succeeded",
+      "input_tokens": 350,
+      "wire_sha256": "ae122c0c308d265d262115058b37d1dcd1a515923125ae2d74d888eeede0d63a",
+      "budget_plan": [
+        {
+          "role": "manual",
+          "status": "selected",
+          "required": true,
+          "citation_index": 1,
+          "original_range": {
+            "end": 47,
+            "start": 0
+          },
+          "representation": "original_excerpt",
+          "retained_range": {
+            "end": 47,
+            "start": 0
+          },
+          "snapshot_ordinal": 1,
+          "original_excerpt_bytes": 47,
+          "retained_excerpt_bytes": 47
+        },
+        {
+          "role": "appendix",
+          "status": "omitted_optional_budget",
+          "required": false,
+          "original_range": {
+            "end": 9000,
+            "start": 0
+          },
+          "representation": "original_excerpt",
+          "snapshot_ordinal": 2,
+          "original_excerpt_bytes": 9000,
+          "retained_excerpt_bytes": 0
+        }
+      ]
+    },
+    {
+      "block": 3,
+      "trial": 3,
+      "case": "required_overflow",
+      "admission_us": 30002.505,
+      "terminal_us": 37202.356,
+      "pg_insert": {
+        "invocation": {
+          "calls": 1,
+          "ms": 0.3329539999999991,
+          "wal_bytes": 5504,
+          "block_hits": 21
+        },
+        "binding": {
+          "calls": 1,
+          "ms": 0.19149200000000022,
+          "wal_bytes": 319,
+          "block_hits": 10
+        }
+      },
+      "invocation_id": 32,
+      "state": "input_rejected",
+      "input_tokens": 5045,
+      "wire_sha256": null,
+      "budget_plan": [
+        {
+          "role": "manual",
+          "status": "selected",
+          "required": true,
+          "citation_index": 1,
+          "original_range": {
+            "end": 47,
+            "start": 0
+          },
+          "representation": "original_excerpt",
+          "retained_range": {
+            "end": 47,
+            "start": 0
+          },
+          "snapshot_ordinal": 1,
+          "original_excerpt_bytes": 47,
+          "retained_excerpt_bytes": 47
+        },
+        {
+          "role": "appendix",
+          "status": "selected",
+          "required": true,
+          "citation_index": 2,
+          "original_range": {
+            "end": 9000,
+            "start": 0
+          },
+          "representation": "original_excerpt",
+          "retained_range": {
+            "end": 9000,
+            "start": 0
+          },
+          "snapshot_ordinal": 2,
+          "original_excerpt_bytes": 9000,
+          "retained_excerpt_bytes": 9000
+        }
+      ]
+    },
+    {
+      "block": 3,
+      "trial": 3,
+      "case": "required_fits",
+      "admission_us": 20974.178,
+      "terminal_us": 506609.742,
+      "pg_insert": {
+        "invocation": {
+          "calls": 1,
+          "ms": 0.2231620000000003,
+          "wal_bytes": 5032,
+          "block_hits": 20
+        },
+        "binding": {
+          "calls": 1,
+          "ms": 0.10206900000000019,
+          "wal_bytes": 259,
+          "block_hits": 10
+        }
+      },
+      "invocation_id": 33,
+      "state": "succeeded",
+      "input_tokens": 350,
+      "wire_sha256": "ae122c0c308d265d262115058b37d1dcd1a515923125ae2d74d888eeede0d63a",
+      "budget_plan": [
+        {
+          "role": "manual",
+          "status": "selected",
+          "required": true,
+          "citation_index": 1,
+          "original_range": {
+            "end": 47,
+            "start": 0
+          },
+          "representation": "original_excerpt",
+          "retained_range": {
+            "end": 47,
+            "start": 0
+          },
+          "snapshot_ordinal": 1,
+          "original_excerpt_bytes": 47,
+          "retained_excerpt_bytes": 47
+        }
+      ]
+    },
+    {
+      "block": 3,
+      "trial": 4,
+      "case": "required_overflow",
+      "admission_us": 25067.989,
+      "terminal_us": 31939.431,
+      "pg_insert": {
+        "invocation": {
+          "calls": 1,
+          "ms": 0.23904500000000084,
+          "wal_bytes": 5603,
+          "block_hits": 19
+        },
+        "binding": {
+          "calls": 1,
+          "ms": 0.10381799999999997,
+          "wal_bytes": 259,
+          "block_hits": 10
+        }
+      },
+      "invocation_id": 34,
+      "state": "input_rejected",
+      "input_tokens": 5045,
+      "wire_sha256": null,
+      "budget_plan": [
+        {
+          "role": "manual",
+          "status": "selected",
+          "required": true,
+          "citation_index": 1,
+          "original_range": {
+            "end": 47,
+            "start": 0
+          },
+          "representation": "original_excerpt",
+          "retained_range": {
+            "end": 47,
+            "start": 0
+          },
+          "snapshot_ordinal": 1,
+          "original_excerpt_bytes": 47,
+          "retained_excerpt_bytes": 47
+        },
+        {
+          "role": "appendix",
+          "status": "selected",
+          "required": true,
+          "citation_index": 2,
+          "original_range": {
+            "end": 9000,
+            "start": 0
+          },
+          "representation": "original_excerpt",
+          "retained_range": {
+            "end": 9000,
+            "start": 0
+          },
+          "snapshot_ordinal": 2,
+          "original_excerpt_bytes": 9000,
+          "retained_excerpt_bytes": 9000
+        }
+      ]
+    },
+    {
+      "block": 3,
+      "trial": 4,
+      "case": "required_fits",
+      "admission_us": 19038.542,
+      "terminal_us": 496725.28,
+      "pg_insert": {
+        "invocation": {
+          "calls": 1,
+          "ms": 0.20231599999999972,
+          "wal_bytes": 5032,
+          "block_hits": 24
+        },
+        "binding": {
+          "calls": 1,
+          "ms": 0.113537,
+          "wal_bytes": 259,
+          "block_hits": 10
+        }
+      },
+      "invocation_id": 35,
+      "state": "succeeded",
+      "input_tokens": 350,
+      "wire_sha256": "ae122c0c308d265d262115058b37d1dcd1a515923125ae2d74d888eeede0d63a",
+      "budget_plan": [
+        {
+          "role": "manual",
+          "status": "selected",
+          "required": true,
+          "citation_index": 1,
+          "original_range": {
+            "end": 47,
+            "start": 0
+          },
+          "representation": "original_excerpt",
+          "retained_range": {
+            "end": 47,
+            "start": 0
+          },
+          "snapshot_ordinal": 1,
+          "original_excerpt_bytes": 47,
+          "retained_excerpt_bytes": 47
+        }
+      ]
+    },
+    {
+      "block": 3,
+      "trial": 4,
+      "case": "optional_overflow",
+      "admission_us": 31138.756,
+      "terminal_us": 611983.397,
+      "pg_insert": {
+        "invocation": {
+          "calls": 1,
+          "ms": 0.20715399999999917,
+          "wal_bytes": 5120,
+          "block_hits": 20
+        },
+        "binding": {
+          "calls": 1,
+          "ms": 0.06831299999999985,
+          "wal_bytes": 259,
+          "block_hits": 10
+        }
+      },
+      "invocation_id": 36,
+      "state": "succeeded",
+      "input_tokens": 350,
+      "wire_sha256": "ae122c0c308d265d262115058b37d1dcd1a515923125ae2d74d888eeede0d63a",
+      "budget_plan": [
+        {
+          "role": "manual",
+          "status": "selected",
+          "required": true,
+          "citation_index": 1,
+          "original_range": {
+            "end": 47,
+            "start": 0
+          },
+          "representation": "original_excerpt",
+          "retained_range": {
+            "end": 47,
+            "start": 0
+          },
+          "snapshot_ordinal": 1,
+          "original_excerpt_bytes": 47,
+          "retained_excerpt_bytes": 47
+        },
+        {
+          "role": "appendix",
+          "status": "omitted_optional_budget",
+          "required": false,
+          "original_range": {
+            "end": 9000,
+            "start": 0
+          },
+          "representation": "original_excerpt",
+          "snapshot_ordinal": 2,
+          "original_excerpt_bytes": 9000,
+          "retained_excerpt_bytes": 0
+        }
+      ]
+    }
+  ],
+  "block_resources": [
+    {
+      "block": 1,
+      "stage": "freeze",
+      "processes": {
+        "service": {
+          "peak_rss_bytes_sum": 17596416,
+          "proc_io_delta": {
+            "rchar": 10774896,
+            "wchar": 24638,
+            "syscr": 662,
+            "syscw": 174,
+            "read_bytes": 0,
+            "write_bytes": 0
+          },
+          "rss_sum_note": "sum of visible process-tree VmRSS values; RSS may double-count shared pages"
+        },
+        "postgres": {
+          "peak_rss_bytes_sum": 134025216,
+          "proc_io_delta": {
+            "rchar": 8192,
+            "wchar": 82762,
+            "syscr": 1,
+            "syscw": 14,
+            "read_bytes": 0,
+            "write_bytes": 0
+          },
+          "rss_sum_note": "sum of visible process-tree VmRSS values; RSS may double-count shared pages"
+        },
+        "native_model": {
+          "peak_rss_bytes_sum": 643067904,
+          "proc_io_delta": {
+            "rchar": 0,
+            "wchar": 0,
+            "syscr": 0,
+            "syscw": 0,
+            "read_bytes": 0,
+            "write_bytes": 0
+          },
+          "rss_sum_note": "sum of visible process-tree VmRSS values; RSS may double-count shared pages"
+        }
+      }
+    },
+    {
+      "block": 1,
+      "stage": "admission",
+      "processes": {
+        "service": {
+          "peak_rss_bytes_sum": 19673088,
+          "proc_io_delta": {
+            "rchar": 1916653,
+            "wchar": 1963047,
+            "syscr": 6842,
+            "syscw": 3794,
+            "read_bytes": 0,
+            "write_bytes": 0
+          },
+          "rss_sum_note": "sum of visible process-tree VmRSS values; RSS may double-count shared pages"
+        },
+        "postgres": {
+          "peak_rss_bytes_sum": 179691520,
+          "proc_io_delta": {
+            "rchar": 7861219,
+            "wchar": 1979677,
+            "syscr": 1433,
+            "syscw": 278,
+            "read_bytes": 0,
+            "write_bytes": 0
+          },
+          "rss_sum_note": "sum of visible process-tree VmRSS values; RSS may double-count shared pages"
+        },
+        "native_model": {
+          "peak_rss_bytes_sum": 699195392,
+          "proc_io_delta": {
+            "rchar": 0,
+            "wchar": 8982,
+            "syscr": 0,
+            "syscw": 257,
+            "read_bytes": 0,
+            "write_bytes": 0
+          },
+          "rss_sum_note": "sum of visible process-tree VmRSS values; RSS may double-count shared pages"
+        }
+      }
+    },
+    {
+      "block": 2,
+      "stage": "freeze",
+      "processes": {
+        "service": {
+          "peak_rss_bytes_sum": 19832832,
+          "proc_io_delta": {
+            "rchar": 10774920,
+            "wchar": 24680,
+            "syscr": 677,
+            "syscw": 177,
+            "read_bytes": 0,
+            "write_bytes": 0
+          },
+          "rss_sum_note": "sum of visible process-tree VmRSS values; RSS may double-count shared pages"
+        },
+        "postgres": {
+          "peak_rss_bytes_sum": 158773248,
+          "proc_io_delta": {
+            "rchar": 0,
+            "wchar": 122880,
+            "syscr": 0,
+            "syscw": 10,
+            "read_bytes": 0,
+            "write_bytes": 0
+          },
+          "rss_sum_note": "sum of visible process-tree VmRSS values; RSS may double-count shared pages"
+        },
+        "native_model": {
+          "peak_rss_bytes_sum": 699195392,
+          "proc_io_delta": {
+            "rchar": 0,
+            "wchar": 0,
+            "syscr": 0,
+            "syscw": 0,
+            "read_bytes": 0,
+            "write_bytes": 0
+          },
+          "rss_sum_note": "sum of visible process-tree VmRSS values; RSS may double-count shared pages"
+        }
+      }
+    },
+    {
+      "block": 2,
+      "stage": "admission",
+      "processes": {
+        "service": {
+          "peak_rss_bytes_sum": 20070400,
+          "proc_io_delta": {
+            "rchar": 1647162,
+            "wchar": 1569342,
+            "syscr": 5787,
+            "syscw": 3178,
+            "read_bytes": 0,
+            "write_bytes": 0
+          },
+          "rss_sum_note": "sum of visible process-tree VmRSS values; RSS may double-count shared pages"
+        },
+        "postgres": {
+          "peak_rss_bytes_sum": 180043776,
+          "proc_io_delta": {
+            "rchar": 7310384,
+            "wchar": 1392640,
+            "syscr": 1297,
+            "syscw": 149,
+            "read_bytes": 0,
+            "write_bytes": 0
+          },
+          "rss_sum_note": "sum of visible process-tree VmRSS values; RSS may double-count shared pages"
+        },
+        "native_model": {
+          "peak_rss_bytes_sum": 701317120,
+          "proc_io_delta": {
+            "rchar": 0,
+            "wchar": 9280,
+            "syscr": 0,
+            "syscw": 264,
+            "read_bytes": 0,
+            "write_bytes": 0
+          },
+          "rss_sum_note": "sum of visible process-tree VmRSS values; RSS may double-count shared pages"
+        }
+      }
+    },
+    {
+      "block": 3,
+      "stage": "freeze",
+      "processes": {
+        "service": {
+          "peak_rss_bytes_sum": 19558400,
+          "proc_io_delta": {
+            "rchar": 10775076,
+            "wchar": 24840,
+            "syscr": 694,
+            "syscw": 196,
+            "read_bytes": 0,
+            "write_bytes": 0
+          },
+          "rss_sum_note": "sum of visible process-tree VmRSS values; RSS may double-count shared pages"
+        },
+        "postgres": {
+          "peak_rss_bytes_sum": 159584256,
+          "proc_io_delta": {
+            "rchar": 0,
+            "wchar": 90112,
+            "syscr": 0,
+            "syscw": 9,
+            "read_bytes": 0,
+            "write_bytes": 0
+          },
+          "rss_sum_note": "sum of visible process-tree VmRSS values; RSS may double-count shared pages"
+        },
+        "native_model": {
+          "peak_rss_bytes_sum": 701317120,
+          "proc_io_delta": {
+            "rchar": 0,
+            "wchar": 0,
+            "syscr": 0,
+            "syscw": 0,
+            "read_bytes": 0,
+            "write_bytes": 0
+          },
+          "rss_sum_note": "sum of visible process-tree VmRSS values; RSS may double-count shared pages"
+        }
+      }
+    },
+    {
+      "block": 3,
+      "stage": "admission",
+      "processes": {
+        "service": {
+          "peak_rss_bytes_sum": 20254720,
+          "proc_io_delta": {
+            "rchar": 1642279,
+            "wchar": 1562007,
+            "syscr": 5887,
+            "syscw": 3280,
+            "read_bytes": 0,
+            "write_bytes": 0
+          },
+          "rss_sum_note": "sum of visible process-tree VmRSS values; RSS may double-count shared pages"
+        },
+        "postgres": {
+          "peak_rss_bytes_sum": 183140352,
+          "proc_io_delta": {
+            "rchar": 7310512,
+            "wchar": 1433600,
+            "syscr": 1298,
+            "syscw": 153,
+            "read_bytes": 0,
+            "write_bytes": 0
+          },
+          "rss_sum_note": "sum of visible process-tree VmRSS values; RSS may double-count shared pages"
+        },
+        "native_model": {
+          "peak_rss_bytes_sum": 704258048,
+          "proc_io_delta": {
+            "rchar": 0,
+            "wchar": 9280,
+            "syscr": 0,
+            "syscw": 264,
+            "read_bytes": 0,
+            "write_bytes": 0
+          },
+          "rss_sum_note": "sum of visible process-tree VmRSS values; RSS may double-count shared pages"
+        }
+      }
+    }
+  ],
+  "summary": {
+    "freeze_us": {
+      "material": {
+        "n": 12,
+        "p50": 7042.946,
+        "p95": 9817.625,
+        "p99": 9817.625,
+        "operations_per_active_second": 136.1782915189567
+      },
+      "artifact": {
+        "n": 12,
+        "p50": 10262.812,
+        "p95": 11378.32,
+        "p99": 11378.32,
+        "operations_per_active_second": 96.99236065535928
+      }
+    },
+    "selection_us": {
+      "required_fits": {
+        "n": 12,
+        "p50": 7050.954,
+        "p95": 10868.287,
+        "p99": 10868.287,
+        "operations_per_active_second": 135.06634712220043
+      },
+      "optional_overflow": {
+        "n": 12,
+        "p50": 21238.228,
+        "p95": 26120.016,
+        "p99": 26120.016,
+        "operations_per_active_second": 45.830327930012785
+      },
+      "required_overflow": {
+        "n": 12,
+        "p50": 14193.956,
+        "p95": 26947.775,
+        "p99": 26947.775,
+        "operations_per_active_second": 64.2232410133342
+      }
+    },
+    "selection_allocated_bytes": {
+      "required_fits": {
+        "n": 12,
+        "p50": 135512,
+        "p95": 261312,
+        "p99": 261312
+      },
+      "optional_overflow": {
+        "n": 12,
+        "p50": 762584,
+        "p95": 896360,
+        "p99": 896360
+      },
+      "required_overflow": {
+        "n": 12,
+        "p50": 569784,
+        "p95": 689912,
+        "p99": 689912
+      }
+    },
+    "http_admission_us": {
+      "required_fits": {
+        "n": 12,
+        "p50": 20527.466,
+        "p95": 39045.333,
+        "p99": 39045.333,
+        "operations_per_active_second": 42.07229515978544
+      },
+      "optional_overflow": {
+        "n": 12,
+        "p50": 31138.756,
+        "p95": 52489.216,
+        "p99": 52489.216,
+        "operations_per_active_second": 27.501452918946118
+      },
+      "required_overflow": {
+        "n": 12,
+        "p50": 30002.505,
+        "p95": 38869.205,
+        "p99": 38869.205,
+        "operations_per_active_second": 32.52697860113234
+      }
+    },
+    "http_terminal_us": {
+      "required_fits": {
+        "n": 12,
+        "p50": 509694.759,
+        "p95": 2100710.49,
+        "p99": 2100710.49,
+        "operations_per_active_second": 1.4481554783272395
+      },
+      "optional_overflow": {
+        "n": 12,
+        "p50": 589002.475,
+        "p95": 734846.653,
+        "p99": 734846.653,
+        "operations_per_active_second": 1.6441076547700988
+      },
+      "required_overflow": {
+        "n": 12,
+        "p50": 37202.356,
+        "p95": 50383.573,
+        "p99": 50383.573,
+        "operations_per_active_second": 25.512949923715535
+      }
+    },
+    "pg_insert_us": {
+      "invocation": {
+        "n": 36,
+        "p50": 230.7680000000003,
+        "p95": 467.0539999999992,
+        "p99": 577.553,
+        "operations_per_active_second": 3593.115949153018
+      },
+      "binding": {
+        "n": 36,
+        "p50": 64.87100000000012,
+        "p95": 191.49200000000022,
+        "p99": 257.73400000000004,
+        "operations_per_active_second": 11245.248882347207
+      }
+    }
+  }
+}

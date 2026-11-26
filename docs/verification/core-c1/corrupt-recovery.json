@@ -1,0 +1,33 @@
+{
+  "isolated_postgres": true,
+  "native_endpoint": "deterministic corruption fixture",
+  "cases": [
+    {
+      "fixture": "hash_mismatch",
+      "state": "input_rejected",
+      "capacity_status": "input_changed",
+      "audit": [
+        "coreb.invocation.input_changed"
+      ],
+      "generation_requests": 0
+    },
+    {
+      "fixture": "missing_system",
+      "state": "input_rejected",
+      "capacity_status": "input_changed",
+      "audit": [
+        "coreb.invocation.input_changed"
+      ],
+      "generation_requests": 0
+    },
+    {
+      "fixture": "invalid_json",
+      "state": "input_rejected",
+      "capacity_status": "input_changed",
+      "audit": [
+        "coreb.invocation.input_changed"
+      ],
+      "generation_requests": 0
+    }
+  ]
+}

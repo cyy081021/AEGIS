@@ -1,0 +1,14 @@
+RUN sh integration/verify_v041.sh
+RUN go mod verify
+all modules verified
+RUN go vet ./...
+# github.com/cyy081021/AEGIS/internal/coreb
+internal/coreb/dispatch_contract.go:71:81: not enough arguments in call to prov.PrepareContract
+	have ([]byte, agentruntime.ContractPin, int, int64)
+	want (json.RawMessage, agentruntime.ContractPin, int, int64, int)
+# github.com/cyy081021/AEGIS/internal/coreb
+# [github.com/cyy081021/AEGIS/internal/coreb]
+vet: internal/coreb/dispatch_contract.go:71:93: not enough arguments in call to prov.PrepareContract
+	have ([]byte, agentruntime.ContractPin, int, int64)
+	want (json.RawMessage, agentruntime.ContractPin, int, int64, int)
+EXIT 1 elapsed_s=1.12
