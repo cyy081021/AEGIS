@@ -30,3 +30,13 @@ docs/verification/core-a2/**/*.gz binary
 docs/verification/core-a2/**/*.png binary
 docs/verification/core-a2/**/*.json whitespace=trailing-space,cr-at-eol
 integration/core_a2*.py text eol=lf
+
+docs/verification/core-a3/** -text
+docs/verification/core-a3/**/*.log -whitespace
+docs/verification/core-a3/**/*.gz binary
+docs/verification/core-a3/**/*.png binary
+integration/core_a3*.py text eol=lf
+
+# These two historical Docker transcripts contain a literal CR in recorded output.
+docs/verification/v0.4.1/short-regression.txt -text
+docs/verification/v0.6-preview/backend-short.txt -text

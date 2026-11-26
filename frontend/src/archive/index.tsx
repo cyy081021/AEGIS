@@ -1,4 +1,5 @@
 import { CorePanel } from "../CoreA";
+import { SemanticInspector } from "../SemanticInspector";
 import {
   useEffect,
   useMemo,
@@ -949,7 +950,7 @@ function SessionPage() {
 }
 
 function ContextPage() {
-  const { project, params, navigate } = useWorkbench();
+  const { actor, project, params, navigate } = useWorkbench();
   const kind = params.get("kind") ?? "material";
   const [selectedSession, setSelectedSession] = useState(
     params.get("id") ?? "",
@@ -1011,6 +1012,7 @@ function ContextPage() {
         subtitle="核对会话输入记录与逐源交付状态，或按需查看材料正文和不可变制品版本。模型来源均按不可信资料处理。"
       />
       <CorePanel view="context"/>
+      <SemanticInspector key={project+":"+actor}/>
       <Panel title="检查视图">
         <div className="toolbar">
           <Button
