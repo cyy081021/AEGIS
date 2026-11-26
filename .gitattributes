@@ -23,3 +23,6 @@ docs/verification/core-a1/**/*.log -text -whitespace
 docs/verification/core-a1/**/*.gz binary
 docs/verification/core-a1/**/*.png binary
 integration/core_a1*.py text eol=lf
+
+docs/verification/core-a2/** -text
+integration/core_a2*.py text eol=lf

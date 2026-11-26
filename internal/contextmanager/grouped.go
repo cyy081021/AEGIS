@@ -83,7 +83,16 @@ func groupedMaterials(ctx context.Context, tx *sql.Tx, project int64, req Prepar
 	} else if req.RetrievalPolicyVersion == 3 {
 		query, reason = qualityMatches, "lexical coverage and bounded proximity"
 	}
-	rows, err := tx.QueryContext(ctx, "WITH hits AS ("+query+")"+groupWinners, project, req.Query, watermark)
+	args := []any{project, req.Query, watermark}
+	if !exact && req.RetrievalPolicyVersion >= 4 {
+		query, reason = naturalMatches, "normalized question and lexical overlap"
+		includeCharacters := req.RetrievalPolicyVersion == 5
+		if includeCharacters {
+			reason = "version-aware word and Han-character relevance"
+		}
+		args = append(args, includeCharacters)
+	}
+	rows, err := tx.QueryContext(ctx, "WITH hits AS ("+query+")"+groupWinners, args...)
 	if err != nil {
 		return nil, err
 	}

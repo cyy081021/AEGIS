@@ -860,7 +860,7 @@ func validRequest(r PrepareRequest) bool {
 			return false
 		}
 	}
-	if r.ContractVersion != 1 || len(r.RequestKey) < 1 || len(r.RequestKey) > 128 || strings.TrimSpace(r.Query) == "" || len([]rune(r.Query)) > 2048 || r.Purpose != "document_check" && r.Purpose != "evidence_review" && r.Purpose != "material_qa" || (r.RetrievalPolicyVersion < 1 || r.RetrievalPolicyVersion > 3) || r.ModelProfileRef.Key != ProfileKey || r.ModelProfileRef.Version != ProfileVersion || len(r.SourceRefs) > 100 {
+	if r.ContractVersion != 1 || len(r.RequestKey) < 1 || len(r.RequestKey) > 128 || strings.TrimSpace(r.Query) == "" || len([]rune(r.Query)) > 2048 || r.Purpose != "document_check" && r.Purpose != "evidence_review" && r.Purpose != "material_qa" || (r.RetrievalPolicyVersion < 1 || r.RetrievalPolicyVersion > 5) || r.ModelProfileRef.Key != ProfileKey || r.ModelProfileRef.Version != ProfileVersion || len(r.SourceRefs) > 100 {
 		return false
 	}
 	for _, ref := range r.SourceRefs {
