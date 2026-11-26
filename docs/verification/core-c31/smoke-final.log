@@ -1,0 +1,14 @@
+Traceback (most recent call last):
+  File "/mnt/c/Users/11279/Documents/Codex/2026-11-25/referenced-chatgpt-conversation-this-is-an/outputs/AEGIS-Core-C3/integration/core_c31.py", line 218, in <module>
+    main(parser.parse_args())
+    ~~~~^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/c/Users/11279/Documents/Codex/2026-11-25/referenced-chatgpt-conversation-this-is-an/outputs/AEGIS-Core-C3/integration/core_c31.py", line 199, in main
+    save(args.out/"engineering.json.gz",engineering(api,typed,p,man,relay[1],relay[2],sql))
+                                        ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/c/Users/11279/Documents/Codex/2026-11-25/referenced-chatgpt-conversation-this-is-an/outputs/AEGIS-Core-C3/integration/core_c31.py", line 129, in engineering
+    cid,no_source=run_turn(api,p,man,empty,"eng-empty",missing["query"],relay,cid)
+                  ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/c/Users/11279/Documents/Codex/2026-11-25/referenced-chatgpt-conversation-this-is-an/outputs/AEGIS-Core-C3/integration/core_c31.py", line 97, in run_turn
+    return turn["id"],dict(ledger=led,wire=wire[0],snapshot=snap)
+           ~~~~^^^^^^
+KeyError: 'id'

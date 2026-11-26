@@ -1,0 +1,10 @@
+Last PostgreSQL error: 2026-11-26 22:49:16.645 CST [5510] ERROR:  injected C31 version failure
+Traceback (most recent call last):
+  File "/mnt/c/Users/11279/Documents/Codex/2026-11-25/referenced-chatgpt-conversation-this-is-an/outputs/AEGIS-Core-C3/integration/core_c31_migration.py", line 65, in <module>
+    save(args.out,exercise(Path(folder),dsn,sql))
+                  ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/c/Users/11279/Documents/Codex/2026-11-25/referenced-chatgpt-conversation-this-is-an/outputs/AEGIS-Core-C3/integration/core_c31_migration.py", line 48, in exercise
+    post=blob_backup.backup(dsn,Path(env["AEGIS_BLOB_DIR"]),bundle)
+  File "/mnt/c/Users/11279/Documents/Codex/2026-11-25/referenced-chatgpt-conversation-this-is-an/outputs/AEGIS-Core-C3/ops/blob_backup.py", line 142, in backup
+    raise ValueError("incomplete private blob inventory")
+ValueError: incomplete private blob inventory

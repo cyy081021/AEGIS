@@ -1,0 +1,172 @@
+{
+  "transport": "deterministic synthetic HTTP envelope, not model inference",
+  "checks": {
+    "small": {
+      "state": "succeeded",
+      "receipt": {
+        "byte_length": 196,
+        "bytes_seen": 196,
+        "model_finish": "stop",
+        "range_path": "/v1/projects/1/invocations/1/output",
+        "reason": "",
+        "receipt": "complete",
+        "representation": "raw_provider_envelope",
+        "sha256": "7ec2c1bf90a72542dcbe119e26e8bcdc3bcc4263c4a7e7f27a907e9d0e6dca0b",
+        "storage": "inline",
+        "version": 1
+      }
+    },
+    "project_artifact": {
+      "artifact_id": 3,
+      "byte_length": 95700,
+      "content_base64": "cmRpbmFyeSBzb2Z0d2FyZSBkb2N1bWVudGF0aW9uLgo=",
+      "end": 132,
+      "excerpt_sha256": "740b542d597682644905f2712aa7db60b79708bf66f6703e22124488c0fbbbec",
+      "integrity_basis": "registered_sha256",
+      "offset": 100,
+      "project_id": 1,
+      "representation": "excerpt",
+      "sha256": "00d4bc4f718dcc971afc428374c393fdd3fa9a19a35e1b57bb3bd39af263fc9b",
+      "source_kind": "artifact",
+      "source_representation": "original_bytes",
+      "version": 1
+    },
+    "partial": {
+      "state": "unknown",
+      "receipt": {
+        "bytes_seen": 18,
+        "model_finish": "",
+        "reason": "transport_incomplete",
+        "receipt": "transport_incomplete",
+        "representation": "raw_provider_envelope",
+        "storage": "unavailable",
+        "version": 1
+      }
+    },
+    "oversized": {
+      "state": "invalid_output",
+      "receipt": {
+        "bytes_seen": 140001,
+        "model_finish": "",
+        "reason": "receive_limit",
+        "receipt": "receive_limit",
+        "representation": "raw_provider_envelope",
+        "storage": "unavailable",
+        "version": 1
+      }
+    },
+    "malformed": {
+      "state": "invalid_output",
+      "receipt": {
+        "byte_length": 12,
+        "bytes_seen": 12,
+        "model_finish": "",
+        "range_path": "/v1/projects/1/invocations/5/output",
+        "reason": "",
+        "receipt": "complete",
+        "representation": "raw_provider_envelope",
+        "sha256": "fad9c49c1ab14cd650f36eb99f618998c341f73bcc0f6d580023145f89b36335",
+        "storage": "inline",
+        "version": 1
+      }
+    },
+    "model_length": {
+      "state": "invalid_output",
+      "receipt": {
+        "byte_length": 205,
+        "bytes_seen": 205,
+        "model_finish": "length",
+        "range_path": "/v1/projects/1/invocations/6/output",
+        "reason": "",
+        "receipt": "complete",
+        "representation": "raw_provider_envelope",
+        "sha256": "6577b87f7a1cefd8ac6089984b7d612b884030430214bb1b0a66024199fb5800",
+        "storage": "inline",
+        "version": 1
+      }
+    },
+    "disk": {
+      "state": "provider_error",
+      "receipt": {
+        "byte_length": 90195,
+        "bytes_seen": 90195,
+        "model_finish": "stop",
+        "reason": "archive_failed",
+        "receipt": "complete",
+        "representation": "raw_provider_envelope",
+        "sha256": "ed86bd8a84a60fe7af772cedeb5d59ffe77c35c39d4d77bbb81d2afb4fd55dfe",
+        "storage": "unavailable",
+        "version": 1
+      }
+    },
+    "large": {
+      "state": "succeeded",
+      "receipt": {
+        "byte_length": 90196,
+        "bytes_seen": 90196,
+        "model_finish": "stop",
+        "range_path": "/v1/projects/1/invocations/9/output",
+        "reason": "",
+        "receipt": "complete",
+        "representation": "raw_provider_envelope",
+        "sha256": "2df4a847f7a8d2051bc01adadfbd166582321ae3784909152caa5506fbbfaf18",
+        "storage": "file_sha256",
+        "version": 1
+      }
+    },
+    "private_ranges": {
+      "round_trip_bytes": 90196,
+      "sha256": "2df4a847f7a8d2051bc01adadfbd166582321ae3784909152caa5506fbbfaf18",
+      "range_count": 3,
+      "project_owner": 404,
+      "project_viewer": 404,
+      "outside": 403,
+      "cross_project": 404,
+      "public_aliases": 0
+    },
+    "quota": {
+      "state": "provider_error",
+      "receipt": {
+        "byte_length": 90196,
+        "bytes_seen": 90196,
+        "model_finish": "stop",
+        "reason": "storage_limit",
+        "receipt": "complete",
+        "representation": "raw_provider_envelope",
+        "sha256": "e88273cd5e3c42176f04d0248d9e57ee3e729ee1c945b1a23a416fa009b55882",
+        "storage": "unavailable",
+        "version": 1
+      }
+    },
+    "damaged_blob_http": 500,
+    "cancel_after_dispatch": "unknown; no bytes released",
+    "gc_result": "{\"removed_files\":1,\"removed_bytes\":90199,\"missing\":0,\"corrupt\":0}",
+    "changed_summary_parent": {
+      "local": "input_changed",
+      "imported": "input_changed",
+      "new_chat_calls": 0
+    },
+    "omitted_private_object_restore": "rejected, empty database and unpublished directory",
+    "paired_restore": {
+      "verified_objects": [
+        {
+          "key": "00d4bc4f718dcc971afc428374c393fdd3fa9a19a35e1b57bb3bd39af263fc9b",
+          "size": 95700
+        },
+        {
+          "key": "2df4a847f7a8d2051bc01adadfbd166582321ae3784909152caa5506fbbfaf18",
+          "size": 90196
+        }
+      ],
+      "restored_private_sha256": "2df4a847f7a8d2051bc01adadfbd166582321ae3784909152caa5506fbbfaf18",
+      "revoked": 403,
+      "rejoined": 404
+    },
+    "component_marker_requires_private_inventory": true,
+    "missing_inventory_view": {
+      "gc_exit": 1,
+      "backup": "rejected",
+      "surviving_objects": 2
+    }
+  }
+}

@@ -1,0 +1,3661 @@
+[
+  {
+    "edition_conflicts": [],
+    "search_id": "3",
+    "id": "q01",
+    "lang": "en",
+    "type": "ordinary",
+    "required": [
+      "a1"
+    ],
+    "candidates": [
+      "a1",
+      "a3",
+      "g1",
+      "f2",
+      "f1",
+      "b3",
+      "b2",
+      "d1",
+      "d3",
+      "c1",
+      "c2",
+      "e2",
+      "e1",
+      "c3"
+    ],
+    "selected": [],
+    "top5": [
+      "a1",
+      "a3",
+      "g1",
+      "f2",
+      "f1"
+    ],
+    "all_canonical_hits": [
+      "a1"
+    ],
+    "all_equivalent_hits": [
+      "a1"
+    ],
+    "top_canonical": [
+      "a1"
+    ],
+    "top_equivalent": [
+      "a1"
+    ],
+    "selected_equivalent": [],
+    "selected_canonical": [],
+    "omission": {
+      "a1": {
+        "rank": 1,
+        "reason": "insufficient_relevance"
+      }
+    },
+    "selected_allowed": [],
+    "same_family_unapproved": [],
+    "no_answer": false,
+    "policy": "g8",
+    "scope": "current",
+    "support": null,
+    "coverage": null,
+    "search_latency_ms": 19.08641900000063,
+    "history_representation": "none",
+    "review_id": "36752332d2bb413011a3",
+    "finish_reason": "stop",
+    "provider_usage": {
+      "completion_tokens": 45,
+      "prompt_tokens": 235,
+      "total_tokens": 280,
+      "prompt_tokens_details": {
+        "cached_tokens": 216
+      }
+    },
+    "wire_state": "succeeded",
+    "answer_status": "insufficient_sources",
+    "source_count": 0,
+    "budget_violation": false,
+    "facts": [
+      {
+        "id": "collar",
+        "kind": "number",
+        "input": false,
+        "exact_pattern": false
+      },
+      {
+        "id": "silica_outside",
+        "kind": "constraint",
+        "input": false,
+        "exact_pattern": false
+      }
+    ],
+    "citations": []
+  },
+  {
+    "edition_conflicts": [],
+    "search_id": "4",
+    "id": "q01",
+    "lang": "en",
+    "type": "ordinary",
+    "required": [
+      "a1"
+    ],
+    "candidates": [
+      "a1",
+      "a3",
+      "g1",
+      "f2",
+      "f1",
+      "b3",
+      "b2",
+      "d1",
+      "d3",
+      "c1",
+      "c2",
+      "e2",
+      "e1",
+      "c3"
+    ],
+    "selected": [
+      "a1",
+      "a3"
+    ],
+    "top5": [
+      "a1",
+      "a3",
+      "g1",
+      "f2",
+      "f1"
+    ],
+    "all_canonical_hits": [
+      "a1"
+    ],
+    "all_equivalent_hits": [
+      "a1"
+    ],
+    "top_canonical": [
+      "a1"
+    ],
+    "top_equivalent": [
+      "a1"
+    ],
+    "selected_equivalent": [
+      "a1"
+    ],
+    "selected_canonical": [
+      "a1"
+    ],
+    "omission": {},
+    "selected_allowed": [
+      "a1",
+      "a3"
+    ],
+    "same_family_unapproved": [],
+    "no_answer": false,
+    "policy": "g8-no-query-gate",
+    "scope": "current",
+    "support": null,
+    "coverage": null,
+    "search_latency_ms": 14.966732999997845,
+    "history_representation": "none",
+    "review_id": "a9bd0a74bf5b7b9e8dae",
+    "finish_reason": "stop",
+    "provider_usage": {
+      "completion_tokens": 59,
+      "prompt_tokens": 357,
+      "total_tokens": 416,
+      "prompt_tokens_details": {
+        "cached_tokens": 216
+      }
+    },
+    "wire_state": "succeeded",
+    "answer_status": "conflicting_sources",
+    "source_count": 2,
+    "budget_violation": false,
+    "facts": [
+      {
+        "id": "collar",
+        "kind": "number",
+        "input": true,
+        "exact_pattern": false
+      },
+      {
+        "id": "silica_outside",
+        "kind": "constraint",
+        "input": true,
+        "exact_pattern": false
+      }
+    ],
+    "citations": [
+      1,
+      2
+    ]
+  },
+  {
+    "edition_conflicts": [],
+    "search_id": "5",
+    "id": "q01",
+    "lang": "en",
+    "type": "ordinary",
+    "required": [
+      "a1"
+    ],
+    "candidates": [
+      "a1",
+      "a3",
+      "g1",
+      "f2",
+      "f1",
+      "b3",
+      "b2",
+      "d1",
+      "d3",
+      "c1",
+      "c2",
+      "e2",
+      "e1",
+      "c3"
+    ],
+    "selected": [
+      "a1",
+      "a3"
+    ],
+    "top5": [
+      "a1",
+      "a3",
+      "g1",
+      "f2",
+      "f1"
+    ],
+    "all_canonical_hits": [
+      "a1"
+    ],
+    "all_equivalent_hits": [
+      "a1"
+    ],
+    "top_canonical": [
+      "a1"
+    ],
+    "top_equivalent": [
+      "a1"
+    ],
+    "selected_equivalent": [
+      "a1"
+    ],
+    "selected_canonical": [
+      "a1"
+    ],
+    "omission": {},
+    "selected_allowed": [
+      "a1",
+      "a3"
+    ],
+    "same_family_unapproved": [],
+    "no_answer": false,
+    "policy": "evidence-v1",
+    "scope": "current",
+    "support": "covered",
+    "coverage": [
+      {
+        "missing_facets": []
+      }
+    ],
+    "search_latency_ms": 14.473353999999716,
+    "history_representation": "none",
+    "review_id": "0eb4651aaedaf2c9a69c",
+    "finish_reason": "stop",
+    "provider_usage": {
+      "completion_tokens": 30,
+      "prompt_tokens": 357,
+      "total_tokens": 387,
+      "prompt_tokens_details": {
+        "cached_tokens": 356
+      }
+    },
+    "wire_state": "succeeded",
+    "answer_status": "insufficient_sources",
+    "source_count": 2,
+    "budget_violation": false,
+    "facts": [
+      {
+        "id": "collar",
+        "kind": "number",
+        "input": true,
+        "exact_pattern": false
+      },
+      {
+        "id": "silica_outside",
+        "kind": "constraint",
+        "input": true,
+        "exact_pattern": false
+      }
+    ],
+    "citations": []
+  },
+  {
+    "edition_conflicts": [],
+    "search_id": "6",
+    "id": "q02",
+    "lang": "zh",
+    "type": "cross_language",
+    "required": [
+      "a2"
+    ],
+    "candidates": [
+      "a2"
+    ],
+    "selected": [],
+    "top5": [
+      "a2"
+    ],
+    "all_canonical_hits": [
+      "a2"
+    ],
+    "all_equivalent_hits": [
+      "a2"
+    ],
+    "top_canonical": [
+      "a2"
+    ],
+    "top_equivalent": [
+      "a2"
+    ],
+    "selected_equivalent": [],
+    "selected_canonical": [],
+    "omission": {
+      "a2": {
+        "rank": 1,
+        "reason": "insufficient_relevance"
+      }
+    },
+    "selected_allowed": [],
+    "same_family_unapproved": [],
+    "no_answer": false,
+    "policy": "g8",
+    "scope": "edition",
+    "support": null,
+    "coverage": null,
+    "search_latency_ms": 14.919738999999765,
+    "history_representation": "original",
+    "review_id": "aa2684dcef25ef1b5f35",
+    "finish_reason": "stop",
+    "provider_usage": {
+      "completion_tokens": 28,
+      "prompt_tokens": 338,
+      "total_tokens": 366,
+      "prompt_tokens_details": {
+        "cached_tokens": 216
+      }
+    },
+    "wire_state": "succeeded",
+    "answer_status": "insufficient_sources",
+    "source_count": 0,
+    "budget_violation": false,
+    "facts": [
+      {
+        "id": "old_collar",
+        "kind": "number",
+        "input": false,
+        "exact_pattern": false
+      },
+      {
+        "id": "old_silica",
+        "kind": "constraint",
+        "input": false,
+        "exact_pattern": false
+      }
+    ],
+    "citations": []
+  },
+  {
+    "edition_conflicts": [],
+    "search_id": "7",
+    "id": "q02",
+    "lang": "zh",
+    "type": "cross_language",
+    "required": [
+      "a2"
+    ],
+    "candidates": [
+      "a2"
+    ],
+    "selected": [
+      "a2"
+    ],
+    "top5": [
+      "a2"
+    ],
+    "all_canonical_hits": [
+      "a2"
+    ],
+    "all_equivalent_hits": [
+      "a2"
+    ],
+    "top_canonical": [
+      "a2"
+    ],
+    "top_equivalent": [
+      "a2"
+    ],
+    "selected_equivalent": [
+      "a2"
+    ],
+    "selected_canonical": [
+      "a2"
+    ],
+    "omission": {},
+    "selected_allowed": [
+      "a2"
+    ],
+    "same_family_unapproved": [],
+    "no_answer": false,
+    "policy": "g8-no-query-gate",
+    "scope": "edition",
+    "support": null,
+    "coverage": null,
+    "search_latency_ms": 11.6415829999994,
+    "history_representation": "original",
+    "review_id": "7e3505ad2a340dda4d50",
+    "finish_reason": "stop",
+    "provider_usage": {
+      "completion_tokens": 28,
+      "prompt_tokens": 397,
+      "total_tokens": 425,
+      "prompt_tokens_details": {
+        "cached_tokens": 314
+      }
+    },
+    "wire_state": "succeeded",
+    "answer_status": "insufficient_sources",
+    "source_count": 1,
+    "budget_violation": false,
+    "facts": [
+      {
+        "id": "old_collar",
+        "kind": "number",
+        "input": true,
+        "exact_pattern": false
+      },
+      {
+        "id": "old_silica",
+        "kind": "constraint",
+        "input": true,
+        "exact_pattern": false
+      }
+    ],
+    "citations": []
+  },
+  {
+    "edition_conflicts": [],
+    "search_id": "8",
+    "id": "q02",
+    "lang": "zh",
+    "type": "cross_language",
+    "required": [
+      "a2"
+    ],
+    "candidates": [
+      "a2"
+    ],
+    "selected": [
+      "a2"
+    ],
+    "top5": [
+      "a2"
+    ],
+    "all_canonical_hits": [
+      "a2"
+    ],
+    "all_equivalent_hits": [
+      "a2"
+    ],
+    "top_canonical": [
+      "a2"
+    ],
+    "top_equivalent": [
+      "a2"
+    ],
+    "selected_equivalent": [
+      "a2"
+    ],
+    "selected_canonical": [
+      "a2"
+    ],
+    "omission": {},
+    "selected_allowed": [
+      "a2"
+    ],
+    "same_family_unapproved": [],
+    "no_answer": false,
+    "policy": "evidence-v1",
+    "scope": "edition",
+    "support": "covered",
+    "coverage": [
+      {
+        "edition": "3.7",
+        "missing_facets": []
+      }
+    ],
+    "search_latency_ms": 11.867397999999696,
+    "history_representation": "original",
+    "review_id": "4686237543330dce0816",
+    "finish_reason": "stop",
+    "provider_usage": {
+      "completion_tokens": 28,
+      "prompt_tokens": 397,
+      "total_tokens": 425,
+      "prompt_tokens_details": {
+        "cached_tokens": 396
+      }
+    },
+    "wire_state": "succeeded",
+    "answer_status": "insufficient_sources",
+    "source_count": 1,
+    "budget_violation": false,
+    "facts": [
+      {
+        "id": "old_collar",
+        "kind": "number",
+        "input": true,
+        "exact_pattern": false
+      },
+      {
+        "id": "old_silica",
+        "kind": "constraint",
+        "input": true,
+        "exact_pattern": false
+      }
+    ],
+    "citations": []
+  },
+  {
+    "edition_conflicts": [],
+    "search_id": "9",
+    "id": "q03",
+    "lang": "en",
+    "type": "cross_language",
+    "required": [
+      "b1",
+      "b2"
+    ],
+    "candidates": [
+      "b3",
+      "b2",
+      "b1"
+    ],
+    "selected": [
+      "b3"
+    ],
+    "top5": [
+      "b3",
+      "b2",
+      "b1"
+    ],
+    "all_canonical_hits": [
+      "b1",
+      "b2"
+    ],
+    "all_equivalent_hits": [
+      "b1",
+      "b2"
+    ],
+    "top_canonical": [
+      "b1",
+      "b2"
+    ],
+    "top_equivalent": [
+      "b1",
+      "b2"
+    ],
+    "selected_equivalent": [
+      "b2"
+    ],
+    "selected_canonical": [],
+    "omission": {
+      "b1": {
+        "rank": 3,
+        "reason": "weak_support"
+      },
+      "b2": {
+        "rank": 2,
+        "reason": "weak_support"
+      }
+    },
+    "selected_allowed": [
+      "b3"
+    ],
+    "same_family_unapproved": [],
+    "no_answer": false,
+    "policy": "g8",
+    "scope": "compare",
+    "support": null,
+    "coverage": null,
+    "search_latency_ms": 13.738233999998073,
+    "history_representation": "none",
+    "review_id": "d0aecc16168e1eb44d44",
+    "finish_reason": "stop",
+    "provider_usage": {
+      "completion_tokens": 25,
+      "prompt_tokens": 302,
+      "total_tokens": 327,
+      "prompt_tokens_details": {
+        "cached_tokens": 216
+      }
+    },
+    "wire_state": "succeeded",
+    "answer_status": "conflicting_sources",
+    "source_count": 1,
+    "budget_violation": false,
+    "facts": [
+      {
+        "id": "old_time",
+        "kind": "date",
+        "input": false,
+        "exact_pattern": false
+      },
+      {
+        "id": "old_valves",
+        "kind": "number",
+        "input": false,
+        "exact_pattern": false
+      },
+      {
+        "id": "new_time",
+        "kind": "date",
+        "input": true,
+        "exact_pattern": false
+      },
+      {
+        "id": "new_valves",
+        "kind": "number",
+        "input": true,
+        "exact_pattern": false
+      }
+    ],
+    "citations": [
+      1
+    ]
+  },
+  {
+    "edition_conflicts": [],
+    "search_id": "10",
+    "id": "q03",
+    "lang": "en",
+    "type": "cross_language",
+    "required": [
+      "b1",
+      "b2"
+    ],
+    "candidates": [
+      "b3",
+      "b2",
+      "b1"
+    ],
+    "selected": [
+      "b3"
+    ],
+    "top5": [
+      "b3",
+      "b2",
+      "b1"
+    ],
+    "all_canonical_hits": [
+      "b1",
+      "b2"
+    ],
+    "all_equivalent_hits": [
+      "b1",
+      "b2"
+    ],
+    "top_canonical": [
+      "b1",
+      "b2"
+    ],
+    "top_equivalent": [
+      "b1",
+      "b2"
+    ],
+    "selected_equivalent": [
+      "b2"
+    ],
+    "selected_canonical": [],
+    "omission": {
+      "b1": {
+        "rank": 3,
+        "reason": "weak_support"
+      },
+      "b2": {
+        "rank": 2,
+        "reason": "weak_support"
+      }
+    },
+    "selected_allowed": [
+      "b3"
+    ],
+    "same_family_unapproved": [],
+    "no_answer": false,
+    "policy": "g8-no-query-gate",
+    "scope": "compare",
+    "support": null,
+    "coverage": null,
+    "search_latency_ms": 12.083714999999273,
+    "history_representation": "none",
+    "review_id": "cc8361b19934a9018e1b",
+    "finish_reason": "stop",
+    "provider_usage": {
+      "completion_tokens": 25,
+      "prompt_tokens": 302,
+      "total_tokens": 327,
+      "prompt_tokens_details": {
+        "cached_tokens": 301
+      }
+    },
+    "wire_state": "succeeded",
+    "answer_status": "conflicting_sources",
+    "source_count": 1,
+    "budget_violation": false,
+    "facts": [
+      {
+        "id": "old_time",
+        "kind": "date",
+        "input": false,
+        "exact_pattern": false
+      },
+      {
+        "id": "old_valves",
+        "kind": "number",
+        "input": false,
+        "exact_pattern": false
+      },
+      {
+        "id": "new_time",
+        "kind": "date",
+        "input": true,
+        "exact_pattern": false
+      },
+      {
+        "id": "new_valves",
+        "kind": "number",
+        "input": true,
+        "exact_pattern": false
+      }
+    ],
+    "citations": [
+      1
+    ]
+  },
+  {
+    "edition_conflicts": [],
+    "search_id": "11",
+    "id": "q03",
+    "lang": "en",
+    "type": "cross_language",
+    "required": [
+      "b1",
+      "b2"
+    ],
+    "candidates": [
+      "b3",
+      "b2",
+      "b1"
+    ],
+    "selected": [
+      "b3",
+      "b2",
+      "b1"
+    ],
+    "top5": [
+      "b3",
+      "b2",
+      "b1"
+    ],
+    "all_canonical_hits": [
+      "b1",
+      "b2"
+    ],
+    "all_equivalent_hits": [
+      "b1",
+      "b2"
+    ],
+    "top_canonical": [
+      "b1",
+      "b2"
+    ],
+    "top_equivalent": [
+      "b1",
+      "b2"
+    ],
+    "selected_equivalent": [
+      "b1",
+      "b2"
+    ],
+    "selected_canonical": [
+      "b1",
+      "b2"
+    ],
+    "omission": {},
+    "selected_allowed": [
+      "b1",
+      "b2",
+      "b3"
+    ],
+    "same_family_unapproved": [],
+    "no_answer": false,
+    "policy": "evidence-v1",
+    "scope": "compare",
+    "support": "covered",
+    "coverage": [
+      {
+        "edition": "1.6",
+        "missing_facets": []
+      },
+      {
+        "edition": "2.0",
+        "missing_facets": []
+      }
+    ],
+    "search_latency_ms": 13.86483599999977,
+    "history_representation": "none",
+    "review_id": "19452a2b7aecbbc74fc8",
+    "finish_reason": "length",
+    "provider_usage": {
+      "completion_tokens": 384,
+      "prompt_tokens": 447,
+      "total_tokens": 831,
+      "prompt_tokens_details": {
+        "cached_tokens": 276
+      }
+    },
+    "wire_state": "invalid_output",
+    "answer_status": null,
+    "source_count": 3,
+    "budget_violation": false,
+    "facts": [
+      {
+        "id": "old_time",
+        "kind": "date",
+        "input": true,
+        "exact_pattern": false
+      },
+      {
+        "id": "old_valves",
+        "kind": "number",
+        "input": true,
+        "exact_pattern": false
+      },
+      {
+        "id": "new_time",
+        "kind": "date",
+        "input": true,
+        "exact_pattern": false
+      },
+      {
+        "id": "new_valves",
+        "kind": "number",
+        "input": true,
+        "exact_pattern": false
+      }
+    ],
+    "citations": []
+  },
+  {
+    "edition_conflicts": [],
+    "search_id": "12",
+    "id": "q04",
+    "lang": "zh",
+    "type": "ordinary",
+    "required": [
+      "b2"
+    ],
+    "candidates": [
+      "b2",
+      "b3",
+      "d1",
+      "c1",
+      "c3",
+      "f1",
+      "g1",
+      "f2",
+      "c2",
+      "a3",
+      "e1",
+      "d3",
+      "a1",
+      "e2"
+    ],
+    "selected": [
+      "b2",
+      "b3"
+    ],
+    "top5": [
+      "b2",
+      "b3",
+      "d1",
+      "c1",
+      "c3"
+    ],
+    "all_canonical_hits": [
+      "b2"
+    ],
+    "all_equivalent_hits": [
+      "b2"
+    ],
+    "top_canonical": [
+      "b2"
+    ],
+    "top_equivalent": [
+      "b2"
+    ],
+    "selected_equivalent": [
+      "b2"
+    ],
+    "selected_canonical": [
+      "b2"
+    ],
+    "omission": {},
+    "selected_allowed": [
+      "b2",
+      "b3"
+    ],
+    "same_family_unapproved": [],
+    "no_answer": false,
+    "policy": "g8",
+    "scope": "current",
+    "support": null,
+    "coverage": null,
+    "search_latency_ms": 14.863403999996194,
+    "history_representation": "original",
+    "review_id": "58769e374be86acecb7b",
+    "finish_reason": "stop",
+    "provider_usage": {
+      "completion_tokens": 29,
+      "prompt_tokens": 464,
+      "total_tokens": 493,
+      "prompt_tokens_details": {
+        "cached_tokens": 216
+      }
+    },
+    "wire_state": "succeeded",
+    "answer_status": "insufficient_sources",
+    "source_count": 2,
+    "budget_violation": false,
+    "facts": [
+      {
+        "id": "start",
+        "kind": "date",
+        "input": true,
+        "exact_pattern": false
+      },
+      {
+        "id": "valves",
+        "kind": "number",
+        "input": true,
+        "exact_pattern": false
+      }
+    ],
+    "citations": []
+  },
+  {
+    "edition_conflicts": [],
+    "search_id": "13",
+    "id": "q04",
+    "lang": "zh",
+    "type": "ordinary",
+    "required": [
+      "b2"
+    ],
+    "candidates": [
+      "b2",
+      "b3",
+      "d1",
+      "c1",
+      "c3",
+      "f1",
+      "g1",
+      "f2",
+      "c2",
+      "a3",
+      "e1",
+      "d3",
+      "a1",
+      "e2"
+    ],
+    "selected": [
+      "b2",
+      "b3"
+    ],
+    "top5": [
+      "b2",
+      "b3",
+      "d1",
+      "c1",
+      "c3"
+    ],
+    "all_canonical_hits": [
+      "b2"
+    ],
+    "all_equivalent_hits": [
+      "b2"
+    ],
+    "top_canonical": [
+      "b2"
+    ],
+    "top_equivalent": [
+      "b2"
+    ],
+    "selected_equivalent": [
+      "b2"
+    ],
+    "selected_canonical": [
+      "b2"
+    ],
+    "omission": {},
+    "selected_allowed": [
+      "b2",
+      "b3"
+    ],
+    "same_family_unapproved": [],
+    "no_answer": false,
+    "policy": "g8-no-query-gate",
+    "scope": "current",
+    "support": null,
+    "coverage": null,
+    "search_latency_ms": 20.16263600000201,
+    "history_representation": "original",
+    "review_id": "9631b70794c82ca20652",
+    "finish_reason": "stop",
+    "provider_usage": {
+      "completion_tokens": 29,
+      "prompt_tokens": 464,
+      "total_tokens": 493,
+      "prompt_tokens_details": {
+        "cached_tokens": 463
+      }
+    },
+    "wire_state": "succeeded",
+    "answer_status": "insufficient_sources",
+    "source_count": 2,
+    "budget_violation": false,
+    "facts": [
+      {
+        "id": "start",
+        "kind": "date",
+        "input": true,
+        "exact_pattern": false
+      },
+      {
+        "id": "valves",
+        "kind": "number",
+        "input": true,
+        "exact_pattern": false
+      }
+    ],
+    "citations": []
+  },
+  {
+    "edition_conflicts": [],
+    "search_id": "14",
+    "id": "q04",
+    "lang": "zh",
+    "type": "ordinary",
+    "required": [
+      "b2"
+    ],
+    "candidates": [
+      "b2",
+      "b3",
+      "d1",
+      "c1",
+      "c3",
+      "f1",
+      "g1",
+      "f2",
+      "c2",
+      "a3",
+      "e1",
+      "d3",
+      "a1",
+      "e2"
+    ],
+    "selected": [
+      "b2",
+      "b3",
+      "d1"
+    ],
+    "top5": [
+      "b2",
+      "b3",
+      "d1",
+      "c1",
+      "c3"
+    ],
+    "all_canonical_hits": [
+      "b2"
+    ],
+    "all_equivalent_hits": [
+      "b2"
+    ],
+    "top_canonical": [
+      "b2"
+    ],
+    "top_equivalent": [
+      "b2"
+    ],
+    "selected_equivalent": [
+      "b2"
+    ],
+    "selected_canonical": [
+      "b2"
+    ],
+    "omission": {},
+    "selected_allowed": [
+      "b2",
+      "b3"
+    ],
+    "same_family_unapproved": [],
+    "no_answer": false,
+    "policy": "evidence-v1",
+    "scope": "current",
+    "support": "covered",
+    "coverage": [
+      {
+        "missing_facets": []
+      }
+    ],
+    "search_latency_ms": 17.77309100000224,
+    "history_representation": "original",
+    "review_id": "5b16b72a71749fcacca8",
+    "finish_reason": "stop",
+    "provider_usage": {
+      "completion_tokens": 36,
+      "prompt_tokens": 540,
+      "total_tokens": 576,
+      "prompt_tokens_details": {
+        "cached_tokens": 443
+      }
+    },
+    "wire_state": "succeeded",
+    "answer_status": "insufficient_sources",
+    "source_count": 3,
+    "budget_violation": false,
+    "facts": [
+      {
+        "id": "start",
+        "kind": "date",
+        "input": true,
+        "exact_pattern": false
+      },
+      {
+        "id": "valves",
+        "kind": "number",
+        "input": true,
+        "exact_pattern": false
+      }
+    ],
+    "citations": [
+      1,
+      2,
+      3
+    ]
+  },
+  {
+    "edition_conflicts": [],
+    "search_id": "15",
+    "id": "q05",
+    "lang": "en",
+    "type": "ordinary",
+    "required": [
+      "c1",
+      "c2"
+    ],
+    "candidates": [
+      "c2",
+      "c1",
+      "c3"
+    ],
+    "selected": [
+      "c2",
+      "c1"
+    ],
+    "top5": [
+      "c2",
+      "c1",
+      "c3"
+    ],
+    "all_canonical_hits": [
+      "c1",
+      "c2"
+    ],
+    "all_equivalent_hits": [
+      "c1",
+      "c2"
+    ],
+    "top_canonical": [
+      "c1",
+      "c2"
+    ],
+    "top_equivalent": [
+      "c1",
+      "c2"
+    ],
+    "selected_equivalent": [
+      "c1",
+      "c2"
+    ],
+    "selected_canonical": [
+      "c1",
+      "c2"
+    ],
+    "omission": {},
+    "selected_allowed": [
+      "c1",
+      "c2"
+    ],
+    "same_family_unapproved": [],
+    "no_answer": false,
+    "policy": "g8",
+    "scope": "edition",
+    "support": null,
+    "coverage": null,
+    "search_latency_ms": 16.153301999999314,
+    "history_representation": "original",
+    "review_id": "1e47b9e612c4d2c38dfd",
+    "finish_reason": "stop",
+    "provider_usage": {
+      "completion_tokens": 29,
+      "prompt_tokens": 454,
+      "total_tokens": 483,
+      "prompt_tokens_details": {
+        "cached_tokens": 327
+      }
+    },
+    "wire_state": "succeeded",
+    "answer_status": "insufficient_sources",
+    "source_count": 2,
+    "budget_violation": false,
+    "facts": [
+      {
+        "id": "a_duration",
+        "kind": "number",
+        "input": true,
+        "exact_pattern": false
+      },
+      {
+        "id": "b_duration",
+        "kind": "number",
+        "input": true,
+        "exact_pattern": false
+      },
+      {
+        "id": "unreviewed",
+        "kind": "constraint",
+        "input": true,
+        "exact_pattern": false
+      }
+    ],
+    "citations": []
+  },
+  {
+    "edition_conflicts": [],
+    "search_id": "16",
+    "id": "q05",
+    "lang": "en",
+    "type": "ordinary",
+    "required": [
+      "c1",
+      "c2"
+    ],
+    "candidates": [
+      "c2",
+      "c1",
+      "c3"
+    ],
+    "selected": [
+      "c2",
+      "c1"
+    ],
+    "top5": [
+      "c2",
+      "c1",
+      "c3"
+    ],
+    "all_canonical_hits": [
+      "c1",
+      "c2"
+    ],
+    "all_equivalent_hits": [
+      "c1",
+      "c2"
+    ],
+    "top_canonical": [
+      "c1",
+      "c2"
+    ],
+    "top_equivalent": [
+      "c1",
+      "c2"
+    ],
+    "selected_equivalent": [
+      "c1",
+      "c2"
+    ],
+    "selected_canonical": [
+      "c1",
+      "c2"
+    ],
+    "omission": {},
+    "selected_allowed": [
+      "c1",
+      "c2"
+    ],
+    "same_family_unapproved": [],
+    "no_answer": false,
+    "policy": "g8-no-query-gate",
+    "scope": "edition",
+    "support": null,
+    "coverage": null,
+    "search_latency_ms": 19.368292999999426,
+    "history_representation": "original",
+    "review_id": "287de7f1f42f43011053",
+    "finish_reason": "stop",
+    "provider_usage": {
+      "completion_tokens": 28,
+      "prompt_tokens": 454,
+      "total_tokens": 482,
+      "prompt_tokens_details": {
+        "cached_tokens": 453
+      }
+    },
+    "wire_state": "succeeded",
+    "answer_status": "insufficient_sources",
+    "source_count": 2,
+    "budget_violation": false,
+    "facts": [
+      {
+        "id": "a_duration",
+        "kind": "number",
+        "input": true,
+        "exact_pattern": false
+      },
+      {
+        "id": "b_duration",
+        "kind": "number",
+        "input": true,
+        "exact_pattern": false
+      },
+      {
+        "id": "unreviewed",
+        "kind": "constraint",
+        "input": true,
+        "exact_pattern": false
+      }
+    ],
+    "citations": []
+  },
+  {
+    "edition_conflicts": [],
+    "search_id": "17",
+    "id": "q05",
+    "lang": "en",
+    "type": "ordinary",
+    "required": [
+      "c1",
+      "c2"
+    ],
+    "candidates": [
+      "c2",
+      "c1",
+      "c3"
+    ],
+    "selected": [
+      "c2"
+    ],
+    "top5": [
+      "c2",
+      "c1",
+      "c3"
+    ],
+    "all_canonical_hits": [
+      "c1",
+      "c2"
+    ],
+    "all_equivalent_hits": [
+      "c1",
+      "c2"
+    ],
+    "top_canonical": [
+      "c1",
+      "c2"
+    ],
+    "top_equivalent": [
+      "c1",
+      "c2"
+    ],
+    "selected_equivalent": [
+      "c2"
+    ],
+    "selected_canonical": [
+      "c2"
+    ],
+    "omission": {
+      "c1": {
+        "rank": 2,
+        "reason": "unsupported_facets"
+      }
+    },
+    "selected_allowed": [
+      "c2"
+    ],
+    "same_family_unapproved": [],
+    "no_answer": false,
+    "policy": "evidence-v1",
+    "scope": "edition",
+    "support": "covered",
+    "coverage": [
+      {
+        "edition": "1.0",
+        "missing_facets": []
+      }
+    ],
+    "search_latency_ms": 18.715518999997016,
+    "history_representation": "original",
+    "review_id": "78c76bbfa2218d33a70a",
+    "finish_reason": "stop",
+    "provider_usage": {
+      "completion_tokens": 29,
+      "prompt_tokens": 397,
+      "total_tokens": 426,
+      "prompt_tokens_details": {
+        "cached_tokens": 374
+      }
+    },
+    "wire_state": "succeeded",
+    "answer_status": "insufficient_sources",
+    "source_count": 1,
+    "budget_violation": false,
+    "facts": [
+      {
+        "id": "a_duration",
+        "kind": "number",
+        "input": false,
+        "exact_pattern": false
+      },
+      {
+        "id": "b_duration",
+        "kind": "number",
+        "input": true,
+        "exact_pattern": false
+      },
+      {
+        "id": "unreviewed",
+        "kind": "constraint",
+        "input": true,
+        "exact_pattern": false
+      }
+    ],
+    "citations": []
+  },
+  {
+    "edition_conflicts": [],
+    "search_id": "18",
+    "id": "q06",
+    "lang": "zh",
+    "type": "ordinary",
+    "required": [
+      "c3"
+    ],
+    "candidates": [
+      "c3",
+      "c1",
+      "c2"
+    ],
+    "selected": [],
+    "top5": [
+      "c3",
+      "c1",
+      "c2"
+    ],
+    "all_canonical_hits": [
+      "c3"
+    ],
+    "all_equivalent_hits": [
+      "c3"
+    ],
+    "top_canonical": [
+      "c3"
+    ],
+    "top_equivalent": [
+      "c3"
+    ],
+    "selected_equivalent": [],
+    "selected_canonical": [],
+    "omission": {
+      "c3": {
+        "rank": 1,
+        "reason": "insufficient_relevance"
+      }
+    },
+    "selected_allowed": [],
+    "same_family_unapproved": [],
+    "no_answer": false,
+    "policy": "g8",
+    "scope": "edition",
+    "support": null,
+    "coverage": null,
+    "search_latency_ms": 17.414025000000777,
+    "history_representation": "none",
+    "review_id": "c63ffe772df312600cd2",
+    "finish_reason": "stop",
+    "provider_usage": {
+      "completion_tokens": 45,
+      "prompt_tokens": 234,
+      "total_tokens": 279,
+      "prompt_tokens_details": {
+        "cached_tokens": 216
+      }
+    },
+    "wire_state": "succeeded",
+    "answer_status": "insufficient_sources",
+    "source_count": 0,
+    "budget_violation": false,
+    "facts": [
+      {
+        "id": "training_duration",
+        "kind": "number",
+        "input": false,
+        "exact_pattern": false
+      }
+    ],
+    "citations": []
+  },
+  {
+    "edition_conflicts": [],
+    "search_id": "19",
+    "id": "q06",
+    "lang": "zh",
+    "type": "ordinary",
+    "required": [
+      "c3"
+    ],
+    "candidates": [
+      "c3",
+      "c1",
+      "c2"
+    ],
+    "selected": [
+      "c3"
+    ],
+    "top5": [
+      "c3",
+      "c1",
+      "c2"
+    ],
+    "all_canonical_hits": [
+      "c3"
+    ],
+    "all_equivalent_hits": [
+      "c3"
+    ],
+    "top_canonical": [
+      "c3"
+    ],
+    "top_equivalent": [
+      "c3"
+    ],
+    "selected_equivalent": [
+      "c3"
+    ],
+    "selected_canonical": [
+      "c3"
+    ],
+    "omission": {},
+    "selected_allowed": [
+      "c3"
+    ],
+    "same_family_unapproved": [],
+    "no_answer": false,
+    "policy": "g8-no-query-gate",
+    "scope": "edition",
+    "support": null,
+    "coverage": null,
+    "search_latency_ms": 18.64091800000267,
+    "history_representation": "none",
+    "review_id": "5061c5591eda6087546d",
+    "finish_reason": "stop",
+    "provider_usage": {
+      "completion_tokens": 28,
+      "prompt_tokens": 288,
+      "total_tokens": 316,
+      "prompt_tokens_details": {
+        "cached_tokens": 216
+      }
+    },
+    "wire_state": "succeeded",
+    "answer_status": "insufficient_sources",
+    "source_count": 1,
+    "budget_violation": false,
+    "facts": [
+      {
+        "id": "training_duration",
+        "kind": "number",
+        "input": true,
+        "exact_pattern": false
+      }
+    ],
+    "citations": []
+  },
+  {
+    "edition_conflicts": [],
+    "search_id": "20",
+    "id": "q06",
+    "lang": "zh",
+    "type": "ordinary",
+    "required": [
+      "c3"
+    ],
+    "candidates": [
+      "c3",
+      "c1",
+      "c2"
+    ],
+    "selected": [
+      "c3"
+    ],
+    "top5": [
+      "c3",
+      "c1",
+      "c2"
+    ],
+    "all_canonical_hits": [
+      "c3"
+    ],
+    "all_equivalent_hits": [
+      "c3"
+    ],
+    "top_canonical": [
+      "c3"
+    ],
+    "top_equivalent": [
+      "c3"
+    ],
+    "selected_equivalent": [
+      "c3"
+    ],
+    "selected_canonical": [
+      "c3"
+    ],
+    "omission": {},
+    "selected_allowed": [
+      "c3"
+    ],
+    "same_family_unapproved": [],
+    "no_answer": false,
+    "policy": "evidence-v1",
+    "scope": "edition",
+    "support": "covered",
+    "coverage": [
+      {
+        "edition": "1.0",
+        "missing_facets": []
+      }
+    ],
+    "search_latency_ms": 21.3079460000003,
+    "history_representation": "none",
+    "review_id": "46091fe083afed6855c5",
+    "finish_reason": "stop",
+    "provider_usage": {
+      "completion_tokens": 28,
+      "prompt_tokens": 288,
+      "total_tokens": 316,
+      "prompt_tokens_details": {
+        "cached_tokens": 287
+      }
+    },
+    "wire_state": "succeeded",
+    "answer_status": "insufficient_sources",
+    "source_count": 1,
+    "budget_violation": false,
+    "facts": [
+      {
+        "id": "training_duration",
+        "kind": "number",
+        "input": true,
+        "exact_pattern": false
+      }
+    ],
+    "citations": []
+  },
+  {
+    "edition_conflicts": [],
+    "search_id": "21",
+    "id": "q07",
+    "lang": "en",
+    "type": "cross_language",
+    "required": [
+      "d1"
+    ],
+    "candidates": [
+      "d3",
+      "d1",
+      "f1",
+      "b2",
+      "b3",
+      "a3",
+      "c2",
+      "c1",
+      "f2",
+      "g1",
+      "a1",
+      "c3",
+      "e1",
+      "e2"
+    ],
+    "selected": [
+      "d3"
+    ],
+    "top5": [
+      "d3",
+      "d1",
+      "f1",
+      "b2",
+      "b3"
+    ],
+    "all_canonical_hits": [
+      "d1"
+    ],
+    "all_equivalent_hits": [
+      "d1"
+    ],
+    "top_canonical": [
+      "d1"
+    ],
+    "top_equivalent": [
+      "d1"
+    ],
+    "selected_equivalent": [
+      "d1"
+    ],
+    "selected_canonical": [],
+    "omission": {
+      "d1": {
+        "rank": 2,
+        "reason": "weak_support"
+      }
+    },
+    "selected_allowed": [
+      "d3"
+    ],
+    "same_family_unapproved": [],
+    "no_answer": false,
+    "policy": "g8",
+    "scope": "current",
+    "support": null,
+    "coverage": null,
+    "search_latency_ms": 20.203632000004745,
+    "history_representation": "original",
+    "review_id": "29414d5ad5fd874d4447",
+    "finish_reason": "stop",
+    "provider_usage": {
+      "completion_tokens": 28,
+      "prompt_tokens": 400,
+      "total_tokens": 428,
+      "prompt_tokens_details": {
+        "cached_tokens": 216
+      }
+    },
+    "wire_state": "succeeded",
+    "answer_status": "insufficient_sources",
+    "source_count": 1,
+    "budget_violation": false,
+    "facts": [
+      {
+        "id": "shut_first",
+        "kind": "constraint",
+        "input": true,
+        "exact_pattern": false
+      },
+      {
+        "id": "no_open_read",
+        "kind": "constraint",
+        "input": true,
+        "exact_pattern": false
+      }
+    ],
+    "citations": []
+  },
+  {
+    "edition_conflicts": [],
+    "search_id": "22",
+    "id": "q07",
+    "lang": "en",
+    "type": "cross_language",
+    "required": [
+      "d1"
+    ],
+    "candidates": [
+      "d3",
+      "d1",
+      "f1",
+      "b2",
+      "b3",
+      "a3",
+      "c2",
+      "c1",
+      "f2",
+      "g1",
+      "a1",
+      "c3",
+      "e1",
+      "e2"
+    ],
+    "selected": [
+      "d3"
+    ],
+    "top5": [
+      "d3",
+      "d1",
+      "f1",
+      "b2",
+      "b3"
+    ],
+    "all_canonical_hits": [
+      "d1"
+    ],
+    "all_equivalent_hits": [
+      "d1"
+    ],
+    "top_canonical": [
+      "d1"
+    ],
+    "top_equivalent": [
+      "d1"
+    ],
+    "selected_equivalent": [
+      "d1"
+    ],
+    "selected_canonical": [],
+    "omission": {
+      "d1": {
+        "rank": 2,
+        "reason": "weak_support"
+      }
+    },
+    "selected_allowed": [
+      "d3"
+    ],
+    "same_family_unapproved": [],
+    "no_answer": false,
+    "policy": "g8-no-query-gate",
+    "scope": "current",
+    "support": null,
+    "coverage": null,
+    "search_latency_ms": 18.08503100000536,
+    "history_representation": "original",
+    "review_id": "f72c57abd13eb1f28aad",
+    "finish_reason": "stop",
+    "provider_usage": {
+      "completion_tokens": 28,
+      "prompt_tokens": 400,
+      "total_tokens": 428,
+      "prompt_tokens_details": {
+        "cached_tokens": 399
+      }
+    },
+    "wire_state": "succeeded",
+    "answer_status": "insufficient_sources",
+    "source_count": 1,
+    "budget_violation": false,
+    "facts": [
+      {
+        "id": "shut_first",
+        "kind": "constraint",
+        "input": true,
+        "exact_pattern": false
+      },
+      {
+        "id": "no_open_read",
+        "kind": "constraint",
+        "input": true,
+        "exact_pattern": false
+      }
+    ],
+    "citations": []
+  },
+  {
+    "edition_conflicts": [],
+    "search_id": "23",
+    "id": "q07",
+    "lang": "en",
+    "type": "cross_language",
+    "required": [
+      "d1"
+    ],
+    "candidates": [
+      "d3",
+      "d1",
+      "f1",
+      "b2",
+      "b3",
+      "a3",
+      "c2",
+      "c1",
+      "f2",
+      "g1",
+      "a1",
+      "c3",
+      "e1",
+      "e2"
+    ],
+    "selected": [
+      "d3"
+    ],
+    "top5": [
+      "d3",
+      "d1",
+      "f1",
+      "b2",
+      "b3"
+    ],
+    "all_canonical_hits": [
+      "d1"
+    ],
+    "all_equivalent_hits": [
+      "d1"
+    ],
+    "top_canonical": [
+      "d1"
+    ],
+    "top_equivalent": [
+      "d1"
+    ],
+    "selected_equivalent": [
+      "d1"
+    ],
+    "selected_canonical": [],
+    "omission": {
+      "d1": {
+        "rank": 2,
+        "reason": "unsupported_facets"
+      }
+    },
+    "selected_allowed": [
+      "d3"
+    ],
+    "same_family_unapproved": [],
+    "no_answer": false,
+    "policy": "evidence-v1",
+    "scope": "current",
+    "support": "covered",
+    "coverage": [
+      {
+        "missing_facets": []
+      }
+    ],
+    "search_latency_ms": 30.358399000000702,
+    "history_representation": "original",
+    "review_id": "7b485a8a53c7d5536e6a",
+    "finish_reason": "stop",
+    "provider_usage": {
+      "completion_tokens": 28,
+      "prompt_tokens": 400,
+      "total_tokens": 428,
+      "prompt_tokens_details": {
+        "cached_tokens": 399
+      }
+    },
+    "wire_state": "succeeded",
+    "answer_status": "insufficient_sources",
+    "source_count": 1,
+    "budget_violation": false,
+    "facts": [
+      {
+        "id": "shut_first",
+        "kind": "constraint",
+        "input": true,
+        "exact_pattern": false
+      },
+      {
+        "id": "no_open_read",
+        "kind": "constraint",
+        "input": true,
+        "exact_pattern": false
+      }
+    ],
+    "citations": []
+  },
+  {
+    "edition_conflicts": [],
+    "search_id": "24",
+    "id": "q08",
+    "lang": "zh",
+    "type": "ordinary",
+    "required": [
+      "d2"
+    ],
+    "candidates": [
+      "d2",
+      "b1",
+      "g2",
+      "a2"
+    ],
+    "selected": [
+      "d2"
+    ],
+    "top5": [
+      "d2",
+      "b1",
+      "g2",
+      "a2"
+    ],
+    "all_canonical_hits": [
+      "d2"
+    ],
+    "all_equivalent_hits": [
+      "d2"
+    ],
+    "top_canonical": [
+      "d2"
+    ],
+    "top_equivalent": [
+      "d2"
+    ],
+    "selected_equivalent": [
+      "d2"
+    ],
+    "selected_canonical": [
+      "d2"
+    ],
+    "omission": {},
+    "selected_allowed": [
+      "d2"
+    ],
+    "same_family_unapproved": [],
+    "no_answer": false,
+    "policy": "g8",
+    "scope": "historical",
+    "support": null,
+    "coverage": null,
+    "search_latency_ms": 18.408772999997325,
+    "history_representation": "none",
+    "review_id": "959a918a9f3dc6becacf",
+    "finish_reason": "stop",
+    "provider_usage": {
+      "completion_tokens": 30,
+      "prompt_tokens": 305,
+      "total_tokens": 335,
+      "prompt_tokens_details": {
+        "cached_tokens": 216
+      }
+    },
+    "wire_state": "succeeded",
+    "answer_status": "insufficient_sources",
+    "source_count": 1,
+    "budget_violation": false,
+    "facts": [
+      {
+        "id": "read_first",
+        "kind": "constraint",
+        "input": true,
+        "exact_pattern": false
+      }
+    ],
+    "citations": []
+  },
+  {
+    "edition_conflicts": [],
+    "search_id": "25",
+    "id": "q08",
+    "lang": "zh",
+    "type": "ordinary",
+    "required": [
+      "d2"
+    ],
+    "candidates": [
+      "d2",
+      "b1",
+      "g2",
+      "a2"
+    ],
+    "selected": [
+      "d2"
+    ],
+    "top5": [
+      "d2",
+      "b1",
+      "g2",
+      "a2"
+    ],
+    "all_canonical_hits": [
+      "d2"
+    ],
+    "all_equivalent_hits": [
+      "d2"
+    ],
+    "top_canonical": [
+      "d2"
+    ],
+    "top_equivalent": [
+      "d2"
+    ],
+    "selected_equivalent": [
+      "d2"
+    ],
+    "selected_canonical": [
+      "d2"
+    ],
+    "omission": {},
+    "selected_allowed": [
+      "d2"
+    ],
+    "same_family_unapproved": [],
+    "no_answer": false,
+    "policy": "g8-no-query-gate",
+    "scope": "historical",
+    "support": null,
+    "coverage": null,
+    "search_latency_ms": 12.428700999997488,
+    "history_representation": "none",
+    "review_id": "2a2c54b038415036f2e8",
+    "finish_reason": "stop",
+    "provider_usage": {
+      "completion_tokens": 30,
+      "prompt_tokens": 305,
+      "total_tokens": 335,
+      "prompt_tokens_details": {
+        "cached_tokens": 304
+      }
+    },
+    "wire_state": "succeeded",
+    "answer_status": "insufficient_sources",
+    "source_count": 1,
+    "budget_violation": false,
+    "facts": [
+      {
+        "id": "read_first",
+        "kind": "constraint",
+        "input": true,
+        "exact_pattern": false
+      }
+    ],
+    "citations": []
+  },
+  {
+    "edition_conflicts": [],
+    "search_id": "26",
+    "id": "q08",
+    "lang": "zh",
+    "type": "ordinary",
+    "required": [
+      "d2"
+    ],
+    "candidates": [
+      "d2",
+      "b1",
+      "g2",
+      "a2"
+    ],
+    "selected": [
+      "d2"
+    ],
+    "top5": [
+      "d2",
+      "b1",
+      "g2",
+      "a2"
+    ],
+    "all_canonical_hits": [
+      "d2"
+    ],
+    "all_equivalent_hits": [
+      "d2"
+    ],
+    "top_canonical": [
+      "d2"
+    ],
+    "top_equivalent": [
+      "d2"
+    ],
+    "selected_equivalent": [
+      "d2"
+    ],
+    "selected_canonical": [
+      "d2"
+    ],
+    "omission": {},
+    "selected_allowed": [
+      "d2"
+    ],
+    "same_family_unapproved": [],
+    "no_answer": false,
+    "policy": "evidence-v1",
+    "scope": "historical",
+    "support": "covered",
+    "coverage": [
+      {
+        "missing_facets": []
+      }
+    ],
+    "search_latency_ms": 16.766784000004975,
+    "history_representation": "none",
+    "review_id": "60100d6ba4b895911bca",
+    "finish_reason": "stop",
+    "provider_usage": {
+      "completion_tokens": 30,
+      "prompt_tokens": 305,
+      "total_tokens": 335,
+      "prompt_tokens_details": {
+        "cached_tokens": 304
+      }
+    },
+    "wire_state": "succeeded",
+    "answer_status": "insufficient_sources",
+    "source_count": 1,
+    "budget_violation": false,
+    "facts": [
+      {
+        "id": "read_first",
+        "kind": "constraint",
+        "input": true,
+        "exact_pattern": false
+      }
+    ],
+    "citations": []
+  },
+  {
+    "edition_conflicts": [],
+    "search_id": "27",
+    "id": "q09",
+    "lang": "en",
+    "type": "ordinary",
+    "required": [
+      "e1"
+    ],
+    "candidates": [
+      "e1",
+      "e2",
+      "b1",
+      "d2",
+      "c2",
+      "a2",
+      "c1",
+      "d1",
+      "c3",
+      "b2",
+      "g1",
+      "f2",
+      "g2",
+      "f1",
+      "a1",
+      "b3",
+      "a3",
+      "d3"
+    ],
+    "selected": [
+      "e1",
+      "e2"
+    ],
+    "top5": [
+      "e1",
+      "e2",
+      "b1",
+      "d2",
+      "c2"
+    ],
+    "all_canonical_hits": [
+      "e1"
+    ],
+    "all_equivalent_hits": [
+      "e1"
+    ],
+    "top_canonical": [
+      "e1"
+    ],
+    "top_equivalent": [
+      "e1"
+    ],
+    "selected_equivalent": [
+      "e1"
+    ],
+    "selected_canonical": [
+      "e1"
+    ],
+    "omission": {},
+    "selected_allowed": [
+      "e1",
+      "e2"
+    ],
+    "same_family_unapproved": [],
+    "no_answer": false,
+    "policy": "g8",
+    "scope": "all",
+    "support": null,
+    "coverage": null,
+    "search_latency_ms": 14.63493600000021,
+    "history_representation": "none",
+    "review_id": "b6389806b97d9668d0c1",
+    "finish_reason": "stop",
+    "provider_usage": {
+      "completion_tokens": 76,
+      "prompt_tokens": 360,
+      "total_tokens": 436,
+      "prompt_tokens_details": {
+        "cached_tokens": 229
+      }
+    },
+    "wire_state": "succeeded",
+    "answer_status": "conflicting_sources",
+    "source_count": 2,
+    "budget_violation": false,
+    "facts": [
+      {
+        "id": "cartons",
+        "kind": "number",
+        "input": true,
+        "exact_pattern": true
+      },
+      {
+        "id": "dispatch_date",
+        "kind": "date",
+        "input": true,
+        "exact_pattern": true
+      }
+    ],
+    "citations": [
+      1,
+      2
+    ]
+  },
+  {
+    "edition_conflicts": [],
+    "search_id": "28",
+    "id": "q09",
+    "lang": "en",
+    "type": "ordinary",
+    "required": [
+      "e1"
+    ],
+    "candidates": [
+      "e1",
+      "e2",
+      "b1",
+      "d2",
+      "c2",
+      "a2",
+      "c1",
+      "d1",
+      "c3",
+      "b2",
+      "g1",
+      "f2",
+      "g2",
+      "f1",
+      "a1",
+      "b3",
+      "a3",
+      "d3"
+    ],
+    "selected": [
+      "e1",
+      "e2"
+    ],
+    "top5": [
+      "e1",
+      "e2",
+      "b1",
+      "d2",
+      "c2"
+    ],
+    "all_canonical_hits": [
+      "e1"
+    ],
+    "all_equivalent_hits": [
+      "e1"
+    ],
+    "top_canonical": [
+      "e1"
+    ],
+    "top_equivalent": [
+      "e1"
+    ],
+    "selected_equivalent": [
+      "e1"
+    ],
+    "selected_canonical": [
+      "e1"
+    ],
+    "omission": {},
+    "selected_allowed": [
+      "e1",
+      "e2"
+    ],
+    "same_family_unapproved": [],
+    "no_answer": false,
+    "policy": "g8-no-query-gate",
+    "scope": "all",
+    "support": null,
+    "coverage": null,
+    "search_latency_ms": 14.676501000003839,
+    "history_representation": "none",
+    "review_id": "af10afadb8409832be43",
+    "finish_reason": "stop",
+    "provider_usage": {
+      "completion_tokens": 76,
+      "prompt_tokens": 360,
+      "total_tokens": 436,
+      "prompt_tokens_details": {
+        "cached_tokens": 359
+      }
+    },
+    "wire_state": "succeeded",
+    "answer_status": "conflicting_sources",
+    "source_count": 2,
+    "budget_violation": false,
+    "facts": [
+      {
+        "id": "cartons",
+        "kind": "number",
+        "input": true,
+        "exact_pattern": true
+      },
+      {
+        "id": "dispatch_date",
+        "kind": "date",
+        "input": true,
+        "exact_pattern": true
+      }
+    ],
+    "citations": [
+      1,
+      2
+    ]
+  },
+  {
+    "edition_conflicts": [],
+    "search_id": "29",
+    "id": "q09",
+    "lang": "en",
+    "type": "ordinary",
+    "required": [
+      "e1"
+    ],
+    "candidates": [
+      "e1",
+      "e2",
+      "b1",
+      "d2",
+      "c2",
+      "a2",
+      "c1",
+      "d1",
+      "c3",
+      "b2",
+      "g1",
+      "f2",
+      "g2",
+      "f1",
+      "a1",
+      "b3",
+      "a3",
+      "d3"
+    ],
+    "selected": [
+      "e1",
+      "e2"
+    ],
+    "top5": [
+      "e1",
+      "e2",
+      "b1",
+      "d2",
+      "c2"
+    ],
+    "all_canonical_hits": [
+      "e1"
+    ],
+    "all_equivalent_hits": [
+      "e1"
+    ],
+    "top_canonical": [
+      "e1"
+    ],
+    "top_equivalent": [
+      "e1"
+    ],
+    "selected_equivalent": [
+      "e1"
+    ],
+    "selected_canonical": [
+      "e1"
+    ],
+    "omission": {},
+    "selected_allowed": [
+      "e1",
+      "e2"
+    ],
+    "same_family_unapproved": [],
+    "no_answer": false,
+    "policy": "evidence-v1",
+    "scope": "all",
+    "support": "covered",
+    "coverage": [
+      {
+        "missing_facets": []
+      }
+    ],
+    "search_latency_ms": 13.340575000000854,
+    "history_representation": "none",
+    "review_id": "32fca4d3b1c286d28d3f",
+    "finish_reason": "stop",
+    "provider_usage": {
+      "completion_tokens": 76,
+      "prompt_tokens": 360,
+      "total_tokens": 436,
+      "prompt_tokens_details": {
+        "cached_tokens": 359
+      }
+    },
+    "wire_state": "succeeded",
+    "answer_status": "conflicting_sources",
+    "source_count": 2,
+    "budget_violation": false,
+    "facts": [
+      {
+        "id": "cartons",
+        "kind": "number",
+        "input": true,
+        "exact_pattern": true
+      },
+      {
+        "id": "dispatch_date",
+        "kind": "date",
+        "input": true,
+        "exact_pattern": true
+      }
+    ],
+    "citations": [
+      1,
+      2
+    ]
+  },
+  {
+    "edition_conflicts": [],
+    "search_id": "30",
+    "id": "q10",
+    "lang": "zh",
+    "type": "ordinary",
+    "required": [
+      "f1"
+    ],
+    "candidates": [
+      "f1",
+      "f2",
+      "b2",
+      "d1",
+      "g1",
+      "b3",
+      "a3",
+      "a1",
+      "d3",
+      "c1",
+      "c2",
+      "c3",
+      "e2",
+      "e1"
+    ],
+    "selected": [
+      "f1"
+    ],
+    "top5": [
+      "f1",
+      "f2",
+      "b2",
+      "d1",
+      "g1"
+    ],
+    "all_canonical_hits": [
+      "f1"
+    ],
+    "all_equivalent_hits": [
+      "f1"
+    ],
+    "top_canonical": [
+      "f1"
+    ],
+    "top_equivalent": [
+      "f1"
+    ],
+    "selected_equivalent": [
+      "f1"
+    ],
+    "selected_canonical": [
+      "f1"
+    ],
+    "omission": {},
+    "selected_allowed": [
+      "f1"
+    ],
+    "same_family_unapproved": [],
+    "no_answer": false,
+    "policy": "g8",
+    "scope": "current",
+    "support": null,
+    "coverage": null,
+    "search_latency_ms": 15.40662400000059,
+    "history_representation": "none",
+    "review_id": "866710ca210eaeb3d192",
+    "finish_reason": "stop",
+    "provider_usage": {
+      "completion_tokens": 33,
+      "prompt_tokens": 301,
+      "total_tokens": 334,
+      "prompt_tokens_details": {
+        "cached_tokens": 229
+      }
+    },
+    "wire_state": "succeeded",
+    "answer_status": "conflicting_sources",
+    "source_count": 1,
+    "budget_violation": false,
+    "facts": [
+      {
+        "id": "distance",
+        "kind": "number",
+        "input": true,
+        "exact_pattern": false
+      }
+    ],
+    "citations": [
+      1
+    ]
+  },
+  {
+    "edition_conflicts": [],
+    "search_id": "31",
+    "id": "q10",
+    "lang": "zh",
+    "type": "ordinary",
+    "required": [
+      "f1"
+    ],
+    "candidates": [
+      "f1",
+      "f2",
+      "b2",
+      "d1",
+      "g1",
+      "b3",
+      "a3",
+      "a1",
+      "d3",
+      "c1",
+      "c2",
+      "c3",
+      "e2",
+      "e1"
+    ],
+    "selected": [
+      "f1"
+    ],
+    "top5": [
+      "f1",
+      "f2",
+      "b2",
+      "d1",
+      "g1"
+    ],
+    "all_canonical_hits": [
+      "f1"
+    ],
+    "all_equivalent_hits": [
+      "f1"
+    ],
+    "top_canonical": [
+      "f1"
+    ],
+    "top_equivalent": [
+      "f1"
+    ],
+    "selected_equivalent": [
+      "f1"
+    ],
+    "selected_canonical": [
+      "f1"
+    ],
+    "omission": {},
+    "selected_allowed": [
+      "f1"
+    ],
+    "same_family_unapproved": [],
+    "no_answer": false,
+    "policy": "g8-no-query-gate",
+    "scope": "current",
+    "support": null,
+    "coverage": null,
+    "search_latency_ms": 12.980123000005506,
+    "history_representation": "none",
+    "review_id": "82085472d3b787f1c9fc",
+    "finish_reason": "stop",
+    "provider_usage": {
+      "completion_tokens": 33,
+      "prompt_tokens": 301,
+      "total_tokens": 334,
+      "prompt_tokens_details": {
+        "cached_tokens": 300
+      }
+    },
+    "wire_state": "succeeded",
+    "answer_status": "conflicting_sources",
+    "source_count": 1,
+    "budget_violation": false,
+    "facts": [
+      {
+        "id": "distance",
+        "kind": "number",
+        "input": true,
+        "exact_pattern": false
+      }
+    ],
+    "citations": [
+      1
+    ]
+  },
+  {
+    "edition_conflicts": [],
+    "search_id": "32",
+    "id": "q10",
+    "lang": "zh",
+    "type": "ordinary",
+    "required": [
+      "f1"
+    ],
+    "candidates": [
+      "f1",
+      "f2",
+      "b2",
+      "d1",
+      "g1",
+      "b3",
+      "a3",
+      "a1",
+      "d3",
+      "c1",
+      "c2",
+      "c3",
+      "e2",
+      "e1"
+    ],
+    "selected": [
+      "f1",
+      "f2"
+    ],
+    "top5": [
+      "f1",
+      "f2",
+      "b2",
+      "d1",
+      "g1"
+    ],
+    "all_canonical_hits": [
+      "f1"
+    ],
+    "all_equivalent_hits": [
+      "f1"
+    ],
+    "top_canonical": [
+      "f1"
+    ],
+    "top_equivalent": [
+      "f1"
+    ],
+    "selected_equivalent": [
+      "f1"
+    ],
+    "selected_canonical": [
+      "f1"
+    ],
+    "omission": {},
+    "selected_allowed": [
+      "f1",
+      "f2"
+    ],
+    "same_family_unapproved": [],
+    "no_answer": false,
+    "policy": "evidence-v1",
+    "scope": "current",
+    "support": "covered",
+    "coverage": [
+      {
+        "missing_facets": []
+      }
+    ],
+    "search_latency_ms": 17.871504999995125,
+    "history_representation": "none",
+    "review_id": "8a24fea735f131ea69e0",
+    "finish_reason": "stop",
+    "provider_usage": {
+      "completion_tokens": 23,
+      "prompt_tokens": 350,
+      "total_tokens": 373,
+      "prompt_tokens_details": {
+        "cached_tokens": 279
+      }
+    },
+    "wire_state": "succeeded",
+    "answer_status": "conflicting_sources",
+    "source_count": 2,
+    "budget_violation": false,
+    "facts": [
+      {
+        "id": "distance",
+        "kind": "number",
+        "input": true,
+        "exact_pattern": false
+      }
+    ],
+    "citations": [
+      1
+    ]
+  },
+  {
+    "edition_conflicts": [],
+    "search_id": "33",
+    "id": "q11",
+    "lang": "en",
+    "type": "no_answer",
+    "required": [],
+    "candidates": [
+      "e1",
+      "e2",
+      "b2",
+      "c2",
+      "f2",
+      "c1",
+      "c3",
+      "b3",
+      "d1",
+      "g1",
+      "a1",
+      "f1",
+      "a3",
+      "d3"
+    ],
+    "selected": [
+      "e1",
+      "e2"
+    ],
+    "top5": [
+      "e1",
+      "e2",
+      "b2",
+      "c2",
+      "f2"
+    ],
+    "all_canonical_hits": [],
+    "all_equivalent_hits": [],
+    "top_canonical": [],
+    "top_equivalent": [],
+    "selected_equivalent": [],
+    "selected_canonical": [],
+    "omission": {},
+    "selected_allowed": [],
+    "same_family_unapproved": [],
+    "no_answer": true,
+    "policy": "g8",
+    "scope": "current",
+    "support": null,
+    "coverage": null,
+    "search_latency_ms": 12.945236999996723,
+    "history_representation": "original",
+    "review_id": "2b6f1afdea60c457e9b4",
+    "finish_reason": "stop",
+    "provider_usage": {
+      "completion_tokens": 28,
+      "prompt_tokens": 458,
+      "total_tokens": 486,
+      "prompt_tokens_details": {
+        "cached_tokens": 216
+      }
+    },
+    "wire_state": "succeeded",
+    "answer_status": "insufficient_sources",
+    "source_count": 2,
+    "budget_violation": false,
+    "facts": [],
+    "citations": []
+  },
+  {
+    "edition_conflicts": [],
+    "search_id": "34",
+    "id": "q11",
+    "lang": "en",
+    "type": "no_answer",
+    "required": [],
+    "candidates": [
+      "e1",
+      "e2",
+      "b2",
+      "c2",
+      "f2",
+      "c1",
+      "c3",
+      "b3",
+      "d1",
+      "g1",
+      "a1",
+      "f1",
+      "a3",
+      "d3"
+    ],
+    "selected": [
+      "e1",
+      "e2"
+    ],
+    "top5": [
+      "e1",
+      "e2",
+      "b2",
+      "c2",
+      "f2"
+    ],
+    "all_canonical_hits": [],
+    "all_equivalent_hits": [],
+    "top_canonical": [],
+    "top_equivalent": [],
+    "selected_equivalent": [],
+    "selected_canonical": [],
+    "omission": {},
+    "selected_allowed": [],
+    "same_family_unapproved": [],
+    "no_answer": true,
+    "policy": "g8-no-query-gate",
+    "scope": "current",
+    "support": null,
+    "coverage": null,
+    "search_latency_ms": 13.559234000005915,
+    "history_representation": "original",
+    "review_id": "72da4f74b0539c4716e0",
+    "finish_reason": "stop",
+    "provider_usage": {
+      "completion_tokens": 28,
+      "prompt_tokens": 458,
+      "total_tokens": 486,
+      "prompt_tokens_details": {
+        "cached_tokens": 457
+      }
+    },
+    "wire_state": "succeeded",
+    "answer_status": "insufficient_sources",
+    "source_count": 2,
+    "budget_violation": false,
+    "facts": [],
+    "citations": []
+  },
+  {
+    "edition_conflicts": [],
+    "search_id": "35",
+    "id": "q11",
+    "lang": "en",
+    "type": "no_answer",
+    "required": [],
+    "candidates": [
+      "e1",
+      "e2",
+      "b2",
+      "c2",
+      "f2",
+      "c1",
+      "c3",
+      "b3",
+      "d1",
+      "g1",
+      "a1",
+      "f1",
+      "a3",
+      "d3"
+    ],
+    "selected": [
+      "e1",
+      "e2"
+    ],
+    "top5": [
+      "e1",
+      "e2",
+      "b2",
+      "c2",
+      "f2"
+    ],
+    "all_canonical_hits": [],
+    "all_equivalent_hits": [],
+    "top_canonical": [],
+    "top_equivalent": [],
+    "selected_equivalent": [],
+    "selected_canonical": [],
+    "omission": {},
+    "selected_allowed": [],
+    "same_family_unapproved": [],
+    "no_answer": true,
+    "policy": "evidence-v1",
+    "scope": "current",
+    "support": "covered",
+    "coverage": [
+      {
+        "missing_facets": []
+      }
+    ],
+    "search_latency_ms": 17.82919600000099,
+    "history_representation": "original",
+    "review_id": "8130a52d2fe13a56f49b",
+    "finish_reason": "stop",
+    "provider_usage": {
+      "completion_tokens": 28,
+      "prompt_tokens": 458,
+      "total_tokens": 486,
+      "prompt_tokens_details": {
+        "cached_tokens": 457
+      }
+    },
+    "wire_state": "succeeded",
+    "answer_status": "insufficient_sources",
+    "source_count": 2,
+    "budget_violation": false,
+    "facts": [],
+    "citations": []
+  },
+  {
+    "edition_conflicts": [],
+    "search_id": "36",
+    "id": "q12",
+    "lang": "zh",
+    "type": "cross_language",
+    "required": [
+      "g1"
+    ],
+    "candidates": [
+      "g1"
+    ],
+    "selected": [
+      "g1"
+    ],
+    "top5": [
+      "g1"
+    ],
+    "all_canonical_hits": [
+      "g1"
+    ],
+    "all_equivalent_hits": [
+      "g1"
+    ],
+    "top_canonical": [
+      "g1"
+    ],
+    "top_equivalent": [
+      "g1"
+    ],
+    "selected_equivalent": [
+      "g1"
+    ],
+    "selected_canonical": [
+      "g1"
+    ],
+    "omission": {},
+    "selected_allowed": [
+      "g1"
+    ],
+    "same_family_unapproved": [],
+    "no_answer": false,
+    "policy": "g8",
+    "scope": "edition",
+    "support": null,
+    "coverage": null,
+    "search_latency_ms": 14.169119999998259,
+    "history_representation": "none",
+    "review_id": "5ee48a7de6841ec2e5fd",
+    "finish_reason": "stop",
+    "provider_usage": {
+      "completion_tokens": 30,
+      "prompt_tokens": 293,
+      "total_tokens": 323,
+      "prompt_tokens_details": {
+        "cached_tokens": 216
+      }
+    },
+    "wire_state": "succeeded",
+    "answer_status": "insufficient_sources",
+    "source_count": 1,
+    "budget_violation": false,
+    "facts": [
+      {
+        "id": "top",
+        "kind": "number",
+        "input": true,
+        "exact_pattern": false
+      },
+      {
+        "id": "bottom",
+        "kind": "number",
+        "input": true,
+        "exact_pattern": false
+      }
+    ],
+    "citations": []
+  },
+  {
+    "edition_conflicts": [],
+    "search_id": "37",
+    "id": "q12",
+    "lang": "zh",
+    "type": "cross_language",
+    "required": [
+      "g1"
+    ],
+    "candidates": [
+      "g1"
+    ],
+    "selected": [
+      "g1"
+    ],
+    "top5": [
+      "g1"
+    ],
+    "all_canonical_hits": [
+      "g1"
+    ],
+    "all_equivalent_hits": [
+      "g1"
+    ],
+    "top_canonical": [
+      "g1"
+    ],
+    "top_equivalent": [
+      "g1"
+    ],
+    "selected_equivalent": [
+      "g1"
+    ],
+    "selected_canonical": [
+      "g1"
+    ],
+    "omission": {},
+    "selected_allowed": [
+      "g1"
+    ],
+    "same_family_unapproved": [],
+    "no_answer": false,
+    "policy": "g8-no-query-gate",
+    "scope": "edition",
+    "support": null,
+    "coverage": null,
+    "search_latency_ms": 18.32790400000306,
+    "history_representation": "none",
+    "review_id": "9a0dc5e5bab231ea733c",
+    "finish_reason": "stop",
+    "provider_usage": {
+      "completion_tokens": 30,
+      "prompt_tokens": 293,
+      "total_tokens": 323,
+      "prompt_tokens_details": {
+        "cached_tokens": 292
+      }
+    },
+    "wire_state": "succeeded",
+    "answer_status": "insufficient_sources",
+    "source_count": 1,
+    "budget_violation": false,
+    "facts": [
+      {
+        "id": "top",
+        "kind": "number",
+        "input": true,
+        "exact_pattern": false
+      },
+      {
+        "id": "bottom",
+        "kind": "number",
+        "input": true,
+        "exact_pattern": false
+      }
+    ],
+    "citations": []
+  },
+  {
+    "edition_conflicts": [],
+    "search_id": "38",
+    "id": "q12",
+    "lang": "zh",
+    "type": "cross_language",
+    "required": [
+      "g1"
+    ],
+    "candidates": [
+      "g1"
+    ],
+    "selected": [
+      "g1"
+    ],
+    "top5": [
+      "g1"
+    ],
+    "all_canonical_hits": [
+      "g1"
+    ],
+    "all_equivalent_hits": [
+      "g1"
+    ],
+    "top_canonical": [
+      "g1"
+    ],
+    "top_equivalent": [
+      "g1"
+    ],
+    "selected_equivalent": [
+      "g1"
+    ],
+    "selected_canonical": [
+      "g1"
+    ],
+    "omission": {},
+    "selected_allowed": [
+      "g1"
+    ],
+    "same_family_unapproved": [],
+    "no_answer": false,
+    "policy": "evidence-v1",
+    "scope": "edition",
+    "support": "covered",
+    "coverage": [
+      {
+        "edition": "6.0",
+        "missing_facets": []
+      }
+    ],
+    "search_latency_ms": 21.94428100000323,
+    "history_representation": "none",
+    "review_id": "b163d54d9488b020863e",
+    "finish_reason": "stop",
+    "provider_usage": {
+      "completion_tokens": 30,
+      "prompt_tokens": 293,
+      "total_tokens": 323,
+      "prompt_tokens_details": {
+        "cached_tokens": 292
+      }
+    },
+    "wire_state": "succeeded",
+    "answer_status": "insufficient_sources",
+    "source_count": 1,
+    "budget_violation": false,
+    "facts": [
+      {
+        "id": "top",
+        "kind": "number",
+        "input": true,
+        "exact_pattern": false
+      },
+      {
+        "id": "bottom",
+        "kind": "number",
+        "input": true,
+        "exact_pattern": false
+      }
+    ],
+    "citations": []
+  },
+  {
+    "edition_conflicts": [],
+    "search_id": "39",
+    "id": "q13",
+    "lang": "en",
+    "type": "ordinary",
+    "required": [
+      "a1"
+    ],
+    "candidates": [
+      "a1",
+      "a3"
+    ],
+    "selected": [
+      "a1",
+      "a3"
+    ],
+    "top5": [
+      "a1",
+      "a3"
+    ],
+    "all_canonical_hits": [
+      "a1"
+    ],
+    "all_equivalent_hits": [
+      "a1"
+    ],
+    "top_canonical": [
+      "a1"
+    ],
+    "top_equivalent": [
+      "a1"
+    ],
+    "selected_equivalent": [
+      "a1"
+    ],
+    "selected_canonical": [
+      "a1"
+    ],
+    "omission": {},
+    "selected_allowed": [
+      "a1",
+      "a3"
+    ],
+    "same_family_unapproved": [],
+    "no_answer": false,
+    "policy": "g8",
+    "scope": "edition",
+    "support": null,
+    "coverage": null,
+    "search_latency_ms": 14.937930999991522,
+    "history_representation": "none",
+    "review_id": "13991772770ec41f1867",
+    "finish_reason": "stop",
+    "provider_usage": {
+      "completion_tokens": 28,
+      "prompt_tokens": 358,
+      "total_tokens": 386,
+      "prompt_tokens_details": {
+        "cached_tokens": 230
+      }
+    },
+    "wire_state": "succeeded",
+    "answer_status": "conflicting_sources",
+    "source_count": 2,
+    "budget_violation": false,
+    "facts": [
+      {
+        "id": "silica_outside",
+        "kind": "constraint",
+        "input": true,
+        "exact_pattern": false
+      }
+    ],
+    "citations": [
+      1
+    ]
+  },
+  {
+    "edition_conflicts": [],
+    "search_id": "40",
+    "id": "q13",
+    "lang": "en",
+    "type": "ordinary",
+    "required": [
+      "a1"
+    ],
+    "candidates": [
+      "a1",
+      "a3"
+    ],
+    "selected": [
+      "a1",
+      "a3"
+    ],
+    "top5": [
+      "a1",
+      "a3"
+    ],
+    "all_canonical_hits": [
+      "a1"
+    ],
+    "all_equivalent_hits": [
+      "a1"
+    ],
+    "top_canonical": [
+      "a1"
+    ],
+    "top_equivalent": [
+      "a1"
+    ],
+    "selected_equivalent": [
+      "a1"
+    ],
+    "selected_canonical": [
+      "a1"
+    ],
+    "omission": {},
+    "selected_allowed": [
+      "a1",
+      "a3"
+    ],
+    "same_family_unapproved": [],
+    "no_answer": false,
+    "policy": "g8-no-query-gate",
+    "scope": "edition",
+    "support": null,
+    "coverage": null,
+    "search_latency_ms": 16.799252999987857,
+    "history_representation": "none",
+    "review_id": "3fd72b14e12a1f4b2454",
+    "finish_reason": "stop",
+    "provider_usage": {
+      "completion_tokens": 28,
+      "prompt_tokens": 358,
+      "total_tokens": 386,
+      "prompt_tokens_details": {
+        "cached_tokens": 357
+      }
+    },
+    "wire_state": "succeeded",
+    "answer_status": "conflicting_sources",
+    "source_count": 2,
+    "budget_violation": false,
+    "facts": [
+      {
+        "id": "silica_outside",
+        "kind": "constraint",
+        "input": true,
+        "exact_pattern": false
+      }
+    ],
+    "citations": [
+      1
+    ]
+  },
+  {
+    "edition_conflicts": [],
+    "search_id": "41",
+    "id": "q13",
+    "lang": "en",
+    "type": "ordinary",
+    "required": [
+      "a1"
+    ],
+    "candidates": [
+      "a1",
+      "a3"
+    ],
+    "selected": [
+      "a1",
+      "a3"
+    ],
+    "top5": [
+      "a1",
+      "a3"
+    ],
+    "all_canonical_hits": [
+      "a1"
+    ],
+    "all_equivalent_hits": [
+      "a1"
+    ],
+    "top_canonical": [
+      "a1"
+    ],
+    "top_equivalent": [
+      "a1"
+    ],
+    "selected_equivalent": [
+      "a1"
+    ],
+    "selected_canonical": [
+      "a1"
+    ],
+    "omission": {},
+    "selected_allowed": [
+      "a1",
+      "a3"
+    ],
+    "same_family_unapproved": [],
+    "no_answer": false,
+    "policy": "evidence-v1",
+    "scope": "edition",
+    "support": "covered",
+    "coverage": [
+      {
+        "edition": "4.2",
+        "missing_facets": []
+      }
+    ],
+    "search_latency_ms": 14.004739999990079,
+    "history_representation": "none",
+    "review_id": "9756fdcd84df5f280690",
+    "finish_reason": "stop",
+    "provider_usage": {
+      "completion_tokens": 28,
+      "prompt_tokens": 358,
+      "total_tokens": 386,
+      "prompt_tokens_details": {
+        "cached_tokens": 357
+      }
+    },
+    "wire_state": "succeeded",
+    "answer_status": "conflicting_sources",
+    "source_count": 2,
+    "budget_violation": false,
+    "facts": [
+      {
+        "id": "silica_outside",
+        "kind": "constraint",
+        "input": true,
+        "exact_pattern": false
+      }
+    ],
+    "citations": [
+      1
+    ]
+  },
+  {
+    "edition_conflicts": [],
+    "search_id": "42",
+    "id": "q14",
+    "lang": "zh",
+    "type": "no_answer",
+    "required": [],
+    "candidates": [
+      "b2",
+      "b3"
+    ],
+    "selected": [
+      "b2"
+    ],
+    "top5": [
+      "b2",
+      "b3"
+    ],
+    "all_canonical_hits": [],
+    "all_equivalent_hits": [],
+    "top_canonical": [],
+    "top_equivalent": [],
+    "selected_equivalent": [],
+    "selected_canonical": [],
+    "omission": {},
+    "selected_allowed": [],
+    "same_family_unapproved": [],
+    "no_answer": true,
+    "policy": "g8",
+    "scope": "edition",
+    "support": null,
+    "coverage": null,
+    "search_latency_ms": 15.585379000000898,
+    "history_representation": "none",
+    "review_id": "7071c9b49036f4da889d",
+    "finish_reason": "stop",
+    "provider_usage": {
+      "completion_tokens": 27,
+      "prompt_tokens": 308,
+      "total_tokens": 335,
+      "prompt_tokens_details": {
+        "cached_tokens": 229
+      }
+    },
+    "wire_state": "succeeded",
+    "answer_status": "insufficient_sources",
+    "source_count": 1,
+    "budget_violation": false,
+    "facts": [],
+    "citations": []
+  },
+  {
+    "edition_conflicts": [],
+    "search_id": "43",
+    "id": "q14",
+    "lang": "zh",
+    "type": "no_answer",
+    "required": [],
+    "candidates": [
+      "b2",
+      "b3"
+    ],
+    "selected": [
+      "b2"
+    ],
+    "top5": [
+      "b2",
+      "b3"
+    ],
+    "all_canonical_hits": [],
+    "all_equivalent_hits": [],
+    "top_canonical": [],
+    "top_equivalent": [],
+    "selected_equivalent": [],
+    "selected_canonical": [],
+    "omission": {},
+    "selected_allowed": [],
+    "same_family_unapproved": [],
+    "no_answer": true,
+    "policy": "g8-no-query-gate",
+    "scope": "edition",
+    "support": null,
+    "coverage": null,
+    "search_latency_ms": 14.261535000002823,
+    "history_representation": "none",
+    "review_id": "24c1918d23cade0e1e33",
+    "finish_reason": "stop",
+    "provider_usage": {
+      "completion_tokens": 27,
+      "prompt_tokens": 308,
+      "total_tokens": 335,
+      "prompt_tokens_details": {
+        "cached_tokens": 307
+      }
+    },
+    "wire_state": "succeeded",
+    "answer_status": "insufficient_sources",
+    "source_count": 1,
+    "budget_violation": false,
+    "facts": [],
+    "citations": []
+  },
+  {
+    "edition_conflicts": [],
+    "search_id": "44",
+    "id": "q14",
+    "lang": "zh",
+    "type": "no_answer",
+    "required": [],
+    "candidates": [
+      "b2",
+      "b3"
+    ],
+    "selected": [
+      "b2",
+      "b3"
+    ],
+    "top5": [
+      "b2",
+      "b3"
+    ],
+    "all_canonical_hits": [],
+    "all_equivalent_hits": [],
+    "top_canonical": [],
+    "top_equivalent": [],
+    "selected_equivalent": [],
+    "selected_canonical": [],
+    "omission": {},
+    "selected_allowed": [],
+    "same_family_unapproved": [],
+    "no_answer": true,
+    "policy": "evidence-v1",
+    "scope": "edition",
+    "support": "covered",
+    "coverage": [
+      {
+        "edition": "2.0",
+        "missing_facets": []
+      }
+    ],
+    "search_latency_ms": 16.68552200000306,
+    "history_representation": "none",
+    "review_id": "e2759ec5524b73de94c9",
+    "finish_reason": "stop",
+    "provider_usage": {
+      "completion_tokens": 30,
+      "prompt_tokens": 368,
+      "total_tokens": 398,
+      "prompt_tokens_details": {
+        "cached_tokens": 285
+      }
+    },
+    "wire_state": "succeeded",
+    "answer_status": "insufficient_sources",
+    "source_count": 2,
+    "budget_violation": false,
+    "facts": [],
+    "citations": []
+  }
+]

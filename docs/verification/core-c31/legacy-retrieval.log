@@ -1,0 +1,5 @@
+G8 HTTP, fixed byte range binding, cross-project denial and empty selection passed
+starting b2 75 documents 90 questions
+b2 {'requests': 90, 'required': 60, 'missed': 4, 'no_answer': 30, 'no_answer_selected': 8, 'failure_stages': {'insufficient_relevance': 4}} comparison_differences 0
+starting b4 112 documents 76 questions
+b4 {'requests': 76, 'required': 60, 'missed': 3, 'no_answer': 16, 'no_answer_selected': 8, 'failure_stages': {'outside_returned_candidate_pool': 1, 'insufficient_relevance': 1, 'weak_support': 1}} comparison_differences 0

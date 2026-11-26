@@ -90,6 +90,6 @@ docs/verification/core-c3-flash/**/*.gz binary
 integration/fixtures/core_c31/** -text whitespace=trailing-space,cr-at-eol
 integration/core_c31*.py text eol=lf
 internal/agentruntime/document_review_v1.schema.json text eol=lf
-docs/verification/core-c31/** -text
+docs/verification/core-c31/** -text whitespace=trailing-space,cr-at-eol
 docs/verification/core-c31/**/*.gz binary
 docs/verification/core-c31/**/*.log -whitespace

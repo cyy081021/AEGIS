@@ -1,0 +1,131 @@
+{
+  "search": {
+    "request": {
+      "query": "Northbeam sample handbook: the ordinary counter increments by seventeen.",
+      "strategy": "g8",
+      "budget": 2048
+    },
+    "http_status": 201,
+    "response": {
+      "id": "1",
+      "state": "prepared",
+      "model": "minilm-e8f8c211-mean128s32-u8-v1",
+      "policy": "g8-parallel-passages-v1",
+      "items": [
+        {
+          "material_id": 1,
+          "name": "Northbeam sample handbook",
+          "family": "Northbeam",
+          "edition": "1.0",
+          "language": "en",
+          "current": true,
+          "sha256": "b666789a8f0de826d4da7e22604c3ceedb3f82028a4804ef8cf730075033f18d",
+          "semantic": 1.0000000024022575,
+          "lexical": 1,
+          "score": 1.0400000024022575,
+          "range_start": 0,
+          "range_end": 72,
+          "selected": true,
+          "reason": "selected",
+          "content": "Northbeam sample handbook: the ordinary counter increments by seventeen."
+        }
+      ],
+      "budget": 2048,
+      "used": 145,
+      "indexed_materials": 1,
+      "unindexed_materials": 0
+    },
+    "latency_ms": 12.629296000000068,
+    "candidates": [
+      "dev"
+    ],
+    "selected": [
+      "dev"
+    ],
+    "pins": [
+      {
+        "kind": "material",
+        "id": "1",
+        "version": 1,
+        "origin": "selected",
+        "role": "source-1",
+        "representation": "original_excerpt",
+        "range": {
+          "start": 0,
+          "end": 72
+        },
+        "original_sha256": "b666789a8f0de826d4da7e22604c3ceedb3f82028a4804ef8cf730075033f18d",
+        "excerpt_sha256": "b666789a8f0de826d4da7e22604c3ceedb3f82028a4804ef8cf730075033f18d"
+      }
+    ],
+    "errors": []
+  },
+  "fixed": {
+    "contract_version": 2,
+    "fixed_sources": [
+      {
+        "kind": "material",
+        "id": "1",
+        "version": 1,
+        "origin": "selected",
+        "role": "source-1",
+        "representation": "original_excerpt",
+        "original_sha256": "b666789a8f0de826d4da7e22604c3ceedb3f82028a4804ef8cf730075033f18d",
+        "range": {
+          "start": 0,
+          "end": 72
+        },
+        "excerpt_sha256": "b666789a8f0de826d4da7e22604c3ceedb3f82028a4804ef8cf730075033f18d",
+        "name": "Northbeam sample handbook",
+        "original_byte_length": 72,
+        "content": "Northbeam sample handbook: the ordinary counter increments by seventeen."
+      }
+    ],
+    "id": 1,
+    "search_id": 1,
+    "digest": "7870cc567410d92faab061f6bf75f3b23cc530a0cfc9420a30db2ecea2dc2546"
+  },
+  "foreign_http": 403,
+  "no_matching_edition": {
+    "request": {
+      "query": "Northbeam sample handbook: the ordinary counter increments by seventeen.",
+      "strategy": "g8",
+      "budget": 2048,
+      "edition": "0.5"
+    },
+    "http_status": 201,
+    "response": {
+      "id": "2",
+      "state": "insufficient_sources",
+      "model": "minilm-e8f8c211-mean128s32-u8-v1",
+      "policy": "g8-parallel-passages-v1",
+      "items": [
+        {
+          "material_id": 1,
+          "name": "Northbeam sample handbook",
+          "family": "Northbeam",
+          "edition": "1.0",
+          "language": "en",
+          "current": true,
+          "sha256": "b666789a8f0de826d4da7e22604c3ceedb3f82028a4804ef8cf730075033f18d",
+          "semantic": 1.0000000024022575,
+          "lexical": 1,
+          "score": 1.0400000024022575,
+          "range_start": 0,
+          "range_end": 72,
+          "selected": false,
+          "reason": "edition_mismatch"
+        }
+      ],
+      "budget": 2048,
+      "used": 72,
+      "indexed_materials": 1,
+      "unindexed_materials": 0
+    },
+    "latency_ms": 10.85841499999951,
+    "candidates": [],
+    "selected": [],
+    "pins": [],
+    "errors": []
+  }
+}

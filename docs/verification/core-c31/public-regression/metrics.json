@@ -1,0 +1,1315 @@
+{
+  "g8": {
+    "metrics": {
+      "questions": 7,
+      "answerable": 5,
+      "canonical_final_omission": {
+        "n": 3,
+        "d": 7,
+        "rate": 0.42857142857142855
+      },
+      "equivalent_final_omission": {
+        "n": 3,
+        "d": 7,
+        "rate": 0.42857142857142855
+      },
+      "macro_question_omission": 0.6,
+      "no_answer_selection": {
+        "n": 1,
+        "d": 2,
+        "rate": 0.5
+      },
+      "selected_edition_and_subject_allowed": {
+        "n": 6,
+        "d": 6,
+        "rate": 1.0
+      },
+      "same_family_unapproved_keys": 0,
+      "wrong_edition_in_relevant_family": 0,
+      "initial_precision_canonical": {
+        "n": 7,
+        "d": 27,
+        "rate": 0.25925925925925924
+      },
+      "initial_precision_equivalent": {
+        "n": 7,
+        "d": 27,
+        "rate": 0.25925925925925924
+      },
+      "selected_precision_canonical": {
+        "n": 4,
+        "d": 6,
+        "rate": 0.6666666666666666
+      },
+      "all_canonical_hits_micro": {
+        "n": 7,
+        "d": 7,
+        "rate": 1.0
+      },
+      "all_equivalent_hits_micro": {
+        "n": 7,
+        "d": 7,
+        "rate": 1.0
+      },
+      "top_canonical_micro": {
+        "n": 7,
+        "d": 7,
+        "rate": 1.0
+      },
+      "top_equivalent_micro": {
+        "n": 7,
+        "d": 7,
+        "rate": 1.0
+      },
+      "top_canonical_macro_recall_at5": 1.0,
+      "top_equivalent_macro_recall_at5": 1.0,
+      "top_canonical_precision_at5": {
+        "n": 7,
+        "d": 25,
+        "rate": 0.28
+      },
+      "top_equivalent_precision_at5": {
+        "n": 7,
+        "d": 25,
+        "rate": 0.28
+      }
+    },
+    "rows": [
+      {
+        "edition_conflicts": [],
+        "search_id": "1",
+        "id": "q03",
+        "lang": "en",
+        "type": "version",
+        "required": [
+          "d01",
+          "d02"
+        ],
+        "candidates": [
+          "d01",
+          "d02",
+          "d03",
+          "d04"
+        ],
+        "selected": [
+          "d01",
+          "d02",
+          "d03"
+        ],
+        "top5": [
+          "d01",
+          "d02",
+          "d03",
+          "d04"
+        ],
+        "all_canonical_hits": [
+          "d01",
+          "d02"
+        ],
+        "all_equivalent_hits": [
+          "d01",
+          "d02"
+        ],
+        "top_canonical": [
+          "d01",
+          "d02"
+        ],
+        "top_equivalent": [
+          "d01",
+          "d02"
+        ],
+        "selected_equivalent": [
+          "d01",
+          "d02"
+        ],
+        "selected_canonical": [
+          "d01",
+          "d02"
+        ],
+        "omission": {},
+        "selected_allowed": [
+          "d01",
+          "d02",
+          "d03"
+        ],
+        "same_family_unapproved": [],
+        "no_answer": false
+      },
+      {
+        "edition_conflicts": [],
+        "search_id": "2",
+        "id": "q04",
+        "lang": "en",
+        "type": "no_answer",
+        "required": [],
+        "candidates": [
+          "d03",
+          "d02",
+          "d04",
+          "d20",
+          "d11",
+          "d17",
+          "d16",
+          "d19",
+          "d15",
+          "d18",
+          "d14",
+          "d08",
+          "d09",
+          "d12",
+          "d10",
+          "d06",
+          "d07"
+        ],
+        "selected": [],
+        "top5": [
+          "d03",
+          "d02",
+          "d04",
+          "d20",
+          "d11"
+        ],
+        "all_canonical_hits": [],
+        "all_equivalent_hits": [],
+        "top_canonical": [],
+        "top_equivalent": [],
+        "selected_equivalent": [],
+        "selected_canonical": [],
+        "omission": {},
+        "selected_allowed": [],
+        "same_family_unapproved": [],
+        "no_answer": true
+      },
+      {
+        "edition_conflicts": [],
+        "search_id": "3",
+        "id": "q06",
+        "lang": "en",
+        "type": "cross_language",
+        "required": [
+          "d05"
+        ],
+        "candidates": [
+          "d05"
+        ],
+        "selected": [],
+        "top5": [
+          "d05"
+        ],
+        "all_canonical_hits": [
+          "d05"
+        ],
+        "all_equivalent_hits": [
+          "d05"
+        ],
+        "top_canonical": [
+          "d05"
+        ],
+        "top_equivalent": [
+          "d05"
+        ],
+        "selected_equivalent": [],
+        "selected_canonical": [],
+        "omission": {
+          "d05": {
+            "rank": 1,
+            "reason": "insufficient_relevance"
+          }
+        },
+        "selected_allowed": [],
+        "same_family_unapproved": [],
+        "no_answer": false
+      },
+      {
+        "edition_conflicts": [],
+        "search_id": "4",
+        "id": "q07",
+        "lang": "zh",
+        "type": "version",
+        "required": [
+          "d05",
+          "d06"
+        ],
+        "candidates": [
+          "d05",
+          "d06",
+          "d07",
+          "d08"
+        ],
+        "selected": [
+          "d05",
+          "d06",
+          "d07"
+        ],
+        "top5": [
+          "d05",
+          "d06",
+          "d07",
+          "d08"
+        ],
+        "all_canonical_hits": [
+          "d05",
+          "d06"
+        ],
+        "all_equivalent_hits": [
+          "d05",
+          "d06"
+        ],
+        "top_canonical": [
+          "d05",
+          "d06"
+        ],
+        "top_equivalent": [
+          "d05",
+          "d06"
+        ],
+        "selected_equivalent": [
+          "d05",
+          "d06"
+        ],
+        "selected_canonical": [
+          "d05",
+          "d06"
+        ],
+        "omission": {},
+        "selected_allowed": [
+          "d05",
+          "d06",
+          "d07"
+        ],
+        "same_family_unapproved": [],
+        "no_answer": false
+      },
+      {
+        "edition_conflicts": [],
+        "search_id": "5",
+        "id": "q12",
+        "lang": "en",
+        "type": "no_answer",
+        "required": [],
+        "candidates": [
+          "d20",
+          "d06",
+          "d07",
+          "d10",
+          "d09",
+          "d19",
+          "d11",
+          "d08",
+          "d04",
+          "d15",
+          "d16",
+          "d18",
+          "d02",
+          "d03",
+          "d14",
+          "d17",
+          "d12"
+        ],
+        "selected": [
+          "d20"
+        ],
+        "top5": [
+          "d20",
+          "d06",
+          "d07",
+          "d10",
+          "d09"
+        ],
+        "all_canonical_hits": [],
+        "all_equivalent_hits": [],
+        "top_canonical": [],
+        "top_equivalent": [],
+        "selected_equivalent": [],
+        "selected_canonical": [],
+        "omission": {},
+        "selected_allowed": [],
+        "same_family_unapproved": [],
+        "no_answer": true
+      },
+      {
+        "edition_conflicts": [],
+        "search_id": "6",
+        "id": "q14",
+        "lang": "zh",
+        "type": "ordinary",
+        "required": [
+          "d18"
+        ],
+        "candidates": [
+          "d18",
+          "d19",
+          "d14",
+          "d16",
+          "d12",
+          "d17",
+          "d15",
+          "d03",
+          "d04",
+          "d02",
+          "d08",
+          "d10",
+          "d11",
+          "d09",
+          "d20",
+          "d06",
+          "d07"
+        ],
+        "selected": [],
+        "top5": [
+          "d18",
+          "d19",
+          "d14",
+          "d16",
+          "d12"
+        ],
+        "all_canonical_hits": [
+          "d18"
+        ],
+        "all_equivalent_hits": [
+          "d18"
+        ],
+        "top_canonical": [
+          "d18"
+        ],
+        "top_equivalent": [
+          "d18"
+        ],
+        "selected_equivalent": [],
+        "selected_canonical": [],
+        "omission": {
+          "d18": {
+            "rank": 1,
+            "reason": "insufficient_relevance"
+          }
+        },
+        "selected_allowed": [],
+        "same_family_unapproved": [],
+        "no_answer": false
+      },
+      {
+        "edition_conflicts": [],
+        "search_id": "7",
+        "id": "q15",
+        "lang": "en",
+        "type": "cross_language",
+        "required": [
+          "d13"
+        ],
+        "candidates": [
+          "d13"
+        ],
+        "selected": [],
+        "top5": [
+          "d13"
+        ],
+        "all_canonical_hits": [
+          "d13"
+        ],
+        "all_equivalent_hits": [
+          "d13"
+        ],
+        "top_canonical": [
+          "d13"
+        ],
+        "top_equivalent": [
+          "d13"
+        ],
+        "selected_equivalent": [],
+        "selected_canonical": [],
+        "omission": {
+          "d13": {
+            "rank": 1,
+            "reason": "insufficient_relevance"
+          }
+        },
+        "selected_allowed": [],
+        "same_family_unapproved": [],
+        "no_answer": false
+      }
+    ]
+  },
+  "g8-no-query-gate": {
+    "metrics": {
+      "questions": 7,
+      "answerable": 5,
+      "canonical_final_omission": {
+        "n": 0,
+        "d": 7,
+        "rate": 0.0
+      },
+      "equivalent_final_omission": {
+        "n": 0,
+        "d": 7,
+        "rate": 0.0
+      },
+      "macro_question_omission": 0.0,
+      "no_answer_selection": {
+        "n": 1,
+        "d": 2,
+        "rate": 0.5
+      },
+      "selected_edition_and_subject_allowed": {
+        "n": 9,
+        "d": 9,
+        "rate": 1.0
+      },
+      "same_family_unapproved_keys": 0,
+      "wrong_edition_in_relevant_family": 0,
+      "initial_precision_canonical": {
+        "n": 7,
+        "d": 27,
+        "rate": 0.25925925925925924
+      },
+      "initial_precision_equivalent": {
+        "n": 7,
+        "d": 27,
+        "rate": 0.25925925925925924
+      },
+      "selected_precision_canonical": {
+        "n": 7,
+        "d": 9,
+        "rate": 0.7777777777777778
+      },
+      "all_canonical_hits_micro": {
+        "n": 7,
+        "d": 7,
+        "rate": 1.0
+      },
+      "all_equivalent_hits_micro": {
+        "n": 7,
+        "d": 7,
+        "rate": 1.0
+      },
+      "top_canonical_micro": {
+        "n": 7,
+        "d": 7,
+        "rate": 1.0
+      },
+      "top_equivalent_micro": {
+        "n": 7,
+        "d": 7,
+        "rate": 1.0
+      },
+      "top_canonical_macro_recall_at5": 1.0,
+      "top_equivalent_macro_recall_at5": 1.0,
+      "top_canonical_precision_at5": {
+        "n": 7,
+        "d": 25,
+        "rate": 0.28
+      },
+      "top_equivalent_precision_at5": {
+        "n": 7,
+        "d": 25,
+        "rate": 0.28
+      }
+    },
+    "rows": [
+      {
+        "edition_conflicts": [],
+        "search_id": "8",
+        "id": "q03",
+        "lang": "en",
+        "type": "version",
+        "required": [
+          "d01",
+          "d02"
+        ],
+        "candidates": [
+          "d01",
+          "d02",
+          "d03",
+          "d04"
+        ],
+        "selected": [
+          "d01",
+          "d02",
+          "d03"
+        ],
+        "top5": [
+          "d01",
+          "d02",
+          "d03",
+          "d04"
+        ],
+        "all_canonical_hits": [
+          "d01",
+          "d02"
+        ],
+        "all_equivalent_hits": [
+          "d01",
+          "d02"
+        ],
+        "top_canonical": [
+          "d01",
+          "d02"
+        ],
+        "top_equivalent": [
+          "d01",
+          "d02"
+        ],
+        "selected_equivalent": [
+          "d01",
+          "d02"
+        ],
+        "selected_canonical": [
+          "d01",
+          "d02"
+        ],
+        "omission": {},
+        "selected_allowed": [
+          "d01",
+          "d02",
+          "d03"
+        ],
+        "same_family_unapproved": [],
+        "no_answer": false
+      },
+      {
+        "edition_conflicts": [],
+        "search_id": "9",
+        "id": "q04",
+        "lang": "en",
+        "type": "no_answer",
+        "required": [],
+        "candidates": [
+          "d03",
+          "d02",
+          "d04",
+          "d20",
+          "d11",
+          "d17",
+          "d16",
+          "d19",
+          "d15",
+          "d18",
+          "d14",
+          "d08",
+          "d09",
+          "d12",
+          "d10",
+          "d06",
+          "d07"
+        ],
+        "selected": [],
+        "top5": [
+          "d03",
+          "d02",
+          "d04",
+          "d20",
+          "d11"
+        ],
+        "all_canonical_hits": [],
+        "all_equivalent_hits": [],
+        "top_canonical": [],
+        "top_equivalent": [],
+        "selected_equivalent": [],
+        "selected_canonical": [],
+        "omission": {},
+        "selected_allowed": [],
+        "same_family_unapproved": [],
+        "no_answer": true
+      },
+      {
+        "edition_conflicts": [],
+        "search_id": "10",
+        "id": "q06",
+        "lang": "en",
+        "type": "cross_language",
+        "required": [
+          "d05"
+        ],
+        "candidates": [
+          "d05"
+        ],
+        "selected": [
+          "d05"
+        ],
+        "top5": [
+          "d05"
+        ],
+        "all_canonical_hits": [
+          "d05"
+        ],
+        "all_equivalent_hits": [
+          "d05"
+        ],
+        "top_canonical": [
+          "d05"
+        ],
+        "top_equivalent": [
+          "d05"
+        ],
+        "selected_equivalent": [
+          "d05"
+        ],
+        "selected_canonical": [
+          "d05"
+        ],
+        "omission": {},
+        "selected_allowed": [
+          "d05"
+        ],
+        "same_family_unapproved": [],
+        "no_answer": false
+      },
+      {
+        "edition_conflicts": [],
+        "search_id": "11",
+        "id": "q07",
+        "lang": "zh",
+        "type": "version",
+        "required": [
+          "d05",
+          "d06"
+        ],
+        "candidates": [
+          "d05",
+          "d06",
+          "d07",
+          "d08"
+        ],
+        "selected": [
+          "d05",
+          "d06",
+          "d07"
+        ],
+        "top5": [
+          "d05",
+          "d06",
+          "d07",
+          "d08"
+        ],
+        "all_canonical_hits": [
+          "d05",
+          "d06"
+        ],
+        "all_equivalent_hits": [
+          "d05",
+          "d06"
+        ],
+        "top_canonical": [
+          "d05",
+          "d06"
+        ],
+        "top_equivalent": [
+          "d05",
+          "d06"
+        ],
+        "selected_equivalent": [
+          "d05",
+          "d06"
+        ],
+        "selected_canonical": [
+          "d05",
+          "d06"
+        ],
+        "omission": {},
+        "selected_allowed": [
+          "d05",
+          "d06",
+          "d07"
+        ],
+        "same_family_unapproved": [],
+        "no_answer": false
+      },
+      {
+        "edition_conflicts": [],
+        "search_id": "12",
+        "id": "q12",
+        "lang": "en",
+        "type": "no_answer",
+        "required": [],
+        "candidates": [
+          "d20",
+          "d06",
+          "d07",
+          "d10",
+          "d09",
+          "d19",
+          "d11",
+          "d08",
+          "d04",
+          "d15",
+          "d16",
+          "d18",
+          "d02",
+          "d03",
+          "d14",
+          "d17",
+          "d12"
+        ],
+        "selected": [
+          "d20"
+        ],
+        "top5": [
+          "d20",
+          "d06",
+          "d07",
+          "d10",
+          "d09"
+        ],
+        "all_canonical_hits": [],
+        "all_equivalent_hits": [],
+        "top_canonical": [],
+        "top_equivalent": [],
+        "selected_equivalent": [],
+        "selected_canonical": [],
+        "omission": {},
+        "selected_allowed": [],
+        "same_family_unapproved": [],
+        "no_answer": true
+      },
+      {
+        "edition_conflicts": [],
+        "search_id": "13",
+        "id": "q14",
+        "lang": "zh",
+        "type": "ordinary",
+        "required": [
+          "d18"
+        ],
+        "candidates": [
+          "d18",
+          "d19",
+          "d14",
+          "d16",
+          "d12",
+          "d17",
+          "d15",
+          "d03",
+          "d04",
+          "d02",
+          "d08",
+          "d10",
+          "d11",
+          "d09",
+          "d20",
+          "d06",
+          "d07"
+        ],
+        "selected": [
+          "d18"
+        ],
+        "top5": [
+          "d18",
+          "d19",
+          "d14",
+          "d16",
+          "d12"
+        ],
+        "all_canonical_hits": [
+          "d18"
+        ],
+        "all_equivalent_hits": [
+          "d18"
+        ],
+        "top_canonical": [
+          "d18"
+        ],
+        "top_equivalent": [
+          "d18"
+        ],
+        "selected_equivalent": [
+          "d18"
+        ],
+        "selected_canonical": [
+          "d18"
+        ],
+        "omission": {},
+        "selected_allowed": [
+          "d18"
+        ],
+        "same_family_unapproved": [],
+        "no_answer": false
+      },
+      {
+        "edition_conflicts": [],
+        "search_id": "14",
+        "id": "q15",
+        "lang": "en",
+        "type": "cross_language",
+        "required": [
+          "d13"
+        ],
+        "candidates": [
+          "d13"
+        ],
+        "selected": [
+          "d13"
+        ],
+        "top5": [
+          "d13"
+        ],
+        "all_canonical_hits": [
+          "d13"
+        ],
+        "all_equivalent_hits": [
+          "d13"
+        ],
+        "top_canonical": [
+          "d13"
+        ],
+        "top_equivalent": [
+          "d13"
+        ],
+        "selected_equivalent": [
+          "d13"
+        ],
+        "selected_canonical": [
+          "d13"
+        ],
+        "omission": {},
+        "selected_allowed": [
+          "d13"
+        ],
+        "same_family_unapproved": [],
+        "no_answer": false
+      }
+    ]
+  },
+  "evidence-v1": {
+    "metrics": {
+      "questions": 7,
+      "answerable": 5,
+      "canonical_final_omission": {
+        "n": 0,
+        "d": 7,
+        "rate": 0.0
+      },
+      "equivalent_final_omission": {
+        "n": 0,
+        "d": 7,
+        "rate": 0.0
+      },
+      "macro_question_omission": 0.0,
+      "no_answer_selection": {
+        "n": 0,
+        "d": 2,
+        "rate": 0.0
+      },
+      "selected_edition_and_subject_allowed": {
+        "n": 8,
+        "d": 11,
+        "rate": 0.7272727272727273
+      },
+      "same_family_unapproved_keys": 3,
+      "wrong_edition_in_relevant_family": 0,
+      "initial_precision_canonical": {
+        "n": 7,
+        "d": 27,
+        "rate": 0.25925925925925924
+      },
+      "initial_precision_equivalent": {
+        "n": 7,
+        "d": 27,
+        "rate": 0.25925925925925924
+      },
+      "selected_precision_canonical": {
+        "n": 7,
+        "d": 11,
+        "rate": 0.6363636363636364
+      },
+      "all_canonical_hits_micro": {
+        "n": 7,
+        "d": 7,
+        "rate": 1.0
+      },
+      "all_equivalent_hits_micro": {
+        "n": 7,
+        "d": 7,
+        "rate": 1.0
+      },
+      "top_canonical_micro": {
+        "n": 7,
+        "d": 7,
+        "rate": 1.0
+      },
+      "top_equivalent_micro": {
+        "n": 7,
+        "d": 7,
+        "rate": 1.0
+      },
+      "top_canonical_macro_recall_at5": 1.0,
+      "top_equivalent_macro_recall_at5": 1.0,
+      "top_canonical_precision_at5": {
+        "n": 7,
+        "d": 25,
+        "rate": 0.28
+      },
+      "top_equivalent_precision_at5": {
+        "n": 7,
+        "d": 25,
+        "rate": 0.28
+      }
+    },
+    "rows": [
+      {
+        "edition_conflicts": [],
+        "search_id": "15",
+        "id": "q03",
+        "lang": "en",
+        "type": "version",
+        "required": [
+          "d01",
+          "d02"
+        ],
+        "candidates": [
+          "d01",
+          "d02",
+          "d03",
+          "d04"
+        ],
+        "selected": [
+          "d01",
+          "d02",
+          "d04"
+        ],
+        "top5": [
+          "d01",
+          "d02",
+          "d03",
+          "d04"
+        ],
+        "all_canonical_hits": [
+          "d01",
+          "d02"
+        ],
+        "all_equivalent_hits": [
+          "d01",
+          "d02"
+        ],
+        "top_canonical": [
+          "d01",
+          "d02"
+        ],
+        "top_equivalent": [
+          "d01",
+          "d02"
+        ],
+        "selected_equivalent": [
+          "d01",
+          "d02"
+        ],
+        "selected_canonical": [
+          "d01",
+          "d02"
+        ],
+        "omission": {},
+        "selected_allowed": [
+          "d01",
+          "d02"
+        ],
+        "same_family_unapproved": [
+          "d04"
+        ],
+        "no_answer": false
+      },
+      {
+        "edition_conflicts": [],
+        "search_id": "16",
+        "id": "q04",
+        "lang": "en",
+        "type": "no_answer",
+        "required": [],
+        "candidates": [
+          "d03",
+          "d02",
+          "d04",
+          "d20",
+          "d11",
+          "d17",
+          "d16",
+          "d19",
+          "d15",
+          "d18",
+          "d14",
+          "d08",
+          "d09",
+          "d12",
+          "d10",
+          "d06",
+          "d07"
+        ],
+        "selected": [],
+        "top5": [
+          "d03",
+          "d02",
+          "d04",
+          "d20",
+          "d11"
+        ],
+        "all_canonical_hits": [],
+        "all_equivalent_hits": [],
+        "top_canonical": [],
+        "top_equivalent": [],
+        "selected_equivalent": [],
+        "selected_canonical": [],
+        "omission": {},
+        "selected_allowed": [],
+        "same_family_unapproved": [],
+        "no_answer": true
+      },
+      {
+        "edition_conflicts": [],
+        "search_id": "17",
+        "id": "q06",
+        "lang": "en",
+        "type": "cross_language",
+        "required": [
+          "d05"
+        ],
+        "candidates": [
+          "d05"
+        ],
+        "selected": [
+          "d05"
+        ],
+        "top5": [
+          "d05"
+        ],
+        "all_canonical_hits": [
+          "d05"
+        ],
+        "all_equivalent_hits": [
+          "d05"
+        ],
+        "top_canonical": [
+          "d05"
+        ],
+        "top_equivalent": [
+          "d05"
+        ],
+        "selected_equivalent": [
+          "d05"
+        ],
+        "selected_canonical": [
+          "d05"
+        ],
+        "omission": {},
+        "selected_allowed": [
+          "d05"
+        ],
+        "same_family_unapproved": [],
+        "no_answer": false
+      },
+      {
+        "edition_conflicts": [],
+        "search_id": "18",
+        "id": "q07",
+        "lang": "zh",
+        "type": "version",
+        "required": [
+          "d05",
+          "d06"
+        ],
+        "candidates": [
+          "d05",
+          "d06",
+          "d07",
+          "d08"
+        ],
+        "selected": [
+          "d05",
+          "d06",
+          "d07",
+          "d08"
+        ],
+        "top5": [
+          "d05",
+          "d06",
+          "d07",
+          "d08"
+        ],
+        "all_canonical_hits": [
+          "d05",
+          "d06"
+        ],
+        "all_equivalent_hits": [
+          "d05",
+          "d06"
+        ],
+        "top_canonical": [
+          "d05",
+          "d06"
+        ],
+        "top_equivalent": [
+          "d05",
+          "d06"
+        ],
+        "selected_equivalent": [
+          "d05",
+          "d06"
+        ],
+        "selected_canonical": [
+          "d05",
+          "d06"
+        ],
+        "omission": {},
+        "selected_allowed": [
+          "d05",
+          "d06",
+          "d07"
+        ],
+        "same_family_unapproved": [
+          "d08"
+        ],
+        "no_answer": false
+      },
+      {
+        "edition_conflicts": [],
+        "search_id": "19",
+        "id": "q12",
+        "lang": "en",
+        "type": "no_answer",
+        "required": [],
+        "candidates": [
+          "d20",
+          "d06",
+          "d07",
+          "d10",
+          "d09",
+          "d19",
+          "d11",
+          "d08",
+          "d04",
+          "d15",
+          "d16",
+          "d18",
+          "d02",
+          "d03",
+          "d14",
+          "d17",
+          "d12"
+        ],
+        "selected": [],
+        "top5": [
+          "d20",
+          "d06",
+          "d07",
+          "d10",
+          "d09"
+        ],
+        "all_canonical_hits": [],
+        "all_equivalent_hits": [],
+        "top_canonical": [],
+        "top_equivalent": [],
+        "selected_equivalent": [],
+        "selected_canonical": [],
+        "omission": {},
+        "selected_allowed": [],
+        "same_family_unapproved": [],
+        "no_answer": true
+      },
+      {
+        "edition_conflicts": [],
+        "search_id": "20",
+        "id": "q14",
+        "lang": "zh",
+        "type": "ordinary",
+        "required": [
+          "d18"
+        ],
+        "candidates": [
+          "d18",
+          "d19",
+          "d14",
+          "d16",
+          "d12",
+          "d17",
+          "d15",
+          "d03",
+          "d04",
+          "d02",
+          "d08",
+          "d10",
+          "d11",
+          "d09",
+          "d20",
+          "d06",
+          "d07"
+        ],
+        "selected": [
+          "d18",
+          "d19"
+        ],
+        "top5": [
+          "d18",
+          "d19",
+          "d14",
+          "d16",
+          "d12"
+        ],
+        "all_canonical_hits": [
+          "d18"
+        ],
+        "all_equivalent_hits": [
+          "d18"
+        ],
+        "top_canonical": [
+          "d18"
+        ],
+        "top_equivalent": [
+          "d18"
+        ],
+        "selected_equivalent": [
+          "d18"
+        ],
+        "selected_canonical": [
+          "d18"
+        ],
+        "omission": {},
+        "selected_allowed": [
+          "d18"
+        ],
+        "same_family_unapproved": [
+          "d19"
+        ],
+        "no_answer": false
+      },
+      {
+        "edition_conflicts": [],
+        "search_id": "21",
+        "id": "q15",
+        "lang": "en",
+        "type": "cross_language",
+        "required": [
+          "d13"
+        ],
+        "candidates": [
+          "d13"
+        ],
+        "selected": [
+          "d13"
+        ],
+        "top5": [
+          "d13"
+        ],
+        "all_canonical_hits": [
+          "d13"
+        ],
+        "all_equivalent_hits": [
+          "d13"
+        ],
+        "top_canonical": [
+          "d13"
+        ],
+        "top_equivalent": [
+          "d13"
+        ],
+        "selected_equivalent": [
+          "d13"
+        ],
+        "selected_canonical": [
+          "d13"
+        ],
+        "omission": {},
+        "selected_allowed": [
+          "d13"
+        ],
+        "same_family_unapproved": [],
+        "no_answer": false
+      }
+    ]
+  }
+}

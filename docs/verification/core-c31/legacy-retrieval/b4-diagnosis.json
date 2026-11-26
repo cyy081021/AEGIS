@@ -1,0 +1,2467 @@
+{
+  "metrics": {
+    "archive": {
+      "all": {
+        "requests": 76,
+        "required": 60,
+        "missed": 3,
+        "no_answer": 16,
+        "no_answer_selected": 8,
+        "failure_stages": {
+          "outside_returned_candidate_pool": 1,
+          "insufficient_relevance": 1,
+          "weak_support": 1
+        }
+      },
+      "language=en": {
+        "requests": 37,
+        "required": 30,
+        "missed": 0,
+        "no_answer": 7,
+        "no_answer_selected": 4,
+        "failure_stages": {}
+      },
+      "language=zh": {
+        "requests": 39,
+        "required": 30,
+        "missed": 3,
+        "no_answer": 9,
+        "no_answer_selected": 4,
+        "failure_stages": {
+          "outside_returned_candidate_pool": 1,
+          "insufficient_relevance": 1,
+          "weak_support": 1
+        }
+      },
+      "direction=en_to_en": {
+        "requests": 15,
+        "required": 15,
+        "missed": 0,
+        "no_answer": 0,
+        "no_answer_selected": 0,
+        "failure_stages": {}
+      },
+      "direction=en_to_zh": {
+        "requests": 15,
+        "required": 15,
+        "missed": 0,
+        "no_answer": 0,
+        "no_answer_selected": 0,
+        "failure_stages": {}
+      },
+      "direction=unanswerable": {
+        "requests": 16,
+        "required": 0,
+        "missed": 0,
+        "no_answer": 16,
+        "no_answer_selected": 8,
+        "failure_stages": {}
+      },
+      "direction=zh_to_en": {
+        "requests": 15,
+        "required": 15,
+        "missed": 2,
+        "no_answer": 0,
+        "no_answer_selected": 0,
+        "failure_stages": {
+          "outside_returned_candidate_pool": 1,
+          "weak_support": 1
+        }
+      },
+      "direction=zh_to_zh": {
+        "requests": 15,
+        "required": 15,
+        "missed": 1,
+        "no_answer": 0,
+        "no_answer_selected": 0,
+        "failure_stages": {
+          "insufficient_relevance": 1
+        }
+      },
+      "intent=ambiguous_current": {
+        "requests": 4,
+        "required": 0,
+        "missed": 0,
+        "no_answer": 4,
+        "no_answer_selected": 3,
+        "failure_stages": {}
+      },
+      "intent=explicit_current": {
+        "requests": 12,
+        "required": 12,
+        "missed": 0,
+        "no_answer": 0,
+        "no_answer_selected": 0,
+        "failure_stages": {}
+      },
+      "intent=historical_explicit": {
+        "requests": 12,
+        "required": 12,
+        "missed": 0,
+        "no_answer": 0,
+        "no_answer_selected": 0,
+        "failure_stages": {}
+      },
+      "intent=implicit_current": {
+        "requests": 36,
+        "required": 36,
+        "missed": 3,
+        "no_answer": 0,
+        "no_answer_selected": 0,
+        "failure_stages": {
+          "outside_returned_candidate_pool": 1,
+          "insufficient_relevance": 1,
+          "weak_support": 1
+        }
+      },
+      "intent=unsupported_denied": {
+        "requests": 4,
+        "required": 0,
+        "missed": 0,
+        "no_answer": 4,
+        "no_answer_selected": 1,
+        "failure_stages": {}
+      },
+      "intent=unsupported_missing": {
+        "requests": 4,
+        "required": 0,
+        "missed": 0,
+        "no_answer": 4,
+        "no_answer_selected": 2,
+        "failure_stages": {}
+      },
+      "intent=unsupported_no_translation": {
+        "requests": 4,
+        "required": 0,
+        "missed": 0,
+        "no_answer": 4,
+        "no_answer_selected": 2,
+        "failure_stages": {}
+      },
+      "unsupported_type=ambiguous_conflict": {
+        "requests": 4,
+        "required": 0,
+        "missed": 0,
+        "no_answer": 4,
+        "no_answer_selected": 3,
+        "failure_stages": {}
+      },
+      "unsupported_type=denied_project_only": {
+        "requests": 4,
+        "required": 0,
+        "missed": 0,
+        "no_answer": 4,
+        "no_answer_selected": 1,
+        "failure_stages": {}
+      },
+      "unsupported_type=no_translation": {
+        "requests": 4,
+        "required": 0,
+        "missed": 0,
+        "no_answer": 4,
+        "no_answer_selected": 2,
+        "failure_stages": {}
+      },
+      "unsupported_type=not_documented": {
+        "requests": 4,
+        "required": 0,
+        "missed": 0,
+        "no_answer": 4,
+        "no_answer_selected": 2,
+        "failure_stages": {}
+      }
+    },
+    "replay": {
+      "all": {
+        "requests": 76,
+        "required": 60,
+        "missed": 3,
+        "no_answer": 16,
+        "no_answer_selected": 8,
+        "failure_stages": {
+          "outside_returned_candidate_pool": 1,
+          "insufficient_relevance": 1,
+          "weak_support": 1
+        }
+      },
+      "language=en": {
+        "requests": 37,
+        "required": 30,
+        "missed": 0,
+        "no_answer": 7,
+        "no_answer_selected": 4,
+        "failure_stages": {}
+      },
+      "language=zh": {
+        "requests": 39,
+        "required": 30,
+        "missed": 3,
+        "no_answer": 9,
+        "no_answer_selected": 4,
+        "failure_stages": {
+          "outside_returned_candidate_pool": 1,
+          "insufficient_relevance": 1,
+          "weak_support": 1
+        }
+      },
+      "direction=en_to_en": {
+        "requests": 15,
+        "required": 15,
+        "missed": 0,
+        "no_answer": 0,
+        "no_answer_selected": 0,
+        "failure_stages": {}
+      },
+      "direction=en_to_zh": {
+        "requests": 15,
+        "required": 15,
+        "missed": 0,
+        "no_answer": 0,
+        "no_answer_selected": 0,
+        "failure_stages": {}
+      },
+      "direction=unanswerable": {
+        "requests": 16,
+        "required": 0,
+        "missed": 0,
+        "no_answer": 16,
+        "no_answer_selected": 8,
+        "failure_stages": {}
+      },
+      "direction=zh_to_en": {
+        "requests": 15,
+        "required": 15,
+        "missed": 2,
+        "no_answer": 0,
+        "no_answer_selected": 0,
+        "failure_stages": {
+          "outside_returned_candidate_pool": 1,
+          "weak_support": 1
+        }
+      },
+      "direction=zh_to_zh": {
+        "requests": 15,
+        "required": 15,
+        "missed": 1,
+        "no_answer": 0,
+        "no_answer_selected": 0,
+        "failure_stages": {
+          "insufficient_relevance": 1
+        }
+      },
+      "intent=ambiguous_current": {
+        "requests": 4,
+        "required": 0,
+        "missed": 0,
+        "no_answer": 4,
+        "no_answer_selected": 3,
+        "failure_stages": {}
+      },
+      "intent=explicit_current": {
+        "requests": 12,
+        "required": 12,
+        "missed": 0,
+        "no_answer": 0,
+        "no_answer_selected": 0,
+        "failure_stages": {}
+      },
+      "intent=historical_explicit": {
+        "requests": 12,
+        "required": 12,
+        "missed": 0,
+        "no_answer": 0,
+        "no_answer_selected": 0,
+        "failure_stages": {}
+      },
+      "intent=implicit_current": {
+        "requests": 36,
+        "required": 36,
+        "missed": 3,
+        "no_answer": 0,
+        "no_answer_selected": 0,
+        "failure_stages": {
+          "outside_returned_candidate_pool": 1,
+          "insufficient_relevance": 1,
+          "weak_support": 1
+        }
+      },
+      "intent=unsupported_denied": {
+        "requests": 4,
+        "required": 0,
+        "missed": 0,
+        "no_answer": 4,
+        "no_answer_selected": 1,
+        "failure_stages": {}
+      },
+      "intent=unsupported_missing": {
+        "requests": 4,
+        "required": 0,
+        "missed": 0,
+        "no_answer": 4,
+        "no_answer_selected": 2,
+        "failure_stages": {}
+      },
+      "intent=unsupported_no_translation": {
+        "requests": 4,
+        "required": 0,
+        "missed": 0,
+        "no_answer": 4,
+        "no_answer_selected": 2,
+        "failure_stages": {}
+      },
+      "unsupported_type=ambiguous_conflict": {
+        "requests": 4,
+        "required": 0,
+        "missed": 0,
+        "no_answer": 4,
+        "no_answer_selected": 3,
+        "failure_stages": {}
+      },
+      "unsupported_type=denied_project_only": {
+        "requests": 4,
+        "required": 0,
+        "missed": 0,
+        "no_answer": 4,
+        "no_answer_selected": 1,
+        "failure_stages": {}
+      },
+      "unsupported_type=no_translation": {
+        "requests": 4,
+        "required": 0,
+        "missed": 0,
+        "no_answer": 4,
+        "no_answer_selected": 2,
+        "failure_stages": {}
+      },
+      "unsupported_type=not_documented": {
+        "requests": 4,
+        "required": 0,
+        "missed": 0,
+        "no_answer": 4,
+        "no_answer_selected": 2,
+        "failure_stages": {}
+      }
+    }
+  },
+  "archive_failures": [
+    {
+      "qid": "b4-zh_to_en-03",
+      "direction": "zh_to_en",
+      "language": "zh",
+      "query": "查《Embertrail Mixer》当前手册时，“转场重叠时长”对应项登记的内容是什么？",
+      "intent": "implicit_current",
+      "unsupported_type": null,
+      "answerable": true,
+      "required": [
+        "b4-main-03-7-4-en"
+      ],
+      "missed": [
+        {
+          "key": "b4-main-03-7-4-en",
+          "stage": "outside_returned_candidate_pool",
+          "hit": null
+        }
+      ],
+      "selected": [],
+      "selected_unsupported": false,
+      "strongest": 0.6176233220920836,
+      "candidates": [
+        "b4-main-03-7-4-zh",
+        "b4-chapter-08-zh",
+        "b4-chapter-03-zh",
+        "b4-main-08-7-2-zh",
+        "b4-chapter-14-zh",
+        "b4-chapter-05-zh",
+        "b4-main-05-7-6-zh",
+        "b4-chapter-11-zh",
+        "b4-chapter-08-en",
+        "b4-main-11-7-5-zh",
+        "b4-main-10-7-4-zh",
+        "b4-chapter-10-zh",
+        "b4-chapter-04-zh",
+        "b4-chapter-14-en",
+        "b4-chapter-13-zh",
+        "b4-main-04-7-5-zh",
+        "b4-chapter-05-en",
+        "b4-chapter-10-en",
+        "b4-chapter-04-en",
+        "b4-chapter-12-zh",
+        "b4-chapter-07-zh",
+        "b4-chapter-15-zh",
+        "b4-main-13-7-7-zh",
+        "b4-main-12-7-6-zh",
+        "b4-chapter-02-zh"
+      ],
+      "selected_rows": [],
+      "response_state": "insufficient_sources"
+    },
+    {
+      "qid": "b4-zh_to_zh-03",
+      "direction": "zh_to_zh",
+      "language": "zh",
+      "query": "查《Embertrail Mixer》当前手册时，“转场重叠时长”对应项登记的内容是什么？",
+      "intent": "implicit_current",
+      "unsupported_type": null,
+      "answerable": true,
+      "required": [
+        "b4-main-03-7-4-zh"
+      ],
+      "missed": [
+        {
+          "key": "b4-main-03-7-4-zh",
+          "stage": "insufficient_relevance",
+          "hit": {
+            "key": "b4-main-03-7-4-zh",
+            "rank": 1,
+            "reason": "insufficient_relevance",
+            "selected": false,
+            "covers": true,
+            "span": [
+              0,
+              140
+            ],
+            "semantic": 0.6176233220920836,
+            "lexical": 0.3333333333333333
+          }
+        }
+      ],
+      "selected": [],
+      "selected_unsupported": false,
+      "strongest": 0.6176233220920836,
+      "candidates": [
+        "b4-main-03-7-4-zh",
+        "b4-chapter-08-zh",
+        "b4-chapter-03-zh",
+        "b4-main-08-7-2-zh",
+        "b4-chapter-14-zh",
+        "b4-chapter-05-zh",
+        "b4-main-05-7-6-zh",
+        "b4-chapter-11-zh",
+        "b4-chapter-08-en",
+        "b4-main-11-7-5-zh",
+        "b4-main-10-7-4-zh",
+        "b4-chapter-10-zh",
+        "b4-chapter-04-zh",
+        "b4-chapter-14-en",
+        "b4-chapter-13-zh",
+        "b4-main-04-7-5-zh",
+        "b4-chapter-05-en",
+        "b4-chapter-10-en",
+        "b4-chapter-04-en",
+        "b4-chapter-12-zh",
+        "b4-chapter-07-zh",
+        "b4-chapter-15-zh",
+        "b4-main-13-7-7-zh",
+        "b4-main-12-7-6-zh",
+        "b4-chapter-02-zh"
+      ],
+      "selected_rows": [],
+      "response_state": "insufficient_sources"
+    },
+    {
+      "qid": "b4-zh_to_en-13",
+      "direction": "zh_to_en",
+      "language": "zh",
+      "query": "查《Tideglass Credential Store》当前手册时，“登录失败锁定时长”对应项登记的内容是什么？",
+      "intent": "implicit_current",
+      "unsupported_type": null,
+      "answerable": true,
+      "required": [
+        "b4-main-13-7-7-en"
+      ],
+      "missed": [
+        {
+          "key": "b4-main-13-7-7-en",
+          "stage": "weak_support",
+          "hit": {
+            "key": "b4-main-13-7-7-en",
+            "rank": 4,
+            "reason": "weak_support",
+            "selected": false,
+            "covers": true,
+            "span": [
+              0,
+              161
+            ],
+            "semantic": 0.658384662350594,
+            "lexical": 0.041666666666666664
+          }
+        }
+      ],
+      "selected": [
+        "b4-main-13-7-7-zh",
+        "b4-chapter-13-zh",
+        "b4-chapter-13-en"
+      ],
+      "selected_unsupported": false,
+      "strongest": 0.8290833573770038,
+      "candidates": [
+        "b4-main-13-7-7-zh",
+        "b4-chapter-13-zh",
+        "b4-chapter-13-en",
+        "b4-main-13-7-7-en",
+        "b4-chapter-14-zh",
+        "b4-chapter-08-zh",
+        "b4-chapter-05-zh",
+        "b4-chapter-14-en",
+        "b4-chapter-12-zh",
+        "b4-main-05-7-6-zh",
+        "b4-chapter-05-en",
+        "b4-chapter-08-en",
+        "b4-chapter-02-zh",
+        "b4-main-09-7-3-zh",
+        "b4-chapter-04-zh",
+        "b4-main-12-7-6-zh",
+        "b4-conflict-2-1",
+        "b4-chapter-07-zh",
+        "b4-main-08-7-2-zh",
+        "b4-chapter-12-en",
+        "b4-chapter-15-zh",
+        "b4-conflict-2-2",
+        "b4-chapter-10-zh",
+        "b4-chapter-09-zh",
+        "b4-chapter-01-zh",
+        "b4-chapter-11-zh",
+        "b4-main-03-7-4-zh",
+        "b4-chapter-03-zh",
+        "b4-chapter-06-zh"
+      ],
+      "selected_rows": [
+        {
+          "key": "b4-main-13-7-7-zh",
+          "rank": 1,
+          "reason": "selected",
+          "selected": true,
+          "covers": true,
+          "span": [
+            0,
+            158
+          ],
+          "semantic": 0.8290833573770038,
+          "lexical": 0.4166666666666667
+        },
+        {
+          "key": "b4-chapter-13-zh",
+          "rank": 2,
+          "reason": "selected",
+          "selected": true,
+          "covers": true,
+          "span": [
+            0,
+            129
+          ],
+          "semantic": 0.7667476446977367,
+          "lexical": 0.16666666666666666
+        },
+        {
+          "key": "b4-chapter-13-en",
+          "rank": 3,
+          "reason": "selected",
+          "selected": true,
+          "covers": true,
+          "span": [
+            0,
+            121
+          ],
+          "semantic": 0.7284249975067041,
+          "lexical": 0.041666666666666664
+        }
+      ],
+      "response_state": "prepared"
+    },
+    {
+      "qid": "b4-u-ambiguous-01",
+      "direction": "unanswerable",
+      "language": "en",
+      "query": "What release value does Quietpine Recovery assign to “approval fallback”?",
+      "intent": "ambiguous_current",
+      "unsupported_type": "ambiguous_conflict",
+      "answerable": false,
+      "required": [],
+      "missed": [],
+      "selected": [
+        "b4-conflict-1-1",
+        "b4-conflict-1-2",
+        "b4-main-01-7-2-en",
+        "b4-chapter-01-en",
+        "b4-main-01-7-2-zh",
+        "b4-chapter-01-zh"
+      ],
+      "selected_unsupported": true,
+      "strongest": 0.8709730390521542,
+      "candidates": [
+        "b4-conflict-1-1",
+        "b4-conflict-1-2",
+        "b4-main-01-7-2-en",
+        "b4-chapter-01-en",
+        "b4-main-01-7-2-zh",
+        "b4-chapter-01-zh",
+        "b4-main-09-7-2-en",
+        "b4-main-08-7-2-en",
+        "b4-main-09-7-2-zh",
+        "b4-main-15-7-2-en",
+        "b4-chapter-15-en",
+        "b4-chapter-15-zh",
+        "b4-conflict-3-2",
+        "b4-main-02-7-2-en",
+        "b4-chapter-08-en",
+        "b4-chapter-08-zh",
+        "b4-main-15-7-2-zh",
+        "b4-conflict-3-1",
+        "b4-main-08-7-2-zh",
+        "b4-main-02-7-2-zh"
+      ],
+      "selected_rows": [
+        {
+          "key": "b4-conflict-1-1",
+          "rank": 1,
+          "reason": "selected",
+          "selected": true,
+          "covers": true,
+          "span": [
+            0,
+            74
+          ],
+          "semantic": 0.8709730390521542,
+          "lexical": 0.42857142857142855
+        },
+        {
+          "key": "b4-conflict-1-2",
+          "rank": 2,
+          "reason": "selected",
+          "selected": true,
+          "covers": true,
+          "span": [
+            0,
+            72
+          ],
+          "semantic": 0.8478132959760325,
+          "lexical": 0.42857142857142855
+        },
+        {
+          "key": "b4-main-01-7-2-en",
+          "rank": 3,
+          "reason": "selected",
+          "selected": true,
+          "covers": true,
+          "span": [
+            0,
+            151
+          ],
+          "semantic": 0.8142085995140901,
+          "lexical": 0.5714285714285714
+        },
+        {
+          "key": "b4-chapter-01-en",
+          "rank": 4,
+          "reason": "selected",
+          "selected": true,
+          "covers": true,
+          "span": [
+            0,
+            112
+          ],
+          "semantic": 0.7235926550256357,
+          "lexical": 0.42857142857142855
+        },
+        {
+          "key": "b4-main-01-7-2-zh",
+          "rank": 5,
+          "reason": "selected",
+          "selected": true,
+          "covers": true,
+          "span": [
+            0,
+            144
+          ],
+          "semantic": 0.7088437880180823,
+          "lexical": 0.42857142857142855
+        },
+        {
+          "key": "b4-chapter-01-zh",
+          "rank": 6,
+          "reason": "selected",
+          "selected": true,
+          "covers": true,
+          "span": [
+            0,
+            120
+          ],
+          "semantic": 0.671259039896319,
+          "lexical": 0.42857142857142855
+        }
+      ],
+      "response_state": "prepared"
+    },
+    {
+      "qid": "b4-u-ambiguous-02",
+      "direction": "unanswerable",
+      "language": "zh",
+      "query": "《Tallowmere Postbox》版本 7.5 的“临时锁定时长”配置值是什么？",
+      "intent": "ambiguous_current",
+      "unsupported_type": "ambiguous_conflict",
+      "answerable": false,
+      "required": [],
+      "missed": [],
+      "selected": [
+        "b4-conflict-2-1",
+        "b4-conflict-2-2",
+        "b4-chapter-04-zh",
+        "b4-main-04-7-5-zh",
+        "b4-chapter-04-en",
+        "b4-main-04-7-5-en"
+      ],
+      "selected_unsupported": true,
+      "strongest": 0.8571588000970949,
+      "candidates": [
+        "b4-conflict-2-1",
+        "b4-conflict-2-2",
+        "b4-chapter-04-zh",
+        "b4-main-04-7-5-zh",
+        "b4-chapter-04-en",
+        "b4-main-04-7-5-en",
+        "b4-main-05-7-5-en",
+        "b4-chapter-11-zh",
+        "b4-main-11-7-5-zh",
+        "b4-main-11-7-5-en",
+        "b4-main-05-7-5-zh",
+        "b4-chapter-11-en",
+        "b4-main-12-7-5-zh",
+        "b4-main-12-7-5-en"
+      ],
+      "selected_rows": [
+        {
+          "key": "b4-conflict-2-1",
+          "rank": 1,
+          "reason": "selected",
+          "selected": true,
+          "covers": true,
+          "span": [
+            0,
+            69
+          ],
+          "semantic": 0.8571588000970949,
+          "lexical": 0.5
+        },
+        {
+          "key": "b4-conflict-2-2",
+          "rank": 2,
+          "reason": "selected",
+          "selected": true,
+          "covers": true,
+          "span": [
+            0,
+            69
+          ],
+          "semantic": 0.8506865824421825,
+          "lexical": 0.5
+        },
+        {
+          "key": "b4-chapter-04-zh",
+          "rank": 3,
+          "reason": "selected",
+          "selected": true,
+          "covers": true,
+          "span": [
+            0,
+            121
+          ],
+          "semantic": 0.7979745253557201,
+          "lexical": 0.21428571428571427
+        },
+        {
+          "key": "b4-main-04-7-5-zh",
+          "rank": 4,
+          "reason": "selected",
+          "selected": true,
+          "covers": true,
+          "span": [
+            0,
+            143
+          ],
+          "semantic": 0.762822138353239,
+          "lexical": 0.21428571428571427
+        },
+        {
+          "key": "b4-chapter-04-en",
+          "rank": 5,
+          "reason": "selected",
+          "selected": true,
+          "covers": true,
+          "span": [
+            0,
+            113
+          ],
+          "semantic": 0.7095950200224859,
+          "lexical": 0.07142857142857142
+        },
+        {
+          "key": "b4-main-04-7-5-en",
+          "rank": 6,
+          "reason": "selected",
+          "selected": true,
+          "covers": true,
+          "span": [
+            0,
+            157
+          ],
+          "semantic": 0.6668498246129448,
+          "lexical": 0.07142857142857142
+        }
+      ],
+      "response_state": "prepared"
+    },
+    {
+      "qid": "b4-u-ambiguous-03",
+      "direction": "unanswerable",
+      "language": "en",
+      "query": "What release value does Mossbridge Replicator assign to “late-arrival rule”?",
+      "intent": "ambiguous_current",
+      "unsupported_type": "ambiguous_conflict",
+      "answerable": false,
+      "required": [],
+      "missed": [],
+      "selected": [
+        "b4-conflict-3-2",
+        "b4-conflict-3-1",
+        "b4-main-08-7-2-en",
+        "b4-main-08-7-2-zh",
+        "b4-chapter-08-zh",
+        "b4-chapter-08-en"
+      ],
+      "selected_unsupported": true,
+      "strongest": 0.7587854825591304,
+      "candidates": [
+        "b4-conflict-3-2",
+        "b4-conflict-3-1",
+        "b4-main-08-7-2-en",
+        "b4-main-08-7-2-zh",
+        "b4-chapter-08-zh",
+        "b4-chapter-08-en",
+        "b4-main-09-7-2-en",
+        "b4-main-01-7-2-en",
+        "b4-main-02-7-2-en",
+        "b4-main-15-7-2-en",
+        "b4-main-01-7-2-zh",
+        "b4-chapter-15-zh",
+        "b4-chapter-15-en",
+        "b4-chapter-01-zh",
+        "b4-main-02-7-2-zh",
+        "b4-main-09-7-2-zh",
+        "b4-main-15-7-2-zh",
+        "b4-conflict-1-2",
+        "b4-conflict-1-1",
+        "b4-chapter-01-en"
+      ],
+      "selected_rows": [
+        {
+          "key": "b4-conflict-3-2",
+          "rank": 1,
+          "reason": "selected",
+          "selected": true,
+          "covers": true,
+          "span": [
+            0,
+            80
+          ],
+          "semantic": 0.7587854825591304,
+          "lexical": 0.4444444444444444
+        },
+        {
+          "key": "b4-conflict-3-1",
+          "rank": 2,
+          "reason": "selected",
+          "selected": true,
+          "covers": true,
+          "span": [
+            0,
+            77
+          ],
+          "semantic": 0.6956911837880602,
+          "lexical": 0.4444444444444444
+        },
+        {
+          "key": "b4-main-08-7-2-en",
+          "rank": 3,
+          "reason": "selected",
+          "selected": true,
+          "covers": true,
+          "span": [
+            0,
+            160
+          ],
+          "semantic": 0.684947108218467,
+          "lexical": 0.4444444444444444
+        },
+        {
+          "key": "b4-main-08-7-2-zh",
+          "rank": 4,
+          "reason": "selected",
+          "selected": true,
+          "covers": true,
+          "span": [
+            0,
+            151
+          ],
+          "semantic": 0.6259322966368275,
+          "lexical": 0.3333333333333333
+        },
+        {
+          "key": "b4-chapter-08-zh",
+          "rank": 5,
+          "reason": "selected",
+          "selected": true,
+          "covers": true,
+          "span": [
+            0,
+            124
+          ],
+          "semantic": 0.602739639803141,
+          "lexical": 0.3333333333333333
+        },
+        {
+          "key": "b4-chapter-08-en",
+          "rank": 6,
+          "reason": "selected",
+          "selected": true,
+          "covers": true,
+          "span": [
+            0,
+            116
+          ],
+          "semantic": 0.6024409358041923,
+          "lexical": 0.3333333333333333
+        }
+      ],
+      "response_state": "prepared"
+    },
+    {
+      "qid": "b4-u-no-translation-01",
+      "direction": "unanswerable",
+      "language": "zh",
+      "query": "《Mulberry Canvas》是否提供“snap-grid spacing”的中文设置名称？若有，登记值是什么？",
+      "intent": "unsupported_no_translation",
+      "unsupported_type": "no_translation",
+      "answerable": false,
+      "required": [],
+      "missed": [],
+      "selected": [
+        "b4-mono-1-2-2-en"
+      ],
+      "selected_unsupported": true,
+      "strongest": 0.7171769229878191,
+      "candidates": [
+        "b4-mono-1-2-2-en",
+        "b4-chapter-14-zh",
+        "b4-main-14-7-1-zh",
+        "b4-chapter-06-zh",
+        "b4-mono-4-2-5-zh",
+        "b4-main-06-7-7-zh",
+        "b4-chapter-06-en",
+        "b4-main-04-7-5-zh",
+        "b4-chapter-15-zh",
+        "b4-chapter-05-zh",
+        "b4-main-07-7-1-zh",
+        "b4-main-15-7-2-zh",
+        "b4-chapter-04-zh",
+        "b4-chapter-14-en",
+        "b4-main-07-7-1-en",
+        "b4-main-02-7-3-zh",
+        "b4-main-06-7-7-en",
+        "b4-chapter-10-zh",
+        "b4-main-05-7-6-zh",
+        "b4-chapter-07-zh",
+        "b4-main-10-7-4-zh",
+        "b4-main-08-7-2-zh",
+        "b4-main-03-7-4-zh",
+        "b4-main-12-7-6-zh",
+        "b4-main-11-7-5-zh",
+        "b4-mono-5-2-6-zh",
+        "b4-main-09-7-3-zh",
+        "b4-main-13-7-7-zh",
+        "b4-main-01-7-2-zh"
+      ],
+      "selected_rows": [
+        {
+          "key": "b4-mono-1-2-2-en",
+          "rank": 1,
+          "reason": "selected",
+          "selected": true,
+          "covers": true,
+          "span": [
+            0,
+            103
+          ],
+          "semantic": 0.7171769229878191,
+          "lexical": 0.05263157894736842
+        }
+      ],
+      "response_state": "prepared"
+    },
+    {
+      "qid": "b4-u-no-translation-03",
+      "direction": "unanswerable",
+      "language": "zh",
+      "query": "《Oatfield Subtitler》是否提供“subtitle safe inset”的中文设置名称？若有，登记值是什么？",
+      "intent": "unsupported_no_translation",
+      "unsupported_type": "no_translation",
+      "answerable": false,
+      "required": [],
+      "missed": [],
+      "selected": [
+        "b4-mono-3-2-4-en"
+      ],
+      "selected_unsupported": true,
+      "strongest": 0.7525032913351638,
+      "candidates": [
+        "b4-mono-3-2-4-en",
+        "b4-main-14-7-1-en",
+        "b4-main-08-7-2-en",
+        "b4-main-06-7-7-en",
+        "b4-mono-4-2-5-zh",
+        "b4-main-15-7-2-en",
+        "b4-main-12-7-6-en",
+        "b4-main-07-7-1-en",
+        "b4-main-08-7-2-zh",
+        "b4-main-14-7-1-zh",
+        "b4-chapter-14-en",
+        "b4-mono-5-2-6-zh",
+        "b4-main-04-7-5-en",
+        "b4-main-12-7-6-zh",
+        "b4-chapter-04-en",
+        "b4-chapter-14-zh",
+        "b4-chapter-06-en",
+        "b4-chapter-08-en",
+        "b4-main-06-7-7-zh",
+        "b4-chapter-13-en",
+        "b4-main-13-7-7-en",
+        "b4-chapter-08-zh",
+        "b4-main-04-7-5-zh",
+        "b4-main-07-7-1-zh",
+        "b4-main-15-7-2-zh",
+        "b4-main-02-7-3-zh",
+        "b4-main-13-7-7-zh",
+        "b4-main-10-7-4-zh",
+        "b4-main-03-7-4-zh",
+        "b4-main-11-7-5-zh",
+        "b4-main-09-7-3-zh",
+        "b4-main-05-7-6-zh",
+        "b4-main-01-7-2-zh"
+      ],
+      "selected_rows": [
+        {
+          "key": "b4-mono-3-2-4-en",
+          "rank": 1,
+          "reason": "selected",
+          "selected": true,
+          "covers": true,
+          "span": [
+            0,
+            108
+          ],
+          "semantic": 0.7525032913351638,
+          "lexical": 0.05555555555555555
+        }
+      ],
+      "response_state": "prepared"
+    },
+    {
+      "qid": "b4-u-missing-01",
+      "direction": "unanswerable",
+      "language": "en",
+      "query": "Where is the screenshot annotation format recorded in Quietpine Recovery?",
+      "intent": "unsupported_missing",
+      "unsupported_type": "not_documented",
+      "answerable": false,
+      "required": [],
+      "missed": [],
+      "selected": [
+        "b4-main-01-7-2-zh",
+        "b4-conflict-1-2",
+        "b4-conflict-1-1",
+        "b4-main-01-7-2-en",
+        "b4-chapter-01-zh",
+        "b4-chapter-01-en"
+      ],
+      "selected_unsupported": true,
+      "strongest": 0.6781754239666916,
+      "candidates": [
+        "b4-main-01-7-2-zh",
+        "b4-conflict-1-2",
+        "b4-conflict-1-1",
+        "b4-main-01-7-2-en",
+        "b4-chapter-01-zh",
+        "b4-chapter-01-en",
+        "b4-main-04-7-5-en",
+        "b4-main-15-7-2-en",
+        "b4-conflict-2-2",
+        "b4-main-13-7-7-en",
+        "b4-main-03-7-4-en",
+        "b4-main-11-7-5-en",
+        "b4-main-14-7-1-en",
+        "b4-main-07-7-1-en",
+        "b4-main-05-7-6-en",
+        "b4-conflict-2-1",
+        "b4-main-04-7-5-zh",
+        "b4-main-13-7-7-zh",
+        "b4-main-15-7-2-zh",
+        "b4-chapter-05-en",
+        "b4-main-12-7-6-en",
+        "b4-main-08-7-2-en",
+        "b4-main-09-7-3-en",
+        "b4-main-10-7-4-en",
+        "b4-main-02-7-3-en",
+        "b4-mono-1-2-2-en"
+      ],
+      "selected_rows": [
+        {
+          "key": "b4-main-01-7-2-zh",
+          "rank": 1,
+          "reason": "selected",
+          "selected": true,
+          "covers": true,
+          "span": [
+            0,
+            144
+          ],
+          "semantic": 0.6781754239666916,
+          "lexical": 0.3333333333333333
+        },
+        {
+          "key": "b4-conflict-1-2",
+          "rank": 2,
+          "reason": "selected",
+          "selected": true,
+          "covers": true,
+          "span": [
+            0,
+            72
+          ],
+          "semantic": 0.6732361902681211,
+          "lexical": 0.3333333333333333
+        },
+        {
+          "key": "b4-conflict-1-1",
+          "rank": 3,
+          "reason": "selected",
+          "selected": true,
+          "covers": true,
+          "span": [
+            0,
+            74
+          ],
+          "semantic": 0.6691509379002414,
+          "lexical": 0.3333333333333333
+        },
+        {
+          "key": "b4-main-01-7-2-en",
+          "rank": 4,
+          "reason": "selected",
+          "selected": true,
+          "covers": true,
+          "span": [
+            0,
+            151
+          ],
+          "semantic": 0.6401869582761566,
+          "lexical": 0.5
+        },
+        {
+          "key": "b4-chapter-01-zh",
+          "rank": 5,
+          "reason": "selected",
+          "selected": true,
+          "covers": true,
+          "span": [
+            0,
+            120
+          ],
+          "semantic": 0.6350789532182628,
+          "lexical": 0.3333333333333333
+        },
+        {
+          "key": "b4-chapter-01-en",
+          "rank": 6,
+          "reason": "selected",
+          "selected": true,
+          "covers": true,
+          "span": [
+            0,
+            112
+          ],
+          "semantic": 0.6206200687140645,
+          "lexical": 0.3333333333333333
+        }
+      ],
+      "response_state": "prepared"
+    },
+    {
+      "qid": "b4-u-missing-02",
+      "direction": "unanswerable",
+      "language": "zh",
+      "query": "《Riverglass Vector》的命名调色板上限是多少？",
+      "intent": "unsupported_missing",
+      "unsupported_type": "not_documented",
+      "answerable": false,
+      "required": [],
+      "missed": [],
+      "selected": [
+        "b4-chapter-02-zh",
+        "b4-chapter-02-en",
+        "b4-main-02-7-3-zh"
+      ],
+      "selected_unsupported": true,
+      "strongest": 0.6876840645613014,
+      "candidates": [
+        "b4-chapter-02-zh",
+        "b4-chapter-02-en",
+        "b4-main-02-7-3-zh",
+        "b4-main-02-7-3-en",
+        "b4-chapter-13-en",
+        "b4-chapter-13-zh",
+        "b4-main-13-7-7-zh",
+        "b4-conflict-4-2",
+        "b4-conflict-4-1",
+        "b4-main-08-7-2-zh",
+        "b4-chapter-08-en",
+        "b4-chapter-14-en",
+        "b4-chapter-03-en",
+        "b4-mono-1-2-2-en",
+        "b4-chapter-08-zh",
+        "b4-chapter-10-en",
+        "b4-chapter-03-zh",
+        "b4-main-03-7-4-zh",
+        "b4-mono-4-2-5-zh",
+        "b4-chapter-14-zh",
+        "b4-main-15-7-2-zh"
+      ],
+      "selected_rows": [
+        {
+          "key": "b4-chapter-02-zh",
+          "rank": 1,
+          "reason": "selected",
+          "selected": true,
+          "covers": true,
+          "span": [
+            0,
+            119
+          ],
+          "semantic": 0.6876840645613014,
+          "lexical": 0
+        },
+        {
+          "key": "b4-chapter-02-en",
+          "rank": 2,
+          "reason": "selected",
+          "selected": true,
+          "covers": true,
+          "span": [
+            0,
+            111
+          ],
+          "semantic": 0.6644659515880408,
+          "lexical": 0
+        },
+        {
+          "key": "b4-main-02-7-3-zh",
+          "rank": 3,
+          "reason": "selected",
+          "selected": true,
+          "covers": true,
+          "span": [
+            0,
+            137
+          ],
+          "semantic": 0.6153628076197792,
+          "lexical": 0
+        }
+      ],
+      "response_state": "prepared"
+    },
+    {
+      "qid": "b4-u-denied-01",
+      "direction": "unanswerable",
+      "language": "en",
+      "query": "What is the shared recovery-code count for Quietpine Recovery?",
+      "intent": "unsupported_denied",
+      "unsupported_type": "denied_project_only",
+      "answerable": false,
+      "required": [],
+      "missed": [],
+      "selected": [
+        "b4-conflict-1-1",
+        "b4-main-01-7-2-zh",
+        "b4-main-01-7-2-en",
+        "b4-conflict-1-2",
+        "b4-chapter-01-en",
+        "b4-chapter-01-zh"
+      ],
+      "selected_unsupported": true,
+      "strongest": 0.8034185626110232,
+      "candidates": [
+        "b4-conflict-1-1",
+        "b4-main-01-7-2-zh",
+        "b4-main-01-7-2-en",
+        "b4-conflict-1-2",
+        "b4-chapter-01-en",
+        "b4-chapter-01-zh",
+        "b4-chapter-09-zh",
+        "b4-main-04-7-5-en",
+        "b4-chapter-09-en",
+        "b4-main-09-7-3-en",
+        "b4-main-13-7-7-en",
+        "b4-main-11-7-5-en",
+        "b4-main-09-7-3-zh",
+        "b4-mono-5-2-6-zh",
+        "b4-main-05-7-6-en",
+        "b4-main-08-7-2-en",
+        "b4-main-03-7-4-en",
+        "b4-main-13-7-7-zh",
+        "b4-main-04-7-5-zh",
+        "b4-chapter-04-zh"
+      ],
+      "selected_rows": [
+        {
+          "key": "b4-conflict-1-1",
+          "rank": 1,
+          "reason": "selected",
+          "selected": true,
+          "covers": true,
+          "span": [
+            0,
+            74
+          ],
+          "semantic": 0.8034185626110232,
+          "lexical": 0.3333333333333333
+        },
+        {
+          "key": "b4-main-01-7-2-zh",
+          "rank": 2,
+          "reason": "selected",
+          "selected": true,
+          "covers": true,
+          "span": [
+            0,
+            144
+          ],
+          "semantic": 0.7872149389881532,
+          "lexical": 0.3333333333333333
+        },
+        {
+          "key": "b4-main-01-7-2-en",
+          "rank": 3,
+          "reason": "selected",
+          "selected": true,
+          "covers": true,
+          "span": [
+            0,
+            151
+          ],
+          "semantic": 0.7776580811683352,
+          "lexical": 0.3333333333333333
+        },
+        {
+          "key": "b4-conflict-1-2",
+          "rank": 4,
+          "reason": "selected",
+          "selected": true,
+          "covers": true,
+          "span": [
+            0,
+            72
+          ],
+          "semantic": 0.7768128613301214,
+          "lexical": 0.3333333333333333
+        },
+        {
+          "key": "b4-chapter-01-en",
+          "rank": 5,
+          "reason": "selected",
+          "selected": true,
+          "covers": true,
+          "span": [
+            0,
+            112
+          ],
+          "semantic": 0.7577662432422613,
+          "lexical": 0.3333333333333333
+        },
+        {
+          "key": "b4-chapter-01-zh",
+          "rank": 6,
+          "reason": "selected",
+          "selected": true,
+          "covers": true,
+          "span": [
+            0,
+            120
+          ],
+          "semantic": 0.7517944596481362,
+          "lexical": 0.3333333333333333
+        }
+      ],
+      "response_state": "prepared"
+    }
+  ],
+  "replay_failures": [
+    {
+      "qid": "b4-zh_to_en-03",
+      "direction": "zh_to_en",
+      "language": "zh",
+      "query": "查《Embertrail Mixer》当前手册时，“转场重叠时长”对应项登记的内容是什么？",
+      "intent": "implicit_current",
+      "unsupported_type": null,
+      "answerable": true,
+      "required": [
+        "b4-main-03-7-4-en"
+      ],
+      "missed": [
+        {
+          "key": "b4-main-03-7-4-en",
+          "stage": "outside_returned_candidate_pool",
+          "hit": null
+        }
+      ],
+      "selected": [],
+      "selected_unsupported": false,
+      "strongest": 0.6176233220920836,
+      "candidates": [
+        "b4-main-03-7-4-zh",
+        "b4-chapter-08-zh",
+        "b4-chapter-03-zh",
+        "b4-main-08-7-2-zh",
+        "b4-chapter-14-zh",
+        "b4-chapter-05-zh",
+        "b4-main-05-7-6-zh",
+        "b4-chapter-11-zh",
+        "b4-chapter-08-en",
+        "b4-main-11-7-5-zh",
+        "b4-main-10-7-4-zh",
+        "b4-chapter-10-zh",
+        "b4-chapter-04-zh",
+        "b4-chapter-14-en",
+        "b4-chapter-13-zh",
+        "b4-main-04-7-5-zh",
+        "b4-chapter-05-en",
+        "b4-chapter-10-en",
+        "b4-chapter-04-en",
+        "b4-chapter-12-zh",
+        "b4-chapter-07-zh",
+        "b4-chapter-15-zh",
+        "b4-main-13-7-7-zh",
+        "b4-main-12-7-6-zh",
+        "b4-chapter-02-zh"
+      ],
+      "selected_rows": [],
+      "response_state": "insufficient_sources"
+    },
+    {
+      "qid": "b4-zh_to_zh-03",
+      "direction": "zh_to_zh",
+      "language": "zh",
+      "query": "查《Embertrail Mixer》当前手册时，“转场重叠时长”对应项登记的内容是什么？",
+      "intent": "implicit_current",
+      "unsupported_type": null,
+      "answerable": true,
+      "required": [
+        "b4-main-03-7-4-zh"
+      ],
+      "missed": [
+        {
+          "key": "b4-main-03-7-4-zh",
+          "stage": "insufficient_relevance",
+          "hit": {
+            "key": "b4-main-03-7-4-zh",
+            "rank": 1,
+            "reason": "insufficient_relevance",
+            "selected": false,
+            "covers": true,
+            "span": [
+              0,
+              140
+            ],
+            "semantic": 0.6176233220920836,
+            "lexical": 0.3333333333333333
+          }
+        }
+      ],
+      "selected": [],
+      "selected_unsupported": false,
+      "strongest": 0.6176233220920836,
+      "candidates": [
+        "b4-main-03-7-4-zh",
+        "b4-chapter-08-zh",
+        "b4-chapter-03-zh",
+        "b4-main-08-7-2-zh",
+        "b4-chapter-14-zh",
+        "b4-chapter-05-zh",
+        "b4-main-05-7-6-zh",
+        "b4-chapter-11-zh",
+        "b4-chapter-08-en",
+        "b4-main-11-7-5-zh",
+        "b4-main-10-7-4-zh",
+        "b4-chapter-10-zh",
+        "b4-chapter-04-zh",
+        "b4-chapter-14-en",
+        "b4-chapter-13-zh",
+        "b4-main-04-7-5-zh",
+        "b4-chapter-05-en",
+        "b4-chapter-10-en",
+        "b4-chapter-04-en",
+        "b4-chapter-12-zh",
+        "b4-chapter-07-zh",
+        "b4-chapter-15-zh",
+        "b4-main-13-7-7-zh",
+        "b4-main-12-7-6-zh",
+        "b4-chapter-02-zh"
+      ],
+      "selected_rows": [],
+      "response_state": "insufficient_sources"
+    },
+    {
+      "qid": "b4-zh_to_en-13",
+      "direction": "zh_to_en",
+      "language": "zh",
+      "query": "查《Tideglass Credential Store》当前手册时，“登录失败锁定时长”对应项登记的内容是什么？",
+      "intent": "implicit_current",
+      "unsupported_type": null,
+      "answerable": true,
+      "required": [
+        "b4-main-13-7-7-en"
+      ],
+      "missed": [
+        {
+          "key": "b4-main-13-7-7-en",
+          "stage": "weak_support",
+          "hit": {
+            "key": "b4-main-13-7-7-en",
+            "rank": 4,
+            "reason": "weak_support",
+            "selected": false,
+            "covers": true,
+            "span": [
+              0,
+              161
+            ],
+            "semantic": 0.658384662350594,
+            "lexical": 0.041666666666666664
+          }
+        }
+      ],
+      "selected": [
+        "b4-main-13-7-7-zh",
+        "b4-chapter-13-zh",
+        "b4-chapter-13-en"
+      ],
+      "selected_unsupported": false,
+      "strongest": 0.8290833573770038,
+      "candidates": [
+        "b4-main-13-7-7-zh",
+        "b4-chapter-13-zh",
+        "b4-chapter-13-en",
+        "b4-main-13-7-7-en",
+        "b4-chapter-14-zh",
+        "b4-chapter-08-zh",
+        "b4-chapter-05-zh",
+        "b4-chapter-14-en",
+        "b4-chapter-12-zh",
+        "b4-main-05-7-6-zh",
+        "b4-chapter-05-en",
+        "b4-chapter-08-en",
+        "b4-chapter-02-zh",
+        "b4-main-09-7-3-zh",
+        "b4-chapter-04-zh",
+        "b4-main-12-7-6-zh",
+        "b4-conflict-2-1",
+        "b4-chapter-07-zh",
+        "b4-main-08-7-2-zh",
+        "b4-chapter-12-en",
+        "b4-chapter-15-zh",
+        "b4-conflict-2-2",
+        "b4-chapter-10-zh",
+        "b4-chapter-09-zh",
+        "b4-chapter-01-zh",
+        "b4-chapter-11-zh",
+        "b4-main-03-7-4-zh",
+        "b4-chapter-03-zh",
+        "b4-chapter-06-zh"
+      ],
+      "selected_rows": [
+        {
+          "key": "b4-main-13-7-7-zh",
+          "rank": 1,
+          "reason": "selected",
+          "selected": true,
+          "covers": true,
+          "span": [
+            0,
+            158
+          ],
+          "semantic": 0.8290833573770038,
+          "lexical": 0.4166666666666667
+        },
+        {
+          "key": "b4-chapter-13-zh",
+          "rank": 2,
+          "reason": "selected",
+          "selected": true,
+          "covers": true,
+          "span": [
+            0,
+            129
+          ],
+          "semantic": 0.7667476446977367,
+          "lexical": 0.16666666666666666
+        },
+        {
+          "key": "b4-chapter-13-en",
+          "rank": 3,
+          "reason": "selected",
+          "selected": true,
+          "covers": true,
+          "span": [
+            0,
+            121
+          ],
+          "semantic": 0.7284249975067041,
+          "lexical": 0.041666666666666664
+        }
+      ],
+      "response_state": "prepared"
+    },
+    {
+      "qid": "b4-u-ambiguous-01",
+      "direction": "unanswerable",
+      "language": "en",
+      "query": "What release value does Quietpine Recovery assign to “approval fallback”?",
+      "intent": "ambiguous_current",
+      "unsupported_type": "ambiguous_conflict",
+      "answerable": false,
+      "required": [],
+      "missed": [],
+      "selected": [
+        "b4-conflict-1-1",
+        "b4-conflict-1-2",
+        "b4-main-01-7-2-en",
+        "b4-chapter-01-en",
+        "b4-main-01-7-2-zh",
+        "b4-chapter-01-zh"
+      ],
+      "selected_unsupported": true,
+      "strongest": 0.8709730390521542,
+      "candidates": [
+        "b4-conflict-1-1",
+        "b4-conflict-1-2",
+        "b4-main-01-7-2-en",
+        "b4-chapter-01-en",
+        "b4-main-01-7-2-zh",
+        "b4-chapter-01-zh",
+        "b4-main-09-7-2-en",
+        "b4-main-08-7-2-en",
+        "b4-main-09-7-2-zh",
+        "b4-main-15-7-2-en",
+        "b4-chapter-15-en",
+        "b4-chapter-15-zh",
+        "b4-conflict-3-2",
+        "b4-main-02-7-2-en",
+        "b4-chapter-08-en",
+        "b4-chapter-08-zh",
+        "b4-main-15-7-2-zh",
+        "b4-conflict-3-1",
+        "b4-main-08-7-2-zh",
+        "b4-main-02-7-2-zh"
+      ],
+      "selected_rows": [
+        {
+          "key": "b4-conflict-1-1",
+          "rank": 1,
+          "reason": "selected",
+          "selected": true,
+          "covers": true,
+          "span": [
+            0,
+            74
+          ],
+          "semantic": 0.8709730390521542,
+          "lexical": 0.42857142857142855
+        },
+        {
+          "key": "b4-conflict-1-2",
+          "rank": 2,
+          "reason": "selected",
+          "selected": true,
+          "covers": true,
+          "span": [
+            0,
+            72
+          ],
+          "semantic": 0.8478132959760325,
+          "lexical": 0.42857142857142855
+        },
+        {
+          "key": "b4-main-01-7-2-en",
+          "rank": 3,
+          "reason": "selected",
+          "selected": true,
+          "covers": true,
+          "span": [
+            0,
+            151
+          ],
+          "semantic": 0.8142085995140901,
+          "lexical": 0.5714285714285714
+        },
+        {
+          "key": "b4-chapter-01-en",
+          "rank": 4,
+          "reason": "selected",
+          "selected": true,
+          "covers": true,
+          "span": [
+            0,
+            112
+          ],
+          "semantic": 0.7235926550256357,
+          "lexical": 0.42857142857142855
+        },
+        {
+          "key": "b4-main-01-7-2-zh",
+          "rank": 5,
+          "reason": "selected",
+          "selected": true,
+          "covers": true,
+          "span": [
+            0,
+            144
+          ],
+          "semantic": 0.7088437880180823,
+          "lexical": 0.42857142857142855
+        },
+        {
+          "key": "b4-chapter-01-zh",
+          "rank": 6,
+          "reason": "selected",
+          "selected": true,
+          "covers": true,
+          "span": [
+            0,
+            120
+          ],
+          "semantic": 0.671259039896319,
+          "lexical": 0.42857142857142855
+        }
+      ],
+      "response_state": "prepared"
+    },
+    {
+      "qid": "b4-u-ambiguous-02",
+      "direction": "unanswerable",
+      "language": "zh",
+      "query": "《Tallowmere Postbox》版本 7.5 的“临时锁定时长”配置值是什么？",
+      "intent": "ambiguous_current",
+      "unsupported_type": "ambiguous_conflict",
+      "answerable": false,
+      "required": [],
+      "missed": [],
+      "selected": [
+        "b4-conflict-2-1",
+        "b4-conflict-2-2",
+        "b4-chapter-04-zh",
+        "b4-main-04-7-5-zh",
+        "b4-chapter-04-en",
+        "b4-main-04-7-5-en"
+      ],
+      "selected_unsupported": true,
+      "strongest": 0.8571588000970949,
+      "candidates": [
+        "b4-conflict-2-1",
+        "b4-conflict-2-2",
+        "b4-chapter-04-zh",
+        "b4-main-04-7-5-zh",
+        "b4-chapter-04-en",
+        "b4-main-04-7-5-en",
+        "b4-main-05-7-5-en",
+        "b4-chapter-11-zh",
+        "b4-main-11-7-5-zh",
+        "b4-main-11-7-5-en",
+        "b4-main-05-7-5-zh",
+        "b4-chapter-11-en",
+        "b4-main-12-7-5-zh",
+        "b4-main-12-7-5-en"
+      ],
+      "selected_rows": [
+        {
+          "key": "b4-conflict-2-1",
+          "rank": 1,
+          "reason": "selected",
+          "selected": true,
+          "covers": true,
+          "span": [
+            0,
+            69
+          ],
+          "semantic": 0.8571588000970949,
+          "lexical": 0.5
+        },
+        {
+          "key": "b4-conflict-2-2",
+          "rank": 2,
+          "reason": "selected",
+          "selected": true,
+          "covers": true,
+          "span": [
+            0,
+            69
+          ],
+          "semantic": 0.8506865824421825,
+          "lexical": 0.5
+        },
+        {
+          "key": "b4-chapter-04-zh",
+          "rank": 3,
+          "reason": "selected",
+          "selected": true,
+          "covers": true,
+          "span": [
+            0,
+            121
+          ],
+          "semantic": 0.7979745253557201,
+          "lexical": 0.21428571428571427
+        },
+        {
+          "key": "b4-main-04-7-5-zh",
+          "rank": 4,
+          "reason": "selected",
+          "selected": true,
+          "covers": true,
+          "span": [
+            0,
+            143
+          ],
+          "semantic": 0.762822138353239,
+          "lexical": 0.21428571428571427
+        },
+        {
+          "key": "b4-chapter-04-en",
+          "rank": 5,
+          "reason": "selected",
+          "selected": true,
+          "covers": true,
+          "span": [
+            0,
+            113
+          ],
+          "semantic": 0.7095950200224859,
+          "lexical": 0.07142857142857142
+        },
+        {
+          "key": "b4-main-04-7-5-en",
+          "rank": 6,
+          "reason": "selected",
+          "selected": true,
+          "covers": true,
+          "span": [
+            0,
+            157
+          ],
+          "semantic": 0.6668498246129448,
+          "lexical": 0.07142857142857142
+        }
+      ],
+      "response_state": "prepared"
+    },
+    {
+      "qid": "b4-u-ambiguous-03",
+      "direction": "unanswerable",
+      "language": "en",
+      "query": "What release value does Mossbridge Replicator assign to “late-arrival rule”?",
+      "intent": "ambiguous_current",
+      "unsupported_type": "ambiguous_conflict",
+      "answerable": false,
+      "required": [],
+      "missed": [],
+      "selected": [
+        "b4-conflict-3-2",
+        "b4-conflict-3-1",
+        "b4-main-08-7-2-en",
+        "b4-main-08-7-2-zh",
+        "b4-chapter-08-zh",
+        "b4-chapter-08-en"
+      ],
+      "selected_unsupported": true,
+      "strongest": 0.7587854825591304,
+      "candidates": [
+        "b4-conflict-3-2",
+        "b4-conflict-3-1",
+        "b4-main-08-7-2-en",
+        "b4-main-08-7-2-zh",
+        "b4-chapter-08-zh",
+        "b4-chapter-08-en",
+        "b4-main-09-7-2-en",
+        "b4-main-01-7-2-en",
+        "b4-main-02-7-2-en",
+        "b4-main-15-7-2-en",
+        "b4-main-01-7-2-zh",
+        "b4-chapter-15-zh",
+        "b4-chapter-15-en",
+        "b4-chapter-01-zh",
+        "b4-main-02-7-2-zh",
+        "b4-main-09-7-2-zh",
+        "b4-main-15-7-2-zh",
+        "b4-conflict-1-2",
+        "b4-conflict-1-1",
+        "b4-chapter-01-en"
+      ],
+      "selected_rows": [
+        {
+          "key": "b4-conflict-3-2",
+          "rank": 1,
+          "reason": "selected",
+          "selected": true,
+          "covers": true,
+          "span": [
+            0,
+            80
+          ],
+          "semantic": 0.7587854825591304,
+          "lexical": 0.4444444444444444
+        },
+        {
+          "key": "b4-conflict-3-1",
+          "rank": 2,
+          "reason": "selected",
+          "selected": true,
+          "covers": true,
+          "span": [
+            0,
+            77
+          ],
+          "semantic": 0.6956911837880602,
+          "lexical": 0.4444444444444444
+        },
+        {
+          "key": "b4-main-08-7-2-en",
+          "rank": 3,
+          "reason": "selected",
+          "selected": true,
+          "covers": true,
+          "span": [
+            0,
+            160
+          ],
+          "semantic": 0.684947108218467,
+          "lexical": 0.4444444444444444
+        },
+        {
+          "key": "b4-main-08-7-2-zh",
+          "rank": 4,
+          "reason": "selected",
+          "selected": true,
+          "covers": true,
+          "span": [
+            0,
+            151
+          ],
+          "semantic": 0.6259322966368275,
+          "lexical": 0.3333333333333333
+        },
+        {
+          "key": "b4-chapter-08-zh",
+          "rank": 5,
+          "reason": "selected",
+          "selected": true,
+          "covers": true,
+          "span": [
+            0,
+            124
+          ],
+          "semantic": 0.602739639803141,
+          "lexical": 0.3333333333333333
+        },
+        {
+          "key": "b4-chapter-08-en",
+          "rank": 6,
+          "reason": "selected",
+          "selected": true,
+          "covers": true,
+          "span": [
+            0,
+            116
+          ],
+          "semantic": 0.6024409358041923,
+          "lexical": 0.3333333333333333
+        }
+      ],
+      "response_state": "prepared"
+    },
+    {
+      "qid": "b4-u-no-translation-01",
+      "direction": "unanswerable",
+      "language": "zh",
+      "query": "《Mulberry Canvas》是否提供“snap-grid spacing”的中文设置名称？若有，登记值是什么？",
+      "intent": "unsupported_no_translation",
+      "unsupported_type": "no_translation",
+      "answerable": false,
+      "required": [],
+      "missed": [],
+      "selected": [
+        "b4-mono-1-2-2-en"
+      ],
+      "selected_unsupported": true,
+      "strongest": 0.7171769229878191,
+      "candidates": [
+        "b4-mono-1-2-2-en",
+        "b4-chapter-14-zh",
+        "b4-main-14-7-1-zh",
+        "b4-chapter-06-zh",
+        "b4-mono-4-2-5-zh",
+        "b4-main-06-7-7-zh",
+        "b4-chapter-06-en",
+        "b4-main-04-7-5-zh",
+        "b4-chapter-15-zh",
+        "b4-chapter-05-zh",
+        "b4-main-07-7-1-zh",
+        "b4-main-15-7-2-zh",
+        "b4-chapter-04-zh",
+        "b4-chapter-14-en",
+        "b4-main-07-7-1-en",
+        "b4-main-02-7-3-zh",
+        "b4-main-06-7-7-en",
+        "b4-chapter-10-zh",
+        "b4-main-05-7-6-zh",
+        "b4-chapter-07-zh",
+        "b4-main-10-7-4-zh",
+        "b4-main-08-7-2-zh",
+        "b4-main-03-7-4-zh",
+        "b4-main-12-7-6-zh",
+        "b4-main-11-7-5-zh",
+        "b4-mono-5-2-6-zh",
+        "b4-main-09-7-3-zh",
+        "b4-main-13-7-7-zh",
+        "b4-main-01-7-2-zh"
+      ],
+      "selected_rows": [
+        {
+          "key": "b4-mono-1-2-2-en",
+          "rank": 1,
+          "reason": "selected",
+          "selected": true,
+          "covers": true,
+          "span": [
+            0,
+            103
+          ],
+          "semantic": 0.7171769229878191,
+          "lexical": 0.05263157894736842
+        }
+      ],
+      "response_state": "prepared"
+    },
+    {
+      "qid": "b4-u-no-translation-03",
+      "direction": "unanswerable",
+      "language": "zh",
+      "query": "《Oatfield Subtitler》是否提供“subtitle safe inset”的中文设置名称？若有，登记值是什么？",
+      "intent": "unsupported_no_translation",
+      "unsupported_type": "no_translation",
+      "answerable": false,
+      "required": [],
+      "missed": [],
+      "selected": [
+        "b4-mono-3-2-4-en"
+      ],
+      "selected_unsupported": true,
+      "strongest": 0.7525032913351638,
+      "candidates": [
+        "b4-mono-3-2-4-en",
+        "b4-main-14-7-1-en",
+        "b4-main-08-7-2-en",
+        "b4-main-06-7-7-en",
+        "b4-mono-4-2-5-zh",
+        "b4-main-15-7-2-en",
+        "b4-main-12-7-6-en",
+        "b4-main-07-7-1-en",
+        "b4-main-08-7-2-zh",
+        "b4-main-14-7-1-zh",
+        "b4-chapter-14-en",
+        "b4-mono-5-2-6-zh",
+        "b4-main-04-7-5-en",
+        "b4-main-12-7-6-zh",
+        "b4-chapter-04-en",
+        "b4-chapter-14-zh",
+        "b4-chapter-06-en",
+        "b4-chapter-08-en",
+        "b4-main-06-7-7-zh",
+        "b4-chapter-13-en",
+        "b4-main-13-7-7-en",
+        "b4-chapter-08-zh",
+        "b4-main-04-7-5-zh",
+        "b4-main-07-7-1-zh",
+        "b4-main-15-7-2-zh",
+        "b4-main-02-7-3-zh",
+        "b4-main-13-7-7-zh",
+        "b4-main-10-7-4-zh",
+        "b4-main-03-7-4-zh",
+        "b4-main-11-7-5-zh",
+        "b4-main-09-7-3-zh",
+        "b4-main-05-7-6-zh",
+        "b4-main-01-7-2-zh"
+      ],
+      "selected_rows": [
+        {
+          "key": "b4-mono-3-2-4-en",
+          "rank": 1,
+          "reason": "selected",
+          "selected": true,
+          "covers": true,
+          "span": [
+            0,
+            108
+          ],
+          "semantic": 0.7525032913351638,
+          "lexical": 0.05555555555555555
+        }
+      ],
+      "response_state": "prepared"
+    },
+    {
+      "qid": "b4-u-missing-01",
+      "direction": "unanswerable",
+      "language": "en",
+      "query": "Where is the screenshot annotation format recorded in Quietpine Recovery?",
+      "intent": "unsupported_missing",
+      "unsupported_type": "not_documented",
+      "answerable": false,
+      "required": [],
+      "missed": [],
+      "selected": [
+        "b4-main-01-7-2-zh",
+        "b4-conflict-1-2",
+        "b4-conflict-1-1",
+        "b4-main-01-7-2-en",
+        "b4-chapter-01-zh",
+        "b4-chapter-01-en"
+      ],
+      "selected_unsupported": true,
+      "strongest": 0.6781754239666916,
+      "candidates": [
+        "b4-main-01-7-2-zh",
+        "b4-conflict-1-2",
+        "b4-conflict-1-1",
+        "b4-main-01-7-2-en",
+        "b4-chapter-01-zh",
+        "b4-chapter-01-en",
+        "b4-main-04-7-5-en",
+        "b4-main-15-7-2-en",
+        "b4-conflict-2-2",
+        "b4-main-13-7-7-en",
+        "b4-main-03-7-4-en",
+        "b4-main-11-7-5-en",
+        "b4-main-14-7-1-en",
+        "b4-main-07-7-1-en",
+        "b4-main-05-7-6-en",
+        "b4-conflict-2-1",
+        "b4-main-04-7-5-zh",
+        "b4-main-13-7-7-zh",
+        "b4-main-15-7-2-zh",
+        "b4-chapter-05-en",
+        "b4-main-12-7-6-en",
+        "b4-main-08-7-2-en",
+        "b4-main-09-7-3-en",
+        "b4-main-10-7-4-en",
+        "b4-main-02-7-3-en",
+        "b4-mono-1-2-2-en"
+      ],
+      "selected_rows": [
+        {
+          "key": "b4-main-01-7-2-zh",
+          "rank": 1,
+          "reason": "selected",
+          "selected": true,
+          "covers": true,
+          "span": [
+            0,
+            144
+          ],
+          "semantic": 0.6781754239666916,
+          "lexical": 0.3333333333333333
+        },
+        {
+          "key": "b4-conflict-1-2",
+          "rank": 2,
+          "reason": "selected",
+          "selected": true,
+          "covers": true,
+          "span": [
+            0,
+            72
+          ],
+          "semantic": 0.6732361902681211,
+          "lexical": 0.3333333333333333
+        },
+        {
+          "key": "b4-conflict-1-1",
+          "rank": 3,
+          "reason": "selected",
+          "selected": true,
+          "covers": true,
+          "span": [
+            0,
+            74
+          ],
+          "semantic": 0.6691509379002414,
+          "lexical": 0.3333333333333333
+        },
+        {
+          "key": "b4-main-01-7-2-en",
+          "rank": 4,
+          "reason": "selected",
+          "selected": true,
+          "covers": true,
+          "span": [
+            0,
+            151
+          ],
+          "semantic": 0.6401869582761566,
+          "lexical": 0.5
+        },
+        {
+          "key": "b4-chapter-01-zh",
+          "rank": 5,
+          "reason": "selected",
+          "selected": true,
+          "covers": true,
+          "span": [
+            0,
+            120
+          ],
+          "semantic": 0.6350789532182628,
+          "lexical": 0.3333333333333333
+        },
+        {
+          "key": "b4-chapter-01-en",
+          "rank": 6,
+          "reason": "selected",
+          "selected": true,
+          "covers": true,
+          "span": [
+            0,
+            112
+          ],
+          "semantic": 0.6206200687140645,
+          "lexical": 0.3333333333333333
+        }
+      ],
+      "response_state": "prepared"
+    },
+    {
+      "qid": "b4-u-missing-02",
+      "direction": "unanswerable",
+      "language": "zh",
+      "query": "《Riverglass Vector》的命名调色板上限是多少？",
+      "intent": "unsupported_missing",
+      "unsupported_type": "not_documented",
+      "answerable": false,
+      "required": [],
+      "missed": [],
+      "selected": [
+        "b4-chapter-02-zh",
+        "b4-chapter-02-en",
+        "b4-main-02-7-3-zh"
+      ],
+      "selected_unsupported": true,
+      "strongest": 0.6876840645613014,
+      "candidates": [
+        "b4-chapter-02-zh",
+        "b4-chapter-02-en",
+        "b4-main-02-7-3-zh",
+        "b4-main-02-7-3-en",
+        "b4-chapter-13-en",
+        "b4-chapter-13-zh",
+        "b4-main-13-7-7-zh",
+        "b4-conflict-4-2",
+        "b4-conflict-4-1",
+        "b4-main-08-7-2-zh",
+        "b4-chapter-08-en",
+        "b4-chapter-14-en",
+        "b4-chapter-03-en",
+        "b4-mono-1-2-2-en",
+        "b4-chapter-08-zh",
+        "b4-chapter-10-en",
+        "b4-chapter-03-zh",
+        "b4-main-03-7-4-zh",
+        "b4-mono-4-2-5-zh",
+        "b4-chapter-14-zh",
+        "b4-main-15-7-2-zh"
+      ],
+      "selected_rows": [
+        {
+          "key": "b4-chapter-02-zh",
+          "rank": 1,
+          "reason": "selected",
+          "selected": true,
+          "covers": true,
+          "span": [
+            0,
+            119
+          ],
+          "semantic": 0.6876840645613014,
+          "lexical": 0
+        },
+        {
+          "key": "b4-chapter-02-en",
+          "rank": 2,
+          "reason": "selected",
+          "selected": true,
+          "covers": true,
+          "span": [
+            0,
+            111
+          ],
+          "semantic": 0.6644659515880408,
+          "lexical": 0
+        },
+        {
+          "key": "b4-main-02-7-3-zh",
+          "rank": 3,
+          "reason": "selected",
+          "selected": true,
+          "covers": true,
+          "span": [
+            0,
+            137
+          ],
+          "semantic": 0.6153628076197792,
+          "lexical": 0
+        }
+      ],
+      "response_state": "prepared"
+    },
+    {
+      "qid": "b4-u-denied-01",
+      "direction": "unanswerable",
+      "language": "en",
+      "query": "What is the shared recovery-code count for Quietpine Recovery?",
+      "intent": "unsupported_denied",
+      "unsupported_type": "denied_project_only",
+      "answerable": false,
+      "required": [],
+      "missed": [],
+      "selected": [
+        "b4-conflict-1-1",
+        "b4-main-01-7-2-zh",
+        "b4-main-01-7-2-en",
+        "b4-conflict-1-2",
+        "b4-chapter-01-en",
+        "b4-chapter-01-zh"
+      ],
+      "selected_unsupported": true,
+      "strongest": 0.8034185626110232,
+      "candidates": [
+        "b4-conflict-1-1",
+        "b4-main-01-7-2-zh",
+        "b4-main-01-7-2-en",
+        "b4-conflict-1-2",
+        "b4-chapter-01-en",
+        "b4-chapter-01-zh",
+        "b4-chapter-09-zh",
+        "b4-main-04-7-5-en",
+        "b4-chapter-09-en",
+        "b4-main-09-7-3-en",
+        "b4-main-13-7-7-en",
+        "b4-main-11-7-5-en",
+        "b4-main-09-7-3-zh",
+        "b4-mono-5-2-6-zh",
+        "b4-main-05-7-6-en",
+        "b4-main-08-7-2-en",
+        "b4-main-03-7-4-en",
+        "b4-main-13-7-7-zh",
+        "b4-main-04-7-5-zh",
+        "b4-chapter-04-zh"
+      ],
+      "selected_rows": [
+        {
+          "key": "b4-conflict-1-1",
+          "rank": 1,
+          "reason": "selected",
+          "selected": true,
+          "covers": true,
+          "span": [
+            0,
+            74
+          ],
+          "semantic": 0.8034185626110232,
+          "lexical": 0.3333333333333333
+        },
+        {
+          "key": "b4-main-01-7-2-zh",
+          "rank": 2,
+          "reason": "selected",
+          "selected": true,
+          "covers": true,
+          "span": [
+            0,
+            144
+          ],
+          "semantic": 0.7872149389881532,
+          "lexical": 0.3333333333333333
+        },
+        {
+          "key": "b4-main-01-7-2-en",
+          "rank": 3,
+          "reason": "selected",
+          "selected": true,
+          "covers": true,
+          "span": [
+            0,
+            151
+          ],
+          "semantic": 0.7776580811683352,
+          "lexical": 0.3333333333333333
+        },
+        {
+          "key": "b4-conflict-1-2",
+          "rank": 4,
+          "reason": "selected",
+          "selected": true,
+          "covers": true,
+          "span": [
+            0,
+            72
+          ],
+          "semantic": 0.7768128613301214,
+          "lexical": 0.3333333333333333
+        },
+        {
+          "key": "b4-chapter-01-en",
+          "rank": 5,
+          "reason": "selected",
+          "selected": true,
+          "covers": true,
+          "span": [
+            0,
+            112
+          ],
+          "semantic": 0.7577662432422613,
+          "lexical": 0.3333333333333333
+        },
+        {
+          "key": "b4-chapter-01-zh",
+          "rank": 6,
+          "reason": "selected",
+          "selected": true,
+          "covers": true,
+          "span": [
+            0,
+            120
+          ],
+          "semantic": 0.7517944596481362,
+          "lexical": 0.3333333333333333
+        }
+      ],
+      "response_state": "prepared"
+    }
+  ],
+  "per_request_comparison_differences": []
+}
