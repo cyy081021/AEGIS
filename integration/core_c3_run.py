@@ -33,6 +33,17 @@ def sha(data):
     return hashlib.sha256(data).hexdigest()
 
 
+def sealed_inputs(folder):
+    seal = json.loads((folder / "SEALED.json").read_bytes())
+    values = []
+    for name in ("documents.json", "questions.json", "gold.json"):
+        data = (folder / name).read_bytes()
+        if sha(data) != seal["files"][name]:
+            raise ValueError(f"sealed fixture digest mismatch: {name}")
+        values.append(json.loads(data))
+    return values
+
+
 def save(path, value):
     path.parent.mkdir(parents=True,exist_ok=True)
     raw=(json.dumps(value,ensure_ascii=False,indent=2)+"\n").encode()
@@ -245,7 +256,7 @@ if __name__=="__main__":
         qs=[dict(id="dev",task="Which cards does the table folder store?",query="Which cards does the table folder store?",history=["Keep notes."])]
         oracle={"dev":["dev"]}
     else:
-        docs,qs,gold=[json.loads((FIXTURES/(n+".json")).read_bytes()) for n in ("documents","questions","gold")]
+        docs,qs,gold=sealed_inputs(FIXTURES)
         oracle={k:v["required"] for k,v in gold.items()}
         del gold
     with tempfile.TemporaryDirectory(prefix="c3-quality-",dir="/tmp") as folder:
