@@ -55,7 +55,7 @@ func resolveTyped(ctx context.Context, tx *sql.Tx, p int64, s FixedSourceV2, blo
 			return out, platform.Reason(platform.ErrConflict, "source_digest_changed")
 		}
 		out.Name = meta.Name
-		out.Output, out.Lineage, err = fixedOutputParents(ctx, tx, p, s.ID, s.Version)
+		out.Output, out.Lineage, err = FixedOutputParents(ctx, tx, p, s.ID, s.Version)
 		if err != nil {
 			return out, err
 		}
@@ -70,19 +70,30 @@ func resolveTyped(ctx context.Context, tx *sql.Tx, p int64, s FixedSourceV2, blo
 		if _, err := io.WriteString(dst, body); err != nil {
 			return out, err
 		}
-	case "observation":
+	case "observation", "fact":
 		var label string
 		parent := FixedSourceParent{Kind: "artifact", Relation: "registered_source", Role: "source"}
 		err := tx.QueryRowContext(ctx, `SELECT n.node_key,v.label,v.artifact_id,v.artifact_version,encode(a.sha256,'hex')
           FROM graph_nodes n JOIN graph_node_versions v ON (v.project_id,v.node_id,v.graph)=(n.project_id,n.id,n.graph)
           JOIN artifact_versions a ON (a.project_id,a.artifact_id,a.version)=(v.project_id,v.artifact_id,v.artifact_version)
-          WHERE n.project_id=$1 AND n.id=$2 AND n.graph='exploration' AND n.kind='observation' AND v.version=$3`, p, s.ID, s.Version).
+          WHERE n.project_id=$1 AND n.id=$2 AND n.graph='exploration' AND n.kind=$4 AND v.version=$3`, p, s.ID, s.Version, s.Kind).
 			Scan(&out.Name, &label, &parent.ID, &parent.Version, &parent.SHA256)
 		if err != nil {
 			return out, err
 		}
 		out.Lineage = []FixedSourceParent{parent}
 		if _, err = io.WriteString(dst, label); err != nil {
+			return out, err
+		}
+	case "review":
+		var err error
+		var rationale string
+		out.Review, rationale, err = readFixedReview(ctx, tx, p, s.ID, s.Version)
+		if err != nil {
+			return out, err
+		}
+		out.Name = "Recorded review"
+		if _, err = io.WriteString(dst, rationale); err != nil {
 			return out, err
 		}
 	default:
@@ -117,9 +128,9 @@ func resolveTyped(ctx context.Context, tx *sql.Tx, p int64, s FixedSourceV2, blo
 	return out, nil
 }
 
-// Resolve only explicit, recorded output membership. No material ID, equal
+// FixedOutputParents resolves only explicit, recorded output membership in an authorized transaction. No material ID, equal
 // digest, or temporal proximity can establish an execution relationship.
-func fixedOutputParents(ctx context.Context, tx *sql.Tx, p, id, version int64) (*FixedOutputRef, []FixedSourceParent, error) {
+func FixedOutputParents(ctx context.Context, tx *sql.Tx, p, id, version int64) (*FixedOutputRef, []FixedSourceParent, error) {
 	rows, err := tx.QueryContext(ctx, `SELECT execution_id,role,ordinal FROM execution_output_members
         WHERE project_id=$1 AND artifact_id=$2 AND artifact_version=$3 ORDER BY execution_id,role,ordinal LIMIT 2`, p, id, version)
 	if err != nil {

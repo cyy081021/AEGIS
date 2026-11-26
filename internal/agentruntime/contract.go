@@ -44,7 +44,14 @@ func ResultContract(key string) (ContractPin, json.RawMessage, bool) {
 	return ContractPin{key, 1, hash(src)}, json.RawMessage(src), true
 }
 
+// The wire parser is bounded independently of deployment output-token claims.
+const MaxResponseBytes int64 = 4 << 20
+const InlineResponseBytes = 64 << 10
+
 type ContractReply struct {
+	Receipt      string
+	BytesSeen    int64
+	ModelFinish  string
 	Envelope     []byte
 	Draft        json.RawMessage
 	PromptTokens *int
@@ -56,7 +63,7 @@ type ContractProvider interface {
 	Provider
 	PrepareArchive(json.RawMessage, int, int) ([]byte, error)
 	PrepareContract(json.RawMessage, ContractPin, int, int64, int) ([]byte, error)
-	Exchange(context.Context, int64, []byte, ContractPin, int) (ContractReply, error)
+	Exchange(context.Context, int64, []byte, ContractPin, int, ...int64) (ContractReply, error)
 }
 
 func (p *localModel) PrepareContract(messages json.RawMessage, pin ContractPin, reserve int, invocation int64, count int) ([]byte, error) {
@@ -82,7 +89,7 @@ func (p *localModel) PrepareContract(messages json.RawMessage, pin ContractPin, 
 	return json.Marshal(map[string]any{"model": p.model, "messages": messages, "stream": false, "temperature": 0, "max_tokens": reserve,
 		"response_format": map[string]any{"type": "json_schema", "json_schema": map[string]any{"name": strings.ReplaceAll(pin.Key, "-", "_"), "strict": true, "schema": wire}}})
 }
-func (p *localModel) Exchange(ctx context.Context, invocation int64, payload []byte, pin ContractPin, n int) (r ContractReply, err error) {
+func (p *localModel) Exchange(ctx context.Context, invocation int64, payload []byte, pin ContractPin, n int, configured ...int64) (r ContractReply, err error) {
 	req, err := http.NewRequestWithContext(ctx, http.MethodPost, p.endpoint, bytes.NewReader(payload))
 	if err != nil {
 		return r, err
@@ -97,14 +104,25 @@ func (p *localModel) Exchange(ctx context.Context, invocation int64, payload []b
 	if resp.StatusCode != http.StatusOK {
 		return r, fmt.Errorf("%w: provider HTTP status %d", errService, resp.StatusCode)
 	}
-	body, err := io.ReadAll(io.LimitReader(resp.Body, 65537))
+	limit := int64(InlineResponseBytes)
+	if len(configured) > 0 {
+		limit = min(MaxResponseBytes, max(limit, configured[0]))
+	}
+	body, err := io.ReadAll(io.LimitReader(resp.Body, limit+1))
+	r.BytesSeen = int64(len(body))
 	if err != nil {
+		r.Receipt = "transport_incomplete"
 		return r, err
 	}
-	if len(body) > 65536 || !utf8.Valid(body) {
+	if r.BytesSeen > limit {
+		r.Receipt = "receive_limit"
 		return r, errOutput
 	}
+	r.Receipt = "complete"
 	r.Envelope = body
+	if !utf8.Valid(body) {
+		return r, errOutput
+	}
 	var envelope struct {
 		Model   string
 		Choices []struct {
@@ -126,6 +144,12 @@ func (p *localModel) Exchange(ctx context.Context, invocation int64, payload []b
 		r.PromptTokens = n
 	}
 	choice := envelope.Choices[0]
+	switch choice.Finish {
+	case "stop", "length", "content_filter":
+		r.ModelFinish = choice.Finish
+	default:
+		r.ModelFinish = "other"
+	}
 	if choice.Message.Refusal != "" || choice.Finish == "content_filter" {
 		return r, errRefused
 	}

@@ -27,6 +27,7 @@ export interface State {
   page: string;
   params: URLSearchParams;
   epoch: number;
+  privateReadEpoch: number | null;
   refresh: () => void;
   navigate: (page: string, params?: Record<string, string>) => void;
 }
@@ -36,42 +37,49 @@ export function useWorkbench() {
   if (!s) throw new Error("缺少工作台上下文");
   return s;
 }
-export function useRead<T>(path: string | null) {
-  const { api, epoch } = useWorkbench();
+export function useRead<T>(path: string | null, privacy: "project" | "private" = "project") {
+  const { api, epoch, privateReadEpoch } = useWorkbench();
+  const visibility = privacy === "private" ? privateReadEpoch : 0;
   const [revision, set] = useState(0);
   const reload = useCallback(() => set((x) => x + 1), []);
   const [result, update] = useState<{
     path: string | null;
+    visibility: number | null;
     data: T | null;
     error: string;
     loading: boolean;
-  }>({ path: null, data: null, error: "", loading: false });
+  }>({ path: null, visibility: null, data: null, error: "", loading: false });
   useEffect(() => {
-    if (!path) return;
+    if (!path || visibility === null) return;
     const ac = new AbortController();
     update((prev) =>
-      prev.path === path
+      prev.path === path && prev.visibility === visibility
         ? { ...prev, error: "", loading: true }
-        : { path, data: null, error: "", loading: true },
+        : { path, visibility, data: null, error: "", loading: true },
     );
     api
       .get<T>(path, ac.signal)
       .then((data) => {
         if (!ac.signal.aborted)
-          update({ path, data, error: "", loading: false });
+          update({ path, visibility, data, error: "", loading: false });
       })
       .catch((e) => {
         if (!ac.signal.aborted)
           update({
             path,
+            visibility,
             data: null,
             error: e.message || "无法连接服务",
             loading: false,
           });
       });
     return () => ac.abort();
-  }, [api, epoch, path, revision]);
-  return result.path === path && path
+  }, [api, epoch, path, revision, visibility]);
+  // Hide the previous authorized response on the render observing a revoked epoch,
+  // including while a subsequent fetch is still outstanding or disconnected.
+  if (path && visibility === null)
+    return {data: null, error: "正在重新核验私有资料的访问权限", loading: true, reload};
+  return result.path === path && result.visibility === visibility && path
     ? { ...result, reload }
     : { data: null, error: "", loading: Boolean(path), reload };
 }

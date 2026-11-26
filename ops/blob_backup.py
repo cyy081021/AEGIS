@@ -14,7 +14,7 @@ import uuid
 LOCK = 88410302003
 MARKER = ".aegis-blob-store-id"
 INVENTORY = """SELECT coalesce(jsonb_agg(jsonb_build_object('key',storage_key,'size',byte_length)
- ORDER BY storage_key),'[]') FROM (SELECT DISTINCT storage_key,byte_length FROM artifact_blob_versions
+ ORDER BY storage_key),'[]') FROM (SELECT DISTINCT storage_key,byte_length FROM {relation}
  WHERE backend='file_sha256') objects"""
 
 
@@ -133,7 +133,15 @@ def backup(dsn, root, output):
             if (root/MARKER).read_text().strip()!=identity:
                 raise ValueError("database and blob directory identity differ")
             token=query("SELECT pg_export_snapshot()")
-            rows=query(INVENTORY)
+            inventory_types=query("""SELECT concat(
+                CASE WHEN to_regclass('corec2_invocation_outputs') IS NOT NULL THEN 'P' END,
+                CASE WHEN to_regclass('corec2_blob_inventory') IS NOT NULL THEN 'I' END)""")
+            marker_exists=query("SELECT to_regclass('fixed_context_schema') IS NOT NULL")=="t"
+            context_version=int(query("SELECT version FROM fixed_context_schema")) if marker_exists else 0
+            if context_version not in (0,1,2,3) or inventory_types!=("PI" if context_version==3 else ""):
+                raise ValueError("incomplete private blob inventory")
+            relation="corec2_blob_inventory" if inventory_types=="PI" else "artifact_blob_versions"
+            rows=query(INVENTORY.format(relation=relation))
             keys=json.loads(rows)
             subprocess.run([program("pg_dump"),"--dbname",dsn,"--format=custom","--snapshot",token,"--file",bundle/"db.dump"],
                            env=env_for(dsn),check=True)
@@ -177,10 +185,23 @@ def _restore_locked(dsn, bundle, target):
         inventory=json.dumps(manifest["objects"],separators=(",",":"))
         verify=Path(temp)/"verify.sql"
         verify.write_text(f"""SET LOCAL search_path TO pg_catalog, public;
-DO $$ BEGIN
+DO $$ DECLARE restored_objects jsonb; context_version integer := 0; BEGIN
+ IF to_regclass('fixed_context_schema') IS NOT NULL THEN
+   EXECUTE 'SELECT version FROM fixed_context_schema' INTO STRICT context_version;
+ END IF;
+ IF context_version NOT IN (0,1,2,3)
+ OR (context_version=3) <> (to_regclass('corec2_invocation_outputs') IS NOT NULL)
+ OR (context_version=3) <> (to_regclass('corec2_blob_inventory') IS NOT NULL) THEN
+   RAISE EXCEPTION 'incomplete private blob inventory';
+ END IF;
+ IF to_regclass('corec2_blob_inventory') IS NOT NULL THEN
+   EXECUTE $inv$ {INVENTORY.format(relation="corec2_blob_inventory")} $inv$ INTO restored_objects;
+ ELSE
+   SELECT ({INVENTORY.format(relation="artifact_blob_versions")}) INTO restored_objects;
+ END IF;
  IF (SELECT version FROM aegis_version) IS DISTINCT FROM {schema}
  OR (SELECT storage_id FROM artifact_blob_store_identity WHERE singleton) IS DISTINCT FROM '{identity}'::uuid
- OR ({INVENTORY}) IS DISTINCT FROM '{inventory}'::jsonb THEN
+ OR restored_objects IS DISTINCT FROM '{inventory}'::jsonb THEN
  RAISE EXCEPTION 'database and restored file inventory differ'; END IF; END $$;""")
         # Keep the database transaction open while publishing verified bytes.
         # EOF before COMMIT rolls back. After a lost commit reply, retain the new directory.

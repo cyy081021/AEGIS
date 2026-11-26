@@ -48,6 +48,7 @@ type ResolvedFixedSource struct {
 	Content    string              `json:"content,omitempty"`
 	Optional   bool                `json:"optional,omitempty"`
 	Lineage    []FixedSourceParent `json:"lineage,omitempty"`
+	Review     *FixedReview        `json:"review,omitempty"`
 	Output     *FixedOutputRef     `json:"output,omitempty"`
 }
 type PinRequestV2 struct {
@@ -165,7 +166,7 @@ func (q PinRequestV2) validate() (map[string]bool, error) {
 			if s.Version != 1 {
 				return nil, platform.ErrInvalid
 			}
-		case "artifact", "execution_output", "observation":
+		case "artifact", "execution_output", "observation", "fact", "review":
 		default:
 			return nil, platform.ErrInvalid
 		}
@@ -304,17 +305,21 @@ func FreezeV2(ctx context.Context, tx *sql.Tx, p int64, q PinRequestV2, blobs ar
 		return FixedSnapshot{}, err
 	}
 	for i, s := range sources {
-		var material, artifactID, artifactVersion, obs, obsVersion any
+		var material, artifactID, artifactVersion, obs, obsVersion, fact, factVersion, review, reviewVersion any
 		switch s.Kind {
 		case "material":
 			material = s.ID
 		case "observation":
 			obs, obsVersion = s.ID, s.Version
+		case "fact":
+			fact, factVersion = s.ID, s.Version
+		case "review":
+			review, reviewVersion = s.ID, s.Version
 		default:
 			artifactID, artifactVersion = s.ID, s.Version
 		}
-		_, err = tx.ExecContext(ctx, `INSERT INTO fixed_context_source_members(project_id,snapshot_id,ordinal,material_id,artifact_id,artifact_version,observation_id,observation_version)
-             VALUES($1,$2,$3,$4,$5,$6,$7,$8)`, p, snap.ID, i+1, material, artifactID, artifactVersion, obs, obsVersion)
+		_, err = tx.ExecContext(ctx, `INSERT INTO fixed_context_source_members(project_id,snapshot_id,ordinal,material_id,artifact_id,artifact_version,observation_id,observation_version,fact_id,fact_version,review_id,review_version)
+             VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12)`, p, snap.ID, i+1, material, artifactID, artifactVersion, obs, obsVersion, fact, factVersion, review, reviewVersion)
 		if err != nil {
 			return FixedSnapshot{}, err
 		}

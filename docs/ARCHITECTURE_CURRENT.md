@@ -48,3 +48,7 @@ Context Inspector 从本人的准备记录中显式固定摘录。Context Manage
 ## Core-C.1 新版固定来源与容量
 
 Context Manager 在同一快照身份和成员代次上接纳 Material、Artifact、Execution 输出及 Observation 的固定版本。Core-B 保管每轮最后的消息、部署与结果绑定、预算计划和模型回执。Context Inspector 可以按 Invocation 编号核对准备、派发及回执，对照原生计数与供应商报告。普通档案和实验记录草稿经同一 Conversation 派发。[接口说明](core/CORE_C1_FIXED_CONVERSATION.md)
+
+## Core-C.2 会话资料生命周期
+
+普通文档会话可选择有原始父消息及固定版本出处的抽取式历史摘要。跨会话使用绑定来源所有者、目的会话及成员代次，派发与结果提交分别复查。私有的大响应进入已有 Blob Store；调用账本保留完整接收状态及读取权限。[生命周期接口](core/CORE_C2_API.md)

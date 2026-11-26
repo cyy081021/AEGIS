@@ -96,6 +96,9 @@ func New(c Catalog, jobs Workflows, events EventReader, actors Identities, db *s
 		coreStore.Init()
 	}
 	registerCoreB(add, coreStore)
+	registerC2History(add, coreStore)
+	registerHistoryReuse(add, coreStore)
+	registerLifecycleOutputs(add, db, blobs)
 	registerGraphs(add, db)
 	registerFindings(add, db)
 	add("POST /v1/projects", 201, func(r *http.Request) (any, error) {

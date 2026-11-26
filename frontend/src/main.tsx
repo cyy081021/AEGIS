@@ -301,6 +301,7 @@ function Application() {
     page: r.page,
     params: r.params,
     epoch,
+    privateReadEpoch: feed.privateReadEpoch,
     refresh: update,
     navigate,
   };

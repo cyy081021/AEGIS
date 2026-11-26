@@ -74,3 +74,7 @@ C.0 将 Core-A.3 的准备记录与 Core-B 显式会话接通，基线及五条�
 ## 已签批的 Core-R.1
 
 [ADR 0013](adr/0013-research-profile-boundaries.md)批准公共契约的加法演进。固定本地实验的来源和复测先经工程验收，下一步协调 C.1 的快照与实际输入账本，待真实提交出现再安排交叉迁移。具名独立审阅、C.3 检索和回答质量验收另行保留。[本阶段准入结论](VERIFICATION-CORE-R1.md)
+
+## Core-C.2 实施记录
+
+已按 [Core-C 路线](core/CORE_C_IMPLEMENTATION_PLAN.md)完成普通资料的历史管理与私有重用切片。C.3 的输入应同时保留未压缩、压缩与实际回答，分开评估来源保留和答案正确性。[C.2 设计](core/CORE_C2_DESIGN.md) · [验收](VERIFICATION-CORE-C2.md)

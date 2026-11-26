@@ -10,6 +10,7 @@ import (
 	"net/http"
 	"strconv"
 
+	"github.com/cyy081021/AEGIS/internal/coreb"
 	"github.com/cyy081021/AEGIS/internal/platform"
 )
 
@@ -34,7 +35,7 @@ func conversationHistory(db *sql.DB, messages bool) endpoint {
 			return nil, platform.ErrInvalid
 		}
 		ctx := r.Context()
-		tx, err := db.BeginTx(ctx, nil)
+		tx, err := db.BeginTx(ctx, &sql.TxOptions{Isolation: sql.LevelRepeatableRead})
 		if err != nil {
 			return nil, err
 		}
@@ -42,10 +43,10 @@ func conversationHistory(db *sql.DB, messages bool) endpoint {
 		if err = privateConversation(ctx, tx, project, id); err != nil {
 			return nil, err
 		}
-		query := `SELECT id,json_build_object('id',id,'user_seq',user_seq,'state',state,'provider',provider,'model',model,'input_sha256',input_sha256,'finished_at',finished_at)
+		query := `SELECT id,user_seq,json_build_object('id',id,'user_seq',user_seq,'state',state,'provider',provider,'model',model,'input_sha256',input_sha256,'finished_at',finished_at)
    FROM coreb_invocations WHERE project_id=$1 AND conversation_id=$2 AND id>$3 ORDER BY id LIMIT $4`
 		if messages {
-			query = `SELECT seq,json_build_object('seq',seq,'role',role,'content',content,'created_at',created_at)
+			query = `SELECT seq,seq,json_build_object('seq',seq,'role',role,'content',content,'created_at',created_at)
     FROM coreb_messages WHERE project_id=$1 AND conversation_id=$2 AND seq>$3 ORDER BY seq LIMIT $4`
 		}
 		rows, err := tx.QueryContext(ctx, query, project, id, after, limit+1)
@@ -54,12 +55,12 @@ func conversationHistory(db *sql.DB, messages bool) endpoint {
 		}
 		defer rows.Close()
 		items := []json.RawMessage{}
-		var last int64
+		var last, through int64
 		var next any
 		for rows.Next() {
-			var cursor int64
+			var cursor, seq int64
 			var item json.RawMessage
-			if err = rows.Scan(&cursor, &item); err != nil {
+			if err = rows.Scan(&cursor, &seq, &item); err != nil {
 				return nil, err
 			}
 			if len(items) == limit {
@@ -67,13 +68,20 @@ func conversationHistory(db *sql.DB, messages bool) endpoint {
 				break
 			}
 			items = append(items, item)
-			last = cursor
+			last, through = cursor, seq
 		}
 		if err = rows.Err(); err != nil {
 			return nil, err
 		}
 		if err = rows.Close(); err != nil {
 			return nil, err
+		}
+		// Prefixes preceding the first imported source remain independently readable.
+		// Use the same snapshot for authorization and the selected message page.
+		if through > 0 {
+			if err = coreb.CheckConversationHistoryAccess(ctx, tx, project, id, through); err != nil {
+				return nil, err
+			}
 		}
 		return map[string]any{"contract_version": 1, "items": items, "next_after": next}, tx.Commit()
 	}
@@ -159,6 +167,9 @@ func registerConversationLedger(add routeAdder, db *sql.DB) {
 		if err != nil {
 			return nil, err
 		}
+		if err = coreb.CheckInvocationHistoryAccess(ctx, tx, p, id); err != nil {
+			return nil, err
+		}
 		out := map[string]any{"contract_version": 1, "id": id, "conversation_id": conv, "user_seq": seq, "state": state, "input_sha256": hash,
 			"effective_messages": json.RawMessage(messages), "effective_messages_utf8": messages, "source_refs": refs, "provider": provider, "model": model, "context_digest": sourceDigest}
 		if !json.Valid([]byte(messages)) {
@@ -231,6 +242,23 @@ func registerConversationLedger(add routeAdder, db *sql.DB) {
 				}
 				out["provider_outcome"] = outcome
 			}
+		}
+		if err = describeLifecycleOutput(ctx, tx, p, id, out); err != nil {
+			return nil, err
+		}
+		grants, err := coreb.HistoryReferences(ctx, tx, p, id)
+		if err != nil {
+			return nil, err
+		}
+		if len(grants) > 0 {
+			out["history_grants"] = grants
+		}
+		history, err := coreb.HistoryLedger(ctx, tx, p, conv, id)
+		if err != nil {
+			return nil, err
+		}
+		if history != nil {
+			out["history_compression"] = history
 		}
 		return out, tx.Commit()
 	})

@@ -149,10 +149,19 @@ func (p *diskPreparedBlob) Commit() error {
 }
 
 func (b DiskBlobStore) ReadTo(ctx context.Context, key string, length int64, expected []byte, dst io.Writer) error {
-	if !blobKeyPattern.MatchString(key) || length < 0 || dst == nil {
+	if dst == nil {
 		return platform.ErrInvalid
 	}
+	if !blobKeyPattern.MatchString(key) || len(expected) != sha256.Size || hex.EncodeToString(expected) != key || length < 0 {
+		return fmt.Errorf("%w: invalid immutable object reference", ErrIntegrity)
+	}
 	f, err := os.Open(filepath.Join(b.Directory, key[:2], key+".blob"))
+	if errors.Is(err, os.ErrNotExist) {
+		if rootErr := checkPrivateDir(b.Directory); rootErr != nil {
+			return rootErr
+		}
+		return fmt.Errorf("%w: %w", ErrIntegrity, err)
+	}
 	if err != nil {
 		return err
 	}
@@ -162,15 +171,18 @@ func (b DiskBlobStore) ReadTo(ctx context.Context, key string, length int64, exp
 		return err
 	}
 	if !info.Mode().IsRegular() || info.Size() != length {
-		return errors.New("artifact: external blob length mismatch")
+		return fmt.Errorf("%w: external blob length mismatch", ErrIntegrity)
 	}
 	h := sha256.New()
 	n, err := io.CopyN(h, ctxReader{ctx: ctx, r: f}, length)
+	if err != nil && length > 0 && (errors.Is(err, io.EOF) || errors.Is(err, io.ErrUnexpectedEOF)) {
+		return fmt.Errorf("%w: truncated object: %w", ErrIntegrity, err)
+	}
 	if err != nil && !(length == 0 && errors.Is(err, io.EOF)) {
 		return err
 	}
 	if n != length || !equalBytes(h.Sum(nil), expected) || hex.EncodeToString(h.Sum(nil)) != key {
-		return errors.New("artifact: external blob checksum mismatch")
+		return fmt.Errorf("%w: external blob checksum mismatch", ErrIntegrity)
 	}
 	if _, err = f.Seek(0, io.SeekStart); err != nil {
 		return err
@@ -223,7 +235,7 @@ func OpenStore(ctx context.Context, db *sql.DB, dir string, maxBytes, projectByt
 	s := Store{DB: db, MaxBlobBytes: maxBytes, ProjectBlobBytes: projectBytes}
 	if dir == "" {
 		var refs int
-		if err := db.QueryRowContext(ctx, `SELECT count(*) FROM artifact_blob_versions WHERE backend='file_sha256'`).Scan(&refs); err != nil {
+		if err := db.QueryRowContext(ctx, `SELECT count(*) FROM corec2_blob_inventory WHERE backend='file_sha256'`).Scan(&refs); err != nil {
 			return Store{}, err
 		}
 		if refs > 0 {
@@ -261,7 +273,7 @@ func OpenStore(ctx context.Context, db *sql.DB, dir string, maxBytes, projectByt
 		}
 	} else if errors.Is(readErr, os.ErrNotExist) {
 		var refs int
-		if err = tx.QueryRowContext(ctx, `SELECT count(*) FROM artifact_blob_versions WHERE backend='file_sha256'`).Scan(&refs); err != nil {
+		if err = tx.QueryRowContext(ctx, `SELECT count(*) FROM corec2_blob_inventory WHERE backend='file_sha256'`).Scan(&refs); err != nil {
 			return Store{}, err
 		}
 		if refs > 0 || len(entries) > 0 {
@@ -308,7 +320,7 @@ func (s Store) ReconcileBlobs(ctx context.Context) (ReconcileReport, error) {
 	if err != nil || strings.TrimSpace(string(data)) != s.BlobStoreID {
 		return out, errors.New("artifact: blob directory identity mismatch")
 	}
-	rows, err := tx.QueryContext(ctx, `SELECT b.storage_key,b.byte_length,b.sha256,v.sha256 FROM artifact_blob_versions b JOIN artifact_versions v USING(project_id,artifact_id,version) WHERE b.backend='file_sha256' ORDER BY b.storage_key`)
+	rows, err := tx.QueryContext(ctx, `SELECT storage_key,byte_length,sha256,version_sha256 FROM corec2_blob_inventory WHERE backend='file_sha256' ORDER BY storage_key`)
 	if err != nil {
 		return out, err
 	}
@@ -420,39 +432,8 @@ func WithExclusiveBlobLock(ctx context.Context, db *sql.DB, fn func() error) err
 }
 
 func streamToDisk(ctx context.Context, tx *sql.Tx, s Store, project, id, material int64, name string, version int64, filename string, src io.Reader, max int64) (Metadata, error) {
-	if _, err := tx.ExecContext(ctx, `SELECT pg_advisory_xact_lock_shared($1)`, blobMaintenanceLock); err != nil {
-		return Metadata{}, err
-	}
-	quotaKey := fmt.Sprintf("aegis:blob-quota:%d", project)
-	if _, err := tx.ExecContext(ctx, `SELECT pg_advisory_xact_lock(hashtextextended($1,0))`, quotaKey); err != nil {
-		return Metadata{}, err
-	}
-	if s.ProjectBlobBytes > 0 {
-		var used int64
-		if err := tx.QueryRowContext(ctx, `SELECT coalesce(sum(byte_length),0) FROM artifact_blob_versions WHERE project_id=$1`, project).Scan(&used); err != nil {
-			return Metadata{}, err
-		}
-		remaining := s.ProjectBlobBytes - used
-		if remaining <= 0 {
-			return Metadata{}, platform.ErrInvalid
-		}
-		if max > remaining {
-			max = remaining
-		}
-	}
-	if s.BlobStore == nil {
-		return Metadata{}, errors.New("artifact: external blob store is not configured")
-	}
-	prepared, err := s.BlobStore.Prepare(ctx, src, max)
+	obj, err := s.PutBlobTx(ctx, tx, project, src, max)
 	if err != nil {
-		return Metadata{}, err
-	}
-	defer prepared.Abort()
-	obj := prepared.Object()
-	if obj.ByteLength < 0 || obj.ByteLength > max || !blobKeyPattern.MatchString(obj.Key) || len(obj.SHA256) != sha256.Size || hex.EncodeToString(obj.SHA256) != obj.Key {
-		return Metadata{}, errors.New("artifact: invalid prepared blob metadata")
-	}
-	if err = prepared.Commit(); err != nil {
 		return Metadata{}, err
 	}
 	var at time.Time
@@ -463,6 +444,54 @@ func streamToDisk(ctx context.Context, tx *sql.Tx, s Store, project, id, materia
 		return Metadata{}, err
 	}
 	return Metadata{ID: id, ProjectID: project, MaterialID: material, Name: name, Filename: filename, Version: version, SHA256: obj.Key, ByteLength: int(obj.ByteLength), CreatedAt: at, StorageBackend: "file_sha256", StorageKey: obj.Key}, nil
+}
+
+// PutBlobTx publishes verified content under shared maintenance and project
+// quota locks. The caller registers the authorization-scoped manifest in this
+// transaction. Reconciliation removes objects left by an aborted transaction.
+func (s Store) PutBlobTx(ctx context.Context, tx *sql.Tx, project int64, src io.Reader, max int64) (BlobObject, error) {
+	if project <= 0 || tx == nil || src == nil || max <= 0 {
+		return BlobObject{}, platform.ErrInvalid
+	}
+	if s.MaxBlobBytes > 0 && max > s.MaxBlobBytes {
+		max = s.MaxBlobBytes
+	}
+	if _, err := tx.ExecContext(ctx, `SELECT pg_advisory_xact_lock_shared($1)`, blobMaintenanceLock); err != nil {
+		return BlobObject{}, err
+	}
+	quotaKey := fmt.Sprintf("aegis:blob-quota:%d", project)
+	if _, err := tx.ExecContext(ctx, `SELECT pg_advisory_xact_lock(hashtextextended($1,0))`, quotaKey); err != nil {
+		return BlobObject{}, err
+	}
+	if s.ProjectBlobBytes > 0 {
+		var used int64
+		if err := tx.QueryRowContext(ctx, `SELECT coalesce(sum(byte_length),0) FROM corec2_blob_inventory WHERE project_id=$1`, project).Scan(&used); err != nil {
+			return BlobObject{}, err
+		}
+		remaining := s.ProjectBlobBytes - used
+		if remaining <= 0 {
+			return BlobObject{}, platform.ErrInvalid
+		}
+		if max > remaining {
+			max = remaining
+		}
+	}
+	if s.BlobStore == nil {
+		return BlobObject{}, errors.New("artifact: external blob store is not configured")
+	}
+	prepared, err := s.BlobStore.Prepare(ctx, src, max)
+	if err != nil {
+		return BlobObject{}, err
+	}
+	defer prepared.Abort()
+	obj := prepared.Object()
+	if obj.ByteLength < 0 || obj.ByteLength > max || !blobKeyPattern.MatchString(obj.Key) || len(obj.SHA256) != sha256.Size || hex.EncodeToString(obj.SHA256) != obj.Key {
+		return BlobObject{}, errors.New("artifact: invalid prepared blob metadata")
+	}
+	if err = prepared.Commit(); err != nil {
+		return BlobObject{}, err
+	}
+	return obj, nil
 }
 
 func ensurePrivateDir(path string) error {

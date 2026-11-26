@@ -1,0 +1,24 @@
+package server
+
+import (
+	"net/http"
+
+	"github.com/cyy081021/AEGIS/internal/coreb"
+)
+
+func registerHistoryReuse(add routeAdder, store coreb.Store) {
+	const base = "/v1/projects/{project}/conversations/{conversation}/history-grants"
+	add("POST "+base, 201, func(r *http.Request) (any, error) {
+		var q coreb.HistoryGrantRequest
+		if err := decode(r, &q); err != nil {
+			return nil, err
+		}
+		return store.GrantHistory(r.Context(), pathID(r, "project"), pathID(r, "conversation"), q)
+	})
+	add("GET "+base+"/{grant}", 200, func(r *http.Request) (any, error) {
+		return store.ReadHistoryGrant(r.Context(), pathID(r, "project"), pathID(r, "conversation"), pathID(r, "grant"))
+	})
+	add("DELETE "+base+"/{grant}", 200, func(r *http.Request) (any, error) {
+		return store.RevokeHistoryGrant(r.Context(), pathID(r, "project"), pathID(r, "conversation"), pathID(r, "grant"))
+	})
+}

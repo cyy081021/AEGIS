@@ -59,7 +59,7 @@ func CheckCoreC1(ctx context.Context, db *sql.DB) error {
 
 func checkC1(ctx context.Context, q bindingsQueryer) error {
 	var valid bool
-	err := q.QueryRowContext(ctx, `SELECT (SELECT count(*)=1 AND min(version)=2 FROM fixed_context_schema)
+	err := q.QueryRowContext(ctx, `SELECT (SELECT count(*)=1 AND min(version) IN (2,3) FROM fixed_context_schema)
         AND to_regclass('fixed_context_source_members') IS NOT NULL
         AND to_regclass('fixed_context_v2_digest') IS NOT NULL
         AND NOT EXISTS (SELECT FROM unnest(ARRAY['fixed_context_snapshots','materials','artifact_versions','graph_node_versions']) parent

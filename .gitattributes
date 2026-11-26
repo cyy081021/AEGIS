@@ -68,3 +68,8 @@ docs/verification/core-c1/** -text whitespace=trailing-space,cr-at-eol
 docs/verification/core-c1/**/*.log -whitespace
 docs/verification/core-c1/**/*.png binary
 docs/verification/core-c1/**/*.zip binary
+
+integration/*c2*.py text eol=lf
+docs/verification/core-c2/** -text whitespace=trailing-space,cr-at-eol
+docs/verification/core-c2/**/*.log -whitespace
+docs/verification/core-c2/**/*.png binary

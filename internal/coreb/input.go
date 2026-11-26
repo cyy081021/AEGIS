@@ -11,11 +11,16 @@ import (
 	"github.com/cyy081021/AEGIS/internal/agentruntime"
 )
 
-func prepareMessages(ctx context.Context, tx *sql.Tx, p, conversation, userSeq int64, system, userData string, budget int, v2 bool) ([]byte, string, error) {
+func prepareMessages(ctx context.Context, tx *sql.Tx, p, conversation, userSeq int64, system, userData string, budget int, v2 bool, h historySelection) ([]byte, string, error) {
 	msgs := []agentruntime.Message{{Role: "system", Content: system}}
+	var through int64
+	if h.local != nil {
+		through = h.local.ThroughSeq
+		msgs = append(msgs, agentruntime.Message{Role: "user", Content: h.local.Content})
+	}
 	rows, err := tx.QueryContext(ctx, `SELECT m.role,m.content,coalesce(i.user_data,'') FROM coreb_messages m
  LEFT JOIN coreb_invocations i ON(i.project_id,i.conversation_id,i.user_seq)=(m.project_id,m.conversation_id,m.seq)
- WHERE m.project_id=$1 AND m.conversation_id=$2 AND m.seq<$3 AND (NOT $4 OR m.role='assistant' OR i.state='succeeded') ORDER BY m.seq`, p, conversation, userSeq, v2)
+ WHERE m.project_id=$1 AND m.conversation_id=$2 AND m.seq<$3 AND m.seq>$5 AND (NOT $4 OR m.role='assistant' OR i.state='succeeded') ORDER BY m.seq`, p, conversation, userSeq, v2, through)
 	if err != nil {
 		return nil, "", err
 	}
@@ -41,6 +46,9 @@ func prepareMessages(ctx context.Context, tx *sql.Tx, p, conversation, userSeq i
 		return nil, "", err
 	}
 	rows.Close()
+	if h.imported != nil {
+		msgs = append(msgs, *h.imported)
+	}
 	if userData != "" {
 		msgs, err = appendSourceData(msgs, userData, v2)
 		if err != nil {

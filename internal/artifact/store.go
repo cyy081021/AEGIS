@@ -17,6 +17,11 @@ import (
 
 const MaxBytes = 1 << 20
 
+// ErrIntegrity means evidence for an immutable, registered source is demonstrably
+// missing or differs from its manifest. Transient I/O and authorization errors
+// remain distinct so callers do not permanently reject healthy source bindings.
+var ErrIntegrity = errors.New("artifact integrity failure")
+
 type Store struct {
 	DB               *sql.DB
 	BlobStore        BlobStore
@@ -243,7 +248,7 @@ func (s Store) Get(ctx context.Context, project, id, version int64) (Version, er
 		out.Content = make([]byte, 0, out.ByteLength)
 		versionSHA, decodeErr := hex.DecodeString(out.SHA256)
 		if decodeErr != nil || len(versionSHA) != sha256.Size || !equalBytes(versionSHA, manifestSHA) {
-			return Version{}, errors.New("artifact: blob manifest checksum mismatch")
+			return Version{}, fmt.Errorf("%w: blob manifest checksum mismatch", ErrIntegrity)
 		}
 		if backend == "file_sha256" {
 			if s.BlobDir == "" {
@@ -252,7 +257,7 @@ func (s Store) Get(ctx context.Context, project, id, version int64) (Version, er
 			var body bytes.Buffer
 			expected, err := hex.DecodeString(out.SHA256)
 			if err != nil || len(expected) != sha256.Size {
-				return Version{}, errors.New("artifact: invalid stored digest")
+				return Version{}, fmt.Errorf("%w: invalid stored digest", ErrIntegrity)
 			}
 			if s.BlobStore == nil {
 				return Version{}, errors.New("artifact: external blob store is not configured")
@@ -284,7 +289,7 @@ func (s Store) Get(ctx context.Context, project, id, version int64) (Version, er
 			}
 			if no != index || count+int64(len(chunk)) > length.Int64 {
 				rows.Close()
-				return Version{}, errors.New("artifact: invalid blob chunks")
+				return Version{}, fmt.Errorf("%w: invalid blob chunks", ErrIntegrity)
 			}
 			out.Content = append(out.Content, chunk...)
 			_, _ = h.Write(chunk)
@@ -297,13 +302,13 @@ func (s Store) Get(ctx context.Context, project, id, version int64) (Version, er
 		}
 		rows.Close()
 		if count != length.Int64 || fmt.Sprintf("%x", h.Sum(nil)) != out.SHA256 {
-			return Version{}, errors.New("artifact: stored content checksum mismatch")
+			return Version{}, fmt.Errorf("%w: stored content checksum mismatch", ErrIntegrity)
 		}
 	}
 	out.ByteLength = len(out.Content)
 	sum := sha256.Sum256(out.Content)
 	if fmt.Sprintf("%x", sum[:]) != out.SHA256 {
-		return Version{}, errors.New("artifact: stored content checksum mismatch")
+		return Version{}, fmt.Errorf("%w: stored content checksum mismatch", ErrIntegrity)
 	}
 	if err = tx.Commit(); err != nil {
 		return Version{}, err

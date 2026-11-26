@@ -25,6 +25,12 @@ type dispatchContract struct {
 // call (including one recovered from disk) has acquired its invocation owner lock.
 func (s Store) preflight(ctx context.Context, tx *sql.Tx, p pending, input []byte, provider, model string, count int) (dispatchContract, string, error) {
 	var d dispatchContract
+	if reason, err := s.verifyWireImport(ctx, tx, p, input, count); err != nil || reason != "" {
+		return d, reason, err
+	}
+	if reason, err := s.verifyDispatchHistory(ctx, tx, p, input); err != nil || reason != "" {
+		return d, reason, err
+	}
 	var version int
 	var raw, r []byte
 	var pinned sql.NullString
@@ -105,11 +111,6 @@ func rejectPrepared(ctx context.Context, tx *sql.Tx, p pending, reason string) e
 	}
 	return tx.Commit()
 }
-func recordResponse(ctx context.Context, tx *sql.Tx, p pending, reply agentruntime.ContractReply) error {
-	_, err := tx.ExecContext(ctx, `UPDATE coreb_invocations SET raw_result=$3,provider_prompt_tokens=$4 WHERE project_id=$1 AND id=$2`, p.project, p.invocation, reply.Envelope, reply.PromptTokens)
-	return err
-}
-
 func requestHash(payload []byte) string {
 	return fmt.Sprintf("%x", sha256.Sum256(payload))
 }

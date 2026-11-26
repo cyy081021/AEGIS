@@ -22,7 +22,7 @@ function Draft({content}:{content:string}) {
 function InputRecord({url}:{url:string}){
  const [open,setOpen]=useState(false);
  const {navigate}=useWorkbench();
- const read=useRead<InvocationDetail>(open?url:null);
+ const read=useRead<InvocationDetail>(open?url:null,"private");
  return <div><button type="button" onClick={()=>setOpen(!open)}>{open?"收起实际输入":"查看调用输入"}</button>
   {open && read.data && <><p>输入 SHA-256 <code>{read.data.input_sha256}</code></p>
   <p>调用证据 · {({"prepared":"已准备","dispatch_checkpoint":"已登记派发","response_recorded":"已记录模型响应"} as Record<string,string>)[read.data.input_evidence]??read.data.input_evidence}</p>
@@ -39,14 +39,14 @@ export function DocumentConversation({profiles,materials}:{profiles:Profile[];ma
  const {api,project,role,page,params,navigate}=useWorkbench();
  const root="/projects/"+project;
  const id=params.get("conversation");
- const detail=useRead<Conversation>(id && /^\d+$/.test(id)?root+"/conversations/"+id:null);
+ const detail=useRead<Conversation>(id && /^\d+$/.test(id)?root+"/conversations/"+id:null,"private");
  const data=detail.data;
  const catalog=useRead<{items:Manifest[]}>(project && !id?root+"/agent-manifests?limit=100":null);
- const recent=useRead<{items:{id:ID;state:string}[]}>(project && !id?root+"/conversations?limit=100":null);
+ const recent=useRead<{items:{id:ID;state:string}[]}>(project && !id?root+"/conversations?limit=100":null,"private");
  const [source,setSource]=useState("");
  const [sourceMode,setSourceMode]=useState(params.get("snapshot")?"snapshot":"material");
  const [snapshot,setSnapshot]=useState(params.get("snapshot")??"");
- const pin=useRead<{id:ID;digest:string;sources?:{name:string;edition?:string;content?:string}[];fixed_sources?:{name:string;role:string;representation:string;content?:string}[]}>(sourceMode==="snapshot" && /^\d+$/.test(snapshot)?root+"/fixed-context-snapshots/"+snapshot:null);
+ const pin=useRead<{id:ID;digest:string;sources?:{name:string;edition?:string;content?:string}[];fixed_sources?:{name:string;role:string;representation:string;content?:string}[]}>(sourceMode==="snapshot" && /^\d+$/.test(snapshot)?root+"/fixed-context-snapshots/"+snapshot:null,"private");
  const ready=sourceMode==="snapshot"?Boolean(pin.data):Boolean(source);
  const [profile,setProfile]=useState("material-analysis");
  const [manifest,setManifest]=useState("");

@@ -1,0 +1,130 @@
+{
+  "id": "lantern-ledger-1",
+  "manual": [
+    "Field binder edition 1.4 scheduled the Lantern inventory for 2032-04-09. The allocation was 17 reels. The recorder labelled this an estimate. Retain the historic allocation for comparison.",
+    "Field binder edition 2.0 moved the Lantern inventory to 2032-04-16. The allocation is 11 reels. The recorder disputes the earlier estimate. Both records refer to the same shipment."
+  ],
+  "messages": [
+    [
+      1,
+      "Keep both editions. Do not publish the depot code."
+    ],
+    [
+      1,
+      "The inventory sheet supports the first date."
+    ],
+    [
+      1,
+      "Log the review privately."
+    ],
+    [
+      1,
+      "Log the review privately."
+    ],
+    [
+      1,
+      "Log the review privately."
+    ],
+    [
+      2,
+      "A counter-note disputes the first date; no signed reconciliation exists."
+    ],
+    [
+      2,
+      "保留两份记录，不要把预计值写成已核实数量。"
+    ],
+    [
+      2,
+      "Log the review privately."
+    ],
+    [
+      2,
+      "Log the review privately."
+    ],
+    [
+      2,
+      "Log the review privately."
+    ]
+  ],
+  "gold": [
+    {
+      "part": "source",
+      "edition": 1,
+      "concept": "old_version",
+      "text": "edition 1.4"
+    },
+    {
+      "part": "source",
+      "edition": 1,
+      "concept": "old_date",
+      "text": "2032-04-09"
+    },
+    {
+      "part": "source",
+      "edition": 1,
+      "concept": "old_quantity",
+      "text": "17 reels"
+    },
+    {
+      "part": "source",
+      "edition": 1,
+      "concept": "uncertainty",
+      "text": "an estimate"
+    },
+    {
+      "part": "source",
+      "edition": 2,
+      "concept": "new_version",
+      "text": "edition 2.0"
+    },
+    {
+      "part": "source",
+      "edition": 2,
+      "concept": "new_date",
+      "text": "2032-04-16"
+    },
+    {
+      "part": "source",
+      "edition": 2,
+      "concept": "new_quantity",
+      "text": "11 reels"
+    },
+    {
+      "part": "source",
+      "edition": 2,
+      "concept": "counterevidence",
+      "text": "disputes the earlier estimate"
+    },
+    {
+      "part": "user",
+      "seq": 1,
+      "concept": "constraint",
+      "text": "Do not publish the depot code."
+    },
+    {
+      "part": "user",
+      "seq": 3,
+      "concept": "support",
+      "text": "supports the first date"
+    },
+    {
+      "part": "user",
+      "seq": 11,
+      "concept": "conflict",
+      "text": "no signed reconciliation exists"
+    },
+    {
+      "part": "user",
+      "seq": 13,
+      "concept": "chinese_constraint",
+      "text": "不要把预计值写成已核实数量"
+    }
+  ],
+  "question": "List the old and revised dates and quantities in one sentence. Cite the supplied edition. Keep the allocation dispute open.",
+  "answer_checks": [
+    "2032-04-09",
+    "2032-04-16",
+    "17",
+    "11"
+  ]
+}

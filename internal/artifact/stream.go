@@ -232,7 +232,7 @@ func (s Store) StreamToTx(ctx context.Context, tx *sql.Tx, project, id, version 
 	}
 	if length == -1 {
 		if len(inline) > MaxBytes || !equalBytes(sha256Bytes(inline), versionSum) {
-			return Metadata{}, errors.New("artifact: stored content checksum mismatch")
+			return Metadata{}, fmt.Errorf("%w: stored content checksum mismatch", ErrIntegrity)
 		}
 		if _, err = dst.Write(inline); err != nil {
 			return Metadata{}, err
@@ -242,10 +242,10 @@ func (s Store) StreamToTx(ctx context.Context, tx *sql.Tx, project, id, version 
 		return out, nil
 	}
 	if length < 0 || (backend == "pg_chunks" && length > StreamMaxBytes) || len(expected) != sha256.Size {
-		return Metadata{}, errors.New("artifact: invalid blob metadata")
+		return Metadata{}, fmt.Errorf("%w: invalid blob metadata", ErrIntegrity)
 	}
 	if !equalBytes(expected, versionSum) {
-		return Metadata{}, errors.New("artifact: blob manifest checksum mismatch")
+		return Metadata{}, fmt.Errorf("%w: blob manifest checksum mismatch", ErrIntegrity)
 	}
 	if backend == "file_sha256" {
 		if s.BlobDir == "" {
@@ -282,7 +282,7 @@ func (s Store) StreamToTx(ctx context.Context, tx *sql.Tx, project, id, version 
 		}
 		if no != index || len(data) == 0 || len(data) > streamChunkSize || (seen+int64(len(data)) < length && len(data) != streamChunkSize) {
 			rows.Close()
-			return Metadata{}, errors.New("artifact: invalid blob chunks")
+			return Metadata{}, fmt.Errorf("%w: invalid blob chunks", ErrIntegrity)
 		}
 		_, _ = h.Write(data)
 		seen += int64(len(data))
@@ -294,7 +294,7 @@ func (s Store) StreamToTx(ctx context.Context, tx *sql.Tx, project, id, version 
 	}
 	rows.Close()
 	if seen != length || !equalBytes(h.Sum(nil), expected) {
-		return Metadata{}, errors.New("artifact: stored content checksum mismatch")
+		return Metadata{}, fmt.Errorf("%w: stored content checksum mismatch", ErrIntegrity)
 	}
 	rows, err = tx.QueryContext(ctx, `SELECT data FROM artifact_blob_chunks WHERE project_id=$1 AND artifact_id=$2 AND version=$3 ORDER BY chunk_no`, project, id, version)
 	if err != nil {

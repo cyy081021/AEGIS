@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:aegis:core-c2:fixed-projection:1",
+  "title": "Explicit registered document fact or review source",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["kind","id","version","origin","role","representation","original_sha256"],
+  "properties": {
+    "kind": {"enum":["fact","review"]},
+    "id": {"type":"string","pattern":"^[1-9][0-9]*$"},
+    "version": {"type":"integer","minimum":1},
+    "origin": {"const":"explicit"},
+    "role": {"type":"string","pattern":"^[a-z][a-z0-9_-]{0,63}$"},
+    "representation": {"enum":["original_excerpt","metadata"]},
+    "original_sha256": {"$ref":"#/$defs/sha"},
+    "range": {
+      "type":"object","additionalProperties":false,"required":["start","end"],
+      "properties":{"start":{"type":"integer","minimum":0},"end":{"type":"integer","minimum":1}}
+    },
+    "excerpt_sha256": {"$ref":"#/$defs/sha"}
+  },
+  "$defs": {"sha":{"type":"string","pattern":"^[0-9a-f]{64}$"}},
+  "if": {"properties":{"representation":{"const":"original_excerpt"}}},
+  "then": {"required":["range","excerpt_sha256"]},
+  "else": {"not":{"anyOf":[{"required":["range"]},{"required":["excerpt_sha256"]}]}}
+}

@@ -23,7 +23,7 @@ from core_r1_faults import Service
 
 
 @contextmanager
-def recording_relay(native):
+def recording_relay(native, fixture_reply=None):
     calls, timings = [], []
     gate = dict(mode="native", entered=threading.Event(), release=threading.Event())
     upstream = native[:-len(CHAT)]
@@ -45,11 +45,14 @@ def recording_relay(native):
             if self.path == CHAT:
                 rec = {"mode":mode,"request_utf8":payload.decode(),"request_sha256":sha(payload)}
                 calls.append(rec)
-            if mode=="pause":
+            if mode in ("pause","pause_fixture"):
                 gate["entered"].set()
                 assert gate["release"].wait(35)
             try:
-                if mode in ("refusal","invalid"):
+                if mode in ("fixture", "pause_fixture") and fixture_reply is not None:
+                    body = fixture_reply(json.loads(payload))
+                    status = 200
+                elif mode in ("refusal","invalid"):
                     message = {"refusal":"Fixture refusal."} if mode=="refusal" else {"content":'{"summary":"wrong schema","citations":[99]}'}
                     body=json.dumps({"model":"aegis-synthetic","choices":[{"finish_reason":"stop","message":message}]}).encode()
                     status=200

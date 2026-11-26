@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { LifecycleView, type LifecycleDetail } from "./InvocationLifecycle";
 import { Panel, useRead, useWorkbench } from "./shared";
 
 type Span = { start: number; end: number };
@@ -12,7 +13,7 @@ type Report = {
   model: string; tokenizer_ref: string; template_sha256: string;
   segments: {index: number; role: string; bytes: number; standalone_content_tokens: number}[];
 };
-export type CapacityDetail = {
+export type CapacityDetail = LifecycleDetail & {
   capacity?: Report; capacity_status?: string; provider_prompt_tokens?: number | null; budget_plan?: Choice[];
 };
 const span = (s?: Span) => s ? `[${s.start}, ${s.end})` : "—";
@@ -43,6 +44,7 @@ export function CapacityView({record}:{record:CapacityDetail}) {
         #{s.snapshot_ordinal} {s.role} · {s.representation} · {s.required?"必要":"可选"} · {s.status==="selected"?`已选入，引用 ${s.citation_index}`:s.status==="shortened_optional_budget"?`因预算保留前段，引用 ${s.citation_index}`:s.status==="omitted_optional_budget"?"因预算省略":s.status}
         <div>原范围 {span(s.original_range)} · 保留范围 {span(s.retained_range)}</div>
       </li>)}</ul></details>:null}
+    <LifecycleView record={record}/>
   </section>;
 }
 
@@ -50,7 +52,7 @@ export function InvocationInspector() {
   const {project,params,navigate}=useWorkbench();
   const id=params.get("invocation")??"";
   const [input,setInput]=useState(id);
-  const record=useRead<CapacityDetail & {input_sha256:string;input_evidence:string}>(/^\d+$/.test(id)&&project?`/projects/${project}/invocations/${id}`:null);
+  const record=useRead<CapacityDetail & {input_sha256:string;input_evidence:string}>(/^\d+$/.test(id)&&project?`/projects/${project}/invocations/${id}`:null,"private");
   return <Panel title="模型调用输入">
     <form className="row" onSubmit={e=>{e.preventDefault();if (/^\d+$/.test(input)) navigate("context",{invocation:input});}}>
       <label>模型调用编号<input inputMode="numeric" required pattern="[0-9]+" value={input} onChange={e=>setInput(e.target.value)}/></label>

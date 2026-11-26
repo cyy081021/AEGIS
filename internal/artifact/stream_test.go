@@ -57,7 +57,7 @@ func TestDiskBlobPrepareCommitAndVerify(t *testing.T) {
 		t.Fatal(err)
 	}
 	var damaged bytes.Buffer
-	if err = store.ReadTo(context.Background(), obj.Key, obj.ByteLength, obj.SHA256, &damaged); err == nil || damaged.Len() != 0 {
+	if err = store.ReadTo(context.Background(), obj.Key, obj.ByteLength, obj.SHA256, &damaged); !errors.Is(err, ErrIntegrity) || damaged.Len() != 0 {
 		t.Fatalf("damaged object was written before verification: err=%v bytes=%d", err, damaged.Len())
 	}
 	if err = os.WriteFile(object, data, 0600); err != nil {
@@ -76,6 +76,13 @@ func TestDiskBlobPrepareCommitAndVerify(t *testing.T) {
 	if prepErr == nil {
 		tooLarge.Abort()
 		t.Fatal("oversized object accepted")
+	}
+	if err = os.Remove(object); err != nil {
+		t.Fatal(err)
+	}
+	err = store.ReadTo(context.Background(), obj.Key, obj.ByteLength, obj.SHA256, io.Discard)
+	if !errors.Is(err, ErrIntegrity) || !errors.Is(err, os.ErrNotExist) {
+		t.Fatalf("missing object: %v", err)
 	}
 }
 

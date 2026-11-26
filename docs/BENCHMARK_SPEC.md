@@ -120,3 +120,7 @@ python3 integration/benchmark_report.py
 ## Core-C.0 联调的测量边界
 
 本次复核显式来源、网络接收端消息、数据库恢复、浏览器交互及历史回归。G0–G8 保留原冻结策略及测量。单份手册的本地模型输入与输出可复算；回答质量的总体分母、无答案题及版本冲突将由 C.3 的独立协议采集。[阶段证据](VERIFICATION-CORE-C0.md) · [分期评测](core/CORE_C_IMPLEMENTATION_PLAN.md)
+
+## Core-C.2 配对信息保留
+
+两组从同一 C.1 历史出发，固定问题、资料版本及部署。最终请求按原生模板及 Tokenizer 复算，另行记录模型原始回答、服务进程资源和重复计数耗时。[冻结门槛](core/CORE_C2_DESIGN.md) · [配对结果](verification/core-c2/paired-measurements.json) · [金标及出处](verification/core-c2/summary-and-gold.json)

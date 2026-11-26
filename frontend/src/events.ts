@@ -34,6 +34,7 @@ export function useFeed(
     rows: AuditEvent[];
     status: string;
   }>({ scope: "", rows: [], status: "连接中" });
+  const [privacyEpoch, invalidatePrivate] = useState(0);
   const scope = key(actor, project);
   useEffect(() => {
     set({ scope, rows: [], status: project ? "连接中" : "未选择项目" });
@@ -43,17 +44,24 @@ export function useFeed(
     let cursor = "";
     let delay = 1500;
     const base = "/projects/" + project + "/events";
+    function disconnected() {
+      invalidatePrivate(n => n + 1);
+      set(f => ({scope, rows: f.scope === scope ? f.rows : [], status: "重连中"}));
+    }
+    window.addEventListener("offline", disconnected);
     async function tick() {
+      // An unresponsive event feed cannot confirm that private data is still visible.
+      const signal = AbortSignal.any([ac.signal, AbortSignal.timeout(10000)]);
       try {
         if (cursor === "") {
           const head = await api.get<{ last_event_id: string | number }>(
             base + "/head",
-            ac.signal,
+            signal,
           );
           const previous = sessionStorage.getItem(scope);
           const first = await api.get<RowPage<AuditEvent>>(
             base + "?sort=-id&limit=100",
-            ac.signal,
+            signal,
           );
           if (ac.signal.aborted) return;
           cursor =
@@ -69,10 +77,13 @@ export function useFeed(
         }
         const batch = await api.get<RowPage<AuditEvent>>(
           base + "?limit=50&after=" + cursor,
-          ac.signal,
+          signal,
         );
         if (ac.signal.aborted) return;
         if (batch.items.length) {
+          if (batch.items.some(e => e.action === "coreb.history.revoke" || e.action.startsWith("project.grant:"))) {
+            invalidatePrivate(n => n + 1);
+          }
           cursor = String(batch.items[batch.items.length - 1].id);
           set((f) => ({
             scope,
@@ -99,22 +110,20 @@ export function useFeed(
           revoked();
           return;
         }
-        set((f) => ({
-          scope,
-          rows: f.scope === scope ? f.rows : [],
-          status: "重连中",
-        }));
+        disconnected();
         delay = Math.min(Math.max(delay, 1000) * 2, 10000);
       }
       if (!ac.signal.aborted) timer = setTimeout(tick, delay);
     }
     void tick();
     return () => {
+      window.removeEventListener("offline", disconnected);
       ac.abort();
       clearTimeout(timer);
     };
   }, [api, actor, project, scope, changed, revoked]);
-  return feed.scope === scope
+  const current = feed.scope === scope
     ? feed
     : { scope, rows: [], status: project ? "连接中" : "未选择项目" };
+  return {...current, privateReadEpoch: current.status === "已连接" ? privacyEpoch : null};
 }

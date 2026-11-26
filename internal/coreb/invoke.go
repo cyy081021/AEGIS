@@ -122,7 +122,11 @@ func (s Store) invoke(ctx context.Context, p pending) {
 	}
 	var actorNow int64
 	actorErr := tx.QueryRowContext(ctx, `SELECT generation FROM project_member_epochs WHERE project_id=$1 AND actor=$2 AND present`, p.project, p.actor).Scan(&actorNow)
-	if errors.Is(e, platform.ErrForbidden) || errors.Is(capErr, platform.ErrForbidden) || actorErr != nil || modelNow != modelGen || capNow != capGen || actorNow != actorGen {
+	historyErr := CheckInvocationHistoryAccess(ctx, tx, p.project, p.invocation)
+	if historyErr != nil && !errors.Is(historyErr, platform.ErrForbidden) {
+		return
+	}
+	if historyErr != nil || errors.Is(e, platform.ErrForbidden) || errors.Is(capErr, platform.ErrForbidden) || actorErr != nil || modelNow != modelGen || capNow != capGen || actorNow != actorGen {
 		if _, err = tx.ExecContext(ctx, `UPDATE coreb_invocations SET state='revoked',finished_at=clock_timestamp() WHERE project_id=$1 AND id=$2 AND state='accepted'`, p.project, p.invocation); err == nil {
 			if err = platform.Audit(ctx, tx, p.project, "coreb.invocation.revoked", p.invocation); err == nil {
 				_ = tx.Commit()
@@ -167,7 +171,7 @@ func (s Store) invoke(ctx context.Context, p pending) {
 	var reply agentruntime.ContractReply
 	providerUnavailable := prov == nil || prov.Identity() != model
 	if dispatch.metered {
-		reply, callErr = dispatch.provider.Exchange(ctx, p.invocation, dispatch.payload, dispatch.pin, count)
+		reply, callErr = dispatch.provider.Exchange(ctx, p.invocation, dispatch.payload, dispatch.pin, count, s.Blobs.MaxBlobBytes)
 	} else if providerUnavailable {
 		callErr = errors.New("pinned provider unavailable")
 	} else {
@@ -204,7 +208,11 @@ func (s Store) invoke(ctx context.Context, p pending) {
 		return
 	}
 	actorErr = finish.QueryRowContext(finishCtx, `SELECT generation FROM project_member_epochs WHERE project_id=$1 AND actor=$2 AND present`, p.project, p.actor).Scan(&actorNow)
-	if errors.Is(e, platform.ErrForbidden) || errors.Is(capErr, platform.ErrForbidden) || actorErr != nil || modelNow != modelGen || capNow != capGen || actorNow != actorGen {
+	historyErr = CheckInvocationHistoryAccess(finishCtx, finish, p.project, p.invocation)
+	if historyErr != nil && !errors.Is(historyErr, platform.ErrForbidden) {
+		return
+	}
+	if historyErr != nil || errors.Is(e, platform.ErrForbidden) || errors.Is(capErr, platform.ErrForbidden) || actorErr != nil || modelNow != modelGen || capNow != capGen || actorNow != actorGen {
 		if _, err = finish.ExecContext(finishCtx, `UPDATE coreb_invocations SET state='revoked',finished_at=clock_timestamp() WHERE project_id=$1 AND id=$2 AND state='running'`, p.project, p.invocation); err == nil {
 			if err = platform.Audit(finishCtx, finish, p.project, "coreb.invocation.revoked", p.invocation); err == nil {
 				_ = finish.Commit()
@@ -214,12 +222,15 @@ func (s Store) invoke(ctx context.Context, p pending) {
 	}
 	final := "succeeded"
 	var output []byte
+	archiveFailed := false
 	if dispatch.metered {
-		if err = recordResponse(finishCtx, finish, p, reply); err != nil {
+		if archiveFailed, err = s.recordResponse(finishCtx, finish, p, reply); err != nil {
 			return
 		}
 	}
-	if callErr != nil {
+	if archiveFailed && callErr == nil {
+		final = "provider_error"
+	} else if callErr != nil {
 		final = failedInvocationState(callErr, dispatch.metered, providerUnavailable)
 	} else if dispatch.metered {
 		if reply.PromptTokens != nil && *reply.PromptTokens != dispatch.expectedTokens {

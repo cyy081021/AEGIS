@@ -79,6 +79,7 @@ func optionalPrefixes(src contextmanager.ResolvedFixedSource) []int {
 }
 
 type prepared struct {
+	history               *historyComparison
 	messages              []byte
 	inputHash, data, refs string
 	count                 int
@@ -89,12 +90,15 @@ type prepared struct {
 func (s Store) prepareTurn(ctx context.Context, tx *sql.Tx, p, conv, seq int64, m Manifest, b boundTurn) (prepared, error) {
 	result := prepared{state: "accepted", count: len(b.Sources), data: b.Data}
 	if m.ContractVersion == 1 {
+		if b.HistorySummaryVersion != 0 || b.HistoryGrantID != 0 {
+			return result, platform.ErrInvalid
+		}
 		_, refs, e := digest(b.Sources)
 		if e != nil {
 			return result, e
 		}
 		result.refs = string(refs)
-		result.messages, result.inputHash, e = prepareMessages(ctx, tx, p, conv, seq, b.System, b.Data, b.Budget, false)
+		result.messages, result.inputHash, e = prepareMessages(ctx, tx, p, conv, seq, b.System, b.Data, b.Budget, false, historySelection{})
 		if e != nil {
 			return result, platform.ErrInvalid
 		}
@@ -134,6 +138,10 @@ func (s Store) prepareTurn(ctx context.Context, tx *sql.Tx, p, conv, seq int64, 
 		}
 		return result, nil
 	}
+	h, err := s.selectHistory(ctx, tx, p, conv, seq, b)
+	if err != nil {
+		return result, err
+	}
 	evaluate := func(limits map[int]int) (prepared, error) {
 		result := prepared{state: "accepted"}
 		selected, plan := selectFixed(b.Fixed, limits)
@@ -157,7 +165,7 @@ func (s Store) prepareTurn(ctx context.Context, tx *sql.Tx, p, conv, seq int64, 
 			return result, e
 		}
 		result.plan = string(planJSON)
-		result.messages, result.inputHash, e = prepareMessages(ctx, tx, p, conv, seq, b.System, result.data, 2<<20, true)
+		result.messages, result.inputHash, e = prepareMessages(ctx, tx, p, conv, seq, b.System, result.data, 2<<20, true, h)
 		if e != nil {
 			return result, platform.ErrInvalid
 		}
@@ -198,7 +206,12 @@ func (s Store) prepareTurn(ctx context.Context, tx *sql.Tx, p, conv, seq int64, 
 		return result, nil
 	}
 
-	return chooseOptional(b.Fixed, evaluate)
+	v, err := chooseOptional(b.Fixed, evaluate)
+	if err != nil {
+		return v, err
+	}
+	v.history, err = s.compareHistory(ctx, tx, p, conv, seq, b, h, v)
+	return v, err
 }
 
 func isOverBudget(v prepared) bool {
@@ -273,6 +286,14 @@ func (s Store) admitInvocation(ctx context.Context, tx *sql.Tx, p, conv, seq int
             CASE WHEN $8='input_rejected' THEN clock_timestamp() END) RETURNING id`, p, conv, key, fp, seq, v.count, v.refs, v.state, b.Digest, b.Provider, b.Model, b.System, v.data,
 		string(v.messages), v.inputHash, actorGen, modelGen, capGen, v.capacity, v.status, v.plan).Scan(&id)
 	if err != nil {
+		return 0, "", err
+	}
+	if m.ContractVersion == 2 {
+		if err = recordInvocationHistoryUse(ctx, tx, p, conv, seq, id, b.HistoryGrantID); err != nil {
+			return 0, "", err
+		}
+	}
+	if err = recordHistory(ctx, tx, p, conv, id, v.history); err != nil {
 		return 0, "", err
 	}
 	if v.state == "input_rejected" {

@@ -26,6 +26,8 @@ func validSourceChoice(snapshot int64, refs []agentconfig.Ref) bool {
 
 // The legacy path retains the original prompt, source semantics and idempotency hashes.
 type boundTurn struct {
+	HistorySummaryVersion int64
+	HistoryGrantID        int64
 	agentconfig.Snapshot
 	Fixed []contextmanager.ResolvedFixedSource
 }

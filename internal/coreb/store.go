@@ -70,11 +70,13 @@ type CreateResult struct {
 	InvocationID    int64  `json:"invocation_id"`
 }
 type AppendRequest struct {
-	RequestKey        string            `json:"request_key"`
-	Revision          int64             `json:"revision"`
-	Content           string            `json:"content"`
-	Refs              []agentconfig.Ref `json:"refs"`
-	ContextSnapshotID int64             `json:"context_snapshot_id,omitempty"`
+	HistoryGrantID        int64             `json:"history_grant_id,omitempty"`
+	RequestKey            string            `json:"request_key"`
+	Revision              int64             `json:"revision"`
+	Content               string            `json:"content"`
+	HistorySummaryVersion int64             `json:"history_summary_version,omitempty"`
+	Refs                  []agentconfig.Ref `json:"refs"`
+	ContextSnapshotID     int64             `json:"context_snapshot_id,omitempty"`
 }
 type AppendResult struct {
 	ContractVersion int    `json:"contract_version"`
@@ -178,7 +180,7 @@ func verifyReplayEpochs(ctx context.Context, tx *sql.Tx, p, inv int64, actor, ca
 	if member != storedActor || model != storedModel || cap != storedCap {
 		return platform.ErrForbidden
 	}
-	return nil
+	return CheckInvocationHistoryAccess(ctx, tx, p, inv)
 }
 
 func (s Store) CreateManifest(ctx context.Context, p int64, q ManifestRequest) (Manifest, error) {
@@ -356,6 +358,9 @@ func (s Store) Read(ctx context.Context, p, id int64) (Conversation, error) {
 	if currentActorGeneration != storedActorGeneration {
 		return c, platform.ErrForbidden
 	}
+	if e = CheckConversationHistoryAccess(ctx, tx, p, id, 0); e != nil {
+		return c, e
+	}
 	c.Messages = []Message{}
 	rows, e := tx.QueryContext(ctx, `SELECT seq,role,content,created_at FROM coreb_messages WHERE project_id=$1 AND conversation_id=$2 ORDER BY seq`, p, id)
 	if e != nil {
@@ -479,6 +484,14 @@ func (s Store) Append(ctx context.Context, p, id int64, q AppendRequest) (Append
 	if e != nil {
 		return AppendResult{}, e
 	}
+	if q.HistoryGrantID < 0 || (q.HistoryGrantID != 0 && manifest.ContractVersion != 2) {
+		return AppendResult{}, platform.ErrInvalid
+	}
+	bound.HistoryGrantID = q.HistoryGrantID
+	if e = checkHistoryDependencies(ctx, tx, conversationHistoryIDs+" AND i.state='succeeded'", p, id, platform.Actor(ctx), seq-1); e != nil {
+		return AppendResult{}, e
+	}
+	bound.HistorySummaryVersion = q.HistorySummaryVersion
 	actorGen, modelGen, gen, e = currentEpochs(ctx, tx, p, platform.Actor(ctx), bound.Capability)
 	if e != nil {
 		return AppendResult{}, e
