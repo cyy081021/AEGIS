@@ -6,14 +6,16 @@ import json
 from pathlib import Path
 
 from core_c3_packets import read, write
-from core_c3_run import sealed_inputs
 from core_c3_score import fraction, matches, retrieval_rates, search
 
 POLICIES=("g8","g8-no-query-gate","evidence-v1")
 
 
 def collect(raw, sealed):
-    docs,questions,gold=sealed_inputs(sealed)
+    manifest=read(sealed/"SEALED.json")["files"]
+    for name,digest in manifest.items():
+        assert hashlib.sha256((sealed/name).read_bytes()).hexdigest()==digest
+    docs,questions,gold=(read(sealed/(name+".json")) for name in ("documents","questions","gold"))
     catalog=read(raw/"catalog.json")
     assert all(all(catalog[d["key"]][k]==v for k,v in d.items()) for d in docs)
     ids={d["material_id"]:k for k,d in catalog.items()}
@@ -32,7 +34,8 @@ def collect(raw, sealed):
             trace=dict(response=receipt,request=record["request"],candidates=keys,selected=chosen,http_status=201,errors=[])
             row=search(q,gold_row,trace,catalog)
             row.update(policy=policy,scope=q["scope"]["mode"],support=receipt.get("support"),
-                       coverage=receipt.get("coverage"),search_latency_ms=record["elapsed_ms"])
+                       coverage=receipt.get("coverage"),search_latency_ms=record["elapsed_ms"],
+                       history_representation="original" if q["history"] else "none")
             if "trial" in record:
                 trial=record["trial"]
                 led=trial["ledger"]
@@ -55,7 +58,10 @@ def collect(raw, sealed):
                 ident=hashlib.sha256(f"C31-blind-v1:{qid}:{policy}".encode()).hexdigest()[:20]
                 packet["responses"].append(dict(id=ident,answer=d.get("summary",""),citations=d.get("citations",[]),
                                                 state=d.get("status"),valid=valid,evidence=evidence))
-                row.update(review_id=ident,wire_state=led["state"],answer_status=d.get("status"),
+                reply=json.loads(wire["response_utf8"])
+                choice=(reply.get("choices") or [{}])[0]
+                row.update(review_id=ident,finish_reason=choice.get("finish_reason"),
+                           provider_usage=reply.get("usage"),wire_state=led["state"],answer_status=d.get("status"),
                            source_count=len(pins),budget_violation=led["capacity"]["input_tokens"]>led["capacity"]["available_input_tokens"],
                            facts=[dict(id=f["id"],kind=f["kind"],
                                        input=any(src["key"] in f["sources"] and matches(src["text"],f["input_patterns"]) for src in evidence),
@@ -113,7 +119,7 @@ if __name__=="__main__":
     for p in POLICIES:
         group=[r for r in data if r["policy"]==p]
         strata={"overall":group}
-        for col in ("lang","scope","type"):
+        for col in ("lang","scope","type","history_representation"):
             for v in sorted({r[col] for r in group}):
                 strata[col+"/"+v]=[r for r in group if r[col]==v]
         output[p]={key:score_rows(rows,reviews) for key,rows in strata.items()}
