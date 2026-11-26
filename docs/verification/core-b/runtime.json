@@ -1,0 +1,576 @@
+{
+  "postgres": "18.6 (Ubuntu 18.6-0ubuntu0.26.04.1)",
+  "platform": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.43",
+  "provider": "deterministic mock",
+  "verified_input_sha256": [
+    "0eda16190f31c77a7058c920c80190c922ccad7cf796972c52a68911c11dac3f",
+    "a3d878fc138ca49dec6fd51d7802b9b58bc0c991bdd70323e185c723f2ae1308",
+    "e59bc1757083e7dbb43c1e12880990990ad43e66dfcda60b6801a6e1929102d2"
+  ],
+  "observations": [
+    {
+      "operation": "publish",
+      "ms": 6.6248789999008295
+    },
+    {
+      "operation": "publish",
+      "ms": 5.861430999971162
+    },
+    {
+      "operation": "publish",
+      "ms": 6.196292999902653
+    },
+    {
+      "operation": "publish",
+      "ms": 6.382368000004135
+    },
+    {
+      "operation": "publish",
+      "ms": 5.350990000010825
+    },
+    {
+      "operation": "append",
+      "ms": 10.52099300000009
+    },
+    {
+      "operation": "append",
+      "ms": 11.452672000018538
+    },
+    {
+      "operation": "publish",
+      "ms": 6.1785379999719225
+    },
+    {
+      "operation": "publish",
+      "ms": 6.14723600006073
+    },
+    {
+      "operation": "publish",
+      "ms": 5.909710999958406
+    },
+    {
+      "operation": "assemble-preview",
+      "ms": 4.899070000078609
+    },
+    {
+      "operation": "create",
+      "ms": 11.540707999984079
+    },
+    {
+      "operation": "append-bench",
+      "ms": 9.821358000067448
+    },
+    {
+      "operation": "observe-completion",
+      "ms": 44.29673500010267
+    },
+    {
+      "operation": "assemble-preview",
+      "ms": 3.7663949999569013
+    },
+    {
+      "operation": "create",
+      "ms": 9.424889000001713
+    },
+    {
+      "operation": "append-bench",
+      "ms": 9.426276999988659
+    },
+    {
+      "operation": "observe-completion",
+      "ms": 44.23630199994477
+    },
+    {
+      "operation": "assemble-preview",
+      "ms": 3.75061799991272
+    },
+    {
+      "operation": "create",
+      "ms": 8.908842000096229
+    },
+    {
+      "operation": "append-bench",
+      "ms": 9.959177000041564
+    },
+    {
+      "operation": "observe-completion",
+      "ms": 43.74199900007625
+    },
+    {
+      "operation": "assemble-preview",
+      "ms": 3.7374259999296555
+    },
+    {
+      "operation": "create",
+      "ms": 9.344577999968351
+    },
+    {
+      "operation": "append-bench",
+      "ms": 11.445123000044077
+    },
+    {
+      "operation": "observe-completion",
+      "ms": 45.01137900001595
+    },
+    {
+      "operation": "assemble-preview",
+      "ms": 4.111352999984774
+    },
+    {
+      "operation": "create",
+      "ms": 9.262809999995625
+    },
+    {
+      "operation": "append-bench",
+      "ms": 9.384081999996852
+    },
+    {
+      "operation": "observe-completion",
+      "ms": 44.408724000049915
+    },
+    {
+      "operation": "assemble-preview",
+      "ms": 3.642906000095536
+    },
+    {
+      "operation": "create",
+      "ms": 9.841057000016917
+    },
+    {
+      "operation": "append-bench",
+      "ms": 9.435409000047912
+    },
+    {
+      "operation": "observe-completion",
+      "ms": 45.19742499996937
+    },
+    {
+      "operation": "assemble-preview",
+      "ms": 3.982269999937671
+    },
+    {
+      "operation": "create",
+      "ms": 9.27316099989639
+    },
+    {
+      "operation": "append-bench",
+      "ms": 9.679345999984434
+    },
+    {
+      "operation": "observe-completion",
+      "ms": 45.26241200005643
+    },
+    {
+      "operation": "assemble-preview",
+      "ms": 4.096113000059631
+    },
+    {
+      "operation": "create",
+      "ms": 9.18808500000523
+    },
+    {
+      "operation": "append-bench",
+      "ms": 9.270546000038848
+    },
+    {
+      "operation": "observe-completion",
+      "ms": 44.952660000035394
+    },
+    {
+      "operation": "assemble-preview",
+      "ms": 3.767894000020533
+    },
+    {
+      "operation": "create",
+      "ms": 9.425121999925068
+    },
+    {
+      "operation": "append-bench",
+      "ms": 9.363244999917697
+    },
+    {
+      "operation": "observe-completion",
+      "ms": 44.8448400001098
+    },
+    {
+      "operation": "assemble-preview",
+      "ms": 3.9360810000061974
+    },
+    {
+      "operation": "create",
+      "ms": 9.50519399998484
+    },
+    {
+      "operation": "append-bench",
+      "ms": 9.901538999997683
+    },
+    {
+      "operation": "observe-completion",
+      "ms": 45.473249999986365
+    },
+    {
+      "operation": "assemble-preview",
+      "ms": 3.9502500000025975
+    },
+    {
+      "operation": "create",
+      "ms": 9.171713000000636
+    },
+    {
+      "operation": "append-bench",
+      "ms": 9.909168000035606
+    },
+    {
+      "operation": "observe-completion",
+      "ms": 44.90373900000577
+    },
+    {
+      "operation": "assemble-preview",
+      "ms": 4.999505000000681
+    },
+    {
+      "operation": "create",
+      "ms": 9.17752299994845
+    },
+    {
+      "operation": "append-bench",
+      "ms": 9.477638000021216
+    },
+    {
+      "operation": "observe-completion",
+      "ms": 45.366849999936676
+    },
+    {
+      "operation": "assemble-preview",
+      "ms": 4.107384999997521
+    },
+    {
+      "operation": "create",
+      "ms": 9.316883999986203
+    },
+    {
+      "operation": "append-bench",
+      "ms": 9.795951999990393
+    },
+    {
+      "operation": "observe-completion",
+      "ms": 44.29138199998306
+    },
+    {
+      "operation": "assemble-preview",
+      "ms": 3.962121000085972
+    },
+    {
+      "operation": "create",
+      "ms": 9.9553670000887
+    },
+    {
+      "operation": "append-bench",
+      "ms": 9.189492000018618
+    },
+    {
+      "operation": "observe-completion",
+      "ms": 44.87986300000557
+    },
+    {
+      "operation": "assemble-preview",
+      "ms": 4.049591000011787
+    },
+    {
+      "operation": "create",
+      "ms": 10.160313999904247
+    },
+    {
+      "operation": "append-bench",
+      "ms": 10.52035399993656
+    },
+    {
+      "operation": "observe-completion",
+      "ms": 44.869285999993735
+    },
+    {
+      "operation": "assemble-preview",
+      "ms": 4.049602000009145
+    },
+    {
+      "operation": "create",
+      "ms": 11.848981000071035
+    },
+    {
+      "operation": "append-bench",
+      "ms": 10.06736900001215
+    },
+    {
+      "operation": "observe-completion",
+      "ms": 45.16302700005781
+    },
+    {
+      "operation": "assemble-preview",
+      "ms": 3.998413000090295
+    },
+    {
+      "operation": "create",
+      "ms": 10.340116999941529
+    },
+    {
+      "operation": "append-bench",
+      "ms": 10.450561999959973
+    },
+    {
+      "operation": "observe-completion",
+      "ms": 44.84203599997727
+    },
+    {
+      "operation": "assemble-preview",
+      "ms": 4.096846000038568
+    },
+    {
+      "operation": "create",
+      "ms": 9.486982999987958
+    },
+    {
+      "operation": "append-bench",
+      "ms": 9.50654400003259
+    },
+    {
+      "operation": "observe-completion",
+      "ms": 44.722563999926024
+    },
+    {
+      "operation": "assemble-preview",
+      "ms": 4.269837000038024
+    },
+    {
+      "operation": "create",
+      "ms": 9.755351000080736
+    },
+    {
+      "operation": "append-bench",
+      "ms": 12.130383999988226
+    },
+    {
+      "operation": "observe-completion",
+      "ms": 45.298552999952335
+    },
+    {
+      "operation": "assemble-preview",
+      "ms": 3.899183999919842
+    },
+    {
+      "operation": "create",
+      "ms": 8.851411999899028
+    },
+    {
+      "operation": "append-bench",
+      "ms": 10.068595999996433
+    },
+    {
+      "operation": "observe-completion",
+      "ms": 45.09244899998066
+    },
+    {
+      "operation": "assemble-preview",
+      "ms": 3.7002070000653475
+    },
+    {
+      "operation": "create",
+      "ms": 9.40992199991797
+    },
+    {
+      "operation": "append-bench",
+      "ms": 9.935628999983237
+    },
+    {
+      "operation": "observe-completion",
+      "ms": 43.97704799998792
+    },
+    {
+      "operation": "assemble-preview",
+      "ms": 3.668758000003436
+    },
+    {
+      "operation": "create",
+      "ms": 9.454647999973531
+    },
+    {
+      "operation": "append-bench",
+      "ms": 9.324180000021443
+    },
+    {
+      "operation": "observe-completion",
+      "ms": 44.73694799992245
+    },
+    {
+      "operation": "assemble-preview",
+      "ms": 4.302897999991728
+    },
+    {
+      "operation": "create",
+      "ms": 9.881128000074568
+    },
+    {
+      "operation": "append-bench",
+      "ms": 10.713440000017727
+    },
+    {
+      "operation": "observe-completion",
+      "ms": 45.07720799995241
+    },
+    {
+      "operation": "assemble-preview",
+      "ms": 3.8959139999406034
+    },
+    {
+      "operation": "create",
+      "ms": 9.055308000029072
+    },
+    {
+      "operation": "append-bench",
+      "ms": 9.554198999921937
+    },
+    {
+      "operation": "observe-completion",
+      "ms": 44.65877600000567
+    }
+  ],
+  "summary": {
+    "append": {
+      "n": 2,
+      "p50_ms": 10.52099300000009,
+      "p95_ms": 11.452672000018538,
+      "p99_ms": 11.452672000018538
+    },
+    "append-bench": {
+      "n": 24,
+      "p50_ms": 9.795951999990393,
+      "p95_ms": 11.445123000044077,
+      "p99_ms": 12.130383999988226
+    },
+    "assemble-preview": {
+      "n": 24,
+      "p50_ms": 3.962121000085972,
+      "p95_ms": 4.899070000078609,
+      "p99_ms": 4.999505000000681
+    },
+    "create": {
+      "n": 24,
+      "p50_ms": 9.424889000001713,
+      "p95_ms": 11.540707999984079,
+      "p99_ms": 11.848981000071035
+    },
+    "observe-completion": {
+      "n": 24,
+      "p50_ms": 44.869285999993735,
+      "p95_ms": 45.366849999936676,
+      "p99_ms": 45.473249999986365
+    },
+    "publish": {
+      "n": 8,
+      "p50_ms": 6.14723600006073,
+      "p95_ms": 6.6248789999008295,
+      "p99_ms": 6.6248789999008295
+    }
+  },
+  "three_turns": {
+    "contract_version": 1,
+    "id": 3,
+    "revision": 7,
+    "state": "open",
+    "manifest_id": 1,
+    "manifest_version": 1,
+    "messages": [
+      {
+        "seq": 1,
+        "role": "user",
+        "content": "What format does the fixed document describe?",
+        "created_at": "2026-11-26T14:27:10.719357+08:00"
+      },
+      {
+        "seq": 2,
+        "role": "assistant",
+        "content": "{\"summary\":\"mock-v1 archive draft for 1 sources, input SHA-256 0eda16190f31c77a7058c920c80190c922ccad7cf796972c52a68911c11dac3f\",\"citations\":[1]}",
+        "created_at": "2026-11-26T14:27:10.728695+08:00"
+      },
+      {
+        "seq": 3,
+        "role": "user",
+        "content": "Explain the same document, turn 2.",
+        "created_at": "2026-11-26T14:27:10.747038+08:00"
+      },
+      {
+        "seq": 4,
+        "role": "assistant",
+        "content": "{\"summary\":\"mock-v1 archive draft for 1 sources, input SHA-256 a3d878fc138ca49dec6fd51d7802b9b58bc0c991bdd70323e185c723f2ae1308\",\"citations\":[1]}",
+        "created_at": "2026-11-26T14:27:10.754027+08:00"
+      },
+      {
+        "seq": 5,
+        "role": "user",
+        "content": "Explain the same document, turn 3.",
+        "created_at": "2026-11-26T14:27:10.781365+08:00"
+      },
+      {
+        "seq": 6,
+        "role": "assistant",
+        "content": "{\"summary\":\"mock-v1 archive draft for 1 sources, input SHA-256 e59bc1757083e7dbb43c1e12880990990ad43e66dfcda60b6801a6e1929102d2\",\"citations\":[1]}",
+        "created_at": "2026-11-26T14:27:10.788657+08:00"
+      }
+    ],
+    "invocations": [
+      {
+        "id": 3,
+        "state": "succeeded",
+        "provider": "mock-v1",
+        "model": "mock-v1",
+        "context_digest": "20d210be141e172924b5642c76586bb7bb29ffa00ff3f9f50db7909a449e1e4f",
+        "created_at": "2026-11-26T14:27:10.719893+08:00",
+        "finished_at": "2026-11-26T14:27:10.729186+08:00"
+      },
+      {
+        "id": 4,
+        "state": "succeeded",
+        "provider": "mock-v1",
+        "model": "mock-v1",
+        "context_digest": "20d210be141e172924b5642c76586bb7bb29ffa00ff3f9f50db7909a449e1e4f",
+        "created_at": "2026-11-26T14:27:10.747898+08:00",
+        "finished_at": "2026-11-26T14:27:10.75442+08:00"
+      },
+      {
+        "id": 5,
+        "state": "succeeded",
+        "provider": "mock-v1",
+        "model": "mock-v1",
+        "context_digest": "20d210be141e172924b5642c76586bb7bb29ffa00ff3f9f50db7909a449e1e4f",
+        "created_at": "2026-11-26T14:27:10.782072+08:00",
+        "finished_at": "2026-11-26T14:27:10.789175+08:00"
+      }
+    ]
+  },
+  "recovered_unknown": {
+    "contract_version": 1,
+    "id": 7,
+    "revision": 2,
+    "state": "open",
+    "manifest_id": 8,
+    "manifest_version": 1,
+    "messages": [
+      {
+        "seq": 1,
+        "role": "user",
+        "content": "What format does the fixed document describe?",
+        "created_at": "2026-11-26T14:27:11.155424+08:00"
+      }
+    ],
+    "invocations": [
+      {
+        "id": 10,
+        "state": "unknown",
+        "provider": "mock-wait",
+        "model": "mock-wait",
+        "context_digest": "a844de4b06ca1e0bc6f1da58485dd121c7b2b33fb9ea82cdd4213b15d1f8fa58",
+        "created_at": "2026-11-26T14:27:11.156045+08:00",
+        "finished_at": "2026-11-26T14:27:11.186413+08:00"
+      }
+    ]
+  }
+}

@@ -1,0 +1,982 @@
+{
+  "postgres": "18.6 (Ubuntu 18.6-0ubuntu0.26.04.1)",
+  "platform": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.43",
+  "samples_per_tier": 24,
+  "trials_per_tier": 3,
+  "samples_per_trial": 8,
+  "components": [
+    0,
+    1,
+    4,
+    8
+  ],
+  "roles": [
+    "analyst",
+    "reviewer",
+    "author"
+  ],
+  "observations": [
+    {
+      "components": 0,
+      "trial": 1,
+      "sample": 1,
+      "role": "analyst",
+      "profile": "factory-0-analyst",
+      "version": 1,
+      "elapsed_ms": 4.442896,
+      "effective_digest": "503b1cf007cb409923b24e0dcebe9e9122f2a5799f942a690dc06d50c87e5c83"
+    },
+    {
+      "components": 0,
+      "trial": 1,
+      "sample": 2,
+      "role": "reviewer",
+      "profile": "factory-0-reviewer",
+      "version": 1,
+      "elapsed_ms": 4.558332,
+      "effective_digest": "aa1da39164c90c043b9ec4d7f6eccddb117bef82ca7af72aeebce96230a96f7f"
+    },
+    {
+      "components": 0,
+      "trial": 1,
+      "sample": 3,
+      "role": "author",
+      "profile": "factory-0-author",
+      "version": 1,
+      "elapsed_ms": 4.283045,
+      "effective_digest": "a83407b93a48e6cb9149221fd5a26bfc51c1a43eb58f74ef01a61b9a1465e5be"
+    },
+    {
+      "components": 0,
+      "trial": 1,
+      "sample": 4,
+      "role": "analyst",
+      "profile": "factory-0-analyst",
+      "version": 1,
+      "elapsed_ms": 4.854789,
+      "effective_digest": "503b1cf007cb409923b24e0dcebe9e9122f2a5799f942a690dc06d50c87e5c83"
+    },
+    {
+      "components": 0,
+      "trial": 1,
+      "sample": 5,
+      "role": "reviewer",
+      "profile": "factory-0-reviewer",
+      "version": 1,
+      "elapsed_ms": 4.769524,
+      "effective_digest": "aa1da39164c90c043b9ec4d7f6eccddb117bef82ca7af72aeebce96230a96f7f"
+    },
+    {
+      "components": 0,
+      "trial": 1,
+      "sample": 6,
+      "role": "author",
+      "profile": "factory-0-author",
+      "version": 1,
+      "elapsed_ms": 4.734818,
+      "effective_digest": "a83407b93a48e6cb9149221fd5a26bfc51c1a43eb58f74ef01a61b9a1465e5be"
+    },
+    {
+      "components": 0,
+      "trial": 1,
+      "sample": 7,
+      "role": "analyst",
+      "profile": "factory-0-analyst",
+      "version": 1,
+      "elapsed_ms": 5.226581,
+      "effective_digest": "503b1cf007cb409923b24e0dcebe9e9122f2a5799f942a690dc06d50c87e5c83"
+    },
+    {
+      "components": 0,
+      "trial": 1,
+      "sample": 8,
+      "role": "reviewer",
+      "profile": "factory-0-reviewer",
+      "version": 1,
+      "elapsed_ms": 4.415981,
+      "effective_digest": "aa1da39164c90c043b9ec4d7f6eccddb117bef82ca7af72aeebce96230a96f7f"
+    },
+    {
+      "components": 0,
+      "trial": 2,
+      "sample": 1,
+      "role": "author",
+      "profile": "factory-0-author",
+      "version": 1,
+      "elapsed_ms": 4.168119,
+      "effective_digest": "a83407b93a48e6cb9149221fd5a26bfc51c1a43eb58f74ef01a61b9a1465e5be"
+    },
+    {
+      "components": 0,
+      "trial": 2,
+      "sample": 2,
+      "role": "analyst",
+      "profile": "factory-0-analyst",
+      "version": 1,
+      "elapsed_ms": 4.293438,
+      "effective_digest": "503b1cf007cb409923b24e0dcebe9e9122f2a5799f942a690dc06d50c87e5c83"
+    },
+    {
+      "components": 0,
+      "trial": 2,
+      "sample": 3,
+      "role": "reviewer",
+      "profile": "factory-0-reviewer",
+      "version": 1,
+      "elapsed_ms": 4.473471,
+      "effective_digest": "aa1da39164c90c043b9ec4d7f6eccddb117bef82ca7af72aeebce96230a96f7f"
+    },
+    {
+      "components": 0,
+      "trial": 2,
+      "sample": 4,
+      "role": "author",
+      "profile": "factory-0-author",
+      "version": 1,
+      "elapsed_ms": 4.834439,
+      "effective_digest": "a83407b93a48e6cb9149221fd5a26bfc51c1a43eb58f74ef01a61b9a1465e5be"
+    },
+    {
+      "components": 0,
+      "trial": 2,
+      "sample": 5,
+      "role": "analyst",
+      "profile": "factory-0-analyst",
+      "version": 1,
+      "elapsed_ms": 4.179857,
+      "effective_digest": "503b1cf007cb409923b24e0dcebe9e9122f2a5799f942a690dc06d50c87e5c83"
+    },
+    {
+      "components": 0,
+      "trial": 2,
+      "sample": 6,
+      "role": "reviewer",
+      "profile": "factory-0-reviewer",
+      "version": 1,
+      "elapsed_ms": 4.753978,
+      "effective_digest": "aa1da39164c90c043b9ec4d7f6eccddb117bef82ca7af72aeebce96230a96f7f"
+    },
+    {
+      "components": 0,
+      "trial": 2,
+      "sample": 7,
+      "role": "author",
+      "profile": "factory-0-author",
+      "version": 1,
+      "elapsed_ms": 4.700176,
+      "effective_digest": "a83407b93a48e6cb9149221fd5a26bfc51c1a43eb58f74ef01a61b9a1465e5be"
+    },
+    {
+      "components": 0,
+      "trial": 2,
+      "sample": 8,
+      "role": "analyst",
+      "profile": "factory-0-analyst",
+      "version": 1,
+      "elapsed_ms": 4.909071,
+      "effective_digest": "503b1cf007cb409923b24e0dcebe9e9122f2a5799f942a690dc06d50c87e5c83"
+    },
+    {
+      "components": 0,
+      "trial": 3,
+      "sample": 1,
+      "role": "reviewer",
+      "profile": "factory-0-reviewer",
+      "version": 1,
+      "elapsed_ms": 4.765929,
+      "effective_digest": "aa1da39164c90c043b9ec4d7f6eccddb117bef82ca7af72aeebce96230a96f7f"
+    },
+    {
+      "components": 0,
+      "trial": 3,
+      "sample": 2,
+      "role": "author",
+      "profile": "factory-0-author",
+      "version": 1,
+      "elapsed_ms": 4.920814,
+      "effective_digest": "a83407b93a48e6cb9149221fd5a26bfc51c1a43eb58f74ef01a61b9a1465e5be"
+    },
+    {
+      "components": 0,
+      "trial": 3,
+      "sample": 3,
+      "role": "analyst",
+      "profile": "factory-0-analyst",
+      "version": 1,
+      "elapsed_ms": 5.220564,
+      "effective_digest": "503b1cf007cb409923b24e0dcebe9e9122f2a5799f942a690dc06d50c87e5c83"
+    },
+    {
+      "components": 0,
+      "trial": 3,
+      "sample": 4,
+      "role": "reviewer",
+      "profile": "factory-0-reviewer",
+      "version": 1,
+      "elapsed_ms": 5.016684,
+      "effective_digest": "aa1da39164c90c043b9ec4d7f6eccddb117bef82ca7af72aeebce96230a96f7f"
+    },
+    {
+      "components": 0,
+      "trial": 3,
+      "sample": 5,
+      "role": "author",
+      "profile": "factory-0-author",
+      "version": 1,
+      "elapsed_ms": 5.782456,
+      "effective_digest": "a83407b93a48e6cb9149221fd5a26bfc51c1a43eb58f74ef01a61b9a1465e5be"
+    },
+    {
+      "components": 0,
+      "trial": 3,
+      "sample": 6,
+      "role": "analyst",
+      "profile": "factory-0-analyst",
+      "version": 1,
+      "elapsed_ms": 4.915485,
+      "effective_digest": "503b1cf007cb409923b24e0dcebe9e9122f2a5799f942a690dc06d50c87e5c83"
+    },
+    {
+      "components": 0,
+      "trial": 3,
+      "sample": 7,
+      "role": "reviewer",
+      "profile": "factory-0-reviewer",
+      "version": 1,
+      "elapsed_ms": 4.495307,
+      "effective_digest": "aa1da39164c90c043b9ec4d7f6eccddb117bef82ca7af72aeebce96230a96f7f"
+    },
+    {
+      "components": 0,
+      "trial": 3,
+      "sample": 8,
+      "role": "author",
+      "profile": "factory-0-author",
+      "version": 1,
+      "elapsed_ms": 4.744658,
+      "effective_digest": "a83407b93a48e6cb9149221fd5a26bfc51c1a43eb58f74ef01a61b9a1465e5be"
+    },
+    {
+      "components": 1,
+      "trial": 1,
+      "sample": 1,
+      "role": "analyst",
+      "profile": "factory-1-analyst",
+      "version": 1,
+      "elapsed_ms": 5.019045,
+      "effective_digest": "39e83c86d474c752e57738d0986e3cbaae01b1e1d34f4aa867d5bce232a74cd3"
+    },
+    {
+      "components": 1,
+      "trial": 1,
+      "sample": 2,
+      "role": "reviewer",
+      "profile": "factory-1-reviewer",
+      "version": 1,
+      "elapsed_ms": 5.516552,
+      "effective_digest": "157693e27b974d2227e20c730923c5e8e6380be6c5c1d1371d90a5db83f234ae"
+    },
+    {
+      "components": 1,
+      "trial": 1,
+      "sample": 3,
+      "role": "author",
+      "profile": "factory-1-author",
+      "version": 1,
+      "elapsed_ms": 5.900791,
+      "effective_digest": "4d2b457245d38f689b88421a3bd80c8ec0e89eb2692f289c5348a1ce7d4cb501"
+    },
+    {
+      "components": 1,
+      "trial": 1,
+      "sample": 4,
+      "role": "analyst",
+      "profile": "factory-1-analyst",
+      "version": 1,
+      "elapsed_ms": 5.329877,
+      "effective_digest": "39e83c86d474c752e57738d0986e3cbaae01b1e1d34f4aa867d5bce232a74cd3"
+    },
+    {
+      "components": 1,
+      "trial": 1,
+      "sample": 5,
+      "role": "reviewer",
+      "profile": "factory-1-reviewer",
+      "version": 1,
+      "elapsed_ms": 5.59683,
+      "effective_digest": "157693e27b974d2227e20c730923c5e8e6380be6c5c1d1371d90a5db83f234ae"
+    },
+    {
+      "components": 1,
+      "trial": 1,
+      "sample": 6,
+      "role": "author",
+      "profile": "factory-1-author",
+      "version": 1,
+      "elapsed_ms": 4.595568,
+      "effective_digest": "4d2b457245d38f689b88421a3bd80c8ec0e89eb2692f289c5348a1ce7d4cb501"
+    },
+    {
+      "components": 1,
+      "trial": 1,
+      "sample": 7,
+      "role": "analyst",
+      "profile": "factory-1-analyst",
+      "version": 1,
+      "elapsed_ms": 4.389192,
+      "effective_digest": "39e83c86d474c752e57738d0986e3cbaae01b1e1d34f4aa867d5bce232a74cd3"
+    },
+    {
+      "components": 1,
+      "trial": 1,
+      "sample": 8,
+      "role": "reviewer",
+      "profile": "factory-1-reviewer",
+      "version": 1,
+      "elapsed_ms": 4.981754,
+      "effective_digest": "157693e27b974d2227e20c730923c5e8e6380be6c5c1d1371d90a5db83f234ae"
+    },
+    {
+      "components": 1,
+      "trial": 2,
+      "sample": 1,
+      "role": "author",
+      "profile": "factory-1-author",
+      "version": 1,
+      "elapsed_ms": 4.64125,
+      "effective_digest": "4d2b457245d38f689b88421a3bd80c8ec0e89eb2692f289c5348a1ce7d4cb501"
+    },
+    {
+      "components": 1,
+      "trial": 2,
+      "sample": 2,
+      "role": "analyst",
+      "profile": "factory-1-analyst",
+      "version": 1,
+      "elapsed_ms": 6.112424,
+      "effective_digest": "39e83c86d474c752e57738d0986e3cbaae01b1e1d34f4aa867d5bce232a74cd3"
+    },
+    {
+      "components": 1,
+      "trial": 2,
+      "sample": 3,
+      "role": "reviewer",
+      "profile": "factory-1-reviewer",
+      "version": 1,
+      "elapsed_ms": 5.403704,
+      "effective_digest": "157693e27b974d2227e20c730923c5e8e6380be6c5c1d1371d90a5db83f234ae"
+    },
+    {
+      "components": 1,
+      "trial": 2,
+      "sample": 4,
+      "role": "author",
+      "profile": "factory-1-author",
+      "version": 1,
+      "elapsed_ms": 4.673288,
+      "effective_digest": "4d2b457245d38f689b88421a3bd80c8ec0e89eb2692f289c5348a1ce7d4cb501"
+    },
+    {
+      "components": 1,
+      "trial": 2,
+      "sample": 5,
+      "role": "analyst",
+      "profile": "factory-1-analyst",
+      "version": 1,
+      "elapsed_ms": 4.693839,
+      "effective_digest": "39e83c86d474c752e57738d0986e3cbaae01b1e1d34f4aa867d5bce232a74cd3"
+    },
+    {
+      "components": 1,
+      "trial": 2,
+      "sample": 6,
+      "role": "reviewer",
+      "profile": "factory-1-reviewer",
+      "version": 1,
+      "elapsed_ms": 5.568082,
+      "effective_digest": "157693e27b974d2227e20c730923c5e8e6380be6c5c1d1371d90a5db83f234ae"
+    },
+    {
+      "components": 1,
+      "trial": 2,
+      "sample": 7,
+      "role": "author",
+      "profile": "factory-1-author",
+      "version": 1,
+      "elapsed_ms": 4.926965,
+      "effective_digest": "4d2b457245d38f689b88421a3bd80c8ec0e89eb2692f289c5348a1ce7d4cb501"
+    },
+    {
+      "components": 1,
+      "trial": 2,
+      "sample": 8,
+      "role": "analyst",
+      "profile": "factory-1-analyst",
+      "version": 1,
+      "elapsed_ms": 5.011915,
+      "effective_digest": "39e83c86d474c752e57738d0986e3cbaae01b1e1d34f4aa867d5bce232a74cd3"
+    },
+    {
+      "components": 1,
+      "trial": 3,
+      "sample": 1,
+      "role": "reviewer",
+      "profile": "factory-1-reviewer",
+      "version": 1,
+      "elapsed_ms": 4.513618,
+      "effective_digest": "157693e27b974d2227e20c730923c5e8e6380be6c5c1d1371d90a5db83f234ae"
+    },
+    {
+      "components": 1,
+      "trial": 3,
+      "sample": 2,
+      "role": "author",
+      "profile": "factory-1-author",
+      "version": 1,
+      "elapsed_ms": 5.243395,
+      "effective_digest": "4d2b457245d38f689b88421a3bd80c8ec0e89eb2692f289c5348a1ce7d4cb501"
+    },
+    {
+      "components": 1,
+      "trial": 3,
+      "sample": 3,
+      "role": "analyst",
+      "profile": "factory-1-analyst",
+      "version": 1,
+      "elapsed_ms": 4.407699,
+      "effective_digest": "39e83c86d474c752e57738d0986e3cbaae01b1e1d34f4aa867d5bce232a74cd3"
+    },
+    {
+      "components": 1,
+      "trial": 3,
+      "sample": 4,
+      "role": "reviewer",
+      "profile": "factory-1-reviewer",
+      "version": 1,
+      "elapsed_ms": 4.329386,
+      "effective_digest": "157693e27b974d2227e20c730923c5e8e6380be6c5c1d1371d90a5db83f234ae"
+    },
+    {
+      "components": 1,
+      "trial": 3,
+      "sample": 5,
+      "role": "author",
+      "profile": "factory-1-author",
+      "version": 1,
+      "elapsed_ms": 4.784866,
+      "effective_digest": "4d2b457245d38f689b88421a3bd80c8ec0e89eb2692f289c5348a1ce7d4cb501"
+    },
+    {
+      "components": 1,
+      "trial": 3,
+      "sample": 6,
+      "role": "analyst",
+      "profile": "factory-1-analyst",
+      "version": 1,
+      "elapsed_ms": 4.894487,
+      "effective_digest": "39e83c86d474c752e57738d0986e3cbaae01b1e1d34f4aa867d5bce232a74cd3"
+    },
+    {
+      "components": 1,
+      "trial": 3,
+      "sample": 7,
+      "role": "reviewer",
+      "profile": "factory-1-reviewer",
+      "version": 1,
+      "elapsed_ms": 4.717088,
+      "effective_digest": "157693e27b974d2227e20c730923c5e8e6380be6c5c1d1371d90a5db83f234ae"
+    },
+    {
+      "components": 1,
+      "trial": 3,
+      "sample": 8,
+      "role": "author",
+      "profile": "factory-1-author",
+      "version": 1,
+      "elapsed_ms": 4.461851,
+      "effective_digest": "4d2b457245d38f689b88421a3bd80c8ec0e89eb2692f289c5348a1ce7d4cb501"
+    },
+    {
+      "components": 4,
+      "trial": 1,
+      "sample": 1,
+      "role": "analyst",
+      "profile": "factory-4-analyst",
+      "version": 1,
+      "elapsed_ms": 5.230017,
+      "effective_digest": "8109043811a66f40ad4522721da2d585e116d9d773a0f78f672e1af52cf92afc"
+    },
+    {
+      "components": 4,
+      "trial": 1,
+      "sample": 2,
+      "role": "reviewer",
+      "profile": "factory-4-reviewer",
+      "version": 1,
+      "elapsed_ms": 5.21859,
+      "effective_digest": "b32c0dfafb9f971b2993d1133342ffd8c60dddcde59854d85998cccba6e5ecf6"
+    },
+    {
+      "components": 4,
+      "trial": 1,
+      "sample": 3,
+      "role": "author",
+      "profile": "factory-4-author",
+      "version": 1,
+      "elapsed_ms": 6.363931,
+      "effective_digest": "234c7ea2fca4d244b5996d8929f83fde775d9ac5564523687dd2b0b6ae72e8db"
+    },
+    {
+      "components": 4,
+      "trial": 1,
+      "sample": 4,
+      "role": "analyst",
+      "profile": "factory-4-analyst",
+      "version": 1,
+      "elapsed_ms": 5.666247,
+      "effective_digest": "8109043811a66f40ad4522721da2d585e116d9d773a0f78f672e1af52cf92afc"
+    },
+    {
+      "components": 4,
+      "trial": 1,
+      "sample": 5,
+      "role": "reviewer",
+      "profile": "factory-4-reviewer",
+      "version": 1,
+      "elapsed_ms": 5.259451,
+      "effective_digest": "b32c0dfafb9f971b2993d1133342ffd8c60dddcde59854d85998cccba6e5ecf6"
+    },
+    {
+      "components": 4,
+      "trial": 1,
+      "sample": 6,
+      "role": "author",
+      "profile": "factory-4-author",
+      "version": 1,
+      "elapsed_ms": 5.994896,
+      "effective_digest": "234c7ea2fca4d244b5996d8929f83fde775d9ac5564523687dd2b0b6ae72e8db"
+    },
+    {
+      "components": 4,
+      "trial": 1,
+      "sample": 7,
+      "role": "analyst",
+      "profile": "factory-4-analyst",
+      "version": 1,
+      "elapsed_ms": 4.976128,
+      "effective_digest": "8109043811a66f40ad4522721da2d585e116d9d773a0f78f672e1af52cf92afc"
+    },
+    {
+      "components": 4,
+      "trial": 1,
+      "sample": 8,
+      "role": "reviewer",
+      "profile": "factory-4-reviewer",
+      "version": 1,
+      "elapsed_ms": 5.137084,
+      "effective_digest": "b32c0dfafb9f971b2993d1133342ffd8c60dddcde59854d85998cccba6e5ecf6"
+    },
+    {
+      "components": 4,
+      "trial": 2,
+      "sample": 1,
+      "role": "author",
+      "profile": "factory-4-author",
+      "version": 1,
+      "elapsed_ms": 5.938628,
+      "effective_digest": "234c7ea2fca4d244b5996d8929f83fde775d9ac5564523687dd2b0b6ae72e8db"
+    },
+    {
+      "components": 4,
+      "trial": 2,
+      "sample": 2,
+      "role": "analyst",
+      "profile": "factory-4-analyst",
+      "version": 1,
+      "elapsed_ms": 5.189356,
+      "effective_digest": "8109043811a66f40ad4522721da2d585e116d9d773a0f78f672e1af52cf92afc"
+    },
+    {
+      "components": 4,
+      "trial": 2,
+      "sample": 3,
+      "role": "reviewer",
+      "profile": "factory-4-reviewer",
+      "version": 1,
+      "elapsed_ms": 5.934992,
+      "effective_digest": "b32c0dfafb9f971b2993d1133342ffd8c60dddcde59854d85998cccba6e5ecf6"
+    },
+    {
+      "components": 4,
+      "trial": 2,
+      "sample": 4,
+      "role": "author",
+      "profile": "factory-4-author",
+      "version": 1,
+      "elapsed_ms": 5.704513,
+      "effective_digest": "234c7ea2fca4d244b5996d8929f83fde775d9ac5564523687dd2b0b6ae72e8db"
+    },
+    {
+      "components": 4,
+      "trial": 2,
+      "sample": 5,
+      "role": "analyst",
+      "profile": "factory-4-analyst",
+      "version": 1,
+      "elapsed_ms": 5.23764,
+      "effective_digest": "8109043811a66f40ad4522721da2d585e116d9d773a0f78f672e1af52cf92afc"
+    },
+    {
+      "components": 4,
+      "trial": 2,
+      "sample": 6,
+      "role": "reviewer",
+      "profile": "factory-4-reviewer",
+      "version": 1,
+      "elapsed_ms": 4.624353,
+      "effective_digest": "b32c0dfafb9f971b2993d1133342ffd8c60dddcde59854d85998cccba6e5ecf6"
+    },
+    {
+      "components": 4,
+      "trial": 2,
+      "sample": 7,
+      "role": "author",
+      "profile": "factory-4-author",
+      "version": 1,
+      "elapsed_ms": 4.878023,
+      "effective_digest": "234c7ea2fca4d244b5996d8929f83fde775d9ac5564523687dd2b0b6ae72e8db"
+    },
+    {
+      "components": 4,
+      "trial": 2,
+      "sample": 8,
+      "role": "analyst",
+      "profile": "factory-4-analyst",
+      "version": 1,
+      "elapsed_ms": 5.889512,
+      "effective_digest": "8109043811a66f40ad4522721da2d585e116d9d773a0f78f672e1af52cf92afc"
+    },
+    {
+      "components": 4,
+      "trial": 3,
+      "sample": 1,
+      "role": "reviewer",
+      "profile": "factory-4-reviewer",
+      "version": 1,
+      "elapsed_ms": 5.179951,
+      "effective_digest": "b32c0dfafb9f971b2993d1133342ffd8c60dddcde59854d85998cccba6e5ecf6"
+    },
+    {
+      "components": 4,
+      "trial": 3,
+      "sample": 2,
+      "role": "author",
+      "profile": "factory-4-author",
+      "version": 1,
+      "elapsed_ms": 5.254999,
+      "effective_digest": "234c7ea2fca4d244b5996d8929f83fde775d9ac5564523687dd2b0b6ae72e8db"
+    },
+    {
+      "components": 4,
+      "trial": 3,
+      "sample": 3,
+      "role": "analyst",
+      "profile": "factory-4-analyst",
+      "version": 1,
+      "elapsed_ms": 5.016512,
+      "effective_digest": "8109043811a66f40ad4522721da2d585e116d9d773a0f78f672e1af52cf92afc"
+    },
+    {
+      "components": 4,
+      "trial": 3,
+      "sample": 4,
+      "role": "reviewer",
+      "profile": "factory-4-reviewer",
+      "version": 1,
+      "elapsed_ms": 4.95446,
+      "effective_digest": "b32c0dfafb9f971b2993d1133342ffd8c60dddcde59854d85998cccba6e5ecf6"
+    },
+    {
+      "components": 4,
+      "trial": 3,
+      "sample": 5,
+      "role": "author",
+      "profile": "factory-4-author",
+      "version": 1,
+      "elapsed_ms": 4.970613,
+      "effective_digest": "234c7ea2fca4d244b5996d8929f83fde775d9ac5564523687dd2b0b6ae72e8db"
+    },
+    {
+      "components": 4,
+      "trial": 3,
+      "sample": 6,
+      "role": "analyst",
+      "profile": "factory-4-analyst",
+      "version": 1,
+      "elapsed_ms": 5.163087,
+      "effective_digest": "8109043811a66f40ad4522721da2d585e116d9d773a0f78f672e1af52cf92afc"
+    },
+    {
+      "components": 4,
+      "trial": 3,
+      "sample": 7,
+      "role": "reviewer",
+      "profile": "factory-4-reviewer",
+      "version": 1,
+      "elapsed_ms": 6.060353,
+      "effective_digest": "b32c0dfafb9f971b2993d1133342ffd8c60dddcde59854d85998cccba6e5ecf6"
+    },
+    {
+      "components": 4,
+      "trial": 3,
+      "sample": 8,
+      "role": "author",
+      "profile": "factory-4-author",
+      "version": 1,
+      "elapsed_ms": 6.202711,
+      "effective_digest": "234c7ea2fca4d244b5996d8929f83fde775d9ac5564523687dd2b0b6ae72e8db"
+    },
+    {
+      "components": 8,
+      "trial": 1,
+      "sample": 1,
+      "role": "analyst",
+      "profile": "factory-8-analyst",
+      "version": 1,
+      "elapsed_ms": 6.147342,
+      "effective_digest": "4e955fa22095beb6b8fca4970a6b3983e7d717d712f7b19005c75f430038b251"
+    },
+    {
+      "components": 8,
+      "trial": 1,
+      "sample": 2,
+      "role": "reviewer",
+      "profile": "factory-8-reviewer",
+      "version": 1,
+      "elapsed_ms": 5.843259,
+      "effective_digest": "4a7473ddd1e9df060c4e44262f9f0e8a664e9e2226e55f62e2d3ca966cacd6e1"
+    },
+    {
+      "components": 8,
+      "trial": 1,
+      "sample": 3,
+      "role": "author",
+      "profile": "factory-8-author",
+      "version": 1,
+      "elapsed_ms": 5.383905,
+      "effective_digest": "7e3e2d5e49fd61925317d0536158f2f13dd13932206ce4e5b616fcc2bb7989f1"
+    },
+    {
+      "components": 8,
+      "trial": 1,
+      "sample": 4,
+      "role": "analyst",
+      "profile": "factory-8-analyst",
+      "version": 1,
+      "elapsed_ms": 6.21775,
+      "effective_digest": "4e955fa22095beb6b8fca4970a6b3983e7d717d712f7b19005c75f430038b251"
+    },
+    {
+      "components": 8,
+      "trial": 1,
+      "sample": 5,
+      "role": "reviewer",
+      "profile": "factory-8-reviewer",
+      "version": 1,
+      "elapsed_ms": 5.877495,
+      "effective_digest": "4a7473ddd1e9df060c4e44262f9f0e8a664e9e2226e55f62e2d3ca966cacd6e1"
+    },
+    {
+      "components": 8,
+      "trial": 1,
+      "sample": 6,
+      "role": "author",
+      "profile": "factory-8-author",
+      "version": 1,
+      "elapsed_ms": 5.398137,
+      "effective_digest": "7e3e2d5e49fd61925317d0536158f2f13dd13932206ce4e5b616fcc2bb7989f1"
+    },
+    {
+      "components": 8,
+      "trial": 1,
+      "sample": 7,
+      "role": "analyst",
+      "profile": "factory-8-analyst",
+      "version": 1,
+      "elapsed_ms": 6.265783,
+      "effective_digest": "4e955fa22095beb6b8fca4970a6b3983e7d717d712f7b19005c75f430038b251"
+    },
+    {
+      "components": 8,
+      "trial": 1,
+      "sample": 8,
+      "role": "reviewer",
+      "profile": "factory-8-reviewer",
+      "version": 1,
+      "elapsed_ms": 6.313337,
+      "effective_digest": "4a7473ddd1e9df060c4e44262f9f0e8a664e9e2226e55f62e2d3ca966cacd6e1"
+    },
+    {
+      "components": 8,
+      "trial": 2,
+      "sample": 1,
+      "role": "author",
+      "profile": "factory-8-author",
+      "version": 1,
+      "elapsed_ms": 6.096913,
+      "effective_digest": "7e3e2d5e49fd61925317d0536158f2f13dd13932206ce4e5b616fcc2bb7989f1"
+    },
+    {
+      "components": 8,
+      "trial": 2,
+      "sample": 2,
+      "role": "analyst",
+      "profile": "factory-8-analyst",
+      "version": 1,
+      "elapsed_ms": 6.035922,
+      "effective_digest": "4e955fa22095beb6b8fca4970a6b3983e7d717d712f7b19005c75f430038b251"
+    },
+    {
+      "components": 8,
+      "trial": 2,
+      "sample": 3,
+      "role": "reviewer",
+      "profile": "factory-8-reviewer",
+      "version": 1,
+      "elapsed_ms": 6.266056,
+      "effective_digest": "4a7473ddd1e9df060c4e44262f9f0e8a664e9e2226e55f62e2d3ca966cacd6e1"
+    },
+    {
+      "components": 8,
+      "trial": 2,
+      "sample": 4,
+      "role": "author",
+      "profile": "factory-8-author",
+      "version": 1,
+      "elapsed_ms": 6.276543,
+      "effective_digest": "7e3e2d5e49fd61925317d0536158f2f13dd13932206ce4e5b616fcc2bb7989f1"
+    },
+    {
+      "components": 8,
+      "trial": 2,
+      "sample": 5,
+      "role": "analyst",
+      "profile": "factory-8-analyst",
+      "version": 1,
+      "elapsed_ms": 5.437907,
+      "effective_digest": "4e955fa22095beb6b8fca4970a6b3983e7d717d712f7b19005c75f430038b251"
+    },
+    {
+      "components": 8,
+      "trial": 2,
+      "sample": 6,
+      "role": "reviewer",
+      "profile": "factory-8-reviewer",
+      "version": 1,
+      "elapsed_ms": 5.712077,
+      "effective_digest": "4a7473ddd1e9df060c4e44262f9f0e8a664e9e2226e55f62e2d3ca966cacd6e1"
+    },
+    {
+      "components": 8,
+      "trial": 2,
+      "sample": 7,
+      "role": "author",
+      "profile": "factory-8-author",
+      "version": 1,
+      "elapsed_ms": 5.47196,
+      "effective_digest": "7e3e2d5e49fd61925317d0536158f2f13dd13932206ce4e5b616fcc2bb7989f1"
+    },
+    {
+      "components": 8,
+      "trial": 2,
+      "sample": 8,
+      "role": "analyst",
+      "profile": "factory-8-analyst",
+      "version": 1,
+      "elapsed_ms": 5.890656,
+      "effective_digest": "4e955fa22095beb6b8fca4970a6b3983e7d717d712f7b19005c75f430038b251"
+    },
+    {
+      "components": 8,
+      "trial": 3,
+      "sample": 1,
+      "role": "reviewer",
+      "profile": "factory-8-reviewer",
+      "version": 1,
+      "elapsed_ms": 5.328227,
+      "effective_digest": "4a7473ddd1e9df060c4e44262f9f0e8a664e9e2226e55f62e2d3ca966cacd6e1"
+    },
+    {
+      "components": 8,
+      "trial": 3,
+      "sample": 2,
+      "role": "author",
+      "profile": "factory-8-author",
+      "version": 1,
+      "elapsed_ms": 5.576074,
+      "effective_digest": "7e3e2d5e49fd61925317d0536158f2f13dd13932206ce4e5b616fcc2bb7989f1"
+    },
+    {
+      "components": 8,
+      "trial": 3,
+      "sample": 3,
+      "role": "analyst",
+      "profile": "factory-8-analyst",
+      "version": 1,
+      "elapsed_ms": 6.684053,
+      "effective_digest": "4e955fa22095beb6b8fca4970a6b3983e7d717d712f7b19005c75f430038b251"
+    },
+    {
+      "components": 8,
+      "trial": 3,
+      "sample": 4,
+      "role": "reviewer",
+      "profile": "factory-8-reviewer",
+      "version": 1,
+      "elapsed_ms": 7.149903,
+      "effective_digest": "4a7473ddd1e9df060c4e44262f9f0e8a664e9e2226e55f62e2d3ca966cacd6e1"
+    },
+    {
+      "components": 8,
+      "trial": 3,
+      "sample": 5,
+      "role": "author",
+      "profile": "factory-8-author",
+      "version": 1,
+      "elapsed_ms": 6.914048,
+      "effective_digest": "7e3e2d5e49fd61925317d0536158f2f13dd13932206ce4e5b616fcc2bb7989f1"
+    },
+    {
+      "components": 8,
+      "trial": 3,
+      "sample": 6,
+      "role": "analyst",
+      "profile": "factory-8-analyst",
+      "version": 1,
+      "elapsed_ms": 6.729789,
+      "effective_digest": "4e955fa22095beb6b8fca4970a6b3983e7d717d712f7b19005c75f430038b251"
+    },
+    {
+      "components": 8,
+      "trial": 3,
+      "sample": 7,
+      "role": "reviewer",
+      "profile": "factory-8-reviewer",
+      "version": 1,
+      "elapsed_ms": 5.765487,
+      "effective_digest": "4a7473ddd1e9df060c4e44262f9f0e8a664e9e2226e55f62e2d3ca966cacd6e1"
+    },
+    {
+      "components": 8,
+      "trial": 3,
+      "sample": 8,
+      "role": "author",
+      "profile": "factory-8-author",
+      "version": 1,
+      "elapsed_ms": 5.62209,
+      "effective_digest": "7e3e2d5e49fd61925317d0536158f2f13dd13932206ce4e5b616fcc2bb7989f1"
+    }
+  ],
+  "manifest_pins_survived_component_update": true,
+  "grants_unchanged_after_factory_update": true
+}
