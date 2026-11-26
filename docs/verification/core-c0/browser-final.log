@@ -1,0 +1,94 @@
+PASS deliberate pin before sending, console draft, reload and invocation-to-snapshot provenance
+CONTEXT INSPECTOR
+已连接
+上下文与来源检查
+
+核对会话输入记录与逐源交付状态，或按需查看材料正文和不可变制品版本。模型来源均按不可信资料处理。
+
+准备上下文快照
+检索问题
+固定来源材料
+Atlas · 版本说明
+构建依赖清单
+API 变更记录
+兼容性测试笔记
+Archive mirror
+准备并保存快照
+首页
+下一页
+历史快照编号
+读取快照
+多语言检索
+登记或更新材料索引
+文档检索问题
+检索策略
+G7 · 词法与语义分路召回
+G8 · 加入双语段落互证
+指定版次（可选）
+浏览历史版次
+准备多语言来源
+检查视图
+材料
+制品历史
+会话输入 / 来源披露
+材料目录
+材料 #1 · Atlas · 版本说明打开详情正文
+材料 #2 · 构建依赖清单打开详情正文
+材料 #3 · API 变更记录打开详情正文
+材料 #4 · 兼容性测试笔记打开详情正文
+材料 #6 · Archive mirror打开详情正文
+首页
+下一页
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+locator.click: Timeout 30000ms exceeded.
+Call log:
+[2m  - waiting for getByRole('button', { name: '准备并保存快照', exact: true })[22m
+[2m    - locator resolved to <button disabled>准备并保存快照</button>[22m
+[2m  - attempting click action[22m
+[2m    2 × waiting for element to be visible, enabled and stable[22m
+[2m      - element is not enabled[22m
+[2m    - retrying click action[22m
+[2m    - waiting 20ms[22m
+[2m    2 × waiting for element to be visible, enabled and stable[22m
+[2m      - element is not enabled[22m
+[2m    - retrying click action[22m
+[2m      - waiting 100ms[22m
+[2m    58 × waiting for element to be visible, enabled and stable[22m
+[2m       - element is not enabled[22m
+[2m     - retrying click action[22m
+[2m       - waiting 500ms[22m
+
+    at click (C:\Users\11279\Documents\Codex\2026-11-25\referenced-chatgpt-conversation-this-is-an\outputs\AEGIS-Core-C0\frontend\e2e\core-a.mjs:13:66)
+    at C:\Users\11279\Documents\Codex\2026-11-25\referenced-chatgpt-conversation-this-is-an\outputs\AEGIS-Core-C0\frontend\e2e\core-a.mjs:43:9 {
+  log: [
+    "  - waiting for getByRole('button', { name: '准备并保存快照', exact: true })",
+    '    - locator resolved to <button disabled>准备并保存快照</button>',
+    '  - attempting click action',
+    '    2 × waiting for element to be visible, enabled and stable',
+    '      - element is not enabled',
+    '    - retrying click action',
+    '    - waiting 20ms',
+    '    2 × waiting for element to be visible, enabled and stable',
+    '      - element is not enabled',
+    '    - retrying click action',
+    '      - waiting 100ms',
+    '    58 × waiting for element to be visible, enabled and stable',
+    '       - element is not enabled',
+    '     - retrying click action',
+    '       - waiting 500ms'
+  ],
+  name: 'TimeoutError'
+}
+
+Node.js v24.22.3
+Traceback (most recent call last):
+  File "/mnt/c/Users/11279/Documents/Codex/2026-11-25/referenced-chatgpt-conversation-this-is-an/outputs/AEGIS-Core-C0/integration/browser_core_c0.py", line 20, in <module>
+    exercise(out / "browser-a", opts.windows_browser, core_a=True)
+    ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/c/Users/11279/Documents/Codex/2026-11-25/referenced-chatgpt-conversation-this-is-an/outputs/AEGIS-Core-C0/integration/workbench_browser_v06.py", line 140, in exercise
+    if browser.wait(timeout=20)!=0: raise RuntimeError("browser assertions failed")
+                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+RuntimeError: browser assertions failed

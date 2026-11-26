@@ -62,3 +62,7 @@ v0.1.1 服务要求 schema v2。aegis migrate 和兼容入口 aegis init 共用�
 Finding 的状态为 candidate、confirmed、refuted、insufficient。后面三种状态只能由复核写入。confirmed 和 refuted 都要求非空 link_id，且该链接与 Finding 位于同项目。链接所指的观察版本必须通过有向边连接到该 Finding 固定的结论版本。confirmed 要求 supports，refuted 要求 contradicts。服务将所用 edge_id 与判断一起保存。建立链接时观察必须属于 exploration、类型为 observation，且该观察版本所引制品的原始材料必须等于证据所属材料。理由非空且不超过 4,000 字节。每次复核都可保留此前相反的判断。goal acceptance 只对指定 goal 版本和 Finding 的该次复核生效，其他目标及任务状态独立计算。
 
 上述列表使用 after（排他 ID，默认 0）和 limit（1–100，默认 50），返回 items 和 next_after。分页为按页读取当前状态，持续并发写入时需要审计记录或重读来核对完整档案。无效引用、类型或缺证据返回 400，重名/重复绑定、过期 revision 或验收当前性冲突返回 409，角色不足返回 403，项目内按 ID 查无单项返回 404。修改、历史和审计同事务提交。
+
+## Core-C.0 会话固定来源
+
+项目下增加 `POST /fixed-context-snapshots` 和 `GET /fixed-context-snapshots/{id}`。Core-B 首轮和后续轮次支持显式传入 `context_snapshot_id`；原有 `refs` 请求及请求键重放兼容。调用详情增加 `input_evidence`，有显式绑定时还返回快照 ID 与摘要。[权限、请求示例和状态语义](core/CORE_C0_FIXED_CONTEXT.md)

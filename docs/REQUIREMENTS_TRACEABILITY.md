@@ -62,3 +62,16 @@ G2 失败复算对应 `integration/core_a2_diagnose.py`；语言与数字对照�
 ## Core-A.3 与 Core-B 并行
 
 C02/C03 用显式材料及普通多轮会话单独验收；C04 用封存手册族、固定/等价来源、版本适用性和无答案分母验收；C09 分别核查 Agent Console 与 Context Inspector。C01、C05–C08 仍按冻结的模块判据追踪。 [架构决策](adr/0011-independent-document-tracks.md) · [Core-A.3 验收](VERIFICATION-CORE-A3.md) · [Core-B 验收](VERIFICATION-CORE-B.md)
+
+## Core-C.0 工程追踪
+
+| 编号 | 本次证据 | 开放项 |
+|---|---|---|
+| C01 / WF-01 | 旧工作单元、工作流、崩溃恢复与人工门禁短回归 | 通用流程步骤扩展 |
+| C02 / RT-01、C03 / MF-01 | [绑定事务](../internal/coreb/bindings.go)、[多轮与派发恢复](../integration/core_c0_joint.py) | 持续运行生命周期和完整 Factory 契约 |
+| C04 / CX-01、PR-01 | [固定来源](../internal/contextmanager/fixed.go)、[真实模型实收](../integration/core_c0_model.py) | 容量、动态预算、摘要、跨会话与自动选材质量 |
+| C05–C07 / CAP-01、SK-01、MCP-01 | 授权与受信适配器走原短回归，固定来源使用已有能力 | 完整能力依赖契约、Skills 生命周期、MCP 互操作 |
+| C08 / MP-01 | 本机 Qwen 收到的消息、单条结构化答复、模型故障与撤权 | 供应商容量协商与多场景答案正确率 |
+| C09 / UI | [固定摘录→调用记录的浏览器测试](../frontend/e2e/fixed-context.mjs) | 逐段 token、历史压缩前后及遗漏展示 |
+
+C01–C09 均保持开放。本次迁移和测试的运行条件与结果见[阶段验收](VERIFICATION-CORE-C0.md)。

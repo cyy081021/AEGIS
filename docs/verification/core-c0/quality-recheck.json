@@ -1,0 +1,19 @@
+{
+  "note": "B2 reaggregates frozen per-request omissions against gold denominators; B4 reruns the frozen scorer against archived HTTP responses. Neither is a new live retrieval or answer-quality evaluation.",
+  "b2": {
+    "en": {
+      "required": 30,
+      "omitted": 4
+    },
+    "zh": {
+      "required": 30,
+      "omitted": 0
+    }
+  },
+  "b2_unanswerable": 30,
+  "b2_unanswerable_with_selection": 8,
+  "b2_trace_sha256": "985fd7ae4295212dd04f9c53697ba3569513a8a1053eca1b26d2d6a397807a37",
+  "b4_recomputed_equal_to_frozen_metrics": true,
+  "b4_source_sha256": "508ca954d7679efbcb39b6751d01ef01bc775c356b7483c66583c1f52a309816",
+  "b4_metrics": "b4-rescore.json"
+}

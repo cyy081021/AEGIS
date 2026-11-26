@@ -85,3 +85,9 @@ aegis serve
 ## Core-B 组件 v1
 
 基础版本 8 上用独立事务安装固定来源会话组件。升级顺序、配对备份与恢复见[会话契约](core/CORE_B_FIXED_SESSIONS.md)，历史库和失败注入证据见[本阶段验收](VERIFICATION-CORE-B.md)。
+
+## Core-C.0 集成迁移
+
+入口为 `aegis migrate`。基础 schema 8、semantic v1、Core-B v1 继续使用既有标记；集成新增 `fixed_context_schema` v1。一个 PostgreSQL 事务依次安装缺少的组件、建立同项目复合外键和保留触发器并校验结构。独立启动的迁移进程串行取得数据库锁；`serve` 只核查结构，缺少组件时需显式执行迁移。
+
+停写后保存数据库与 Blob 的同一配对备份，核对清单及摘要。失败时同一事务内新增的组件全部回滚。要恢复旧服务与旧数据库状态，使用升级前备份恢复至空数据库和独立 Blob 目录，先用相应旧程序核对既有 API 和材料，再切换服务。原地降级未实现。五条升级路径、并发重放与恢复证据见[迁移脚本](../integration/migration_core_c0.py)和[验收矩阵](VERIFICATION-CORE-C0.md)。

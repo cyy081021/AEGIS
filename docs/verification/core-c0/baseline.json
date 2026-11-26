@@ -1,0 +1,32 @@
+{
+  "core_a2": {
+    "branch": "dev/core-a2-multilingual-retrieval",
+    "engineering": "ab5a70322c5e23062d0860f58d8a546fc0a8f902",
+    "head": "66d1f49c43fb706676fa4c20cdbfa2976b8c4cf1",
+    "status_porcelain": ""
+  },
+  "core_a3": {
+    "branch": "dev/core-a3-retrieval",
+    "engineering": "4ef505dc6b69f61a1c8abfa47df1268ac405bcca",
+    "head": "22f576f193c7613bc81f97c2dc2c35715131e5db",
+    "status_porcelain": "",
+    "archived_verification_benchmark_migration_blobs_compared": 1832
+  },
+  "core_b": {
+    "branch": "dev/core-b-fixed-conversations",
+    "engineering": "7d0909e22d26a1ffbdd3857a541c4b4f970c50c9",
+    "head": "e4c1da0c442e2830912f16984b1b8e5c997178db",
+    "status_porcelain": "",
+    "archived_verification_benchmark_migration_blobs_compared": 1815,
+    "historical_ddl_statements_identical": 22,
+    "historical_ddl_sha256_nul_delimited": "ec69ed8d3160b8c8fd2cc826032ca8c778af53bd2131a7aa128e495f2a7648f2"
+  },
+  "common_parent": "66d1f49c43fb706676fa4c20cdbfa2976b8c4cf1",
+  "integration_branch": "dev/core-c0-fixed-integration",
+  "integration_merge": "fbd4f9ffd8a30d0c224d3c34c7850f4c5eb1293d",
+  "merge_parents": [
+    "22f576f193c7613bc81f97c2dc2c35715131e5db",
+    "e4c1da0c442e2830912f16984b1b8e5c997178db"
+  ],
+  "main": "dcb09c431448db5de4b6d18de8ade5804df2d987"
+}

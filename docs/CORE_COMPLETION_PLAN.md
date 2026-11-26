@@ -62,3 +62,7 @@ Core-A.1 的工程输入是 `c9d36ba`，检索策略冻结于 `0e68628`。先重
 ## Core-A.3 与 Core-B 并行
 
 RT-01/MF-01 的本次开发准入以固定来源接口为前提。自动检索的部署须单独通过 CX-01。双线完成后再以同库双向迁移、配对恢复、兼容性和授权证据评审 Core-C。 [架构决策](adr/0011-independent-document-tracks.md) · [Core-A.3 验收](VERIFICATION-CORE-A3.md) · [Core-B 验收](VERIFICATION-CORE-B.md)
+
+## Core-C 的实施次序
+
+C.0 将 Core-A.3 的准备记录与 Core-B 显式会话接通，基线及五条旧库路径见[联调验收](VERIFICATION-CORE-C0.md)。C.1 先做模型容量契约、真实计数与动态预算。C.2 在实际输入可复算后增加历史压缩、独立大输出与跨会话资料。C.3 在冻结的留出集上分别评测信息保留率、自动检索和生成答案正确性，同时复核 C01–C09 剩余需求。[实施顺序、数据依赖及分期门槛](core/CORE_C_IMPLEMENTATION_PLAN.md)

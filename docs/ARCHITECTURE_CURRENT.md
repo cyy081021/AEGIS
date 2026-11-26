@@ -36,3 +36,7 @@ Schema 8 为普通材料增加项目内分块检索特征。快照可显式选�
 C04 的新增可运行入口为项目级语义索引与固定查询快照。Context Inspector 显示选入、版次和预算原因。G7/G8 的留出成绩、剩余误选与适用范围见[本分支验收](VERIFICATION-CORE-A3.md)。
 
 C02/C03 已有独立的固定来源多轮会话和不可变清单。Agent Console 可恢复历史并查看每轮实际输入。真实模型、确定性模型、归档兼容及剩余边界见[本分支验收](VERIFICATION-CORE-B.md)。
+
+## Core-C.0 固定来源联调
+
+Context Inspector 从本人的准备记录中显式固定摘录。Context Manager 保存原始范围、材料与摘录摘要、登记时的版次、编码器和检索策略。Agent Runtime 在每轮接纳事务内复验绑定，并将调用 ID、有效消息与快照关联。基础库、语义检索、会话和摘录绑定共用一次迁移事务。实际链路与兼容入口见[接口契约](core/CORE_C0_FIXED_CONTEXT.md)和[验收报告](VERIFICATION-CORE-C0.md)。

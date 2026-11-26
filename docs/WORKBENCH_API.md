@@ -23,3 +23,7 @@
 | System Center | /identity、/system/status、/feature-status | 显示后端版本 0.4.1、schema、功能状态和长期验收边界 |
 
 浏览器登录、注销通过本机网关 /workbench/session，服务端以当前身份代理请求。查询基准及展示位置均在 [Benchmark 原始数据](verification/v0.6-preview/public-query-benchmark.json) 中有对应字段。来源与状态完整定义沿用 [v0.4.1 公共接口](FRONTEND_API-v0.4.1.md)。
+
+## Core-C.0 工作台联动
+
+Context Inspector 可从显示的已选入材料中手动勾选摘录、固定来源并进入 Agent Console。Agent Console 支持每轮选择全文或已固定摘录，历史调用可查看快照摘要、实际准备的消息及派发证据。撤销授权、切换项目及私有读取继续由服务端复核。[请求和证据字段](core/CORE_C0_FIXED_CONTEXT.md)
