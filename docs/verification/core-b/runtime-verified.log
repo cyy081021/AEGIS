@@ -1,0 +1,28 @@
+Last PostgreSQL error: 2026-11-26 14:17:11.916 CST [1451] ERROR:  invalid input syntax for type json
+Traceback (most recent call last):
+  File "/mnt/c/Users/11279/Documents/Codex/2026-11-25/referenced-chatgpt-conversation-this-is-an/outputs/AEGIS-Core-B/integration/core_b_acceptance.py", line 159, in <module>
+    exercise(Path(folder),dsn,sql)
+    ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/c/Users/11279/Documents/Codex/2026-11-25/referenced-chatgpt-conversation-this-is-an/outputs/AEGIS-Core-B/integration/core_b_acceptance.py", line 56, in exercise
+    created=list(pool.map(lambda _:must(api,"editor","POST",p+"/conversations",rq,201),range(3)))
+  File "/usr/lib/python3.14/concurrent/futures/_base.py", line 639, in result_iterator
+    yield _result_or_cancel(fs.pop())
+          ~~~~~~~~~~~~~~~~~^^^^^^^^^^
+  File "/usr/lib/python3.14/concurrent/futures/_base.py", line 311, in _result_or_cancel
+    return fut.result(timeout)
+           ~~~~~~~~~~^^^^^^^^^
+  File "/usr/lib/python3.14/concurrent/futures/_base.py", line 450, in result
+    return self.__get_result()
+           ~~~~~~~~~~~~~~~~~^^
+  File "/usr/lib/python3.14/concurrent/futures/_base.py", line 395, in __get_result
+    raise self._exception
+  File "/usr/lib/python3.14/concurrent/futures/thread.py", line 86, in run
+    result = ctx.run(self.task)
+  File "/usr/lib/python3.14/concurrent/futures/thread.py", line 73, in run
+    return fn(*args, **kwargs)
+  File "/mnt/c/Users/11279/Documents/Codex/2026-11-25/referenced-chatgpt-conversation-this-is-an/outputs/AEGIS-Core-B/integration/core_b_acceptance.py", line 56, in <lambda>
+    created=list(pool.map(lambda _:must(api,"editor","POST",p+"/conversations",rq,201),range(3)))
+                                   ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/c/Users/11279/Documents/Codex/2026-11-25/referenced-chatgpt-conversation-this-is-an/outputs/AEGIS-Core-B/integration/http_fixture.py", line 31, in must
+    raise RuntimeError(f"{method} {path}: got HTTP {status}, expected {expected}: {body}")
+RuntimeError: POST /1/conversations: got HTTP 500, expected 201: {'error': 'Internal Server Error', 'code': 'internal_error'}

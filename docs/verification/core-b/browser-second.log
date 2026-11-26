@@ -1,0 +1,83 @@
+AGENT CONSOLE
+已连接
+档案会话
+
+发起既有内置档案工作流。只读来源由你明确选择并固定版本；模型和数据处理能力分别受项目授权控制。
+
+查看工作流目录
+固定来源文档会话
+实例配置
+document-review v1
+evidence-review v1
+material-analysis v1
+report v1
+发布固定实例清单
+实例清单 ID
+清单版本
+
+清单摘要 76c6189da3fe1467f4cf2dcb2d3ba6d080f0866f13c546a0c2a9f0795bfb40a9
+
+本轮固定材料
+选择材料
+Atlas · 版本说明
+构建依赖清单
+API 变更记录
+兼容性测试笔记
+文档问题
+开始文档会话
+
+服务处理失败
+
+发起档案分析草稿
+内置或项目档案配置
+选择配置
+document-review · 当前 v1（内置）
+evidence-review · 当前 v1（内置）
+material-analysis · 当前 v1（内置）
+report · 当前 v1（内置）
+固定配置版本
+工作单元
+选择工作单元
+#1 · 排队中 · 材料 #1
+材料来源（可选）
+（可选）选择材料
+#1 · Atlas · 版本说明
+#2 · 构建依赖清单
+#3 · API 变更记录
+#4 · 兼容性测试笔记
+固定制品版本（可选）
+（可选）选择制品
+#1 · Atlas release notes · 最新 v1
+#2 · checksum-1-2bbadcfc-0392-4665-baea-72deac331a93 · 最新 v1
+制品版本
+
+输入来源是不可信资料，系统只把所选材料正文及制品版本作为上下文。调用模型需你具备 model.invoke@1 与 words@1 授权。
+
+开始档案分析
+档案会话记录
+按工作单元筛选
+所有工作单元
+#1
+会话 #1 · 工作单元 #1 · 已完成 · editor · 2026-11-26T14:11:18.879775+08:00
+首页
+下一页
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+page.waitForFunction: Timeout 30000ms exceeded.
+    at C:\Users\11279\Documents\Codex\2026-11-25\referenced-chatgpt-conversation-this-is-an\outputs\AEGIS-Core-B\frontend\e2e\conversation.mjs:23:14 {
+  log: [],
+  name: 'TimeoutError'
+}
+
+Node.js v24.22.3
+Last PostgreSQL error: 2026-11-26 14:11:23.519 CST [1725] ERROR:  null value in column "state" of relation "coreb_conversations" violates not-null constraint
+Traceback (most recent call last):
+  File "/mnt/c/Users/11279/Documents/Codex/2026-11-25/referenced-chatgpt-conversation-this-is-an/outputs/AEGIS-Core-B/integration/browser_core_b.py", line 10, in <module>
+    exercise(Path("docs/verification/core-b/browser"),args.windows_browser,extra_script="e2e/conversation.mjs")
+    ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/c/Users/11279/Documents/Codex/2026-11-25/referenced-chatgpt-conversation-this-is-an/outputs/AEGIS-Core-B/integration/workbench_browser_v06.py", line 140, in exercise
+    if browser.wait(timeout=20)!=0: raise RuntimeError("browser assertions failed")
+                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+RuntimeError: browser assertions failed

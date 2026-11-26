@@ -45,4 +45,4 @@ Core-A 首批应验证三个现存接缝：Job/步骤绑定的原子性、成员
 
 ## Core-A.3 与 Core-B 并行
 
-v0.8 负责定位出处审计导出的尾延迟。Core-A.2 的分开计时结果为旧/新 P95 75.63/203.54 ms。保留全部原始出处和基准数据。C04 的真实窗口计数、动态预算、历史压缩及跨会话仍开放。 [架构决策](adr/0011-independent-document-tracks.md) · [本分支工程记录](VERIFICATION-CORE-A3.md)
+v0.8 负责定位出处审计导出的尾延迟。Core-A.2 的分开计时结果为旧/新 P95 75.63/203.54 ms。保留全部原始出处和基准数据。C04 的真实窗口计数、动态预算、历史压缩及跨会话仍开放。 [架构决策](adr/0011-independent-document-tracks.md) · [Core-A.3 验收](VERIFICATION-CORE-A3.md) · [Core-B 验收](VERIFICATION-CORE-B.md)

@@ -1,0 +1,23 @@
+# github.com/cyy081021/AEGIS/internal/coreb
+internal/coreb/store.go:360:150: x.ManifestID undefined (type CreateResult has no field or method ManifestID)
+internal/coreb/store.go:360:232: cannot use inv (variable of struct type sql.NullInt64) as int64 value in argument to verifyReplayEpochs
+Traceback (most recent call last):
+  File "/mnt/c/Users/11279/Documents/Codex/2026-11-25/referenced-chatgpt-conversation-this-is-an/outputs/AEGIS-Core-B/integration/core_b_acceptance.py", line 136, in <module>
+    exercise(Path(folder),dsn,sql)
+    ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/c/Users/11279/Documents/Codex/2026-11-25/referenced-chatgpt-conversation-this-is-an/outputs/AEGIS-Core-B/integration/core_b_acceptance.py", line 28, in exercise
+    exe,env,tokens=local.setup(tmp,dsn)
+                   ~~~~~~~~~~~^^^^^^^^^
+  File "/mnt/c/Users/11279/Documents/Codex/2026-11-25/referenced-chatgpt-conversation-this-is-an/outputs/AEGIS-Core-B/integration/runtime_v030.py", line 22, in setup
+    binary, env, tokens = environment(tmp, dsn)
+                          ~~~~~~~~~~~^^^^^^^^^^
+  File "/mnt/c/Users/11279/Documents/Codex/2026-11-25/referenced-chatgpt-conversation-this-is-an/outputs/AEGIS-Core-B/integration/research_acceptance.py", line 27, in environment
+    run(["go", "build", "-o", binary, "./cmd/aegis"], cwd=ROOT)
+    ~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/c/Users/11279/Documents/Codex/2026-11-25/referenced-chatgpt-conversation-this-is-an/outputs/AEGIS-Core-B/integration/acceptance.py", line 23, in run
+    return subprocess.run(args, check=True, text=True, capture_output=True, **opts)
+           ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/subprocess.py", line 578, in run
+    raise CalledProcessError(retcode, process.args,
+                             output=stdout, stderr=stderr)
+subprocess.CalledProcessError: Command '['go', 'build', '-o', PosixPath('/tmp/tmphtyx3ova/aegis'), './cmd/aegis']' returned non-zero exit status 1.

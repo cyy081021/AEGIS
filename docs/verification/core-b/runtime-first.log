@@ -1,0 +1,14 @@
+Last PostgreSQL error: 2026-11-26 14:07:27.933 CST [1302] ERROR:  column "conversation_id" specified in USING clause does not exist in right table
+Traceback (most recent call last):
+  File "/mnt/c/Users/11279/Documents/Codex/2026-11-25/referenced-chatgpt-conversation-this-is-an/outputs/AEGIS-Core-B/integration/core_b_acceptance.py", line 136, in <module>
+    exercise(Path(folder),dsn,sql)
+    ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/c/Users/11279/Documents/Codex/2026-11-25/referenced-chatgpt-conversation-this-is-an/outputs/AEGIS-Core-B/integration/core_b_acceptance.py", line 36, in exercise
+    with local.running_service(exe,env) as (base,proc):
+         ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^
+  File "/usr/lib/python3.14/contextlib.py", line 141, in __enter__
+    return next(self.gen)
+  File "/mnt/c/Users/11279/Documents/Codex/2026-11-25/referenced-chatgpt-conversation-this-is-an/outputs/AEGIS-Core-B/integration/runtime_v030.py", line 97, in running_service
+    raise RuntimeError(line)
+RuntimeError: 2026/11/26 14:07:27 resume Core-B conversations: pq: column "conversation_id" specified in USING clause does not exist in right table
+

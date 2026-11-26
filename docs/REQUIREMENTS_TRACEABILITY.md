@@ -61,4 +61,4 @@ G2 失败复算对应 `integration/core_a2_diagnose.py`；语言与数字对照�
 
 ## Core-A.3 与 Core-B 并行
 
-C02/C03 用显式材料及普通多轮会话单独验收；C04 用封存手册族、固定/等价来源、版本适用性和无答案分母验收；C09 分别核查 Agent Console 与 Context Inspector。C01、C05–C08 仍按冻结的模块判据追踪。 [架构决策](adr/0011-independent-document-tracks.md) · [本分支工程记录](VERIFICATION-CORE-A3.md)
+C02/C03 用显式材料及普通多轮会话单独验收；C04 用封存手册族、固定/等价来源、版本适用性和无答案分母验收；C09 分别核查 Agent Console 与 Context Inspector。C01、C05–C08 仍按冻结的模块判据追踪。 [架构决策](adr/0011-independent-document-tracks.md) · [Core-A.3 验收](VERIFICATION-CORE-A3.md) · [Core-B 验收](VERIFICATION-CORE-B.md)

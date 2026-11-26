@@ -81,3 +81,7 @@ aegis serve
 ## Core-A.3 组件迁移
 
 基础版本 8 上独立登记语义组件版本 1。[操作、回滚边界与恢复](core/CORE_A3_SEMANTIC.md) · [历史库实测](verification/core-a3/migration.log)
+
+## Core-B 组件 v1
+
+基础版本 8 上用独立事务安装固定来源会话组件。升级顺序、配对备份与恢复见[会话契约](core/CORE_B_FIXED_SESSIONS.md)，历史库和失败注入证据见[本阶段验收](VERIFICATION-CORE-B.md)。

@@ -58,4 +58,4 @@ v0.5 的多步骤工作流、通用运行循环及版本化步骤恢复需后续
 
 ## Core-A.3 与 Core-B 并行
 
-Core-A.3 修复多语言检索；Core-B 基于显式来源建设多轮档案会话。Core-C 联调复核两套迁移及准备来源到模型实际输入的绑定。v0.8 接收出处导出的尾延迟问题。 [架构决策](adr/0011-independent-document-tracks.md) · [本分支工程记录](VERIFICATION-CORE-A3.md)
+Core-A.3 修复多语言检索；Core-B 基于显式来源建设多轮档案会话。Core-C 联调复核两套迁移及准备来源到模型实际输入的绑定。v0.8 接收出处导出的尾延迟问题。 [架构决策](adr/0011-independent-document-tracks.md) · [Core-A.3 验收](VERIFICATION-CORE-A3.md) · [Core-B 验收](VERIFICATION-CORE-B.md)

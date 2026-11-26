@@ -1,0 +1,12 @@
+Last PostgreSQL error: 2026-11-26 14:29:19.605 CST [943] ERROR:  new row for relation "audit_events" violates check constraint "deny_coreb"
+Traceback (most recent call last):
+  File "/mnt/c/Users/11279/Documents/Codex/2026-11-25/referenced-chatgpt-conversation-this-is-an/outputs/AEGIS-Core-B/integration/core_b_acceptance.py", line 210, in <module>
+    exercise(Path(folder),dsn,sql)
+    ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/c/Users/11279/Documents/Codex/2026-11-25/referenced-chatgpt-conversation-this-is-an/outputs/AEGIS-Core-B/integration/core_b_acceptance.py", line 162, in exercise
+    concurrent_read_at_stop(dsn,sql,api,"editor",p+"/conversations/"+str(sample["id"]),old["revision"])
+    ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/c/Users/11279/Documents/Codex/2026-11-25/referenced-chatgpt-conversation-this-is-an/outputs/AEGIS-Core-B/integration/core_b_acceptance.py", line 47, in concurrent_read_at_stop
+    assert (checkpoint["state"],checkpoint["invocations"][0]["state"])==("open","running"), "mixed read: "+repr(checkpoint)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: mixed read: {'contract_version': 1, 'id': 7, 'revision': 2, 'state': 'open', 'manifest_id': 8, 'manifest_version': 1, 'messages': [{'seq': 1, 'role': 'user', 'content': 'What format does the fixed document describe?', 'created_at': '2026-11-26T14:29:19.84655+08:00'}], 'invocations': [{'id': 10, 'state': 'unknown', 'provider': 'mock-wait', 'model': 'mock-wait', 'context_digest': 'a844de4b06ca1e0bc6f1da58485dd121c7b2b33fb9ea82cdd4213b15d1f8fa58', 'created_at': '2026-11-26T14:29:19.847067+08:00', 'finished_at': '2026-11-26T14:29:19.908837+08:00'}]}

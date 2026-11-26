@@ -32,8 +32,15 @@ type Provider interface {
 type Providers map[string]Provider
 
 var errRefused = errors.New("provider refused the invocation")
+var errService = errors.New("provider service error")
 var errOutput = errors.New("invalid structured draft")
 var ErrBusy = errors.New("archive session capacity exhausted")
+
+// IsRefused and IsInvalidOutput expose safe terminal classifications to the
+// Core-B fixed-conversation adapter without exposing provider error details.
+func IsServiceError(err error) bool  { return errors.Is(err, errService) }
+func IsRefused(err error) bool       { return errors.Is(err, errRefused) }
+func IsInvalidOutput(err error) bool { return errors.Is(err, errOutput) }
 
 func hash(data []byte) string { h := sha256.Sum256(data); return hex.EncodeToString(h[:]) }
 
@@ -48,7 +55,7 @@ func (p mockProvider) Invoke(ctx context.Context, messages []Message, count int)
 	case "mock-refuse":
 		return Draft{}, errRefused
 	case "mock-error":
-		return Draft{}, errors.New("mock service unavailable")
+		return Draft{}, fmt.Errorf("%w: mock service unavailable", errService)
 	case "mock-invalid":
 		return Draft{}, errOutput
 	case "mock-wait":
@@ -112,7 +119,7 @@ func (p *localModel) Invoke(ctx context.Context, messages []Message, count int) 
 	}
 	defer resp.Body.Close()
 	if resp.StatusCode != http.StatusOK {
-		return Draft{}, fmt.Errorf("provider HTTP status %d", resp.StatusCode)
+		return Draft{}, fmt.Errorf("%w: provider HTTP status %d", errService, resp.StatusCode)
 	}
 	data, err := io.ReadAll(io.LimitReader(resp.Body, 65537))
 	if err != nil {

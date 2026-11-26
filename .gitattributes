@@ -40,3 +40,8 @@ integration/core_a3*.py text eol=lf
 # These two historical Docker transcripts contain a literal CR in recorded output.
 docs/verification/v0.4.1/short-regression.txt -text
 docs/verification/v0.6-preview/backend-short.txt -text
+docs/verification/core-b/** -text
+docs/verification/core-b/**/*.log -whitespace
+docs/verification/core-b/**/*.gz binary
+docs/verification/core-b/**/*.png binary
+integration/core_b*.py text eol=lf
