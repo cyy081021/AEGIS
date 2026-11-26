@@ -178,16 +178,74 @@ def classify(reply):
     return ("model_response",raw) if isinstance(raw,str) else ("invalid_envelope",None)
 
 
-def execute(bundle,out,key):
-    assert len(bundle["rows"])==bundle["max_calls"]==10
-    out.mkdir(parents=True,exist_ok=False)
-    write(out/"bundle.json",bundle)
-    sums=Counter()
+def probe_passed(name, raw):
+    try:
+        obj=clean_json(raw)
+    except (TypeError, ValueError):
+        return False
+    if not isinstance(obj,dict) or set(obj)!=set(JSON_OUTPUT):
+        return False
+    summary=obj["summary"]
+    citations=obj["citations"]
+    if not isinstance(summary,str) or not 1<=len(summary)<=500:
+        return False
+    if name=="probe-empty":
+        return (obj["status"]=="insufficient_sources" and citations==[]
+                and summary in (JSON_OUTPUT["summary"],"现有资料不足以回答。"))
+    return (obj["status"]=="complete" and citations==[1] and type(citations[0]) is int
+            and (re.search(r"\borange\b",summary,re.IGNORECASE) is not None or "橙色" in summary))
+
+
+def recover_prefix(bundle,out):
+    if read(out/"bundle.json")!=bundle:
+        raise SystemExit("Frozen request bundle differs from the recorded batch.")
+    completed=[]
+    found_pending=False
     for item in bundle["rows"]:
         name=item["id"]
-        # The intent is durable before the network call. Restarting a batch in
-        # this directory is refused, including if the provider outcome is unknown.
-        persist(out/(name+"-intent.json"),item)
+        intent=out/(name+"-intent.json")
+        result=out/(name+".json")
+        if not intent.exists() and not result.exists():
+            found_pending=True
+            continue
+        if found_pending or not intent.exists() or not result.exists() or read(intent)!=item:
+            raise SystemExit("Batch has an incomplete or inconsistent dispatch record. No request sent.")
+        recorded=read(result)
+        state,raw=classify(recorded["receipt"])
+        response=recorded["receipt"]["response"]
+        usage=response.get("usage") if isinstance(response,dict) else None
+        if (state not in ("model_response","refused","length") or state!=recorded["state"]
+                or raw!=recorded["raw"] or not isinstance(usage,dict) or usage!=recorded["usage"]
+                or not recorded["metering_matches_bounds"]
+                or any(type(usage.get(key)) is not int or not 0<=usage[key]<=limit
+                       for key,limit in (("prompt_tokens",item["reserved_input_tokens"]),
+                                         ("completion_tokens",OUTPUT_LIMIT)))
+                or (name.startswith("probe-") and not probe_passed(name,raw))):
+            raise SystemExit("Recorded reply needs review before dispatch can continue.")
+        completed.append(usage)
+    return completed
+
+
+def execute(bundle,out,key,resume=False):
+    assert len(bundle["rows"])==bundle["max_calls"]==10
+    if resume:
+        completed=recover_prefix(bundle,out)
+    else:
+        out.mkdir(parents=True,exist_ok=False)
+        write(out/"bundle.json",bundle)
+        completed=[]
+    sums=Counter()
+    for usage in completed:
+        sums["input"]+=usage["prompt_tokens"]
+        sums["output"]+=usage["completion_tokens"]
+    for item in bundle["rows"][len(completed):]:
+        name=item["id"]
+        # Reserve the intent exclusively even if two operators resume at once.
+        # An interrupted write leaves a marker that stops recovery safely.
+        with (out/(name+"-intent.json")).open("x",encoding="utf8") as intent:
+            json.dump(item,intent,ensure_ascii=False,separators=(",",":"))
+            intent.flush()
+            os.fsync(intent.fileno())
         answer=call(key,"/chat/completions",item["request"])
         state,raw=classify(answer)
         response=answer["response"]
@@ -204,18 +262,7 @@ def execute(bundle,out,key):
             state="metering_mismatch"
         probe_ok=None
         if name.startswith("probe-") and state=="model_response":
-            try:
-                obj=clean_json(raw)
-                if name=="probe-empty":
-                    probe_ok=obj==JSON_OUTPUT
-                else:
-                    summary=obj.get("summary") if isinstance(obj,dict) else None
-                    citations=obj.get("citations") if isinstance(obj,dict) else None
-                    probe_ok=(isinstance(obj,dict) and set(obj)==set(JSON_OUTPUT) and obj.get("status")=="complete"
-                              and citations==[1] and type(citations[0]) is int
-                              and isinstance(summary,str) and 1<=len(summary)<=500 and "orange" in summary.lower())
-            except (ValueError,TypeError,AttributeError):
-                probe_ok=False
+            probe_ok=probe_passed(name,raw)
         persist(out/(name+".json"),dict(receipt=answer,state=state,raw=raw,usage=usage,
                                              metering_matches_bounds=measured,probe_ok=probe_ok))
         print(name,state,"metering",measured,flush=True)
@@ -281,9 +328,12 @@ if __name__=="__main__":
     p.add_argument("--out",type=Path,required=True)
     p.add_argument("--tokenizer-dir",type=Path)
     p.add_argument("--key-file",type=Path)
+    p.add_argument("--resume",action="store_true",help="continue only a verified prefix without repeating calls")
     args=p.parse_args()
     if not __debug__:
         p.error("The frozen evaluation checks require Python assertions enabled.")
+    if args.resume and args.mode!="run":
+        p.error("--resume applies only to run")
     if args.mode=="validate":
         validate(args.out)
     else:
@@ -293,4 +343,4 @@ if __name__=="__main__":
             if args.out.exists():p.error("Use a new destination.")
             write(args.out,bundle)
         else:
-            execute(bundle,args.out,credential(args.key_file))
+            execute(bundle,args.out,credential(args.key_file),resume=args.resume)
