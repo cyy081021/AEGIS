@@ -1,0 +1,259 @@
+{
+  "snapshot": {
+    "contract_version": 2,
+    "fixed_sources": [
+      {
+        "kind": "material",
+        "id": "1",
+        "version": 1,
+        "origin": "explicit",
+        "role": "manual",
+        "representation": "original_excerpt",
+        "original_sha256": "086daf0587efb3dfbcae896c7dbea1c405cfb3825935f2814cce61e246133a59",
+        "range": {
+          "start": 0,
+          "end": 47
+        },
+        "excerpt_sha256": "086daf0587efb3dfbcae896c7dbea1c405cfb3825935f2814cce61e246133a59",
+        "name": "Widget manual",
+        "original_byte_length": 47,
+        "content": "Widget manual v1\nSupported format: plain text.\n"
+      },
+      {
+        "kind": "artifact",
+        "id": "3",
+        "version": 1,
+        "origin": "explicit",
+        "role": "appendix",
+        "representation": "original_excerpt",
+        "original_sha256": "fbda99c019b84ed159129c551903368b5c84fe566253252257fcc60843c35b95",
+        "range": {
+          "start": 1260000,
+          "end": 1260019
+        },
+        "excerpt_sha256": "40cd1c68eb3702099d165cb8b17df3cfc54d1eeef4058af3a2d6cb7d04937f68",
+        "name": "large-text",
+        "original_byte_length": 1260019,
+        "content": "格式是 UTF-8。\n",
+        "optional": true
+      },
+      {
+        "kind": "observation",
+        "id": "1",
+        "version": 1,
+        "origin": "explicit",
+        "role": "observation",
+        "representation": "original_excerpt",
+        "original_sha256": "ee4c31f58f3c4864338314a29329ae371787773be711be04cf6ff6641bf332ef",
+        "range": {
+          "start": 0,
+          "end": 17
+        },
+        "excerpt_sha256": "ee4c31f58f3c4864338314a29329ae371787773be711be04cf6ff6641bf332ef",
+        "name": "manual-review",
+        "original_byte_length": 17,
+        "content": "复核记录 🟢",
+        "lineage": [
+          {
+            "kind": "artifact",
+            "id": "1",
+            "version": 1,
+            "sha256": "086daf0587efb3dfbcae896c7dbea1c405cfb3825935f2814cce61e246133a59",
+            "relation": "registered_source",
+            "role": "source",
+            "ordinal": 0
+          }
+        ]
+      }
+    ],
+    "id": 1,
+    "digest": "c2d2fc8f5a1981042bfa2a631bb23c907ce1021a6568c62ea9be818169302ee2"
+  },
+  "concurrent_ids": [
+    1,
+    1,
+    1,
+    1
+  ],
+  "selected_snapshot": {
+    "contract_version": 2,
+    "fixed_sources": [
+      {
+        "kind": "material",
+        "id": "3",
+        "version": 1,
+        "origin": "selected",
+        "role": "selection",
+        "representation": "original_excerpt",
+        "original_sha256": "02d1ad9f4b601897da79665dd76461af45534b2ba927175d1d3f3b1fa390528c",
+        "range": {
+          "start": 0,
+          "end": 667
+        },
+        "excerpt_sha256": "1a94e6495165419aa37ebf8d50e0db3a21673d0eb93e164811c248d8a6f63679",
+        "name": "Northstar manual",
+        "original_byte_length": 1096,
+        "content": "Northstar controller manual. Supported export format is plain text. The operator must keep the local recovery checklist with the device. Northstar controller manual. Supported export format is plain text. The operator must keep the local recovery checklist with the device. Northstar controller manual. Supported export format is plain text. The operator must keep the local recovery checklist with the device. Northstar controller manual. Supported export format is plain text. The operator must keep the local recovery checklist with the device. Northstar controller manual. Supported export format is plain text. The operator must keep the local recovery checklist"
+      }
+    ],
+    "id": 6,
+    "search_id": 1,
+    "digest": "944d28c45c234cd456e5711af36fe1894413248d33420a4b49e71997fc6481e1"
+  },
+  "selected_receipt_id": "1",
+  "binary_metadata": {
+    "kind": "artifact",
+    "id": "4",
+    "version": 1,
+    "origin": "explicit",
+    "role": "file",
+    "representation": "metadata",
+    "original_sha256": "ccc246e582954d25650861ae19ddb9219a564f449832fbe8116f1adf0ef3e14c",
+    "name": "binary",
+    "original_byte_length": 17
+  },
+  "rejected": [
+    {
+      "case": "cross-project source",
+      "status": 404,
+      "response": {
+        "error": "Not Found",
+        "code": "not_found"
+      }
+    },
+    {
+      "case": "missing version",
+      "status": 404,
+      "response": {
+        "error": "Not Found",
+        "code": "not_found"
+      }
+    },
+    {
+      "case": "mismatched original",
+      "status": 409,
+      "response": {
+        "error": "Conflict",
+        "code": "conflict",
+        "reason": "source_digest_changed"
+      }
+    },
+    {
+      "case": "mismatched excerpt",
+      "status": 409,
+      "response": {
+        "error": "Conflict",
+        "code": "conflict",
+        "reason": "excerpt_digest_changed"
+      }
+    },
+    {
+      "case": "split UTF-8 codepoint",
+      "status": 400,
+      "response": {
+        "error": "Bad Request",
+        "code": "invalid_request",
+        "reason": "invalid_fixed_text"
+      }
+    },
+    {
+      "case": "absent required coordinate",
+      "status": 400,
+      "response": {
+        "error": "Bad Request",
+        "code": "invalid_request"
+      }
+    },
+    {
+      "case": "implicit summary",
+      "status": 400,
+      "response": {
+        "error": "Bad Request",
+        "code": "invalid_request",
+        "reason": "unsupported_fixed_representation"
+      }
+    },
+    {
+      "case": "unproven conversion",
+      "status": 400,
+      "response": {
+        "error": "Bad Request",
+        "code": "invalid_request",
+        "reason": "unproven_representation"
+      }
+    },
+    {
+      "case": "unrecorded execution output",
+      "status": 400,
+      "response": {
+        "error": "Bad Request",
+        "code": "invalid_request",
+        "reason": "unrecorded_output"
+      }
+    },
+    {
+      "case": "non-observation graph kind",
+      "status": 404,
+      "response": {
+        "error": "Not Found",
+        "code": "not_found"
+      }
+    },
+    {
+      "case": "all sources optional",
+      "status": 400,
+      "response": {
+        "error": "Bad Request",
+        "code": "invalid_request"
+      }
+    },
+    {
+      "case": "binary despite readable prefix",
+      "status": 400,
+      "response": {
+        "error": "Bad Request",
+        "code": "invalid_request",
+        "reason": "invalid_fixed_text"
+      }
+    },
+    {
+      "case": "metadata cannot smuggle body",
+      "status": 400,
+      "response": {
+        "error": "Bad Request",
+        "code": "invalid_request"
+      }
+    },
+    {
+      "case": "unselected material",
+      "status": 400,
+      "response": {
+        "error": "Bad Request",
+        "code": "invalid_request",
+        "reason": "outside_selected_passage"
+      }
+    },
+    {
+      "case": "selected origin without receipt",
+      "status": 400,
+      "response": {
+        "error": "Bad Request",
+        "code": "invalid_request"
+      }
+    },
+    {
+      "case": "external blob tampering outside selected bytes",
+      "status": 500
+    },
+    {
+      "case": "superseded membership cannot reuse receipt",
+      "status": 404,
+      "response": {
+        "error": "Not Found",
+        "code": "not_found"
+      }
+    }
+  ],
+  "epoch_after_regrant_snapshot_id": 7,
+  "large_byte_length": 1260019
+}

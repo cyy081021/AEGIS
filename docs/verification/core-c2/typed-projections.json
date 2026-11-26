@@ -1,0 +1,234 @@
+{
+  "snapshot_id": 4,
+  "invocation_id": 24,
+  "conversation_id": 8,
+  "snapshot": {
+    "contract_version": 2,
+    "fixed_sources": [
+      {
+        "kind": "artifact",
+        "id": "10",
+        "version": 1,
+        "origin": "explicit",
+        "role": "manual",
+        "representation": "original_excerpt",
+        "original_sha256": "1931521c57e926a03daaa420b08eef359815767bf394ddbc0a90bc25c1c84c62",
+        "range": {
+          "start": 0,
+          "end": 42
+        },
+        "excerpt_sha256": "1931521c57e926a03daaa420b08eef359815767bf394ddbc0a90bc25c1c84c62",
+        "name": "review-manual",
+        "original_byte_length": 42,
+        "content": "Binder 3.4 specifies a 24 kg maximum load."
+      },
+      {
+        "kind": "fact",
+        "id": "4",
+        "version": 1,
+        "origin": "explicit",
+        "role": "registered",
+        "representation": "original_excerpt",
+        "original_sha256": "f5a429cc0818c9cf713c55bd5d41f065de0e25dfd7a24a39edb636b6a3755ed3",
+        "range": {
+          "start": 0,
+          "end": 38
+        },
+        "excerpt_sha256": "f5a429cc0818c9cf713c55bd5d41f065de0e25dfd7a24a39edb636b6a3755ed3",
+        "name": "c2-fact",
+        "original_byte_length": 38,
+        "content": "Registered transcription: limit 24 kg.",
+        "lineage": [
+          {
+            "kind": "artifact",
+            "id": "10",
+            "version": 1,
+            "sha256": "1931521c57e926a03daaa420b08eef359815767bf394ddbc0a90bc25c1c84c62",
+            "relation": "registered_source",
+            "role": "source",
+            "ordinal": 0
+          }
+        ]
+      },
+      {
+        "kind": "observation",
+        "id": "5",
+        "version": 1,
+        "origin": "explicit",
+        "role": "observation",
+        "representation": "original_excerpt",
+        "original_sha256": "495bdec09340fe8ba5f62e694b9e083b78491b71e4eda843e68c496f5a889f0c",
+        "range": {
+          "start": 0,
+          "end": 53
+        },
+        "excerpt_sha256": "495bdec09340fe8ba5f62e694b9e083b78491b71e4eda843e68c496f5a889f0c",
+        "name": "c2-observation",
+        "original_byte_length": 53,
+        "content": "Observed margin note: cabinet load test remains open.",
+        "lineage": [
+          {
+            "kind": "artifact",
+            "id": "10",
+            "version": 1,
+            "sha256": "1931521c57e926a03daaa420b08eef359815767bf394ddbc0a90bc25c1c84c62",
+            "relation": "registered_source",
+            "role": "source",
+            "ordinal": 0
+          }
+        ]
+      },
+      {
+        "kind": "review",
+        "id": "1",
+        "version": 3,
+        "origin": "explicit",
+        "role": "reviewed",
+        "representation": "original_excerpt",
+        "original_sha256": "999695a15aa481ceaaab7cabee5b2220b6d7c2cd1b70159cd6f93591e2834995",
+        "range": {
+          "start": 0,
+          "end": 57
+        },
+        "excerpt_sha256": "999695a15aa481ceaaab7cabee5b2220b6d7c2cd1b70159cd6f93591e2834995",
+        "name": "Recorded review",
+        "original_byte_length": 57,
+        "content": "Review of binder 3.4: the recorded observations conflict.",
+        "review": {
+          "actor": "owner",
+          "status": "insufficient",
+          "finding_id": "2",
+          "evidence_set_version": 1,
+          "evidence": [
+            {
+              "evidence_id": "2",
+              "material_id": "1",
+              "link_id": "2",
+              "edge_id": "1",
+              "relation": "supports",
+              "observation_id": "5",
+              "observation_version": 1,
+              "artifact_id": "10",
+              "artifact_version": 1,
+              "artifact_sha256": "1931521c57e926a03daaa420b08eef359815767bf394ddbc0a90bc25c1c84c62"
+            },
+            {
+              "evidence_id": "2",
+              "material_id": "1",
+              "link_id": "2",
+              "edge_id": "2",
+              "relation": "contradicts",
+              "observation_id": "5",
+              "observation_version": 1,
+              "artifact_id": "10",
+              "artifact_version": 1,
+              "artifact_sha256": "1931521c57e926a03daaa420b08eef359815767bf394ddbc0a90bc25c1c84c62"
+            }
+          ]
+        }
+      }
+    ],
+    "id": 4,
+    "digest": "591d17b0c94aba23e02493fda0ffc3fcb12ee6381609cac79138aeedae8c300b"
+  },
+  "input_sha256": "74dc0f6da048b9384b89826449a9193a631349c7240cd90d10a68bb3b56bf92c",
+  "wire_sha256": "88fbfb8f0b209af959863eff10bb70f1e07e7fcda50e50905f86de300d8a5600",
+  "input_tokens": 1411,
+  "draft": {
+    "summary": "Logged as an unreviewed document note.",
+    "citations": [
+      1
+    ]
+  },
+  "denials": {
+    "foreign project": 404,
+    "review version": 404,
+    "wrong graph kind": 404,
+    "stale content": 409,
+    "untrusted semantic role": 400
+  },
+  "current_finding": {
+    "id": 2,
+    "status": "confirmed",
+    "goal_id": 6,
+    "archived": false,
+    "revision": 4,
+    "project_id": 1,
+    "goal_version": 1,
+    "conclusion_id": 7,
+    "conclusion_version": 1,
+    "evidence_set_version": 1
+  },
+  "recorded_review": {
+    "actor": "owner",
+    "status": "insufficient",
+    "finding_id": "2",
+    "evidence_set_version": 1,
+    "evidence": [
+      {
+        "evidence_id": "2",
+        "material_id": "1",
+        "link_id": "2",
+        "edge_id": "1",
+        "relation": "supports",
+        "observation_id": "5",
+        "observation_version": 1,
+        "artifact_id": "10",
+        "artifact_version": 1,
+        "artifact_sha256": "1931521c57e926a03daaa420b08eef359815767bf394ddbc0a90bc25c1c84c62"
+      },
+      {
+        "evidence_id": "2",
+        "material_id": "1",
+        "link_id": "2",
+        "edge_id": "2",
+        "relation": "contradicts",
+        "observation_id": "5",
+        "observation_version": 1,
+        "artifact_id": "10",
+        "artifact_version": 1,
+        "artifact_sha256": "1931521c57e926a03daaa420b08eef359815767bf394ddbc0a90bc25c1c84c62"
+      }
+    ]
+  },
+  "legacy_review": {
+    "actor": "owner",
+    "status": "confirmed",
+    "finding_id": "3",
+    "evidence": [
+      {
+        "evidence_id": "2",
+        "material_id": "1",
+        "link_id": "2",
+        "edge_id": "3",
+        "relation": "supports",
+        "observation_id": "5",
+        "observation_version": 1,
+        "artifact_id": "10",
+        "artifact_version": 1,
+        "artifact_sha256": "1931521c57e926a03daaa420b08eef359815767bf394ddbc0a90bc25c1c84c62"
+      }
+    ]
+  },
+  "cross_session": {
+    "grant_id": 6,
+    "source_conversation_id": 8,
+    "destination_conversation_id": 9,
+    "invocation_id": 26,
+    "input_sha256": "c1279e17c41a38d2d2a463eab6fa5efa0e5639e47c0db060940c2d0110ce8ed6",
+    "summary_digest": "92ac5253287e5f09cc499d0ae85ddddadde39784e5c9947306534c090232324f",
+    "wire_sha256": "3dc7c3eab027823e7c38decbafce154697399c3e69b1ba2b27f17270e4d477e6",
+    "source_kinds": [
+      "artifact",
+      "fact",
+      "observation",
+      "review"
+    ],
+    "input_tokens": 2553,
+    "evidence_directions": [
+      "supports",
+      "contradicts"
+    ]
+  },
+  "human_signoffs": 0
+}

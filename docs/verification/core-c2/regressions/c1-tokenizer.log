@@ -1,0 +1,6 @@
+COMMAND python3 integration/core_c1_tokenizer.py --server ../../work/v040-inference/runtime/llama-b12681/llama-server --model ../../work/v040-inference/qwen2.5-0.5b-instruct-q4_k_m.gguf --out docs/verification/core-c2/regressions/c1-native.json
+2026-11-26T12:32:02Z
+ok  	github.com/cyy081021/AEGIS/internal/modelcapacity	4.923s
+PASS 7 native token traces; six normal chat receipts, one-token output reserve, exact fit and one-token overflow
+EXIT_CODE=0
+2026-11-26T12:32:41Z

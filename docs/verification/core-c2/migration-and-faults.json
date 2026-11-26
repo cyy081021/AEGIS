@@ -1,0 +1,137 @@
+{
+  "old": "83c5429eaed4762842ad6cf5e0adea4855166ec3",
+  "base": 9,
+  "component": [
+    2,
+    3
+  ],
+  "busy": "2026/11/26 20:47:13 C.2 offline upgrade requires other clients to disconnect",
+  "rollback": "2026/11/26 20:47:35 pq: injected C2 marker failure",
+  "legacy_writer": {
+    "serve": "2026/11/26 20:47:39 check conversation extension schema (run migrate): fixed context schema v1 is incomplete",
+    "migrate": "2026/11/26 20:47:39 fixed context schema v1 is incomplete"
+  },
+  "pre_backup_objects": 3,
+  "post_backup_objects": 4,
+  "old_http_objects": 5,
+  "restored": {
+    "coreb_history_summaries": {
+      "rows": 7,
+      "sha256": "73e1a2a956e2ed39cd50caf175e3859f72d8d9c3aabb89befeb4b6ffa69b022a"
+    },
+    "coreb_history_grants": {
+      "rows": 5,
+      "sha256": "9ed6dc42b0940412f6ce5330d0be84094d409fc8c7914fc7d0d6ceba00418037"
+    },
+    "coreb_invocation_history": {
+      "rows": 4,
+      "sha256": "410864044ec58b784534639ca29e75161931b6c13d121d0e00ca1c694f728a9e"
+    },
+    "coreb_history_dependencies": {
+      "rows": 7,
+      "sha256": "530cf19a296f407a67ad26a7565648ab902568956ac74ba3fdcff214fb622cf0"
+    },
+    "corec2_invocation_outputs": {
+      "rows": 15,
+      "sha256": "6ecf70c0f2c06fb1cc53b0ba574b55cd657d0bdfcf35512acfc305aea8ae4c9e"
+    },
+    "coreb_messages": {
+      "rows": 56,
+      "sha256": "6bb800a57cf4a01f2272d33a8c7c2f8f4f8a4237f111cb2bf6ec960f5ea1fa6b"
+    },
+    "coreb_invocations": {
+      "rows": 30,
+      "sha256": "6a03fffb61ccfcfc9d107bbbcbc92f6068b04e800e25e0910cba6cb8be67e46d"
+    },
+    "fixed_context_source_members": {
+      "rows": 12,
+      "sha256": "1ab67b08b67e9a9d13470f27f5f9430db2c0b5ff48b331ff6608b0e43582540b"
+    },
+    "research_output_evidence": {
+      "rows": 1,
+      "sha256": "0ffba371ff29eb3c60e9b05b3d47e8f3dbf0f42ea13a5323af41f6d183c6630e"
+    }
+  },
+  "rerun_calls": 0,
+  "faults": {
+    "private_summary_viewer": 404,
+    "private_summary_owner": 404,
+    "private_summary_outside": 403,
+    "audit_rollback": 500,
+    "oversized": {
+      "capacity_status": "budget_exceeded",
+      "sent": false,
+      "tokens": 6675
+    },
+    "in_flight": {
+      "cancel": {
+        "final": "unknown",
+        "chat_requests": 1,
+        "summary_sha256": "e3b5a5de9e31553e6ec0e3cbe016c5c6c2c3f1e0be9e34168fab2b301611f022",
+        "input": "5154a1b79aa051573a64ff962779cf02e61761eb994182cb0b05d5490b379b63",
+        "wire": "3499d9c559f76bdf3bc87112528799a57fd1be029174ded01b81e26f33e4b319",
+        "before_tokens": 646,
+        "after_tokens": 677,
+        "committed_assistant_messages": 1
+      },
+      "crash": {
+        "final": "unknown",
+        "chat_requests": 1,
+        "summary_sha256": "e3b5a5de9e31553e6ec0e3cbe016c5c6c2c3f1e0be9e34168fab2b301611f022",
+        "input": "5154a1b79aa051573a64ff962779cf02e61761eb994182cb0b05d5490b379b63",
+        "wire": "3499d9c559f76bdf3bc87112528799a57fd1be029174ded01b81e26f33e4b319",
+        "before_tokens": 646,
+        "after_tokens": 677,
+        "committed_assistant_messages": 1
+      }
+    }
+  },
+  "range_example": {
+    "byte_length": 161196,
+    "content_base64": "aGV0aWMgcGFwZXIgdHJhaWwuIFN5bnRoZXRpYyBwYXBlciB0cmFpbC4gU3ludGhldGljIHBhcGVyIHRyYWlsLiBTeW50aGV0aWMgcGFwZXIgdHJhaWwuIFN5bnRoZXRpYyBwYXBlciB0cmFpbC4gU3ludGhldGljIHBhcGVyIHRyYWlsLiBTeW50aGV0aWMgcGFwZXIgdHJhaWwuIFN5bnRoZXRpYyBwYXBlciB0cmFpbC4gU3ludGhldGljIHBhcGVyIHRyYWlsLiBTeW50aGV0aWMgcGFwZXIgdHJhaWwuIFN5bnRoZXRpYyBwYXBlciB0cmFpbC4gU3ludGhldGljIHBhcGVyIHRyYWlsLiBTeW50aGV0aWMgcGFwZXIgdHJhaWwuIFN5bnRoZXRpYyBwYXBlciB0cmFpbC4gU3ludGhldGljIHBhcGVyIHRyYWlsLiBTeW50aGV0aWMgcGFwZXIgdHJhaWwuIFN5bnRoZXRpYyBwYXBlciB0cmFpbC4gU3ludGhldGljIHBhcGVyIHRyYWlsLiBTeW50aGV0aWMgcGFwZXIgdHJhaWwuIFN5bnRoZXRpYyBwYXBlciB0cmFpbC4gU3ludGhldGljIHBhcGVyIHRyYWlsLiBTeW50aGV0aWMgcGFwZXIgdHJhaWwuIFN5bnRoZXRpYyBwYXBlciB0cmFpbC4gU3ludGhldGljIHBhcGVyIHRyYWlsLiBTeW50aGV0aWMgcGFwZXIgdHJhaWwuIFN5bnRoZXRpYyBwYXBlciB0cmFpbC4gU3ludGhldGljIHBhcGVyIHRyYWlsLiBTeW50aGV0aWMgcGFwZXIgdHJhaWwuIFN5bnRoZXRpYyBwYXBlciB0cmFpbC4gU3ludGhldGljIHBhcGVyIHRyYWlsLiBTeW50aGV0aWMgcGFwZXIgdHJhaWwuIFN5bnRoZXRpYyBwYXBlciB0cmFpbC4gU3ludGhldGljIHBhcGVyIHRyYWlsLiBTeW50aGV0aWMgcGFwZXIgdHJhaWwuIFN5bnRoZXRpYyBwYXBlciB0cmFpbC4gU3ludGhldGljIHBhcGVyIHRyYWlsLiBTeW50aGV0aWMgcGFwZXIgdHJhaWwuIFN5bnRoZXRpYyBwYXBlciB0cmFpbC4gU3ludGhldGljIHBhcGVyIHRyYWlsLiBTeW50aGV0aWMgcGFwZXIgdHJhaWwuIFN5bnRoZXRpYyBwYXBlciB0cmFpbC4gU3ludGhldGljIHBhcGVyIHRyYWlsLiBTeW50aGV0aWMgcGFwZXIgdHJhaWwuIFN5bnRoZXRpYyBwYXBlciB0cmFpbC4gU3ludGhldGljIHBhcGVyIHRyYWlsLiBTeW50aGV0aWMgcGFwZXIgdHJhaWwuIFN5bnRoZXRpYyBwYXBlciB0cmFpbC4gU3ludGhldGljIHBhcGVyIHRyYWlsLiBTeW50aGV0aWMgcGFwZXIgdHJhaWwuIFN5bnRoZXRpYyBwYXBlciB0cmFpbC4gU3ludGhldGljIHBhcGVyIHRyYWlsLiBTeW50aGV0aWMgcGFwZXIgdHJhaWwuIFN5bnRoZXRpYyBwYXBlciB0cmFpbC4gU3ludGhldGljIHBhcGVyIHRyYWlsLiBTeW50aGV0aWMgcGFwZXIgdHJhaWwuIFN5bnRoZXRpYyBwYXBlciB0cmFpbC4gU3ludGhldGljIHBhcGVyIHRyYWlsLiBTeW50aGV0aWMgcGFwZXIgdHJhaWwuIFN5bnRoZXRpYyBwYXBlciB0cmFpbC4gU3ludGhldGljIHBhcGVyIHRyYWlsLiBTeW50aGV0aWMgcGFwZXIgdHJhaWwuIFN5bnRoZXRpYyBwYXBlciB0cmFpbC4gU3ludGhldGljIHBhcGVyIHRyYWlsLiBTeW50aGV0aWMgcGFwZXIgdHJhaWwuIFN5bnRoZXRpYyBwYXBlciB0cmFpbC4gU3ludGhldGljIHBhcGVyIHRyYWlsLiBTeW50aGV0aWMgcGFwZXIgdHJhaWwuIFN5bnRoZXRpYyBwYXBlciB0cmFpbC4gU3ludGhldGljIHBhcGVyIHRyYWlsLiBTeW50aGV0aWMgcGFwZXIgdHJhaWwuIFN5bnRoZXRpYyBwYXBlciB0cmFpbC4gU3ludGhldGljIHBhcGVyIHRyYWlsLiBTeW50aGV0aWMgcGFwZXIgdHJhaWwuIFN5bnRoZXRpYyBwYXBlciB0cmFpbC4gU3ludGhldGljIHBhcGVyIHRyYWlsLiBTeW50aGV0aWMgcGFwZXIgdHJhaWwuIFN5bnRoZXRpYyBwYXBlciB0cmFpbC4gU3ludGhldGljIHBhcGVyIHRyYWlsLiBTeW50aGV0aWMgcGFwZXIgdHJhaWwuIFN5bnRoZXRpYyBwYXBlciB0cmFpbC4gU3ludGhldGljIHBhcGVyIHRyYWlsLiBTeW50aGV0aWMgcGFwZXIgdHJhaWwuIFN5bnRoZXRpYyBwYXBlciB0cmFpbC4gU3ludGhldGljIHBhcGVyIHRyYWlsLiBTeW50aGV0aWMgcGFwZXIgdHJhaWwuIFN5bnRoZXRpYyBwYXBlciB0cmFpbC4gU3ludGhldGljIHBhcGVyIHRyYWlsLiBTeW50aGV0aWMgcGFwZXIgdHJhaWwuIFN5bnRoZXRpYyBwYXBlciB0cmFpbC4gU3ludGhldGljIHBhcGVyIHRyYWlsLiBTeW50aGV0aWMgcGFwZXIgdHJhaWwuIFN5bnRoZXRpYyBwYXBlciB0cmFpbC4gU3ludGhldGljIHBhcGVyIHRyYWlsLiBTeW50aGV0aWMgcGFwZXIgdHJhaWwuIFN5bnRoZXRpYyBwYXBlciB0cmFpbC4gU3ludGhldGljIHBhcGVyIHRyYWlsLiBTeW50aGV0aWMgcGFwZXIgdHJhaWwuIFN5bnRoZXRpYyBwYXBlciB0cmFpbC4gU3ludGhldGljIHBhcGVyIHRyYWlsLiBTeW50aGV0aWMgcGFwZXIgdHJhaWwuIFN5bnRoZXRpYyBwYXBlciB0cmFpbC4gU3ludGhldGljIHBhcGVyIHRyYWlsLiBTeW50aGV0aWMgcGFwZXIgdHJhaWwuIFN5bnRoZXRpYyBwYXBlciB0cmFpbC4gU3ludGhldGljIHBhcGVyIHRyYWlsLiBTeW50aGV0aWMgcGFwZXIgdHJhaWwuIFN5bnRoZXRpYyBwYXBlciB0cmFpbC4gU3ludGhldGljIHBhcGVyIHRyYWlsLiBTeW50aGV0aWMgcGFwZXIgdHJhaWwuIFN5bnRoZXRpYyBwYXBlciB0cmFpbC4gU3ludGhldGljIHBhcGVyIHRyYWlsLiBTeW50aGV0aWMgcGFwZXIgdHJhaWwuIFN5bnRoZXRpYyBwYXBlciB0cmFpbC4gU3ludGhldGljIHBhcGVyIHRyYWlsLiBTeW50aGV0aWMgcGFwZXIgdHJhaWwuIFN5bnRoZXRpYyBwYXBlciB0cmFpbC4gU3ludGhldGljIHBhcGVyIHRyYWlsLiBTeW50aGV0aWMgcGFwZXIgdHJhaWwuIFN5bnRoZXRpYyBwYXBlciB0cmFpbC4gU3ludGhldGljIHBhcGVyIHRyYWlsLiBTeW50aGV0aWMgcGFwZXIgdHJhaWwuIFN5bnRoZXRpYyBwYXBlciB0cmFpbC4gU3ludGhldGljIHBhcGVyIHRyYWlsLiBTeW50aGV0aWMgcGFwZXIgdHJhaWwuIFN5bnRoZXRpYyBwYXBlciB0cmFpbC4gU3ludGhldGljIHBhcGVyIHRyYWlsLiBTeW50aGV0aWMgcGFwZXIgdHJhaWwuIFN5bnRoZXRpYyBwYXBlciB0cmFpbC4gU3ludGhldGljIHBhcGVyIHRyYWlsLiBTeW50aGV0aWMgcGFwZXIgdHJhaWwuIFN5bnRoZXRpYyBwYXBlciB0cmFpbC4gU3ludGhldGljIHBhcGVyIHRyYWlsLiBTeW50aGV0aWMgcGFwZXIgdHJhaWwuIFN5bnRoZXRpYyBwYXBlciB0cmFpbC4gU3ludGhldGljIHBhcGVyIHRyYWlsLiBTeW50aGV0aWMgcGFwZXIgdHJhaWwuIFN5bnRoZXRpYyBwYXBlciB0cmFpbC4gU3ludGhldGljIHBhcGVyIHRyYWlsLiBTeW50aGV0aWMgcGFwZXIgdHJhaWwuIFN5bnRoZXRpYyBwYXBlciB0cmFpbC4gU3ludGhldGljIHBhcGVyIHRyYWlsLiBTeW50aGV0aWMgcGFwZXIgdHJhaWwuIFN5bnRoZXRpYyBwYXBlciB0cmFpbC4gU3ludGhldGljIHBhcGVyIHRyYWlsLiBTeW50aGV0aWMgcGFwZXIgdHJhaWwuIFN5bnRoZXRpYyBwYXBlciB0cmFpbC4gU3ludGhldGljIHBhcGVyIHRyYWlsLiBTeW50aGV0aWMgcGFwZXIgdHJhaWwuIFN5bnRoZXRpYyBwYXBlciB0cmFpbC4gU3ludGhldGljIHBhcGVyIHRyYWlsLiBTeW50aGV0aWMgcGFwZXIgdHJhaWwuIFN5bnRoZXRpYyBwYXBlciB0cmFpbC4gU3ludGhldGljIHBhcGVyIHRyYWlsLiBTeW50aGV0aWMgcGFwZXIgdHJhaWwuIFN5bnRoZXRpYyBwYXBlciB0cmFpbC4gU3ludGhldGljIHBhcGVyIHRyYWlsLiBTeW50aGV0aWMgcGFwZXIgdHJhaWwuIFN5bnRoZXRpYyBwYXBlciB0cmFpbC4gU3ludGhldGljIHBhcGVyIHRyYWlsLiBTeW50aGV0aWMgcGFwZXIgdHJhaWwuIFN5bnRoZXRpYyBwYXBlciB0cmFpbC4gU3ludGhldGljIHBhcGVyIHRyYWlsLiBTeW50aGV0aWMgcGFwZXIgdHJhaWwuIFN5bnRoZXRpYyBwYXBlciB0cmFpbC4gU3ludGhldGljIHBhcGVyIHRyYWlsLiBTeW50aGV0aWMgcGFwZXIgdHJhaWwuIFN5bnRoZXRpYyBwYXBlciB0cmFpbC4gU3ludGhldGljIHBhcGVyIHRyYWlsLiBTeW50aGV0aWMgcGFwZXIgdHJhaWwuIFN5bnRoZXRpYyBwYXBlciB0cmFpbC4gU3ludGhldGljIHBhcGVyIHRyYWlsLiBTeW50aGV0aWMgcGFwZXIgdHJhaWwuIFN5bnRoZXRpYyBwYXBlciB0cmFpbC4gU3ludGhldGljIHBhcGVyIHRyYWlsLiBTeW50aGV0aWMgcGFwZXIgdHJhaWwuIFN5bnRoZXRpYyBwYXBlciB0cmFpbC4gU3ludGhldGljIHBhcGVyIHRyYWlsLiBTeW50aGV0aWMgcGFwZXIgdHJhaWwuIFN5bnRoZXRpYyBwYXBlciB0cmFpbC4gU3ludGhldGljIHBhcGVyIHRyYWlsLiBTeW50aGV0aWMgcGFwZXIgdHJhaWwuIFN5bnRoZXRpYyBwYXBlciB0cmFpbC4gU3ludGhldGljIHBhcGVyIHRyYWlsLiBTeW50aGV0aWMgcGFwZXIgdHJhaWwuIFN5bnRoZXRpYyBwYXBlciB0cmFpbC4gU3ludGhldGljIHBhcGVyIHRyYWlsLiBTeW50aGV0aWMgcGFwZXIgdHJhaWwuIFN5bnRoZXRpYyBwYXBlciB0cmFpbC4gU3ludGhldGljIHBhcGVyIHRyYWlsLiBTeW50aGV0aWMgcGFwZXIgdHJhaWwuIFN5bnRoZXRpYyBwYXBlciB0cmFpbC4gU3ludGhldGljIHBhcGVyIHRyYWlsLiBTeW50aGV0aWMgcGFwZXIgdHJhaWwuIFN5bnRoZXRpYyBwYXBlciB0cmFpbC4gU3ludGhldGljIHBhcGVyIHRyYWlsLiBTeW50aGV0aWMgcGFwZXIgdHJhaWwuIFN5bnRoZXRpYyBwYXBlciB0cmFpbC4gU3ludGhldGljIHBhcGVyIHRyYWlsLiBTeW50aGV0aWMgcGFwZXIgdHJhaWwuIFN5bnRoZXRpYyBwYXBlciB0cmFpbC4gU3ludGhldGljIHBhcGVyIHRyYWlsLiBTeW50aGV0aWMgcGFwZXIgdHJhaWwuIFN5bnRoZXRpYyBwYXBlciB0cmFpbC4gU3ludGhldGljIHBhcGVyIHRyYWlsLiBTeW50aGV0aWMgcGFwZXIgdHJhaWwuIFN5bnRoZXRpYyBwYXBlciB0cmFpbC4gU3ludGhldGljIHBhcGVyIHRyYWlsLiBTeW50aGV0aWMgcGFwZXIgdHJhaWwuIFN5bnRoZXRpYyBwYXBlciB0cmFpbC4gU3ludGhldGljIHBhcGVyIHRyYWlsLiBTeW50aGV0aWMgcGFwZXIgdHJhaWwuIFN5bnRoZXRpYyBwYXBlciB0cmFpbC4gU3ludGhldGljIHBhcGVyIHRyYWlsLiBTeW50aGV0aWMgcGFwZXIgdHJhaWwuIFN5bnRoZXRpYyBwYXBlciB0cmFpbC4gU3ludGhldGljIHBhcGVyIHRyYWlsLiBTeW50aGV0aWMgcGFwZXIgdHJhaWwuIFN5bnRoZXRpYyBwYXBlciB0cmFpbC4gU3ludGhldGljIHBhcGVyIHRyYWlsLiBTeW50aGV0aWMgcGFwZXIgdHJhaWwuIFN5bnRoZXRpYyBwYXBlciB0cmFpbC4gU3ludGhldGljIHBhcGVyIHRyYWlsLiBTeW50aGV0aWMgcGFwZXIgdHJhaWwuIFN5bnRoZXRpYyBwYXBlciB0cmFpbC4gU3ludGhldGljIHBhcGVyIHRyYWlsLiBTeW50aGV0aWMgcGFwZXIgdHJhaWwuIFN5bnRoZXRpYyBwYXBlciB0cmFpbC4gU3ludGhldGljIHBhcGVyIHRyYWlsLiBTeW50aGV0aWMgcGFwZXIgdHJhaWwuIFN5bnRoZXRpYyBwYXBlciB0cmFpbC4gU3ludGhldGljIHBhcGVyIHRyYWlsLiBTeW50aGV0aWMgcGFwZXIgdHJhaWwuIFN5bnRoZXRpYyBwYXBlciB0cmFpbC4gU3ludGhldGljIHBhcGVyIHRyYWlsLiBTeW50aGV0aWMgcGFwZXIgdHJhaWwuIFN5bnRoZXRpYyBwYXBlciB0cmFpbC4gU3ludGhldGljIHBhcGVyIHRyYWlsLiBTeW50aGV0aWMgcGFwZXIgdHJhaWwuIFN5bnRoZXRpYyBwYXBlciB0cmFpbC4gU3ludGhldGljIHBhcGVyIHRyYWlsLiBTeW50aGV0aWMgcGFwZXIgdHJhaWwuIFN5bnRoZXRpYyBwYXBlciB0cmFpbC4gU3ludGhldGljIHBhcGVyIHRyYWlsLiBTeW50aGV0aWMgcGFwZXIgdHJhaWwuIFN5bnRoZXRpYyBwYXBlciB0cmFpbC4gU3ludGhldGljIHBhcGVyIHRyYWlsLiBTeW50aGV0aWMgcGFwZXIgdHJhaWwuIFN5bnRoZXRpYyBwYXBlciB0cmFpbC4gU3ludGhldGljIHBhcGVyIHRyYWlsLiBTeW50aGV0aWMgcGFwZXIgdHJhaWwuIFN5bnRoZXRpYyBwYXBlciB0cmFpbC4gU3ludGhldGljIHBhcGVyIHRyYWlsLiBTeW50aGV0aWMgcGFwZXIgdHJhaWwuIFN5bnRoZXRpYyBwYXBlciB0cmFpbC4gU3ludGhldGljIHBhcGVyIHRyYWlsLiBTeW50aGV0aWMgcGFwZXIgdHJhaWwuIFN5bnRoZXRpYyBwYXBlciB0cmFpbC4gU3ludGhldGljIHBhcGVyIHRyYWlsLiBTeW50aGV0aWMgcGFwZXIgdHJhaWwuIFN5bnRoZXRpYyBwYXBlciB0cmFpbC4gU3ludGhldGljIHBhcGVyIHRyYWlsLiBTeW50aGV0aWMgcGFwZXIgdHJhaWwuIFN5bnRoZXRpYyBwYXBlciB0cmFpbC4gU3ludGhldGljIHBhcGVyIHRyYWlsLiBTeW50aGV0aWMgcGFwZXIgdHJhaWwuIFN5bnRoZXRpYyBwYXBlciB0cmFpbC4gU3ludGhldGljIHBhcGVyIHRyYWlsLiBTeW50aGV0aWMgcGFwZXIgdHJhaWwuIFN5bnRoZXRpYyBwYXBlciB0cmFpbC4gU3ludGhldGljIHBhcGVyIHRyYWlsLiBTeW50aGV0aWMgcGFwZXIgdHJhaWwuIFN5bnRoZXRpYyBwYXBlciB0cmFpbC4gU3ludGhldGljIHBhcGVyIHRyYWlsLiBTeW50aGV0aWMgcGFwZXIgdHJhaWwuIFN5bnRoZXRpYyBwYXBlciB0cmFpbC4gU3ludGhldGljIHBhcGVyIHRyYWlsLiBTeW50aGV0aWMgcGFwZXIgdHJhaWwuIFN5bnRoZXRpYyBwYXBlciB0cmFpbC4gU3ludGhldGljIHBhcGVyIHRyYWlsLiBTeW50aGV0aWMgcGFwZXIgdHJhaWwuIFN5bnRoZXRpYyBwYXBlciB0cmFpbC4gU3ludGhldGljIHBhcGVyIHRyYWlsLiBTeW50aGV0aWMgcGFwZXIgdHJhaWwuIFN5bnRoZXRpYyBwYXBlciB0cmFpbC4gU3ludGhldGljIHBhcGVyIHRyYWlsLiBTeW50aGV0aWMgcGFwZXIgdHJhaWwuIFN5bnRoZXRpYyBwYXBlciB0cmFpbC4gU3ludGhldGljIHBhcGVyIHRyYWlsLiBTeW50aGV0aWMgcGFwZXIgdHJhaWwuIFN5bnRoZXRpYyBwYXBlciB0cmFpbC4gU3ludGhldGljIHBhcGVyIHRyYWlsLiBTeW50aGV0aWMgcGFwZXIgdHJhaWwuIFN5bnRoZXRpYyBwYXBlciB0cmFpbC4gU3ludGhldGljIHBhcGVyIHRyYWlsLiBTeW50aGV0aWMgcGFwZXIgdHJhaWwuIFN5bnRoZXRpYyBwYXBlciB0cmFpbC4gU3ludGhldGljIHBhcGVyIHRyYWlsLiBTeW50aGV0aWMgcGFwZXIgdHJhaWwuIFN5bnRoZXRpYyBwYXBlciB0cmFpbC4gU3ludGhldGljIHBhcGVyIHRyYWlsLiBTeW50aGV0aWMgcGFwZXIgdHJhaWwuIFN5bnRoZXRpYyBwYXBlciB0cmFpbC4gU3ludGhldGljIHBhcGVyIHRyYWlsLiBTeW50aGV0aWMgcGFwZXIgdHJhaWwuIFN5bnRoZXRpYyBwYXBlciB0cmFpbC4gU3ludGhldGljIHBhcGVyIHRyYWlsLiBTeW50aGV0aWMgcGFwZXIgdHJhaWwuIFN5bnRoZXRpYyBwYXBlciB0cmFpbC4gU3ludGhldGljIHBhcGVyIHRyYWlsLiBTeW50aGV0aWMgcGFwZXIgdHJhaWwuIFN5bnRoZXRpYyBwYXBlciB0cmFpbC4gU3ludGhldGljIHBhcGVyIHRyYWlsLiBTeW50aGV0aWMgcGFwZXIgdHJhaWwuIFN5bnRoZXRpYyBwYXBlciB0cmFpbC4gU3ludGhldGljIHBhcGVyIHRyYWlsLiBTeW50aGV0aWMgcGFwZXIgdHJhaWwuIFN5bnRoZXRpYyBwYXBlciB0cmFpbC4gU3ludGhldGljIHBhcGVyIHRyYWlsLiBTeW50aGV0aWMgcGFwZXIgdHJhaWwuIFN5bnRoZXRpYyBwYXBlciB0cmFpbC4gU3ludGhldGljIHBhcGVyIHRyYWlsLiBTeW50aGV0aWMgcGFwZXIgdHJhaWwuIFN5bnRoZXRpYyBwYXBlciB0cmFpbC4gU3ludGhldGljIHBhcGVyIHRyYWlsLiBTeW50aGV0aWMgcGFwZXIgdHJhaWwuIFN5bnRoZXRpYyBwYXBlciB0cmFpbC4gU3ludGhldGljIHBhcGVyIHRyYWlsLiBTeW50aGV0aWMgcGFwZXIgdHJhaWwuIFN5bnRoZXRpYyBwYXBlciB0cmFpbC4gU3ludGhldGljIHBhcGVyIHRyYWlsLiBTeW50aGV0aWMgcGFwZXIgdHJhaWwuIFN5bnRoZXRpYyBwYXBlciB0cmFpbC4gU3ludGhldGljIHBhcGVyIHRyYWlsLiBTeW50aGV0aWMgcGFwZXIgdHJhaWwuIFN5bnRoZXRpYyBwYXBlciB0cmFpbC4gU3ludGhldGljIHBhcGVyIHRyYWlsLiBTeW50aGV0aWMgcGFwZXIgdHJhaWwuIFN5bnRoZXRpYyBwYXBlciB0cmFpbC4gU3ludGhldGljIHBhcGVyIHRyYWlsLiBTeW50aGV0aWMgcGFwZXIgdHJhaWwuIFN5bnRoZXRpYyBwYXBlciB0cmFpbC4gU3ludGhldGljIHBhcGVyIHRyYWlsLiBTeW50aGV0aWMgcGFwZXIgdHJhaWwuIFN5bnRoZXRpYyBwYXBlciB0cmFpbC4gU3ludGhldGljIHBhcGVyIHRyYWlsLiBTeW50aGV0aWMgcGFwZXIgdHJhaWwuIFN5bnRoZXRpYyBwYXBlciB0cmFpbC4gU3ludGhldGljIHBhcGVyIHRyYWlsLiBTeW50aGV0aWMgcGFwZXIgdHJhaWwuIFN5bnRoZXRpYyBwYXBlciB0cmFpbC4gU3ludGhldGljIHBhcGVyIHRyYWlsLiBTeW50aGV0aWMgcGFwZXIgdHJhaWwuIFN5bnRoZXRpYyBwYXBlciB0cmFpbC4gU3ludGhldGljIHBhcGVyIHRyYWlsLiBTeW50aGV0aWMgcGFwZXIgdHJhaWwuIFN5bnRoZXRpYyBwYXBlciB0cmFpbC4gU3ludGhldGljIHBhcGVyIHRyYWlsLiBTeW50aGV0aWMgcGFwZXIgdHJhaWwuIFN5bnRoZXRpYyBwYXBlciB0cmFpbC4gU3ludGhldGljIHBhcGVyIHRyYWlsLiBTeW50aGV0aWMgcGFwZXIgdHJhaWwuIFN5bnRoZXRpYyBwYXBlciB0cmFpbC4gU3ludGhldGljIHBhcGVyIHRyYWlsLiBTeW50aGV0aWMgcGFwZXIgdHJhaWwuIFN5bnRoZXRpYyBwYXBlciB0cmFpbC4gU3ludGhldGljIHBhcGVyIHRyYWlsLiBTeW50aGV0aWMgcGFwZXIgdHJhaWwuIFN5bnRoZXRpYyBwYXBlciB0cmFpbC4gU3ludGhldGljIHBhcGVyIHRyYWlsLiBTeW50aGV0aWMgcGFwZXIgdHJhaWwuIFN5bnRoZXRpYyBwYXBlciB0cmFpbC4gU3ludGhldGljIHBhcGVyIHRyYWlsLiBTeW50aGV0aWMgcGFwZXIgdHJhaWwuIFN5bnRoZXRpYyBwYXBlciB0cmFpbC4gU3ludGhldGljIHBhcGVyIHRyYWlsLiBTeW50aGV0aWMgcGFwZXIgdHJhaWwuIFN5bnRoZXRpYyBwYXBlciB0cmFpbC4gU3ludGhldGljIHBhcGVyIHRyYWlsLiBTeW50aGV0aWMgcGFwZXIgdHJhaWwuIFN5bnRoZXRpYyBwYXBlciB0cmFpbC4gU3ludGhldGljIHBhcGVyIHRyYWlsLiBTeW50aGV0aWMgcGFwZXIgdHJhaWwuIFN5bnRoZXRpYyBwYXBlciB0cmFpbC4gU3ludGhldGljIHBhcGVyIHRyYWlsLiBTeW50aGV0aWMgcGFwZXIgdHJhaWwuIFN5bnRoZXRpYyBwYXBlciB0cmFpbC4gU3ludGhldGljIHBhcGVyIHRyYWlsLiBTeW50aGV0aWMgcGFwZXIgdHJhaWwuIFN5bnRoZXRpYyBwYXBlciB0cmFpbC4gU3ludGhldGljIHBhcGVyIHRyYWlsLiBTeW50aGV0aWMgcGFwZXIgdHJhaWwuIFN5bnRoZXRpYyBw",
+    "conversation_id": 3,
+    "end": 73000,
+    "excerpt_sha256": "988e70188fc2a52eeebb1ff8561deefccec4dcc476fea544ab54898bcc120087",
+    "integrity_basis": "registered_sha256",
+    "invocation_id": 13,
+    "offset": 64000,
+    "project_id": 1,
+    "representation": "excerpt",
+    "sha256": "c9b9bf9a624608bceec51c518798cde75a8e78e870b23336e985206e4fd66ab1",
+    "source_kind": "provider_envelope",
+    "source_representation": "raw_provider_envelope",
+    "version": 1
+  },
+  "experiment_range": {
+    "artifact_id": 7,
+    "byte_length": 34,
+    "content_base64": "W3sicHVibGljX2lkIg==",
+    "end": 13,
+    "excerpt_sha256": "3998688a7cd82cf79a07b075350274626533866ebb936dc77935d638fec643cd",
+    "execution_output": {
+      "execution_id": "1",
+      "role": "parsed",
+      "ordinal": 0
+    },
+    "integrity_basis": "registered_sha256",
+    "offset": 0,
+    "parents": [
+      {
+        "kind": "artifact",
+        "id": "5",
+        "version": 1,
+        "sha256": "2fe199a90d48609a56571618e60469f29530a62250a162f06d3eaa300d7b4537",
+        "relation": "raw_output",
+        "role": "stdout",
+        "ordinal": 0,
+        "recipe": "a-export-v2/decode@1"
+      }
+    ],
+    "project_id": 1,
+    "representation": "excerpt",
+    "sha256": "2fe199a90d48609a56571618e60469f29530a62250a162f06d3eaa300d7b4537",
+    "source_kind": "execution_output",
+    "source_representation": "converted_text",
+    "version": 1
+  }
+}

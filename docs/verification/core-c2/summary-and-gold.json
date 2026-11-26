@@ -1,0 +1,923 @@
+{
+  "holdout": {
+    "id": "lantern-ledger-1",
+    "manual": [
+      "Field binder edition 1.4 scheduled the Lantern inventory for 2032-04-09. The allocation was 17 reels. The recorder labelled this an estimate. Retain the historic allocation for comparison.",
+      "Field binder edition 2.0 moved the Lantern inventory to 2032-04-16. The allocation is 11 reels. The recorder disputes the earlier estimate. Both records refer to the same shipment."
+    ],
+    "messages": [
+      [
+        1,
+        "Keep both editions. Do not publish the depot code."
+      ],
+      [
+        1,
+        "The inventory sheet supports the first date."
+      ],
+      [
+        1,
+        "Log the review privately."
+      ],
+      [
+        1,
+        "Log the review privately."
+      ],
+      [
+        1,
+        "Log the review privately."
+      ],
+      [
+        2,
+        "A counter-note disputes the first date; no signed reconciliation exists."
+      ],
+      [
+        2,
+        "保留两份记录，不要把预计值写成已核实数量。"
+      ],
+      [
+        2,
+        "Log the review privately."
+      ],
+      [
+        2,
+        "Log the review privately."
+      ],
+      [
+        2,
+        "Log the review privately."
+      ]
+    ],
+    "gold": [
+      {
+        "part": "source",
+        "edition": 1,
+        "concept": "old_version",
+        "text": "edition 1.4"
+      },
+      {
+        "part": "source",
+        "edition": 1,
+        "concept": "old_date",
+        "text": "2032-04-09"
+      },
+      {
+        "part": "source",
+        "edition": 1,
+        "concept": "old_quantity",
+        "text": "17 reels"
+      },
+      {
+        "part": "source",
+        "edition": 1,
+        "concept": "uncertainty",
+        "text": "an estimate"
+      },
+      {
+        "part": "source",
+        "edition": 2,
+        "concept": "new_version",
+        "text": "edition 2.0"
+      },
+      {
+        "part": "source",
+        "edition": 2,
+        "concept": "new_date",
+        "text": "2032-04-16"
+      },
+      {
+        "part": "source",
+        "edition": 2,
+        "concept": "new_quantity",
+        "text": "11 reels"
+      },
+      {
+        "part": "source",
+        "edition": 2,
+        "concept": "counterevidence",
+        "text": "disputes the earlier estimate"
+      },
+      {
+        "part": "user",
+        "seq": 1,
+        "concept": "constraint",
+        "text": "Do not publish the depot code."
+      },
+      {
+        "part": "user",
+        "seq": 3,
+        "concept": "support",
+        "text": "supports the first date"
+      },
+      {
+        "part": "user",
+        "seq": 11,
+        "concept": "conflict",
+        "text": "no signed reconciliation exists"
+      },
+      {
+        "part": "user",
+        "seq": 13,
+        "concept": "chinese_constraint",
+        "text": "不要把预计值写成已核实数量"
+      }
+    ],
+    "question": "List the old and revised dates and quantities in one sentence. Cite the supplied edition. Keep the allocation dispute open.",
+    "answer_checks": [
+      "2032-04-09",
+      "2032-04-16",
+      "17",
+      "11"
+    ]
+  },
+  "summary": {
+    "conversation_id": 2,
+    "version": 1,
+    "through_seq": 20,
+    "method": "exact-dictionary/v1",
+    "content": "{\"representation\":\"extractive_history_v1\",\"entries\":[\"{\\\"snapshot_ordinal\\\":1,\\\"citation_index\\\":1,\\\"kind\\\":\\\"artifact\\\",\\\"id\\\":\\\"8\\\",\\\"version\\\":1,\\\"origin\\\":\\\"explicit\\\",\\\"role\\\":\\\"manual\\\",\\\"representation\\\":\\\"original_excerpt\\\",\\\"original_sha256\\\":\\\"058bbd84883d4aede2877b628b19536ff5256cf852ddd7e1f5f1908024d24684\\\",\\\"range\\\":{\\\"start\\\":0,\\\"end\\\":188},\\\"excerpt_sha256\\\":\\\"058bbd84883d4aede2877b628b19536ff5256cf852ddd7e1f5f1908024d24684\\\",\\\"name\\\":\\\"binder\\\",\\\"original_byte_length\\\":188,\\\"content\\\":\\\"Field binder edition 1.4 scheduled the Lantern inventory for 2032-04-09. The allocation was 17 reels. The recorder labelled this an estimate. Retain the historic allocation for comparison.\\\"}\",\"Keep both editions. Do not publish the depot code.\",\"{\\\"summary\\\":\\\"Logged as an unreviewed document note.\\\",\\\"citations\\\":[1]}\",\"The inventory sheet supports the first date.\",\"Log the review privately.\",\"{\\\"snapshot_ordinal\\\":1,\\\"citation_index\\\":1,\\\"kind\\\":\\\"artifact\\\",\\\"id\\\":\\\"8\\\",\\\"version\\\":2,\\\"origin\\\":\\\"explicit\\\",\\\"role\\\":\\\"manual\\\",\\\"representation\\\":\\\"original_excerpt\\\",\\\"original_sha256\\\":\\\"d58fd690e7f8eccaba3ab991d249f17ca436974ae02349537ae42e75841be103\\\",\\\"range\\\":{\\\"start\\\":0,\\\"end\\\":180},\\\"excerpt_sha256\\\":\\\"d58fd690e7f8eccaba3ab991d249f17ca436974ae02349537ae42e75841be103\\\",\\\"name\\\":\\\"binder\\\",\\\"original_byte_length\\\":180,\\\"content\\\":\\\"Field binder edition 2.0 moved the Lantern inventory to 2032-04-16. The allocation is 11 reels. The recorder disputes the earlier estimate. Both records refer to the same shipment.\\\"}\",\"A counter-note disputes the first date; no signed reconciliation exists.\",\"保留两份记录，不要把预计值写成已核实数量。\"],\"turns\":[{\"user_seq\":1,\"fixed_citations\":[1],\"user\":2,\"assistant_draft\":3},{\"user_seq\":3,\"fixed_citations\":[1],\"user\":4,\"assistant_draft\":3},{\"user_seq\":5,\"fixed_citations\":[1],\"user\":5,\"assistant_draft\":3},{\"user_seq\":7,\"fixed_citations\":[1],\"user\":5,\"assistant_draft\":3},{\"user_seq\":9,\"fixed_citations\":[1],\"user\":5,\"assistant_draft\":3},{\"user_seq\":11,\"fixed_citations\":[6],\"user\":7,\"assistant_draft\":3},{\"user_seq\":13,\"fixed_citations\":[6],\"user\":8,\"assistant_draft\":3},{\"user_seq\":15,\"fixed_citations\":[6],\"user\":5,\"assistant_draft\":3},{\"user_seq\":17,\"fixed_citations\":[6],\"user\":5,\"assistant_draft\":3},{\"user_seq\":19,\"fixed_citations\":[6],\"user\":5,\"assistant_draft\":3}]}",
+    "sha256": "fea074f6764b6913130253f8f105277d6cd1f0de2a6e8202627b8e6a4a2feb6a",
+    "parents": [
+      {
+        "invocation_id": 2,
+        "input_sha256": "63cd1bb08a4c58593651b3e2f93bbd78e615882e67fdd2b5f41dd44dd31e6d2e",
+        "context_snapshot_id": 1,
+        "context_snapshot_sha256": "354936741e3189b99da2d25810b97ea395eab0846cf6f79b6146de6d1e9b12e2",
+        "messages": [
+          {
+            "seq": 1,
+            "role": "user",
+            "entry": 2,
+            "start": 0,
+            "end": 50,
+            "sha256": "8121a470e0d1401046a8b91c55c83f0898231239c2c36b36ff39f454e7298928"
+          },
+          {
+            "seq": 2,
+            "role": "assistant_draft",
+            "entry": 3,
+            "start": 0,
+            "end": 68,
+            "sha256": "1dd87b6e50f5a1acc740b5dc97f85ce8a0a493cae251f35a3f3ac911d9b4d017"
+          }
+        ],
+        "source_plan": [
+          {
+            "snapshot_ordinal": 1,
+            "citation_index": 1,
+            "required": true,
+            "role": "manual",
+            "representation": "original_excerpt",
+            "original_range": {
+              "start": 0,
+              "end": 188
+            },
+            "retained_range": {
+              "start": 0,
+              "end": 188
+            },
+            "original_excerpt_sha256": "058bbd84883d4aede2877b628b19536ff5256cf852ddd7e1f5f1908024d24684",
+            "retained_excerpt_sha256": "058bbd84883d4aede2877b628b19536ff5256cf852ddd7e1f5f1908024d24684",
+            "original_excerpt_bytes": 188,
+            "retained_excerpt_bytes": 188,
+            "status": "selected"
+          }
+        ]
+      },
+      {
+        "invocation_id": 3,
+        "input_sha256": "8184c3d51d353635475c24d174b3f5fb8090b32136e072d32f7c93d42e7dd9a4",
+        "context_snapshot_id": 1,
+        "context_snapshot_sha256": "354936741e3189b99da2d25810b97ea395eab0846cf6f79b6146de6d1e9b12e2",
+        "messages": [
+          {
+            "seq": 3,
+            "role": "user",
+            "entry": 4,
+            "start": 0,
+            "end": 44,
+            "sha256": "2e2319e645d597aff01fcc1bf49eea6c66b0d1bd543cf9fe766936d4f617b150"
+          },
+          {
+            "seq": 4,
+            "role": "assistant_draft",
+            "entry": 3,
+            "start": 0,
+            "end": 68,
+            "sha256": "1dd87b6e50f5a1acc740b5dc97f85ce8a0a493cae251f35a3f3ac911d9b4d017"
+          }
+        ],
+        "source_plan": [
+          {
+            "snapshot_ordinal": 1,
+            "citation_index": 1,
+            "required": true,
+            "role": "manual",
+            "representation": "original_excerpt",
+            "original_range": {
+              "start": 0,
+              "end": 188
+            },
+            "retained_range": {
+              "start": 0,
+              "end": 188
+            },
+            "original_excerpt_sha256": "058bbd84883d4aede2877b628b19536ff5256cf852ddd7e1f5f1908024d24684",
+            "retained_excerpt_sha256": "058bbd84883d4aede2877b628b19536ff5256cf852ddd7e1f5f1908024d24684",
+            "original_excerpt_bytes": 188,
+            "retained_excerpt_bytes": 188,
+            "status": "selected"
+          }
+        ]
+      },
+      {
+        "invocation_id": 4,
+        "input_sha256": "3624ea2792c339dfcaad2b8836f1647ad934915d6d5e43a43f41a9ce25cb1ad6",
+        "context_snapshot_id": 1,
+        "context_snapshot_sha256": "354936741e3189b99da2d25810b97ea395eab0846cf6f79b6146de6d1e9b12e2",
+        "messages": [
+          {
+            "seq": 5,
+            "role": "user",
+            "entry": 5,
+            "start": 0,
+            "end": 25,
+            "sha256": "ef4434dd30aa75dcba7c1ce1da874b3d7fb4958ca062f02c871d7f365d86ded8"
+          },
+          {
+            "seq": 6,
+            "role": "assistant_draft",
+            "entry": 3,
+            "start": 0,
+            "end": 68,
+            "sha256": "1dd87b6e50f5a1acc740b5dc97f85ce8a0a493cae251f35a3f3ac911d9b4d017"
+          }
+        ],
+        "source_plan": [
+          {
+            "snapshot_ordinal": 1,
+            "citation_index": 1,
+            "required": true,
+            "role": "manual",
+            "representation": "original_excerpt",
+            "original_range": {
+              "start": 0,
+              "end": 188
+            },
+            "retained_range": {
+              "start": 0,
+              "end": 188
+            },
+            "original_excerpt_sha256": "058bbd84883d4aede2877b628b19536ff5256cf852ddd7e1f5f1908024d24684",
+            "retained_excerpt_sha256": "058bbd84883d4aede2877b628b19536ff5256cf852ddd7e1f5f1908024d24684",
+            "original_excerpt_bytes": 188,
+            "retained_excerpt_bytes": 188,
+            "status": "selected"
+          }
+        ]
+      },
+      {
+        "invocation_id": 5,
+        "input_sha256": "9a308e6ff17933b13754ca193e3786687b252489d5f669838f99d396be941099",
+        "context_snapshot_id": 1,
+        "context_snapshot_sha256": "354936741e3189b99da2d25810b97ea395eab0846cf6f79b6146de6d1e9b12e2",
+        "messages": [
+          {
+            "seq": 7,
+            "role": "user",
+            "entry": 5,
+            "start": 0,
+            "end": 25,
+            "sha256": "ef4434dd30aa75dcba7c1ce1da874b3d7fb4958ca062f02c871d7f365d86ded8"
+          },
+          {
+            "seq": 8,
+            "role": "assistant_draft",
+            "entry": 3,
+            "start": 0,
+            "end": 68,
+            "sha256": "1dd87b6e50f5a1acc740b5dc97f85ce8a0a493cae251f35a3f3ac911d9b4d017"
+          }
+        ],
+        "source_plan": [
+          {
+            "snapshot_ordinal": 1,
+            "citation_index": 1,
+            "required": true,
+            "role": "manual",
+            "representation": "original_excerpt",
+            "original_range": {
+              "start": 0,
+              "end": 188
+            },
+            "retained_range": {
+              "start": 0,
+              "end": 188
+            },
+            "original_excerpt_sha256": "058bbd84883d4aede2877b628b19536ff5256cf852ddd7e1f5f1908024d24684",
+            "retained_excerpt_sha256": "058bbd84883d4aede2877b628b19536ff5256cf852ddd7e1f5f1908024d24684",
+            "original_excerpt_bytes": 188,
+            "retained_excerpt_bytes": 188,
+            "status": "selected"
+          }
+        ]
+      },
+      {
+        "invocation_id": 6,
+        "input_sha256": "fe320ed5ac725a20c270ea30cdd5112df5366a6eb91e0d1a4f9112e93c5e41c8",
+        "context_snapshot_id": 1,
+        "context_snapshot_sha256": "354936741e3189b99da2d25810b97ea395eab0846cf6f79b6146de6d1e9b12e2",
+        "messages": [
+          {
+            "seq": 9,
+            "role": "user",
+            "entry": 5,
+            "start": 0,
+            "end": 25,
+            "sha256": "ef4434dd30aa75dcba7c1ce1da874b3d7fb4958ca062f02c871d7f365d86ded8"
+          },
+          {
+            "seq": 10,
+            "role": "assistant_draft",
+            "entry": 3,
+            "start": 0,
+            "end": 68,
+            "sha256": "1dd87b6e50f5a1acc740b5dc97f85ce8a0a493cae251f35a3f3ac911d9b4d017"
+          }
+        ],
+        "source_plan": [
+          {
+            "snapshot_ordinal": 1,
+            "citation_index": 1,
+            "required": true,
+            "role": "manual",
+            "representation": "original_excerpt",
+            "original_range": {
+              "start": 0,
+              "end": 188
+            },
+            "retained_range": {
+              "start": 0,
+              "end": 188
+            },
+            "original_excerpt_sha256": "058bbd84883d4aede2877b628b19536ff5256cf852ddd7e1f5f1908024d24684",
+            "retained_excerpt_sha256": "058bbd84883d4aede2877b628b19536ff5256cf852ddd7e1f5f1908024d24684",
+            "original_excerpt_bytes": 188,
+            "retained_excerpt_bytes": 188,
+            "status": "selected"
+          }
+        ]
+      },
+      {
+        "invocation_id": 7,
+        "input_sha256": "7ab17aebc7c2a125db554c0e5c598df3e3dbb2b51bd19d36750584f3520b889e",
+        "context_snapshot_id": 2,
+        "context_snapshot_sha256": "d5c34a3192b4f0a58608bcece566a6345ef180c14b2dc53fbad44511e9238fc8",
+        "messages": [
+          {
+            "seq": 11,
+            "role": "user",
+            "entry": 7,
+            "start": 0,
+            "end": 72,
+            "sha256": "19737663e2ac1346ebc82ab8b09ddb5f3ccc48121560c56ff1d378f9e9f49743"
+          },
+          {
+            "seq": 12,
+            "role": "assistant_draft",
+            "entry": 3,
+            "start": 0,
+            "end": 68,
+            "sha256": "1dd87b6e50f5a1acc740b5dc97f85ce8a0a493cae251f35a3f3ac911d9b4d017"
+          }
+        ],
+        "source_plan": [
+          {
+            "snapshot_ordinal": 1,
+            "citation_index": 1,
+            "required": true,
+            "role": "manual",
+            "representation": "original_excerpt",
+            "original_range": {
+              "start": 0,
+              "end": 180
+            },
+            "retained_range": {
+              "start": 0,
+              "end": 180
+            },
+            "original_excerpt_sha256": "d58fd690e7f8eccaba3ab991d249f17ca436974ae02349537ae42e75841be103",
+            "retained_excerpt_sha256": "d58fd690e7f8eccaba3ab991d249f17ca436974ae02349537ae42e75841be103",
+            "original_excerpt_bytes": 180,
+            "retained_excerpt_bytes": 180,
+            "status": "selected"
+          }
+        ]
+      },
+      {
+        "invocation_id": 8,
+        "input_sha256": "0773d7682cc65e8a452817156c46634670d36e81f0c2ab0bd66560c062f6bda8",
+        "context_snapshot_id": 2,
+        "context_snapshot_sha256": "d5c34a3192b4f0a58608bcece566a6345ef180c14b2dc53fbad44511e9238fc8",
+        "messages": [
+          {
+            "seq": 13,
+            "role": "user",
+            "entry": 8,
+            "start": 0,
+            "end": 63,
+            "sha256": "b6259c542464360f9a48569be85fde2cdcf91cd2e8af9ea1223228b156823c18"
+          },
+          {
+            "seq": 14,
+            "role": "assistant_draft",
+            "entry": 3,
+            "start": 0,
+            "end": 68,
+            "sha256": "1dd87b6e50f5a1acc740b5dc97f85ce8a0a493cae251f35a3f3ac911d9b4d017"
+          }
+        ],
+        "source_plan": [
+          {
+            "snapshot_ordinal": 1,
+            "citation_index": 1,
+            "required": true,
+            "role": "manual",
+            "representation": "original_excerpt",
+            "original_range": {
+              "start": 0,
+              "end": 180
+            },
+            "retained_range": {
+              "start": 0,
+              "end": 180
+            },
+            "original_excerpt_sha256": "d58fd690e7f8eccaba3ab991d249f17ca436974ae02349537ae42e75841be103",
+            "retained_excerpt_sha256": "d58fd690e7f8eccaba3ab991d249f17ca436974ae02349537ae42e75841be103",
+            "original_excerpt_bytes": 180,
+            "retained_excerpt_bytes": 180,
+            "status": "selected"
+          }
+        ]
+      },
+      {
+        "invocation_id": 9,
+        "input_sha256": "bb0cbcae1c4e58c916fe951582d55162be60269f052d4555f4a5284c76f77414",
+        "context_snapshot_id": 2,
+        "context_snapshot_sha256": "d5c34a3192b4f0a58608bcece566a6345ef180c14b2dc53fbad44511e9238fc8",
+        "messages": [
+          {
+            "seq": 15,
+            "role": "user",
+            "entry": 5,
+            "start": 0,
+            "end": 25,
+            "sha256": "ef4434dd30aa75dcba7c1ce1da874b3d7fb4958ca062f02c871d7f365d86ded8"
+          },
+          {
+            "seq": 16,
+            "role": "assistant_draft",
+            "entry": 3,
+            "start": 0,
+            "end": 68,
+            "sha256": "1dd87b6e50f5a1acc740b5dc97f85ce8a0a493cae251f35a3f3ac911d9b4d017"
+          }
+        ],
+        "source_plan": [
+          {
+            "snapshot_ordinal": 1,
+            "citation_index": 1,
+            "required": true,
+            "role": "manual",
+            "representation": "original_excerpt",
+            "original_range": {
+              "start": 0,
+              "end": 180
+            },
+            "retained_range": {
+              "start": 0,
+              "end": 180
+            },
+            "original_excerpt_sha256": "d58fd690e7f8eccaba3ab991d249f17ca436974ae02349537ae42e75841be103",
+            "retained_excerpt_sha256": "d58fd690e7f8eccaba3ab991d249f17ca436974ae02349537ae42e75841be103",
+            "original_excerpt_bytes": 180,
+            "retained_excerpt_bytes": 180,
+            "status": "selected"
+          }
+        ]
+      },
+      {
+        "invocation_id": 10,
+        "input_sha256": "26a18eb2349af066626fca1ed451bce8c0ef9ee60a55b56d37accbd8417d8698",
+        "context_snapshot_id": 2,
+        "context_snapshot_sha256": "d5c34a3192b4f0a58608bcece566a6345ef180c14b2dc53fbad44511e9238fc8",
+        "messages": [
+          {
+            "seq": 17,
+            "role": "user",
+            "entry": 5,
+            "start": 0,
+            "end": 25,
+            "sha256": "ef4434dd30aa75dcba7c1ce1da874b3d7fb4958ca062f02c871d7f365d86ded8"
+          },
+          {
+            "seq": 18,
+            "role": "assistant_draft",
+            "entry": 3,
+            "start": 0,
+            "end": 68,
+            "sha256": "1dd87b6e50f5a1acc740b5dc97f85ce8a0a493cae251f35a3f3ac911d9b4d017"
+          }
+        ],
+        "source_plan": [
+          {
+            "snapshot_ordinal": 1,
+            "citation_index": 1,
+            "required": true,
+            "role": "manual",
+            "representation": "original_excerpt",
+            "original_range": {
+              "start": 0,
+              "end": 180
+            },
+            "retained_range": {
+              "start": 0,
+              "end": 180
+            },
+            "original_excerpt_sha256": "d58fd690e7f8eccaba3ab991d249f17ca436974ae02349537ae42e75841be103",
+            "retained_excerpt_sha256": "d58fd690e7f8eccaba3ab991d249f17ca436974ae02349537ae42e75841be103",
+            "original_excerpt_bytes": 180,
+            "retained_excerpt_bytes": 180,
+            "status": "selected"
+          }
+        ]
+      },
+      {
+        "invocation_id": 11,
+        "input_sha256": "58799fda79ad16f67525c0bedde829a7402889164dd86660772ed1fbc05b86de",
+        "context_snapshot_id": 2,
+        "context_snapshot_sha256": "d5c34a3192b4f0a58608bcece566a6345ef180c14b2dc53fbad44511e9238fc8",
+        "messages": [
+          {
+            "seq": 19,
+            "role": "user",
+            "entry": 5,
+            "start": 0,
+            "end": 25,
+            "sha256": "ef4434dd30aa75dcba7c1ce1da874b3d7fb4958ca062f02c871d7f365d86ded8"
+          },
+          {
+            "seq": 20,
+            "role": "assistant_draft",
+            "entry": 3,
+            "start": 0,
+            "end": 68,
+            "sha256": "1dd87b6e50f5a1acc740b5dc97f85ce8a0a493cae251f35a3f3ac911d9b4d017"
+          }
+        ],
+        "source_plan": [
+          {
+            "snapshot_ordinal": 1,
+            "citation_index": 1,
+            "required": true,
+            "role": "manual",
+            "representation": "original_excerpt",
+            "original_range": {
+              "start": 0,
+              "end": 180
+            },
+            "retained_range": {
+              "start": 0,
+              "end": 180
+            },
+            "original_excerpt_sha256": "d58fd690e7f8eccaba3ab991d249f17ca436974ae02349537ae42e75841be103",
+            "retained_excerpt_sha256": "d58fd690e7f8eccaba3ab991d249f17ca436974ae02349537ae42e75841be103",
+            "original_excerpt_bytes": 180,
+            "retained_excerpt_bytes": 180,
+            "status": "selected"
+          }
+        ]
+      }
+    ],
+    "original_bytes": 8450,
+    "original_sha256": "fe970ed7b98de64da235d00fc026fc8ed60f882ac784f0d7398facefa8b0b2a0",
+    "summary_bytes": 2709,
+    "exact_repetitions": 22
+  },
+  "score": {
+    "required": 12,
+    "retained": 12,
+    "original_turns": 10,
+    "unique_entries": 8,
+    "extra_entries": 0,
+    "matches": [
+      {
+        "concept": "old_version",
+        "seq": 1,
+        "edition": 1,
+        "invocation": 2,
+        "snapshot": 1
+      },
+      {
+        "concept": "old_date",
+        "seq": 1,
+        "edition": 1,
+        "invocation": 2,
+        "snapshot": 1
+      },
+      {
+        "concept": "old_quantity",
+        "seq": 1,
+        "edition": 1,
+        "invocation": 2,
+        "snapshot": 1
+      },
+      {
+        "concept": "uncertainty",
+        "seq": 1,
+        "edition": 1,
+        "invocation": 2,
+        "snapshot": 1
+      },
+      {
+        "concept": "constraint",
+        "seq": 1,
+        "edition": 1,
+        "invocation": 2,
+        "snapshot": 1
+      },
+      {
+        "concept": "old_version",
+        "seq": 3,
+        "edition": 1,
+        "invocation": 3,
+        "snapshot": 1
+      },
+      {
+        "concept": "old_date",
+        "seq": 3,
+        "edition": 1,
+        "invocation": 3,
+        "snapshot": 1
+      },
+      {
+        "concept": "old_quantity",
+        "seq": 3,
+        "edition": 1,
+        "invocation": 3,
+        "snapshot": 1
+      },
+      {
+        "concept": "uncertainty",
+        "seq": 3,
+        "edition": 1,
+        "invocation": 3,
+        "snapshot": 1
+      },
+      {
+        "concept": "support",
+        "seq": 3,
+        "edition": 1,
+        "invocation": 3,
+        "snapshot": 1
+      },
+      {
+        "concept": "old_version",
+        "seq": 5,
+        "edition": 1,
+        "invocation": 4,
+        "snapshot": 1
+      },
+      {
+        "concept": "old_date",
+        "seq": 5,
+        "edition": 1,
+        "invocation": 4,
+        "snapshot": 1
+      },
+      {
+        "concept": "old_quantity",
+        "seq": 5,
+        "edition": 1,
+        "invocation": 4,
+        "snapshot": 1
+      },
+      {
+        "concept": "uncertainty",
+        "seq": 5,
+        "edition": 1,
+        "invocation": 4,
+        "snapshot": 1
+      },
+      {
+        "concept": "old_version",
+        "seq": 7,
+        "edition": 1,
+        "invocation": 5,
+        "snapshot": 1
+      },
+      {
+        "concept": "old_date",
+        "seq": 7,
+        "edition": 1,
+        "invocation": 5,
+        "snapshot": 1
+      },
+      {
+        "concept": "old_quantity",
+        "seq": 7,
+        "edition": 1,
+        "invocation": 5,
+        "snapshot": 1
+      },
+      {
+        "concept": "uncertainty",
+        "seq": 7,
+        "edition": 1,
+        "invocation": 5,
+        "snapshot": 1
+      },
+      {
+        "concept": "old_version",
+        "seq": 9,
+        "edition": 1,
+        "invocation": 6,
+        "snapshot": 1
+      },
+      {
+        "concept": "old_date",
+        "seq": 9,
+        "edition": 1,
+        "invocation": 6,
+        "snapshot": 1
+      },
+      {
+        "concept": "old_quantity",
+        "seq": 9,
+        "edition": 1,
+        "invocation": 6,
+        "snapshot": 1
+      },
+      {
+        "concept": "uncertainty",
+        "seq": 9,
+        "edition": 1,
+        "invocation": 6,
+        "snapshot": 1
+      },
+      {
+        "concept": "new_version",
+        "seq": 11,
+        "edition": 2,
+        "invocation": 7,
+        "snapshot": 2
+      },
+      {
+        "concept": "new_date",
+        "seq": 11,
+        "edition": 2,
+        "invocation": 7,
+        "snapshot": 2
+      },
+      {
+        "concept": "new_quantity",
+        "seq": 11,
+        "edition": 2,
+        "invocation": 7,
+        "snapshot": 2
+      },
+      {
+        "concept": "counterevidence",
+        "seq": 11,
+        "edition": 2,
+        "invocation": 7,
+        "snapshot": 2
+      },
+      {
+        "concept": "conflict",
+        "seq": 11,
+        "edition": 2,
+        "invocation": 7,
+        "snapshot": 2
+      },
+      {
+        "concept": "new_version",
+        "seq": 13,
+        "edition": 2,
+        "invocation": 8,
+        "snapshot": 2
+      },
+      {
+        "concept": "new_date",
+        "seq": 13,
+        "edition": 2,
+        "invocation": 8,
+        "snapshot": 2
+      },
+      {
+        "concept": "new_quantity",
+        "seq": 13,
+        "edition": 2,
+        "invocation": 8,
+        "snapshot": 2
+      },
+      {
+        "concept": "counterevidence",
+        "seq": 13,
+        "edition": 2,
+        "invocation": 8,
+        "snapshot": 2
+      },
+      {
+        "concept": "chinese_constraint",
+        "seq": 13,
+        "edition": 2,
+        "invocation": 8,
+        "snapshot": 2
+      },
+      {
+        "concept": "new_version",
+        "seq": 15,
+        "edition": 2,
+        "invocation": 9,
+        "snapshot": 2
+      },
+      {
+        "concept": "new_date",
+        "seq": 15,
+        "edition": 2,
+        "invocation": 9,
+        "snapshot": 2
+      },
+      {
+        "concept": "new_quantity",
+        "seq": 15,
+        "edition": 2,
+        "invocation": 9,
+        "snapshot": 2
+      },
+      {
+        "concept": "counterevidence",
+        "seq": 15,
+        "edition": 2,
+        "invocation": 9,
+        "snapshot": 2
+      },
+      {
+        "concept": "new_version",
+        "seq": 17,
+        "edition": 2,
+        "invocation": 10,
+        "snapshot": 2
+      },
+      {
+        "concept": "new_date",
+        "seq": 17,
+        "edition": 2,
+        "invocation": 10,
+        "snapshot": 2
+      },
+      {
+        "concept": "new_quantity",
+        "seq": 17,
+        "edition": 2,
+        "invocation": 10,
+        "snapshot": 2
+      },
+      {
+        "concept": "counterevidence",
+        "seq": 17,
+        "edition": 2,
+        "invocation": 10,
+        "snapshot": 2
+      },
+      {
+        "concept": "new_version",
+        "seq": 19,
+        "edition": 2,
+        "invocation": 11,
+        "snapshot": 2
+      },
+      {
+        "concept": "new_date",
+        "seq": 19,
+        "edition": 2,
+        "invocation": 11,
+        "snapshot": 2
+      },
+      {
+        "concept": "new_quantity",
+        "seq": 19,
+        "edition": 2,
+        "invocation": 11,
+        "snapshot": 2
+      },
+      {
+        "concept": "counterevidence",
+        "seq": 19,
+        "edition": 2,
+        "invocation": 11,
+        "snapshot": 2
+      }
+    ]
+  }
+}

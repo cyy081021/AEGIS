@@ -1,0 +1,63 @@
+{
+  "other_actor_cannot_issue": 404,
+  "foreign_destination_rejected": 404,
+  "cross_project_rejected": 404,
+  "other_actor_cannot_read": 404,
+  "other_actor_cannot_revoke": 404,
+  "destination_cannot_use_other_grant": 404,
+  "actual_import": {
+    "grant": {
+      "id": 1,
+      "destination_id": 4,
+      "source_conversation_id": 2,
+      "summary_version": 2,
+      "summary_sha256": "9ada7116ea65819d5ac5e99a307f0868657c0a2c74cc66b46268d62829282c23",
+      "revoked": false
+    },
+    "invocation": 17,
+    "input_sha256": "9aca2f7a4e63dddc09d89eb9fbc1d4abde3c73cb2d300ee3fbd93ac8b87bbd57"
+  },
+  "derived_summary_provenance": {
+    "grant_id": 1,
+    "source_conversation_id": 2,
+    "summary_version": 2,
+    "summary_sha256": "9ada7116ea65819d5ac5e99a307f0868657c0a2c74cc66b46268d62829282c23",
+    "wire_content_sha256": "3052521b32f4bddc27d399fef6ddbf36194d0d2f5f2fd29fb7483f8071fa7874",
+    "wire_content_bytes": 1285,
+    "representation": "metadata",
+    "omission_reason": "prior invocation only; select the grant explicitly to supply these bytes again"
+  },
+  "inherited_invocations": [
+    18,
+    19
+  ],
+  "late_result": "revoked",
+  "cached_grant": 403,
+  "cached_child_grant": 403,
+  "cached_derived_summary": 403,
+  "derived_message_page": 403,
+  "unaffected_message_prefix": [
+    1,
+    2
+  ],
+  "target_detail": 403,
+  "cross_session_derived_ledger": 403,
+  "direct_ledger": 403,
+  "cached_model_output_range": 403,
+  "successor_ledger": 403,
+  "replay_after_revoke": 403,
+  "regrant_does_not_resurrect_derived_ledger": 403,
+  "replacement_grant": 4,
+  "membership_viewer_source": 403,
+  "membership_viewer_summary": 403,
+  "membership_viewer_grant": 404,
+  "membership_viewer_derived": 404,
+  "membership_removed_source": 403,
+  "membership_removed_summary": 403,
+  "membership_removed_grant": 403,
+  "membership_removed_derived": 403,
+  "membership_editor_source": 403,
+  "membership_editor_summary": 403,
+  "membership_editor_grant": 404,
+  "membership_editor_derived": 404
+}
