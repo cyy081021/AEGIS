@@ -13,6 +13,8 @@ import (
 	"strings"
 	"time"
 
+	"github.com/lib/pq"
+
 	"github.com/cyy081021/AEGIS/internal/agentcap"
 	"github.com/cyy081021/AEGIS/internal/agentruntime"
 	"github.com/cyy081021/AEGIS/internal/artifact"
@@ -20,8 +22,8 @@ import (
 	"github.com/cyy081021/AEGIS/internal/coreb"
 	"github.com/cyy081021/AEGIS/internal/execution"
 	"github.com/cyy081021/AEGIS/internal/platform"
+	"github.com/cyy081021/AEGIS/internal/research"
 	"github.com/cyy081021/AEGIS/internal/workflow"
-	"github.com/lib/pq"
 )
 
 // Storage ports keep HTTP routing independent of persistence.
@@ -72,6 +74,8 @@ func New(c Catalog, jobs Workflows, events EventReader, actors Identities, db *s
 	registerArtifacts(add, blobs)
 	registerArtifactStreams(mux, blobs)
 	registerExecutions(add, manager)
+	registerR1Executions(add, manager)
+	registerR1Research(add, research.Store{DB: db})
 	registerAgentConfigs(add, db)
 	registerAgentCaps(add, db)
 	registerAgentSessions(add, archive)

@@ -12,6 +12,7 @@ import (
 
 	"github.com/cyy081021/AEGIS/internal/checktool"
 	"github.com/cyy081021/AEGIS/internal/platform"
+	"github.com/cyy081021/AEGIS/internal/r1fixture"
 )
 
 var errRevoked = errors.New("execution permission revoked")
@@ -34,6 +35,12 @@ func (m *Manager) guard(ctx context.Context, conn *sql.Conn, a attempt) error {
 	}
 	if state != "running" {
 		return errFenced
+	}
+	if authorized && a.fixture != nil {
+		err = conn.QueryRowContext(ctx, `SELECT EXISTS(SELECT FROM r1_fixture_grants g JOIN project_member_epochs e USING(project_id,actor) WHERE g.project_id=$1 AND g.actor=$2 AND g.tool=$3 AND g.enabled AND g.generation=$4 AND g.member_generation=e.generation AND e.present AND e.generation=$5 AND g.deployment_digest=$6)`, a.project, a.actor, a.fixture.Tool, a.toolEpoch, a.memberEpoch, m.fixtures[a.fixture.Tool].SHA256).Scan(&authorized)
+		if err != nil {
+			return errFenced
+		}
 	}
 	if !authorized {
 		return errRevoked
@@ -67,7 +74,14 @@ func (m *Manager) execute(conn *sql.Conn, a attempt) {
 			}
 		}
 	}()
-	res, reason := m.run(ctx, conn, a)
+	var res checktool.Result
+	var reason string
+	var experiment *r1fixture.Result
+	if a.fixture != nil {
+		res, experiment, reason = m.runFixture(ctx, conn, a)
+	} else {
+		res, reason = m.run(ctx, conn, a)
+	}
 	cause := context.Cause(ctx)
 	kill(nil)
 	<-done
@@ -83,12 +97,14 @@ func (m *Manager) execute(conn *sql.Conn, a attempt) {
 		state, reason = "interrupted", "execution ownership ended"
 	case reason == "" && res.ExitCode == 0 && res.Err == nil:
 		state = "succeeded"
+	case reason == "fixture deadline elapsed":
+		state = "timed_out"
 	case reason == "":
 		reason = "tool returned nonzero exit"
 	}
 	finalCtx, finish := context.WithTimeout(platform.WithActor(context.Background(), "@aegis.runtime"), 5*time.Second)
 	defer finish()
-	if err := m.finish(finalCtx, conn, a, state, reason, res); err != nil {
+	if err := m.finish(finalCtx, conn, a, state, reason, res, experiment); err != nil {
 		// The process has already stopped. Roll back any partial products and preserve uncertainty.
 		if err = m.interrupt(finalCtx, a); err != nil {
 			log.Printf("execution %d: could not persist terminal state: %v", a.id, err)
@@ -142,7 +158,7 @@ func stageReason(err error) string {
 	}
 	return "input verification or staging failed"
 }
-func (m *Manager) finish(ctx context.Context, conn *sql.Conn, a attempt, state, reason string, res checktool.Result) error {
+func (m *Manager) finish(ctx context.Context, conn *sql.Conn, a attempt, state, reason string, res checktool.Result, experiment *r1fixture.Result) error {
 	tx, err := conn.BeginTx(ctx, nil)
 	if err != nil {
 		return err
@@ -162,11 +178,32 @@ func (m *Manager) finish(ctx context.Context, conn *sql.Conn, a attempt, state, 
 	if accessErr != nil || epoch != a.generation {
 		state, reason = "revoked", "permission changed"
 	}
+	if a.fixture != nil && state != "revoked" {
+		gen, member, e := m.fixtureEpoch(platform.WithActor(ctx, a.actor), tx, a.project, a.fixture.Tool)
+		if e != nil && !errors.Is(e, platform.ErrForbidden) {
+			return e
+		}
+		if e != nil || gen != a.toolEpoch || member != a.memberEpoch {
+			state, reason = "revoked", "fixture permission changed"
+		}
+	}
 	if cur == "cancel_requested" {
 		state, reason = "cancelled", "cancellation requested"
 	}
 	var output, version, evidence *int64
-	if state == "succeeded" || (state == "failed" && reason == checksumMismatch) {
+	if a.fixture != nil {
+		if (state == "succeeded" || state == "failed") && experiment != nil {
+			id, eid, err := saveFixtureOutputs(ctx, tx, a, *experiment)
+			if err != nil {
+				return err
+			}
+			v := int64(1)
+			output, version, evidence = &id, &v, &eid
+		} else {
+			res.Stdout = ""
+			res.Stderr = ""
+		}
+	} else if state == "succeeded" || (state == "failed" && reason == checksumMismatch) {
 		outputID, evidenceID, err := saveOutput(ctx, tx, a, res.Stdout)
 		if err != nil {
 			return err

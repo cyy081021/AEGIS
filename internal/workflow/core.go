@@ -190,10 +190,10 @@ func canonical(v any) ([]byte, string, error) {
 }
 
 func (c *Core) Publish(ctx context.Context, p int64, req DefinitionRequest, expected int64) (DefinitionReceipt, error) {
-	if c == nil || c.DB == nil || p <= 0 || req.ContractVersion != 1 || !keyOK(req.Key) || !validReqKey(req.RequestKey) || expected < 0 {
+	if c == nil || c.DB == nil || p <= 0 || (req.ContractVersion != 1 && req.ContractVersion != 2) || !keyOK(req.Key) || !validReqKey(req.RequestKey) || expected < 0 {
 		return DefinitionReceipt{}, platform.ErrInvalid
 	}
-	steps, e := validateSteps(req.Steps)
+	steps, e := validateProfileSteps(req.ContractVersion, req.Steps)
 	if e != nil {
 		return DefinitionReceipt{}, e
 	}
@@ -274,7 +274,7 @@ func (c *Core) Publish(ctx context.Context, p int64, req DefinitionRequest, expe
 	if e != nil {
 		return DefinitionReceipt{}, e
 	}
-	if _, e = tx.ExecContext(ctx, "INSERT INTO workflow_definition_versions(project_id,definition_id,version,contract_version,key,steps,digest,created_by) VALUES($1,$2,$3,1,$4,$5,$6,$7)", p, id, version, req.Key, string(body), digest, platform.Actor(ctx)); e != nil {
+	if _, e = tx.ExecContext(ctx, "INSERT INTO workflow_definition_versions(project_id,definition_id,version,contract_version,key,steps,digest,created_by) VALUES($1,$2,$3,$8,$4,$5,$6,$7)", p, id, version, req.Key, string(body), digest, platform.Actor(ctx), req.ContractVersion); e != nil {
 		return DefinitionReceipt{}, e
 	}
 	if e = platform.Audit(ctx, tx, p, "workflow.definition.publish", id); e != nil {

@@ -122,7 +122,7 @@ func (c *Core) advanceRun(ctx context.Context, p, runID int64) (bool, error) {
 		return false, err
 	}
 	var r coreRun
-	err = tx.QueryRowContext(ctx, `SELECT actor,actor_generation,definition_id,definition_version,material_id,material_sha256,state,revision FROM workflow_runs WHERE project_id=$1 AND id=$2`, p, runID).Scan(&r.actor, &r.generation, &r.definition, &r.version, &r.material, &r.materialSHA, &r.state, &r.revision)
+	err = tx.QueryRowContext(ctx, `SELECT actor,actor_generation,definition_id,definition_version,coalesce(material_id,0),coalesce(material_sha256,''),state,revision FROM workflow_runs WHERE project_id=$1 AND id=$2`, p, runID).Scan(&r.actor, &r.generation, &r.definition, &r.version, &r.material, &r.materialSHA, &r.state, &r.revision)
 	if err != nil {
 		return false, err
 	}
@@ -161,7 +161,7 @@ func (c *Core) advanceRun(ctx context.Context, p, runID int64) (bool, error) {
 	if err != nil {
 		return false, err
 	}
-	err = tx.QueryRowContext(ctx, `SELECT actor,actor_generation,definition_id,definition_version,material_id,material_sha256,state,revision FROM workflow_runs WHERE project_id=$1 AND id=$2 FOR UPDATE`, p, runID).Scan(&r.actor, &r.generation, &r.definition, &r.version, &r.material, &r.materialSHA, &r.state, &r.revision)
+	err = tx.QueryRowContext(ctx, `SELECT actor,actor_generation,definition_id,definition_version,coalesce(material_id,0),coalesce(material_sha256,''),state,revision FROM workflow_runs WHERE project_id=$1 AND id=$2 FOR UPDATE`, p, runID).Scan(&r.actor, &r.generation, &r.definition, &r.version, &r.material, &r.materialSHA, &r.state, &r.revision)
 	if err != nil {
 		return false, err
 	}
@@ -379,6 +379,17 @@ func (c *Core) executeDirect(ctx context.Context, p, runID int64, r coreRun, s c
 	if err != nil {
 		return err
 	}
+	var pinned []ArtifactBinding
+	if s.kind == bindKind {
+		pinned, err = LoadBindings(ctx, tx, p, runID)
+		if err != nil {
+			return err
+		}
+		if err = contextmanager.VerifyArtifactBindings(ctx, tx, p, pinned); err != nil {
+			return err
+		}
+		inputs["input_bindings"] = pinned
+	}
 	var evidenceSources json.RawMessage
 	if s.kind == "evidence.propose_link@1" {
 		evidenceSources, err = documentEvidence(ctx, tx, p, r.material)
@@ -391,6 +402,8 @@ func (c *Core) executeDirect(ctx context.Context, p, runID int64, r coreRun, s c
 	}
 	var out map[string]any
 	switch s.kind {
+	case bindKind:
+		out = map[string]any{"fixed_sources": pinned}
 	case "material.import_ref@1":
 		out = map[string]any{"material_ref": map[string]any{"kind": "material", "id": r.material, "sha256": r.materialSHA}}
 	case "context.extract@1":

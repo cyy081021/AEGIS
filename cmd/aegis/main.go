@@ -15,6 +15,8 @@ import (
 	"syscall"
 	"time"
 
+	_ "github.com/lib/pq"
+
 	"github.com/cyy081021/AEGIS/internal/agentcap"
 	"github.com/cyy081021/AEGIS/internal/agentruntime"
 	"github.com/cyy081021/AEGIS/internal/artifact"
@@ -26,7 +28,6 @@ import (
 	"github.com/cyy081021/AEGIS/internal/platform"
 	"github.com/cyy081021/AEGIS/internal/server"
 	"github.com/cyy081021/AEGIS/internal/workflow"
-	_ "github.com/lib/pq"
 )
 
 func main() {
@@ -140,6 +141,9 @@ func run() error {
 		return err
 	}
 	defer manager.Close()
+	if err = manager.ConfigureFixtures(ctx, os.Getenv("AEGIS_R1_FIXTURES")); err != nil {
+		return err
+	}
 	if err = agentcap.RegisterDefaults(ctx, db); err != nil {
 		return err
 	}

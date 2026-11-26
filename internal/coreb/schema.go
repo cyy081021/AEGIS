@@ -14,8 +14,8 @@ func EnsureSchema(ctx context.Context, db *sql.DB) error {
 	if err := db.QueryRowContext(ctx, "SELECT version FROM aegis_version").Scan(&version); err != nil {
 		return err
 	}
-	if version != 8 {
-		return fmt.Errorf("Core-B requires base schema 8, got %d", version)
+	if version != 8 && version != 9 {
+		return fmt.Errorf("Core-B requires base schema 8 or 9, got %d", version)
 	}
 	tx, err := db.BeginTx(ctx, nil)
 	if err != nil {
@@ -105,8 +105,8 @@ func checkCoreBSchema(ctx context.Context, q corebSchemaQueryer) error {
 	if err := q.QueryRowContext(ctx, `SELECT version FROM aegis_version`).Scan(&version); err != nil {
 		return err
 	}
-	if version != 8 {
-		return fmt.Errorf("Core-B requires base schema 8, got %d", version)
+	if version != 8 && version != 9 {
+		return fmt.Errorf("Core-B requires base schema 8 or 9, got %d", version)
 	}
 	var ok bool
 	err := q.QueryRowContext(ctx, `SELECT (SELECT count(*)=1 AND min(version)=1 FROM coreb_schema_marker)

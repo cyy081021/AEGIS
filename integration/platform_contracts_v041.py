@@ -61,7 +61,7 @@ def exercise(tmp, dsn, sql):
         assert get("/identity") == {"actor": "viewer"}
         status = get("/system/status")
         assert status == {"api_version": "v1", "service_version": "0.4.1-core-a",
-                          "schema_version": 8, "database": "ready", "deployment": "single_host",
+                          "schema_version": 9, "database": "ready", "deployment": "single_host",
                           "v040_endurance": "deferred"}
         auth = {"Authorization": "Bearer " + tokens["viewer"]}
         with urllib.request.build_opener(urllib.request.ProxyHandler({})).open(

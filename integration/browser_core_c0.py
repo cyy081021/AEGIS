@@ -11,8 +11,9 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--windows-browser", action="store_true")
     parser.add_argument("--history", action="store_true", help="also run Core-A, A.3 and B browser contracts")
+    parser.add_argument("--out", type=Path, default=Path("docs/verification/core-c0"))
     opts = parser.parse_args()
-    out = Path("docs/verification/core-c0")
+    out = opts.out
     with encoder() as url:
         os.environ["AEGIS_EMBEDDING_URL"] = url
         exercise(out / "browser", opts.windows_browser, extra_script="e2e/fixed-context.mjs")

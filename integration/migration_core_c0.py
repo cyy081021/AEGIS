@@ -131,7 +131,7 @@ def assert_history_preserved(before, after):
             assert after[key] in ("absent", "0"), (key, value, after[key])
 
 
-def exercise_case(tmp, root_dsn, root_sql, c0, binaries, name, revisions, encoder_url):
+def exercise_case(tmp, root_dsn, root_sql, c0, binaries, name, revisions, encoder_url, successor=None):
     dbname = "c0_" + name.lower()
     root_sql("CREATE DATABASE " + dbname)
     dsn = root_dsn.replace("dbname=postgres", "dbname=" + dbname)
@@ -301,7 +301,22 @@ def exercise_case(tmp, root_dsn, root_sql, c0, binaries, name, revisions, encode
         assert raw(restored_api, "editor", "GET", blob_path) == PAYLOAD
         for feature in features:
             read_feature(restored_api, project_path, feature, integrated=True)
-    return {"path": name, "legacy_binaries": list(revisions), "schema": 8, "semantic_preexisting": semantic,
+    continuation = {}
+    if successor:
+        c0_rows = history_rows(restored_sql, project)
+        run([successor, "migrate"], env=restored_env)
+        assert restored_sql("SELECT version FROM aegis_version") == "9"
+        assert_rows_preserved(c0_rows, history_rows(restored_sql, project))
+        assert restored_sql("SELECT count(*) FROM execution_input_members") == "0"
+        with service(successor, restored_env) as url:
+            r1_api = Client(url, tokens)
+            assert must(r1_api, "viewer", "GET", project_path + "/materials/" + str(material)) == previous_material
+            assert raw(r1_api, "editor", "GET", blob_path) == PAYLOAD
+            for feature in features:
+                read_feature(r1_api, project_path, feature, integrated=True)
+        continuation["r1"] = {"schema": 9, "same_history": True, "original_blob_verified": True,
+                              "replayed_features": [feature["kind"] for feature in features]}
+    return {**continuation, "path": name, "legacy_binaries": list(revisions), "schema": 8, "semantic_preexisting": semantic,
             "coreb_preexisting": coreb, "late_failure_rolled_back": True, "parallel_replay": True,
             "data_counts_preserved": before, "legacy_pair_restored_by_old_binary": True,
             "blob_bytes": len(PAYLOAD), "blob_sha256": hashlib.sha256(PAYLOAD).hexdigest(),
@@ -315,13 +330,20 @@ def exercise_case(tmp, root_dsn, root_sql, c0, binaries, name, revisions, encode
 
 
 def main():
+    import argparse
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--through-r1", action="store_true", help="also upgrade each restored C.0 history to the current R.1 binary")
+    args = parser.parse_args()
     with tempfile.TemporaryDirectory(dir="/tmp") as folder, database(Path(folder)) as (dsn, sql, _), encoder() as encoder_url:
         tmp = Path(folder)
         revisions = (A2, A3, B)
         binaries = {revision: build_revision(tmp, revision) for revision in revisions}
-        c0 = tmp / "aegis-c0"
-        run(["go", "build", "-o", c0, "./cmd/aegis"], cwd=ROOT)
-        results = [exercise_case(tmp, dsn, sql, c0, binaries, name, chain, encoder_url) for name, chain in MATRIX.items()]
+        c0 = build_revision(tmp, "39e492dfdaba4f2132880aa32613166e118f85b2")
+        successor = None
+        if args.through_r1:
+            successor = tmp / "aegis-r1"
+            run(["go", "build", "-o", successor, "./cmd/aegis"], cwd=ROOT)
+        results = [exercise_case(tmp, dsn, sql, c0, binaries, name, chain, encoder_url, successor) for name, chain in MATRIX.items()]
         print(json.dumps({"matrix": results}, sort_keys=True))
 
 

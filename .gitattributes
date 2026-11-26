@@ -52,3 +52,11 @@ docs/verification/core-c0/**/*.png binary
 integration/core_c0*.py text eol=lf
 integration/migration_core_c0.py text eol=lf
 integration/browser_core_c0.py text eol=lf
+
+# Preserve captured fixture bytes and cross-platform protocol identities.
+internal/execution/protocols/*.json text eol=lf
+docs/core/contracts/core-r1.v2.schema.json text eol=lf
+docs/verification/core-r1/** -text
+docs/verification/core-r1/**/*.log -whitespace
+docs/verification/core-r1/**/*.png binary
+integration/*r1*.py text eol=lf

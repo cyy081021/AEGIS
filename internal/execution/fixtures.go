@@ -1,0 +1,290 @@
+package execution
+
+import (
+	"bytes"
+	"context"
+	"crypto/sha256"
+	"database/sql"
+	"embed"
+	"encoding/hex"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"io"
+	"os"
+	"path/filepath"
+	"runtime"
+	"strconv"
+	"time"
+
+	"github.com/cyy081021/AEGIS/internal/checktool"
+	"github.com/cyy081021/AEGIS/internal/platform"
+	"github.com/cyy081021/AEGIS/internal/r1fixture"
+	"github.com/cyy081021/AEGIS/internal/workflow"
+)
+
+//go:embed protocols/*.json
+var protocols embed.FS
+
+type FixtureRequest struct {
+	Run     platform.DecimalID `json:"run_id"`
+	Tool    string             `json:"tool"`
+	Key     string             `json:"request_key"`
+	Timeout int                `json:"timeout_ms"`
+}
+
+func protocol(tool string) ([]byte, error) {
+	switch tool {
+	case r1fixture.ToolAExportV1, r1fixture.ToolAExportV2:
+		return protocols.ReadFile("protocols/export.json")
+	case r1fixture.ToolBCounter, r1fixture.ToolBStructure:
+		return protocols.ReadFile("protocols/counter.json")
+	}
+	return nil, platform.ErrInvalid
+}
+
+// ConfigureFixtures runs once during service startup before HTTP admission.
+func (m *Manager) ConfigureFixtures(ctx context.Context, file string) error {
+	if file == "" {
+		return nil
+	}
+	if runtime.GOOS != "linux" || runtime.GOARCH != "amd64" {
+		return errors.New("the registered R.1 fixture profile requires Linux amd64")
+	}
+	data, err := os.ReadFile(file)
+	if err != nil {
+		return err
+	}
+	var reg r1fixture.Registry
+	if err = json.Unmarshal(data, &reg); err != nil {
+		return err
+	}
+	tx, err := m.db.BeginTx(ctx, nil)
+	if err != nil {
+		return err
+	}
+	defer tx.Rollback()
+	envs := map[string]int64{}
+	for tool, cfg := range reg {
+		if _, e := protocol(tool); e != nil {
+			return e
+		}
+		decoded, e := hex.DecodeString(cfg.SHA256)
+		if e != nil || len(decoded) != 32 || hex.EncodeToString(decoded) != cfg.SHA256 || !filepath.IsAbs(cfg.Path) {
+			return errors.New("invalid local fixture registration")
+		}
+		if err = verifyFixtureRegistration(cfg); err != nil {
+			return err
+		}
+		var id int64
+		err = tx.QueryRowContext(ctx, `INSERT INTO execution_environments(adapter,tool,tool_version,digest,runtime_os,arch,cpu_count,slots,health,conditions) VALUES('builtin-local-fixture',$1,'r1@1',$2,$3,$4,$5,$6,'ready','{"fixed_binary":true,"separate_tool_grant":true,"explicit_workflow_inputs":true}') RETURNING id`, tool, cfg.SHA256, runtime.GOOS, runtime.GOARCH, runtime.NumCPU(), Slots).Scan(&id)
+		if err != nil {
+			return err
+		}
+		envs[tool] = id
+	}
+	if err = tx.Commit(); err != nil {
+		return err
+	}
+	m.fixtures = reg
+	m.fixtureEnvs = envs
+	return nil
+}
+func (m *Manager) GrantFixture(ctx context.Context, p int64, actor, tool string, enable bool) error {
+	cfg, ok := m.fixtures[tool]
+	if !ok {
+		return platform.ErrInvalid
+	}
+	tx, e := m.db.BeginTx(ctx, nil)
+	if e != nil {
+		return e
+	}
+	defer tx.Rollback()
+	if e = platform.Authorize(ctx, tx, p, "owner"); e != nil {
+		return e
+	}
+	epoch, e := platform.MemberEpoch(ctx, tx, p, actor, "editor")
+	if e != nil {
+		return e
+	}
+	_, e = tx.ExecContext(ctx, `INSERT INTO r1_fixture_grants(project_id,actor,tool,member_generation,generation,enabled,deployment_digest) VALUES($1,$2,$3,$4,1,$5,$6) ON CONFLICT(project_id,actor,tool) DO UPDATE SET member_generation=EXCLUDED.member_generation,deployment_digest=EXCLUDED.deployment_digest,enabled=EXCLUDED.enabled,generation=r1_fixture_grants.generation+1 WHERE (r1_fixture_grants.enabled,r1_fixture_grants.member_generation,r1_fixture_grants.deployment_digest) IS DISTINCT FROM (EXCLUDED.enabled,EXCLUDED.member_generation,EXCLUDED.deployment_digest)`, p, actor, tool, epoch, enable, cfg.SHA256)
+	if e != nil {
+		return e
+	}
+	var event int64
+	e = tx.QueryRowContext(ctx, `INSERT INTO r1_fixture_grant_events(project_id,grantee,tool,generation,enabled,changed_by,member_generation,deployment_digest)
+ SELECT project_id,actor,tool,generation,enabled,$4,member_generation,deployment_digest FROM r1_fixture_grants WHERE project_id=$1 AND actor=$2 AND tool=$3 RETURNING id`, p, actor, tool, platform.Actor(ctx)).Scan(&event)
+	if e != nil {
+		return e
+	}
+	if e = platform.Audit(ctx, tx, p, "research_fixture.grant."+tool, event); e != nil {
+		return e
+	}
+	return tx.Commit()
+}
+func (m *Manager) fixtureEpoch(ctx context.Context, tx *sql.Tx, p int64, tool string) (int64, int64, error) {
+	member, e := platform.MemberEpoch(ctx, tx, p, platform.Actor(ctx), "editor")
+	if e != nil {
+		return 0, 0, e
+	}
+	var g int64
+	e = tx.QueryRowContext(ctx, `SELECT generation FROM r1_fixture_grants WHERE project_id=$1 AND actor=$2 AND tool=$3 AND member_generation=$4 AND deployment_digest=$5 AND enabled FOR SHARE`, p, platform.Actor(ctx), tool, member, m.fixtures[tool].SHA256).Scan(&g)
+	if errors.Is(e, sql.ErrNoRows) {
+		e = platform.ErrForbidden
+	}
+	return g, member, e
+}
+func (m *Manager) StartFixture(ctx context.Context, p int64, q FixtureRequest) (int64, error) {
+	if q.Run <= 0 || !workflow.IsRequestKey(q.Key) || len(q.Key) > 100 || q.Timeout < 1 || q.Timeout > 30000 {
+		return 0, platform.ErrInvalid
+	}
+	if _, ok := m.fixtures[q.Tool]; !ok {
+		return 0, ErrUnavailable
+	}
+	return m.start(ctx, p, Request{Key: q.Key, Timeout: q.Timeout}, &q)
+}
+func (m *Manager) prepareFixture(ctx context.Context, tx *sql.Tx, a *attempt) error {
+	q := a.fixture
+	var e error
+	a.toolEpoch, a.memberEpoch, e = m.fixtureEpoch(ctx, tx, a.project, q.Tool)
+	if e != nil {
+		return e
+	}
+	var usable bool
+	e = tx.QueryRowContext(ctx, `SELECT EXISTS(SELECT FROM workflow_runs WHERE project_id=$1 AND id=$2 AND state='succeeded' AND actor=$3 AND actor_generation=$4 AND material_id IS NULL)`, a.project, q.Run, a.actor, a.memberEpoch).Scan(&usable)
+	if e != nil {
+		return e
+	}
+	if !usable {
+		return platform.ErrConflict
+	}
+	a.bindings, e = workflow.LoadBindings(ctx, tx, a.project, int64(q.Run))
+	if e != nil {
+		return e
+	}
+	reqRoles := map[string]bool{"program": true, "protocol": true}
+	if q.Tool == r1fixture.ToolBCounter {
+		reqRoles["fixture-input"] = true
+	} else if q.Tool != r1fixture.ToolBStructure {
+		reqRoles["test-input"] = true
+	}
+	config := m.fixtures[q.Tool]
+	spec, e := protocol(q.Tool)
+	if e != nil {
+		return e
+	}
+	for _, b := range a.bindings {
+		if !reqRoles[b.Role] {
+			return platform.ErrInvalid
+		}
+		delete(reqRoles, b.Role)
+		switch b.Role {
+		case "program":
+			if b.SHA256 != config.SHA256 {
+				return platform.ErrInvalid
+			}
+			a.ArtifactID, a.Version = b.ID, b.Version
+		case "protocol":
+			if b.SHA256 != fmt.Sprintf("%x", sha256.Sum256(spec)) {
+				return platform.ErrInvalid
+			}
+		}
+	}
+	if len(reqRoles) != 0 {
+		return platform.ErrInvalid
+	}
+	a.environment = m.fixtureEnvs[q.Tool]
+	return nil
+}
+func (m *Manager) recordFixture(ctx context.Context, tx *sql.Tx, a *attempt) error {
+	q := a.fixture
+	_, e := tx.ExecContext(ctx, `INSERT INTO r1_execution_requests(project_id,execution_id,run_id,tool,deployment_digest,tool_generation,member_generation) VALUES($1,$2,$3,$4,$5,$6,$7)`, a.project, a.id, q.Run, q.Tool, m.fixtures[q.Tool].SHA256, a.toolEpoch, a.memberEpoch)
+	if e != nil {
+		return e
+	}
+	for i, b := range a.bindings {
+		if _, e = tx.ExecContext(ctx, `INSERT INTO execution_input_members(project_id,execution_id,role,ordinal,artifact_id,artifact_version) VALUES($1,$2,$3,$4,$5,$6)`, a.project, a.id, b.Role, i, b.ID, b.Version); e != nil {
+			return e
+		}
+	}
+	return nil
+}
+
+type limitedFixtureBuffer struct {
+	buf bytes.Buffer
+	max int
+}
+
+func (b *limitedFixtureBuffer) Write(p []byte) (int, error) {
+	if len(p) > b.max-b.buf.Len() {
+		return 0, errors.New("fixture input quota")
+	}
+	return b.buf.Write(p)
+}
+func (m *Manager) runFixture(ctx context.Context, conn *sql.Conn, a attempt) (checktool.Result, *r1fixture.Result, string) {
+	r := checktool.Result{ExitCode: -1}
+	cfg := m.fixtures[a.fixture.Tool]
+	var inputs []r1fixture.Input
+	for _, b := range a.bindings {
+		limit := r1fixture.MaxInputBytes
+		if b.Role == "program" {
+			limit = 64 << 20
+		}
+		buf := limitedFixtureBuffer{max: limit}
+		meta, e := m.inputs.StreamTo(ctx, a.project, b.ID, b.Version, &buf)
+		if e != nil || meta.SHA256 != b.SHA256 {
+			return r, nil, "fixed input verification failed"
+		}
+		if b.Role != "protocol" {
+			inputs = append(inputs, r1fixture.Input{Role: b.Role, ArtifactID: strconv.FormatInt(b.ID, 10), Version: strconv.FormatInt(b.Version, 10), SHA256: b.SHA256, Data: buf.buf.Bytes()})
+		}
+	}
+	if e := m.guard(ctx, conn, a); e != nil {
+		return r, nil, "fixture authorization changed"
+	}
+	start := time.Now()
+	result, e := r1fixture.Run(ctx, cfg.Path, cfg.SHA256, a.fixture.Tool, inputs, m.fixtures)
+	r.ExitCode = result.ExitCode
+	r.CPUMicros, r.MaxRSSKiB, r.StartupMicros = result.ChildCPUUs, result.ChildMaxRSSKiB, result.StartupUs
+	r.WallMicros = time.Since(start).Microseconds()
+	if result.TimedOut {
+		return r, nil, "fixture deadline elapsed"
+	}
+	if e != nil {
+		if result.StdoutTruncated || result.StderrTruncated {
+			return r, &result, "fixture output quota exceeded"
+		}
+		return r, nil, "fixture registration or execution failed"
+	}
+	if result.ExitCode != 0 {
+		return r, &result, "fixture reported nonzero exit"
+	}
+	if len(result.Observation) == 0 {
+		return r, &result, "fixture returned invalid result"
+	}
+	return r, &result, ""
+}
+
+func verifyFixtureRegistration(cfg r1fixture.ToolConfig) error {
+	st, e := os.Lstat(cfg.Path)
+	if e != nil {
+		return e
+	}
+	if !st.Mode().IsRegular() || st.Mode().Perm()&0111 == 0 || st.Size() > 64<<20 {
+		return errors.New("unusable fixture registration")
+	}
+	f, e := os.Open(cfg.Path)
+	if e != nil {
+		return e
+	}
+	defer f.Close()
+	hash := sha256.New()
+	n, e := io.Copy(hash, io.LimitReader(f, (64<<20)+1))
+	if e != nil {
+		return e
+	}
+	if n != st.Size() || hex.EncodeToString(hash.Sum(nil)) != cfg.SHA256 {
+		return errors.New("fixture registration digest mismatch")
+	}
+	return nil
+}

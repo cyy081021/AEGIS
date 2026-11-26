@@ -75,8 +75,8 @@ def exercise(tmp, dsn, sql):
             r=must(api,"editor","POST",p+"/context-snapshots",dict(req,request_key=f"new-{v}",retrieval_policy_version=v),201)
             assert r["retrieval_policy_version"]==v and r["selected_count"]>0
     verify(new,env)
-    restore(new,8)
-    print(json.dumps(dict(baseline=BASE,schema="7->8",rollback=True,restored=[7,8],historical_snapshot=True,
+    restore(new,9)
+    print(json.dumps(dict(baseline=BASE,schema="7->9",rollback=True,restored=[7,9],historical_snapshot=True,
           historical_sources=True,idempotent_replay=True,chunk_backfill=True,blob_sha256=hashlib.sha256(content).hexdigest())))
 
 if __name__=="__main__":

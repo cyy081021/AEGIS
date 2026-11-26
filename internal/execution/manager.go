@@ -19,6 +19,8 @@ import (
 	"github.com/cyy081021/AEGIS/internal/artifact"
 	"github.com/cyy081021/AEGIS/internal/checktool"
 	"github.com/cyy081021/AEGIS/internal/platform"
+	"github.com/cyy081021/AEGIS/internal/r1fixture"
+	"github.com/cyy081021/AEGIS/internal/workflow"
 )
 
 var ErrUnavailable = errors.New("local environment unavailable")
@@ -37,6 +39,8 @@ type Manager struct {
 	stageDir      string
 	env           int64
 	initialHealth string
+	fixtures      r1fixture.Registry
+	fixtureEnvs   map[string]int64
 	slots         chan struct{}
 	ctx           context.Context
 	stop          context.CancelFunc
@@ -54,8 +58,11 @@ type Request struct {
 }
 type attempt struct {
 	Request
-	project, id, material, generation int64
-	actor                             string
+	project, id, material, generation   int64
+	actor                               string
+	fixture                             *FixtureRequest
+	bindings                            []workflow.ArtifactBinding
+	memberEpoch, toolEpoch, environment int64
 }
 
 func New(ctx context.Context, db *sql.DB, runner Executor, inputs artifact.ArtifactStore, dir, digest, health string) (*Manager, error) {
@@ -171,7 +178,10 @@ func allowed(ctx context.Context, tx *sql.Tx, p int64) (int64, error) {
 	return epoch, err
 }
 func (m *Manager) Start(ctx context.Context, p int64, r Request) (int64, error) {
-	if !valid(r) {
+	return m.start(ctx, p, r, nil)
+}
+func (m *Manager) start(ctx context.Context, p int64, r Request, f *FixtureRequest) (int64, error) {
+	if f == nil && !valid(r) {
 		return 0, platform.ErrInvalid
 	}
 	m.gate.RLock()
@@ -199,14 +209,20 @@ func (m *Manager) Start(ctx context.Context, p int64, r Request) (int64, error) 
 	if err != nil {
 		return 0, err
 	}
-	a := attempt{Request: r, actor: platform.Actor(ctx), project: p, generation: epoch}
+	a := attempt{Request: r, actor: platform.Actor(ctx), project: p, generation: epoch, environment: m.env, fixture: f}
+	if f != nil {
+		if err = m.prepareFixture(ctx, tx, &a); err != nil {
+			return 0, err
+		}
+		r = a.Request
+	}
 	// INSERT serializes duplicate keys. A replay checks every typed input before it can return the prior ID.
 	err = tx.QueryRowContext(ctx, `INSERT INTO executions(project_id,actor,request_key,grant_generation,environment_id,
  artifact_id,artifact_version,material_id,expected_sha256,pace_ms,timeout_ms)
  SELECT $1,$2,$3,$4,$5,v.artifact_id,v.version,a.material_id,$8,$9,$10
  FROM artifact_versions v JOIN artifacts a ON (a.project_id,a.id)=(v.project_id,v.artifact_id)
  WHERE v.project_id=$1 AND v.artifact_id=$6 AND v.version=$7
- ON CONFLICT(project_id,actor,request_key) DO NOTHING RETURNING id,material_id`, p, a.actor, r.Key, epoch, m.env, r.ArtifactID, r.Version, r.Expected, r.Pace, r.Timeout).Scan(&a.id, &a.material)
+ ON CONFLICT(project_id,actor,request_key) DO NOTHING RETURNING id,material_id`, p, a.actor, r.Key, epoch, a.environment, r.ArtifactID, r.Version, r.Expected, r.Pace, r.Timeout).Scan(&a.id, &a.material)
 	if errors.Is(err, sql.ErrNoRows) {
 		var same bool
 		err = tx.QueryRowContext(ctx, `SELECT id,(artifact_id,artifact_version,expected_sha256,pace_ms,timeout_ms)=($4,$5,$6,$7,$8)
@@ -217,6 +233,22 @@ func (m *Manager) Start(ctx context.Context, p int64, r Request) (int64, error) 
 		if err != nil {
 			return 0, err
 		}
+		if same {
+			var tool, sha string
+			var run, member, capGen, executionGen int64
+			e := tx.QueryRowContext(ctx, `SELECT x.tool,x.run_id,x.member_generation,x.tool_generation,x.deployment_digest,e.grant_generation FROM r1_execution_requests x JOIN executions e ON (e.project_id,e.id)=(x.project_id,x.execution_id) WHERE x.project_id=$1 AND x.execution_id=$2`, p, a.id).Scan(&tool, &run, &member, &capGen, &sha, &executionGen)
+			if e != nil && !errors.Is(e, sql.ErrNoRows) {
+				return 0, e
+			}
+			if f == nil {
+				same = errors.Is(e, sql.ErrNoRows)
+			} else {
+				same = e == nil && run == int64(f.Run) && tool == f.Tool && sha == m.fixtures[f.Tool].SHA256
+				if same && (member != a.memberEpoch || capGen != a.toolEpoch || executionGen != epoch) {
+					return 0, platform.ErrForbidden
+				}
+			}
+		}
 		if !same {
 			return 0, platform.ErrConflict
 		}
@@ -225,7 +257,11 @@ func (m *Manager) Start(ctx context.Context, p int64, r Request) (int64, error) 
 	if err != nil {
 		return 0, err
 	}
-	if m.health() != "ready" {
+	if f != nil {
+		if err = m.recordFixture(ctx, tx, &a); err != nil {
+			return 0, err
+		}
+	} else if m.health() != "ready" {
 		return 0, ErrUnavailable
 	}
 	select {

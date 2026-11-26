@@ -85,12 +85,12 @@ def exercise(tmp,dsn,sql):
     check(history(),before)
     sql("ALTER TABLE aegis_version DROP CONSTRAINT old_version_only")
     run([new,"migrate"],env=env); run([new,"migrate"],env=env)
-    check(sql("SELECT version FROM aegis_version"),"8")
+    check(sql("SELECT version FROM aegis_version"),"9")
     check(history(),before)
     check(sql("SELECT count(*) FROM jobs WHERE managed_run_id IS NOT NULL"),"0")
     check(sql("SELECT (SELECT count(*) FROM members)=(SELECT count(*) FROM project_member_epochs WHERE generation=1 AND present)"),"t")
     denied=subprocess.run([old,"serve"],env=env,capture_output=True,text=True,timeout=8)
-    assert denied.returncode and "schema version 8" in denied.stderr
+    assert denied.returncode and "schema version 9" in denied.stderr
     sql("ALTER TABLE members DISABLE TRIGGER track_member_epoch")
     denied=subprocess.run([new,"serve"],env=env,capture_output=True,text=True,timeout=8)
     assert denied.returncode and "incomplete" in denied.stderr
@@ -107,12 +107,12 @@ def exercise(tmp,dsn,sql):
             return [must(api,"editor","GET",x) for x in (p+f"/workflow-runs/{rid}",p+f"/context-snapshots/{snapshot['id']}",p+f"/context-snapshots/{snapshot['id']}/items")]
         expected=read_new(api)
     latest=tmp/"v6-pair"
-    check(blob_backup.backup(dsn,blob,latest)["schema"],8)
+    check(blob_backup.backup(dsn,blob,latest)["schema"],9)
     restore("restored6",new,latest,lambda api:check(read_new(api),expected))
-    print(json.dumps({"baseline":BASE,"from":5,"to":8,"historical_columns_row_digests":before,
+    print(json.dumps({"baseline":BASE,"from":5,"to":9,"historical_columns_row_digests":before,
          "http_projections":len(paths),"blob_bytes":len(body),"blob_sha256":hashlib.sha256(body).hexdigest(),
          "v5_restore":"passed","final_ddl_rollback":"passed","no_fictional_step_bindings":True,
-         "old_binary_rejects_7":True,"guard_removal_rejected":True,"v7_restore":"passed"},sort_keys=True))
+         "old_binary_rejects_9":True,"guard_removal_rejected":True,"v9_restore":"passed"},sort_keys=True))
 
 if __name__=="__main__":
     with tempfile.TemporaryDirectory(prefix="aegis-core-a-",dir=os.environ.get("AEGIS_TEST_TMPDIR","/tmp")) as folder:

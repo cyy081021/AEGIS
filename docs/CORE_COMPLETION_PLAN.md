@@ -70,3 +70,7 @@ C.0 将 Core-A.3 的准备记录与 Core-B 显式会话接通，基线及五条�
 ## ACR-01 架构复审
 
 [公共契约修改与兼容迁移草案](adr/0013-research-profile-boundaries.md)列明工作流输入、模型返回、固定来源及实验结果的修改候选。原 Core-C 准入与实施次序继续有效。
+
+## 已签批的 Core-R.1
+
+[ADR 0013](adr/0013-research-profile-boundaries.md)批准公共契约的加法演进。固定本地实验的来源和复测先经工程验收，下一步协调 C.1 的快照与实际输入账本，待真实提交出现再安排交叉迁移。具名独立审阅、C.3 检索和回答质量验收另行保留。[本阶段准入结论](VERIFICATION-CORE-R1.md)

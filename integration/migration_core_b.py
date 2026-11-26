@@ -43,7 +43,7 @@ def exercise(tmp,dsn,sql):
             assert local.raw(api,"editor","GET",blob)==content
     def restore(exe,label):
         bundle=tmp/("bundle"+label)
-        assert blob_backup.backup(dsn,Path(env["AEGIS_BLOB_DIR"]),bundle)["schema"]==8
+        assert blob_backup.backup(dsn,Path(env["AEGIS_BLOB_DIR"]),bundle)["schema"]==(8 if label=="before" else 9)
         name="restored_"+label
         sql("CREATE DATABASE "+name)
         other=dsn.replace("dbname=postgres","dbname="+name)
@@ -67,7 +67,7 @@ def exercise(tmp,dsn,sql):
     verify(binary,env)
     other=restore(binary,"after")
     assert blob_backup.once(other,"SELECT version FROM "+MARKER)=="1"
-    print(json.dumps({"baseline":BASE,"component":MARKER,"base_schema":8,"component_version":1,
+    print(json.dumps({"baseline":BASE,"component":MARKER,"base_schema":9,"component_version":1,
         "failed_migration_rolled_back":True,"old_and_new_bundles_read_back":True,
         "old_material_equal":True,"blob_sha256":hashlib.sha256(content).hexdigest()}))
 

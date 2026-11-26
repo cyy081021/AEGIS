@@ -69,7 +69,7 @@ func Run(ctx context.Context, key, data string) (json.RawMessage, error) {
 		_ = stdin.Close()
 		return nil, ErrUnavailable
 	}
-	decoder := json.NewDecoder(bufio.NewReader(stdout))
+	reader := bufio.NewReaderSize(stdout, 32<<10)
 	encoder := json.NewEncoder(stdin)
 	finished := false
 	finish := func() error {
@@ -99,7 +99,7 @@ func Run(ctx context.Context, key, data string) (json.RawMessage, error) {
 			return ErrUnavailable
 		}
 		var response rpcResponse
-		if err := decoder.Decode(&response); err != nil || response.JSONRPC != "2.0" || string(response.ID) != fmt.Sprint(id) || response.Error != nil {
+		if err := readResponseFrame(reader, &response); err != nil || response.JSONRPC != "2.0" || string(response.ID) != fmt.Sprint(id) || response.Error != nil {
 			return ErrUnavailable
 		}
 		if dst != nil {
@@ -161,16 +161,16 @@ func Run(ctx context.Context, key, data string) (json.RawMessage, error) {
 		return nil, ErrUnavailable
 	}
 	out := json.RawMessage(result.Content[0].Text)
-	if !json.Valid(out) || len(out) > 8192 {
+	if !json.Valid(out) || len(out) > 256 {
 		return nil, ErrUnavailable
 	}
 	if err = validateOutput(key, out); err != nil {
 		return nil, ErrUnavailable
 	}
+	finished = true
 	if err = finish(); err != nil {
 		return nil, ErrUnavailable
 	}
-	finished = true
 	return out, nil
 }
 
@@ -257,4 +257,14 @@ func listedTool(tools []struct {
 		}
 	}
 	return false
+}
+
+// The trusted archive protocol emits exactly one newline-terminated JSON object
+// per reply. Reject an oversized or partial frame before allocating a JSON tree.
+func readResponseFrame(r *bufio.Reader, dst *rpcResponse) error {
+	frame, err := r.ReadSlice('\n')
+	if err != nil {
+		return ErrUnavailable
+	}
+	return json.Unmarshal(frame, dst)
 }

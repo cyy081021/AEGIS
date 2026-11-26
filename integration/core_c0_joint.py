@@ -376,12 +376,15 @@ def exercise(tmp, dsn, sql, embed_url, model_url, captured_calls, model_control,
 
 
 if __name__ == "__main__":
+    import argparse
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--out", type=Path, default=ROOT / "docs/verification/core-c0/joint.json")
+    out = parser.parse_args().out
     with tempfile.TemporaryDirectory(prefix="aegis-c0-joint-", dir="/tmp") as folder:
         with database(Path(folder)) as (dsn, sql, _), encoder() as embed_url, controllable_model() as (model_url, calls, control, pause_next):
             result = exercise(Path(folder), dsn, sql, embed_url, model_url, calls, control, pause_next)
     result["command"] = "python3 integration/core_c0_joint.py"
     result["postgres"] = result.get("postgres", "disposable PostgreSQL cluster")
-    out = ROOT / "docs/verification/core-c0/joint.json"
     out.parent.mkdir(parents=True, exist_ok=True)
     wire = result.pop("wire_records", [])
     out.write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")

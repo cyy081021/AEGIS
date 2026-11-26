@@ -1,0 +1,486 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:aegis:core-r1:contracts:2",
+  "$comment": "Named wire contracts. startRun and fixtureExecution are implemented; manifest/result/fixed-source v2 are design contracts pending coordinated Core-C delivery. Select the named $defs for the route.",
+  "$defs": {
+    "artifactBinding": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "artifact"
+        },
+        "id": {
+          "type": "string",
+          "pattern": "^[1-9][0-9]*$"
+        },
+        "version": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "role": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+        }
+      },
+      "required": [
+        "kind",
+        "id",
+        "version",
+        "sha256",
+        "role"
+      ]
+    },
+    "startRun": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "contract_version": {
+          "const": 2
+        },
+        "definition_id": {
+          "type": "string",
+          "pattern": "^[1-9][0-9]*$"
+        },
+        "version": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "request_key": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[!-~]+$"
+        },
+        "input_bindings": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 16,
+          "items": {
+            "$ref": "#/$defs/artifactBinding"
+          }
+        }
+      },
+      "required": [
+        "contract_version",
+        "definition_id",
+        "version",
+        "request_key",
+        "input_bindings"
+      ]
+    },
+    "fixtureExecution": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "run_id": {
+          "type": "string",
+          "pattern": "^[1-9][0-9]*$"
+        },
+        "tool": {
+          "enum": [
+            "a-export-v1",
+            "a-export-v2",
+            "b-counter",
+            "b-elf-structure"
+          ]
+        },
+        "timeout_ms": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 30000
+        },
+        "request_key": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "pattern": "^[!-~]+$"
+        }
+      },
+      "required": [
+        "run_id",
+        "tool",
+        "timeout_ms",
+        "request_key"
+      ]
+    },
+    "manifest": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "contract_version": {
+          "const": 2
+        },
+        "policy_ref": {
+          "$ref": "#/$defs/pinnedContract"
+        },
+        "profile_ref": {
+          "$ref": "#/$defs/pinnedContract"
+        },
+        "provider_protocol_ref": {
+          "$ref": "#/$defs/pinnedContract"
+        },
+        "result_schema_ref": {
+          "$ref": "#/$defs/pinnedContract"
+        }
+      },
+      "required": [
+        "contract_version",
+        "policy_ref",
+        "profile_ref",
+        "provider_protocol_ref",
+        "result_schema_ref"
+      ]
+    },
+    "fixedSource": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "enum": [
+            "artifact",
+            "material",
+            "observation",
+            "execution_output"
+          ]
+        },
+        "id": {
+          "type": "string",
+          "pattern": "^[1-9][0-9]*$"
+        },
+        "version": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "origin": {
+          "enum": [
+            "explicit",
+            "selected"
+          ]
+        },
+        "role": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+        },
+        "representation": {
+          "enum": [
+            "original_excerpt",
+            "converted_text",
+            "summary",
+            "metadata"
+          ]
+        },
+        "original_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "range": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "start": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "end": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "required": [
+            "start",
+            "end"
+          ]
+        },
+        "excerpt_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      },
+      "required": [
+        "kind",
+        "id",
+        "version",
+        "origin",
+        "role",
+        "representation",
+        "original_sha256"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "representation": {
+                "const": "metadata"
+              }
+            }
+          },
+          "then": {
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "range"
+                  ]
+                },
+                {
+                  "required": [
+                    "excerpt_sha256"
+                  ]
+                }
+              ]
+            }
+          },
+          "else": {
+            "required": [
+              "excerpt_sha256"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "representation": {
+                "const": "original_excerpt"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "range"
+            ]
+          }
+        }
+      ]
+    },
+    "invocationBinding": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "invocation_id": {
+          "type": "string",
+          "pattern": "^[1-9][0-9]*$"
+        },
+        "snapshot_ref": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "namespace": {
+              "const": "fixed_context_snapshot"
+            },
+            "id": {
+              "type": "string",
+              "pattern": "^[1-9][0-9]*$"
+            },
+            "contract_version": {
+              "const": 2
+            },
+            "sha256": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          },
+          "required": [
+            "namespace",
+            "id",
+            "contract_version",
+            "sha256"
+          ]
+        },
+        "effective_messages_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      },
+      "required": [
+        "invocation_id",
+        "snapshot_ref",
+        "effective_messages_sha256"
+      ]
+    },
+    "experimentDraft": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": {
+          "const": 1
+        },
+        "observations": {
+          "type": "array",
+          "maxItems": 32,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "text": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 600
+              },
+              "source_indices": {
+                "type": "array",
+                "uniqueItems": true,
+                "minItems": 1,
+                "maxItems": 16,
+                "items": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              }
+            },
+            "required": [
+              "text",
+              "source_indices"
+            ]
+          }
+        },
+        "limitations": {
+          "type": "array",
+          "maxItems": 16,
+          "items": {
+            "type": "string",
+            "maxLength": 600
+          }
+        }
+      },
+      "required": [
+        "schema_version",
+        "observations",
+        "limitations"
+      ]
+    },
+    "pinnedContract": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "key": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+        },
+        "version": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      },
+      "required": [
+        "key",
+        "version",
+        "sha256"
+      ]
+    },
+    "versionedWorkflowProfile": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "contract_version": {
+          "const": 2
+        },
+        "profile_ref": {
+          "$ref": "#/$defs/pinnedContract"
+        },
+        "slots": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 16,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "role": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+              },
+              "kind": {
+                "const": "artifact"
+              },
+              "cardinality": {
+                "enum": [
+                  "one",
+                  "optional"
+                ]
+              }
+            },
+            "required": [
+              "role",
+              "kind",
+              "cardinality"
+            ]
+          }
+        },
+        "step_contract": {
+          "const": "source.bind@2"
+        },
+        "resume_class": {
+          "const": "pure"
+        }
+      },
+      "required": [
+        "contract_version",
+        "profile_ref",
+        "slots",
+        "step_contract",
+        "resume_class"
+      ]
+    },
+    "providerOutcome": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "invocation_id": {
+          "type": "string",
+          "pattern": "^[1-9][0-9]*$"
+        },
+        "status": {
+          "enum": [
+            "succeeded",
+            "refused",
+            "invalid_output",
+            "provider_error",
+            "timed_out",
+            "cancelled",
+            "unknown",
+            "unsupported_result_contract"
+          ]
+        },
+        "result_schema_ref": {
+          "$ref": "#/$defs/pinnedContract"
+        },
+        "draft": {
+          "$ref": "#/$defs/experimentDraft"
+        }
+      },
+      "required": [
+        "invocation_id",
+        "status",
+        "result_schema_ref"
+      ],
+      "if": {
+        "properties": {
+          "status": {
+            "const": "succeeded"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "draft"
+        ]
+      },
+      "else": {
+        "not": {
+          "required": [
+            "draft"
+          ]
+        }
+      }
+    }
+  }
+}

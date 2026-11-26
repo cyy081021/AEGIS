@@ -1,6 +1,7 @@
 package server
 
 import (
+	"bytes"
 	"context"
 	"database/sql"
 	"encoding/json"
@@ -58,9 +59,32 @@ func registerCoreWorkflow(add routeAdder, db *sql.DB, blobs artifact.Store) {
 			Version      int64              `json:"version"`
 			MaterialID   platform.DecimalID `json:"material_id"`
 			RequestKey   string             `json:"request_key"`
+			Inputs       json.RawMessage    `json:"input_bindings"`
 		}
 		if e := decode(r, &v); e != nil {
 			return nil, e
+		}
+		if v.Contract == 2 && v.MaterialID == 0 {
+			var members []struct {
+				Kind    string             `json:"kind"`
+				Role    string             `json:"role"`
+				ID      platform.DecimalID `json:"id"`
+				Version int64              `json:"version"`
+				SHA256  string             `json:"sha256"`
+			}
+			dec := json.NewDecoder(bytes.NewReader(v.Inputs))
+			dec.DisallowUnknownFields()
+			if e := dec.Decode(&members); e != nil {
+				return nil, platform.ErrInvalid
+			}
+			inputs := make([]workflow.ArtifactBinding, len(members))
+			for i, member := range members {
+				inputs[i] = workflow.ArtifactBinding{Kind: member.Kind, Role: member.Role, ID: int64(member.ID), Version: member.Version, SHA256: member.SHA256}
+			}
+			return core.StartBoundRun(r.Context(), pathID(r, "project"), int64(v.DefinitionID), v.Version, v.RequestKey, inputs)
+		}
+		if v.Inputs != nil {
+			return nil, platform.ErrInvalid
 		}
 		return core.StartRun(r.Context(), pathID(r, "project"), v.Contract, int64(v.DefinitionID), v.Version, int64(v.MaterialID), v.RequestKey)
 	})
@@ -273,9 +297,16 @@ func getCoreRun(ctx context.Context, db *sql.DB, p, id int64) (any, error) {
 	}
 	var state, actor, key, digest, sha, cause string
 	var rev, d, v, m int64
-	e = tx.QueryRowContext(ctx, `SELECT state,revision,definition_id,definition_version,actor,request_key,fingerprint,material_id,material_sha256,coalesce(block_reason,'') FROM workflow_runs WHERE project_id=$1 AND id=$2`, p, id).Scan(&state, &rev, &d, &v, &actor, &key, &digest, &m, &sha, &cause)
+	e = tx.QueryRowContext(ctx, `SELECT state,revision,definition_id,definition_version,actor,request_key,fingerprint,coalesce(material_id,0),coalesce(material_sha256,''),coalesce(block_reason,'') FROM workflow_runs WHERE project_id=$1 AND id=$2`, p, id).Scan(&state, &rev, &d, &v, &actor, &key, &digest, &m, &sha, &cause)
 	if e != nil {
 		return nil, e
+	}
+	if m == 0 {
+		inputs, e := workflow.LoadBindings(ctx, tx, p, id)
+		if e != nil {
+			return nil, e
+		}
+		return map[string]any{"id": strconv.FormatInt(id, 10), "state": state, "revision": rev, "definition_id": d, "definition_version": v, "actor": actor, "request_key": key, "fingerprint": digest, "contract_version": 2, "input_bindings": inputs, "block_reason": cause}, tx.Commit()
 	}
 	if e = tx.Commit(); e != nil {
 		return nil, e

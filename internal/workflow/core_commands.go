@@ -8,11 +8,21 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/cyy081021/AEGIS/internal/contextmanager"
 	"github.com/cyy081021/AEGIS/internal/platform"
 )
 
 func (c *Core) StartRun(ctx context.Context, p int64, contract int, definition, version, material int64, key string) (any, error) {
-	if contract != 1 || p <= 0 || definition <= 0 || version <= 0 || material <= 0 || !IsRequestKey(key) {
+	return c.start(ctx, p, contract, definition, version, material, key, nil)
+}
+func (c *Core) StartBoundRun(ctx context.Context, p, definition, version int64, key string, inputs []ArtifactBinding) (any, error) {
+	if e := contextmanager.ValidateArtifactBindings(inputs); e != nil {
+		return nil, e
+	}
+	return c.start(ctx, p, 2, definition, version, 0, key, inputs)
+}
+func (c *Core) start(ctx context.Context, p int64, contract int, definition, version, material int64, key string, inputs []ArtifactBinding) (any, error) {
+	if (inputs == nil && contract != 1) || p <= 0 || definition <= 0 || version <= 0 || (inputs == nil && material <= 0) || !IsRequestKey(key) {
 		return nil, platform.ErrInvalid
 	}
 	actor := platform.Actor(ctx)
@@ -34,22 +44,35 @@ func (c *Core) StartRun(ctx context.Context, p int64, contract int, definition, 
 	var active bool
 	var stepsRaw []byte
 	var defKey string
-	e = tx.QueryRowContext(ctx, `SELECT d.active,v.steps,d.key FROM workflow_definitions d JOIN workflow_definition_versions v ON (v.project_id,v.definition_id)=(d.project_id,d.id) WHERE d.project_id=$1 AND d.id=$2 AND v.version=$3`, p, definition, version).Scan(&active, &stepsRaw, &defKey)
+	e = tx.QueryRowContext(ctx, `SELECT d.active,v.steps,d.key FROM workflow_definitions d JOIN workflow_definition_versions v ON (v.project_id,v.definition_id)=(d.project_id,d.id) WHERE d.project_id=$1 AND d.id=$2 AND v.version=$3 AND v.contract_version=$4`, p, definition, version, contract).Scan(&active, &stepsRaw, &defKey)
 	if e != nil {
 		return nil, e
 	}
 	if !active {
 		return nil, platform.ErrConflict
 	}
-	sha, e := sumMaterial(ctx, tx, p, material)
+	var materialArg, shaArg any
+	var sha string
+	if inputs == nil {
+		sha, e = sumMaterial(ctx, tx, p, material)
+		materialArg, shaArg = material, sha
+	} else {
+		e = contextmanager.VerifyArtifactBindings(ctx, tx, p, inputs)
+	}
 	if e != nil {
 		return nil, e
 	}
-	fingerprint := workflowFingerprint(p, definition, version, material, sha)
+	fp := workflowFingerprint(p, definition, version, material, sha)
+	if inputs != nil {
+		fp, e = fingerprint([]any{contract, p, definition, version, inputs})
+		if e != nil {
+			return nil, e
+		}
+	}
 	var id int64
 	var state string
 	var revision int64
-	e = tx.QueryRowContext(ctx, `INSERT INTO workflow_runs(project_id,definition_id,definition_version,actor,actor_generation,request_key,fingerprint,material_id,material_sha256,state) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,'queued') ON CONFLICT(project_id,actor,request_key) DO NOTHING RETURNING id,state,revision`, p, definition, version, actor, gen, key, fingerprint, material, sha).Scan(&id, &state, &revision)
+	e = tx.QueryRowContext(ctx, `INSERT INTO workflow_runs(project_id,definition_id,definition_version,actor,actor_generation,request_key,fingerprint,material_id,material_sha256,state) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,'queued') ON CONFLICT(project_id,actor,request_key) DO NOTHING RETURNING id,state,revision`, p, definition, version, actor, gen, key, fp, materialArg, shaArg).Scan(&id, &state, &revision)
 	if errors.Is(e, sql.ErrNoRows) {
 		var saved string
 		var savedGeneration int64
@@ -60,17 +83,27 @@ func (c *Core) StartRun(ctx context.Context, p int64, contract int, definition, 
 		if savedGeneration != gen {
 			return nil, platform.ErrForbidden
 		}
-		if saved != fingerprint {
+		if saved != fp {
 			return nil, platform.Reason(platform.ErrConflict, "idempotency_conflict")
 		}
 		state, revision = "queued", 1
 		if e = tx.Commit(); e != nil {
 			return nil, e
 		}
-		return RunReceipt{ContractVersion: 1, ID: id, State: state, Revision: revision, DefinitionVersion: version}, nil
+		return RunReceipt{ContractVersion: contract, ID: id, State: state, Revision: revision, DefinitionVersion: version}, nil
 	}
 	if e != nil {
 		return nil, e
+	}
+	if inputs != nil {
+		if _, e = tx.ExecContext(ctx, `INSERT INTO r1_workflow_input_sets(project_id,run_id,input_count) VALUES($1,$2,$3)`, p, id, len(inputs)); e != nil {
+			return nil, e
+		}
+	}
+	for i, in := range inputs {
+		if _, e = tx.ExecContext(ctx, `INSERT INTO r1_workflow_inputs(project_id,run_id,ordinal,role,artifact_id,artifact_version,sha256,input_count) VALUES($1,$2,$3,$4,$5,$6,$7,$8)`, p, id, i, in.Role, in.ID, in.Version, in.SHA256, len(inputs)); e != nil {
+			return nil, e
+		}
 	}
 	var steps []StepSpec
 	if e = json.Unmarshal(stepsRaw, &steps); e != nil {
@@ -93,7 +126,7 @@ func (c *Core) StartRun(ctx context.Context, p int64, contract int, definition, 
 	if e = tx.Commit(); e != nil {
 		return nil, e
 	}
-	return RunReceipt{ContractVersion: 1, ID: id, State: "queued", Revision: 1, DefinitionVersion: version}, nil
+	return RunReceipt{ContractVersion: contract, ID: id, State: "queued", Revision: 1, DefinitionVersion: version}, nil
 }
 func workflowFingerprint(p, d, v, m int64, sha string) string {
 	return SHA256(strconv.FormatInt(p, 10) + ":" + strconv.FormatInt(d, 10) + ":" + strconv.FormatInt(v, 10) + ":" + strconv.FormatInt(m, 10) + ":" + sha)
