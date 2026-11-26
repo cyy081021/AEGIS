@@ -63,3 +63,7 @@ Core-A.3 修复多语言检索；Core-B 基于显式来源建设多轮档案会�
 ## Core-C 固定来源与后续分期
 
 Core-C.0 集成两条开发线的数据库组件、显式固定摘录和文档会话。Core-C.1 准入依据见[工程验收](VERIFICATION-CORE-C0.md)。随后按容量与预算、历史与知识读取、综合独立评价三个阶段实施；专业能力主线和 v0.8 的审计导出性能继续单列。[Core-C.1–C.3 计划](core/CORE_C_IMPLEMENTATION_PLAN.md)
+
+## ACR-01 架构复审
+
+[ACR-01 路线评审稿](reviews/acr-01/REVISED_CORE_ROADMAP.md)提出将两条自制本地实验与既有 Core-C 计划交叉验证，实施范围待独立架构评审。

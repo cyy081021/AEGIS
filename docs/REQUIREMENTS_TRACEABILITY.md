@@ -75,3 +75,7 @@ C02/C03 用显式材料及普通多轮会话单独验收；C04 用封存手册�
 | C09 / UI | [固定摘录→调用记录的浏览器测试](../frontend/e2e/fixed-context.mjs) | 逐段 token、历史压缩前后及遗漏展示 |
 
 C01–C09 均保持开放。本次迁移和测试的运行条件与结果见[阶段验收](VERIFICATION-CORE-C0.md)。
+
+## ACR-01 架构复审
+
+[ACR-01 研究目标追踪](reviews/acr-01/RESEARCH_OBJECTIVE_TRACEABILITY.md)将 C01–C09 映射到研究属性、实验出处与独立复核。各项现行验收状态沿用上表。
