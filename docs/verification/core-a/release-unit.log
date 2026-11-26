@@ -1,0 +1,21 @@
+UTC 2026-11-26T00:32:10Z
+RUN go test -race -count=1 ./...
+?   	github.com/cyy081021/AEGIS/cmd/aegis	[no test files]
+?   	github.com/cyy081021/AEGIS/cmd/aegis-checksum	[no test files]
+?   	github.com/cyy081021/AEGIS/frontend/node_modules/flatted/golang/pkg/flatted	[no test files]
+?   	github.com/cyy081021/AEGIS/integration/agentbench	[no test files]
+?   	github.com/cyy081021/AEGIS/integration/container_probe	[no test files]
+ok  	github.com/cyy081021/AEGIS/internal/agentcap	1.049s
+ok  	github.com/cyy081021/AEGIS/internal/agentconfig	1.027s
+ok  	github.com/cyy081021/AEGIS/internal/agentruntime	1.043s
+ok  	github.com/cyy081021/AEGIS/internal/artifact	1.031s
+?   	github.com/cyy081021/AEGIS/internal/bootstrap	[no test files]
+?   	github.com/cyy081021/AEGIS/internal/catalog	[no test files]
+ok  	github.com/cyy081021/AEGIS/internal/checktool	11.769s
+ok  	github.com/cyy081021/AEGIS/internal/contextmanager	1.030s
+?   	github.com/cyy081021/AEGIS/internal/execution	[no test files]
+?   	github.com/cyy081021/AEGIS/internal/platform	[no test files]
+?   	github.com/cyy081021/AEGIS/internal/research	[no test files]
+ok  	github.com/cyy081021/AEGIS/internal/server	1.023s
+ok  	github.com/cyy081021/AEGIS/internal/workflow	1.023s
+EXIT 0

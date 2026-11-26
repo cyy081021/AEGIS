@@ -1,0 +1,11 @@
+UTC 2026-11-26T00:42:16Z
+RUN python3 -u integration/core_a_acceptance.py
+PASS candidate Finding retrieved by revision as derived summary with no original byte range
+PASS format + erratum both included with valid ranges; concurrent snapshot replay, project isolation and membership ABA
+PASS 18060000-byte UTF-8 Blob: cited prefix matches original, tail corruption rejected and no snapshot persisted
+OBSERVED recoverable crash boundary binding
+OBSERVED recoverable crash boundary completed_job
+PASS gate.accept audit failure rolls back decision, checkpoint and run revision
+PASS named gate bound to pinned review and exact evidence/goal; stale or unbound reviews rejected
+PASS v1 fixed through v2 publication, 16 concurrent admissions, durable Job, parallel join, one named gate, audit rollback, cancel, no changes to Finding or Acceptance
+EXIT 0

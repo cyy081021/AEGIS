@@ -1,4 +1,16 @@
-# v0.6 Preview 需求追踪
+# 公共内核与 v0.6 Preview 需求追踪
+
+## Core-A 工程追踪
+
+| 冻结项 | 实现入口 | 验收入口 | 剩余范围 |
+|---|---|---|---|
+| WF-01 / C01 | [运行命令](../internal/workflow/core_commands.go)、[协调器](../internal/workflow/core_runner.go)、[旧队列](../internal/workflow/queue.go) | [崩溃与汇合](../integration/core_a_acceptance.py)、[故障和门禁](../integration/workflow_core_a_cases.py)、[容量](../integration/workflow_core_a_benchmark.py) | 通用流程和步骤扩展持续开放 |
+| CX-01 / C04 | [资料索引](../internal/bootstrap/migrations/006c_context.sql)、[检索与快照](../internal/contextmanager/context.go) | [格式题、预算、版本](../integration/context_core_a_cases.py)、[Blob 尾部损坏及撤权](../integration/core_a_acceptance.py)、[语料与基准](verification/core-a/) | 规模检索排程必要遗漏率、真实 tokenizer、跨会话动态检索、人工金标复核 |
+| 共同基础 | [成员代次](../internal/platform/epoch.go)、[迁移校验](../internal/bootstrap/schema.go) | [真实旧库与两组恢复](../integration/migration_core_a.py) | 后续 schema 需重新验证同一套兼容条件 |
+| C09 本轮页面 | [工作台组件](../frontend/src/CoreA.tsx) | [真实浏览器交互](../frontend/e2e/core-a.mjs) | 保留 Preview 阶段签收状态 |
+
+详细分母、报错和执行环境见[验收报告](VERIFICATION-CORE-A.md)。
+
 
 | 需求 | 对应实现与设计 | 验证入口 |
 |---|---|---|

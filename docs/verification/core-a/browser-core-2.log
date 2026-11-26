@@ -1,0 +1,28 @@
+UTC 2026-11-25T16:02:22Z
+RUN python3 -u integration/workbench_browser_v06.py --core-a --windows-browser --out docs/verification/core-a/workflow-browser
+
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+locator.waitFor: Timeout 30000ms exceeded.
+Call log:
+[2m  - waiting for getByRole('button', { name: '通过文档门禁' }) to be visible[22m
+
+    at C:\Users\11279\Documents\Codex\2026-11-25\referenced-chatgpt-conversation-this-is-an\outputs\AEGIS\frontend\e2e\core-a.mjs:30:50 {
+  log: [
+    "  - waiting for getByRole('button', { name: '通过文档门禁' }) to be visible"
+  ],
+  name: 'TimeoutError'
+}
+
+Node.js v24.22.3
+Traceback (most recent call last):
+  File "/mnt/c/Users/11279/Documents/Codex/2026-11-25/referenced-chatgpt-conversation-this-is-an/outputs/AEGIS/integration/workbench_browser_v06.py", line 136, in <module>
+    exercise(args.out,args.windows_browser,args.core_a)
+    ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/c/Users/11279/Documents/Codex/2026-11-25/referenced-chatgpt-conversation-this-is-an/outputs/AEGIS/integration/workbench_browser_v06.py", line 124, in exercise
+    if browser.wait(timeout=20)!=0: raise RuntimeError("browser assertions failed")
+                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+RuntimeError: browser assertions failed
+EXIT 1

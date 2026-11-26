@@ -1,0 +1,15 @@
+UTC 2026-11-25T16:07:47Z
+RUN python3 -u integration/workflow_core_a_cases.py
+Traceback (most recent call last):
+  File "/mnt/c/Users/11279/Documents/Codex/2026-11-25/referenced-chatgpt-conversation-this-is-an/outputs/AEGIS/integration/workflow_core_a_cases.py", line 79, in <module>
+    with database(tmp) as (dsn,sql,_):exercise(tmp,dsn,sql)
+                                      ~~~~~~~~^^^^^^^^^^^^^
+  File "/mnt/c/Users/11279/Documents/Codex/2026-11-25/referenced-chatgpt-conversation-this-is-an/outputs/AEGIS/integration/workflow_core_a_cases.py", line 52, in exercise
+    path,rev=result("permanent","failed","integrity_mismatch")
+             ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/c/Users/11279/Documents/Codex/2026-11-25/referenced-chatgpt-conversation-this-is-an/outputs/AEGIS/integration/workflow_core_a_cases.py", line 47, in result
+    r=await_run(api,p,ids[k],[expected])
+  File "/mnt/c/Users/11279/Documents/Codex/2026-11-25/referenced-chatgpt-conversation-this-is-an/outputs/AEGIS/integration/core_a_fixtures.py", line 44, in await_run
+    raise AssertionError(result)
+AssertionError: {'actor': 'editor', 'block_reason': 'outcome_unknown', 'definition_id': 1, 'definition_version': 1, 'fingerprint': '6ff52cd4f01294b57a2d3e96e3202184232edb7388ef64eded2b210676cbcfae', 'id': '2', 'material_id': 1, 'material_sha256': '086daf0587efb3dfbcae896c7dbea1c405cfb3825935f2814cce61e246133a59', 'request_key': 'permanent', 'revision': 3, 'state': 'blocked'}
+EXIT 1

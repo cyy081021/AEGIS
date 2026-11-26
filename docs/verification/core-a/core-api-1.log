@@ -1,0 +1,23 @@
+UTC 2026-11-25T15:53:29Z
+RUN python3 -u integration/core_a_acceptance.py
+Traceback (most recent call last):
+  File "/mnt/c/Users/11279/Documents/Codex/2026-11-25/referenced-chatgpt-conversation-this-is-an/outputs/AEGIS/integration/core_a_acceptance.py", line 153, in <module>
+    with database(tmp) as (dsn,sql,restart):exercise(tmp,dsn,sql,restart)
+                                            ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/c/Users/11279/Documents/Codex/2026-11-25/referenced-chatgpt-conversation-this-is-an/outputs/AEGIS/integration/core_a_acceptance.py", line 40, in exercise
+    exe,env,tokens=local.setup(tmp,dsn)
+                   ~~~~~~~~~~~^^^^^^^^^
+  File "/mnt/c/Users/11279/Documents/Codex/2026-11-25/referenced-chatgpt-conversation-this-is-an/outputs/AEGIS/integration/runtime_v030.py", line 22, in setup
+    binary, env, tokens = environment(tmp, dsn)
+                          ~~~~~~~~~~~^^^^^^^^^^
+  File "/mnt/c/Users/11279/Documents/Codex/2026-11-25/referenced-chatgpt-conversation-this-is-an/outputs/AEGIS/integration/research_acceptance.py", line 27, in environment
+    run(["go", "build", "-o", binary, "./cmd/aegis"], cwd=ROOT)
+    ~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/c/Users/11279/Documents/Codex/2026-11-25/referenced-chatgpt-conversation-this-is-an/outputs/AEGIS/integration/acceptance.py", line 22, in run
+    return subprocess.run(args, check=True, text=True, capture_output=True, **opts)
+           ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/subprocess.py", line 578, in run
+    raise CalledProcessError(retcode, process.args,
+                             output=stdout, stderr=stderr)
+subprocess.CalledProcessError: Command '['go', 'build', '-o', PosixPath('/tmp/aegis-core-a-fbghpfon/aegis'), './cmd/aegis']' returned non-zero exit status 1.
+EXIT 1

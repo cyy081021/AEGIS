@@ -1,0 +1,7 @@
+UTC 2026-11-25T16:05:06Z
+RUN python3 -u integration/core_a_acceptance.py
+PASS format + erratum both included with valid ranges; concurrent snapshot replay, project isolation and membership ABA
+OBSERVED recoverable crash boundary binding
+OBSERVED recoverable crash boundary completed_job
+PASS v1 fixed through v2 publication, 16 concurrent admissions, durable Job, parallel join, one named gate, audit rollback, cancel, no changes to Finding or Acceptance
+EXIT 0

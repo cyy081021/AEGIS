@@ -1,0 +1,6 @@
+UTC 2026-11-26T00:25:10Z
+RUN python3 -u integration/context_core_a_cases.py
+{"case": "core0-format", "question": "Which offline export format and caveat apply?", "required": [{"kind": "material", "id": "2", "sha256": "a2224a43bac4c679b15393c70d5139f7168ac043625b315e72eb9692f52e6c98"}, {"kind": "material", "id": "3", "sha256": "355bf93093d81c5454464869cb62d28251501eaadd59bc8b1a806cee4213f680"}], "selected_cited_text": ["Release notes list offline export. The desktop edition writes TXT reports.", "The correction applies to desktop only. Earlier online HTML is inapplicable."], "budget": {"window": 8192, "input_tokens": 229, "output_reserve": 1024, "safety_margin": 256, "measurement": "estimate"}}
+PASS exact material name, Chinese bigrams inside unsegmented text, late excerpt and original byte range
+PASS fixed graph v1/v2 edges independently; over-budget mandatory set rejected explicitly
+EXIT 0

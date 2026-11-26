@@ -1,0 +1,17 @@
+UTC 2026-11-26T00:48:19Z
+RUN python3 -u integration/workflow_core_a_fairness.py
+Traceback (most recent call last):
+  File "/mnt/c/Users/11279/Documents/Codex/2026-11-25/referenced-chatgpt-conversation-this-is-an/outputs/AEGIS/integration/workflow_core_a_fairness.py", line 49, in <module>
+    exercise(tmp,dsn,sql)
+    ~~~~~~~~^^^^^^^^^^^^^
+  File "/mnt/c/Users/11279/Documents/Codex/2026-11-25/referenced-chatgpt-conversation-this-is-an/outputs/AEGIS/integration/workflow_core_a_fairness.py", line 37, in exercise
+    target = enqueue(project, material, "eligible", 1)[0]
+             ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/c/Users/11279/Documents/Codex/2026-11-25/referenced-chatgpt-conversation-this-is-an/outputs/AEGIS/integration/workflow_core_a_fairness.py", line 18, in enqueue
+    version = publish(api, project, key, fixture)
+  File "/mnt/c/Users/11279/Documents/Codex/2026-11-25/referenced-chatgpt-conversation-this-is-an/outputs/AEGIS/integration/core_a_fixtures.py", line 20, in publish
+    return must(api, "owner", "POST", p+"/workflow-definitions", payload, 201)
+  File "/mnt/c/Users/11279/Documents/Codex/2026-11-25/referenced-chatgpt-conversation-this-is-an/outputs/AEGIS/integration/http_fixture.py", line 31, in must
+    raise RuntimeError(f"{method} {path}: got HTTP {status}, expected {expected}: {body}")
+RuntimeError: POST /2/workflow-definitions: got HTTP 409, expected 201: {'error': 'Conflict', 'code': 'conflict'}
+EXIT 1

@@ -1,0 +1,17 @@
+UTC 2026-11-25T16:02:22Z
+RUN python3 -u integration/core_a_acceptance.py
+PASS format + erratum both included with valid ranges; concurrent snapshot replay, project isolation and membership ABA
+OBSERVED recoverable crash boundary binding
+OBSERVED recoverable crash boundary completed_job
+Last PostgreSQL error: 2026-11-26 00:02:46.468 CST [30752] ERROR:  fixture rejects audit
+Traceback (most recent call last):
+  File "/mnt/c/Users/11279/Documents/Codex/2026-11-25/referenced-chatgpt-conversation-this-is-an/outputs/AEGIS/integration/core_a_acceptance.py", line 153, in <module>
+    with database(tmp) as (dsn,sql,restart):exercise(tmp,dsn,sql,restart)
+                                            ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/c/Users/11279/Documents/Codex/2026-11-25/referenced-chatgpt-conversation-this-is-an/outputs/AEGIS/integration/core_a_acceptance.py", line 126, in exercise
+    steps=must(api,"viewer","GET",p+f"/workflow-runs/{rid}/steps")["items"]
+          ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/c/Users/11279/Documents/Codex/2026-11-25/referenced-chatgpt-conversation-this-is-an/outputs/AEGIS/integration/http_fixture.py", line 31, in must
+    raise RuntimeError(f"{method} {path}: got HTTP {status}, expected {expected}: {body}")
+RuntimeError: GET /1/workflow-runs/1/steps: got HTTP 500, expected 200: {'error': 'Internal Server Error', 'code': 'internal_error'}
+EXIT 1

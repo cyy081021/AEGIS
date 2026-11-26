@@ -1,0 +1,14 @@
+UTC 2026-11-25T15:53:29Z
+RUN sh integration/verify_v041.sh
+RUN go mod verify
+all modules verified
+RUN go vet ./...
+# github.com/cyy081021/AEGIS/internal/contextmanager
+internal/contextmanager/context.go:364:4: syntax error: unexpected keyword else at end of statement
+internal/contextmanager/context.go:367:2: syntax error: non-declaration statement outside function body
+internal/contextmanager/context.go:382:4: syntax error: non-declaration statement outside function body
+internal/contextmanager/context.go:404:4: syntax error: non-declaration statement outside function body
+# github.com/cyy081021/AEGIS/internal/contextmanager
+# [github.com/cyy081021/AEGIS/internal/contextmanager]
+vet: internal/contextmanager/context.go:364:4: expected ';', found 'else' (and 5 more errors)
+EXIT 1

@@ -1,4 +1,13 @@
-# 当前架构 · v0.6 Preview
+# 当前架构 · Core-A
+
+## Core-A 实际运行路径
+
+项目内的文档工作流和准备快照运行在同一个 Go 服务上。HTTP 服务校验请求，Workflow Core 管理定义与运行状态，既有 WorkUnit 调度器只处理绑定的校验 Job。材料导入、校验和带引用摘录完成后，汇合步骤逐条核对已有证据与观察的关联，生成可追溯的草稿。具名决定可引用该草稿固定的研究复核。项目 owner 对指定门步骤作决定，研究 Finding、Review 和 Acceptance 仍按研究档案 API 管理。后台处理复用 `AEGIS_WORKERS`，项目另需授予 `@aegis.scheduler` 编辑角色。前台仍使用原 17 个页面。[运行协调器](../internal/workflow/core_runner.go) · [工作台接入](../frontend/src/CoreA.tsx)
+
+Context Manager 从固定来源、材料标题、双语文本块及固定版本的描述性邻居建立候选。快照记录最终交付的字节区间、内容摘要、遗漏原因和 fixture 预算。正文、转换文本、摘要与元数据各有独立表示。浏览器显示 `prepared`，实际模型调用从会话记录查询。Schema v6 在同一迁移事务内回填材料索引与成员代次。[来源准备器](../internal/contextmanager/context.go) · [ADR 0008](adr/0008-core-a-document-slice.md) · [阶段验收](VERIFICATION-CORE-A.md)
+
+下文保留 v0.6 Preview 工作台的实现基线。
+
 
 浏览器使用 React 与 TypeScript。Vite 从同一回环地址提供页面与会话入口。登录时网关用用户提交的 AEGIS 令牌向 Go 服务读取 identity，验证成功后在进程内持有令牌，给浏览器一个 HttpOnly、SameSite=Strict 会话 cookie。会话随网关重启失效，最长八小时。网关固定转发至单一本机 Go 源站，丢弃客户端传入的鉴权头。写请求校验来源和工作台请求头。模型凭据、PG 连接串及执行器启动设置由后端管理。
 

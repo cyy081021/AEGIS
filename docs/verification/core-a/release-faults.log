@@ -1,0 +1,4 @@
+UTC 2026-11-26T00:32:10Z
+RUN python3 -u integration/workflow_core_a_cases.py
+PASS invalid definition, publish and action idempotency, retryable Job, permanent checksum failure, unknown receipt blocks replay, expired pure-step token fenced with lease_expired history, revoked/regranted actor cannot resume
+EXIT 0

@@ -1,0 +1,4 @@
+UTC 2026-11-25T16:05:06Z
+RUN python3 -u integration/workbench_browser_v06.py --core-a --windows-browser --out docs/verification/core-a/workflow-browser
+PASS browser published a version, ran a pinned document, recorded a named gate, reopened the completed run and prepared source snapshot
+EXIT 0

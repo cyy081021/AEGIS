@@ -1,0 +1,13 @@
+case=context-core-a-large-artifact-resources
+postgres=18.6 (Ubuntu 18.6-0ubuntu0.26.04.1)
+artifact_bytes=20971520
+artifact_sha256=edf6253ddd02049151c5608da4a88cdf2c210fbb70c56776638cd7987d0b75c8
+cache_policy=no global or OS cache clearing; device cold not measured
+reproduction=wsl -d Ubuntu -- bash work/core-a-env.sh python3 -u integration/context_core_a_resources.py --out docs/verification/core-a/release/context-resources.json
+blob_logical_reads=DiskBlobStore full-file SHA pass plus full-file copy pass; proc rchar is total per-process logical read count
+round=1 phase=first_after_restart elapsed_ms=43.763 excerpt_bytes=6842 tokens=6911 sql_calls=33 shared_hit=741 shared_read=32 sql_exec_ms=1.981 blk_read_ms=0.310 go_rchar=41947040 go_read_bytes=0 go_peak_rss_bytes=13463552 go_rchar_at_least_two_blob_passes=true pg_tree_rchar=969198 pg_tree_read_bytes=0 pg_tree_peak_rss_bytes=128405504 model_calls=0
+round=1 phase=hot_process_repeat elapsed_ms=35.252 excerpt_bytes=6842 tokens=6911 sql_calls=33 shared_hit=616 shared_read=0 sql_exec_ms=1.025 blk_read_ms=0.000 go_rchar=41947039 go_read_bytes=0 go_peak_rss_bytes=14045184 go_rchar_at_least_two_blob_passes=true pg_tree_rchar=191089 pg_tree_read_bytes=0 pg_tree_peak_rss_bytes=128647168 model_calls=0
+round=2 phase=first_after_restart elapsed_ms=43.066 excerpt_bytes=6842 tokens=6911 sql_calls=33 shared_hit=728 shared_read=39 sql_exec_ms=1.997 blk_read_ms=0.394 go_rchar=41947024 go_read_bytes=0 go_peak_rss_bytes=13570048 go_rchar_at_least_two_blob_passes=true pg_tree_rchar=1034734 pg_tree_read_bytes=0 pg_tree_peak_rss_bytes=123367424 model_calls=0
+round=2 phase=hot_process_repeat elapsed_ms=37.258 excerpt_bytes=6842 tokens=6911 sql_calls=33 shared_hit=616 shared_read=0 sql_exec_ms=0.995 blk_read_ms=0.000 go_rchar=41947071 go_read_bytes=0 go_peak_rss_bytes=14028800 go_rchar_at_least_two_blob_passes=true pg_tree_rchar=191089 pg_tree_read_bytes=0 pg_tree_peak_rss_bytes=123678720 model_calls=0
+round=3 phase=first_after_restart elapsed_ms=41.935 excerpt_bytes=6842 tokens=6911 sql_calls=33 shared_hit=728 shared_read=39 sql_exec_ms=1.942 blk_read_ms=0.402 go_rchar=41947024 go_read_bytes=0 go_peak_rss_bytes=13754368 go_rchar_at_least_two_blob_passes=true pg_tree_rchar=1291359 pg_tree_read_bytes=0 pg_tree_peak_rss_bytes=122232832 model_calls=0
+round=3 phase=hot_process_repeat elapsed_ms=35.875 excerpt_bytes=6842 tokens=6911 sql_calls=33 shared_hit=616 shared_read=0 sql_exec_ms=0.949 blk_read_ms=0.000 go_rchar=41947031 go_read_bytes=0 go_peak_rss_bytes=14249984 go_rchar_at_least_two_blob_passes=true pg_tree_rchar=191089 pg_tree_read_bytes=0 pg_tree_peak_rss_bytes=122544128 model_calls=0

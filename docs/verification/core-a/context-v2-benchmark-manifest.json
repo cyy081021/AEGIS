@@ -1,0 +1,80 @@
+{
+  "schema": 2,
+  "dataset_version": "CX-01-v2",
+  "corpora": [
+    {
+      "size_per_project": 100,
+      "blocks_alpha": 100,
+      "blocks_beta_isolation": 20,
+      "answerable": 72,
+      "unanswerable": 12,
+      "question_count": 84,
+      "heldout_families": [
+        9,
+        10,
+        11
+      ],
+      "corpus_file": "context-v2-corpus-100.json",
+      "corpus_sha256": "50632dce6b917fc53548a660675fb1e177d7d93420cc5a11ba38ba8d23b88e20",
+      "corpus_file_sha256": "e3c6a68befd14cea2bbddf9ca6fc3fd1beb14d566ecd047b71be715643518081",
+      "gold_sha256": "9557ced864b61b4224ab290d46f3e168d5c3ae8888d5b45ed467000e75b3bfd4",
+      "docs_sha256": "65996454e9b7e96ed8515407b0bb401237a0beb87859ec86989d25a1e1c98fea",
+      "edges_sha256": "dd45d1162e807b9941246a6f25f20b19814f1bca34491436d60c4327de014ba9"
+    },
+    {
+      "size_per_project": 1000,
+      "blocks_alpha": 1000,
+      "blocks_beta_isolation": 20,
+      "answerable": 72,
+      "unanswerable": 12,
+      "question_count": 84,
+      "heldout_families": [
+        9,
+        10,
+        11
+      ],
+      "corpus_file": "context-v2-corpus-1000.json",
+      "corpus_sha256": "1ee3a4a58aa9af65ae1980bdaf42382169d48e5462ced1320ac9dc4e9aa8d7cd",
+      "corpus_file_sha256": "66cab10df3e0d7ba82baca996fe2281b03c40977529f5aeeb2a72fcaddef2039",
+      "gold_sha256": "9557ced864b61b4224ab290d46f3e168d5c3ae8888d5b45ed467000e75b3bfd4",
+      "docs_sha256": "20e17b6ac6a7a8f3390aa29daed2a161e616b30cdf25121af86760ea1ad1589d",
+      "edges_sha256": "dd45d1162e807b9941246a6f25f20b19814f1bca34491436d60c4327de014ba9"
+    },
+    {
+      "size_per_project": 10000,
+      "blocks_alpha": 10000,
+      "blocks_beta_isolation": 20,
+      "answerable": 72,
+      "unanswerable": 12,
+      "question_count": 84,
+      "heldout_families": [
+        9,
+        10,
+        11
+      ],
+      "corpus_file": "context-v2-corpus-10000.json",
+      "corpus_sha256": "b7367c9612ea55b7d41580ac6b4e790d50fc8e1ed02a5a2882e70d6ac3d52f08",
+      "corpus_file_sha256": "3445b344592924a17c1268145ef01c34317d27b289b90bb6ffb69a1209087b95",
+      "gold_sha256": "9557ced864b61b4224ab290d46f3e168d5c3ae8888d5b45ed467000e75b3bfd4",
+      "docs_sha256": "aec0e41ac2ed775285711e6a452653c02e5bca74d216b28e065ac1c2c2b3bd6c",
+      "edges_sha256": "dd45d1162e807b9941246a6f25f20b19814f1bca34491436d60c4327de014ba9"
+    }
+  ],
+  "gold": [
+    {
+      "size": 100,
+      "sha256": "9557ced864b61b4224ab290d46f3e168d5c3ae8888d5b45ed467000e75b3bfd4"
+    },
+    {
+      "size": 1000,
+      "sha256": "9557ced864b61b4224ab290d46f3e168d5c3ae8888d5b45ed467000e75b3bfd4"
+    },
+    {
+      "size": 10000,
+      "sha256": "9557ced864b61b4224ab290d46f3e168d5c3ae8888d5b45ed467000e75b3bfd4"
+    }
+  ],
+  "generator": "integration/context_core_a_benchmark_v2.py",
+  "generator_sha256": "ca1de260d96917c70e52ffe28ee79b45fce81f167afae0127a3e77949e08a1ea",
+  "distinguishability": "72 unique answerable product/edition/case questions; 12 unanswerable questions; document-family holdout 9-11; paired revision conflicts for each family default case; query requests contain query text only."
+}

@@ -1,0 +1,7 @@
+UTC 2026-11-26T00:51:56Z
+RUN python3 docs/core/contracts/check_examples.py --schema
+PASS Draft 2020-12 schema and 15 route-specific wire examples
+PASS document workflow: four deterministic layers, six invalid definitions rejected
+PASS prepared context: 53 fixture tokens, isolation, evidence and exact budget boundary
+Design examples only. No runtime, retrieval benchmark or database acceptance executed.
+EXIT 0

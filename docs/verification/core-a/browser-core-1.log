@@ -1,0 +1,25 @@
+UTC 2026-11-25T16:00:27Z
+RUN python3 -u integration/workbench_browser_v06.py --core-a --windows-browser --out docs/verification/core-a/workflow-browser
+
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+page.waitForFunction: Timeout 30000ms exceeded.
+    at status (C:\Users\11279\Documents\Codex\2026-11-25\referenced-chatgpt-conversation-this-is-an\outputs\AEGIS\frontend\e2e\core-a.mjs:15:14)
+    at C:\Users\11279\Documents\Codex\2026-11-25\referenced-chatgpt-conversation-this-is-an\outputs\AEGIS\frontend\e2e\core-a.mjs:28:9 {
+  log: [],
+  name: 'TimeoutError'
+}
+
+Node.js v24.22.3
+Last PostgreSQL error: 2026-11-26 00:00:48.150 CST [12108] ERROR:  insert or update on table "workflow_checkpoints" violates foreign key constraint "workflow_checkpoints_project_id_run_id_step_key_attempt_fkey"
+Traceback (most recent call last):
+  File "/mnt/c/Users/11279/Documents/Codex/2026-11-25/referenced-chatgpt-conversation-this-is-an/outputs/AEGIS/integration/workbench_browser_v06.py", line 136, in <module>
+    exercise(args.out,args.windows_browser,args.core_a)
+    ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/c/Users/11279/Documents/Codex/2026-11-25/referenced-chatgpt-conversation-this-is-an/outputs/AEGIS/integration/workbench_browser_v06.py", line 124, in exercise
+    if browser.wait(timeout=20)!=0: raise RuntimeError("browser assertions failed")
+                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+RuntimeError: browser assertions failed
+EXIT 1

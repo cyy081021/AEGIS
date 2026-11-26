@@ -1,0 +1,14 @@
+UTC 2026-11-25T15:58:14Z
+RUN python3 -u integration/workbench_browser_v06.py --windows-browser --out docs/verification/core-a/legacy-browser
+PASS browser login, HttpOnly session, reload, project creation and material write/read
+PASS browser binary upload >1 MiB, immutable append and byte-exact historical download
+PASS two graph namespaces, historical version navigation and fixed endpoint versions in directed edges
+PASS real builtin archive workflow, persisted invocation and tool, browser report download; job and finding remain independent
+PASS standalone context disclosure traces recorded delivery without fetching full historical prompt
+PASS independent evidence-set review and goal acceptance through owner UI
+PASS owner without independent execution grant receives 403 and creates no local execution
+PASS interrupted polling resumes at persisted project cursor
+PASS system screen displays real backend 503 and recovers after restoring the disposable version table
+PASS 17 destinations, 10,000-node dataset / 3 browser rounds, responsive navigation, isolation and revocation cleanup
+PASS production browser / Go / PostgreSQL
+EXIT 0

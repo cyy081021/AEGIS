@@ -1,0 +1,13 @@
+UTC 2026-11-25T15:58:14Z
+RUN python3 -u integration/migration_core_a.py
+Traceback (most recent call last):
+  File "/mnt/c/Users/11279/Documents/Codex/2026-11-25/referenced-chatgpt-conversation-this-is-an/outputs/AEGIS/integration/migration_core_a.py", line 118, in <module>
+    with database(Path(folder)) as (dsn,sql,_): exercise(Path(folder),dsn,sql)
+                                                ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/c/Users/11279/Documents/Codex/2026-11-25/referenced-chatgpt-conversation-this-is-an/outputs/AEGIS/integration/migration_core_a.py", line 102, in exercise
+    rid=must(api,"editor","POST",p+"/workflow-runs",launch(definition,m,"from-preview"),202)["id"]
+        ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/c/Users/11279/Documents/Codex/2026-11-25/referenced-chatgpt-conversation-this-is-an/outputs/AEGIS/integration/http_fixture.py", line 31, in must
+    raise RuntimeError(f"{method} {path}: got HTTP {status}, expected {expected}: {body}")
+RuntimeError: POST /1/workflow-runs: got HTTP 500, expected 202: {'error': 'Internal Server Error', 'code': 'internal_error'}
+EXIT 1

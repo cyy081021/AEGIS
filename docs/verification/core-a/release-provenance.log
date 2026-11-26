@@ -1,0 +1,19 @@
+UTC 2026-11-26T00:32:10Z
+RUN python3 -u integration/core_a_acceptance.py
+PASS candidate Finding retrieved by revision as derived summary with no original byte range
+PASS format + erratum both included with valid ranges; concurrent snapshot replay, project isolation and membership ABA
+PASS 18060000-byte UTF-8 Blob: cited prefix matches original, tail corruption rejected and no snapshot persisted
+OBSERVED recoverable crash boundary binding
+OBSERVED recoverable crash boundary completed_job
+Last PostgreSQL error: 2026-11-26 08:32:24.705 CST [17632] ERROR:  fixture rejects audit
+Traceback (most recent call last):
+  File "/mnt/c/Users/11279/Documents/Codex/2026-11-25/referenced-chatgpt-conversation-this-is-an/outputs/AEGIS/integration/core_a_acceptance.py", line 185, in <module>
+    tmp=Path(folder)
+    
+  File "/mnt/c/Users/11279/Documents/Codex/2026-11-25/referenced-chatgpt-conversation-this-is-an/outputs/AEGIS/integration/core_a_acceptance.py", line 159, in exercise
+    must(api,"owner","POST",gate,data,500)
+    ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/c/Users/11279/Documents/Codex/2026-11-25/referenced-chatgpt-conversation-this-is-an/outputs/AEGIS/integration/http_fixture.py", line 31, in must
+    raise RuntimeError(f"{method} {path}: got HTTP {status}, expected {expected}: {body}")
+RuntimeError: POST /1/workflow-runs/1/steps/review/decisions: got HTTP 201, expected 500: {'actor': 'owner', 'id': '1', 'run_revision': 4}
+EXIT 1

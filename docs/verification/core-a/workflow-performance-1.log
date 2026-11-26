@@ -1,0 +1,32 @@
+UTC 2026-11-25T16:00:27Z
+RUN python3 -u integration/workflow_core_a_benchmark.py --out docs/verification/core-a/workflow-samples.json
+Last PostgreSQL error: 2026-11-26 00:00:34.945 CST [11678] ERROR:  insert or update on table "workflow_checkpoints" violates foreign key constraint "workflow_checkpoints_project_id_run_id_step_key_attempt_fkey"
+Traceback (most recent call last):
+  File "/mnt/c/Users/11279/Documents/Codex/2026-11-25/referenced-chatgpt-conversation-this-is-an/outputs/AEGIS/integration/workflow_core_a_benchmark.py", line 101, in <module>
+    with database(tmp) as (dsn,sql,restart):exercise(tmp,dsn,sql,restart,args.out)
+                                            ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/c/Users/11279/Documents/Codex/2026-11-25/referenced-chatgpt-conversation-this-is-an/outputs/AEGIS/integration/workflow_core_a_benchmark.py", line 70, in exercise
+    with ThreadPoolExecutor(concurrency) as pool: batch=list(pool.map(task,range(concurrency)))
+                                                        ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/concurrent/futures/_base.py", line 639, in result_iterator
+    yield _result_or_cancel(fs.pop())
+          ~~~~~~~~~~~~~~~~~^^^^^^^^^^
+  File "/usr/lib/python3.14/concurrent/futures/_base.py", line 311, in _result_or_cancel
+    return fut.result(timeout)
+           ~~~~~~~~~~^^^^^^^^^
+  File "/usr/lib/python3.14/concurrent/futures/_base.py", line 450, in result
+    return self.__get_result()
+           ~~~~~~~~~~~~~~~~~^^
+  File "/usr/lib/python3.14/concurrent/futures/_base.py", line 395, in __get_result
+    raise self._exception
+  File "/usr/lib/python3.14/concurrent/futures/thread.py", line 86, in run
+    result = ctx.run(self.task)
+  File "/usr/lib/python3.14/concurrent/futures/thread.py", line 73, in run
+    return fn(*args, **kwargs)
+  File "/mnt/c/Users/11279/Documents/Codex/2026-11-25/referenced-chatgpt-conversation-this-is-an/outputs/AEGIS/integration/workflow_core_a_benchmark.py", line 66, in task
+    await_run(api,p,rid,["succeeded"],90)
+    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/c/Users/11279/Documents/Codex/2026-11-25/referenced-chatgpt-conversation-this-is-an/outputs/AEGIS/integration/core_a_fixtures.py", line 46, in await_run
+    raise AssertionError(("run timed out",result))
+AssertionError: ('run timed out', {'actor': 'editor', 'definition_id': 1, 'definition_version': 1, 'fingerprint': '6ff52cd4f01294b57a2d3e96e3202184232edb7388ef64eded2b210676cbcfae', 'id': '1', 'material_id': 1, 'material_sha256': '086daf0587efb3dfbcae896c7dbea1c405cfb3825935f2814cce61e246133a59', 'request_key': 's1-c1-r0-i0', 'revision': 2, 'state': 'running'})
+EXIT 1

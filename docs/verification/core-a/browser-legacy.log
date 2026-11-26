@@ -1,0 +1,23 @@
+UTC 2026-11-25T15:56:14Z
+RUN python3 -u integration/workbench_browser_v06.py --windows-browser --out docs/verification/core-a/legacy-browser
+Traceback (most recent call last):
+  File "/mnt/c/Users/11279/Documents/Codex/2026-11-25/referenced-chatgpt-conversation-this-is-an/outputs/AEGIS/integration/workbench_browser_v06.py", line 136, in <module>
+    exercise(args.out,args.windows_browser,args.core_a)
+    ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/c/Users/11279/Documents/Codex/2026-11-25/referenced-chatgpt-conversation-this-is-an/outputs/AEGIS/integration/workbench_browser_v06.py", line 73, in exercise
+    binary,env,tokens=local.setup(tmp,dsn)
+                      ~~~~~~~~~~~^^^^^^^^^
+  File "/mnt/c/Users/11279/Documents/Codex/2026-11-25/referenced-chatgpt-conversation-this-is-an/outputs/AEGIS/integration/runtime_v030.py", line 22, in setup
+    binary, env, tokens = environment(tmp, dsn)
+                          ~~~~~~~~~~~^^^^^^^^^^
+  File "/mnt/c/Users/11279/Documents/Codex/2026-11-25/referenced-chatgpt-conversation-this-is-an/outputs/AEGIS/integration/research_acceptance.py", line 33, in environment
+    run([binary,"migrate"],env=env)
+    ~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/c/Users/11279/Documents/Codex/2026-11-25/referenced-chatgpt-conversation-this-is-an/outputs/AEGIS/integration/acceptance.py", line 22, in run
+    return subprocess.run(args, check=True, text=True, capture_output=True, **opts)
+           ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/subprocess.py", line 578, in run
+    raise CalledProcessError(retcode, process.args,
+                             output=stdout, stderr=stderr)
+subprocess.CalledProcessError: Command '[PosixPath('/tmp/aegis-ui-f7seiwk_/aegis'), 'migrate']' returned non-zero exit status 1.
+EXIT 1

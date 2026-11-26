@@ -1,0 +1,13 @@
+UTC 2026-11-25T15:54:03Z
+RUN go test ./internal/contextmanager ./internal/workflow ./internal/server ./cmd/aegis
+# github.com/cyy081021/AEGIS/internal/contextmanager
+internal/contextmanager/context.go:364:4: syntax error: unexpected keyword else at end of statement
+internal/contextmanager/context.go:367:2: syntax error: non-declaration statement outside function body
+internal/contextmanager/context.go:382:4: syntax error: non-declaration statement outside function body
+internal/contextmanager/context.go:404:4: syntax error: non-declaration statement outside function body
+FAIL	github.com/cyy081021/AEGIS/internal/contextmanager [build failed]
+FAIL	github.com/cyy081021/AEGIS/internal/workflow [build failed]
+FAIL	github.com/cyy081021/AEGIS/internal/server [build failed]
+FAIL	github.com/cyy081021/AEGIS/cmd/aegis [build failed]
+FAIL
+EXIT 1

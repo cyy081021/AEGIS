@@ -1,0 +1,14 @@
+UTC 2026-11-25T15:48:30Z
+RUN go test ./internal/contextmanager ./internal/workflow ./internal/server ./cmd/aegis
+ok  	github.com/cyy081021/AEGIS/internal/contextmanager	0.010s
+--- FAIL: TestCoreDefinitionValidationAndCanonicalOrdering (0.00s)
+    core_test.go:17: invalid input
+FAIL
+FAIL	github.com/cyy081021/AEGIS/internal/workflow	0.010s
+# github.com/cyy081021/AEGIS/internal/server
+internal/server/core_context.go:63:26: undefined: context
+internal/server/core_workflow.go:415:2: declared and not used: actor
+FAIL	github.com/cyy081021/AEGIS/internal/server [build failed]
+FAIL	github.com/cyy081021/AEGIS/cmd/aegis [build failed]
+FAIL
+EXIT 1

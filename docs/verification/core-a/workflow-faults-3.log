@@ -1,0 +1,4 @@
+UTC 2026-11-25T16:10:25Z
+RUN python3 -u integration/workflow_core_a_cases.py
+PASS invalid definition, publish and action idempotency, retryable Job, permanent checksum failure, unknown receipt blocks replay, revoked/regranted actor cannot resume
+EXIT 0

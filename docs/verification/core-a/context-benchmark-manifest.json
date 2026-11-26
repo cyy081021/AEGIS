@@ -1,0 +1,3456 @@
+{
+  "schema": 1,
+  "corpora": [
+    {
+      "size_per_project": 100,
+      "blocks_alpha": 100,
+      "blocks_beta_isolation": 20,
+      "docs_sha256": "59c958600fcb9b7b40f0aca2f36c0c075a3956d8e89f5bbbc645e0b7f65e0640",
+      "gold_sha256": "82ae614a39804cec580ce7135573ac7df7bc3e4d6ffa8eb5434d2f7700800c08",
+      "answerable": 60,
+      "unanswerable": 12,
+      "heldout_families": [
+        9,
+        10,
+        11
+      ],
+      "dataset_sha256": "470ab588d07cee1835169cd233b2040d3b74c7480e4d2311effa6d4586250f51"
+    },
+    {
+      "size_per_project": 1000,
+      "blocks_alpha": 1000,
+      "blocks_beta_isolation": 20,
+      "docs_sha256": "ed306af36aa0b875ae586731cdccd0aa86fba88ef670311fdada7c6672967929",
+      "gold_sha256": "82ae614a39804cec580ce7135573ac7df7bc3e4d6ffa8eb5434d2f7700800c08",
+      "answerable": 60,
+      "unanswerable": 12,
+      "heldout_families": [
+        9,
+        10,
+        11
+      ],
+      "dataset_sha256": "650f1420b5620b56ec66897e93c3fb32046246683230fd391577d3f1dd02cebd"
+    },
+    {
+      "size_per_project": 10000,
+      "blocks_alpha": 10000,
+      "blocks_beta_isolation": 20,
+      "docs_sha256": "3b11e23ea48e8069194b4b260f3cb390e4f36cb8a0ed674550ec59af0d1b44ca",
+      "gold_sha256": "82ae614a39804cec580ce7135573ac7df7bc3e4d6ffa8eb5434d2f7700800c08",
+      "answerable": 60,
+      "unanswerable": 12,
+      "heldout_families": [
+        9,
+        10,
+        11
+      ],
+      "dataset_sha256": "6f3b442bd8523575e502d67d325fd53113416cdd700ddaea4ff46f1a2dac89ae"
+    }
+  ],
+  "gold": [
+    {
+      "size": 100,
+      "sha256": "82ae614a39804cec580ce7135573ac7df7bc3e4d6ffa8eb5434d2f7700800c08",
+      "questions": [
+        {
+          "id": "q00",
+          "question": "What applies to battery retention / 电池保留?",
+          "terms": "battery retention",
+          "exact_key": "release",
+          "project": "alpha",
+          "family": 0,
+          "split": "evaluation",
+          "required": [
+            "1@2",
+            "2@1"
+          ],
+          "relevant": [
+            "1@2",
+            "2@1"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "q01",
+          "question": "What applies to offline export / 离线导出?",
+          "terms": "offline export 离线导出",
+          "exact_key": "erratum",
+          "project": "alpha",
+          "family": 1,
+          "split": "evaluation",
+          "required": [
+            "3@2",
+            "4@1"
+          ],
+          "relevant": [
+            "3@2",
+            "4@1"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "q02",
+          "question": "What applies to checksum verification / 校验和验证?",
+          "terms": "checksum verification",
+          "exact_key": "checksum",
+          "project": "alpha",
+          "family": 2,
+          "split": "evaluation",
+          "required": [
+            "5@2",
+            "6@1"
+          ],
+          "relevant": [
+            "5@2",
+            "6@1"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "q03",
+          "question": "What applies to print layout / 打印版式?",
+          "terms": "print layout 打印版式",
+          "exact_key": "layout",
+          "project": "alpha",
+          "family": 3,
+          "split": "evaluation",
+          "required": [
+            "7@2",
+            "8@1"
+          ],
+          "relevant": [
+            "7@2",
+            "8@1"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "q04",
+          "question": "What applies to account recovery / 账户恢复?",
+          "terms": "account recovery",
+          "exact_key": null,
+          "project": "alpha",
+          "family": 4,
+          "split": "evaluation",
+          "required": [
+            "9@2",
+            "10@1"
+          ],
+          "relevant": [
+            "9@2",
+            "10@1"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "q05",
+          "question": "What applies to network timeout / 网络超时?",
+          "terms": "network timeout 网络超时",
+          "exact_key": null,
+          "project": "alpha",
+          "family": 5,
+          "split": "evaluation",
+          "required": [
+            "11@2",
+            "12@1"
+          ],
+          "relevant": [
+            "11@2",
+            "12@1"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "q06",
+          "question": "What applies to storage quota / 存储配额?",
+          "terms": "storage quota",
+          "exact_key": null,
+          "project": "alpha",
+          "family": 6,
+          "split": "evaluation",
+          "required": [
+            "13@2",
+            "14@1"
+          ],
+          "relevant": [
+            "13@2",
+            "14@1"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "q07",
+          "question": "What applies to access review / 访问复核?",
+          "terms": "access review 访问复核",
+          "exact_key": null,
+          "project": "alpha",
+          "family": 7,
+          "split": "evaluation",
+          "required": [
+            "15@2",
+            "16@1"
+          ],
+          "relevant": [
+            "15@2",
+            "16@1"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "q08",
+          "question": "What applies to camera exposure / 相机曝光?",
+          "terms": "camera exposure",
+          "exact_key": null,
+          "project": "alpha",
+          "family": 8,
+          "split": "evaluation",
+          "required": [
+            "17@2",
+            "18@1"
+          ],
+          "relevant": [
+            "17@2",
+            "18@1"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "q09",
+          "question": "What applies to document signing / 文档签名?",
+          "terms": "document signing 文档签名",
+          "exact_key": null,
+          "project": "alpha",
+          "family": 9,
+          "split": "heldout",
+          "required": [
+            "19@2",
+            "20@1"
+          ],
+          "relevant": [
+            "19@2",
+            "20@1"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "q10",
+          "question": "What applies to backup restore / 备份恢复?",
+          "terms": "backup restore",
+          "exact_key": null,
+          "project": "alpha",
+          "family": 10,
+          "split": "heldout",
+          "required": [
+            "21@2",
+            "22@1"
+          ],
+          "relevant": [
+            "21@2",
+            "22@1"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "q11",
+          "question": "What applies to language settings / 语言设置?",
+          "terms": "language settings 语言设置",
+          "exact_key": null,
+          "project": "alpha",
+          "family": 11,
+          "split": "heldout",
+          "required": [
+            "23@2",
+            "24@1"
+          ],
+          "relevant": [
+            "23@2",
+            "24@1"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "q12",
+          "question": "What applies to battery retention / 电池保留?",
+          "terms": "battery retention",
+          "exact_key": null,
+          "project": "alpha",
+          "family": 0,
+          "split": "evaluation",
+          "required": [
+            "25@2"
+          ],
+          "relevant": [
+            "25@2"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "q13",
+          "question": "What applies to offline export / 离线导出?",
+          "terms": "offline export 离线导出",
+          "exact_key": null,
+          "project": "alpha",
+          "family": 1,
+          "split": "evaluation",
+          "required": [
+            "26@2"
+          ],
+          "relevant": [
+            "26@2"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "q14",
+          "question": "What applies to checksum verification / 校验和验证?",
+          "terms": "checksum verification",
+          "exact_key": null,
+          "project": "alpha",
+          "family": 2,
+          "split": "evaluation",
+          "required": [
+            "27@2"
+          ],
+          "relevant": [
+            "27@2"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "q15",
+          "question": "What applies to print layout / 打印版式?",
+          "terms": "print layout 打印版式",
+          "exact_key": null,
+          "project": "alpha",
+          "family": 3,
+          "split": "evaluation",
+          "required": [
+            "28@2"
+          ],
+          "relevant": [
+            "28@2"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "q16",
+          "question": "What applies to account recovery / 账户恢复?",
+          "terms": "account recovery",
+          "exact_key": null,
+          "project": "alpha",
+          "family": 4,
+          "split": "evaluation",
+          "required": [
+            "29@2"
+          ],
+          "relevant": [
+            "29@2"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "q17",
+          "question": "What applies to network timeout / 网络超时?",
+          "terms": "network timeout 网络超时",
+          "exact_key": null,
+          "project": "alpha",
+          "family": 5,
+          "split": "evaluation",
+          "required": [
+            "30@2"
+          ],
+          "relevant": [
+            "30@2"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "q18",
+          "question": "What applies to storage quota / 存储配额?",
+          "terms": "storage quota",
+          "exact_key": null,
+          "project": "alpha",
+          "family": 6,
+          "split": "evaluation",
+          "required": [
+            "31@2"
+          ],
+          "relevant": [
+            "31@2"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "q19",
+          "question": "What applies to access review / 访问复核?",
+          "terms": "access review 访问复核",
+          "exact_key": null,
+          "project": "alpha",
+          "family": 7,
+          "split": "evaluation",
+          "required": [
+            "32@2"
+          ],
+          "relevant": [
+            "32@2"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "q20",
+          "question": "What applies to camera exposure / 相机曝光?",
+          "terms": "camera exposure",
+          "exact_key": null,
+          "project": "alpha",
+          "family": 8,
+          "split": "evaluation",
+          "required": [
+            "33@2"
+          ],
+          "relevant": [
+            "33@2"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "q21",
+          "question": "What applies to document signing / 文档签名?",
+          "terms": "document signing 文档签名",
+          "exact_key": null,
+          "project": "alpha",
+          "family": 9,
+          "split": "heldout",
+          "required": [
+            "34@2"
+          ],
+          "relevant": [
+            "34@2"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "q22",
+          "question": "What applies to backup restore / 备份恢复?",
+          "terms": "backup restore",
+          "exact_key": null,
+          "project": "alpha",
+          "family": 10,
+          "split": "heldout",
+          "required": [
+            "35@2"
+          ],
+          "relevant": [
+            "35@2"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "q23",
+          "question": "What applies to language settings / 语言设置?",
+          "terms": "language settings 语言设置",
+          "exact_key": null,
+          "project": "alpha",
+          "family": 11,
+          "split": "heldout",
+          "required": [
+            "36@2"
+          ],
+          "relevant": [
+            "36@2"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "q24",
+          "question": "What applies to battery retention / 电池保留?",
+          "terms": "battery retention",
+          "exact_key": null,
+          "project": "alpha",
+          "family": 0,
+          "split": "evaluation",
+          "required": [
+            "37@2"
+          ],
+          "relevant": [
+            "37@2"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "q25",
+          "question": "What applies to offline export / 离线导出?",
+          "terms": "offline export 离线导出",
+          "exact_key": null,
+          "project": "alpha",
+          "family": 1,
+          "split": "evaluation",
+          "required": [
+            "38@2"
+          ],
+          "relevant": [
+            "38@2"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "q26",
+          "question": "What applies to checksum verification / 校验和验证?",
+          "terms": "checksum verification",
+          "exact_key": null,
+          "project": "alpha",
+          "family": 2,
+          "split": "evaluation",
+          "required": [
+            "39@2"
+          ],
+          "relevant": [
+            "39@2"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "q27",
+          "question": "What applies to print layout / 打印版式?",
+          "terms": "print layout 打印版式",
+          "exact_key": null,
+          "project": "alpha",
+          "family": 3,
+          "split": "evaluation",
+          "required": [
+            "40@2"
+          ],
+          "relevant": [
+            "40@2"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "q28",
+          "question": "What applies to account recovery / 账户恢复?",
+          "terms": "account recovery",
+          "exact_key": null,
+          "project": "alpha",
+          "family": 4,
+          "split": "evaluation",
+          "required": [
+            "41@2"
+          ],
+          "relevant": [
+            "41@2"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "q29",
+          "question": "What applies to network timeout / 网络超时?",
+          "terms": "network timeout 网络超时",
+          "exact_key": null,
+          "project": "alpha",
+          "family": 5,
+          "split": "evaluation",
+          "required": [
+            "42@2"
+          ],
+          "relevant": [
+            "42@2"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "q30",
+          "question": "What applies to storage quota / 存储配额?",
+          "terms": "storage quota",
+          "exact_key": null,
+          "project": "alpha",
+          "family": 6,
+          "split": "evaluation",
+          "required": [
+            "43@2"
+          ],
+          "relevant": [
+            "43@2"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "q31",
+          "question": "What applies to access review / 访问复核?",
+          "terms": "access review 访问复核",
+          "exact_key": null,
+          "project": "alpha",
+          "family": 7,
+          "split": "evaluation",
+          "required": [
+            "44@2"
+          ],
+          "relevant": [
+            "44@2"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "q32",
+          "question": "What applies to camera exposure / 相机曝光?",
+          "terms": "camera exposure",
+          "exact_key": null,
+          "project": "alpha",
+          "family": 8,
+          "split": "evaluation",
+          "required": [
+            "45@2"
+          ],
+          "relevant": [
+            "45@2"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "q33",
+          "question": "What applies to document signing / 文档签名?",
+          "terms": "document signing 文档签名",
+          "exact_key": null,
+          "project": "alpha",
+          "family": 9,
+          "split": "heldout",
+          "required": [
+            "46@2"
+          ],
+          "relevant": [
+            "46@2"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "q34",
+          "question": "What applies to backup restore / 备份恢复?",
+          "terms": "backup restore",
+          "exact_key": null,
+          "project": "alpha",
+          "family": 10,
+          "split": "heldout",
+          "required": [
+            "47@2"
+          ],
+          "relevant": [
+            "47@2"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "q35",
+          "question": "What applies to language settings / 语言设置?",
+          "terms": "language settings 语言设置",
+          "exact_key": null,
+          "project": "alpha",
+          "family": 11,
+          "split": "heldout",
+          "required": [
+            "48@2"
+          ],
+          "relevant": [
+            "48@2"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "q36",
+          "question": "What applies to battery retention / 电池保留?",
+          "terms": "battery retention",
+          "exact_key": null,
+          "project": "alpha",
+          "family": 0,
+          "split": "evaluation",
+          "required": [
+            "49@2"
+          ],
+          "relevant": [
+            "49@2"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "q37",
+          "question": "What applies to offline export / 离线导出?",
+          "terms": "offline export 离线导出",
+          "exact_key": null,
+          "project": "alpha",
+          "family": 1,
+          "split": "evaluation",
+          "required": [
+            "50@2"
+          ],
+          "relevant": [
+            "50@2"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "q38",
+          "question": "What applies to checksum verification / 校验和验证?",
+          "terms": "checksum verification",
+          "exact_key": null,
+          "project": "alpha",
+          "family": 2,
+          "split": "evaluation",
+          "required": [
+            "51@2"
+          ],
+          "relevant": [
+            "51@2"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "q39",
+          "question": "What applies to print layout / 打印版式?",
+          "terms": "print layout 打印版式",
+          "exact_key": null,
+          "project": "alpha",
+          "family": 3,
+          "split": "evaluation",
+          "required": [
+            "52@2"
+          ],
+          "relevant": [
+            "52@2"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "q40",
+          "question": "What applies to account recovery / 账户恢复?",
+          "terms": "account recovery",
+          "exact_key": null,
+          "project": "alpha",
+          "family": 4,
+          "split": "evaluation",
+          "required": [
+            "53@2"
+          ],
+          "relevant": [
+            "53@2"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "q41",
+          "question": "What applies to network timeout / 网络超时?",
+          "terms": "network timeout 网络超时",
+          "exact_key": null,
+          "project": "alpha",
+          "family": 5,
+          "split": "evaluation",
+          "required": [
+            "54@2"
+          ],
+          "relevant": [
+            "54@2"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "q42",
+          "question": "What applies to storage quota / 存储配额?",
+          "terms": "storage quota",
+          "exact_key": null,
+          "project": "alpha",
+          "family": 6,
+          "split": "evaluation",
+          "required": [
+            "55@2"
+          ],
+          "relevant": [
+            "55@2"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "q43",
+          "question": "What applies to access review / 访问复核?",
+          "terms": "access review 访问复核",
+          "exact_key": null,
+          "project": "alpha",
+          "family": 7,
+          "split": "evaluation",
+          "required": [
+            "56@2"
+          ],
+          "relevant": [
+            "56@2"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "q44",
+          "question": "What applies to camera exposure / 相机曝光?",
+          "terms": "camera exposure",
+          "exact_key": null,
+          "project": "alpha",
+          "family": 8,
+          "split": "evaluation",
+          "required": [
+            "57@2"
+          ],
+          "relevant": [
+            "57@2"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "q45",
+          "question": "What applies to document signing / 文档签名?",
+          "terms": "document signing 文档签名",
+          "exact_key": null,
+          "project": "alpha",
+          "family": 9,
+          "split": "heldout",
+          "required": [
+            "58@2"
+          ],
+          "relevant": [
+            "58@2"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "q46",
+          "question": "What applies to backup restore / 备份恢复?",
+          "terms": "backup restore",
+          "exact_key": null,
+          "project": "alpha",
+          "family": 10,
+          "split": "heldout",
+          "required": [
+            "59@2"
+          ],
+          "relevant": [
+            "59@2"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "q47",
+          "question": "What applies to language settings / 语言设置?",
+          "terms": "language settings 语言设置",
+          "exact_key": null,
+          "project": "alpha",
+          "family": 11,
+          "split": "heldout",
+          "required": [
+            "60@2"
+          ],
+          "relevant": [
+            "60@2"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "q48",
+          "question": "What applies to battery retention / 电池保留?",
+          "terms": "battery retention",
+          "exact_key": null,
+          "project": "alpha",
+          "family": 0,
+          "split": "evaluation",
+          "required": [
+            "61@2"
+          ],
+          "relevant": [
+            "61@2"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "q49",
+          "question": "What applies to offline export / 离线导出?",
+          "terms": "offline export 离线导出",
+          "exact_key": null,
+          "project": "alpha",
+          "family": 1,
+          "split": "evaluation",
+          "required": [
+            "62@2"
+          ],
+          "relevant": [
+            "62@2"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "q50",
+          "question": "What applies to checksum verification / 校验和验证?",
+          "terms": "checksum verification",
+          "exact_key": null,
+          "project": "alpha",
+          "family": 2,
+          "split": "evaluation",
+          "required": [
+            "63@2"
+          ],
+          "relevant": [
+            "63@2"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "q51",
+          "question": "What applies to print layout / 打印版式?",
+          "terms": "print layout 打印版式",
+          "exact_key": null,
+          "project": "alpha",
+          "family": 3,
+          "split": "evaluation",
+          "required": [
+            "64@2"
+          ],
+          "relevant": [
+            "64@2"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "q52",
+          "question": "What applies to account recovery / 账户恢复?",
+          "terms": "account recovery",
+          "exact_key": null,
+          "project": "alpha",
+          "family": 4,
+          "split": "evaluation",
+          "required": [
+            "65@2"
+          ],
+          "relevant": [
+            "65@2"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "q53",
+          "question": "What applies to network timeout / 网络超时?",
+          "terms": "network timeout 网络超时",
+          "exact_key": null,
+          "project": "alpha",
+          "family": 5,
+          "split": "evaluation",
+          "required": [
+            "66@2"
+          ],
+          "relevant": [
+            "66@2"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "q54",
+          "question": "What applies to storage quota / 存储配额?",
+          "terms": "storage quota",
+          "exact_key": null,
+          "project": "alpha",
+          "family": 6,
+          "split": "evaluation",
+          "required": [
+            "67@2"
+          ],
+          "relevant": [
+            "67@2"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "q55",
+          "question": "What applies to access review / 访问复核?",
+          "terms": "access review 访问复核",
+          "exact_key": null,
+          "project": "alpha",
+          "family": 7,
+          "split": "evaluation",
+          "required": [
+            "68@2"
+          ],
+          "relevant": [
+            "68@2"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "q56",
+          "question": "What applies to camera exposure / 相机曝光?",
+          "terms": "camera exposure",
+          "exact_key": null,
+          "project": "alpha",
+          "family": 8,
+          "split": "evaluation",
+          "required": [
+            "69@2"
+          ],
+          "relevant": [
+            "69@2"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "q57",
+          "question": "What applies to document signing / 文档签名?",
+          "terms": "document signing 文档签名",
+          "exact_key": null,
+          "project": "alpha",
+          "family": 9,
+          "split": "heldout",
+          "required": [
+            "70@2"
+          ],
+          "relevant": [
+            "70@2"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "q58",
+          "question": "What applies to backup restore / 备份恢复?",
+          "terms": "backup restore",
+          "exact_key": null,
+          "project": "alpha",
+          "family": 10,
+          "split": "heldout",
+          "required": [
+            "71@2"
+          ],
+          "relevant": [
+            "71@2"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "q59",
+          "question": "What applies to language settings / 语言设置?",
+          "terms": "language settings 语言设置",
+          "exact_key": null,
+          "project": "alpha",
+          "family": 11,
+          "split": "heldout",
+          "required": [
+            "72@2"
+          ],
+          "relevant": [
+            "72@2"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "u00",
+          "question": "What caption language applies to account recovery?",
+          "terms": "caption language absent00",
+          "exact_key": null,
+          "project": "alpha",
+          "family": 4,
+          "split": "evaluation",
+          "required": [],
+          "relevant": [],
+          "forbidden": []
+        },
+        {
+          "id": "u01",
+          "question": "What caption language applies to network timeout?",
+          "terms": "caption language absent01",
+          "exact_key": null,
+          "project": "alpha",
+          "family": 5,
+          "split": "evaluation",
+          "required": [],
+          "relevant": [],
+          "forbidden": []
+        },
+        {
+          "id": "u02",
+          "question": "What caption language applies to storage quota?",
+          "terms": "caption language absent02",
+          "exact_key": null,
+          "project": "alpha",
+          "family": 6,
+          "split": "evaluation",
+          "required": [],
+          "relevant": [],
+          "forbidden": []
+        },
+        {
+          "id": "u03",
+          "question": "What caption language applies to access review?",
+          "terms": "caption language absent03",
+          "exact_key": null,
+          "project": "alpha",
+          "family": 7,
+          "split": "evaluation",
+          "required": [],
+          "relevant": [],
+          "forbidden": []
+        },
+        {
+          "id": "u04",
+          "question": "What caption language applies to camera exposure?",
+          "terms": "caption language absent04",
+          "exact_key": null,
+          "project": "alpha",
+          "family": 8,
+          "split": "evaluation",
+          "required": [],
+          "relevant": [],
+          "forbidden": []
+        },
+        {
+          "id": "u05",
+          "question": "What caption language applies to document signing?",
+          "terms": "caption language absent05",
+          "exact_key": null,
+          "project": "alpha",
+          "family": 9,
+          "split": "evaluation",
+          "required": [],
+          "relevant": [],
+          "forbidden": []
+        },
+        {
+          "id": "u06",
+          "question": "What caption language applies to backup restore?",
+          "terms": "caption language absent06",
+          "exact_key": null,
+          "project": "alpha",
+          "family": 10,
+          "split": "evaluation",
+          "required": [],
+          "relevant": [],
+          "forbidden": []
+        },
+        {
+          "id": "u07",
+          "question": "What caption language applies to language settings?",
+          "terms": "caption language absent07",
+          "exact_key": null,
+          "project": "alpha",
+          "family": 11,
+          "split": "evaluation",
+          "required": [],
+          "relevant": [],
+          "forbidden": []
+        },
+        {
+          "id": "u08",
+          "question": "What caption language applies to battery retention?",
+          "terms": "caption language absent08",
+          "exact_key": null,
+          "project": "alpha",
+          "family": 0,
+          "split": "evaluation",
+          "required": [],
+          "relevant": [],
+          "forbidden": []
+        },
+        {
+          "id": "u09",
+          "question": "What caption language applies to offline export?",
+          "terms": "caption language absent09",
+          "exact_key": null,
+          "project": "alpha",
+          "family": 1,
+          "split": "heldout",
+          "required": [],
+          "relevant": [],
+          "forbidden": []
+        },
+        {
+          "id": "u10",
+          "question": "What caption language applies to checksum verification?",
+          "terms": "caption language absent10",
+          "exact_key": null,
+          "project": "alpha",
+          "family": 2,
+          "split": "heldout",
+          "required": [],
+          "relevant": [],
+          "forbidden": []
+        },
+        {
+          "id": "u11",
+          "question": "What caption language applies to print layout?",
+          "terms": "caption language absent11",
+          "exact_key": null,
+          "project": "alpha",
+          "family": 3,
+          "split": "heldout",
+          "required": [],
+          "relevant": [],
+          "forbidden": []
+        }
+      ]
+    },
+    {
+      "size": 1000,
+      "sha256": "82ae614a39804cec580ce7135573ac7df7bc3e4d6ffa8eb5434d2f7700800c08",
+      "questions": [
+        {
+          "id": "q00",
+          "question": "What applies to battery retention / 电池保留?",
+          "terms": "battery retention",
+          "exact_key": "release",
+          "project": "alpha",
+          "family": 0,
+          "split": "evaluation",
+          "required": [
+            "1@2",
+            "2@1"
+          ],
+          "relevant": [
+            "1@2",
+            "2@1"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "q01",
+          "question": "What applies to offline export / 离线导出?",
+          "terms": "offline export 离线导出",
+          "exact_key": "erratum",
+          "project": "alpha",
+          "family": 1,
+          "split": "evaluation",
+          "required": [
+            "3@2",
+            "4@1"
+          ],
+          "relevant": [
+            "3@2",
+            "4@1"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "q02",
+          "question": "What applies to checksum verification / 校验和验证?",
+          "terms": "checksum verification",
+          "exact_key": "checksum",
+          "project": "alpha",
+          "family": 2,
+          "split": "evaluation",
+          "required": [
+            "5@2",
+            "6@1"
+          ],
+          "relevant": [
+            "5@2",
+            "6@1"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "q03",
+          "question": "What applies to print layout / 打印版式?",
+          "terms": "print layout 打印版式",
+          "exact_key": "layout",
+          "project": "alpha",
+          "family": 3,
+          "split": "evaluation",
+          "required": [
+            "7@2",
+            "8@1"
+          ],
+          "relevant": [
+            "7@2",
+            "8@1"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "q04",
+          "question": "What applies to account recovery / 账户恢复?",
+          "terms": "account recovery",
+          "exact_key": null,
+          "project": "alpha",
+          "family": 4,
+          "split": "evaluation",
+          "required": [
+            "9@2",
+            "10@1"
+          ],
+          "relevant": [
+            "9@2",
+            "10@1"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "q05",
+          "question": "What applies to network timeout / 网络超时?",
+          "terms": "network timeout 网络超时",
+          "exact_key": null,
+          "project": "alpha",
+          "family": 5,
+          "split": "evaluation",
+          "required": [
+            "11@2",
+            "12@1"
+          ],
+          "relevant": [
+            "11@2",
+            "12@1"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "q06",
+          "question": "What applies to storage quota / 存储配额?",
+          "terms": "storage quota",
+          "exact_key": null,
+          "project": "alpha",
+          "family": 6,
+          "split": "evaluation",
+          "required": [
+            "13@2",
+            "14@1"
+          ],
+          "relevant": [
+            "13@2",
+            "14@1"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "q07",
+          "question": "What applies to access review / 访问复核?",
+          "terms": "access review 访问复核",
+          "exact_key": null,
+          "project": "alpha",
+          "family": 7,
+          "split": "evaluation",
+          "required": [
+            "15@2",
+            "16@1"
+          ],
+          "relevant": [
+            "15@2",
+            "16@1"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "q08",
+          "question": "What applies to camera exposure / 相机曝光?",
+          "terms": "camera exposure",
+          "exact_key": null,
+          "project": "alpha",
+          "family": 8,
+          "split": "evaluation",
+          "required": [
+            "17@2",
+            "18@1"
+          ],
+          "relevant": [
+            "17@2",
+            "18@1"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "q09",
+          "question": "What applies to document signing / 文档签名?",
+          "terms": "document signing 文档签名",
+          "exact_key": null,
+          "project": "alpha",
+          "family": 9,
+          "split": "heldout",
+          "required": [
+            "19@2",
+            "20@1"
+          ],
+          "relevant": [
+            "19@2",
+            "20@1"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "q10",
+          "question": "What applies to backup restore / 备份恢复?",
+          "terms": "backup restore",
+          "exact_key": null,
+          "project": "alpha",
+          "family": 10,
+          "split": "heldout",
+          "required": [
+            "21@2",
+            "22@1"
+          ],
+          "relevant": [
+            "21@2",
+            "22@1"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "q11",
+          "question": "What applies to language settings / 语言设置?",
+          "terms": "language settings 语言设置",
+          "exact_key": null,
+          "project": "alpha",
+          "family": 11,
+          "split": "heldout",
+          "required": [
+            "23@2",
+            "24@1"
+          ],
+          "relevant": [
+            "23@2",
+            "24@1"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "q12",
+          "question": "What applies to battery retention / 电池保留?",
+          "terms": "battery retention",
+          "exact_key": null,
+          "project": "alpha",
+          "family": 0,
+          "split": "evaluation",
+          "required": [
+            "25@2"
+          ],
+          "relevant": [
+            "25@2"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "q13",
+          "question": "What applies to offline export / 离线导出?",
+          "terms": "offline export 离线导出",
+          "exact_key": null,
+          "project": "alpha",
+          "family": 1,
+          "split": "evaluation",
+          "required": [
+            "26@2"
+          ],
+          "relevant": [
+            "26@2"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "q14",
+          "question": "What applies to checksum verification / 校验和验证?",
+          "terms": "checksum verification",
+          "exact_key": null,
+          "project": "alpha",
+          "family": 2,
+          "split": "evaluation",
+          "required": [
+            "27@2"
+          ],
+          "relevant": [
+            "27@2"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "q15",
+          "question": "What applies to print layout / 打印版式?",
+          "terms": "print layout 打印版式",
+          "exact_key": null,
+          "project": "alpha",
+          "family": 3,
+          "split": "evaluation",
+          "required": [
+            "28@2"
+          ],
+          "relevant": [
+            "28@2"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "q16",
+          "question": "What applies to account recovery / 账户恢复?",
+          "terms": "account recovery",
+          "exact_key": null,
+          "project": "alpha",
+          "family": 4,
+          "split": "evaluation",
+          "required": [
+            "29@2"
+          ],
+          "relevant": [
+            "29@2"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "q17",
+          "question": "What applies to network timeout / 网络超时?",
+          "terms": "network timeout 网络超时",
+          "exact_key": null,
+          "project": "alpha",
+          "family": 5,
+          "split": "evaluation",
+          "required": [
+            "30@2"
+          ],
+          "relevant": [
+            "30@2"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "q18",
+          "question": "What applies to storage quota / 存储配额?",
+          "terms": "storage quota",
+          "exact_key": null,
+          "project": "alpha",
+          "family": 6,
+          "split": "evaluation",
+          "required": [
+            "31@2"
+          ],
+          "relevant": [
+            "31@2"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "q19",
+          "question": "What applies to access review / 访问复核?",
+          "terms": "access review 访问复核",
+          "exact_key": null,
+          "project": "alpha",
+          "family": 7,
+          "split": "evaluation",
+          "required": [
+            "32@2"
+          ],
+          "relevant": [
+            "32@2"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "q20",
+          "question": "What applies to camera exposure / 相机曝光?",
+          "terms": "camera exposure",
+          "exact_key": null,
+          "project": "alpha",
+          "family": 8,
+          "split": "evaluation",
+          "required": [
+            "33@2"
+          ],
+          "relevant": [
+            "33@2"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "q21",
+          "question": "What applies to document signing / 文档签名?",
+          "terms": "document signing 文档签名",
+          "exact_key": null,
+          "project": "alpha",
+          "family": 9,
+          "split": "heldout",
+          "required": [
+            "34@2"
+          ],
+          "relevant": [
+            "34@2"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "q22",
+          "question": "What applies to backup restore / 备份恢复?",
+          "terms": "backup restore",
+          "exact_key": null,
+          "project": "alpha",
+          "family": 10,
+          "split": "heldout",
+          "required": [
+            "35@2"
+          ],
+          "relevant": [
+            "35@2"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "q23",
+          "question": "What applies to language settings / 语言设置?",
+          "terms": "language settings 语言设置",
+          "exact_key": null,
+          "project": "alpha",
+          "family": 11,
+          "split": "heldout",
+          "required": [
+            "36@2"
+          ],
+          "relevant": [
+            "36@2"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "q24",
+          "question": "What applies to battery retention / 电池保留?",
+          "terms": "battery retention",
+          "exact_key": null,
+          "project": "alpha",
+          "family": 0,
+          "split": "evaluation",
+          "required": [
+            "37@2"
+          ],
+          "relevant": [
+            "37@2"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "q25",
+          "question": "What applies to offline export / 离线导出?",
+          "terms": "offline export 离线导出",
+          "exact_key": null,
+          "project": "alpha",
+          "family": 1,
+          "split": "evaluation",
+          "required": [
+            "38@2"
+          ],
+          "relevant": [
+            "38@2"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "q26",
+          "question": "What applies to checksum verification / 校验和验证?",
+          "terms": "checksum verification",
+          "exact_key": null,
+          "project": "alpha",
+          "family": 2,
+          "split": "evaluation",
+          "required": [
+            "39@2"
+          ],
+          "relevant": [
+            "39@2"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "q27",
+          "question": "What applies to print layout / 打印版式?",
+          "terms": "print layout 打印版式",
+          "exact_key": null,
+          "project": "alpha",
+          "family": 3,
+          "split": "evaluation",
+          "required": [
+            "40@2"
+          ],
+          "relevant": [
+            "40@2"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "q28",
+          "question": "What applies to account recovery / 账户恢复?",
+          "terms": "account recovery",
+          "exact_key": null,
+          "project": "alpha",
+          "family": 4,
+          "split": "evaluation",
+          "required": [
+            "41@2"
+          ],
+          "relevant": [
+            "41@2"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "q29",
+          "question": "What applies to network timeout / 网络超时?",
+          "terms": "network timeout 网络超时",
+          "exact_key": null,
+          "project": "alpha",
+          "family": 5,
+          "split": "evaluation",
+          "required": [
+            "42@2"
+          ],
+          "relevant": [
+            "42@2"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "q30",
+          "question": "What applies to storage quota / 存储配额?",
+          "terms": "storage quota",
+          "exact_key": null,
+          "project": "alpha",
+          "family": 6,
+          "split": "evaluation",
+          "required": [
+            "43@2"
+          ],
+          "relevant": [
+            "43@2"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "q31",
+          "question": "What applies to access review / 访问复核?",
+          "terms": "access review 访问复核",
+          "exact_key": null,
+          "project": "alpha",
+          "family": 7,
+          "split": "evaluation",
+          "required": [
+            "44@2"
+          ],
+          "relevant": [
+            "44@2"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "q32",
+          "question": "What applies to camera exposure / 相机曝光?",
+          "terms": "camera exposure",
+          "exact_key": null,
+          "project": "alpha",
+          "family": 8,
+          "split": "evaluation",
+          "required": [
+            "45@2"
+          ],
+          "relevant": [
+            "45@2"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "q33",
+          "question": "What applies to document signing / 文档签名?",
+          "terms": "document signing 文档签名",
+          "exact_key": null,
+          "project": "alpha",
+          "family": 9,
+          "split": "heldout",
+          "required": [
+            "46@2"
+          ],
+          "relevant": [
+            "46@2"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "q34",
+          "question": "What applies to backup restore / 备份恢复?",
+          "terms": "backup restore",
+          "exact_key": null,
+          "project": "alpha",
+          "family": 10,
+          "split": "heldout",
+          "required": [
+            "47@2"
+          ],
+          "relevant": [
+            "47@2"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "q35",
+          "question": "What applies to language settings / 语言设置?",
+          "terms": "language settings 语言设置",
+          "exact_key": null,
+          "project": "alpha",
+          "family": 11,
+          "split": "heldout",
+          "required": [
+            "48@2"
+          ],
+          "relevant": [
+            "48@2"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "q36",
+          "question": "What applies to battery retention / 电池保留?",
+          "terms": "battery retention",
+          "exact_key": null,
+          "project": "alpha",
+          "family": 0,
+          "split": "evaluation",
+          "required": [
+            "49@2"
+          ],
+          "relevant": [
+            "49@2"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "q37",
+          "question": "What applies to offline export / 离线导出?",
+          "terms": "offline export 离线导出",
+          "exact_key": null,
+          "project": "alpha",
+          "family": 1,
+          "split": "evaluation",
+          "required": [
+            "50@2"
+          ],
+          "relevant": [
+            "50@2"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "q38",
+          "question": "What applies to checksum verification / 校验和验证?",
+          "terms": "checksum verification",
+          "exact_key": null,
+          "project": "alpha",
+          "family": 2,
+          "split": "evaluation",
+          "required": [
+            "51@2"
+          ],
+          "relevant": [
+            "51@2"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "q39",
+          "question": "What applies to print layout / 打印版式?",
+          "terms": "print layout 打印版式",
+          "exact_key": null,
+          "project": "alpha",
+          "family": 3,
+          "split": "evaluation",
+          "required": [
+            "52@2"
+          ],
+          "relevant": [
+            "52@2"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "q40",
+          "question": "What applies to account recovery / 账户恢复?",
+          "terms": "account recovery",
+          "exact_key": null,
+          "project": "alpha",
+          "family": 4,
+          "split": "evaluation",
+          "required": [
+            "53@2"
+          ],
+          "relevant": [
+            "53@2"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "q41",
+          "question": "What applies to network timeout / 网络超时?",
+          "terms": "network timeout 网络超时",
+          "exact_key": null,
+          "project": "alpha",
+          "family": 5,
+          "split": "evaluation",
+          "required": [
+            "54@2"
+          ],
+          "relevant": [
+            "54@2"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "q42",
+          "question": "What applies to storage quota / 存储配额?",
+          "terms": "storage quota",
+          "exact_key": null,
+          "project": "alpha",
+          "family": 6,
+          "split": "evaluation",
+          "required": [
+            "55@2"
+          ],
+          "relevant": [
+            "55@2"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "q43",
+          "question": "What applies to access review / 访问复核?",
+          "terms": "access review 访问复核",
+          "exact_key": null,
+          "project": "alpha",
+          "family": 7,
+          "split": "evaluation",
+          "required": [
+            "56@2"
+          ],
+          "relevant": [
+            "56@2"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "q44",
+          "question": "What applies to camera exposure / 相机曝光?",
+          "terms": "camera exposure",
+          "exact_key": null,
+          "project": "alpha",
+          "family": 8,
+          "split": "evaluation",
+          "required": [
+            "57@2"
+          ],
+          "relevant": [
+            "57@2"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "q45",
+          "question": "What applies to document signing / 文档签名?",
+          "terms": "document signing 文档签名",
+          "exact_key": null,
+          "project": "alpha",
+          "family": 9,
+          "split": "heldout",
+          "required": [
+            "58@2"
+          ],
+          "relevant": [
+            "58@2"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "q46",
+          "question": "What applies to backup restore / 备份恢复?",
+          "terms": "backup restore",
+          "exact_key": null,
+          "project": "alpha",
+          "family": 10,
+          "split": "heldout",
+          "required": [
+            "59@2"
+          ],
+          "relevant": [
+            "59@2"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "q47",
+          "question": "What applies to language settings / 语言设置?",
+          "terms": "language settings 语言设置",
+          "exact_key": null,
+          "project": "alpha",
+          "family": 11,
+          "split": "heldout",
+          "required": [
+            "60@2"
+          ],
+          "relevant": [
+            "60@2"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "q48",
+          "question": "What applies to battery retention / 电池保留?",
+          "terms": "battery retention",
+          "exact_key": null,
+          "project": "alpha",
+          "family": 0,
+          "split": "evaluation",
+          "required": [
+            "61@2"
+          ],
+          "relevant": [
+            "61@2"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "q49",
+          "question": "What applies to offline export / 离线导出?",
+          "terms": "offline export 离线导出",
+          "exact_key": null,
+          "project": "alpha",
+          "family": 1,
+          "split": "evaluation",
+          "required": [
+            "62@2"
+          ],
+          "relevant": [
+            "62@2"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "q50",
+          "question": "What applies to checksum verification / 校验和验证?",
+          "terms": "checksum verification",
+          "exact_key": null,
+          "project": "alpha",
+          "family": 2,
+          "split": "evaluation",
+          "required": [
+            "63@2"
+          ],
+          "relevant": [
+            "63@2"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "q51",
+          "question": "What applies to print layout / 打印版式?",
+          "terms": "print layout 打印版式",
+          "exact_key": null,
+          "project": "alpha",
+          "family": 3,
+          "split": "evaluation",
+          "required": [
+            "64@2"
+          ],
+          "relevant": [
+            "64@2"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "q52",
+          "question": "What applies to account recovery / 账户恢复?",
+          "terms": "account recovery",
+          "exact_key": null,
+          "project": "alpha",
+          "family": 4,
+          "split": "evaluation",
+          "required": [
+            "65@2"
+          ],
+          "relevant": [
+            "65@2"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "q53",
+          "question": "What applies to network timeout / 网络超时?",
+          "terms": "network timeout 网络超时",
+          "exact_key": null,
+          "project": "alpha",
+          "family": 5,
+          "split": "evaluation",
+          "required": [
+            "66@2"
+          ],
+          "relevant": [
+            "66@2"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "q54",
+          "question": "What applies to storage quota / 存储配额?",
+          "terms": "storage quota",
+          "exact_key": null,
+          "project": "alpha",
+          "family": 6,
+          "split": "evaluation",
+          "required": [
+            "67@2"
+          ],
+          "relevant": [
+            "67@2"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "q55",
+          "question": "What applies to access review / 访问复核?",
+          "terms": "access review 访问复核",
+          "exact_key": null,
+          "project": "alpha",
+          "family": 7,
+          "split": "evaluation",
+          "required": [
+            "68@2"
+          ],
+          "relevant": [
+            "68@2"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "q56",
+          "question": "What applies to camera exposure / 相机曝光?",
+          "terms": "camera exposure",
+          "exact_key": null,
+          "project": "alpha",
+          "family": 8,
+          "split": "evaluation",
+          "required": [
+            "69@2"
+          ],
+          "relevant": [
+            "69@2"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "q57",
+          "question": "What applies to document signing / 文档签名?",
+          "terms": "document signing 文档签名",
+          "exact_key": null,
+          "project": "alpha",
+          "family": 9,
+          "split": "heldout",
+          "required": [
+            "70@2"
+          ],
+          "relevant": [
+            "70@2"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "q58",
+          "question": "What applies to backup restore / 备份恢复?",
+          "terms": "backup restore",
+          "exact_key": null,
+          "project": "alpha",
+          "family": 10,
+          "split": "heldout",
+          "required": [
+            "71@2"
+          ],
+          "relevant": [
+            "71@2"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "q59",
+          "question": "What applies to language settings / 语言设置?",
+          "terms": "language settings 语言设置",
+          "exact_key": null,
+          "project": "alpha",
+          "family": 11,
+          "split": "heldout",
+          "required": [
+            "72@2"
+          ],
+          "relevant": [
+            "72@2"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "u00",
+          "question": "What caption language applies to account recovery?",
+          "terms": "caption language absent00",
+          "exact_key": null,
+          "project": "alpha",
+          "family": 4,
+          "split": "evaluation",
+          "required": [],
+          "relevant": [],
+          "forbidden": []
+        },
+        {
+          "id": "u01",
+          "question": "What caption language applies to network timeout?",
+          "terms": "caption language absent01",
+          "exact_key": null,
+          "project": "alpha",
+          "family": 5,
+          "split": "evaluation",
+          "required": [],
+          "relevant": [],
+          "forbidden": []
+        },
+        {
+          "id": "u02",
+          "question": "What caption language applies to storage quota?",
+          "terms": "caption language absent02",
+          "exact_key": null,
+          "project": "alpha",
+          "family": 6,
+          "split": "evaluation",
+          "required": [],
+          "relevant": [],
+          "forbidden": []
+        },
+        {
+          "id": "u03",
+          "question": "What caption language applies to access review?",
+          "terms": "caption language absent03",
+          "exact_key": null,
+          "project": "alpha",
+          "family": 7,
+          "split": "evaluation",
+          "required": [],
+          "relevant": [],
+          "forbidden": []
+        },
+        {
+          "id": "u04",
+          "question": "What caption language applies to camera exposure?",
+          "terms": "caption language absent04",
+          "exact_key": null,
+          "project": "alpha",
+          "family": 8,
+          "split": "evaluation",
+          "required": [],
+          "relevant": [],
+          "forbidden": []
+        },
+        {
+          "id": "u05",
+          "question": "What caption language applies to document signing?",
+          "terms": "caption language absent05",
+          "exact_key": null,
+          "project": "alpha",
+          "family": 9,
+          "split": "evaluation",
+          "required": [],
+          "relevant": [],
+          "forbidden": []
+        },
+        {
+          "id": "u06",
+          "question": "What caption language applies to backup restore?",
+          "terms": "caption language absent06",
+          "exact_key": null,
+          "project": "alpha",
+          "family": 10,
+          "split": "evaluation",
+          "required": [],
+          "relevant": [],
+          "forbidden": []
+        },
+        {
+          "id": "u07",
+          "question": "What caption language applies to language settings?",
+          "terms": "caption language absent07",
+          "exact_key": null,
+          "project": "alpha",
+          "family": 11,
+          "split": "evaluation",
+          "required": [],
+          "relevant": [],
+          "forbidden": []
+        },
+        {
+          "id": "u08",
+          "question": "What caption language applies to battery retention?",
+          "terms": "caption language absent08",
+          "exact_key": null,
+          "project": "alpha",
+          "family": 0,
+          "split": "evaluation",
+          "required": [],
+          "relevant": [],
+          "forbidden": []
+        },
+        {
+          "id": "u09",
+          "question": "What caption language applies to offline export?",
+          "terms": "caption language absent09",
+          "exact_key": null,
+          "project": "alpha",
+          "family": 1,
+          "split": "heldout",
+          "required": [],
+          "relevant": [],
+          "forbidden": []
+        },
+        {
+          "id": "u10",
+          "question": "What caption language applies to checksum verification?",
+          "terms": "caption language absent10",
+          "exact_key": null,
+          "project": "alpha",
+          "family": 2,
+          "split": "heldout",
+          "required": [],
+          "relevant": [],
+          "forbidden": []
+        },
+        {
+          "id": "u11",
+          "question": "What caption language applies to print layout?",
+          "terms": "caption language absent11",
+          "exact_key": null,
+          "project": "alpha",
+          "family": 3,
+          "split": "heldout",
+          "required": [],
+          "relevant": [],
+          "forbidden": []
+        }
+      ]
+    },
+    {
+      "size": 10000,
+      "sha256": "82ae614a39804cec580ce7135573ac7df7bc3e4d6ffa8eb5434d2f7700800c08",
+      "questions": [
+        {
+          "id": "q00",
+          "question": "What applies to battery retention / 电池保留?",
+          "terms": "battery retention",
+          "exact_key": "release",
+          "project": "alpha",
+          "family": 0,
+          "split": "evaluation",
+          "required": [
+            "1@2",
+            "2@1"
+          ],
+          "relevant": [
+            "1@2",
+            "2@1"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "q01",
+          "question": "What applies to offline export / 离线导出?",
+          "terms": "offline export 离线导出",
+          "exact_key": "erratum",
+          "project": "alpha",
+          "family": 1,
+          "split": "evaluation",
+          "required": [
+            "3@2",
+            "4@1"
+          ],
+          "relevant": [
+            "3@2",
+            "4@1"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "q02",
+          "question": "What applies to checksum verification / 校验和验证?",
+          "terms": "checksum verification",
+          "exact_key": "checksum",
+          "project": "alpha",
+          "family": 2,
+          "split": "evaluation",
+          "required": [
+            "5@2",
+            "6@1"
+          ],
+          "relevant": [
+            "5@2",
+            "6@1"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "q03",
+          "question": "What applies to print layout / 打印版式?",
+          "terms": "print layout 打印版式",
+          "exact_key": "layout",
+          "project": "alpha",
+          "family": 3,
+          "split": "evaluation",
+          "required": [
+            "7@2",
+            "8@1"
+          ],
+          "relevant": [
+            "7@2",
+            "8@1"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "q04",
+          "question": "What applies to account recovery / 账户恢复?",
+          "terms": "account recovery",
+          "exact_key": null,
+          "project": "alpha",
+          "family": 4,
+          "split": "evaluation",
+          "required": [
+            "9@2",
+            "10@1"
+          ],
+          "relevant": [
+            "9@2",
+            "10@1"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "q05",
+          "question": "What applies to network timeout / 网络超时?",
+          "terms": "network timeout 网络超时",
+          "exact_key": null,
+          "project": "alpha",
+          "family": 5,
+          "split": "evaluation",
+          "required": [
+            "11@2",
+            "12@1"
+          ],
+          "relevant": [
+            "11@2",
+            "12@1"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "q06",
+          "question": "What applies to storage quota / 存储配额?",
+          "terms": "storage quota",
+          "exact_key": null,
+          "project": "alpha",
+          "family": 6,
+          "split": "evaluation",
+          "required": [
+            "13@2",
+            "14@1"
+          ],
+          "relevant": [
+            "13@2",
+            "14@1"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "q07",
+          "question": "What applies to access review / 访问复核?",
+          "terms": "access review 访问复核",
+          "exact_key": null,
+          "project": "alpha",
+          "family": 7,
+          "split": "evaluation",
+          "required": [
+            "15@2",
+            "16@1"
+          ],
+          "relevant": [
+            "15@2",
+            "16@1"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "q08",
+          "question": "What applies to camera exposure / 相机曝光?",
+          "terms": "camera exposure",
+          "exact_key": null,
+          "project": "alpha",
+          "family": 8,
+          "split": "evaluation",
+          "required": [
+            "17@2",
+            "18@1"
+          ],
+          "relevant": [
+            "17@2",
+            "18@1"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "q09",
+          "question": "What applies to document signing / 文档签名?",
+          "terms": "document signing 文档签名",
+          "exact_key": null,
+          "project": "alpha",
+          "family": 9,
+          "split": "heldout",
+          "required": [
+            "19@2",
+            "20@1"
+          ],
+          "relevant": [
+            "19@2",
+            "20@1"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "q10",
+          "question": "What applies to backup restore / 备份恢复?",
+          "terms": "backup restore",
+          "exact_key": null,
+          "project": "alpha",
+          "family": 10,
+          "split": "heldout",
+          "required": [
+            "21@2",
+            "22@1"
+          ],
+          "relevant": [
+            "21@2",
+            "22@1"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "q11",
+          "question": "What applies to language settings / 语言设置?",
+          "terms": "language settings 语言设置",
+          "exact_key": null,
+          "project": "alpha",
+          "family": 11,
+          "split": "heldout",
+          "required": [
+            "23@2",
+            "24@1"
+          ],
+          "relevant": [
+            "23@2",
+            "24@1"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "q12",
+          "question": "What applies to battery retention / 电池保留?",
+          "terms": "battery retention",
+          "exact_key": null,
+          "project": "alpha",
+          "family": 0,
+          "split": "evaluation",
+          "required": [
+            "25@2"
+          ],
+          "relevant": [
+            "25@2"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "q13",
+          "question": "What applies to offline export / 离线导出?",
+          "terms": "offline export 离线导出",
+          "exact_key": null,
+          "project": "alpha",
+          "family": 1,
+          "split": "evaluation",
+          "required": [
+            "26@2"
+          ],
+          "relevant": [
+            "26@2"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "q14",
+          "question": "What applies to checksum verification / 校验和验证?",
+          "terms": "checksum verification",
+          "exact_key": null,
+          "project": "alpha",
+          "family": 2,
+          "split": "evaluation",
+          "required": [
+            "27@2"
+          ],
+          "relevant": [
+            "27@2"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "q15",
+          "question": "What applies to print layout / 打印版式?",
+          "terms": "print layout 打印版式",
+          "exact_key": null,
+          "project": "alpha",
+          "family": 3,
+          "split": "evaluation",
+          "required": [
+            "28@2"
+          ],
+          "relevant": [
+            "28@2"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "q16",
+          "question": "What applies to account recovery / 账户恢复?",
+          "terms": "account recovery",
+          "exact_key": null,
+          "project": "alpha",
+          "family": 4,
+          "split": "evaluation",
+          "required": [
+            "29@2"
+          ],
+          "relevant": [
+            "29@2"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "q17",
+          "question": "What applies to network timeout / 网络超时?",
+          "terms": "network timeout 网络超时",
+          "exact_key": null,
+          "project": "alpha",
+          "family": 5,
+          "split": "evaluation",
+          "required": [
+            "30@2"
+          ],
+          "relevant": [
+            "30@2"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "q18",
+          "question": "What applies to storage quota / 存储配额?",
+          "terms": "storage quota",
+          "exact_key": null,
+          "project": "alpha",
+          "family": 6,
+          "split": "evaluation",
+          "required": [
+            "31@2"
+          ],
+          "relevant": [
+            "31@2"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "q19",
+          "question": "What applies to access review / 访问复核?",
+          "terms": "access review 访问复核",
+          "exact_key": null,
+          "project": "alpha",
+          "family": 7,
+          "split": "evaluation",
+          "required": [
+            "32@2"
+          ],
+          "relevant": [
+            "32@2"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "q20",
+          "question": "What applies to camera exposure / 相机曝光?",
+          "terms": "camera exposure",
+          "exact_key": null,
+          "project": "alpha",
+          "family": 8,
+          "split": "evaluation",
+          "required": [
+            "33@2"
+          ],
+          "relevant": [
+            "33@2"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "q21",
+          "question": "What applies to document signing / 文档签名?",
+          "terms": "document signing 文档签名",
+          "exact_key": null,
+          "project": "alpha",
+          "family": 9,
+          "split": "heldout",
+          "required": [
+            "34@2"
+          ],
+          "relevant": [
+            "34@2"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "q22",
+          "question": "What applies to backup restore / 备份恢复?",
+          "terms": "backup restore",
+          "exact_key": null,
+          "project": "alpha",
+          "family": 10,
+          "split": "heldout",
+          "required": [
+            "35@2"
+          ],
+          "relevant": [
+            "35@2"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "q23",
+          "question": "What applies to language settings / 语言设置?",
+          "terms": "language settings 语言设置",
+          "exact_key": null,
+          "project": "alpha",
+          "family": 11,
+          "split": "heldout",
+          "required": [
+            "36@2"
+          ],
+          "relevant": [
+            "36@2"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "q24",
+          "question": "What applies to battery retention / 电池保留?",
+          "terms": "battery retention",
+          "exact_key": null,
+          "project": "alpha",
+          "family": 0,
+          "split": "evaluation",
+          "required": [
+            "37@2"
+          ],
+          "relevant": [
+            "37@2"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "q25",
+          "question": "What applies to offline export / 离线导出?",
+          "terms": "offline export 离线导出",
+          "exact_key": null,
+          "project": "alpha",
+          "family": 1,
+          "split": "evaluation",
+          "required": [
+            "38@2"
+          ],
+          "relevant": [
+            "38@2"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "q26",
+          "question": "What applies to checksum verification / 校验和验证?",
+          "terms": "checksum verification",
+          "exact_key": null,
+          "project": "alpha",
+          "family": 2,
+          "split": "evaluation",
+          "required": [
+            "39@2"
+          ],
+          "relevant": [
+            "39@2"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "q27",
+          "question": "What applies to print layout / 打印版式?",
+          "terms": "print layout 打印版式",
+          "exact_key": null,
+          "project": "alpha",
+          "family": 3,
+          "split": "evaluation",
+          "required": [
+            "40@2"
+          ],
+          "relevant": [
+            "40@2"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "q28",
+          "question": "What applies to account recovery / 账户恢复?",
+          "terms": "account recovery",
+          "exact_key": null,
+          "project": "alpha",
+          "family": 4,
+          "split": "evaluation",
+          "required": [
+            "41@2"
+          ],
+          "relevant": [
+            "41@2"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "q29",
+          "question": "What applies to network timeout / 网络超时?",
+          "terms": "network timeout 网络超时",
+          "exact_key": null,
+          "project": "alpha",
+          "family": 5,
+          "split": "evaluation",
+          "required": [
+            "42@2"
+          ],
+          "relevant": [
+            "42@2"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "q30",
+          "question": "What applies to storage quota / 存储配额?",
+          "terms": "storage quota",
+          "exact_key": null,
+          "project": "alpha",
+          "family": 6,
+          "split": "evaluation",
+          "required": [
+            "43@2"
+          ],
+          "relevant": [
+            "43@2"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "q31",
+          "question": "What applies to access review / 访问复核?",
+          "terms": "access review 访问复核",
+          "exact_key": null,
+          "project": "alpha",
+          "family": 7,
+          "split": "evaluation",
+          "required": [
+            "44@2"
+          ],
+          "relevant": [
+            "44@2"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "q32",
+          "question": "What applies to camera exposure / 相机曝光?",
+          "terms": "camera exposure",
+          "exact_key": null,
+          "project": "alpha",
+          "family": 8,
+          "split": "evaluation",
+          "required": [
+            "45@2"
+          ],
+          "relevant": [
+            "45@2"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "q33",
+          "question": "What applies to document signing / 文档签名?",
+          "terms": "document signing 文档签名",
+          "exact_key": null,
+          "project": "alpha",
+          "family": 9,
+          "split": "heldout",
+          "required": [
+            "46@2"
+          ],
+          "relevant": [
+            "46@2"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "q34",
+          "question": "What applies to backup restore / 备份恢复?",
+          "terms": "backup restore",
+          "exact_key": null,
+          "project": "alpha",
+          "family": 10,
+          "split": "heldout",
+          "required": [
+            "47@2"
+          ],
+          "relevant": [
+            "47@2"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "q35",
+          "question": "What applies to language settings / 语言设置?",
+          "terms": "language settings 语言设置",
+          "exact_key": null,
+          "project": "alpha",
+          "family": 11,
+          "split": "heldout",
+          "required": [
+            "48@2"
+          ],
+          "relevant": [
+            "48@2"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "q36",
+          "question": "What applies to battery retention / 电池保留?",
+          "terms": "battery retention",
+          "exact_key": null,
+          "project": "alpha",
+          "family": 0,
+          "split": "evaluation",
+          "required": [
+            "49@2"
+          ],
+          "relevant": [
+            "49@2"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "q37",
+          "question": "What applies to offline export / 离线导出?",
+          "terms": "offline export 离线导出",
+          "exact_key": null,
+          "project": "alpha",
+          "family": 1,
+          "split": "evaluation",
+          "required": [
+            "50@2"
+          ],
+          "relevant": [
+            "50@2"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "q38",
+          "question": "What applies to checksum verification / 校验和验证?",
+          "terms": "checksum verification",
+          "exact_key": null,
+          "project": "alpha",
+          "family": 2,
+          "split": "evaluation",
+          "required": [
+            "51@2"
+          ],
+          "relevant": [
+            "51@2"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "q39",
+          "question": "What applies to print layout / 打印版式?",
+          "terms": "print layout 打印版式",
+          "exact_key": null,
+          "project": "alpha",
+          "family": 3,
+          "split": "evaluation",
+          "required": [
+            "52@2"
+          ],
+          "relevant": [
+            "52@2"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "q40",
+          "question": "What applies to account recovery / 账户恢复?",
+          "terms": "account recovery",
+          "exact_key": null,
+          "project": "alpha",
+          "family": 4,
+          "split": "evaluation",
+          "required": [
+            "53@2"
+          ],
+          "relevant": [
+            "53@2"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "q41",
+          "question": "What applies to network timeout / 网络超时?",
+          "terms": "network timeout 网络超时",
+          "exact_key": null,
+          "project": "alpha",
+          "family": 5,
+          "split": "evaluation",
+          "required": [
+            "54@2"
+          ],
+          "relevant": [
+            "54@2"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "q42",
+          "question": "What applies to storage quota / 存储配额?",
+          "terms": "storage quota",
+          "exact_key": null,
+          "project": "alpha",
+          "family": 6,
+          "split": "evaluation",
+          "required": [
+            "55@2"
+          ],
+          "relevant": [
+            "55@2"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "q43",
+          "question": "What applies to access review / 访问复核?",
+          "terms": "access review 访问复核",
+          "exact_key": null,
+          "project": "alpha",
+          "family": 7,
+          "split": "evaluation",
+          "required": [
+            "56@2"
+          ],
+          "relevant": [
+            "56@2"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "q44",
+          "question": "What applies to camera exposure / 相机曝光?",
+          "terms": "camera exposure",
+          "exact_key": null,
+          "project": "alpha",
+          "family": 8,
+          "split": "evaluation",
+          "required": [
+            "57@2"
+          ],
+          "relevant": [
+            "57@2"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "q45",
+          "question": "What applies to document signing / 文档签名?",
+          "terms": "document signing 文档签名",
+          "exact_key": null,
+          "project": "alpha",
+          "family": 9,
+          "split": "heldout",
+          "required": [
+            "58@2"
+          ],
+          "relevant": [
+            "58@2"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "q46",
+          "question": "What applies to backup restore / 备份恢复?",
+          "terms": "backup restore",
+          "exact_key": null,
+          "project": "alpha",
+          "family": 10,
+          "split": "heldout",
+          "required": [
+            "59@2"
+          ],
+          "relevant": [
+            "59@2"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "q47",
+          "question": "What applies to language settings / 语言设置?",
+          "terms": "language settings 语言设置",
+          "exact_key": null,
+          "project": "alpha",
+          "family": 11,
+          "split": "heldout",
+          "required": [
+            "60@2"
+          ],
+          "relevant": [
+            "60@2"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "q48",
+          "question": "What applies to battery retention / 电池保留?",
+          "terms": "battery retention",
+          "exact_key": null,
+          "project": "alpha",
+          "family": 0,
+          "split": "evaluation",
+          "required": [
+            "61@2"
+          ],
+          "relevant": [
+            "61@2"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "q49",
+          "question": "What applies to offline export / 离线导出?",
+          "terms": "offline export 离线导出",
+          "exact_key": null,
+          "project": "alpha",
+          "family": 1,
+          "split": "evaluation",
+          "required": [
+            "62@2"
+          ],
+          "relevant": [
+            "62@2"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "q50",
+          "question": "What applies to checksum verification / 校验和验证?",
+          "terms": "checksum verification",
+          "exact_key": null,
+          "project": "alpha",
+          "family": 2,
+          "split": "evaluation",
+          "required": [
+            "63@2"
+          ],
+          "relevant": [
+            "63@2"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "q51",
+          "question": "What applies to print layout / 打印版式?",
+          "terms": "print layout 打印版式",
+          "exact_key": null,
+          "project": "alpha",
+          "family": 3,
+          "split": "evaluation",
+          "required": [
+            "64@2"
+          ],
+          "relevant": [
+            "64@2"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "q52",
+          "question": "What applies to account recovery / 账户恢复?",
+          "terms": "account recovery",
+          "exact_key": null,
+          "project": "alpha",
+          "family": 4,
+          "split": "evaluation",
+          "required": [
+            "65@2"
+          ],
+          "relevant": [
+            "65@2"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "q53",
+          "question": "What applies to network timeout / 网络超时?",
+          "terms": "network timeout 网络超时",
+          "exact_key": null,
+          "project": "alpha",
+          "family": 5,
+          "split": "evaluation",
+          "required": [
+            "66@2"
+          ],
+          "relevant": [
+            "66@2"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "q54",
+          "question": "What applies to storage quota / 存储配额?",
+          "terms": "storage quota",
+          "exact_key": null,
+          "project": "alpha",
+          "family": 6,
+          "split": "evaluation",
+          "required": [
+            "67@2"
+          ],
+          "relevant": [
+            "67@2"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "q55",
+          "question": "What applies to access review / 访问复核?",
+          "terms": "access review 访问复核",
+          "exact_key": null,
+          "project": "alpha",
+          "family": 7,
+          "split": "evaluation",
+          "required": [
+            "68@2"
+          ],
+          "relevant": [
+            "68@2"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "q56",
+          "question": "What applies to camera exposure / 相机曝光?",
+          "terms": "camera exposure",
+          "exact_key": null,
+          "project": "alpha",
+          "family": 8,
+          "split": "evaluation",
+          "required": [
+            "69@2"
+          ],
+          "relevant": [
+            "69@2"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "q57",
+          "question": "What applies to document signing / 文档签名?",
+          "terms": "document signing 文档签名",
+          "exact_key": null,
+          "project": "alpha",
+          "family": 9,
+          "split": "heldout",
+          "required": [
+            "70@2"
+          ],
+          "relevant": [
+            "70@2"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "q58",
+          "question": "What applies to backup restore / 备份恢复?",
+          "terms": "backup restore",
+          "exact_key": null,
+          "project": "alpha",
+          "family": 10,
+          "split": "heldout",
+          "required": [
+            "71@2"
+          ],
+          "relevant": [
+            "71@2"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "q59",
+          "question": "What applies to language settings / 语言设置?",
+          "terms": "language settings 语言设置",
+          "exact_key": null,
+          "project": "alpha",
+          "family": 11,
+          "split": "heldout",
+          "required": [
+            "72@2"
+          ],
+          "relevant": [
+            "72@2"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "u00",
+          "question": "What caption language applies to account recovery?",
+          "terms": "caption language absent00",
+          "exact_key": null,
+          "project": "alpha",
+          "family": 4,
+          "split": "evaluation",
+          "required": [],
+          "relevant": [],
+          "forbidden": []
+        },
+        {
+          "id": "u01",
+          "question": "What caption language applies to network timeout?",
+          "terms": "caption language absent01",
+          "exact_key": null,
+          "project": "alpha",
+          "family": 5,
+          "split": "evaluation",
+          "required": [],
+          "relevant": [],
+          "forbidden": []
+        },
+        {
+          "id": "u02",
+          "question": "What caption language applies to storage quota?",
+          "terms": "caption language absent02",
+          "exact_key": null,
+          "project": "alpha",
+          "family": 6,
+          "split": "evaluation",
+          "required": [],
+          "relevant": [],
+          "forbidden": []
+        },
+        {
+          "id": "u03",
+          "question": "What caption language applies to access review?",
+          "terms": "caption language absent03",
+          "exact_key": null,
+          "project": "alpha",
+          "family": 7,
+          "split": "evaluation",
+          "required": [],
+          "relevant": [],
+          "forbidden": []
+        },
+        {
+          "id": "u04",
+          "question": "What caption language applies to camera exposure?",
+          "terms": "caption language absent04",
+          "exact_key": null,
+          "project": "alpha",
+          "family": 8,
+          "split": "evaluation",
+          "required": [],
+          "relevant": [],
+          "forbidden": []
+        },
+        {
+          "id": "u05",
+          "question": "What caption language applies to document signing?",
+          "terms": "caption language absent05",
+          "exact_key": null,
+          "project": "alpha",
+          "family": 9,
+          "split": "evaluation",
+          "required": [],
+          "relevant": [],
+          "forbidden": []
+        },
+        {
+          "id": "u06",
+          "question": "What caption language applies to backup restore?",
+          "terms": "caption language absent06",
+          "exact_key": null,
+          "project": "alpha",
+          "family": 10,
+          "split": "evaluation",
+          "required": [],
+          "relevant": [],
+          "forbidden": []
+        },
+        {
+          "id": "u07",
+          "question": "What caption language applies to language settings?",
+          "terms": "caption language absent07",
+          "exact_key": null,
+          "project": "alpha",
+          "family": 11,
+          "split": "evaluation",
+          "required": [],
+          "relevant": [],
+          "forbidden": []
+        },
+        {
+          "id": "u08",
+          "question": "What caption language applies to battery retention?",
+          "terms": "caption language absent08",
+          "exact_key": null,
+          "project": "alpha",
+          "family": 0,
+          "split": "evaluation",
+          "required": [],
+          "relevant": [],
+          "forbidden": []
+        },
+        {
+          "id": "u09",
+          "question": "What caption language applies to offline export?",
+          "terms": "caption language absent09",
+          "exact_key": null,
+          "project": "alpha",
+          "family": 1,
+          "split": "heldout",
+          "required": [],
+          "relevant": [],
+          "forbidden": []
+        },
+        {
+          "id": "u10",
+          "question": "What caption language applies to checksum verification?",
+          "terms": "caption language absent10",
+          "exact_key": null,
+          "project": "alpha",
+          "family": 2,
+          "split": "heldout",
+          "required": [],
+          "relevant": [],
+          "forbidden": []
+        },
+        {
+          "id": "u11",
+          "question": "What caption language applies to print layout?",
+          "terms": "caption language absent11",
+          "exact_key": null,
+          "project": "alpha",
+          "family": 3,
+          "split": "heldout",
+          "required": [],
+          "relevant": [],
+          "forbidden": []
+        }
+      ]
+    }
+  ],
+  "generator": "integration/context_core_a_benchmark.py",
+  "generator_sha256": "da24d897952567eacf643f863c58040bcfac49dd140fca7aa5dc94130e521435"
+}

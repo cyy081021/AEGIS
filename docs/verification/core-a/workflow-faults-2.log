@@ -1,0 +1,18 @@
+UTC 2026-11-25T16:08:45Z
+RUN python3 -u integration/workflow_core_a_cases.py
+2026/11/26 00:09:24 workflow coordinator: sql: Scan error on column index 0, name "job_id": converting NULL to int64 is unsupported
+2026/11/26 00:09:25 workflow coordinator: sql: Scan error on column index 0, name "job_id": converting NULL to int64 is unsupported
+2026/11/26 00:09:26 workflow coordinator: sql: Scan error on column index 0, name "job_id": converting NULL to int64 is unsupported
+Traceback (most recent call last):
+  File "/mnt/c/Users/11279/Documents/Codex/2026-11-25/referenced-chatgpt-conversation-this-is-an/outputs/AEGIS/integration/workflow_core_a_cases.py", line 86, in <module>
+    must(api,"owner","POST",gate,dict(decision,review_id="99"),409)
+                                      ^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/c/Users/11279/Documents/Codex/2026-11-25/referenced-chatgpt-conversation-this-is-an/outputs/AEGIS/integration/workflow_core_a_cases.py", line 61, in exercise
+    path,rev=result("unknown","blocked","outcome_unknown")
+             ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/c/Users/11279/Documents/Codex/2026-11-25/referenced-chatgpt-conversation-this-is-an/outputs/AEGIS/integration/workflow_core_a_cases.py", line 54, in result
+    r=await_run(api,p,ids[k],[expected])
+  File "/mnt/c/Users/11279/Documents/Codex/2026-11-25/referenced-chatgpt-conversation-this-is-an/outputs/AEGIS/integration/core_a_fixtures.py", line 46, in await_run
+    raise AssertionError(("run timed out",result))
+AssertionError: ('run timed out', {'actor': 'editor', 'block_reason': '', 'definition_id': 1, 'definition_version': 1, 'fingerprint': '6ff52cd4f01294b57a2d3e96e3202184232edb7388ef64eded2b210676cbcfae', 'id': '3', 'material_id': 1, 'material_sha256': '086daf0587efb3dfbcae896c7dbea1c405cfb3825935f2814cce61e246133a59', 'request_key': 'unknown', 'revision': 2, 'state': 'running'})
+EXIT 1
