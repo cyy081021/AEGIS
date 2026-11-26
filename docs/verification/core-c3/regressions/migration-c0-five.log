@@ -1,0 +1,18 @@
+fatal: not a git repository: /mnt/c/Users/11279/Documents/Codex/2026-11-25/referenced-chatgpt-conversation-this-is-an/outputs/AEGIS-Core-C3/C:/Users/11279/Documents/Codex/2026-11-25/referenced-chatgpt-conversation-this-is-an/outputs/AEGIS/.git/worktrees/AEGIS-Core-C3
+Traceback (most recent call last):
+  File "/mnt/c/Users/11279/Documents/Codex/2026-11-25/referenced-chatgpt-conversation-this-is-an/outputs/AEGIS-Core-C3/integration/migration_core_c0.py", line 382, in <module>
+    main()
+    ~~~~^^
+  File "/mnt/c/Users/11279/Documents/Codex/2026-11-25/referenced-chatgpt-conversation-this-is-an/outputs/AEGIS-Core-C3/integration/migration_core_c0.py", line 370, in main
+    binaries = {revision: build_revision(tmp, revision) for revision in revisions}
+                          ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^
+  File "/mnt/c/Users/11279/Documents/Codex/2026-11-25/referenced-chatgpt-conversation-this-is-an/outputs/AEGIS-Core-C3/integration/migration_core_c0.py", line 36, in build_revision
+    run(["git", "archive", "-o", archive, revision, "go.mod", "go.sum", "cmd", "internal"], cwd=ROOT)
+    ~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/c/Users/11279/Documents/Codex/2026-11-25/referenced-chatgpt-conversation-this-is-an/outputs/AEGIS-Core-C3/integration/acceptance.py", line 23, in run
+    return subprocess.run(args, check=True, text=True, capture_output=True, **opts)
+           ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/subprocess.py", line 578, in run
+    raise CalledProcessError(retcode, process.args,
+                             output=stdout, stderr=stderr)
+subprocess.CalledProcessError: Command '['git', 'archive', '-o', PosixPath('/tmp/tmpro3pjvaa/66d1f49c43fb706676fa4c20cdbfa2976b8c4cf1.tar'), '66d1f49c43fb706676fa4c20cdbfa2976b8c4cf1', 'go.mod', 'go.sum', 'cmd', 'internal']' returned non-zero exit status 128.

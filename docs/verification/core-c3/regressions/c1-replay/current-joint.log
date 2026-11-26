@@ -1,0 +1,13 @@
+Thu Nov 26 13:37:06 UTC 2026
+0163b69592fb1e05fe71d9f0c21b0cf1034789fe
+Last PostgreSQL error: 2026-11-26 21:37:32.371 CST [2574] ERROR:  injected C1 component marker failure
+Traceback (most recent call last):
+  File "/mnt/c/Users/11279/Documents/Codex/2026-11-25/referenced-chatgpt-conversation-this-is-an/outputs/AEGIS-Core-C3/integration/core_c1_joint.py", line 333, in <module>
+    exercise(tmp,dsn,sql,args.out,lambda *base:models(*base,tmp,args.model,args.server,args.out))
+    ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/c/Users/11279/Documents/Codex/2026-11-25/referenced-chatgpt-conversation-this-is-an/outputs/AEGIS-Core-C3/integration/migration_core_c1.py", line 142, in exercise
+    assert sql("SELECT version FROM fixed_context_schema")=="2"
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError
+EXIT_CODE=1
+Thu Nov 26 13:37:33 UTC 2026

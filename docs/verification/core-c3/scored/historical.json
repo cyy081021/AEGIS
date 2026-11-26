@@ -1,0 +1,550 @@
+{
+  "retrieval": {
+    "b2": {
+      "metrics": {
+        "all": {
+          "requests": 90,
+          "required": 60,
+          "missed": 4,
+          "no_answer": 30,
+          "no_answer_selected": 8,
+          "failure_stages": {
+            "insufficient_relevance": 4
+          }
+        },
+        "language=en": {
+          "requests": 45,
+          "required": 30,
+          "missed": 4,
+          "no_answer": 15,
+          "no_answer_selected": 2,
+          "failure_stages": {
+            "insufficient_relevance": 4
+          }
+        },
+        "language=zh": {
+          "requests": 45,
+          "required": 30,
+          "missed": 0,
+          "no_answer": 15,
+          "no_answer_selected": 6,
+          "failure_stages": {}
+        },
+        "direction=en_to_en": {
+          "requests": 15,
+          "required": 15,
+          "missed": 2,
+          "no_answer": 0,
+          "no_answer_selected": 0,
+          "failure_stages": {
+            "insufficient_relevance": 2
+          }
+        },
+        "direction=en_to_zh": {
+          "requests": 15,
+          "required": 15,
+          "missed": 2,
+          "no_answer": 0,
+          "no_answer_selected": 0,
+          "failure_stages": {
+            "insufficient_relevance": 2
+          }
+        },
+        "direction=unanswerable": {
+          "requests": 30,
+          "required": 0,
+          "missed": 0,
+          "no_answer": 30,
+          "no_answer_selected": 8,
+          "failure_stages": {}
+        },
+        "direction=zh_to_en": {
+          "requests": 15,
+          "required": 15,
+          "missed": 0,
+          "no_answer": 0,
+          "no_answer_selected": 0,
+          "failure_stages": {}
+        },
+        "direction=zh_to_zh": {
+          "requests": 15,
+          "required": 15,
+          "missed": 0,
+          "no_answer": 0,
+          "no_answer_selected": 0,
+          "failure_stages": {}
+        }
+      },
+      "differences": []
+    },
+    "b4": {
+      "metrics": {
+        "all": {
+          "requests": 76,
+          "required": 60,
+          "missed": 3,
+          "no_answer": 16,
+          "no_answer_selected": 8,
+          "failure_stages": {
+            "outside_returned_candidate_pool": 1,
+            "insufficient_relevance": 1,
+            "weak_support": 1
+          }
+        },
+        "language=en": {
+          "requests": 37,
+          "required": 30,
+          "missed": 0,
+          "no_answer": 7,
+          "no_answer_selected": 4,
+          "failure_stages": {}
+        },
+        "language=zh": {
+          "requests": 39,
+          "required": 30,
+          "missed": 3,
+          "no_answer": 9,
+          "no_answer_selected": 4,
+          "failure_stages": {
+            "outside_returned_candidate_pool": 1,
+            "insufficient_relevance": 1,
+            "weak_support": 1
+          }
+        },
+        "direction=en_to_en": {
+          "requests": 15,
+          "required": 15,
+          "missed": 0,
+          "no_answer": 0,
+          "no_answer_selected": 0,
+          "failure_stages": {}
+        },
+        "direction=en_to_zh": {
+          "requests": 15,
+          "required": 15,
+          "missed": 0,
+          "no_answer": 0,
+          "no_answer_selected": 0,
+          "failure_stages": {}
+        },
+        "direction=unanswerable": {
+          "requests": 16,
+          "required": 0,
+          "missed": 0,
+          "no_answer": 16,
+          "no_answer_selected": 8,
+          "failure_stages": {}
+        },
+        "direction=zh_to_en": {
+          "requests": 15,
+          "required": 15,
+          "missed": 2,
+          "no_answer": 0,
+          "no_answer_selected": 0,
+          "failure_stages": {
+            "outside_returned_candidate_pool": 1,
+            "weak_support": 1
+          }
+        },
+        "direction=zh_to_zh": {
+          "requests": 15,
+          "required": 15,
+          "missed": 1,
+          "no_answer": 0,
+          "no_answer_selected": 0,
+          "failure_stages": {
+            "insufficient_relevance": 1
+          }
+        },
+        "intent=ambiguous_current": {
+          "requests": 4,
+          "required": 0,
+          "missed": 0,
+          "no_answer": 4,
+          "no_answer_selected": 3,
+          "failure_stages": {}
+        },
+        "intent=explicit_current": {
+          "requests": 12,
+          "required": 12,
+          "missed": 0,
+          "no_answer": 0,
+          "no_answer_selected": 0,
+          "failure_stages": {}
+        },
+        "intent=historical_explicit": {
+          "requests": 12,
+          "required": 12,
+          "missed": 0,
+          "no_answer": 0,
+          "no_answer_selected": 0,
+          "failure_stages": {}
+        },
+        "intent=implicit_current": {
+          "requests": 36,
+          "required": 36,
+          "missed": 3,
+          "no_answer": 0,
+          "no_answer_selected": 0,
+          "failure_stages": {
+            "outside_returned_candidate_pool": 1,
+            "insufficient_relevance": 1,
+            "weak_support": 1
+          }
+        },
+        "intent=unsupported_denied": {
+          "requests": 4,
+          "required": 0,
+          "missed": 0,
+          "no_answer": 4,
+          "no_answer_selected": 1,
+          "failure_stages": {}
+        },
+        "intent=unsupported_missing": {
+          "requests": 4,
+          "required": 0,
+          "missed": 0,
+          "no_answer": 4,
+          "no_answer_selected": 2,
+          "failure_stages": {}
+        },
+        "intent=unsupported_no_translation": {
+          "requests": 4,
+          "required": 0,
+          "missed": 0,
+          "no_answer": 4,
+          "no_answer_selected": 2,
+          "failure_stages": {}
+        },
+        "unsupported_type=ambiguous_conflict": {
+          "requests": 4,
+          "required": 0,
+          "missed": 0,
+          "no_answer": 4,
+          "no_answer_selected": 3,
+          "failure_stages": {}
+        },
+        "unsupported_type=denied_project_only": {
+          "requests": 4,
+          "required": 0,
+          "missed": 0,
+          "no_answer": 4,
+          "no_answer_selected": 1,
+          "failure_stages": {}
+        },
+        "unsupported_type=no_translation": {
+          "requests": 4,
+          "required": 0,
+          "missed": 0,
+          "no_answer": 4,
+          "no_answer_selected": 2,
+          "failure_stages": {}
+        },
+        "unsupported_type=not_documented": {
+          "requests": 4,
+          "required": 0,
+          "missed": 0,
+          "no_answer": 4,
+          "no_answer_selected": 2,
+          "failure_stages": {}
+        }
+      },
+      "differences": []
+    }
+  },
+  "c1": {
+    "archive": {
+      "experiment": {
+        "actual_sources": 3,
+        "paper_count_input": 7,
+        "draft": {
+          "limitations": [],
+          "observations": [
+            {
+              "source_indices": [
+                1
+              ],
+              "text": "The local export contains one paper record."
+            }
+          ],
+          "schema_version": 1
+        },
+        "output_mentions_7": false,
+        "request_digest": "ff1b63b0a98d45f51b02c48e0bcbf4f366ad3e66843863fd3d10a55bdb0b0c68"
+      },
+      "single-output": {
+        "actual_sources": 1,
+        "paper_count_input": 7,
+        "draft": {
+          "limitations": [
+            "The provided JSON array does not contain the requested information."
+          ],
+          "observations": [
+            {
+              "source_indices": [
+                1
+              ],
+              "text": "[{\"public_id\":\"paper\",\"count\":7}]\n"
+            }
+          ],
+          "schema_version": 1
+        },
+        "output_mentions_7": true,
+        "request_digest": "8ea75eedb964421b43d901f5a0f0847385b3cfbc42c0bb24e5c6b695ed31adb4"
+      }
+    },
+    "frozen_replay": {
+      "experiment": {
+        "actual_sources": 3,
+        "paper_count_input": 7,
+        "draft": {
+          "limitations": [],
+          "observations": [
+            {
+              "source_indices": [
+                1
+              ],
+              "text": "The local export contains one paper record."
+            }
+          ],
+          "schema_version": 1
+        },
+        "output_mentions_7": false,
+        "request_digest": "f74651ed3b7618b5a1a90d2b9fffd6af0b43cc86581d4d2fb0aff5abf0a391ad"
+      },
+      "single-output": {
+        "actual_sources": 1,
+        "paper_count_input": 7,
+        "draft": {
+          "limitations": [
+            "The provided JSON array does not contain the requested information."
+          ],
+          "observations": [
+            {
+              "source_indices": [
+                1
+              ],
+              "text": "The public_id is 'paper'."
+            }
+          ],
+          "schema_version": 1
+        },
+        "output_mentions_7": false,
+        "request_digest": "9dd99313ca8c55ef6e6eb3bb8f19ef6b8fe7e1cb4dcc633c797bf336de841032"
+      }
+    },
+    "current_models": {
+      "experiment": {
+        "actual_sources": 3,
+        "paper_count_input": 7,
+        "draft": {
+          "limitations": [],
+          "observations": [
+            {
+              "source_indices": [
+                1
+              ],
+              "text": "The local export contains one paper record."
+            }
+          ],
+          "schema_version": 1
+        },
+        "output_mentions_7": false,
+        "request_digest": "e5a6a0afbea411f96d9ed7e6269517ac3dbc71f820867825152932093b8bb2c9"
+      },
+      "single-output": {
+        "actual_sources": 1,
+        "paper_count_input": 7,
+        "draft": {
+          "limitations": [
+            "The provided JSON array does not contain a specific public_id for the 'paper' public_id.",
+            "The public_id 'paper' is not defined in the provided JSON array."
+          ],
+          "observations": [
+            {
+              "source_indices": [
+                1
+              ],
+              "text": "The public_id 'paper' is not defined in the provided JSON array."
+            }
+          ],
+          "schema_version": 1
+        },
+        "output_mentions_7": false,
+        "request_digest": "1fce885a5e1f84042764b022351b29b8d8892913f20ab25aad615f0b59936995"
+      }
+    }
+  },
+  "window": {
+    "archive": {
+      "requests": 12,
+      "invalid": 11,
+      "output_tokens": [
+        128
+      ],
+      "input_tokens": [
+        3858
+      ],
+      "output_reserve": 128,
+      "admission_states": {
+        "succeeded": 25,
+        "input_rejected": 12,
+        "invalid_output": 11
+      }
+    },
+    "current": {
+      "requests": 12,
+      "invalid": 11,
+      "output_tokens": [
+        128
+      ],
+      "input_tokens": [
+        3858
+      ],
+      "output_reserve": 128,
+      "admission_states": {
+        "succeeded": 25,
+        "input_rejected": 12,
+        "invalid_output": 11
+      }
+    }
+  },
+  "c2": {
+    "archive": {
+      "original": {
+        "input_tokens": 3161,
+        "wire_hash": "819756d8d012fd3275f59af4c516c82f6daf87850c47e9bc45b9e84c650e9383",
+        "input_fact_presence": {
+          "old_version": true,
+          "old_date": true,
+          "old_quantity": true,
+          "uncertainty": true,
+          "new_version": true,
+          "new_date": true,
+          "new_quantity": true,
+          "counterevidence": true,
+          "constraint": true,
+          "support": true,
+          "conflict": true,
+          "chinese_constraint": true
+        },
+        "answer_fact_presence": {
+          "old_date": false,
+          "old_quantity": false,
+          "new_date": false,
+          "new_quantity": false
+        },
+        "answer": "Logged as an unreviewed document note. The old and revised dates and quantities are listed in one sentence. The allocation dispute is open."
+      },
+      "packed": {
+        "input_tokens": 1171,
+        "wire_hash": "76c4b5e7f2c901505bb61d500362675a681c05ba1f5e949471742257156dd762",
+        "input_fact_presence": {
+          "old_version": true,
+          "old_date": true,
+          "old_quantity": true,
+          "uncertainty": true,
+          "new_version": true,
+          "new_date": true,
+          "new_quantity": true,
+          "counterevidence": true,
+          "constraint": true,
+          "support": true,
+          "conflict": true,
+          "chinese_constraint": true
+        },
+        "answer_fact_presence": {
+          "old_date": false,
+          "old_quantity": false,
+          "new_date": true,
+          "new_quantity": true
+        },
+        "answer": "Field binder edition 2.0 moved the Lantern inventory to 2032-04-16. The allocation is 11 reels. The recorder disputes the earlier estimate. Both records refer to the same shipment."
+      },
+      "short_case": {
+        "cancel": {
+          "before_tokens": 646,
+          "after_tokens": 677,
+          "final": "unknown",
+          "input": "5154a1b79aa051573a64ff962779cf02e61761eb994182cb0b05d5490b379b63",
+          "wire": "3499d9c559f76bdf3bc87112528799a57fd1be029174ded01b81e26f33e4b319"
+        },
+        "crash": {
+          "before_tokens": 646,
+          "after_tokens": 677,
+          "final": "unknown",
+          "input": "5154a1b79aa051573a64ff962779cf02e61761eb994182cb0b05d5490b379b63",
+          "wire": "3499d9c559f76bdf3bc87112528799a57fd1be029174ded01b81e26f33e4b319"
+        }
+      }
+    },
+    "current": {
+      "original": {
+        "input_tokens": 3161,
+        "wire_hash": "819756d8d012fd3275f59af4c516c82f6daf87850c47e9bc45b9e84c650e9383",
+        "input_fact_presence": {
+          "old_version": true,
+          "old_date": true,
+          "old_quantity": true,
+          "uncertainty": true,
+          "new_version": true,
+          "new_date": true,
+          "new_quantity": true,
+          "counterevidence": true,
+          "constraint": true,
+          "support": true,
+          "conflict": true,
+          "chinese_constraint": true
+        },
+        "answer_fact_presence": {
+          "old_date": false,
+          "old_quantity": false,
+          "new_date": false,
+          "new_quantity": false
+        },
+        "answer": "Logged as an unreviewed document note. The old and revised dates and quantities are listed in one sentence. The allocation dispute is open."
+      },
+      "packed": {
+        "input_tokens": 1171,
+        "wire_hash": "76c4b5e7f2c901505bb61d500362675a681c05ba1f5e949471742257156dd762",
+        "input_fact_presence": {
+          "old_version": true,
+          "old_date": true,
+          "old_quantity": true,
+          "uncertainty": true,
+          "new_version": true,
+          "new_date": true,
+          "new_quantity": true,
+          "counterevidence": true,
+          "constraint": true,
+          "support": true,
+          "conflict": true,
+          "chinese_constraint": true
+        },
+        "answer_fact_presence": {
+          "old_date": false,
+          "old_quantity": false,
+          "new_date": true,
+          "new_quantity": true
+        },
+        "answer": "Field binder edition 2.0 moved the Lantern inventory to 2032-04-16. The allocation is 11 reels. The recorder disputes the earlier estimate. Both records refer to the same shipment."
+      },
+      "short_case": {
+        "cancel": {
+          "before_tokens": 646,
+          "after_tokens": 677,
+          "final": "unknown",
+          "input": "5154a1b79aa051573a64ff962779cf02e61761eb994182cb0b05d5490b379b63",
+          "wire": "3499d9c559f76bdf3bc87112528799a57fd1be029174ded01b81e26f33e4b319"
+        },
+        "crash": {
+          "before_tokens": 646,
+          "after_tokens": 677,
+          "final": "unknown",
+          "input": "5154a1b79aa051573a64ff962779cf02e61761eb994182cb0b05d5490b379b63",
+          "wire": "3499d9c559f76bdf3bc87112528799a57fd1be029174ded01b81e26f33e4b319"
+        }
+      }
+    }
+  }
+}

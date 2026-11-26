@@ -1,0 +1,363 @@
+{
+  "case": "context-core-a-large-artifact-resources",
+  "artifact_bytes": 20971520,
+  "rounds": 3,
+  "created_at_utc": "2026-11-26T13:07:28.538061+00:00",
+  "reproduction_command": "wsl -d Ubuntu -- bash work/core-a-env.sh python3 -u integration/context_core_a_resources.py --out docs/verification/core-a/release/context-resources.json",
+  "measurement_scope": {
+    "process_cold": "Go service and PostgreSQL processes were stopped and restarted before every round",
+    "device_cold": false,
+    "cache_policy": "No OS/global cache was cleared; PostgreSQL shared buffers and filesystem cache are uncontrolled",
+    "process_io": "/proc/<pid>/io deltas; Go process and PostgreSQL postmaster plus visible child process tree; rchar is total logical reads, read_bytes is cache-dependent storage I/O",
+    "rss": "sampled every 2 ms; PostgreSQL is postmaster plus visible children; RSS sum can double-count shared pages",
+    "postgres_sql": "isolated pg_stat_statements delta; calls and shared block counters from real service SQL; inspection statements excluded",
+    "blob_read_semantics": "DiskBlobStore hashes the full file, seeks to byte zero, then copies the full file; expected blob logical reads are 2 * artifact bytes per prepare. Go rchar is total process logical reads and also includes sockets/other files, so it is not attributed exclusively to the blob.",
+    "model_calls": "agent_model_invocations must remain zero; mock profile is estimate-only"
+  },
+  "environment": {
+    "os": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.43",
+    "python": "3.14.4",
+    "postgres": "18.6 (Ubuntu 18.6-0ubuntu0.26.04.1)"
+  },
+  "samples": [
+    {
+      "round": 1,
+      "temperature": "first_after_restart",
+      "request_key": "resources-r1-first_after_restart",
+      "receipt_id": "1",
+      "artifact_id": 1,
+      "artifact_version": 1,
+      "artifact_file_bytes": 20971520,
+      "source_sha256": "edf6253ddd02049151c5608da4a88cdf2c210fbb70c56776638cd7987d0b75c8",
+      "excerpt_bytes": 6842,
+      "excerpt_range": [
+        0,
+        6842
+      ],
+      "excerpt_sha256": "d9180acbbccbe0de67007ea53139f00dd0698f5a9e44525a421cac655522af07",
+      "input_tokens": 6911,
+      "elapsed_ms": 43.53754800001752,
+      "process_metrics": {
+        "go_service": {
+          "peak_rss_bytes_sum": 14725120,
+          "proc_io_delta": {
+            "rchar": 41947064,
+            "wchar": 14496,
+            "syscr": 1390,
+            "syscw": 60,
+            "read_bytes": 0,
+            "write_bytes": 0
+          },
+          "rss_sum_note": "sum of visible process-tree VmRSS values; RSS may double-count shared pages"
+        },
+        "postgres_tree": {
+          "peak_rss_bytes_sum": 131362816,
+          "proc_io_delta": {
+            "rchar": 1001966,
+            "wchar": 225673,
+            "syscr": 128,
+            "syscw": 56,
+            "read_bytes": 0,
+            "write_bytes": 0
+          },
+          "rss_sum_note": "sum of visible process-tree VmRSS values; RSS may double-count shared pages"
+        }
+      },
+      "go_rchar_at_least_two_blob_passes": true,
+      "postgres_stats": {
+        "sql_calls": 33,
+        "rows": 70,
+        "total_exec_time_ms": 1.8999889999999997,
+        "shared_blks_hit": 742,
+        "shared_blks_read": 33,
+        "blk_read_time_ms": 0.356418,
+        "method": "pg_stat_statements delta, isolated cluster; introspection query excluded by query text"
+      },
+      "model_invocations": 0
+    },
+    {
+      "round": 1,
+      "temperature": "hot_process_repeat",
+      "request_key": "resources-r1-hot_process_repeat",
+      "receipt_id": "2",
+      "artifact_id": 1,
+      "artifact_version": 1,
+      "artifact_file_bytes": 20971520,
+      "source_sha256": "edf6253ddd02049151c5608da4a88cdf2c210fbb70c56776638cd7987d0b75c8",
+      "excerpt_bytes": 6842,
+      "excerpt_range": [
+        0,
+        6842
+      ],
+      "excerpt_sha256": "d9180acbbccbe0de67007ea53139f00dd0698f5a9e44525a421cac655522af07",
+      "input_tokens": 6911,
+      "elapsed_ms": 35.71628400001714,
+      "process_metrics": {
+        "go_service": {
+          "peak_rss_bytes_sum": 16429056,
+          "proc_io_delta": {
+            "rchar": 41947047,
+            "wchar": 14476,
+            "syscr": 1388,
+            "syscw": 58,
+            "read_bytes": 0,
+            "write_bytes": 0
+          },
+          "rss_sum_note": "sum of visible process-tree VmRSS values; RSS may double-count shared pages"
+        },
+        "postgres_tree": {
+          "peak_rss_bytes_sum": 131457024,
+          "proc_io_delta": {
+            "rchar": 191089,
+            "wchar": 37551,
+            "syscr": 54,
+            "syscw": 47,
+            "read_bytes": 0,
+            "write_bytes": 0
+          },
+          "rss_sum_note": "sum of visible process-tree VmRSS values; RSS may double-count shared pages"
+        }
+      },
+      "go_rchar_at_least_two_blob_passes": true,
+      "postgres_stats": {
+        "sql_calls": 33,
+        "rows": 70,
+        "total_exec_time_ms": 1.139846,
+        "shared_blks_hit": 616,
+        "shared_blks_read": 0,
+        "blk_read_time_ms": 0,
+        "method": "pg_stat_statements delta, isolated cluster; introspection query excluded by query text"
+      },
+      "model_invocations": 0
+    },
+    {
+      "round": 2,
+      "temperature": "first_after_restart",
+      "request_key": "resources-r2-first_after_restart",
+      "receipt_id": "3",
+      "artifact_id": 1,
+      "artifact_version": 1,
+      "artifact_file_bytes": 20971520,
+      "source_sha256": "edf6253ddd02049151c5608da4a88cdf2c210fbb70c56776638cd7987d0b75c8",
+      "excerpt_bytes": 6842,
+      "excerpt_range": [
+        0,
+        6842
+      ],
+      "excerpt_sha256": "d9180acbbccbe0de67007ea53139f00dd0698f5a9e44525a421cac655522af07",
+      "input_tokens": 6911,
+      "elapsed_ms": 43.55714299998681,
+      "process_metrics": {
+        "go_service": {
+          "peak_rss_bytes_sum": 14934016,
+          "proc_io_delta": {
+            "rchar": 41947088,
+            "wchar": 14520,
+            "syscr": 1393,
+            "syscw": 63,
+            "read_bytes": 0,
+            "write_bytes": 0
+          },
+          "rss_sum_note": "sum of visible process-tree VmRSS values; RSS may double-count shared pages"
+        },
+        "postgres_tree": {
+          "peak_rss_bytes_sum": 127410176,
+          "proc_io_delta": {
+            "rchar": 1315935,
+            "wchar": 37582,
+            "syscr": 197,
+            "syscw": 51,
+            "read_bytes": 0,
+            "write_bytes": 0
+          },
+          "rss_sum_note": "sum of visible process-tree VmRSS values; RSS may double-count shared pages"
+        }
+      },
+      "go_rchar_at_least_two_blob_passes": true,
+      "postgres_stats": {
+        "sql_calls": 33,
+        "rows": 70,
+        "total_exec_time_ms": 2.469964,
+        "shared_blks_hit": 729,
+        "shared_blks_read": 40,
+        "blk_read_time_ms": 0.58826,
+        "method": "pg_stat_statements delta, isolated cluster; introspection query excluded by query text"
+      },
+      "model_invocations": 0
+    },
+    {
+      "round": 2,
+      "temperature": "hot_process_repeat",
+      "request_key": "resources-r2-hot_process_repeat",
+      "receipt_id": "4",
+      "artifact_id": 1,
+      "artifact_version": 1,
+      "artifact_file_bytes": 20971520,
+      "source_sha256": "edf6253ddd02049151c5608da4a88cdf2c210fbb70c56776638cd7987d0b75c8",
+      "excerpt_bytes": 6842,
+      "excerpt_range": [
+        0,
+        6842
+      ],
+      "excerpt_sha256": "d9180acbbccbe0de67007ea53139f00dd0698f5a9e44525a421cac655522af07",
+      "input_tokens": 6911,
+      "elapsed_ms": 38.06507999999553,
+      "process_metrics": {
+        "go_service": {
+          "peak_rss_bytes_sum": 16588800,
+          "proc_io_delta": {
+            "rchar": 41947031,
+            "wchar": 14460,
+            "syscr": 1386,
+            "syscw": 56,
+            "read_bytes": 0,
+            "write_bytes": 0
+          },
+          "rss_sum_note": "sum of visible process-tree VmRSS values; RSS may double-count shared pages"
+        },
+        "postgres_tree": {
+          "peak_rss_bytes_sum": 127434752,
+          "proc_io_delta": {
+            "rchar": 0,
+            "wchar": 29034,
+            "syscr": 0,
+            "syscw": 45,
+            "read_bytes": 0,
+            "write_bytes": 0
+          },
+          "rss_sum_note": "sum of visible process-tree VmRSS values; RSS may double-count shared pages"
+        }
+      },
+      "go_rchar_at_least_two_blob_passes": true,
+      "postgres_stats": {
+        "sql_calls": 33,
+        "rows": 70,
+        "total_exec_time_ms": 1.3709860000000003,
+        "shared_blks_hit": 616,
+        "shared_blks_read": 0,
+        "blk_read_time_ms": 0,
+        "method": "pg_stat_statements delta, isolated cluster; introspection query excluded by query text"
+      },
+      "model_invocations": 0
+    },
+    {
+      "round": 3,
+      "temperature": "first_after_restart",
+      "request_key": "resources-r3-first_after_restart",
+      "receipt_id": "5",
+      "artifact_id": 1,
+      "artifact_version": 1,
+      "artifact_file_bytes": 20971520,
+      "source_sha256": "edf6253ddd02049151c5608da4a88cdf2c210fbb70c56776638cd7987d0b75c8",
+      "excerpt_bytes": 6842,
+      "excerpt_range": [
+        0,
+        6842
+      ],
+      "excerpt_sha256": "d9180acbbccbe0de67007ea53139f00dd0698f5a9e44525a421cac655522af07",
+      "input_tokens": 6911,
+      "elapsed_ms": 42.114991000005375,
+      "process_metrics": {
+        "go_service": {
+          "peak_rss_bytes_sum": 14675968,
+          "proc_io_delta": {
+            "rchar": 41947040,
+            "wchar": 14472,
+            "syscr": 1388,
+            "syscw": 57,
+            "read_bytes": 0,
+            "write_bytes": 0
+          },
+          "rss_sum_note": "sum of visible process-tree VmRSS values; RSS may double-count shared pages"
+        },
+        "postgres_tree": {
+          "peak_rss_bytes_sum": 127361024,
+          "proc_io_delta": {
+            "rchar": 1059310,
+            "wchar": 37257,
+            "syscr": 135,
+            "syscw": 49,
+            "read_bytes": 0,
+            "write_bytes": 0
+          },
+          "rss_sum_note": "sum of visible process-tree VmRSS values; RSS may double-count shared pages"
+        }
+      },
+      "go_rchar_at_least_two_blob_passes": true,
+      "postgres_stats": {
+        "sql_calls": 33,
+        "rows": 70,
+        "total_exec_time_ms": 2.5531999999999995,
+        "shared_blks_hit": 729,
+        "shared_blks_read": 40,
+        "blk_read_time_ms": 0.44511700000000004,
+        "method": "pg_stat_statements delta, isolated cluster; introspection query excluded by query text"
+      },
+      "model_invocations": 0
+    },
+    {
+      "round": 3,
+      "temperature": "hot_process_repeat",
+      "request_key": "resources-r3-hot_process_repeat",
+      "receipt_id": "6",
+      "artifact_id": 1,
+      "artifact_version": 1,
+      "artifact_file_bytes": 20971520,
+      "source_sha256": "edf6253ddd02049151c5608da4a88cdf2c210fbb70c56776638cd7987d0b75c8",
+      "excerpt_bytes": 6842,
+      "excerpt_range": [
+        0,
+        6842
+      ],
+      "excerpt_sha256": "d9180acbbccbe0de67007ea53139f00dd0698f5a9e44525a421cac655522af07",
+      "input_tokens": 6911,
+      "elapsed_ms": 38.14549500000908,
+      "process_metrics": {
+        "go_service": {
+          "peak_rss_bytes_sum": 16494592,
+          "proc_io_delta": {
+            "rchar": 41947044,
+            "wchar": 14468,
+            "syscr": 1388,
+            "syscw": 57,
+            "read_bytes": 0,
+            "write_bytes": 0
+          },
+          "rss_sum_note": "sum of visible process-tree VmRSS values; RSS may double-count shared pages"
+        },
+        "postgres_tree": {
+          "peak_rss_bytes_sum": 127385600,
+          "proc_io_delta": {
+            "rchar": 191089,
+            "wchar": 29359,
+            "syscr": 54,
+            "syscw": 47,
+            "read_bytes": 0,
+            "write_bytes": 0
+          },
+          "rss_sum_note": "sum of visible process-tree VmRSS values; RSS may double-count shared pages"
+        }
+      },
+      "go_rchar_at_least_two_blob_passes": true,
+      "postgres_stats": {
+        "sql_calls": 33,
+        "rows": 70,
+        "total_exec_time_ms": 1.086767,
+        "shared_blks_hit": 616,
+        "shared_blks_read": 0,
+        "blk_read_time_ms": 0,
+        "method": "pg_stat_statements delta, isolated cluster; introspection query excluded by query text"
+      },
+      "model_invocations": 0
+    }
+  ],
+  "artifact": {
+    "id": 1,
+    "version": 1,
+    "bytes": 20971520,
+    "sha256": "edf6253ddd02049151c5608da4a88cdf2c210fbb70c56776638cd7987d0b75c8",
+    "storage_key": "edf6253ddd02049151c5608da4a88cdf2c210fbb70c56776638cd7987d0b75c8",
+    "blob_path_basename": "edf6253ddd02049151c5608da4a88cdf2c210fbb70c56776638cd7987d0b75c8.blob",
+    "verified_via_http_after_measurement": true
+  }
+}

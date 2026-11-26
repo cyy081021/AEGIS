@@ -1,0 +1,50 @@
+{
+  "original_tokens": 3161,
+  "compressed_tokens": 1171,
+  "original_bytes": 9944,
+  "compressed_bytes": 4203,
+  "savings": 0.6295476115153432,
+  "savings_threshold": 0.2,
+  "meets_target": true,
+  "summary_ms": 18.74991600000442,
+  "original_request_s": 14.468712094000004,
+  "packed_request_s": 5.336167605999989,
+  "service_before": {
+    "vm_rss_kib": 14444,
+    "vm_peak_rss_kib": 14444,
+    "proc_io": {
+      "rchar": 493700252,
+      "wchar": 29787,
+      "syscr": 15246,
+      "syscw": 80,
+      "read_bytes": 491400032,
+      "write_bytes": 0,
+      "cancelled_write_bytes": 0
+    }
+  },
+  "service_after": {
+    "vm_rss_kib": 19356,
+    "vm_peak_rss_kib": 19356,
+    "proc_io": {
+      "rchar": 495707844,
+      "wchar": 2654485,
+      "syscr": 21651,
+      "syscw": 3664,
+      "read_bytes": 491400032,
+      "write_bytes": 0,
+      "cancelled_write_bytes": 0
+    }
+  },
+  "seed_source": "C1 HTTP + deterministic chat fixture; actual pinned tokenizer; native inference for paired final turns",
+  "effective_capacity": {
+    "version": "llama.cpp-text-chat@1",
+    "model": "aegis-synthetic",
+    "model_path": "/mnt/c/Users/11279/Documents/Codex/2026-11-25/referenced-chatgpt-conversation-this-is-an/work/v040-inference/qwen2.5-0.5b-instruct-q4_k_m.gguf",
+    "model_sha256": "74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db",
+    "template_sha256": "4e9918361c284a93880606d182d64da6a9fe97cdc1f5c5a78c1c8840444246fc",
+    "build_info": "b12681-d141011c2",
+    "context_window": 4096,
+    "output_reserve": 384,
+    "safety_margin": 64
+  }
+}

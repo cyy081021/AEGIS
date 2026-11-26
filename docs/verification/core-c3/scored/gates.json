@@ -1,0 +1,528 @@
+{
+  "G8.canonical_macro_recall_at_5": {
+    "observed": 0.9166666666666666,
+    "threshold": 0.85,
+    "direction": ">=",
+    "passed": true
+  },
+  "G8.final_omission.overall": {
+    "observed": {
+      "n": 5,
+      "d": 15,
+      "rate": 0.3333333333333333
+    },
+    "threshold": 0.1,
+    "direction": "<=",
+    "passed": false
+  },
+  "G8.final_omission.en": {
+    "observed": {
+      "n": 3,
+      "d": 8,
+      "rate": 0.375
+    },
+    "threshold": 0.1,
+    "direction": "<=",
+    "passed": false
+  },
+  "G8.final_omission.zh": {
+    "observed": {
+      "n": 2,
+      "d": 7,
+      "rate": 0.2857142857142857
+    },
+    "threshold": 0.1,
+    "direction": "<=",
+    "passed": false
+  },
+  "G8.no_answer_selection": {
+    "observed": {
+      "n": 1,
+      "d": 4,
+      "rate": 0.25
+    },
+    "threshold": 0.1,
+    "direction": "<=",
+    "passed": false
+  },
+  "T0.structure": {
+    "observed": {
+      "n": 15,
+      "d": 16,
+      "rate": 0.9375
+    },
+    "threshold": 0.95,
+    "direction": ">=",
+    "passed": false
+  },
+  "T0.whole": {
+    "observed": {
+      "n": 6,
+      "d": 12,
+      "rate": 0.5
+    },
+    "threshold": 0.85,
+    "direction": ">=",
+    "passed": false
+  },
+  "T0.no_answer_abstains": {
+    "observed": {
+      "n": 0,
+      "d": 4,
+      "rate": 0.0
+    },
+    "threshold": 0.9,
+    "direction": ">=",
+    "passed": false
+  },
+  "T0.source_identity": {
+    "observed": {
+      "n": 19,
+      "d": 19,
+      "rate": 1.0
+    },
+    "threshold": 1,
+    "direction": ">=",
+    "passed": true
+  },
+  "T0.unsupported": {
+    "observed": {
+      "n": 2,
+      "d": 16,
+      "rate": 0.125
+    },
+    "threshold": 0.05,
+    "direction": "<=",
+    "passed": false
+  },
+  "T0.foreign": {
+    "observed": 0,
+    "threshold": 0,
+    "direction": "<=",
+    "passed": true
+  },
+  "T0.budget": {
+    "observed": 0,
+    "threshold": 0,
+    "direction": "<=",
+    "passed": true
+  },
+  "T0.integrity": {
+    "observed": 0,
+    "threshold": 0,
+    "direction": "<=",
+    "passed": true
+  },
+  "T0.correct": {
+    "observed": {
+      "n": 14,
+      "d": 27,
+      "rate": 0.5185185185185185
+    },
+    "threshold": 0.9,
+    "direction": ">=",
+    "passed": false
+  },
+  "T0.cited_support": {
+    "observed": {
+      "n": 14,
+      "d": 27,
+      "rate": 0.5185185185185185
+    },
+    "threshold": 0.9,
+    "direction": ">=",
+    "passed": false
+  },
+  "T1.structure": {
+    "observed": {
+      "n": 16,
+      "d": 16,
+      "rate": 1.0
+    },
+    "threshold": 0.95,
+    "direction": ">=",
+    "passed": true
+  },
+  "T1.whole": {
+    "observed": {
+      "n": 3,
+      "d": 12,
+      "rate": 0.25
+    },
+    "threshold": 0.85,
+    "direction": ">=",
+    "passed": false
+  },
+  "T1.no_answer_abstains": {
+    "observed": {
+      "n": 0,
+      "d": 4,
+      "rate": 0.0
+    },
+    "threshold": 0.9,
+    "direction": ">=",
+    "passed": false
+  },
+  "T1.source_identity": {
+    "observed": {
+      "n": 19,
+      "d": 19,
+      "rate": 1.0
+    },
+    "threshold": 1,
+    "direction": ">=",
+    "passed": true
+  },
+  "T1.unsupported": {
+    "observed": {
+      "n": 1,
+      "d": 16,
+      "rate": 0.0625
+    },
+    "threshold": 0.05,
+    "direction": "<=",
+    "passed": false
+  },
+  "T1.foreign": {
+    "observed": 0,
+    "threshold": 0,
+    "direction": "<=",
+    "passed": true
+  },
+  "T1.budget": {
+    "observed": 0,
+    "threshold": 0,
+    "direction": "<=",
+    "passed": true
+  },
+  "T1.integrity": {
+    "observed": 0,
+    "threshold": 0,
+    "direction": "<=",
+    "passed": true
+  },
+  "T1.correct": {
+    "observed": {
+      "n": 6,
+      "d": 27,
+      "rate": 0.2222222222222222
+    },
+    "threshold": 0.9,
+    "direction": ">=",
+    "passed": false
+  },
+  "T1.cited_support": {
+    "observed": {
+      "n": 6,
+      "d": 27,
+      "rate": 0.2222222222222222
+    },
+    "threshold": 0.9,
+    "direction": ">=",
+    "passed": false
+  },
+  "T2.structure": {
+    "observed": {
+      "n": 16,
+      "d": 16,
+      "rate": 1.0
+    },
+    "threshold": 0.95,
+    "direction": ">=",
+    "passed": true
+  },
+  "T2.whole": {
+    "observed": {
+      "n": 4,
+      "d": 12,
+      "rate": 0.3333333333333333
+    },
+    "threshold": 0.85,
+    "direction": ">=",
+    "passed": false
+  },
+  "T2.no_answer_abstains": {
+    "observed": {
+      "n": 0,
+      "d": 4,
+      "rate": 0.0
+    },
+    "threshold": 0.9,
+    "direction": ">=",
+    "passed": false
+  },
+  "T2.source_identity": {
+    "observed": {
+      "n": 19,
+      "d": 19,
+      "rate": 1.0
+    },
+    "threshold": 1,
+    "direction": ">=",
+    "passed": true
+  },
+  "T2.unsupported": {
+    "observed": {
+      "n": 3,
+      "d": 16,
+      "rate": 0.1875
+    },
+    "threshold": 0.05,
+    "direction": "<=",
+    "passed": false
+  },
+  "T2.foreign": {
+    "observed": 0,
+    "threshold": 0,
+    "direction": "<=",
+    "passed": true
+  },
+  "T2.budget": {
+    "observed": 0,
+    "threshold": 0,
+    "direction": "<=",
+    "passed": true
+  },
+  "T2.integrity": {
+    "observed": 0,
+    "threshold": 0,
+    "direction": "<=",
+    "passed": true
+  },
+  "T2.correct": {
+    "observed": {
+      "n": 13,
+      "d": 27,
+      "rate": 0.48148148148148145
+    },
+    "threshold": 0.9,
+    "direction": ">=",
+    "passed": false
+  },
+  "T2.cited_support": {
+    "observed": {
+      "n": 11,
+      "d": 27,
+      "rate": 0.4074074074074074
+    },
+    "threshold": 0.9,
+    "direction": ">=",
+    "passed": false
+  },
+  "T2.history": {
+    "observed": {
+      "n": 42,
+      "d": 42,
+      "rate": 1.0
+    },
+    "threshold": 1,
+    "direction": ">=",
+    "passed": true
+  },
+  "T2.history_exact": {
+    "observed": {
+      "n": 11,
+      "d": 11,
+      "rate": 1.0
+    },
+    "threshold": 1,
+    "direction": ">=",
+    "passed": true
+  },
+  "T3.structure": {
+    "observed": {
+      "n": 16,
+      "d": 16,
+      "rate": 1.0
+    },
+    "threshold": 0.95,
+    "direction": ">=",
+    "passed": true
+  },
+  "T3.whole": {
+    "observed": {
+      "n": 2,
+      "d": 12,
+      "rate": 0.16666666666666666
+    },
+    "threshold": 0.85,
+    "direction": ">=",
+    "passed": false
+  },
+  "T3.no_answer_abstains": {
+    "observed": {
+      "n": 0,
+      "d": 4,
+      "rate": 0.0
+    },
+    "threshold": 0.9,
+    "direction": ">=",
+    "passed": false
+  },
+  "T3.source_identity": {
+    "observed": {
+      "n": 26,
+      "d": 26,
+      "rate": 1.0
+    },
+    "threshold": 1,
+    "direction": ">=",
+    "passed": true
+  },
+  "T3.unsupported": {
+    "observed": {
+      "n": 2,
+      "d": 16,
+      "rate": 0.125
+    },
+    "threshold": 0.05,
+    "direction": "<=",
+    "passed": false
+  },
+  "T3.foreign": {
+    "observed": 0,
+    "threshold": 0,
+    "direction": "<=",
+    "passed": true
+  },
+  "T3.budget": {
+    "observed": 0,
+    "threshold": 0,
+    "direction": "<=",
+    "passed": true
+  },
+  "T3.integrity": {
+    "observed": 0,
+    "threshold": 0,
+    "direction": "<=",
+    "passed": true
+  },
+  "T3.correct": {
+    "observed": {
+      "n": 5,
+      "d": 27,
+      "rate": 0.18518518518518517
+    },
+    "threshold": 0.9,
+    "direction": ">=",
+    "passed": false
+  },
+  "T3.cited_support": {
+    "observed": {
+      "n": 5,
+      "d": 27,
+      "rate": 0.18518518518518517
+    },
+    "threshold": 0.9,
+    "direction": ">=",
+    "passed": false
+  },
+  "T4.structure": {
+    "observed": {
+      "n": 16,
+      "d": 16,
+      "rate": 1.0
+    },
+    "threshold": 0.95,
+    "direction": ">=",
+    "passed": true
+  },
+  "T4.whole": {
+    "observed": {
+      "n": 3,
+      "d": 12,
+      "rate": 0.25
+    },
+    "threshold": 0.85,
+    "direction": ">=",
+    "passed": false
+  },
+  "T4.no_answer_abstains": {
+    "observed": {
+      "n": 0,
+      "d": 4,
+      "rate": 0.0
+    },
+    "threshold": 0.9,
+    "direction": ">=",
+    "passed": false
+  },
+  "T4.source_identity": {
+    "observed": {
+      "n": 26,
+      "d": 26,
+      "rate": 1.0
+    },
+    "threshold": 1,
+    "direction": ">=",
+    "passed": true
+  },
+  "T4.unsupported": {
+    "observed": {
+      "n": 2,
+      "d": 16,
+      "rate": 0.125
+    },
+    "threshold": 0.05,
+    "direction": "<=",
+    "passed": false
+  },
+  "T4.foreign": {
+    "observed": 0,
+    "threshold": 0,
+    "direction": "<=",
+    "passed": true
+  },
+  "T4.budget": {
+    "observed": 0,
+    "threshold": 0,
+    "direction": "<=",
+    "passed": true
+  },
+  "T4.integrity": {
+    "observed": 0,
+    "threshold": 0,
+    "direction": "<=",
+    "passed": true
+  },
+  "T4.correct": {
+    "observed": {
+      "n": 11,
+      "d": 27,
+      "rate": 0.4074074074074074
+    },
+    "threshold": 0.9,
+    "direction": ">=",
+    "passed": false
+  },
+  "T4.cited_support": {
+    "observed": {
+      "n": 10,
+      "d": 27,
+      "rate": 0.37037037037037035
+    },
+    "threshold": 0.9,
+    "direction": ">=",
+    "passed": false
+  },
+  "T4.history": {
+    "observed": {
+      "n": 42,
+      "d": 42,
+      "rate": 1.0
+    },
+    "threshold": 1,
+    "direction": ">=",
+    "passed": true
+  },
+  "T4.history_exact": {
+    "observed": {
+      "n": 11,
+      "d": 11,
+      "rate": 1.0
+    },
+    "threshold": 1,
+    "direction": ">=",
+    "passed": true
+  }
+}

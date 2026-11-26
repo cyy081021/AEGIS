@@ -1,0 +1,87 @@
+{
+  "from": "09edfa8ba3e6b63acf4cfa8e97d151abca4c42e1",
+  "postgres": "18.6 (Ubuntu 18.6-0ubuntu0.26.04.1)",
+  "base_versions": [
+    9,
+    9
+  ],
+  "component_versions": [
+    1,
+    2
+  ],
+  "live_writer_blocked": "2026/11/26 21:38:18 C.1 offline upgrade requires all other clients to disconnect",
+  "ddl_failure": "2026/11/26 21:38:18 pq: injected C1 component marker failure",
+  "old_binary_rejections": {
+    "migrate": "2026/11/26 21:38:18 fixed context schema v1 is incomplete",
+    "serve": "2026/11/26 21:38:18 check Core-C.0 extension schema (run migrate): fixed context schema v1 is incomplete"
+  },
+  "incomplete_component_rejections": {
+    "serve": "2026/11/26 21:39:29 check conversation extension schema (run migrate): incomplete C.1 fixed input and capacity components",
+    "migrate": "2026/11/26 21:39:29 incomplete C.1 fixed input and capacity components"
+  },
+  "paired_restore_observed": [
+    {
+      "program": "R1",
+      "objects": 3
+    },
+    {
+      "program": "C1",
+      "objects": 3
+    }
+  ],
+  "api_comparisons": {
+    "/1/research-executions/1": "8719f341e007774b24d7b085d4c2324024d09064af239eddebce879bbb04438c",
+    "/1/research-executions/1/output-evidence": "19b956f15ae82ed06081b49739567726eb9af3fa37da6d4009dd9b3dc4abbcfe",
+    "/1/conversations/1": "6c1221d65cf12c6cf2f3c7e1f01433bc5eefaea582b0cfff195bc46821389c08",
+    "/1/invocations/1": "7229dcde8b40abfea0041e7029ce7a8a656b844903d5a3889c718170bc20ef54",
+    "/1/findings/1": "3126d8ce194b6889b471b04ef7ee52eac696ae06de8c37ec4adcdaaa39e8dc01",
+    "/1/invocations/3": "6b483a5a569887b4dc80fb096f12a4997663c4888bbbe112f211f6ee51d08a63",
+    "/1/conversations/3": "84b1e5aff92e5a298babb96f0360ad6cdddfd48da2d35e175da384594bf79deb",
+    "/1/invocations/4": "33ea017ec96525fd55d31d99f6b9871d6951acd8ce5e9db03dc3aa2e26ad68e9",
+    "/1/invocations/5": "aff23813cc911c8120ab67f272a51603cc03111c231286a8884bdd6ae6268de5",
+    "/1/conversations/4": "e895f5b0874cc033422293fefeb71deb0a5f284c17bfb4ab8a729f3e2e1ada25",
+    "/1/invocations/6": "b8bfe5bf65f7df3fc0afafebdbe6d706254bd3fd82228b7136a1a87333c0ddbf",
+    "/1/conversations/5": "fe1545fcbf6805bf40b2eb1995b3c7440d349e199f446ea1e1ed68882ab9b8c8",
+    "/1/invocations/9": "aea4b28a895ffea47a015995d9fb73d2246e6553db7a0ab233d3684f888552a1",
+    "/1/conversations/8": "1dc23922af8ecd1a86715c7898754dfaba86a22e4cd50bfd428603dbc1851070"
+  },
+  "content_sha256": {
+    "/1/artifacts/2/versions/1/content": "d236717669aeb6ed3432bbd5f0d96c8e30ed6676dc641234890df91a3125ac36",
+    "/1/artifacts/3/versions/1/content": "ba0f28b3b5abd6167a8e9d4c4f895570bbac06714899e0f6596bde2eff1e3966",
+    "/1/artifacts/4/versions/1/content": "62e932319309ff73b9c487ab607bb6da415e1f6857f1c592c2588ed717e1abf3",
+    "/1/artifacts/7/versions/1/content": "2fe199a90d48609a56571618e60469f29530a62250a162f06d3eaa300d7b4537",
+    "/1/artifacts/6/versions/1/content": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "/1/artifacts/5/versions/1/content": "2fe199a90d48609a56571618e60469f29530a62250a162f06d3eaa300d7b4537"
+  },
+  "restored_tables": {
+    "fixed_context_snapshots": {
+      "rows": 5,
+      "sha256": "e1ef218f0c75432cdf1f9728c468fa3d53b407ee007375cb2bee797998c92dd7"
+    },
+    "fixed_context_source_members": {
+      "rows": 9,
+      "sha256": "2480edec3667fe57a1cc62c66b8b9c7546c86515c4ea61253f16d718416084b2"
+    },
+    "fixed_context_invocations": {
+      "rows": 12,
+      "sha256": "0078b83bf2a9092e5595986c9470fd1a62dc6e5b86ca6cea30e2262e47e67213"
+    },
+    "coreb_messages": {
+      "rows": 22,
+      "sha256": "9be44ec65db72dc1d035ca160defb4ed8ef97585e10ea06d5379f84af2812033"
+    },
+    "coreb_manifests": {
+      "rows": 4,
+      "sha256": "a48978b5300e17f18a1af52cb170893010794307f6e1e17d0575f6e96b345da6"
+    },
+    "coreb_invocations": {
+      "rows": 15,
+      "sha256": "994f39d81ecbb96dcfe4f1f26374b4657fc649e5847beea10ad597908f192ad2"
+    },
+    "research_output_evidence": {
+      "rows": 1,
+      "sha256": "3a33c05105278c2ab729f374c92e0a763f4345cc1a158dd826c81c4338902ac8"
+    }
+  },
+  "independent_c1_branch": false
+}

@@ -1,0 +1,1711 @@
+{
+  "metrics": {
+    "archive": {
+      "all": {
+        "requests": 90,
+        "required": 60,
+        "missed": 4,
+        "no_answer": 30,
+        "no_answer_selected": 8,
+        "failure_stages": {
+          "insufficient_relevance": 4
+        }
+      },
+      "language=en": {
+        "requests": 45,
+        "required": 30,
+        "missed": 4,
+        "no_answer": 15,
+        "no_answer_selected": 2,
+        "failure_stages": {
+          "insufficient_relevance": 4
+        }
+      },
+      "language=zh": {
+        "requests": 45,
+        "required": 30,
+        "missed": 0,
+        "no_answer": 15,
+        "no_answer_selected": 6,
+        "failure_stages": {}
+      },
+      "direction=en_to_en": {
+        "requests": 15,
+        "required": 15,
+        "missed": 2,
+        "no_answer": 0,
+        "no_answer_selected": 0,
+        "failure_stages": {
+          "insufficient_relevance": 2
+        }
+      },
+      "direction=en_to_zh": {
+        "requests": 15,
+        "required": 15,
+        "missed": 2,
+        "no_answer": 0,
+        "no_answer_selected": 0,
+        "failure_stages": {
+          "insufficient_relevance": 2
+        }
+      },
+      "direction=unanswerable": {
+        "requests": 30,
+        "required": 0,
+        "missed": 0,
+        "no_answer": 30,
+        "no_answer_selected": 8,
+        "failure_stages": {}
+      },
+      "direction=zh_to_en": {
+        "requests": 15,
+        "required": 15,
+        "missed": 0,
+        "no_answer": 0,
+        "no_answer_selected": 0,
+        "failure_stages": {}
+      },
+      "direction=zh_to_zh": {
+        "requests": 15,
+        "required": 15,
+        "missed": 0,
+        "no_answer": 0,
+        "no_answer_selected": 0,
+        "failure_stages": {}
+      }
+    },
+    "replay": {
+      "all": {
+        "requests": 90,
+        "required": 60,
+        "missed": 4,
+        "no_answer": 30,
+        "no_answer_selected": 8,
+        "failure_stages": {
+          "insufficient_relevance": 4
+        }
+      },
+      "language=en": {
+        "requests": 45,
+        "required": 30,
+        "missed": 4,
+        "no_answer": 15,
+        "no_answer_selected": 2,
+        "failure_stages": {
+          "insufficient_relevance": 4
+        }
+      },
+      "language=zh": {
+        "requests": 45,
+        "required": 30,
+        "missed": 0,
+        "no_answer": 15,
+        "no_answer_selected": 6,
+        "failure_stages": {}
+      },
+      "direction=en_to_en": {
+        "requests": 15,
+        "required": 15,
+        "missed": 2,
+        "no_answer": 0,
+        "no_answer_selected": 0,
+        "failure_stages": {
+          "insufficient_relevance": 2
+        }
+      },
+      "direction=en_to_zh": {
+        "requests": 15,
+        "required": 15,
+        "missed": 2,
+        "no_answer": 0,
+        "no_answer_selected": 0,
+        "failure_stages": {
+          "insufficient_relevance": 2
+        }
+      },
+      "direction=unanswerable": {
+        "requests": 30,
+        "required": 0,
+        "missed": 0,
+        "no_answer": 30,
+        "no_answer_selected": 8,
+        "failure_stages": {}
+      },
+      "direction=zh_to_en": {
+        "requests": 15,
+        "required": 15,
+        "missed": 0,
+        "no_answer": 0,
+        "no_answer_selected": 0,
+        "failure_stages": {}
+      },
+      "direction=zh_to_zh": {
+        "requests": 15,
+        "required": 15,
+        "missed": 0,
+        "no_answer": 0,
+        "no_answer_selected": 0,
+        "failure_stages": {}
+      }
+    }
+  },
+  "archive_failures": [
+    {
+      "qid": "b2-03-u1",
+      "direction": "unanswerable",
+      "language": "en",
+      "query": "For Crescent Loom 7.2, Can an expired export be restored?",
+      "intent": null,
+      "unsupported_type": null,
+      "answerable": false,
+      "required": [],
+      "missed": [],
+      "selected": [
+        "b2-03-current-en@2",
+        "b2-03-current-zh@2"
+      ],
+      "selected_unsupported": true,
+      "strongest": 0.6992084895259685,
+      "candidates": [
+        "b2-03-current-en@2",
+        "b2-03-current-zh@2",
+        "b2-01-current-zh@2",
+        "b2-01-current-en@2",
+        "b2-05-current-zh@2",
+        "b2-05-current-en@2",
+        "b2-10-current-en@2",
+        "b2-11-current-zh@2",
+        "b2-06-current-zh@2",
+        "b2-02-current-zh@2",
+        "b2-08-current-en@2",
+        "b2-15-current-zh@2",
+        "b2-02-current-en@2",
+        "b2-07-current-en@2",
+        "b2-11-current-en@2",
+        "b2-14-current-en@2",
+        "b2-15-current-en@2",
+        "b2-08-current-zh@2",
+        "b2-07-current-zh@2",
+        "b2-12-current-zh@2"
+      ],
+      "selected_rows": [
+        {
+          "key": "b2-03-current-en@2",
+          "rank": 1,
+          "reason": "selected",
+          "selected": true,
+          "covers": true,
+          "span": [
+            0,
+            156
+          ],
+          "semantic": 0.6992084895259685,
+          "lexical": 0.6666666666666666
+        },
+        {
+          "key": "b2-03-current-zh@2",
+          "rank": 2,
+          "reason": "selected",
+          "selected": true,
+          "covers": true,
+          "span": [
+            0,
+            152
+          ],
+          "semantic": 0.6119204789579706,
+          "lexical": 0.16666666666666666
+        }
+      ],
+      "response_state": "prepared"
+    },
+    {
+      "qid": "b2-03-u2",
+      "direction": "unanswerable",
+      "language": "zh",
+      "query": "Crescent Loom 7.2，过期的导出文件可以恢复吗？",
+      "intent": null,
+      "unsupported_type": null,
+      "answerable": false,
+      "required": [],
+      "missed": [],
+      "selected": [
+        "b2-03-current-zh@2",
+        "b2-03-current-en@2"
+      ],
+      "selected_unsupported": true,
+      "strongest": 0.6991553319731314,
+      "candidates": [
+        "b2-03-current-zh@2",
+        "b2-03-current-en@2",
+        "b2-01-current-zh@2",
+        "b2-01-current-en@2",
+        "b2-05-current-zh@2",
+        "b2-11-current-zh@2",
+        "b2-06-current-zh@2",
+        "b2-12-current-zh@2",
+        "b2-11-current-en@2",
+        "b2-10-current-zh@2",
+        "b2-07-current-zh@2",
+        "b2-07-current-en@2",
+        "b2-10-current-en@2",
+        "b2-15-current-en@2",
+        "b2-12-current-en@2",
+        "b2-14-current-en@2",
+        "b2-05-current-en@2",
+        "b2-02-current-en@2",
+        "b2-14-current-zh@2",
+        "b2-15-current-zh@2"
+      ],
+      "selected_rows": [
+        {
+          "key": "b2-03-current-zh@2",
+          "rank": 1,
+          "reason": "selected",
+          "selected": true,
+          "covers": true,
+          "span": [
+            0,
+            152
+          ],
+          "semantic": 0.6991553319731314,
+          "lexical": 0.3076923076923077
+        },
+        {
+          "key": "b2-03-current-en@2",
+          "rank": 2,
+          "reason": "selected",
+          "selected": true,
+          "covers": true,
+          "span": [
+            0,
+            156
+          ],
+          "semantic": 0.6311615679243794,
+          "lexical": 0.23076923076923078
+        }
+      ],
+      "response_state": "prepared"
+    },
+    {
+      "qid": "b2-05-u1",
+      "direction": "unanswerable",
+      "language": "en",
+      "query": "For Cloudberry Forge 5.1, Can the wait be randomized?",
+      "intent": null,
+      "unsupported_type": null,
+      "answerable": false,
+      "required": [],
+      "missed": [],
+      "selected": [
+        "b2-05-current-zh@2",
+        "b2-05-current-en@2"
+      ],
+      "selected_unsupported": true,
+      "strongest": 0.7478612716617424,
+      "candidates": [
+        "b2-05-current-zh@2",
+        "b2-05-current-en@2",
+        "b2-06-current-zh@2",
+        "b2-02-current-en@2",
+        "b2-13-current-zh@2",
+        "b2-08-current-zh@2",
+        "b2-15-current-zh@2",
+        "b2-03-current-zh@2",
+        "b2-07-current-zh@2",
+        "b2-13-current-en@2",
+        "b2-15-current-en@2",
+        "b2-03-current-en@2",
+        "b2-01-current-zh@2",
+        "b2-08-current-en@2",
+        "b2-06-current-en@2",
+        "b2-12-current-zh@2",
+        "b2-09-current-zh@2",
+        "b2-10-current-en@2",
+        "b2-10-current-zh@2",
+        "b2-04-current-zh@2"
+      ],
+      "selected_rows": [
+        {
+          "key": "b2-05-current-zh@2",
+          "rank": 1,
+          "reason": "selected",
+          "selected": true,
+          "covers": true,
+          "span": [
+            0,
+            164
+          ],
+          "semantic": 0.7478612716617424,
+          "lexical": 0.2
+        },
+        {
+          "key": "b2-05-current-en@2",
+          "rank": 2,
+          "reason": "selected",
+          "selected": true,
+          "covers": true,
+          "span": [
+            0,
+            168
+          ],
+          "semantic": 0.6715596781725777,
+          "lexical": 0.8
+        }
+      ],
+      "response_state": "prepared"
+    },
+    {
+      "qid": "b2-05-u2",
+      "direction": "unanswerable",
+      "language": "zh",
+      "query": "Cloudberry Forge 5.1，等待时间可以随机化吗？",
+      "intent": null,
+      "unsupported_type": null,
+      "answerable": false,
+      "required": [],
+      "missed": [],
+      "selected": [
+        "b2-05-current-zh@2",
+        "b2-05-current-en@2"
+      ],
+      "selected_unsupported": true,
+      "strongest": 0.7867350439244456,
+      "candidates": [
+        "b2-05-current-zh@2",
+        "b2-05-current-en@2",
+        "b2-06-current-zh@2",
+        "b2-15-current-zh@2",
+        "b2-13-current-zh@2",
+        "b2-03-current-zh@2",
+        "b2-01-current-zh@2",
+        "b2-15-current-en@2",
+        "b2-08-current-zh@2",
+        "b2-02-current-en@2",
+        "b2-09-current-zh@2",
+        "b2-03-current-en@2",
+        "b2-12-current-zh@2",
+        "b2-07-current-zh@2",
+        "b2-10-current-zh@2",
+        "b2-13-current-en@2",
+        "b2-06-current-en@2",
+        "b2-04-current-zh@2",
+        "b2-12-current-en@2",
+        "b2-09-current-en@2"
+      ],
+      "selected_rows": [
+        {
+          "key": "b2-05-current-zh@2",
+          "rank": 1,
+          "reason": "selected",
+          "selected": true,
+          "covers": true,
+          "span": [
+            0,
+            164
+          ],
+          "semantic": 0.7867350439244456,
+          "lexical": 0.18181818181818182
+        },
+        {
+          "key": "b2-05-current-en@2",
+          "rank": 2,
+          "reason": "selected",
+          "selected": true,
+          "covers": true,
+          "span": [
+            0,
+            168
+          ],
+          "semantic": 0.6722498044896709,
+          "lexical": 0.2727272727272727
+        }
+      ],
+      "response_state": "prepared"
+    },
+    {
+      "qid": "b2-06-u2",
+      "direction": "unanswerable",
+      "language": "zh",
+      "query": "Parchment Kite 1.9，缓存会在设备之间保留吗？",
+      "intent": null,
+      "unsupported_type": null,
+      "answerable": false,
+      "required": [],
+      "missed": [],
+      "selected": [
+        "b2-06-current-zh@2",
+        "b2-06-current-en@2"
+      ],
+      "selected_unsupported": true,
+      "strongest": 0.6737766775465758,
+      "candidates": [
+        "b2-06-current-zh@2",
+        "b2-06-current-en@2",
+        "b2-05-current-zh@2",
+        "b2-11-current-zh@2",
+        "b2-03-current-zh@2",
+        "b2-14-current-zh@2",
+        "b2-01-current-zh@2",
+        "b2-05-current-en@2",
+        "b2-02-current-zh@2",
+        "b2-09-current-zh@2",
+        "b2-14-current-en@2",
+        "b2-09-current-en@2",
+        "b2-15-current-en@2",
+        "b2-11-current-en@2",
+        "b2-07-current-zh@2",
+        "b2-01-current-en@2",
+        "b2-07-current-en@2",
+        "b2-03-current-en@2",
+        "b2-15-current-zh@2",
+        "b2-02-current-en@2",
+        "b2-08-current-zh@2"
+      ],
+      "selected_rows": [
+        {
+          "key": "b2-06-current-zh@2",
+          "rank": 1,
+          "reason": "selected",
+          "selected": true,
+          "covers": true,
+          "span": [
+            0,
+            168
+          ],
+          "semantic": 0.6737766775465758,
+          "lexical": 0.15384615384615385
+        },
+        {
+          "key": "b2-06-current-en@2",
+          "rank": 2,
+          "reason": "selected",
+          "selected": true,
+          "covers": true,
+          "span": [
+            0,
+            164
+          ],
+          "semantic": 0.56202640367943,
+          "lexical": 0.23076923076923078
+        }
+      ],
+      "response_state": "prepared"
+    },
+    {
+      "qid": "b2-07-u2",
+      "direction": "unanswerable",
+      "language": "zh",
+      "query": "Junebug Harbor 8.4，组件可以从注册表加载吗？",
+      "intent": null,
+      "unsupported_type": null,
+      "answerable": false,
+      "required": [],
+      "missed": [],
+      "selected": [
+        "b2-07-current-zh@2",
+        "b2-07-current-en@2"
+      ],
+      "selected_unsupported": true,
+      "strongest": 0.7440995808740002,
+      "candidates": [
+        "b2-07-current-zh@2",
+        "b2-07-current-en@2",
+        "b2-12-current-en@2",
+        "b2-12-current-zh@2",
+        "b2-15-current-zh@2",
+        "b2-01-current-zh@2",
+        "b2-10-current-en@2",
+        "b2-06-current-zh@2",
+        "b2-11-current-zh@2",
+        "b2-01-current-en@2",
+        "b2-10-current-zh@2",
+        "b2-15-current-en@2",
+        "b2-06-current-en@2",
+        "b2-05-current-zh@2",
+        "b2-03-current-en@2",
+        "b2-09-current-en@2",
+        "b2-02-current-en@2",
+        "b2-02-current-zh@2",
+        "b2-09-current-zh@2",
+        "b2-11-current-en@2"
+      ],
+      "selected_rows": [
+        {
+          "key": "b2-07-current-zh@2",
+          "rank": 1,
+          "reason": "selected",
+          "selected": true,
+          "covers": true,
+          "span": [
+            0,
+            159
+          ],
+          "semantic": 0.7440995808740002,
+          "lexical": 0.16666666666666666
+        },
+        {
+          "key": "b2-07-current-en@2",
+          "rank": 2,
+          "reason": "selected",
+          "selected": true,
+          "covers": true,
+          "span": [
+            0,
+            165
+          ],
+          "semantic": 0.7208385448833579,
+          "lexical": 0.25
+        }
+      ],
+      "response_state": "prepared"
+    },
+    {
+      "qid": "b2-12-u2",
+      "direction": "unanswerable",
+      "language": "zh",
+      "query": "Moonstone Tally 5.8，用户可以自行选择每页大小吗？",
+      "intent": null,
+      "unsupported_type": null,
+      "answerable": false,
+      "required": [],
+      "missed": [],
+      "selected": [
+        "b2-12-current-zh@2",
+        "b2-12-current-en@2"
+      ],
+      "selected_unsupported": true,
+      "strongest": 0.6698172873559919,
+      "candidates": [
+        "b2-12-current-zh@2",
+        "b2-12-current-en@2",
+        "b2-10-current-zh@2",
+        "b2-06-current-zh@2",
+        "b2-09-current-zh@2",
+        "b2-06-current-en@2",
+        "b2-07-current-zh@2",
+        "b2-09-current-en@2",
+        "b2-15-current-zh@2",
+        "b2-04-current-zh@2",
+        "b2-13-current-zh@2",
+        "b2-13-current-en@2",
+        "b2-02-current-en@2",
+        "b2-04-current-en@2",
+        "b2-07-current-en@2",
+        "b2-15-current-en@2",
+        "b2-05-current-zh@2",
+        "b2-08-current-zh@2",
+        "b2-01-current-zh@2",
+        "b2-11-current-zh@2"
+      ],
+      "selected_rows": [
+        {
+          "key": "b2-12-current-zh@2",
+          "rank": 1,
+          "reason": "selected",
+          "selected": true,
+          "covers": true,
+          "span": [
+            0,
+            157
+          ],
+          "semantic": 0.6698172873559919,
+          "lexical": 0.07142857142857142
+        },
+        {
+          "key": "b2-12-current-en@2",
+          "rank": 2,
+          "reason": "selected",
+          "selected": true,
+          "covers": true,
+          "span": [
+            0,
+            151
+          ],
+          "semantic": 0.5492203258396192,
+          "lexical": 0.21428571428571427
+        }
+      ],
+      "response_state": "prepared"
+    },
+    {
+      "qid": "b2-13-q1",
+      "direction": "en_to_en",
+      "language": "en",
+      "query": "For Redwood Beacon 1.7, What is the interval between health probes?",
+      "intent": null,
+      "unsupported_type": null,
+      "answerable": true,
+      "required": [
+        "b2-13-current-en@2"
+      ],
+      "missed": [
+        {
+          "key": "b2-13-current-en@2",
+          "stage": "insufficient_relevance",
+          "hit": {
+            "key": "b2-13-current-en@2",
+            "rank": 1,
+            "reason": "insufficient_relevance",
+            "selected": false,
+            "covers": true,
+            "span": [
+              0,
+              153
+            ],
+            "semantic": 0.6559124937088346,
+            "lexical": 0.8333333333333334
+          }
+        }
+      ],
+      "selected": [],
+      "selected_unsupported": false,
+      "strongest": 0.6559124937088346,
+      "candidates": [
+        "b2-13-current-en@2",
+        "b2-13-current-zh@2",
+        "b2-09-current-zh@2",
+        "b2-09-current-en@2",
+        "b2-08-current-zh@2",
+        "b2-02-current-en@2",
+        "b2-10-current-zh@2",
+        "b2-12-current-zh@2",
+        "b2-04-current-zh@2",
+        "b2-08-current-en@2",
+        "b2-12-current-en@2",
+        "b2-06-current-zh@2",
+        "b2-04-current-en@2",
+        "b2-11-current-zh@2",
+        "b2-06-current-en@2",
+        "b2-15-current-zh@2",
+        "b2-05-current-zh@2",
+        "b2-03-current-zh@2",
+        "b2-15-current-en@2",
+        "b2-02-current-zh@2"
+      ],
+      "selected_rows": [],
+      "response_state": "insufficient_sources"
+    },
+    {
+      "qid": "b2-13-q2",
+      "direction": "en_to_zh",
+      "language": "en",
+      "query": "In Redwood Beacon 1.7, What is the interval between health probes?",
+      "intent": null,
+      "unsupported_type": null,
+      "answerable": true,
+      "required": [
+        "b2-13-current-zh@2"
+      ],
+      "missed": [
+        {
+          "key": "b2-13-current-zh@2",
+          "stage": "insufficient_relevance",
+          "hit": {
+            "key": "b2-13-current-zh@2",
+            "rank": 2,
+            "reason": "insufficient_relevance",
+            "selected": false,
+            "covers": true,
+            "span": [
+              0,
+              156
+            ],
+            "semantic": 0.6381678149625343,
+            "lexical": 0.16666666666666666
+          }
+        }
+      ],
+      "selected": [],
+      "selected_unsupported": false,
+      "strongest": 0.6504156809311432,
+      "candidates": [
+        "b2-13-current-en@2",
+        "b2-13-current-zh@2",
+        "b2-09-current-zh@2",
+        "b2-09-current-en@2",
+        "b2-02-current-en@2",
+        "b2-08-current-zh@2",
+        "b2-10-current-zh@2",
+        "b2-12-current-zh@2",
+        "b2-04-current-zh@2",
+        "b2-08-current-en@2",
+        "b2-12-current-en@2",
+        "b2-11-current-zh@2",
+        "b2-15-current-zh@2",
+        "b2-04-current-en@2",
+        "b2-06-current-zh@2",
+        "b2-02-current-zh@2",
+        "b2-06-current-en@2",
+        "b2-15-current-en@2",
+        "b2-05-current-zh@2",
+        "b2-03-current-zh@2"
+      ],
+      "selected_rows": [],
+      "response_state": "insufficient_sources"
+    },
+    {
+      "qid": "b2-14-q1",
+      "direction": "en_to_en",
+      "language": "en",
+      "query": "For Opaline Circuit 7.6, After how much data does one stream pause?",
+      "intent": null,
+      "unsupported_type": null,
+      "answerable": true,
+      "required": [
+        "b2-14-current-en@2"
+      ],
+      "missed": [
+        {
+          "key": "b2-14-current-en@2",
+          "stage": "insufficient_relevance",
+          "hit": {
+            "key": "b2-14-current-en@2",
+            "rank": 2,
+            "reason": "insufficient_relevance",
+            "selected": false,
+            "covers": true,
+            "span": [
+              0,
+              163
+            ],
+            "semantic": 0.6076757001839225,
+            "lexical": 0.75
+          }
+        }
+      ],
+      "selected": [],
+      "selected_unsupported": false,
+      "strongest": 0.6558843091335099,
+      "candidates": [
+        "b2-14-current-zh@2",
+        "b2-14-current-en@2",
+        "b2-08-current-zh@2",
+        "b2-13-current-zh@2",
+        "b2-13-current-en@2",
+        "b2-11-current-zh@2",
+        "b2-10-current-zh@2",
+        "b2-02-current-zh@2",
+        "b2-05-current-zh@2",
+        "b2-06-current-zh@2",
+        "b2-08-current-en@2",
+        "b2-02-current-en@2",
+        "b2-10-current-en@2",
+        "b2-04-current-zh@2",
+        "b2-03-current-zh@2",
+        "b2-11-current-en@2",
+        "b2-04-current-en@2",
+        "b2-09-current-zh@2",
+        "b2-01-current-zh@2",
+        "b2-01-current-en@2"
+      ],
+      "selected_rows": [],
+      "response_state": "insufficient_sources"
+    },
+    {
+      "qid": "b2-14-q2",
+      "direction": "en_to_zh",
+      "language": "en",
+      "query": "In Opaline Circuit 7.6, After how much data does one stream pause?",
+      "intent": null,
+      "unsupported_type": null,
+      "answerable": true,
+      "required": [
+        "b2-14-current-zh@2"
+      ],
+      "missed": [
+        {
+          "key": "b2-14-current-zh@2",
+          "stage": "insufficient_relevance",
+          "hit": {
+            "key": "b2-14-current-zh@2",
+            "rank": 2,
+            "reason": "insufficient_relevance",
+            "selected": false,
+            "covers": true,
+            "span": [
+              0,
+              168
+            ],
+            "semantic": 0.6164667975704712,
+            "lexical": 0.125
+          }
+        }
+      ],
+      "selected": [],
+      "selected_unsupported": false,
+      "strongest": 0.6164667975704712,
+      "candidates": [
+        "b2-14-current-en@2",
+        "b2-14-current-zh@2",
+        "b2-08-current-zh@2",
+        "b2-13-current-en@2",
+        "b2-13-current-zh@2",
+        "b2-10-current-zh@2",
+        "b2-11-current-zh@2",
+        "b2-02-current-zh@2",
+        "b2-05-current-zh@2",
+        "b2-06-current-zh@2",
+        "b2-08-current-en@2",
+        "b2-10-current-en@2",
+        "b2-02-current-en@2",
+        "b2-04-current-zh@2",
+        "b2-03-current-zh@2",
+        "b2-11-current-en@2",
+        "b2-04-current-en@2",
+        "b2-09-current-zh@2",
+        "b2-12-current-zh@2",
+        "b2-01-current-en@2"
+      ],
+      "selected_rows": [],
+      "response_state": "insufficient_sources"
+    },
+    {
+      "qid": "b2-15-u2",
+      "direction": "unanswerable",
+      "language": "zh",
+      "query": "Starling Orchard 4.9，审批人可以转交审批权限吗？",
+      "intent": null,
+      "unsupported_type": null,
+      "answerable": false,
+      "required": [],
+      "missed": [],
+      "selected": [
+        "b2-15-current-zh@2",
+        "b2-15-current-en@2"
+      ],
+      "selected_unsupported": true,
+      "strongest": 0.7330957501140634,
+      "candidates": [
+        "b2-15-current-zh@2",
+        "b2-15-current-en@2",
+        "b2-08-current-zh@2",
+        "b2-10-current-zh@2",
+        "b2-08-current-en@2",
+        "b2-09-current-zh@2",
+        "b2-12-current-zh@2",
+        "b2-12-current-en@2",
+        "b2-09-current-en@2",
+        "b2-04-current-zh@2",
+        "b2-07-current-zh@2",
+        "b2-05-current-zh@2",
+        "b2-11-current-zh@2",
+        "b2-02-current-en@2",
+        "b2-05-current-en@2",
+        "b2-07-current-en@2",
+        "b2-10-current-en@2",
+        "b2-04-current-en@2",
+        "b2-03-current-en@2",
+        "b2-13-current-zh@2"
+      ],
+      "selected_rows": [
+        {
+          "key": "b2-15-current-zh@2",
+          "rank": 1,
+          "reason": "selected",
+          "selected": true,
+          "covers": true,
+          "span": [
+            0,
+            167
+          ],
+          "semantic": 0.7330957501140634,
+          "lexical": 0.25
+        },
+        {
+          "key": "b2-15-current-en@2",
+          "rank": 2,
+          "reason": "selected",
+          "selected": true,
+          "covers": true,
+          "span": [
+            0,
+            165
+          ],
+          "semantic": 0.5554751792302268,
+          "lexical": 0.25
+        }
+      ],
+      "response_state": "prepared"
+    }
+  ],
+  "replay_failures": [
+    {
+      "qid": "b2-03-u1",
+      "direction": "unanswerable",
+      "language": "en",
+      "query": "For Crescent Loom 7.2, Can an expired export be restored?",
+      "intent": null,
+      "unsupported_type": null,
+      "answerable": false,
+      "required": [],
+      "missed": [],
+      "selected": [
+        "b2-03-current-en@2",
+        "b2-03-current-zh@2"
+      ],
+      "selected_unsupported": true,
+      "strongest": 0.6992084895259685,
+      "candidates": [
+        "b2-03-current-en@2",
+        "b2-03-current-zh@2",
+        "b2-01-current-zh@2",
+        "b2-01-current-en@2",
+        "b2-05-current-zh@2",
+        "b2-05-current-en@2",
+        "b2-10-current-en@2",
+        "b2-11-current-zh@2",
+        "b2-06-current-zh@2",
+        "b2-02-current-zh@2",
+        "b2-08-current-en@2",
+        "b2-15-current-zh@2",
+        "b2-02-current-en@2",
+        "b2-07-current-en@2",
+        "b2-11-current-en@2",
+        "b2-14-current-en@2",
+        "b2-15-current-en@2",
+        "b2-08-current-zh@2",
+        "b2-07-current-zh@2",
+        "b2-12-current-zh@2"
+      ],
+      "selected_rows": [
+        {
+          "key": "b2-03-current-en@2",
+          "rank": 1,
+          "reason": "selected",
+          "selected": true,
+          "covers": true,
+          "span": [
+            0,
+            156
+          ],
+          "semantic": 0.6992084895259685,
+          "lexical": 0.6666666666666666
+        },
+        {
+          "key": "b2-03-current-zh@2",
+          "rank": 2,
+          "reason": "selected",
+          "selected": true,
+          "covers": true,
+          "span": [
+            0,
+            152
+          ],
+          "semantic": 0.6119204789579706,
+          "lexical": 0.16666666666666666
+        }
+      ],
+      "response_state": "prepared"
+    },
+    {
+      "qid": "b2-03-u2",
+      "direction": "unanswerable",
+      "language": "zh",
+      "query": "Crescent Loom 7.2，过期的导出文件可以恢复吗？",
+      "intent": null,
+      "unsupported_type": null,
+      "answerable": false,
+      "required": [],
+      "missed": [],
+      "selected": [
+        "b2-03-current-zh@2",
+        "b2-03-current-en@2"
+      ],
+      "selected_unsupported": true,
+      "strongest": 0.6991553319731314,
+      "candidates": [
+        "b2-03-current-zh@2",
+        "b2-03-current-en@2",
+        "b2-01-current-zh@2",
+        "b2-01-current-en@2",
+        "b2-05-current-zh@2",
+        "b2-11-current-zh@2",
+        "b2-06-current-zh@2",
+        "b2-12-current-zh@2",
+        "b2-11-current-en@2",
+        "b2-10-current-zh@2",
+        "b2-07-current-zh@2",
+        "b2-07-current-en@2",
+        "b2-10-current-en@2",
+        "b2-15-current-en@2",
+        "b2-12-current-en@2",
+        "b2-14-current-en@2",
+        "b2-05-current-en@2",
+        "b2-02-current-en@2",
+        "b2-14-current-zh@2",
+        "b2-15-current-zh@2"
+      ],
+      "selected_rows": [
+        {
+          "key": "b2-03-current-zh@2",
+          "rank": 1,
+          "reason": "selected",
+          "selected": true,
+          "covers": true,
+          "span": [
+            0,
+            152
+          ],
+          "semantic": 0.6991553319731314,
+          "lexical": 0.3076923076923077
+        },
+        {
+          "key": "b2-03-current-en@2",
+          "rank": 2,
+          "reason": "selected",
+          "selected": true,
+          "covers": true,
+          "span": [
+            0,
+            156
+          ],
+          "semantic": 0.6311615679243794,
+          "lexical": 0.23076923076923078
+        }
+      ],
+      "response_state": "prepared"
+    },
+    {
+      "qid": "b2-05-u1",
+      "direction": "unanswerable",
+      "language": "en",
+      "query": "For Cloudberry Forge 5.1, Can the wait be randomized?",
+      "intent": null,
+      "unsupported_type": null,
+      "answerable": false,
+      "required": [],
+      "missed": [],
+      "selected": [
+        "b2-05-current-zh@2",
+        "b2-05-current-en@2"
+      ],
+      "selected_unsupported": true,
+      "strongest": 0.7478612716617424,
+      "candidates": [
+        "b2-05-current-zh@2",
+        "b2-05-current-en@2",
+        "b2-06-current-zh@2",
+        "b2-02-current-en@2",
+        "b2-13-current-zh@2",
+        "b2-08-current-zh@2",
+        "b2-15-current-zh@2",
+        "b2-03-current-zh@2",
+        "b2-07-current-zh@2",
+        "b2-13-current-en@2",
+        "b2-15-current-en@2",
+        "b2-03-current-en@2",
+        "b2-01-current-zh@2",
+        "b2-08-current-en@2",
+        "b2-06-current-en@2",
+        "b2-12-current-zh@2",
+        "b2-09-current-zh@2",
+        "b2-10-current-en@2",
+        "b2-10-current-zh@2",
+        "b2-04-current-zh@2"
+      ],
+      "selected_rows": [
+        {
+          "key": "b2-05-current-zh@2",
+          "rank": 1,
+          "reason": "selected",
+          "selected": true,
+          "covers": true,
+          "span": [
+            0,
+            164
+          ],
+          "semantic": 0.7478612716617424,
+          "lexical": 0.2
+        },
+        {
+          "key": "b2-05-current-en@2",
+          "rank": 2,
+          "reason": "selected",
+          "selected": true,
+          "covers": true,
+          "span": [
+            0,
+            168
+          ],
+          "semantic": 0.6715596781725777,
+          "lexical": 0.8
+        }
+      ],
+      "response_state": "prepared"
+    },
+    {
+      "qid": "b2-05-u2",
+      "direction": "unanswerable",
+      "language": "zh",
+      "query": "Cloudberry Forge 5.1，等待时间可以随机化吗？",
+      "intent": null,
+      "unsupported_type": null,
+      "answerable": false,
+      "required": [],
+      "missed": [],
+      "selected": [
+        "b2-05-current-zh@2",
+        "b2-05-current-en@2"
+      ],
+      "selected_unsupported": true,
+      "strongest": 0.7867350439244456,
+      "candidates": [
+        "b2-05-current-zh@2",
+        "b2-05-current-en@2",
+        "b2-06-current-zh@2",
+        "b2-15-current-zh@2",
+        "b2-13-current-zh@2",
+        "b2-03-current-zh@2",
+        "b2-01-current-zh@2",
+        "b2-15-current-en@2",
+        "b2-08-current-zh@2",
+        "b2-02-current-en@2",
+        "b2-09-current-zh@2",
+        "b2-03-current-en@2",
+        "b2-12-current-zh@2",
+        "b2-07-current-zh@2",
+        "b2-10-current-zh@2",
+        "b2-13-current-en@2",
+        "b2-06-current-en@2",
+        "b2-04-current-zh@2",
+        "b2-12-current-en@2",
+        "b2-09-current-en@2"
+      ],
+      "selected_rows": [
+        {
+          "key": "b2-05-current-zh@2",
+          "rank": 1,
+          "reason": "selected",
+          "selected": true,
+          "covers": true,
+          "span": [
+            0,
+            164
+          ],
+          "semantic": 0.7867350439244456,
+          "lexical": 0.18181818181818182
+        },
+        {
+          "key": "b2-05-current-en@2",
+          "rank": 2,
+          "reason": "selected",
+          "selected": true,
+          "covers": true,
+          "span": [
+            0,
+            168
+          ],
+          "semantic": 0.6722498044896709,
+          "lexical": 0.2727272727272727
+        }
+      ],
+      "response_state": "prepared"
+    },
+    {
+      "qid": "b2-06-u2",
+      "direction": "unanswerable",
+      "language": "zh",
+      "query": "Parchment Kite 1.9，缓存会在设备之间保留吗？",
+      "intent": null,
+      "unsupported_type": null,
+      "answerable": false,
+      "required": [],
+      "missed": [],
+      "selected": [
+        "b2-06-current-zh@2",
+        "b2-06-current-en@2"
+      ],
+      "selected_unsupported": true,
+      "strongest": 0.6737766775465758,
+      "candidates": [
+        "b2-06-current-zh@2",
+        "b2-06-current-en@2",
+        "b2-05-current-zh@2",
+        "b2-11-current-zh@2",
+        "b2-03-current-zh@2",
+        "b2-14-current-zh@2",
+        "b2-01-current-zh@2",
+        "b2-05-current-en@2",
+        "b2-02-current-zh@2",
+        "b2-09-current-zh@2",
+        "b2-14-current-en@2",
+        "b2-09-current-en@2",
+        "b2-15-current-en@2",
+        "b2-11-current-en@2",
+        "b2-07-current-zh@2",
+        "b2-01-current-en@2",
+        "b2-07-current-en@2",
+        "b2-03-current-en@2",
+        "b2-15-current-zh@2",
+        "b2-02-current-en@2",
+        "b2-08-current-zh@2"
+      ],
+      "selected_rows": [
+        {
+          "key": "b2-06-current-zh@2",
+          "rank": 1,
+          "reason": "selected",
+          "selected": true,
+          "covers": true,
+          "span": [
+            0,
+            168
+          ],
+          "semantic": 0.6737766775465758,
+          "lexical": 0.15384615384615385
+        },
+        {
+          "key": "b2-06-current-en@2",
+          "rank": 2,
+          "reason": "selected",
+          "selected": true,
+          "covers": true,
+          "span": [
+            0,
+            164
+          ],
+          "semantic": 0.56202640367943,
+          "lexical": 0.23076923076923078
+        }
+      ],
+      "response_state": "prepared"
+    },
+    {
+      "qid": "b2-07-u2",
+      "direction": "unanswerable",
+      "language": "zh",
+      "query": "Junebug Harbor 8.4，组件可以从注册表加载吗？",
+      "intent": null,
+      "unsupported_type": null,
+      "answerable": false,
+      "required": [],
+      "missed": [],
+      "selected": [
+        "b2-07-current-zh@2",
+        "b2-07-current-en@2"
+      ],
+      "selected_unsupported": true,
+      "strongest": 0.7440995808740002,
+      "candidates": [
+        "b2-07-current-zh@2",
+        "b2-07-current-en@2",
+        "b2-12-current-en@2",
+        "b2-12-current-zh@2",
+        "b2-15-current-zh@2",
+        "b2-01-current-zh@2",
+        "b2-10-current-en@2",
+        "b2-06-current-zh@2",
+        "b2-11-current-zh@2",
+        "b2-01-current-en@2",
+        "b2-10-current-zh@2",
+        "b2-15-current-en@2",
+        "b2-06-current-en@2",
+        "b2-05-current-zh@2",
+        "b2-03-current-en@2",
+        "b2-09-current-en@2",
+        "b2-02-current-en@2",
+        "b2-02-current-zh@2",
+        "b2-09-current-zh@2",
+        "b2-11-current-en@2"
+      ],
+      "selected_rows": [
+        {
+          "key": "b2-07-current-zh@2",
+          "rank": 1,
+          "reason": "selected",
+          "selected": true,
+          "covers": true,
+          "span": [
+            0,
+            159
+          ],
+          "semantic": 0.7440995808740002,
+          "lexical": 0.16666666666666666
+        },
+        {
+          "key": "b2-07-current-en@2",
+          "rank": 2,
+          "reason": "selected",
+          "selected": true,
+          "covers": true,
+          "span": [
+            0,
+            165
+          ],
+          "semantic": 0.7208385448833579,
+          "lexical": 0.25
+        }
+      ],
+      "response_state": "prepared"
+    },
+    {
+      "qid": "b2-12-u2",
+      "direction": "unanswerable",
+      "language": "zh",
+      "query": "Moonstone Tally 5.8，用户可以自行选择每页大小吗？",
+      "intent": null,
+      "unsupported_type": null,
+      "answerable": false,
+      "required": [],
+      "missed": [],
+      "selected": [
+        "b2-12-current-zh@2",
+        "b2-12-current-en@2"
+      ],
+      "selected_unsupported": true,
+      "strongest": 0.6698172873559919,
+      "candidates": [
+        "b2-12-current-zh@2",
+        "b2-12-current-en@2",
+        "b2-10-current-zh@2",
+        "b2-06-current-zh@2",
+        "b2-09-current-zh@2",
+        "b2-06-current-en@2",
+        "b2-07-current-zh@2",
+        "b2-09-current-en@2",
+        "b2-15-current-zh@2",
+        "b2-04-current-zh@2",
+        "b2-13-current-zh@2",
+        "b2-13-current-en@2",
+        "b2-02-current-en@2",
+        "b2-04-current-en@2",
+        "b2-07-current-en@2",
+        "b2-15-current-en@2",
+        "b2-05-current-zh@2",
+        "b2-08-current-zh@2",
+        "b2-01-current-zh@2",
+        "b2-11-current-zh@2"
+      ],
+      "selected_rows": [
+        {
+          "key": "b2-12-current-zh@2",
+          "rank": 1,
+          "reason": "selected",
+          "selected": true,
+          "covers": true,
+          "span": [
+            0,
+            157
+          ],
+          "semantic": 0.6698172873559919,
+          "lexical": 0.07142857142857142
+        },
+        {
+          "key": "b2-12-current-en@2",
+          "rank": 2,
+          "reason": "selected",
+          "selected": true,
+          "covers": true,
+          "span": [
+            0,
+            151
+          ],
+          "semantic": 0.5492203258396192,
+          "lexical": 0.21428571428571427
+        }
+      ],
+      "response_state": "prepared"
+    },
+    {
+      "qid": "b2-13-q1",
+      "direction": "en_to_en",
+      "language": "en",
+      "query": "For Redwood Beacon 1.7, What is the interval between health probes?",
+      "intent": null,
+      "unsupported_type": null,
+      "answerable": true,
+      "required": [
+        "b2-13-current-en@2"
+      ],
+      "missed": [
+        {
+          "key": "b2-13-current-en@2",
+          "stage": "insufficient_relevance",
+          "hit": {
+            "key": "b2-13-current-en@2",
+            "rank": 1,
+            "reason": "insufficient_relevance",
+            "selected": false,
+            "covers": true,
+            "span": [
+              0,
+              153
+            ],
+            "semantic": 0.6559124937088346,
+            "lexical": 0.8333333333333334
+          }
+        }
+      ],
+      "selected": [],
+      "selected_unsupported": false,
+      "strongest": 0.6559124937088346,
+      "candidates": [
+        "b2-13-current-en@2",
+        "b2-13-current-zh@2",
+        "b2-09-current-zh@2",
+        "b2-09-current-en@2",
+        "b2-08-current-zh@2",
+        "b2-02-current-en@2",
+        "b2-10-current-zh@2",
+        "b2-12-current-zh@2",
+        "b2-04-current-zh@2",
+        "b2-08-current-en@2",
+        "b2-12-current-en@2",
+        "b2-06-current-zh@2",
+        "b2-04-current-en@2",
+        "b2-11-current-zh@2",
+        "b2-06-current-en@2",
+        "b2-15-current-zh@2",
+        "b2-05-current-zh@2",
+        "b2-03-current-zh@2",
+        "b2-15-current-en@2",
+        "b2-02-current-zh@2"
+      ],
+      "selected_rows": [],
+      "response_state": "insufficient_sources"
+    },
+    {
+      "qid": "b2-13-q2",
+      "direction": "en_to_zh",
+      "language": "en",
+      "query": "In Redwood Beacon 1.7, What is the interval between health probes?",
+      "intent": null,
+      "unsupported_type": null,
+      "answerable": true,
+      "required": [
+        "b2-13-current-zh@2"
+      ],
+      "missed": [
+        {
+          "key": "b2-13-current-zh@2",
+          "stage": "insufficient_relevance",
+          "hit": {
+            "key": "b2-13-current-zh@2",
+            "rank": 2,
+            "reason": "insufficient_relevance",
+            "selected": false,
+            "covers": true,
+            "span": [
+              0,
+              156
+            ],
+            "semantic": 0.6381678149625343,
+            "lexical": 0.16666666666666666
+          }
+        }
+      ],
+      "selected": [],
+      "selected_unsupported": false,
+      "strongest": 0.6504156809311432,
+      "candidates": [
+        "b2-13-current-en@2",
+        "b2-13-current-zh@2",
+        "b2-09-current-zh@2",
+        "b2-09-current-en@2",
+        "b2-02-current-en@2",
+        "b2-08-current-zh@2",
+        "b2-10-current-zh@2",
+        "b2-12-current-zh@2",
+        "b2-04-current-zh@2",
+        "b2-08-current-en@2",
+        "b2-12-current-en@2",
+        "b2-11-current-zh@2",
+        "b2-15-current-zh@2",
+        "b2-04-current-en@2",
+        "b2-06-current-zh@2",
+        "b2-02-current-zh@2",
+        "b2-06-current-en@2",
+        "b2-15-current-en@2",
+        "b2-05-current-zh@2",
+        "b2-03-current-zh@2"
+      ],
+      "selected_rows": [],
+      "response_state": "insufficient_sources"
+    },
+    {
+      "qid": "b2-14-q1",
+      "direction": "en_to_en",
+      "language": "en",
+      "query": "For Opaline Circuit 7.6, After how much data does one stream pause?",
+      "intent": null,
+      "unsupported_type": null,
+      "answerable": true,
+      "required": [
+        "b2-14-current-en@2"
+      ],
+      "missed": [
+        {
+          "key": "b2-14-current-en@2",
+          "stage": "insufficient_relevance",
+          "hit": {
+            "key": "b2-14-current-en@2",
+            "rank": 2,
+            "reason": "insufficient_relevance",
+            "selected": false,
+            "covers": true,
+            "span": [
+              0,
+              163
+            ],
+            "semantic": 0.6076757001839225,
+            "lexical": 0.75
+          }
+        }
+      ],
+      "selected": [],
+      "selected_unsupported": false,
+      "strongest": 0.6558843091335099,
+      "candidates": [
+        "b2-14-current-zh@2",
+        "b2-14-current-en@2",
+        "b2-08-current-zh@2",
+        "b2-13-current-zh@2",
+        "b2-13-current-en@2",
+        "b2-11-current-zh@2",
+        "b2-10-current-zh@2",
+        "b2-02-current-zh@2",
+        "b2-05-current-zh@2",
+        "b2-06-current-zh@2",
+        "b2-08-current-en@2",
+        "b2-02-current-en@2",
+        "b2-10-current-en@2",
+        "b2-04-current-zh@2",
+        "b2-03-current-zh@2",
+        "b2-11-current-en@2",
+        "b2-04-current-en@2",
+        "b2-09-current-zh@2",
+        "b2-01-current-zh@2",
+        "b2-01-current-en@2"
+      ],
+      "selected_rows": [],
+      "response_state": "insufficient_sources"
+    },
+    {
+      "qid": "b2-14-q2",
+      "direction": "en_to_zh",
+      "language": "en",
+      "query": "In Opaline Circuit 7.6, After how much data does one stream pause?",
+      "intent": null,
+      "unsupported_type": null,
+      "answerable": true,
+      "required": [
+        "b2-14-current-zh@2"
+      ],
+      "missed": [
+        {
+          "key": "b2-14-current-zh@2",
+          "stage": "insufficient_relevance",
+          "hit": {
+            "key": "b2-14-current-zh@2",
+            "rank": 2,
+            "reason": "insufficient_relevance",
+            "selected": false,
+            "covers": true,
+            "span": [
+              0,
+              168
+            ],
+            "semantic": 0.6164667975704712,
+            "lexical": 0.125
+          }
+        }
+      ],
+      "selected": [],
+      "selected_unsupported": false,
+      "strongest": 0.6164667975704712,
+      "candidates": [
+        "b2-14-current-en@2",
+        "b2-14-current-zh@2",
+        "b2-08-current-zh@2",
+        "b2-13-current-en@2",
+        "b2-13-current-zh@2",
+        "b2-10-current-zh@2",
+        "b2-11-current-zh@2",
+        "b2-02-current-zh@2",
+        "b2-05-current-zh@2",
+        "b2-06-current-zh@2",
+        "b2-08-current-en@2",
+        "b2-10-current-en@2",
+        "b2-02-current-en@2",
+        "b2-04-current-zh@2",
+        "b2-03-current-zh@2",
+        "b2-11-current-en@2",
+        "b2-04-current-en@2",
+        "b2-09-current-zh@2",
+        "b2-12-current-zh@2",
+        "b2-01-current-en@2"
+      ],
+      "selected_rows": [],
+      "response_state": "insufficient_sources"
+    },
+    {
+      "qid": "b2-15-u2",
+      "direction": "unanswerable",
+      "language": "zh",
+      "query": "Starling Orchard 4.9，审批人可以转交审批权限吗？",
+      "intent": null,
+      "unsupported_type": null,
+      "answerable": false,
+      "required": [],
+      "missed": [],
+      "selected": [
+        "b2-15-current-zh@2",
+        "b2-15-current-en@2"
+      ],
+      "selected_unsupported": true,
+      "strongest": 0.7330957501140634,
+      "candidates": [
+        "b2-15-current-zh@2",
+        "b2-15-current-en@2",
+        "b2-08-current-zh@2",
+        "b2-10-current-zh@2",
+        "b2-08-current-en@2",
+        "b2-09-current-zh@2",
+        "b2-12-current-zh@2",
+        "b2-12-current-en@2",
+        "b2-09-current-en@2",
+        "b2-04-current-zh@2",
+        "b2-07-current-zh@2",
+        "b2-05-current-zh@2",
+        "b2-11-current-zh@2",
+        "b2-02-current-en@2",
+        "b2-05-current-en@2",
+        "b2-07-current-en@2",
+        "b2-10-current-en@2",
+        "b2-04-current-en@2",
+        "b2-03-current-en@2",
+        "b2-13-current-zh@2"
+      ],
+      "selected_rows": [
+        {
+          "key": "b2-15-current-zh@2",
+          "rank": 1,
+          "reason": "selected",
+          "selected": true,
+          "covers": true,
+          "span": [
+            0,
+            167
+          ],
+          "semantic": 0.7330957501140634,
+          "lexical": 0.25
+        },
+        {
+          "key": "b2-15-current-en@2",
+          "rank": 2,
+          "reason": "selected",
+          "selected": true,
+          "covers": true,
+          "span": [
+            0,
+            165
+          ],
+          "semantic": 0.5554751792302268,
+          "lexical": 0.25
+        }
+      ],
+      "response_state": "prepared"
+    }
+  ],
+  "per_request_comparison_differences": []
+}

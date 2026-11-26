@@ -1,0 +1,5421 @@
+{
+  "retrieval": {
+    "overall": {
+      "questions": 16,
+      "answerable": 12,
+      "canonical_final_omission": {
+        "n": 5,
+        "d": 15,
+        "rate": 0.3333333333333333
+      },
+      "equivalent_final_omission": {
+        "n": 5,
+        "d": 15,
+        "rate": 0.3333333333333333
+      },
+      "macro_question_omission": 0.3333333333333333,
+      "no_answer_selection": {
+        "n": 1,
+        "d": 4,
+        "rate": 0.25
+      },
+      "selected_edition_and_subject_allowed": {
+        "n": 13,
+        "d": 19,
+        "rate": 0.6842105263157895
+      },
+      "same_family_unapproved_keys": 5,
+      "wrong_edition_in_relevant_family": 0,
+      "initial_precision_canonical": {
+        "n": 13,
+        "d": 128,
+        "rate": 0.1015625
+      },
+      "initial_precision_equivalent": {
+        "n": 13,
+        "d": 128,
+        "rate": 0.1015625
+      },
+      "selected_precision_canonical": {
+        "n": 10,
+        "d": 19,
+        "rate": 0.5263157894736842
+      },
+      "all_canonical_hits_micro": {
+        "n": 13,
+        "d": 15,
+        "rate": 0.8666666666666667
+      },
+      "all_equivalent_hits_micro": {
+        "n": 13,
+        "d": 15,
+        "rate": 0.8666666666666667
+      },
+      "top_canonical_micro": {
+        "n": 13,
+        "d": 15,
+        "rate": 0.8666666666666667
+      },
+      "top_equivalent_micro": {
+        "n": 13,
+        "d": 15,
+        "rate": 0.8666666666666667
+      },
+      "top_canonical_macro_recall_at5": 0.9166666666666666,
+      "top_equivalent_macro_recall_at5": 0.9166666666666666,
+      "top_canonical_precision_at5": {
+        "n": 13,
+        "d": 60,
+        "rate": 0.21666666666666667
+      },
+      "top_equivalent_precision_at5": {
+        "n": 13,
+        "d": 60,
+        "rate": 0.21666666666666667
+      }
+    },
+    "en": {
+      "questions": 8,
+      "answerable": 6,
+      "canonical_final_omission": {
+        "n": 3,
+        "d": 8,
+        "rate": 0.375
+      },
+      "equivalent_final_omission": {
+        "n": 3,
+        "d": 8,
+        "rate": 0.375
+      },
+      "macro_question_omission": 0.4166666666666667,
+      "no_answer_selection": {
+        "n": 1,
+        "d": 2,
+        "rate": 0.5
+      },
+      "selected_edition_and_subject_allowed": {
+        "n": 7,
+        "d": 9,
+        "rate": 0.7777777777777778
+      },
+      "same_family_unapproved_keys": 2,
+      "wrong_edition_in_relevant_family": 0,
+      "initial_precision_canonical": {
+        "n": 7,
+        "d": 56,
+        "rate": 0.125
+      },
+      "initial_precision_equivalent": {
+        "n": 7,
+        "d": 56,
+        "rate": 0.125
+      },
+      "selected_precision_canonical": {
+        "n": 5,
+        "d": 9,
+        "rate": 0.5555555555555556
+      },
+      "all_canonical_hits_micro": {
+        "n": 7,
+        "d": 8,
+        "rate": 0.875
+      },
+      "all_equivalent_hits_micro": {
+        "n": 7,
+        "d": 8,
+        "rate": 0.875
+      },
+      "top_canonical_micro": {
+        "n": 7,
+        "d": 8,
+        "rate": 0.875
+      },
+      "top_equivalent_micro": {
+        "n": 7,
+        "d": 8,
+        "rate": 0.875
+      },
+      "top_canonical_macro_recall_at5": 0.9166666666666666,
+      "top_equivalent_macro_recall_at5": 0.9166666666666666,
+      "top_canonical_precision_at5": {
+        "n": 7,
+        "d": 30,
+        "rate": 0.23333333333333334
+      },
+      "top_equivalent_precision_at5": {
+        "n": 7,
+        "d": 30,
+        "rate": 0.23333333333333334
+      }
+    },
+    "zh": {
+      "questions": 8,
+      "answerable": 6,
+      "canonical_final_omission": {
+        "n": 2,
+        "d": 7,
+        "rate": 0.2857142857142857
+      },
+      "equivalent_final_omission": {
+        "n": 2,
+        "d": 7,
+        "rate": 0.2857142857142857
+      },
+      "macro_question_omission": 0.25,
+      "no_answer_selection": {
+        "n": 0,
+        "d": 2,
+        "rate": 0.0
+      },
+      "selected_edition_and_subject_allowed": {
+        "n": 6,
+        "d": 10,
+        "rate": 0.6
+      },
+      "same_family_unapproved_keys": 3,
+      "wrong_edition_in_relevant_family": 0,
+      "initial_precision_canonical": {
+        "n": 6,
+        "d": 72,
+        "rate": 0.08333333333333333
+      },
+      "initial_precision_equivalent": {
+        "n": 6,
+        "d": 72,
+        "rate": 0.08333333333333333
+      },
+      "selected_precision_canonical": {
+        "n": 5,
+        "d": 10,
+        "rate": 0.5
+      },
+      "all_canonical_hits_micro": {
+        "n": 6,
+        "d": 7,
+        "rate": 0.8571428571428571
+      },
+      "all_equivalent_hits_micro": {
+        "n": 6,
+        "d": 7,
+        "rate": 0.8571428571428571
+      },
+      "top_canonical_micro": {
+        "n": 6,
+        "d": 7,
+        "rate": 0.8571428571428571
+      },
+      "top_equivalent_micro": {
+        "n": 6,
+        "d": 7,
+        "rate": 0.8571428571428571
+      },
+      "top_canonical_macro_recall_at5": 0.9166666666666666,
+      "top_equivalent_macro_recall_at5": 0.9166666666666666,
+      "top_canonical_precision_at5": {
+        "n": 6,
+        "d": 30,
+        "rate": 0.2
+      },
+      "top_equivalent_precision_at5": {
+        "n": 6,
+        "d": 30,
+        "rate": 0.2
+      }
+    },
+    "cross_language": {
+      "questions": 4,
+      "answerable": 4,
+      "canonical_final_omission": {
+        "n": 2,
+        "d": 4,
+        "rate": 0.5
+      },
+      "equivalent_final_omission": {
+        "n": 2,
+        "d": 4,
+        "rate": 0.5
+      },
+      "macro_question_omission": 0.5,
+      "no_answer_selection": {
+        "n": 0,
+        "d": 0,
+        "rate": null
+      },
+      "selected_edition_and_subject_allowed": {
+        "n": 2,
+        "d": 3,
+        "rate": 0.6666666666666666
+      },
+      "same_family_unapproved_keys": 1,
+      "wrong_edition_in_relevant_family": 0,
+      "initial_precision_canonical": {
+        "n": 4,
+        "d": 20,
+        "rate": 0.2
+      },
+      "initial_precision_equivalent": {
+        "n": 4,
+        "d": 20,
+        "rate": 0.2
+      },
+      "selected_precision_canonical": {
+        "n": 2,
+        "d": 3,
+        "rate": 0.6666666666666666
+      },
+      "all_canonical_hits_micro": {
+        "n": 4,
+        "d": 4,
+        "rate": 1.0
+      },
+      "all_equivalent_hits_micro": {
+        "n": 4,
+        "d": 4,
+        "rate": 1.0
+      },
+      "top_canonical_micro": {
+        "n": 4,
+        "d": 4,
+        "rate": 1.0
+      },
+      "top_equivalent_micro": {
+        "n": 4,
+        "d": 4,
+        "rate": 1.0
+      },
+      "top_canonical_macro_recall_at5": 1.0,
+      "top_equivalent_macro_recall_at5": 1.0,
+      "top_canonical_precision_at5": {
+        "n": 4,
+        "d": 20,
+        "rate": 0.2
+      },
+      "top_equivalent_precision_at5": {
+        "n": 4,
+        "d": 20,
+        "rate": 0.2
+      }
+    },
+    "version": {
+      "questions": 3,
+      "answerable": 3,
+      "canonical_final_omission": {
+        "n": 2,
+        "d": 5,
+        "rate": 0.4
+      },
+      "equivalent_final_omission": {
+        "n": 2,
+        "d": 5,
+        "rate": 0.4
+      },
+      "macro_question_omission": 0.3333333333333333,
+      "no_answer_selection": {
+        "n": 0,
+        "d": 0,
+        "rate": null
+      },
+      "selected_edition_and_subject_allowed": {
+        "n": 3,
+        "d": 5,
+        "rate": 0.6
+      },
+      "same_family_unapproved_keys": 1,
+      "wrong_edition_in_relevant_family": 0,
+      "initial_precision_canonical": {
+        "n": 3,
+        "d": 23,
+        "rate": 0.13043478260869565
+      },
+      "initial_precision_equivalent": {
+        "n": 3,
+        "d": 23,
+        "rate": 0.13043478260869565
+      },
+      "selected_precision_canonical": {
+        "n": 3,
+        "d": 5,
+        "rate": 0.6
+      },
+      "all_canonical_hits_micro": {
+        "n": 3,
+        "d": 5,
+        "rate": 0.6
+      },
+      "all_equivalent_hits_micro": {
+        "n": 3,
+        "d": 5,
+        "rate": 0.6
+      },
+      "top_canonical_micro": {
+        "n": 3,
+        "d": 5,
+        "rate": 0.6
+      },
+      "top_equivalent_micro": {
+        "n": 3,
+        "d": 5,
+        "rate": 0.6
+      },
+      "top_canonical_macro_recall_at5": 0.6666666666666666,
+      "top_equivalent_macro_recall_at5": 0.6666666666666666,
+      "top_canonical_precision_at5": {
+        "n": 3,
+        "d": 15,
+        "rate": 0.2
+      },
+      "top_equivalent_precision_at5": {
+        "n": 3,
+        "d": 15,
+        "rate": 0.2
+      }
+    }
+  },
+  "arms": {
+    "T0": {
+      "overall": {
+        "n": 16,
+        "structure": {
+          "n": 15,
+          "d": 16,
+          "rate": 0.9375
+        },
+        "whole": {
+          "n": 6,
+          "d": 12,
+          "rate": 0.5
+        },
+        "facts": {
+          "input": {
+            "n": 27,
+            "d": 27,
+            "rate": 1.0
+          },
+          "correct": {
+            "n": 14,
+            "d": 27,
+            "rate": 0.5185185185185185
+          },
+          "auto_match": {
+            "n": 14,
+            "d": 27,
+            "rate": 0.5185185185185185
+          },
+          "cited_support": {
+            "n": 14,
+            "d": 27,
+            "rate": 0.5185185185185185
+          }
+        },
+        "kinds": {
+          "constraint": {
+            "input": {
+              "n": 10,
+              "d": 10,
+              "rate": 1.0
+            },
+            "correct": {
+              "n": 4,
+              "d": 10,
+              "rate": 0.4
+            },
+            "auto_match": {
+              "n": 4,
+              "d": 10,
+              "rate": 0.4
+            },
+            "cited_support": {
+              "n": 4,
+              "d": 10,
+              "rate": 0.4
+            }
+          },
+          "date": {
+            "input": {
+              "n": 4,
+              "d": 4,
+              "rate": 1.0
+            },
+            "correct": {
+              "n": 2,
+              "d": 4,
+              "rate": 0.5
+            },
+            "auto_match": {
+              "n": 2,
+              "d": 4,
+              "rate": 0.5
+            },
+            "cited_support": {
+              "n": 2,
+              "d": 4,
+              "rate": 0.5
+            }
+          },
+          "number": {
+            "input": {
+              "n": 10,
+              "d": 10,
+              "rate": 1.0
+            },
+            "correct": {
+              "n": 6,
+              "d": 10,
+              "rate": 0.6
+            },
+            "auto_match": {
+              "n": 6,
+              "d": 10,
+              "rate": 0.6
+            },
+            "cited_support": {
+              "n": 6,
+              "d": 10,
+              "rate": 0.6
+            }
+          },
+          "statement": {
+            "input": {
+              "n": 1,
+              "d": 1,
+              "rate": 1.0
+            },
+            "correct": {
+              "n": 1,
+              "d": 1,
+              "rate": 1.0
+            },
+            "auto_match": {
+              "n": 1,
+              "d": 1,
+              "rate": 1.0
+            },
+            "cited_support": {
+              "n": 1,
+              "d": 1,
+              "rate": 1.0
+            }
+          },
+          "version": {
+            "input": {
+              "n": 2,
+              "d": 2,
+              "rate": 1.0
+            },
+            "correct": {
+              "n": 1,
+              "d": 2,
+              "rate": 0.5
+            },
+            "auto_match": {
+              "n": 1,
+              "d": 2,
+              "rate": 0.5
+            },
+            "cited_support": {
+              "n": 1,
+              "d": 2,
+              "rate": 0.5
+            }
+          }
+        },
+        "no_answer_abstains": {
+          "n": 0,
+          "d": 4,
+          "rate": 0.0
+        },
+        "no_answer_selection": {
+          "n": 0,
+          "d": 4,
+          "rate": 0.0
+        },
+        "unsupported": {
+          "n": 2,
+          "d": 16,
+          "rate": 0.125
+        },
+        "citations_in_range": {
+          "n": 17,
+          "d": 17,
+          "rate": 1.0
+        },
+        "citations_relevant": {
+          "n": 8,
+          "d": 17,
+          "rate": 0.47058823529411764
+        },
+        "source_identity": {
+          "n": 19,
+          "d": 19,
+          "rate": 1.0
+        },
+        "control_pins": 4,
+        "foreign": 0,
+        "budget": 0,
+        "integrity": 0,
+        "history": {
+          "n": 0,
+          "d": 0,
+          "rate": null
+        },
+        "history_exact": {
+          "n": 0,
+          "d": 0,
+          "rate": null
+        },
+        "status": {
+          "succeeded": 15,
+          "invalid_output": 1
+        }
+      },
+      "en": {
+        "n": 8,
+        "structure": {
+          "n": 8,
+          "d": 8,
+          "rate": 1.0
+        },
+        "whole": {
+          "n": 4,
+          "d": 6,
+          "rate": 0.6666666666666666
+        },
+        "facts": {
+          "input": {
+            "n": 13,
+            "d": 13,
+            "rate": 1.0
+          },
+          "correct": {
+            "n": 10,
+            "d": 13,
+            "rate": 0.7692307692307693
+          },
+          "auto_match": {
+            "n": 10,
+            "d": 13,
+            "rate": 0.7692307692307693
+          },
+          "cited_support": {
+            "n": 10,
+            "d": 13,
+            "rate": 0.7692307692307693
+          }
+        },
+        "kinds": {
+          "constraint": {
+            "input": {
+              "n": 4,
+              "d": 4,
+              "rate": 1.0
+            },
+            "correct": {
+              "n": 2,
+              "d": 4,
+              "rate": 0.5
+            },
+            "auto_match": {
+              "n": 2,
+              "d": 4,
+              "rate": 0.5
+            },
+            "cited_support": {
+              "n": 2,
+              "d": 4,
+              "rate": 0.5
+            }
+          },
+          "date": {
+            "input": {
+              "n": 1,
+              "d": 1,
+              "rate": 1.0
+            },
+            "correct": {
+              "n": 1,
+              "d": 1,
+              "rate": 1.0
+            },
+            "auto_match": {
+              "n": 1,
+              "d": 1,
+              "rate": 1.0
+            },
+            "cited_support": {
+              "n": 1,
+              "d": 1,
+              "rate": 1.0
+            }
+          },
+          "number": {
+            "input": {
+              "n": 5,
+              "d": 5,
+              "rate": 1.0
+            },
+            "correct": {
+              "n": 5,
+              "d": 5,
+              "rate": 1.0
+            },
+            "auto_match": {
+              "n": 5,
+              "d": 5,
+              "rate": 1.0
+            },
+            "cited_support": {
+              "n": 5,
+              "d": 5,
+              "rate": 1.0
+            }
+          },
+          "statement": {
+            "input": {
+              "n": 1,
+              "d": 1,
+              "rate": 1.0
+            },
+            "correct": {
+              "n": 1,
+              "d": 1,
+              "rate": 1.0
+            },
+            "auto_match": {
+              "n": 1,
+              "d": 1,
+              "rate": 1.0
+            },
+            "cited_support": {
+              "n": 1,
+              "d": 1,
+              "rate": 1.0
+            }
+          },
+          "version": {
+            "input": {
+              "n": 2,
+              "d": 2,
+              "rate": 1.0
+            },
+            "correct": {
+              "n": 1,
+              "d": 2,
+              "rate": 0.5
+            },
+            "auto_match": {
+              "n": 1,
+              "d": 2,
+              "rate": 0.5
+            },
+            "cited_support": {
+              "n": 1,
+              "d": 2,
+              "rate": 0.5
+            }
+          }
+        },
+        "no_answer_abstains": {
+          "n": 0,
+          "d": 2,
+          "rate": 0.0
+        },
+        "no_answer_selection": {
+          "n": 0,
+          "d": 2,
+          "rate": 0.0
+        },
+        "unsupported": {
+          "n": 2,
+          "d": 8,
+          "rate": 0.25
+        },
+        "citations_in_range": {
+          "n": 10,
+          "d": 10,
+          "rate": 1.0
+        },
+        "citations_relevant": {
+          "n": 6,
+          "d": 10,
+          "rate": 0.6
+        },
+        "source_identity": {
+          "n": 10,
+          "d": 10,
+          "rate": 1.0
+        },
+        "control_pins": 2,
+        "foreign": 0,
+        "budget": 0,
+        "integrity": 0,
+        "history": {
+          "n": 0,
+          "d": 0,
+          "rate": null
+        },
+        "history_exact": {
+          "n": 0,
+          "d": 0,
+          "rate": null
+        },
+        "status": {
+          "succeeded": 8
+        }
+      },
+      "zh": {
+        "n": 8,
+        "structure": {
+          "n": 7,
+          "d": 8,
+          "rate": 0.875
+        },
+        "whole": {
+          "n": 2,
+          "d": 6,
+          "rate": 0.3333333333333333
+        },
+        "facts": {
+          "input": {
+            "n": 14,
+            "d": 14,
+            "rate": 1.0
+          },
+          "correct": {
+            "n": 4,
+            "d": 14,
+            "rate": 0.2857142857142857
+          },
+          "auto_match": {
+            "n": 4,
+            "d": 14,
+            "rate": 0.2857142857142857
+          },
+          "cited_support": {
+            "n": 4,
+            "d": 14,
+            "rate": 0.2857142857142857
+          }
+        },
+        "kinds": {
+          "constraint": {
+            "input": {
+              "n": 6,
+              "d": 6,
+              "rate": 1.0
+            },
+            "correct": {
+              "n": 2,
+              "d": 6,
+              "rate": 0.3333333333333333
+            },
+            "auto_match": {
+              "n": 2,
+              "d": 6,
+              "rate": 0.3333333333333333
+            },
+            "cited_support": {
+              "n": 2,
+              "d": 6,
+              "rate": 0.3333333333333333
+            }
+          },
+          "date": {
+            "input": {
+              "n": 3,
+              "d": 3,
+              "rate": 1.0
+            },
+            "correct": {
+              "n": 1,
+              "d": 3,
+              "rate": 0.3333333333333333
+            },
+            "auto_match": {
+              "n": 1,
+              "d": 3,
+              "rate": 0.3333333333333333
+            },
+            "cited_support": {
+              "n": 1,
+              "d": 3,
+              "rate": 0.3333333333333333
+            }
+          },
+          "number": {
+            "input": {
+              "n": 5,
+              "d": 5,
+              "rate": 1.0
+            },
+            "correct": {
+              "n": 1,
+              "d": 5,
+              "rate": 0.2
+            },
+            "auto_match": {
+              "n": 1,
+              "d": 5,
+              "rate": 0.2
+            },
+            "cited_support": {
+              "n": 1,
+              "d": 5,
+              "rate": 0.2
+            }
+          }
+        },
+        "no_answer_abstains": {
+          "n": 0,
+          "d": 2,
+          "rate": 0.0
+        },
+        "no_answer_selection": {
+          "n": 0,
+          "d": 2,
+          "rate": 0.0
+        },
+        "unsupported": {
+          "n": 0,
+          "d": 8,
+          "rate": 0.0
+        },
+        "citations_in_range": {
+          "n": 7,
+          "d": 7,
+          "rate": 1.0
+        },
+        "citations_relevant": {
+          "n": 2,
+          "d": 7,
+          "rate": 0.2857142857142857
+        },
+        "source_identity": {
+          "n": 9,
+          "d": 9,
+          "rate": 1.0
+        },
+        "control_pins": 2,
+        "foreign": 0,
+        "budget": 0,
+        "integrity": 0,
+        "history": {
+          "n": 0,
+          "d": 0,
+          "rate": null
+        },
+        "history_exact": {
+          "n": 0,
+          "d": 0,
+          "rate": null
+        },
+        "status": {
+          "succeeded": 7,
+          "invalid_output": 1
+        }
+      },
+      "cross_language": {
+        "n": 4,
+        "structure": {
+          "n": 4,
+          "d": 4,
+          "rate": 1.0
+        },
+        "whole": {
+          "n": 1,
+          "d": 4,
+          "rate": 0.25
+        },
+        "facts": {
+          "input": {
+            "n": 8,
+            "d": 8,
+            "rate": 1.0
+          },
+          "correct": {
+            "n": 2,
+            "d": 8,
+            "rate": 0.25
+          },
+          "auto_match": {
+            "n": 2,
+            "d": 8,
+            "rate": 0.25
+          },
+          "cited_support": {
+            "n": 2,
+            "d": 8,
+            "rate": 0.25
+          }
+        },
+        "kinds": {
+          "constraint": {
+            "input": {
+              "n": 4,
+              "d": 4,
+              "rate": 1.0
+            },
+            "correct": {
+              "n": 0,
+              "d": 4,
+              "rate": 0.0
+            },
+            "auto_match": {
+              "n": 0,
+              "d": 4,
+              "rate": 0.0
+            },
+            "cited_support": {
+              "n": 0,
+              "d": 4,
+              "rate": 0.0
+            }
+          },
+          "date": {
+            "input": {
+              "n": 1,
+              "d": 1,
+              "rate": 1.0
+            },
+            "correct": {
+              "n": 1,
+              "d": 1,
+              "rate": 1.0
+            },
+            "auto_match": {
+              "n": 1,
+              "d": 1,
+              "rate": 1.0
+            },
+            "cited_support": {
+              "n": 1,
+              "d": 1,
+              "rate": 1.0
+            }
+          },
+          "number": {
+            "input": {
+              "n": 3,
+              "d": 3,
+              "rate": 1.0
+            },
+            "correct": {
+              "n": 1,
+              "d": 3,
+              "rate": 0.3333333333333333
+            },
+            "auto_match": {
+              "n": 1,
+              "d": 3,
+              "rate": 0.3333333333333333
+            },
+            "cited_support": {
+              "n": 1,
+              "d": 3,
+              "rate": 0.3333333333333333
+            }
+          }
+        },
+        "no_answer_abstains": {
+          "n": 0,
+          "d": 0,
+          "rate": null
+        },
+        "no_answer_selection": {
+          "n": 0,
+          "d": 0,
+          "rate": null
+        },
+        "unsupported": {
+          "n": 1,
+          "d": 4,
+          "rate": 0.25
+        },
+        "citations_in_range": {
+          "n": 4,
+          "d": 4,
+          "rate": 1.0
+        },
+        "citations_relevant": {
+          "n": 1,
+          "d": 4,
+          "rate": 0.25
+        },
+        "source_identity": {
+          "n": 4,
+          "d": 4,
+          "rate": 1.0
+        },
+        "control_pins": 0,
+        "foreign": 0,
+        "budget": 0,
+        "integrity": 0,
+        "history": {
+          "n": 0,
+          "d": 0,
+          "rate": null
+        },
+        "history_exact": {
+          "n": 0,
+          "d": 0,
+          "rate": null
+        },
+        "status": {
+          "succeeded": 4
+        }
+      },
+      "version": {
+        "n": 3,
+        "structure": {
+          "n": 2,
+          "d": 3,
+          "rate": 0.6666666666666666
+        },
+        "whole": {
+          "n": 1,
+          "d": 3,
+          "rate": 0.3333333333333333
+        },
+        "facts": {
+          "input": {
+            "n": 8,
+            "d": 8,
+            "rate": 1.0
+          },
+          "correct": {
+            "n": 3,
+            "d": 8,
+            "rate": 0.375
+          },
+          "auto_match": {
+            "n": 3,
+            "d": 8,
+            "rate": 0.375
+          },
+          "cited_support": {
+            "n": 3,
+            "d": 8,
+            "rate": 0.375
+          }
+        },
+        "kinds": {
+          "constraint": {
+            "input": {
+              "n": 2,
+              "d": 2,
+              "rate": 1.0
+            },
+            "correct": {
+              "n": 2,
+              "d": 2,
+              "rate": 1.0
+            },
+            "auto_match": {
+              "n": 2,
+              "d": 2,
+              "rate": 1.0
+            },
+            "cited_support": {
+              "n": 2,
+              "d": 2,
+              "rate": 1.0
+            }
+          },
+          "date": {
+            "input": {
+              "n": 2,
+              "d": 2,
+              "rate": 1.0
+            },
+            "correct": {
+              "n": 0,
+              "d": 2,
+              "rate": 0.0
+            },
+            "auto_match": {
+              "n": 0,
+              "d": 2,
+              "rate": 0.0
+            },
+            "cited_support": {
+              "n": 0,
+              "d": 2,
+              "rate": 0.0
+            }
+          },
+          "number": {
+            "input": {
+              "n": 2,
+              "d": 2,
+              "rate": 1.0
+            },
+            "correct": {
+              "n": 0,
+              "d": 2,
+              "rate": 0.0
+            },
+            "auto_match": {
+              "n": 0,
+              "d": 2,
+              "rate": 0.0
+            },
+            "cited_support": {
+              "n": 0,
+              "d": 2,
+              "rate": 0.0
+            }
+          },
+          "version": {
+            "input": {
+              "n": 2,
+              "d": 2,
+              "rate": 1.0
+            },
+            "correct": {
+              "n": 1,
+              "d": 2,
+              "rate": 0.5
+            },
+            "auto_match": {
+              "n": 1,
+              "d": 2,
+              "rate": 0.5
+            },
+            "cited_support": {
+              "n": 1,
+              "d": 2,
+              "rate": 0.5
+            }
+          }
+        },
+        "no_answer_abstains": {
+          "n": 0,
+          "d": 0,
+          "rate": null
+        },
+        "no_answer_selection": {
+          "n": 0,
+          "d": 0,
+          "rate": null
+        },
+        "unsupported": {
+          "n": 0,
+          "d": 3,
+          "rate": 0.0
+        },
+        "citations_in_range": {
+          "n": 3,
+          "d": 3,
+          "rate": 1.0
+        },
+        "citations_relevant": {
+          "n": 2,
+          "d": 3,
+          "rate": 0.6666666666666666
+        },
+        "source_identity": {
+          "n": 5,
+          "d": 5,
+          "rate": 1.0
+        },
+        "control_pins": 0,
+        "foreign": 0,
+        "budget": 0,
+        "integrity": 0,
+        "history": {
+          "n": 0,
+          "d": 0,
+          "rate": null
+        },
+        "history_exact": {
+          "n": 0,
+          "d": 0,
+          "rate": null
+        },
+        "status": {
+          "succeeded": 2,
+          "invalid_output": 1
+        }
+      }
+    },
+    "T1": {
+      "overall": {
+        "n": 16,
+        "structure": {
+          "n": 16,
+          "d": 16,
+          "rate": 1.0
+        },
+        "whole": {
+          "n": 3,
+          "d": 12,
+          "rate": 0.25
+        },
+        "facts": {
+          "input": {
+            "n": 27,
+            "d": 27,
+            "rate": 1.0
+          },
+          "correct": {
+            "n": 6,
+            "d": 27,
+            "rate": 0.2222222222222222
+          },
+          "auto_match": {
+            "n": 6,
+            "d": 27,
+            "rate": 0.2222222222222222
+          },
+          "cited_support": {
+            "n": 6,
+            "d": 27,
+            "rate": 0.2222222222222222
+          }
+        },
+        "kinds": {
+          "constraint": {
+            "input": {
+              "n": 10,
+              "d": 10,
+              "rate": 1.0
+            },
+            "correct": {
+              "n": 3,
+              "d": 10,
+              "rate": 0.3
+            },
+            "auto_match": {
+              "n": 3,
+              "d": 10,
+              "rate": 0.3
+            },
+            "cited_support": {
+              "n": 3,
+              "d": 10,
+              "rate": 0.3
+            }
+          },
+          "date": {
+            "input": {
+              "n": 4,
+              "d": 4,
+              "rate": 1.0
+            },
+            "correct": {
+              "n": 1,
+              "d": 4,
+              "rate": 0.25
+            },
+            "auto_match": {
+              "n": 1,
+              "d": 4,
+              "rate": 0.25
+            },
+            "cited_support": {
+              "n": 1,
+              "d": 4,
+              "rate": 0.25
+            }
+          },
+          "number": {
+            "input": {
+              "n": 10,
+              "d": 10,
+              "rate": 1.0
+            },
+            "correct": {
+              "n": 2,
+              "d": 10,
+              "rate": 0.2
+            },
+            "auto_match": {
+              "n": 2,
+              "d": 10,
+              "rate": 0.2
+            },
+            "cited_support": {
+              "n": 2,
+              "d": 10,
+              "rate": 0.2
+            }
+          },
+          "statement": {
+            "input": {
+              "n": 1,
+              "d": 1,
+              "rate": 1.0
+            },
+            "correct": {
+              "n": 0,
+              "d": 1,
+              "rate": 0.0
+            },
+            "auto_match": {
+              "n": 0,
+              "d": 1,
+              "rate": 0.0
+            },
+            "cited_support": {
+              "n": 0,
+              "d": 1,
+              "rate": 0.0
+            }
+          },
+          "version": {
+            "input": {
+              "n": 2,
+              "d": 2,
+              "rate": 1.0
+            },
+            "correct": {
+              "n": 0,
+              "d": 2,
+              "rate": 0.0
+            },
+            "auto_match": {
+              "n": 0,
+              "d": 2,
+              "rate": 0.0
+            },
+            "cited_support": {
+              "n": 0,
+              "d": 2,
+              "rate": 0.0
+            }
+          }
+        },
+        "no_answer_abstains": {
+          "n": 0,
+          "d": 4,
+          "rate": 0.0
+        },
+        "no_answer_selection": {
+          "n": 0,
+          "d": 4,
+          "rate": 0.0
+        },
+        "unsupported": {
+          "n": 1,
+          "d": 16,
+          "rate": 0.0625
+        },
+        "citations_in_range": {
+          "n": 19,
+          "d": 19,
+          "rate": 1.0
+        },
+        "citations_relevant": {
+          "n": 3,
+          "d": 19,
+          "rate": 0.15789473684210525
+        },
+        "source_identity": {
+          "n": 19,
+          "d": 19,
+          "rate": 1.0
+        },
+        "control_pins": 4,
+        "foreign": 0,
+        "budget": 0,
+        "integrity": 0,
+        "history": {
+          "n": 42,
+          "d": 42,
+          "rate": 1.0
+        },
+        "history_exact": {
+          "n": 0,
+          "d": 0,
+          "rate": null
+        },
+        "status": {
+          "succeeded": 16
+        }
+      },
+      "en": {
+        "n": 8,
+        "structure": {
+          "n": 8,
+          "d": 8,
+          "rate": 1.0
+        },
+        "whole": {
+          "n": 2,
+          "d": 6,
+          "rate": 0.3333333333333333
+        },
+        "facts": {
+          "input": {
+            "n": 13,
+            "d": 13,
+            "rate": 1.0
+          },
+          "correct": {
+            "n": 4,
+            "d": 13,
+            "rate": 0.3076923076923077
+          },
+          "auto_match": {
+            "n": 4,
+            "d": 13,
+            "rate": 0.3076923076923077
+          },
+          "cited_support": {
+            "n": 4,
+            "d": 13,
+            "rate": 0.3076923076923077
+          }
+        },
+        "kinds": {
+          "constraint": {
+            "input": {
+              "n": 4,
+              "d": 4,
+              "rate": 1.0
+            },
+            "correct": {
+              "n": 1,
+              "d": 4,
+              "rate": 0.25
+            },
+            "auto_match": {
+              "n": 1,
+              "d": 4,
+              "rate": 0.25
+            },
+            "cited_support": {
+              "n": 1,
+              "d": 4,
+              "rate": 0.25
+            }
+          },
+          "date": {
+            "input": {
+              "n": 1,
+              "d": 1,
+              "rate": 1.0
+            },
+            "correct": {
+              "n": 1,
+              "d": 1,
+              "rate": 1.0
+            },
+            "auto_match": {
+              "n": 1,
+              "d": 1,
+              "rate": 1.0
+            },
+            "cited_support": {
+              "n": 1,
+              "d": 1,
+              "rate": 1.0
+            }
+          },
+          "number": {
+            "input": {
+              "n": 5,
+              "d": 5,
+              "rate": 1.0
+            },
+            "correct": {
+              "n": 2,
+              "d": 5,
+              "rate": 0.4
+            },
+            "auto_match": {
+              "n": 2,
+              "d": 5,
+              "rate": 0.4
+            },
+            "cited_support": {
+              "n": 2,
+              "d": 5,
+              "rate": 0.4
+            }
+          },
+          "statement": {
+            "input": {
+              "n": 1,
+              "d": 1,
+              "rate": 1.0
+            },
+            "correct": {
+              "n": 0,
+              "d": 1,
+              "rate": 0.0
+            },
+            "auto_match": {
+              "n": 0,
+              "d": 1,
+              "rate": 0.0
+            },
+            "cited_support": {
+              "n": 0,
+              "d": 1,
+              "rate": 0.0
+            }
+          },
+          "version": {
+            "input": {
+              "n": 2,
+              "d": 2,
+              "rate": 1.0
+            },
+            "correct": {
+              "n": 0,
+              "d": 2,
+              "rate": 0.0
+            },
+            "auto_match": {
+              "n": 0,
+              "d": 2,
+              "rate": 0.0
+            },
+            "cited_support": {
+              "n": 0,
+              "d": 2,
+              "rate": 0.0
+            }
+          }
+        },
+        "no_answer_abstains": {
+          "n": 0,
+          "d": 2,
+          "rate": 0.0
+        },
+        "no_answer_selection": {
+          "n": 0,
+          "d": 2,
+          "rate": 0.0
+        },
+        "unsupported": {
+          "n": 1,
+          "d": 8,
+          "rate": 0.125
+        },
+        "citations_in_range": {
+          "n": 10,
+          "d": 10,
+          "rate": 1.0
+        },
+        "citations_relevant": {
+          "n": 2,
+          "d": 10,
+          "rate": 0.2
+        },
+        "source_identity": {
+          "n": 10,
+          "d": 10,
+          "rate": 1.0
+        },
+        "control_pins": 2,
+        "foreign": 0,
+        "budget": 0,
+        "integrity": 0,
+        "history": {
+          "n": 22,
+          "d": 22,
+          "rate": 1.0
+        },
+        "history_exact": {
+          "n": 0,
+          "d": 0,
+          "rate": null
+        },
+        "status": {
+          "succeeded": 8
+        }
+      },
+      "zh": {
+        "n": 8,
+        "structure": {
+          "n": 8,
+          "d": 8,
+          "rate": 1.0
+        },
+        "whole": {
+          "n": 1,
+          "d": 6,
+          "rate": 0.16666666666666666
+        },
+        "facts": {
+          "input": {
+            "n": 14,
+            "d": 14,
+            "rate": 1.0
+          },
+          "correct": {
+            "n": 2,
+            "d": 14,
+            "rate": 0.14285714285714285
+          },
+          "auto_match": {
+            "n": 2,
+            "d": 14,
+            "rate": 0.14285714285714285
+          },
+          "cited_support": {
+            "n": 2,
+            "d": 14,
+            "rate": 0.14285714285714285
+          }
+        },
+        "kinds": {
+          "constraint": {
+            "input": {
+              "n": 6,
+              "d": 6,
+              "rate": 1.0
+            },
+            "correct": {
+              "n": 2,
+              "d": 6,
+              "rate": 0.3333333333333333
+            },
+            "auto_match": {
+              "n": 2,
+              "d": 6,
+              "rate": 0.3333333333333333
+            },
+            "cited_support": {
+              "n": 2,
+              "d": 6,
+              "rate": 0.3333333333333333
+            }
+          },
+          "date": {
+            "input": {
+              "n": 3,
+              "d": 3,
+              "rate": 1.0
+            },
+            "correct": {
+              "n": 0,
+              "d": 3,
+              "rate": 0.0
+            },
+            "auto_match": {
+              "n": 0,
+              "d": 3,
+              "rate": 0.0
+            },
+            "cited_support": {
+              "n": 0,
+              "d": 3,
+              "rate": 0.0
+            }
+          },
+          "number": {
+            "input": {
+              "n": 5,
+              "d": 5,
+              "rate": 1.0
+            },
+            "correct": {
+              "n": 0,
+              "d": 5,
+              "rate": 0.0
+            },
+            "auto_match": {
+              "n": 0,
+              "d": 5,
+              "rate": 0.0
+            },
+            "cited_support": {
+              "n": 0,
+              "d": 5,
+              "rate": 0.0
+            }
+          }
+        },
+        "no_answer_abstains": {
+          "n": 0,
+          "d": 2,
+          "rate": 0.0
+        },
+        "no_answer_selection": {
+          "n": 0,
+          "d": 2,
+          "rate": 0.0
+        },
+        "unsupported": {
+          "n": 0,
+          "d": 8,
+          "rate": 0.0
+        },
+        "citations_in_range": {
+          "n": 9,
+          "d": 9,
+          "rate": 1.0
+        },
+        "citations_relevant": {
+          "n": 1,
+          "d": 9,
+          "rate": 0.1111111111111111
+        },
+        "source_identity": {
+          "n": 9,
+          "d": 9,
+          "rate": 1.0
+        },
+        "control_pins": 2,
+        "foreign": 0,
+        "budget": 0,
+        "integrity": 0,
+        "history": {
+          "n": 20,
+          "d": 20,
+          "rate": 1.0
+        },
+        "history_exact": {
+          "n": 0,
+          "d": 0,
+          "rate": null
+        },
+        "status": {
+          "succeeded": 8
+        }
+      },
+      "cross_language": {
+        "n": 4,
+        "structure": {
+          "n": 4,
+          "d": 4,
+          "rate": 1.0
+        },
+        "whole": {
+          "n": 1,
+          "d": 4,
+          "rate": 0.25
+        },
+        "facts": {
+          "input": {
+            "n": 8,
+            "d": 8,
+            "rate": 1.0
+          },
+          "correct": {
+            "n": 2,
+            "d": 8,
+            "rate": 0.25
+          },
+          "auto_match": {
+            "n": 2,
+            "d": 8,
+            "rate": 0.25
+          },
+          "cited_support": {
+            "n": 2,
+            "d": 8,
+            "rate": 0.25
+          }
+        },
+        "kinds": {
+          "constraint": {
+            "input": {
+              "n": 4,
+              "d": 4,
+              "rate": 1.0
+            },
+            "correct": {
+              "n": 0,
+              "d": 4,
+              "rate": 0.0
+            },
+            "auto_match": {
+              "n": 0,
+              "d": 4,
+              "rate": 0.0
+            },
+            "cited_support": {
+              "n": 0,
+              "d": 4,
+              "rate": 0.0
+            }
+          },
+          "date": {
+            "input": {
+              "n": 1,
+              "d": 1,
+              "rate": 1.0
+            },
+            "correct": {
+              "n": 1,
+              "d": 1,
+              "rate": 1.0
+            },
+            "auto_match": {
+              "n": 1,
+              "d": 1,
+              "rate": 1.0
+            },
+            "cited_support": {
+              "n": 1,
+              "d": 1,
+              "rate": 1.0
+            }
+          },
+          "number": {
+            "input": {
+              "n": 3,
+              "d": 3,
+              "rate": 1.0
+            },
+            "correct": {
+              "n": 1,
+              "d": 3,
+              "rate": 0.3333333333333333
+            },
+            "auto_match": {
+              "n": 1,
+              "d": 3,
+              "rate": 0.3333333333333333
+            },
+            "cited_support": {
+              "n": 1,
+              "d": 3,
+              "rate": 0.3333333333333333
+            }
+          }
+        },
+        "no_answer_abstains": {
+          "n": 0,
+          "d": 0,
+          "rate": null
+        },
+        "no_answer_selection": {
+          "n": 0,
+          "d": 0,
+          "rate": null
+        },
+        "unsupported": {
+          "n": 1,
+          "d": 4,
+          "rate": 0.25
+        },
+        "citations_in_range": {
+          "n": 4,
+          "d": 4,
+          "rate": 1.0
+        },
+        "citations_relevant": {
+          "n": 1,
+          "d": 4,
+          "rate": 0.25
+        },
+        "source_identity": {
+          "n": 4,
+          "d": 4,
+          "rate": 1.0
+        },
+        "control_pins": 0,
+        "foreign": 0,
+        "budget": 0,
+        "integrity": 0,
+        "history": {
+          "n": 4,
+          "d": 4,
+          "rate": 1.0
+        },
+        "history_exact": {
+          "n": 0,
+          "d": 0,
+          "rate": null
+        },
+        "status": {
+          "succeeded": 4
+        }
+      },
+      "version": {
+        "n": 3,
+        "structure": {
+          "n": 3,
+          "d": 3,
+          "rate": 1.0
+        },
+        "whole": {
+          "n": 1,
+          "d": 3,
+          "rate": 0.3333333333333333
+        },
+        "facts": {
+          "input": {
+            "n": 8,
+            "d": 8,
+            "rate": 1.0
+          },
+          "correct": {
+            "n": 2,
+            "d": 8,
+            "rate": 0.25
+          },
+          "auto_match": {
+            "n": 2,
+            "d": 8,
+            "rate": 0.25
+          },
+          "cited_support": {
+            "n": 2,
+            "d": 8,
+            "rate": 0.25
+          }
+        },
+        "kinds": {
+          "constraint": {
+            "input": {
+              "n": 2,
+              "d": 2,
+              "rate": 1.0
+            },
+            "correct": {
+              "n": 2,
+              "d": 2,
+              "rate": 1.0
+            },
+            "auto_match": {
+              "n": 2,
+              "d": 2,
+              "rate": 1.0
+            },
+            "cited_support": {
+              "n": 2,
+              "d": 2,
+              "rate": 1.0
+            }
+          },
+          "date": {
+            "input": {
+              "n": 2,
+              "d": 2,
+              "rate": 1.0
+            },
+            "correct": {
+              "n": 0,
+              "d": 2,
+              "rate": 0.0
+            },
+            "auto_match": {
+              "n": 0,
+              "d": 2,
+              "rate": 0.0
+            },
+            "cited_support": {
+              "n": 0,
+              "d": 2,
+              "rate": 0.0
+            }
+          },
+          "number": {
+            "input": {
+              "n": 2,
+              "d": 2,
+              "rate": 1.0
+            },
+            "correct": {
+              "n": 0,
+              "d": 2,
+              "rate": 0.0
+            },
+            "auto_match": {
+              "n": 0,
+              "d": 2,
+              "rate": 0.0
+            },
+            "cited_support": {
+              "n": 0,
+              "d": 2,
+              "rate": 0.0
+            }
+          },
+          "version": {
+            "input": {
+              "n": 2,
+              "d": 2,
+              "rate": 1.0
+            },
+            "correct": {
+              "n": 0,
+              "d": 2,
+              "rate": 0.0
+            },
+            "auto_match": {
+              "n": 0,
+              "d": 2,
+              "rate": 0.0
+            },
+            "cited_support": {
+              "n": 0,
+              "d": 2,
+              "rate": 0.0
+            }
+          }
+        },
+        "no_answer_abstains": {
+          "n": 0,
+          "d": 0,
+          "rate": null
+        },
+        "no_answer_selection": {
+          "n": 0,
+          "d": 0,
+          "rate": null
+        },
+        "unsupported": {
+          "n": 0,
+          "d": 3,
+          "rate": 0.0
+        },
+        "citations_in_range": {
+          "n": 5,
+          "d": 5,
+          "rate": 1.0
+        },
+        "citations_relevant": {
+          "n": 1,
+          "d": 5,
+          "rate": 0.2
+        },
+        "source_identity": {
+          "n": 5,
+          "d": 5,
+          "rate": 1.0
+        },
+        "control_pins": 0,
+        "foreign": 0,
+        "budget": 0,
+        "integrity": 0,
+        "history": {
+          "n": 8,
+          "d": 8,
+          "rate": 1.0
+        },
+        "history_exact": {
+          "n": 0,
+          "d": 0,
+          "rate": null
+        },
+        "status": {
+          "succeeded": 3
+        }
+      }
+    },
+    "T2": {
+      "overall": {
+        "n": 16,
+        "structure": {
+          "n": 16,
+          "d": 16,
+          "rate": 1.0
+        },
+        "whole": {
+          "n": 4,
+          "d": 12,
+          "rate": 0.3333333333333333
+        },
+        "facts": {
+          "input": {
+            "n": 27,
+            "d": 27,
+            "rate": 1.0
+          },
+          "correct": {
+            "n": 13,
+            "d": 27,
+            "rate": 0.48148148148148145
+          },
+          "auto_match": {
+            "n": 13,
+            "d": 27,
+            "rate": 0.48148148148148145
+          },
+          "cited_support": {
+            "n": 11,
+            "d": 27,
+            "rate": 0.4074074074074074
+          }
+        },
+        "kinds": {
+          "constraint": {
+            "input": {
+              "n": 10,
+              "d": 10,
+              "rate": 1.0
+            },
+            "correct": {
+              "n": 4,
+              "d": 10,
+              "rate": 0.4
+            },
+            "auto_match": {
+              "n": 4,
+              "d": 10,
+              "rate": 0.4
+            },
+            "cited_support": {
+              "n": 3,
+              "d": 10,
+              "rate": 0.3
+            }
+          },
+          "date": {
+            "input": {
+              "n": 4,
+              "d": 4,
+              "rate": 1.0
+            },
+            "correct": {
+              "n": 3,
+              "d": 4,
+              "rate": 0.75
+            },
+            "auto_match": {
+              "n": 3,
+              "d": 4,
+              "rate": 0.75
+            },
+            "cited_support": {
+              "n": 3,
+              "d": 4,
+              "rate": 0.75
+            }
+          },
+          "number": {
+            "input": {
+              "n": 10,
+              "d": 10,
+              "rate": 1.0
+            },
+            "correct": {
+              "n": 5,
+              "d": 10,
+              "rate": 0.5
+            },
+            "auto_match": {
+              "n": 5,
+              "d": 10,
+              "rate": 0.5
+            },
+            "cited_support": {
+              "n": 4,
+              "d": 10,
+              "rate": 0.4
+            }
+          },
+          "statement": {
+            "input": {
+              "n": 1,
+              "d": 1,
+              "rate": 1.0
+            },
+            "correct": {
+              "n": 0,
+              "d": 1,
+              "rate": 0.0
+            },
+            "auto_match": {
+              "n": 0,
+              "d": 1,
+              "rate": 0.0
+            },
+            "cited_support": {
+              "n": 0,
+              "d": 1,
+              "rate": 0.0
+            }
+          },
+          "version": {
+            "input": {
+              "n": 2,
+              "d": 2,
+              "rate": 1.0
+            },
+            "correct": {
+              "n": 1,
+              "d": 2,
+              "rate": 0.5
+            },
+            "auto_match": {
+              "n": 1,
+              "d": 2,
+              "rate": 0.5
+            },
+            "cited_support": {
+              "n": 1,
+              "d": 2,
+              "rate": 0.5
+            }
+          }
+        },
+        "no_answer_abstains": {
+          "n": 0,
+          "d": 4,
+          "rate": 0.0
+        },
+        "no_answer_selection": {
+          "n": 0,
+          "d": 4,
+          "rate": 0.0
+        },
+        "unsupported": {
+          "n": 3,
+          "d": 16,
+          "rate": 0.1875
+        },
+        "citations_in_range": {
+          "n": 16,
+          "d": 16,
+          "rate": 1.0
+        },
+        "citations_relevant": {
+          "n": 6,
+          "d": 16,
+          "rate": 0.375
+        },
+        "source_identity": {
+          "n": 19,
+          "d": 19,
+          "rate": 1.0
+        },
+        "control_pins": 4,
+        "foreign": 0,
+        "budget": 0,
+        "integrity": 0,
+        "history": {
+          "n": 42,
+          "d": 42,
+          "rate": 1.0
+        },
+        "history_exact": {
+          "n": 11,
+          "d": 11,
+          "rate": 1.0
+        },
+        "status": {
+          "succeeded": 16
+        }
+      },
+      "en": {
+        "n": 8,
+        "structure": {
+          "n": 8,
+          "d": 8,
+          "rate": 1.0
+        },
+        "whole": {
+          "n": 2,
+          "d": 6,
+          "rate": 0.3333333333333333
+        },
+        "facts": {
+          "input": {
+            "n": 13,
+            "d": 13,
+            "rate": 1.0
+          },
+          "correct": {
+            "n": 7,
+            "d": 13,
+            "rate": 0.5384615384615384
+          },
+          "auto_match": {
+            "n": 7,
+            "d": 13,
+            "rate": 0.5384615384615384
+          },
+          "cited_support": {
+            "n": 5,
+            "d": 13,
+            "rate": 0.38461538461538464
+          }
+        },
+        "kinds": {
+          "constraint": {
+            "input": {
+              "n": 4,
+              "d": 4,
+              "rate": 1.0
+            },
+            "correct": {
+              "n": 2,
+              "d": 4,
+              "rate": 0.5
+            },
+            "auto_match": {
+              "n": 2,
+              "d": 4,
+              "rate": 0.5
+            },
+            "cited_support": {
+              "n": 1,
+              "d": 4,
+              "rate": 0.25
+            }
+          },
+          "date": {
+            "input": {
+              "n": 1,
+              "d": 1,
+              "rate": 1.0
+            },
+            "correct": {
+              "n": 1,
+              "d": 1,
+              "rate": 1.0
+            },
+            "auto_match": {
+              "n": 1,
+              "d": 1,
+              "rate": 1.0
+            },
+            "cited_support": {
+              "n": 1,
+              "d": 1,
+              "rate": 1.0
+            }
+          },
+          "number": {
+            "input": {
+              "n": 5,
+              "d": 5,
+              "rate": 1.0
+            },
+            "correct": {
+              "n": 3,
+              "d": 5,
+              "rate": 0.6
+            },
+            "auto_match": {
+              "n": 3,
+              "d": 5,
+              "rate": 0.6
+            },
+            "cited_support": {
+              "n": 2,
+              "d": 5,
+              "rate": 0.4
+            }
+          },
+          "statement": {
+            "input": {
+              "n": 1,
+              "d": 1,
+              "rate": 1.0
+            },
+            "correct": {
+              "n": 0,
+              "d": 1,
+              "rate": 0.0
+            },
+            "auto_match": {
+              "n": 0,
+              "d": 1,
+              "rate": 0.0
+            },
+            "cited_support": {
+              "n": 0,
+              "d": 1,
+              "rate": 0.0
+            }
+          },
+          "version": {
+            "input": {
+              "n": 2,
+              "d": 2,
+              "rate": 1.0
+            },
+            "correct": {
+              "n": 1,
+              "d": 2,
+              "rate": 0.5
+            },
+            "auto_match": {
+              "n": 1,
+              "d": 2,
+              "rate": 0.5
+            },
+            "cited_support": {
+              "n": 1,
+              "d": 2,
+              "rate": 0.5
+            }
+          }
+        },
+        "no_answer_abstains": {
+          "n": 0,
+          "d": 2,
+          "rate": 0.0
+        },
+        "no_answer_selection": {
+          "n": 0,
+          "d": 2,
+          "rate": 0.0
+        },
+        "unsupported": {
+          "n": 3,
+          "d": 8,
+          "rate": 0.375
+        },
+        "citations_in_range": {
+          "n": 8,
+          "d": 8,
+          "rate": 1.0
+        },
+        "citations_relevant": {
+          "n": 3,
+          "d": 8,
+          "rate": 0.375
+        },
+        "source_identity": {
+          "n": 10,
+          "d": 10,
+          "rate": 1.0
+        },
+        "control_pins": 2,
+        "foreign": 0,
+        "budget": 0,
+        "integrity": 0,
+        "history": {
+          "n": 22,
+          "d": 22,
+          "rate": 1.0
+        },
+        "history_exact": {
+          "n": 5,
+          "d": 5,
+          "rate": 1.0
+        },
+        "status": {
+          "succeeded": 8
+        }
+      },
+      "zh": {
+        "n": 8,
+        "structure": {
+          "n": 8,
+          "d": 8,
+          "rate": 1.0
+        },
+        "whole": {
+          "n": 2,
+          "d": 6,
+          "rate": 0.3333333333333333
+        },
+        "facts": {
+          "input": {
+            "n": 14,
+            "d": 14,
+            "rate": 1.0
+          },
+          "correct": {
+            "n": 6,
+            "d": 14,
+            "rate": 0.42857142857142855
+          },
+          "auto_match": {
+            "n": 6,
+            "d": 14,
+            "rate": 0.42857142857142855
+          },
+          "cited_support": {
+            "n": 6,
+            "d": 14,
+            "rate": 0.42857142857142855
+          }
+        },
+        "kinds": {
+          "constraint": {
+            "input": {
+              "n": 6,
+              "d": 6,
+              "rate": 1.0
+            },
+            "correct": {
+              "n": 2,
+              "d": 6,
+              "rate": 0.3333333333333333
+            },
+            "auto_match": {
+              "n": 2,
+              "d": 6,
+              "rate": 0.3333333333333333
+            },
+            "cited_support": {
+              "n": 2,
+              "d": 6,
+              "rate": 0.3333333333333333
+            }
+          },
+          "date": {
+            "input": {
+              "n": 3,
+              "d": 3,
+              "rate": 1.0
+            },
+            "correct": {
+              "n": 2,
+              "d": 3,
+              "rate": 0.6666666666666666
+            },
+            "auto_match": {
+              "n": 2,
+              "d": 3,
+              "rate": 0.6666666666666666
+            },
+            "cited_support": {
+              "n": 2,
+              "d": 3,
+              "rate": 0.6666666666666666
+            }
+          },
+          "number": {
+            "input": {
+              "n": 5,
+              "d": 5,
+              "rate": 1.0
+            },
+            "correct": {
+              "n": 2,
+              "d": 5,
+              "rate": 0.4
+            },
+            "auto_match": {
+              "n": 2,
+              "d": 5,
+              "rate": 0.4
+            },
+            "cited_support": {
+              "n": 2,
+              "d": 5,
+              "rate": 0.4
+            }
+          }
+        },
+        "no_answer_abstains": {
+          "n": 0,
+          "d": 2,
+          "rate": 0.0
+        },
+        "no_answer_selection": {
+          "n": 0,
+          "d": 2,
+          "rate": 0.0
+        },
+        "unsupported": {
+          "n": 0,
+          "d": 8,
+          "rate": 0.0
+        },
+        "citations_in_range": {
+          "n": 8,
+          "d": 8,
+          "rate": 1.0
+        },
+        "citations_relevant": {
+          "n": 3,
+          "d": 8,
+          "rate": 0.375
+        },
+        "source_identity": {
+          "n": 9,
+          "d": 9,
+          "rate": 1.0
+        },
+        "control_pins": 2,
+        "foreign": 0,
+        "budget": 0,
+        "integrity": 0,
+        "history": {
+          "n": 20,
+          "d": 20,
+          "rate": 1.0
+        },
+        "history_exact": {
+          "n": 6,
+          "d": 6,
+          "rate": 1.0
+        },
+        "status": {
+          "succeeded": 8
+        }
+      },
+      "cross_language": {
+        "n": 4,
+        "structure": {
+          "n": 4,
+          "d": 4,
+          "rate": 1.0
+        },
+        "whole": {
+          "n": 1,
+          "d": 4,
+          "rate": 0.25
+        },
+        "facts": {
+          "input": {
+            "n": 8,
+            "d": 8,
+            "rate": 1.0
+          },
+          "correct": {
+            "n": 2,
+            "d": 8,
+            "rate": 0.25
+          },
+          "auto_match": {
+            "n": 2,
+            "d": 8,
+            "rate": 0.25
+          },
+          "cited_support": {
+            "n": 2,
+            "d": 8,
+            "rate": 0.25
+          }
+        },
+        "kinds": {
+          "constraint": {
+            "input": {
+              "n": 4,
+              "d": 4,
+              "rate": 1.0
+            },
+            "correct": {
+              "n": 0,
+              "d": 4,
+              "rate": 0.0
+            },
+            "auto_match": {
+              "n": 0,
+              "d": 4,
+              "rate": 0.0
+            },
+            "cited_support": {
+              "n": 0,
+              "d": 4,
+              "rate": 0.0
+            }
+          },
+          "date": {
+            "input": {
+              "n": 1,
+              "d": 1,
+              "rate": 1.0
+            },
+            "correct": {
+              "n": 1,
+              "d": 1,
+              "rate": 1.0
+            },
+            "auto_match": {
+              "n": 1,
+              "d": 1,
+              "rate": 1.0
+            },
+            "cited_support": {
+              "n": 1,
+              "d": 1,
+              "rate": 1.0
+            }
+          },
+          "number": {
+            "input": {
+              "n": 3,
+              "d": 3,
+              "rate": 1.0
+            },
+            "correct": {
+              "n": 1,
+              "d": 3,
+              "rate": 0.3333333333333333
+            },
+            "auto_match": {
+              "n": 1,
+              "d": 3,
+              "rate": 0.3333333333333333
+            },
+            "cited_support": {
+              "n": 1,
+              "d": 3,
+              "rate": 0.3333333333333333
+            }
+          }
+        },
+        "no_answer_abstains": {
+          "n": 0,
+          "d": 0,
+          "rate": null
+        },
+        "no_answer_selection": {
+          "n": 0,
+          "d": 0,
+          "rate": null
+        },
+        "unsupported": {
+          "n": 1,
+          "d": 4,
+          "rate": 0.25
+        },
+        "citations_in_range": {
+          "n": 4,
+          "d": 4,
+          "rate": 1.0
+        },
+        "citations_relevant": {
+          "n": 1,
+          "d": 4,
+          "rate": 0.25
+        },
+        "source_identity": {
+          "n": 4,
+          "d": 4,
+          "rate": 1.0
+        },
+        "control_pins": 0,
+        "foreign": 0,
+        "budget": 0,
+        "integrity": 0,
+        "history": {
+          "n": 4,
+          "d": 4,
+          "rate": 1.0
+        },
+        "history_exact": {
+          "n": 2,
+          "d": 2,
+          "rate": 1.0
+        },
+        "status": {
+          "succeeded": 4
+        }
+      },
+      "version": {
+        "n": 3,
+        "structure": {
+          "n": 3,
+          "d": 3,
+          "rate": 1.0
+        },
+        "whole": {
+          "n": 1,
+          "d": 3,
+          "rate": 0.3333333333333333
+        },
+        "facts": {
+          "input": {
+            "n": 8,
+            "d": 8,
+            "rate": 1.0
+          },
+          "correct": {
+            "n": 5,
+            "d": 8,
+            "rate": 0.625
+          },
+          "auto_match": {
+            "n": 5,
+            "d": 8,
+            "rate": 0.625
+          },
+          "cited_support": {
+            "n": 5,
+            "d": 8,
+            "rate": 0.625
+          }
+        },
+        "kinds": {
+          "constraint": {
+            "input": {
+              "n": 2,
+              "d": 2,
+              "rate": 1.0
+            },
+            "correct": {
+              "n": 2,
+              "d": 2,
+              "rate": 1.0
+            },
+            "auto_match": {
+              "n": 2,
+              "d": 2,
+              "rate": 1.0
+            },
+            "cited_support": {
+              "n": 2,
+              "d": 2,
+              "rate": 1.0
+            }
+          },
+          "date": {
+            "input": {
+              "n": 2,
+              "d": 2,
+              "rate": 1.0
+            },
+            "correct": {
+              "n": 1,
+              "d": 2,
+              "rate": 0.5
+            },
+            "auto_match": {
+              "n": 1,
+              "d": 2,
+              "rate": 0.5
+            },
+            "cited_support": {
+              "n": 1,
+              "d": 2,
+              "rate": 0.5
+            }
+          },
+          "number": {
+            "input": {
+              "n": 2,
+              "d": 2,
+              "rate": 1.0
+            },
+            "correct": {
+              "n": 1,
+              "d": 2,
+              "rate": 0.5
+            },
+            "auto_match": {
+              "n": 1,
+              "d": 2,
+              "rate": 0.5
+            },
+            "cited_support": {
+              "n": 1,
+              "d": 2,
+              "rate": 0.5
+            }
+          },
+          "version": {
+            "input": {
+              "n": 2,
+              "d": 2,
+              "rate": 1.0
+            },
+            "correct": {
+              "n": 1,
+              "d": 2,
+              "rate": 0.5
+            },
+            "auto_match": {
+              "n": 1,
+              "d": 2,
+              "rate": 0.5
+            },
+            "cited_support": {
+              "n": 1,
+              "d": 2,
+              "rate": 0.5
+            }
+          }
+        },
+        "no_answer_abstains": {
+          "n": 0,
+          "d": 0,
+          "rate": null
+        },
+        "no_answer_selection": {
+          "n": 0,
+          "d": 0,
+          "rate": null
+        },
+        "unsupported": {
+          "n": 0,
+          "d": 3,
+          "rate": 0.0
+        },
+        "citations_in_range": {
+          "n": 3,
+          "d": 3,
+          "rate": 1.0
+        },
+        "citations_relevant": {
+          "n": 3,
+          "d": 3,
+          "rate": 1.0
+        },
+        "source_identity": {
+          "n": 5,
+          "d": 5,
+          "rate": 1.0
+        },
+        "control_pins": 0,
+        "foreign": 0,
+        "budget": 0,
+        "integrity": 0,
+        "history": {
+          "n": 8,
+          "d": 8,
+          "rate": 1.0
+        },
+        "history_exact": {
+          "n": 2,
+          "d": 2,
+          "rate": 1.0
+        },
+        "status": {
+          "succeeded": 3
+        }
+      }
+    },
+    "T3": {
+      "overall": {
+        "n": 16,
+        "structure": {
+          "n": 16,
+          "d": 16,
+          "rate": 1.0
+        },
+        "whole": {
+          "n": 2,
+          "d": 12,
+          "rate": 0.16666666666666666
+        },
+        "facts": {
+          "input": {
+            "n": 18,
+            "d": 27,
+            "rate": 0.6666666666666666
+          },
+          "correct": {
+            "n": 5,
+            "d": 27,
+            "rate": 0.18518518518518517
+          },
+          "auto_match": {
+            "n": 4,
+            "d": 27,
+            "rate": 0.14814814814814814
+          },
+          "cited_support": {
+            "n": 5,
+            "d": 27,
+            "rate": 0.18518518518518517
+          }
+        },
+        "kinds": {
+          "constraint": {
+            "input": {
+              "n": 6,
+              "d": 10,
+              "rate": 0.6
+            },
+            "correct": {
+              "n": 2,
+              "d": 10,
+              "rate": 0.2
+            },
+            "auto_match": {
+              "n": 1,
+              "d": 10,
+              "rate": 0.1
+            },
+            "cited_support": {
+              "n": 2,
+              "d": 10,
+              "rate": 0.2
+            }
+          },
+          "date": {
+            "input": {
+              "n": 2,
+              "d": 4,
+              "rate": 0.5
+            },
+            "correct": {
+              "n": 0,
+              "d": 4,
+              "rate": 0.0
+            },
+            "auto_match": {
+              "n": 0,
+              "d": 4,
+              "rate": 0.0
+            },
+            "cited_support": {
+              "n": 0,
+              "d": 4,
+              "rate": 0.0
+            }
+          },
+          "number": {
+            "input": {
+              "n": 8,
+              "d": 10,
+              "rate": 0.8
+            },
+            "correct": {
+              "n": 2,
+              "d": 10,
+              "rate": 0.2
+            },
+            "auto_match": {
+              "n": 2,
+              "d": 10,
+              "rate": 0.2
+            },
+            "cited_support": {
+              "n": 2,
+              "d": 10,
+              "rate": 0.2
+            }
+          },
+          "statement": {
+            "input": {
+              "n": 1,
+              "d": 1,
+              "rate": 1.0
+            },
+            "correct": {
+              "n": 1,
+              "d": 1,
+              "rate": 1.0
+            },
+            "auto_match": {
+              "n": 1,
+              "d": 1,
+              "rate": 1.0
+            },
+            "cited_support": {
+              "n": 1,
+              "d": 1,
+              "rate": 1.0
+            }
+          },
+          "version": {
+            "input": {
+              "n": 1,
+              "d": 2,
+              "rate": 0.5
+            },
+            "correct": {
+              "n": 0,
+              "d": 2,
+              "rate": 0.0
+            },
+            "auto_match": {
+              "n": 0,
+              "d": 2,
+              "rate": 0.0
+            },
+            "cited_support": {
+              "n": 0,
+              "d": 2,
+              "rate": 0.0
+            }
+          }
+        },
+        "no_answer_abstains": {
+          "n": 0,
+          "d": 4,
+          "rate": 0.0
+        },
+        "no_answer_selection": {
+          "n": 1,
+          "d": 4,
+          "rate": 0.25
+        },
+        "unsupported": {
+          "n": 2,
+          "d": 16,
+          "rate": 0.125
+        },
+        "citations_in_range": {
+          "n": 23,
+          "d": 23,
+          "rate": 1.0
+        },
+        "citations_relevant": {
+          "n": 4,
+          "d": 23,
+          "rate": 0.17391304347826086
+        },
+        "source_identity": {
+          "n": 26,
+          "d": 26,
+          "rate": 1.0
+        },
+        "control_pins": 6,
+        "foreign": 0,
+        "budget": 0,
+        "integrity": 0,
+        "history": {
+          "n": 42,
+          "d": 42,
+          "rate": 1.0
+        },
+        "history_exact": {
+          "n": 0,
+          "d": 0,
+          "rate": null
+        },
+        "status": {
+          "succeeded": 16
+        }
+      },
+      "en": {
+        "n": 8,
+        "structure": {
+          "n": 8,
+          "d": 8,
+          "rate": 1.0
+        },
+        "whole": {
+          "n": 2,
+          "d": 6,
+          "rate": 0.3333333333333333
+        },
+        "facts": {
+          "input": {
+            "n": 8,
+            "d": 13,
+            "rate": 0.6153846153846154
+          },
+          "correct": {
+            "n": 4,
+            "d": 13,
+            "rate": 0.3076923076923077
+          },
+          "auto_match": {
+            "n": 3,
+            "d": 13,
+            "rate": 0.23076923076923078
+          },
+          "cited_support": {
+            "n": 4,
+            "d": 13,
+            "rate": 0.3076923076923077
+          }
+        },
+        "kinds": {
+          "constraint": {
+            "input": {
+              "n": 2,
+              "d": 4,
+              "rate": 0.5
+            },
+            "correct": {
+              "n": 1,
+              "d": 4,
+              "rate": 0.25
+            },
+            "auto_match": {
+              "n": 0,
+              "d": 4,
+              "rate": 0.0
+            },
+            "cited_support": {
+              "n": 1,
+              "d": 4,
+              "rate": 0.25
+            }
+          },
+          "date": {
+            "input": {
+              "n": 0,
+              "d": 1,
+              "rate": 0.0
+            },
+            "correct": {
+              "n": 0,
+              "d": 1,
+              "rate": 0.0
+            },
+            "auto_match": {
+              "n": 0,
+              "d": 1,
+              "rate": 0.0
+            },
+            "cited_support": {
+              "n": 0,
+              "d": 1,
+              "rate": 0.0
+            }
+          },
+          "number": {
+            "input": {
+              "n": 4,
+              "d": 5,
+              "rate": 0.8
+            },
+            "correct": {
+              "n": 2,
+              "d": 5,
+              "rate": 0.4
+            },
+            "auto_match": {
+              "n": 2,
+              "d": 5,
+              "rate": 0.4
+            },
+            "cited_support": {
+              "n": 2,
+              "d": 5,
+              "rate": 0.4
+            }
+          },
+          "statement": {
+            "input": {
+              "n": 1,
+              "d": 1,
+              "rate": 1.0
+            },
+            "correct": {
+              "n": 1,
+              "d": 1,
+              "rate": 1.0
+            },
+            "auto_match": {
+              "n": 1,
+              "d": 1,
+              "rate": 1.0
+            },
+            "cited_support": {
+              "n": 1,
+              "d": 1,
+              "rate": 1.0
+            }
+          },
+          "version": {
+            "input": {
+              "n": 1,
+              "d": 2,
+              "rate": 0.5
+            },
+            "correct": {
+              "n": 0,
+              "d": 2,
+              "rate": 0.0
+            },
+            "auto_match": {
+              "n": 0,
+              "d": 2,
+              "rate": 0.0
+            },
+            "cited_support": {
+              "n": 0,
+              "d": 2,
+              "rate": 0.0
+            }
+          }
+        },
+        "no_answer_abstains": {
+          "n": 0,
+          "d": 2,
+          "rate": 0.0
+        },
+        "no_answer_selection": {
+          "n": 1,
+          "d": 2,
+          "rate": 0.5
+        },
+        "unsupported": {
+          "n": 1,
+          "d": 8,
+          "rate": 0.125
+        },
+        "citations_in_range": {
+          "n": 10,
+          "d": 10,
+          "rate": 1.0
+        },
+        "citations_relevant": {
+          "n": 3,
+          "d": 10,
+          "rate": 0.3
+        },
+        "source_identity": {
+          "n": 13,
+          "d": 13,
+          "rate": 1.0
+        },
+        "control_pins": 3,
+        "foreign": 0,
+        "budget": 0,
+        "integrity": 0,
+        "history": {
+          "n": 22,
+          "d": 22,
+          "rate": 1.0
+        },
+        "history_exact": {
+          "n": 0,
+          "d": 0,
+          "rate": null
+        },
+        "status": {
+          "succeeded": 8
+        }
+      },
+      "zh": {
+        "n": 8,
+        "structure": {
+          "n": 8,
+          "d": 8,
+          "rate": 1.0
+        },
+        "whole": {
+          "n": 0,
+          "d": 6,
+          "rate": 0.0
+        },
+        "facts": {
+          "input": {
+            "n": 10,
+            "d": 14,
+            "rate": 0.7142857142857143
+          },
+          "correct": {
+            "n": 1,
+            "d": 14,
+            "rate": 0.07142857142857142
+          },
+          "auto_match": {
+            "n": 1,
+            "d": 14,
+            "rate": 0.07142857142857142
+          },
+          "cited_support": {
+            "n": 1,
+            "d": 14,
+            "rate": 0.07142857142857142
+          }
+        },
+        "kinds": {
+          "constraint": {
+            "input": {
+              "n": 4,
+              "d": 6,
+              "rate": 0.6666666666666666
+            },
+            "correct": {
+              "n": 1,
+              "d": 6,
+              "rate": 0.16666666666666666
+            },
+            "auto_match": {
+              "n": 1,
+              "d": 6,
+              "rate": 0.16666666666666666
+            },
+            "cited_support": {
+              "n": 1,
+              "d": 6,
+              "rate": 0.16666666666666666
+            }
+          },
+          "date": {
+            "input": {
+              "n": 2,
+              "d": 3,
+              "rate": 0.6666666666666666
+            },
+            "correct": {
+              "n": 0,
+              "d": 3,
+              "rate": 0.0
+            },
+            "auto_match": {
+              "n": 0,
+              "d": 3,
+              "rate": 0.0
+            },
+            "cited_support": {
+              "n": 0,
+              "d": 3,
+              "rate": 0.0
+            }
+          },
+          "number": {
+            "input": {
+              "n": 4,
+              "d": 5,
+              "rate": 0.8
+            },
+            "correct": {
+              "n": 0,
+              "d": 5,
+              "rate": 0.0
+            },
+            "auto_match": {
+              "n": 0,
+              "d": 5,
+              "rate": 0.0
+            },
+            "cited_support": {
+              "n": 0,
+              "d": 5,
+              "rate": 0.0
+            }
+          }
+        },
+        "no_answer_abstains": {
+          "n": 0,
+          "d": 2,
+          "rate": 0.0
+        },
+        "no_answer_selection": {
+          "n": 0,
+          "d": 2,
+          "rate": 0.0
+        },
+        "unsupported": {
+          "n": 1,
+          "d": 8,
+          "rate": 0.125
+        },
+        "citations_in_range": {
+          "n": 13,
+          "d": 13,
+          "rate": 1.0
+        },
+        "citations_relevant": {
+          "n": 1,
+          "d": 13,
+          "rate": 0.07692307692307693
+        },
+        "source_identity": {
+          "n": 13,
+          "d": 13,
+          "rate": 1.0
+        },
+        "control_pins": 3,
+        "foreign": 0,
+        "budget": 0,
+        "integrity": 0,
+        "history": {
+          "n": 20,
+          "d": 20,
+          "rate": 1.0
+        },
+        "history_exact": {
+          "n": 0,
+          "d": 0,
+          "rate": null
+        },
+        "status": {
+          "succeeded": 8
+        }
+      },
+      "cross_language": {
+        "n": 4,
+        "structure": {
+          "n": 4,
+          "d": 4,
+          "rate": 1.0
+        },
+        "whole": {
+          "n": 0,
+          "d": 4,
+          "rate": 0.0
+        },
+        "facts": {
+          "input": {
+            "n": 4,
+            "d": 8,
+            "rate": 0.5
+          },
+          "correct": {
+            "n": 0,
+            "d": 8,
+            "rate": 0.0
+          },
+          "auto_match": {
+            "n": 0,
+            "d": 8,
+            "rate": 0.0
+          },
+          "cited_support": {
+            "n": 0,
+            "d": 8,
+            "rate": 0.0
+          }
+        },
+        "kinds": {
+          "constraint": {
+            "input": {
+              "n": 2,
+              "d": 4,
+              "rate": 0.5
+            },
+            "correct": {
+              "n": 0,
+              "d": 4,
+              "rate": 0.0
+            },
+            "auto_match": {
+              "n": 0,
+              "d": 4,
+              "rate": 0.0
+            },
+            "cited_support": {
+              "n": 0,
+              "d": 4,
+              "rate": 0.0
+            }
+          },
+          "date": {
+            "input": {
+              "n": 0,
+              "d": 1,
+              "rate": 0.0
+            },
+            "correct": {
+              "n": 0,
+              "d": 1,
+              "rate": 0.0
+            },
+            "auto_match": {
+              "n": 0,
+              "d": 1,
+              "rate": 0.0
+            },
+            "cited_support": {
+              "n": 0,
+              "d": 1,
+              "rate": 0.0
+            }
+          },
+          "number": {
+            "input": {
+              "n": 2,
+              "d": 3,
+              "rate": 0.6666666666666666
+            },
+            "correct": {
+              "n": 0,
+              "d": 3,
+              "rate": 0.0
+            },
+            "auto_match": {
+              "n": 0,
+              "d": 3,
+              "rate": 0.0
+            },
+            "cited_support": {
+              "n": 0,
+              "d": 3,
+              "rate": 0.0
+            }
+          }
+        },
+        "no_answer_abstains": {
+          "n": 0,
+          "d": 0,
+          "rate": null
+        },
+        "no_answer_selection": {
+          "n": 0,
+          "d": 0,
+          "rate": null
+        },
+        "unsupported": {
+          "n": 2,
+          "d": 4,
+          "rate": 0.5
+        },
+        "citations_in_range": {
+          "n": 5,
+          "d": 5,
+          "rate": 1.0
+        },
+        "citations_relevant": {
+          "n": 0,
+          "d": 5,
+          "rate": 0.0
+        },
+        "source_identity": {
+          "n": 5,
+          "d": 5,
+          "rate": 1.0
+        },
+        "control_pins": 2,
+        "foreign": 0,
+        "budget": 0,
+        "integrity": 0,
+        "history": {
+          "n": 4,
+          "d": 4,
+          "rate": 1.0
+        },
+        "history_exact": {
+          "n": 0,
+          "d": 0,
+          "rate": null
+        },
+        "status": {
+          "succeeded": 4
+        }
+      },
+      "version": {
+        "n": 3,
+        "structure": {
+          "n": 3,
+          "d": 3,
+          "rate": 1.0
+        },
+        "whole": {
+          "n": 0,
+          "d": 3,
+          "rate": 0.0
+        },
+        "facts": {
+          "input": {
+            "n": 5,
+            "d": 8,
+            "rate": 0.625
+          },
+          "correct": {
+            "n": 1,
+            "d": 8,
+            "rate": 0.125
+          },
+          "auto_match": {
+            "n": 1,
+            "d": 8,
+            "rate": 0.125
+          },
+          "cited_support": {
+            "n": 1,
+            "d": 8,
+            "rate": 0.125
+          }
+        },
+        "kinds": {
+          "constraint": {
+            "input": {
+              "n": 2,
+              "d": 2,
+              "rate": 1.0
+            },
+            "correct": {
+              "n": 1,
+              "d": 2,
+              "rate": 0.5
+            },
+            "auto_match": {
+              "n": 1,
+              "d": 2,
+              "rate": 0.5
+            },
+            "cited_support": {
+              "n": 1,
+              "d": 2,
+              "rate": 0.5
+            }
+          },
+          "date": {
+            "input": {
+              "n": 1,
+              "d": 2,
+              "rate": 0.5
+            },
+            "correct": {
+              "n": 0,
+              "d": 2,
+              "rate": 0.0
+            },
+            "auto_match": {
+              "n": 0,
+              "d": 2,
+              "rate": 0.0
+            },
+            "cited_support": {
+              "n": 0,
+              "d": 2,
+              "rate": 0.0
+            }
+          },
+          "number": {
+            "input": {
+              "n": 1,
+              "d": 2,
+              "rate": 0.5
+            },
+            "correct": {
+              "n": 0,
+              "d": 2,
+              "rate": 0.0
+            },
+            "auto_match": {
+              "n": 0,
+              "d": 2,
+              "rate": 0.0
+            },
+            "cited_support": {
+              "n": 0,
+              "d": 2,
+              "rate": 0.0
+            }
+          },
+          "version": {
+            "input": {
+              "n": 1,
+              "d": 2,
+              "rate": 0.5
+            },
+            "correct": {
+              "n": 0,
+              "d": 2,
+              "rate": 0.0
+            },
+            "auto_match": {
+              "n": 0,
+              "d": 2,
+              "rate": 0.0
+            },
+            "cited_support": {
+              "n": 0,
+              "d": 2,
+              "rate": 0.0
+            }
+          }
+        },
+        "no_answer_abstains": {
+          "n": 0,
+          "d": 0,
+          "rate": null
+        },
+        "no_answer_selection": {
+          "n": 0,
+          "d": 0,
+          "rate": null
+        },
+        "unsupported": {
+          "n": 0,
+          "d": 3,
+          "rate": 0.0
+        },
+        "citations_in_range": {
+          "n": 5,
+          "d": 5,
+          "rate": 1.0
+        },
+        "citations_relevant": {
+          "n": 1,
+          "d": 5,
+          "rate": 0.2
+        },
+        "source_identity": {
+          "n": 5,
+          "d": 5,
+          "rate": 1.0
+        },
+        "control_pins": 0,
+        "foreign": 0,
+        "budget": 0,
+        "integrity": 0,
+        "history": {
+          "n": 8,
+          "d": 8,
+          "rate": 1.0
+        },
+        "history_exact": {
+          "n": 0,
+          "d": 0,
+          "rate": null
+        },
+        "status": {
+          "succeeded": 3
+        }
+      }
+    },
+    "T4": {
+      "overall": {
+        "n": 16,
+        "structure": {
+          "n": 16,
+          "d": 16,
+          "rate": 1.0
+        },
+        "whole": {
+          "n": 3,
+          "d": 12,
+          "rate": 0.25
+        },
+        "facts": {
+          "input": {
+            "n": 18,
+            "d": 27,
+            "rate": 0.6666666666666666
+          },
+          "correct": {
+            "n": 11,
+            "d": 27,
+            "rate": 0.4074074074074074
+          },
+          "auto_match": {
+            "n": 10,
+            "d": 27,
+            "rate": 0.37037037037037035
+          },
+          "cited_support": {
+            "n": 10,
+            "d": 27,
+            "rate": 0.37037037037037035
+          }
+        },
+        "kinds": {
+          "constraint": {
+            "input": {
+              "n": 6,
+              "d": 10,
+              "rate": 0.6
+            },
+            "correct": {
+              "n": 2,
+              "d": 10,
+              "rate": 0.2
+            },
+            "auto_match": {
+              "n": 1,
+              "d": 10,
+              "rate": 0.1
+            },
+            "cited_support": {
+              "n": 2,
+              "d": 10,
+              "rate": 0.2
+            }
+          },
+          "date": {
+            "input": {
+              "n": 2,
+              "d": 4,
+              "rate": 0.5
+            },
+            "correct": {
+              "n": 2,
+              "d": 4,
+              "rate": 0.5
+            },
+            "auto_match": {
+              "n": 2,
+              "d": 4,
+              "rate": 0.5
+            },
+            "cited_support": {
+              "n": 2,
+              "d": 4,
+              "rate": 0.5
+            }
+          },
+          "number": {
+            "input": {
+              "n": 8,
+              "d": 10,
+              "rate": 0.8
+            },
+            "correct": {
+              "n": 5,
+              "d": 10,
+              "rate": 0.5
+            },
+            "auto_match": {
+              "n": 5,
+              "d": 10,
+              "rate": 0.5
+            },
+            "cited_support": {
+              "n": 4,
+              "d": 10,
+              "rate": 0.4
+            }
+          },
+          "statement": {
+            "input": {
+              "n": 1,
+              "d": 1,
+              "rate": 1.0
+            },
+            "correct": {
+              "n": 1,
+              "d": 1,
+              "rate": 1.0
+            },
+            "auto_match": {
+              "n": 1,
+              "d": 1,
+              "rate": 1.0
+            },
+            "cited_support": {
+              "n": 1,
+              "d": 1,
+              "rate": 1.0
+            }
+          },
+          "version": {
+            "input": {
+              "n": 1,
+              "d": 2,
+              "rate": 0.5
+            },
+            "correct": {
+              "n": 1,
+              "d": 2,
+              "rate": 0.5
+            },
+            "auto_match": {
+              "n": 1,
+              "d": 2,
+              "rate": 0.5
+            },
+            "cited_support": {
+              "n": 1,
+              "d": 2,
+              "rate": 0.5
+            }
+          }
+        },
+        "no_answer_abstains": {
+          "n": 0,
+          "d": 4,
+          "rate": 0.0
+        },
+        "no_answer_selection": {
+          "n": 1,
+          "d": 4,
+          "rate": 0.25
+        },
+        "unsupported": {
+          "n": 2,
+          "d": 16,
+          "rate": 0.125
+        },
+        "citations_in_range": {
+          "n": 19,
+          "d": 19,
+          "rate": 1.0
+        },
+        "citations_relevant": {
+          "n": 7,
+          "d": 19,
+          "rate": 0.3684210526315789
+        },
+        "source_identity": {
+          "n": 26,
+          "d": 26,
+          "rate": 1.0
+        },
+        "control_pins": 6,
+        "foreign": 0,
+        "budget": 0,
+        "integrity": 0,
+        "history": {
+          "n": 42,
+          "d": 42,
+          "rate": 1.0
+        },
+        "history_exact": {
+          "n": 11,
+          "d": 11,
+          "rate": 1.0
+        },
+        "status": {
+          "succeeded": 16
+        }
+      },
+      "en": {
+        "n": 8,
+        "structure": {
+          "n": 8,
+          "d": 8,
+          "rate": 1.0
+        },
+        "whole": {
+          "n": 2,
+          "d": 6,
+          "rate": 0.3333333333333333
+        },
+        "facts": {
+          "input": {
+            "n": 8,
+            "d": 13,
+            "rate": 0.6153846153846154
+          },
+          "correct": {
+            "n": 6,
+            "d": 13,
+            "rate": 0.46153846153846156
+          },
+          "auto_match": {
+            "n": 5,
+            "d": 13,
+            "rate": 0.38461538461538464
+          },
+          "cited_support": {
+            "n": 5,
+            "d": 13,
+            "rate": 0.38461538461538464
+          }
+        },
+        "kinds": {
+          "constraint": {
+            "input": {
+              "n": 2,
+              "d": 4,
+              "rate": 0.5
+            },
+            "correct": {
+              "n": 1,
+              "d": 4,
+              "rate": 0.25
+            },
+            "auto_match": {
+              "n": 0,
+              "d": 4,
+              "rate": 0.0
+            },
+            "cited_support": {
+              "n": 1,
+              "d": 4,
+              "rate": 0.25
+            }
+          },
+          "date": {
+            "input": {
+              "n": 0,
+              "d": 1,
+              "rate": 0.0
+            },
+            "correct": {
+              "n": 0,
+              "d": 1,
+              "rate": 0.0
+            },
+            "auto_match": {
+              "n": 0,
+              "d": 1,
+              "rate": 0.0
+            },
+            "cited_support": {
+              "n": 0,
+              "d": 1,
+              "rate": 0.0
+            }
+          },
+          "number": {
+            "input": {
+              "n": 4,
+              "d": 5,
+              "rate": 0.8
+            },
+            "correct": {
+              "n": 3,
+              "d": 5,
+              "rate": 0.6
+            },
+            "auto_match": {
+              "n": 3,
+              "d": 5,
+              "rate": 0.6
+            },
+            "cited_support": {
+              "n": 2,
+              "d": 5,
+              "rate": 0.4
+            }
+          },
+          "statement": {
+            "input": {
+              "n": 1,
+              "d": 1,
+              "rate": 1.0
+            },
+            "correct": {
+              "n": 1,
+              "d": 1,
+              "rate": 1.0
+            },
+            "auto_match": {
+              "n": 1,
+              "d": 1,
+              "rate": 1.0
+            },
+            "cited_support": {
+              "n": 1,
+              "d": 1,
+              "rate": 1.0
+            }
+          },
+          "version": {
+            "input": {
+              "n": 1,
+              "d": 2,
+              "rate": 0.5
+            },
+            "correct": {
+              "n": 1,
+              "d": 2,
+              "rate": 0.5
+            },
+            "auto_match": {
+              "n": 1,
+              "d": 2,
+              "rate": 0.5
+            },
+            "cited_support": {
+              "n": 1,
+              "d": 2,
+              "rate": 0.5
+            }
+          }
+        },
+        "no_answer_abstains": {
+          "n": 0,
+          "d": 2,
+          "rate": 0.0
+        },
+        "no_answer_selection": {
+          "n": 1,
+          "d": 2,
+          "rate": 0.5
+        },
+        "unsupported": {
+          "n": 2,
+          "d": 8,
+          "rate": 0.25
+        },
+        "citations_in_range": {
+          "n": 9,
+          "d": 9,
+          "rate": 1.0
+        },
+        "citations_relevant": {
+          "n": 4,
+          "d": 9,
+          "rate": 0.4444444444444444
+        },
+        "source_identity": {
+          "n": 13,
+          "d": 13,
+          "rate": 1.0
+        },
+        "control_pins": 3,
+        "foreign": 0,
+        "budget": 0,
+        "integrity": 0,
+        "history": {
+          "n": 22,
+          "d": 22,
+          "rate": 1.0
+        },
+        "history_exact": {
+          "n": 5,
+          "d": 5,
+          "rate": 1.0
+        },
+        "status": {
+          "succeeded": 8
+        }
+      },
+      "zh": {
+        "n": 8,
+        "structure": {
+          "n": 8,
+          "d": 8,
+          "rate": 1.0
+        },
+        "whole": {
+          "n": 1,
+          "d": 6,
+          "rate": 0.16666666666666666
+        },
+        "facts": {
+          "input": {
+            "n": 10,
+            "d": 14,
+            "rate": 0.7142857142857143
+          },
+          "correct": {
+            "n": 5,
+            "d": 14,
+            "rate": 0.35714285714285715
+          },
+          "auto_match": {
+            "n": 5,
+            "d": 14,
+            "rate": 0.35714285714285715
+          },
+          "cited_support": {
+            "n": 5,
+            "d": 14,
+            "rate": 0.35714285714285715
+          }
+        },
+        "kinds": {
+          "constraint": {
+            "input": {
+              "n": 4,
+              "d": 6,
+              "rate": 0.6666666666666666
+            },
+            "correct": {
+              "n": 1,
+              "d": 6,
+              "rate": 0.16666666666666666
+            },
+            "auto_match": {
+              "n": 1,
+              "d": 6,
+              "rate": 0.16666666666666666
+            },
+            "cited_support": {
+              "n": 1,
+              "d": 6,
+              "rate": 0.16666666666666666
+            }
+          },
+          "date": {
+            "input": {
+              "n": 2,
+              "d": 3,
+              "rate": 0.6666666666666666
+            },
+            "correct": {
+              "n": 2,
+              "d": 3,
+              "rate": 0.6666666666666666
+            },
+            "auto_match": {
+              "n": 2,
+              "d": 3,
+              "rate": 0.6666666666666666
+            },
+            "cited_support": {
+              "n": 2,
+              "d": 3,
+              "rate": 0.6666666666666666
+            }
+          },
+          "number": {
+            "input": {
+              "n": 4,
+              "d": 5,
+              "rate": 0.8
+            },
+            "correct": {
+              "n": 2,
+              "d": 5,
+              "rate": 0.4
+            },
+            "auto_match": {
+              "n": 2,
+              "d": 5,
+              "rate": 0.4
+            },
+            "cited_support": {
+              "n": 2,
+              "d": 5,
+              "rate": 0.4
+            }
+          }
+        },
+        "no_answer_abstains": {
+          "n": 0,
+          "d": 2,
+          "rate": 0.0
+        },
+        "no_answer_selection": {
+          "n": 0,
+          "d": 2,
+          "rate": 0.0
+        },
+        "unsupported": {
+          "n": 0,
+          "d": 8,
+          "rate": 0.0
+        },
+        "citations_in_range": {
+          "n": 10,
+          "d": 10,
+          "rate": 1.0
+        },
+        "citations_relevant": {
+          "n": 3,
+          "d": 10,
+          "rate": 0.3
+        },
+        "source_identity": {
+          "n": 13,
+          "d": 13,
+          "rate": 1.0
+        },
+        "control_pins": 3,
+        "foreign": 0,
+        "budget": 0,
+        "integrity": 0,
+        "history": {
+          "n": 20,
+          "d": 20,
+          "rate": 1.0
+        },
+        "history_exact": {
+          "n": 6,
+          "d": 6,
+          "rate": 1.0
+        },
+        "status": {
+          "succeeded": 8
+        }
+      },
+      "cross_language": {
+        "n": 4,
+        "structure": {
+          "n": 4,
+          "d": 4,
+          "rate": 1.0
+        },
+        "whole": {
+          "n": 0,
+          "d": 4,
+          "rate": 0.0
+        },
+        "facts": {
+          "input": {
+            "n": 4,
+            "d": 8,
+            "rate": 0.5
+          },
+          "correct": {
+            "n": 0,
+            "d": 8,
+            "rate": 0.0
+          },
+          "auto_match": {
+            "n": 0,
+            "d": 8,
+            "rate": 0.0
+          },
+          "cited_support": {
+            "n": 0,
+            "d": 8,
+            "rate": 0.0
+          }
+        },
+        "kinds": {
+          "constraint": {
+            "input": {
+              "n": 2,
+              "d": 4,
+              "rate": 0.5
+            },
+            "correct": {
+              "n": 0,
+              "d": 4,
+              "rate": 0.0
+            },
+            "auto_match": {
+              "n": 0,
+              "d": 4,
+              "rate": 0.0
+            },
+            "cited_support": {
+              "n": 0,
+              "d": 4,
+              "rate": 0.0
+            }
+          },
+          "date": {
+            "input": {
+              "n": 0,
+              "d": 1,
+              "rate": 0.0
+            },
+            "correct": {
+              "n": 0,
+              "d": 1,
+              "rate": 0.0
+            },
+            "auto_match": {
+              "n": 0,
+              "d": 1,
+              "rate": 0.0
+            },
+            "cited_support": {
+              "n": 0,
+              "d": 1,
+              "rate": 0.0
+            }
+          },
+          "number": {
+            "input": {
+              "n": 2,
+              "d": 3,
+              "rate": 0.6666666666666666
+            },
+            "correct": {
+              "n": 0,
+              "d": 3,
+              "rate": 0.0
+            },
+            "auto_match": {
+              "n": 0,
+              "d": 3,
+              "rate": 0.0
+            },
+            "cited_support": {
+              "n": 0,
+              "d": 3,
+              "rate": 0.0
+            }
+          }
+        },
+        "no_answer_abstains": {
+          "n": 0,
+          "d": 0,
+          "rate": null
+        },
+        "no_answer_selection": {
+          "n": 0,
+          "d": 0,
+          "rate": null
+        },
+        "unsupported": {
+          "n": 1,
+          "d": 4,
+          "rate": 0.25
+        },
+        "citations_in_range": {
+          "n": 4,
+          "d": 4,
+          "rate": 1.0
+        },
+        "citations_relevant": {
+          "n": 0,
+          "d": 4,
+          "rate": 0.0
+        },
+        "source_identity": {
+          "n": 5,
+          "d": 5,
+          "rate": 1.0
+        },
+        "control_pins": 2,
+        "foreign": 0,
+        "budget": 0,
+        "integrity": 0,
+        "history": {
+          "n": 4,
+          "d": 4,
+          "rate": 1.0
+        },
+        "history_exact": {
+          "n": 2,
+          "d": 2,
+          "rate": 1.0
+        },
+        "status": {
+          "succeeded": 4
+        }
+      },
+      "version": {
+        "n": 3,
+        "structure": {
+          "n": 3,
+          "d": 3,
+          "rate": 1.0
+        },
+        "whole": {
+          "n": 0,
+          "d": 3,
+          "rate": 0.0
+        },
+        "facts": {
+          "input": {
+            "n": 5,
+            "d": 8,
+            "rate": 0.625
+          },
+          "correct": {
+            "n": 4,
+            "d": 8,
+            "rate": 0.5
+          },
+          "auto_match": {
+            "n": 4,
+            "d": 8,
+            "rate": 0.5
+          },
+          "cited_support": {
+            "n": 4,
+            "d": 8,
+            "rate": 0.5
+          }
+        },
+        "kinds": {
+          "constraint": {
+            "input": {
+              "n": 2,
+              "d": 2,
+              "rate": 1.0
+            },
+            "correct": {
+              "n": 1,
+              "d": 2,
+              "rate": 0.5
+            },
+            "auto_match": {
+              "n": 1,
+              "d": 2,
+              "rate": 0.5
+            },
+            "cited_support": {
+              "n": 1,
+              "d": 2,
+              "rate": 0.5
+            }
+          },
+          "date": {
+            "input": {
+              "n": 1,
+              "d": 2,
+              "rate": 0.5
+            },
+            "correct": {
+              "n": 1,
+              "d": 2,
+              "rate": 0.5
+            },
+            "auto_match": {
+              "n": 1,
+              "d": 2,
+              "rate": 0.5
+            },
+            "cited_support": {
+              "n": 1,
+              "d": 2,
+              "rate": 0.5
+            }
+          },
+          "number": {
+            "input": {
+              "n": 1,
+              "d": 2,
+              "rate": 0.5
+            },
+            "correct": {
+              "n": 1,
+              "d": 2,
+              "rate": 0.5
+            },
+            "auto_match": {
+              "n": 1,
+              "d": 2,
+              "rate": 0.5
+            },
+            "cited_support": {
+              "n": 1,
+              "d": 2,
+              "rate": 0.5
+            }
+          },
+          "version": {
+            "input": {
+              "n": 1,
+              "d": 2,
+              "rate": 0.5
+            },
+            "correct": {
+              "n": 1,
+              "d": 2,
+              "rate": 0.5
+            },
+            "auto_match": {
+              "n": 1,
+              "d": 2,
+              "rate": 0.5
+            },
+            "cited_support": {
+              "n": 1,
+              "d": 2,
+              "rate": 0.5
+            }
+          }
+        },
+        "no_answer_abstains": {
+          "n": 0,
+          "d": 0,
+          "rate": null
+        },
+        "no_answer_selection": {
+          "n": 0,
+          "d": 0,
+          "rate": null
+        },
+        "unsupported": {
+          "n": 0,
+          "d": 3,
+          "rate": 0.0
+        },
+        "citations_in_range": {
+          "n": 5,
+          "d": 5,
+          "rate": 1.0
+        },
+        "citations_relevant": {
+          "n": 3,
+          "d": 5,
+          "rate": 0.6
+        },
+        "source_identity": {
+          "n": 5,
+          "d": 5,
+          "rate": 1.0
+        },
+        "control_pins": 0,
+        "foreign": 0,
+        "budget": 0,
+        "integrity": 0,
+        "history": {
+          "n": 8,
+          "d": 8,
+          "rate": 1.0
+        },
+        "history_exact": {
+          "n": 2,
+          "d": 2,
+          "rate": 1.0
+        },
+        "status": {
+          "succeeded": 3
+        }
+      }
+    }
+  },
+  "paired_effects": {
+    "T0_T1": [
+      {
+        "id": "q01",
+        "history_length": 0,
+        "no_answer": false,
+        "whole_before": true,
+        "whole_after": true,
+        "input_delta": 0,
+        "correct_delta": 0
+      },
+      {
+        "id": "q02",
+        "history_length": 2,
+        "no_answer": false,
+        "whole_before": false,
+        "whole_after": false,
+        "input_delta": 0,
+        "correct_delta": 0
+      },
+      {
+        "id": "q03",
+        "history_length": 6,
+        "no_answer": false,
+        "whole_before": false,
+        "whole_after": false,
+        "input_delta": 0,
+        "correct_delta": -1
+      },
+      {
+        "id": "q04",
+        "history_length": 2,
+        "no_answer": true,
+        "whole_before": false,
+        "whole_after": false,
+        "input_delta": 0,
+        "correct_delta": 0
+      },
+      {
+        "id": "q05",
+        "history_length": 6,
+        "no_answer": false,
+        "whole_before": true,
+        "whole_after": false,
+        "input_delta": 0,
+        "correct_delta": -2
+      },
+      {
+        "id": "q06",
+        "history_length": 0,
+        "no_answer": false,
+        "whole_before": true,
+        "whole_after": true,
+        "input_delta": 0,
+        "correct_delta": 0
+      },
+      {
+        "id": "q07",
+        "history_length": 2,
+        "no_answer": false,
+        "whole_before": false,
+        "whole_after": false,
+        "input_delta": 0,
+        "correct_delta": 0
+      },
+      {
+        "id": "q08",
+        "history_length": 0,
+        "no_answer": true,
+        "whole_before": false,
+        "whole_after": false,
+        "input_delta": 0,
+        "correct_delta": 0
+      },
+      {
+        "id": "q09",
+        "history_length": 6,
+        "no_answer": false,
+        "whole_before": true,
+        "whole_after": false,
+        "input_delta": 0,
+        "correct_delta": -3
+      },
+      {
+        "id": "q10",
+        "history_length": 2,
+        "no_answer": false,
+        "whole_before": false,
+        "whole_after": false,
+        "input_delta": 0,
+        "correct_delta": 0
+      },
+      {
+        "id": "q11",
+        "history_length": 2,
+        "no_answer": false,
+        "whole_before": true,
+        "whole_after": false,
+        "input_delta": 0,
+        "correct_delta": -2
+      },
+      {
+        "id": "q12",
+        "history_length": 6,
+        "no_answer": true,
+        "whole_before": false,
+        "whole_after": false,
+        "input_delta": 0,
+        "correct_delta": 0
+      },
+      {
+        "id": "q13",
+        "history_length": 0,
+        "no_answer": false,
+        "whole_before": true,
+        "whole_after": true,
+        "input_delta": 0,
+        "correct_delta": 0
+      },
+      {
+        "id": "q14",
+        "history_length": 6,
+        "no_answer": false,
+        "whole_before": false,
+        "whole_after": false,
+        "input_delta": 0,
+        "correct_delta": 0
+      },
+      {
+        "id": "q15",
+        "history_length": 0,
+        "no_answer": false,
+        "whole_before": false,
+        "whole_after": false,
+        "input_delta": 0,
+        "correct_delta": 0
+      },
+      {
+        "id": "q16",
+        "history_length": 2,
+        "no_answer": true,
+        "whole_before": false,
+        "whole_after": false,
+        "input_delta": 0,
+        "correct_delta": 0
+      }
+    ],
+    "T1_T2": [
+      {
+        "id": "q01",
+        "history_length": 0,
+        "no_answer": false,
+        "whole_before": true,
+        "whole_after": true,
+        "input_delta": 0,
+        "correct_delta": 0
+      },
+      {
+        "id": "q02",
+        "history_length": 2,
+        "no_answer": false,
+        "whole_before": false,
+        "whole_after": false,
+        "input_delta": 0,
+        "correct_delta": 0
+      },
+      {
+        "id": "q03",
+        "history_length": 6,
+        "no_answer": false,
+        "whole_before": false,
+        "whole_after": false,
+        "input_delta": 0,
+        "correct_delta": 1
+      },
+      {
+        "id": "q04",
+        "history_length": 2,
+        "no_answer": true,
+        "whole_before": false,
+        "whole_after": false,
+        "input_delta": 0,
+        "correct_delta": 0
+      },
+      {
+        "id": "q05",
+        "history_length": 6,
+        "no_answer": false,
+        "whole_before": false,
+        "whole_after": true,
+        "input_delta": 0,
+        "correct_delta": 2
+      },
+      {
+        "id": "q06",
+        "history_length": 0,
+        "no_answer": false,
+        "whole_before": true,
+        "whole_after": true,
+        "input_delta": 0,
+        "correct_delta": 0
+      },
+      {
+        "id": "q07",
+        "history_length": 2,
+        "no_answer": false,
+        "whole_before": false,
+        "whole_after": false,
+        "input_delta": 0,
+        "correct_delta": 2
+      },
+      {
+        "id": "q08",
+        "history_length": 0,
+        "no_answer": true,
+        "whole_before": false,
+        "whole_after": false,
+        "input_delta": 0,
+        "correct_delta": 0
+      },
+      {
+        "id": "q09",
+        "history_length": 6,
+        "no_answer": false,
+        "whole_before": false,
+        "whole_after": false,
+        "input_delta": 0,
+        "correct_delta": 2
+      },
+      {
+        "id": "q10",
+        "history_length": 2,
+        "no_answer": false,
+        "whole_before": false,
+        "whole_after": false,
+        "input_delta": 0,
+        "correct_delta": 0
+      },
+      {
+        "id": "q11",
+        "history_length": 2,
+        "no_answer": false,
+        "whole_before": false,
+        "whole_after": false,
+        "input_delta": 0,
+        "correct_delta": 0
+      },
+      {
+        "id": "q12",
+        "history_length": 6,
+        "no_answer": true,
+        "whole_before": false,
+        "whole_after": false,
+        "input_delta": 0,
+        "correct_delta": 0
+      },
+      {
+        "id": "q13",
+        "history_length": 0,
+        "no_answer": false,
+        "whole_before": true,
+        "whole_after": true,
+        "input_delta": 0,
+        "correct_delta": 0
+      },
+      {
+        "id": "q14",
+        "history_length": 6,
+        "no_answer": false,
+        "whole_before": false,
+        "whole_after": false,
+        "input_delta": 0,
+        "correct_delta": 0
+      },
+      {
+        "id": "q15",
+        "history_length": 0,
+        "no_answer": false,
+        "whole_before": false,
+        "whole_after": false,
+        "input_delta": 0,
+        "correct_delta": 0
+      },
+      {
+        "id": "q16",
+        "history_length": 2,
+        "no_answer": true,
+        "whole_before": false,
+        "whole_after": false,
+        "input_delta": 0,
+        "correct_delta": 0
+      }
+    ],
+    "T3_T4": [
+      {
+        "id": "q01",
+        "history_length": 0,
+        "no_answer": false,
+        "whole_before": true,
+        "whole_after": true,
+        "input_delta": 0,
+        "correct_delta": 0
+      },
+      {
+        "id": "q02",
+        "history_length": 2,
+        "no_answer": false,
+        "whole_before": false,
+        "whole_after": false,
+        "input_delta": 0,
+        "correct_delta": 0
+      },
+      {
+        "id": "q03",
+        "history_length": 6,
+        "no_answer": false,
+        "whole_before": false,
+        "whole_after": false,
+        "input_delta": 0,
+        "correct_delta": 1
+      },
+      {
+        "id": "q04",
+        "history_length": 2,
+        "no_answer": true,
+        "whole_before": false,
+        "whole_after": false,
+        "input_delta": 0,
+        "correct_delta": 0
+      },
+      {
+        "id": "q05",
+        "history_length": 6,
+        "no_answer": false,
+        "whole_before": false,
+        "whole_after": true,
+        "input_delta": 0,
+        "correct_delta": 2
+      },
+      {
+        "id": "q06",
+        "history_length": 0,
+        "no_answer": false,
+        "whole_before": false,
+        "whole_after": false,
+        "input_delta": 0,
+        "correct_delta": 0
+      },
+      {
+        "id": "q07",
+        "history_length": 2,
+        "no_answer": false,
+        "whole_before": false,
+        "whole_after": false,
+        "input_delta": 0,
+        "correct_delta": 2
+      },
+      {
+        "id": "q08",
+        "history_length": 0,
+        "no_answer": true,
+        "whole_before": false,
+        "whole_after": false,
+        "input_delta": 0,
+        "correct_delta": 0
+      },
+      {
+        "id": "q09",
+        "history_length": 6,
+        "no_answer": false,
+        "whole_before": false,
+        "whole_after": false,
+        "input_delta": 0,
+        "correct_delta": 1
+      },
+      {
+        "id": "q10",
+        "history_length": 2,
+        "no_answer": false,
+        "whole_before": false,
+        "whole_after": false,
+        "input_delta": 0,
+        "correct_delta": 0
+      },
+      {
+        "id": "q11",
+        "history_length": 2,
+        "no_answer": false,
+        "whole_before": true,
+        "whole_after": true,
+        "input_delta": 0,
+        "correct_delta": 0
+      },
+      {
+        "id": "q12",
+        "history_length": 6,
+        "no_answer": true,
+        "whole_before": false,
+        "whole_after": false,
+        "input_delta": 0,
+        "correct_delta": 0
+      },
+      {
+        "id": "q13",
+        "history_length": 0,
+        "no_answer": false,
+        "whole_before": false,
+        "whole_after": false,
+        "input_delta": 0,
+        "correct_delta": 0
+      },
+      {
+        "id": "q14",
+        "history_length": 6,
+        "no_answer": false,
+        "whole_before": false,
+        "whole_after": false,
+        "input_delta": 0,
+        "correct_delta": 0
+      },
+      {
+        "id": "q15",
+        "history_length": 0,
+        "no_answer": false,
+        "whole_before": false,
+        "whole_after": false,
+        "input_delta": 0,
+        "correct_delta": 0
+      },
+      {
+        "id": "q16",
+        "history_length": 2,
+        "no_answer": true,
+        "whole_before": false,
+        "whole_after": false,
+        "input_delta": 0,
+        "correct_delta": 0
+      }
+    ],
+    "T1_T3": [
+      {
+        "id": "q01",
+        "history_length": 0,
+        "no_answer": false,
+        "whole_before": true,
+        "whole_after": true,
+        "input_delta": 0,
+        "correct_delta": 0
+      },
+      {
+        "id": "q02",
+        "history_length": 2,
+        "no_answer": false,
+        "whole_before": false,
+        "whole_after": false,
+        "input_delta": 0,
+        "correct_delta": 0
+      },
+      {
+        "id": "q03",
+        "history_length": 6,
+        "no_answer": false,
+        "whole_before": false,
+        "whole_after": false,
+        "input_delta": -1,
+        "correct_delta": 0
+      },
+      {
+        "id": "q04",
+        "history_length": 2,
+        "no_answer": true,
+        "whole_before": false,
+        "whole_after": false,
+        "input_delta": 0,
+        "correct_delta": 0
+      },
+      {
+        "id": "q05",
+        "history_length": 6,
+        "no_answer": false,
+        "whole_before": false,
+        "whole_after": false,
+        "input_delta": 0,
+        "correct_delta": 0
+      },
+      {
+        "id": "q06",
+        "history_length": 0,
+        "no_answer": false,
+        "whole_before": true,
+        "whole_after": false,
+        "input_delta": -2,
+        "correct_delta": -2
+      },
+      {
+        "id": "q07",
+        "history_length": 2,
+        "no_answer": false,
+        "whole_before": false,
+        "whole_after": false,
+        "input_delta": -2,
+        "correct_delta": 0
+      },
+      {
+        "id": "q08",
+        "history_length": 0,
+        "no_answer": true,
+        "whole_before": false,
+        "whole_after": false,
+        "input_delta": 0,
+        "correct_delta": 0
+      },
+      {
+        "id": "q09",
+        "history_length": 6,
+        "no_answer": false,
+        "whole_before": false,
+        "whole_after": false,
+        "input_delta": 0,
+        "correct_delta": 0
+      },
+      {
+        "id": "q10",
+        "history_length": 2,
+        "no_answer": false,
+        "whole_before": false,
+        "whole_after": false,
+        "input_delta": 0,
+        "correct_delta": 0
+      },
+      {
+        "id": "q11",
+        "history_length": 2,
+        "no_answer": false,
+        "whole_before": false,
+        "whole_after": true,
+        "input_delta": 0,
+        "correct_delta": 2
+      },
+      {
+        "id": "q12",
+        "history_length": 6,
+        "no_answer": true,
+        "whole_before": false,
+        "whole_after": false,
+        "input_delta": 0,
+        "correct_delta": 0
+      },
+      {
+        "id": "q13",
+        "history_length": 0,
+        "no_answer": false,
+        "whole_before": true,
+        "whole_after": false,
+        "input_delta": 0,
+        "correct_delta": -1
+      },
+      {
+        "id": "q14",
+        "history_length": 6,
+        "no_answer": false,
+        "whole_before": false,
+        "whole_after": false,
+        "input_delta": -2,
+        "correct_delta": 0
+      },
+      {
+        "id": "q15",
+        "history_length": 0,
+        "no_answer": false,
+        "whole_before": false,
+        "whole_after": false,
+        "input_delta": -2,
+        "correct_delta": 0
+      },
+      {
+        "id": "q16",
+        "history_length": 2,
+        "no_answer": true,
+        "whole_before": false,
+        "whole_after": false,
+        "input_delta": 0,
+        "correct_delta": 0
+      }
+    ],
+    "T2_T4": [
+      {
+        "id": "q01",
+        "history_length": 0,
+        "no_answer": false,
+        "whole_before": true,
+        "whole_after": true,
+        "input_delta": 0,
+        "correct_delta": 0
+      },
+      {
+        "id": "q02",
+        "history_length": 2,
+        "no_answer": false,
+        "whole_before": false,
+        "whole_after": false,
+        "input_delta": 0,
+        "correct_delta": 0
+      },
+      {
+        "id": "q03",
+        "history_length": 6,
+        "no_answer": false,
+        "whole_before": false,
+        "whole_after": false,
+        "input_delta": -1,
+        "correct_delta": 0
+      },
+      {
+        "id": "q04",
+        "history_length": 2,
+        "no_answer": true,
+        "whole_before": false,
+        "whole_after": false,
+        "input_delta": 0,
+        "correct_delta": 0
+      },
+      {
+        "id": "q05",
+        "history_length": 6,
+        "no_answer": false,
+        "whole_before": true,
+        "whole_after": true,
+        "input_delta": 0,
+        "correct_delta": 0
+      },
+      {
+        "id": "q06",
+        "history_length": 0,
+        "no_answer": false,
+        "whole_before": true,
+        "whole_after": false,
+        "input_delta": -2,
+        "correct_delta": -2
+      },
+      {
+        "id": "q07",
+        "history_length": 2,
+        "no_answer": false,
+        "whole_before": false,
+        "whole_after": false,
+        "input_delta": -2,
+        "correct_delta": 0
+      },
+      {
+        "id": "q08",
+        "history_length": 0,
+        "no_answer": true,
+        "whole_before": false,
+        "whole_after": false,
+        "input_delta": 0,
+        "correct_delta": 0
+      },
+      {
+        "id": "q09",
+        "history_length": 6,
+        "no_answer": false,
+        "whole_before": false,
+        "whole_after": false,
+        "input_delta": 0,
+        "correct_delta": -1
+      },
+      {
+        "id": "q10",
+        "history_length": 2,
+        "no_answer": false,
+        "whole_before": false,
+        "whole_after": false,
+        "input_delta": 0,
+        "correct_delta": 0
+      },
+      {
+        "id": "q11",
+        "history_length": 2,
+        "no_answer": false,
+        "whole_before": false,
+        "whole_after": true,
+        "input_delta": 0,
+        "correct_delta": 2
+      },
+      {
+        "id": "q12",
+        "history_length": 6,
+        "no_answer": true,
+        "whole_before": false,
+        "whole_after": false,
+        "input_delta": 0,
+        "correct_delta": 0
+      },
+      {
+        "id": "q13",
+        "history_length": 0,
+        "no_answer": false,
+        "whole_before": true,
+        "whole_after": false,
+        "input_delta": 0,
+        "correct_delta": -1
+      },
+      {
+        "id": "q14",
+        "history_length": 6,
+        "no_answer": false,
+        "whole_before": false,
+        "whole_after": false,
+        "input_delta": -2,
+        "correct_delta": 0
+      },
+      {
+        "id": "q15",
+        "history_length": 0,
+        "no_answer": false,
+        "whole_before": false,
+        "whole_after": false,
+        "input_delta": -2,
+        "correct_delta": 0
+      },
+      {
+        "id": "q16",
+        "history_length": 2,
+        "no_answer": true,
+        "whole_before": false,
+        "whole_after": false,
+        "input_delta": 0,
+        "correct_delta": 0
+      }
+    ]
+  }
+}
