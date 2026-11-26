@@ -2,6 +2,8 @@
 
 设计基线为 `86055b4a6ac05a7067dfc56a9a17b25985edac48`，分支为 `dev/core-a-workflow-context`。首个工程提交为 `faa5c30d74099b944d9176781ea769139743de47`，门禁恢复及队列跨页修正后的工程提交为 **`2f299818982165968a27f4eaddfc2de4aa134e0d`**。冻结依据为 [ADR 0007](adr/0007-core-completion-contracts.md)、[v1 JSON Schema](core/contracts/core-a.v1.schema.json) 和 [WF-01 / CX-01 判据](core/CORE_ACCEPTANCE_SPEC.md)。[ADR 0008](adr/0008-core-a-document-slice.md) 记录本次的运行边界。[变更清单](verification/core-a/CHANGES.md) 按 Git 路径列示工程改动。
 
+原始日志、截图、测量数据、测试程序及架构跟踪文档归档于 `e94092132fca821995a1fad7ceb4c878b4937dc1`。后续的检索运行日志补充仅记录测量前未完成的批次及其原因。
+
 ## 实测范围
 
 | 切片 | 已执行的检查 | 结果与证据 |
