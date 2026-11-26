@@ -1,0 +1,170 @@
+{
+  "coverage": {
+    "3": {
+      "coverage": {
+        "en": {
+          "units": 75,
+          "omitted": 1,
+          "recall_at_5": 0.9866666666666667,
+          "stale_selected": 74
+        },
+        "zh": {
+          "units": 75,
+          "omitted": 50,
+          "recall_at_5": 0.3333333333333333,
+          "stale_selected": 25
+        },
+        "all": {
+          "units": 150,
+          "omitted": 51,
+          "recall_at_5": 0.66,
+          "stale_selected": 99
+        }
+      },
+      "noanswer_false": 4,
+      "noanswer": 15,
+      "leaks": 0,
+      "budget_violations": 0
+    },
+    "4": {
+      "coverage": {
+        "en": {
+          "units": 75,
+          "omitted": 0,
+          "recall_at_5": 1.0,
+          "stale_selected": 75
+        },
+        "zh": {
+          "units": 75,
+          "omitted": 0,
+          "recall_at_5": 1.0,
+          "stale_selected": 75
+        },
+        "all": {
+          "units": 150,
+          "omitted": 0,
+          "recall_at_5": 1.0,
+          "stale_selected": 150
+        }
+      },
+      "noanswer_false": 11,
+      "noanswer": 15,
+      "leaks": 0,
+      "budget_violations": 0
+    },
+    "5": {
+      "coverage": {
+        "en": {
+          "units": 75,
+          "omitted": 0,
+          "recall_at_5": 1.0,
+          "stale_selected": 75
+        },
+        "zh": {
+          "units": 75,
+          "omitted": 0,
+          "recall_at_5": 1.0,
+          "stale_selected": 75
+        },
+        "all": {
+          "units": 150,
+          "omitted": 0,
+          "recall_at_5": 1.0,
+          "stale_selected": 150
+        }
+      },
+      "noanswer_false": 11,
+      "noanswer": 15,
+      "leaks": 0,
+      "budget_violations": 0
+    }
+  },
+  "controlled_cases": [
+    {
+      "case": "strict_off",
+      "policy": 3,
+      "query": "marble sidebar layout preferences",
+      "sources": [
+        "Guide"
+      ]
+    },
+    {
+      "case": "strict_off",
+      "policy": 4,
+      "query": "marble sidebar layout preferences",
+      "sources": []
+    },
+    {
+      "case": "strict_off",
+      "policy": 5,
+      "query": "marble sidebar layout preferences",
+      "sources": []
+    },
+    {
+      "case": "strict_on",
+      "policy": 3,
+      "query": "marble sidebar layout preferences",
+      "sources": [
+        "Index"
+      ]
+    },
+    {
+      "case": "strict_on",
+      "policy": 4,
+      "query": "marble sidebar layout preferences",
+      "sources": [
+        "Index"
+      ]
+    },
+    {
+      "case": "strict_on",
+      "policy": 5,
+      "query": "marble sidebar layout preferences",
+      "sources": [
+        "Index"
+      ]
+    },
+    {
+      "case": "ordinary_number",
+      "policy": 3,
+      "query": "Give 3 examples of document export formats",
+      "sources": []
+    },
+    {
+      "case": "ordinary_number",
+      "policy": 4,
+      "query": "Give 3 examples of document export formats",
+      "sources": []
+    },
+    {
+      "case": "ordinary_number",
+      "policy": 5,
+      "query": "Give 3 examples of document export formats",
+      "sources": []
+    },
+    {
+      "case": "explicit_edition",
+      "policy": 3,
+      "query": "cedar version 2.0 export format",
+      "sources": [
+        "New guide"
+      ]
+    },
+    {
+      "case": "explicit_edition",
+      "policy": 4,
+      "query": "cedar version 2.0 export format",
+      "sources": [
+        "New guide"
+      ]
+    },
+    {
+      "case": "explicit_edition",
+      "policy": 5,
+      "query": "cedar version 2.0 export format",
+      "sources": [
+        "New guide"
+      ]
+    }
+  ]
+}

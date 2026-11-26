@@ -26,3 +26,7 @@ Go 模块化单体继续使用 PostgreSQL schema 5。WorkUnit 使用持久化队
 ## Core-A.1 检索读侧
 
 Schema 7 增加项目内材料正文摘要索引，快照项可固定同文出处列表。`internal/contextmanager/grouped.go` 实现策略 2、3，`internal/server/core_retrieval.go` 对快照准备人的当前成员代次授权后分页读取。版本化的图、证据与复核仍由各自模块管理。工作台的新快照使用策略 3，旧快照仍按创建时的策略展示。
+
+## Core-A.2
+
+Schema 8 为普通材料增加项目内分块检索特征。快照可显式选择自然问句或汉字增强的词法策略。工作台仍使用 G2。多语言向量比较器在独立评估进程内运行；生产服务的模型调用边界与研究结论状态沿用既有契约。[架构决策](adr/0010-core-a2-retrieval.md)

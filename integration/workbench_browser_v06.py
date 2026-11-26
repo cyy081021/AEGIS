@@ -102,6 +102,15 @@ def exercise(out,windows,core_a=False):
                                     if r.status==200: break
                             except OSError: time.sleep(.1)
                         else:raise RuntimeError("preview unavailable")
+                        if windows:
+                            # WSL can accept Linux-side loopback before Windows has registered the port.
+                            probe = "fetch(process.argv[1],{signal:AbortSignal.timeout(1000)}).then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
+                            for _ in range(30):
+                                if subprocess.run([node_browser,"-e",probe,origin],cwd=web).returncode==0:
+                                    break
+                                time.sleep(0.25)
+                            else:
+                                raise RuntimeError("Windows loopback could not reach the WSL preview")
                         target=subprocess.check_output(["wslpath","-w",str(out)],text=True).strip() if windows else str(out)
                         script = "e2e/core-a.mjs" if core_a else "e2e/browser.mjs"
                         with subprocess.Popen([node_browser,script],cwd=web,stdin=subprocess.PIPE,stdout=subprocess.PIPE,text=True) as browser:

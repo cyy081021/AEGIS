@@ -174,7 +174,8 @@ def main():
     parser.add_argument("--model-dir",type=Path,required=True)
     parser.add_argument("--dataset",choices=["historical","blind"],required=True)
     parser.add_argument("--lexical-http",type=Path,required=True)
-    parser.add_argument("--blind-dir",type=Path,default=EVIDENCE/"core-a2/blind-b2")
+    parser.add_argument("--blind-dir",type=Path,default=EVIDENCE/"core-a2/blind/b2")
+    parser.add_argument("--out-dir",type=Path)
     args=parser.parse_args()
     os.environ["TOKENIZERS_PARALLELISM"]="false"
     dataset=read_dataset(args.dataset, args.blind_dir)
@@ -211,7 +212,7 @@ def main():
                         policy=label,query=q["question"],project=project,metrics=score(q,candidates,docs),
                         input_codepoints=used,ranking_ms=ranking_ms,candidates=candidates,
                         all_scores=scores if label=="G5" else None))
-    out=EVIDENCE/"core-a2/semantic"/args.dataset
+    out=args.out_dir or EVIDENCE/"core-a2/semantic"/args.dataset
     out.mkdir(parents=True,exist_ok=True)
     samples=gzip.compress(("\n".join(json.dumps(r,ensure_ascii=False) for r in rows)+"\n").encode(),mtime=0)
     (out/"samples.jsonl.gz").write_bytes(samples)

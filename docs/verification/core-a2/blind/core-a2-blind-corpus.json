@@ -1,0 +1,456 @@
+{
+  "documents": [
+    {
+      "active": true,
+      "directory": "ops/1/handbook",
+      "edition": "5.2",
+      "family": "Asterion Queue",
+      "kind": "manual",
+      "name": "Operations Handbook",
+      "project": "blind-a2",
+      "source_id": "a2-01-current",
+      "text": "Asterion Queue Operations Handbook | Edition 5.2\nProduct: Asterion Queue\nEdition: 5.2\nEnglish operational rule: The current release allows 7 retries per operation.\nChinese operational rule: 任务失败后最多重试七次。\nRevision note: this edition supersedes 5.1.\n",
+      "version": 2
+    },
+    {
+      "active": false,
+      "directory": "ops/1/handbook",
+      "edition": "5.1",
+      "family": "Asterion Queue",
+      "kind": "historical",
+      "name": "Operations Handbook",
+      "project": "blind-a2",
+      "source_id": "a2-01-archive",
+      "text": "Asterion Queue Operations Handbook | Edition 5.1\nProduct: Asterion Queue\nEdition: 5.1\nArchived English rule: the previous release allowed 3 retries per operation.\nArchived Chinese rule: 本旧版规则已被后续版本取代。\nStatus: archived; do not use for current operations.\n",
+      "version": 1
+    },
+    {
+      "active": true,
+      "directory": "ops/2/handbook",
+      "edition": "3.4",
+      "family": "Blueforge Canvas",
+      "kind": "manual",
+      "name": "Operations Handbook",
+      "project": "blind-a2",
+      "source_id": "a2-02-current",
+      "text": "Blueforge Canvas Operations Handbook | Edition 3.4\nProduct: Blueforge Canvas\nEdition: 3.4\nEnglish operational rule: The current release allows 21 days per operation.\nChinese operational rule: 分享链接在创建后二十一天失效。\nRevision note: this edition supersedes 3.3.\n",
+      "version": 2
+    },
+    {
+      "active": false,
+      "directory": "ops/2/handbook",
+      "edition": "3.3",
+      "family": "Blueforge Canvas",
+      "kind": "historical",
+      "name": "Operations Handbook",
+      "project": "blind-a2",
+      "source_id": "a2-02-archive",
+      "text": "Blueforge Canvas Operations Handbook | Edition 3.3\nProduct: Blueforge Canvas\nEdition: 3.3\nArchived English rule: the previous release allowed legacy 21 days per operation.\nArchived Chinese rule: 本旧版规则已被后续版本取代。\nStatus: archived; do not use for current operations.\n",
+      "version": 1
+    },
+    {
+      "active": true,
+      "directory": "ops/3/handbook",
+      "edition": "8.1",
+      "family": "Cinderpeak Index",
+      "kind": "manual",
+      "name": "Operations Handbook",
+      "project": "blind-a2",
+      "source_id": "a2-03-current",
+      "text": "Cinderpeak Index Operations Handbook | Edition 8.1\nProduct: Cinderpeak Index\nEdition: 8.1\nEnglish operational rule: The current release allows 512 MiB per operation.\nChinese operational rule: 单个索引分片不得超过 512 MiB。\nRevision note: this edition supersedes 8.0.\n",
+      "version": 2
+    },
+    {
+      "active": false,
+      "directory": "ops/3/handbook",
+      "edition": "8.0",
+      "family": "Cinderpeak Index",
+      "kind": "historical",
+      "name": "Operations Handbook",
+      "project": "blind-a2",
+      "source_id": "a2-03-archive",
+      "text": "Cinderpeak Index Operations Handbook | Edition 8.0\nProduct: Cinderpeak Index\nEdition: 8.0\nArchived English rule: the previous release allowed legacy 512 MiB per operation.\nArchived Chinese rule: 本旧版规则已被后续版本取代。\nStatus: archived; do not use for current operations.\n",
+      "version": 1
+    },
+    {
+      "active": true,
+      "directory": "ops/0/handbook",
+      "edition": "2.7",
+      "family": "Dovetail Fleet",
+      "kind": "manual",
+      "name": "Operations Handbook",
+      "project": "blind-a2",
+      "source_id": "a2-04-current",
+      "text": "Dovetail Fleet Operations Handbook | Edition 2.7\nProduct: Dovetail Fleet\nEdition: 2.7\nEnglish operational rule: The current release allows 14 minutes per operation.\nChinese operational rule: 车辆失联十四分钟后会触发告警。\nRevision note: this edition supersedes 2.6.\n",
+      "version": 2
+    },
+    {
+      "active": false,
+      "directory": "ops/0/handbook",
+      "edition": "2.6",
+      "family": "Dovetail Fleet",
+      "kind": "historical",
+      "name": "Operations Handbook",
+      "project": "blind-a2",
+      "source_id": "a2-04-archive",
+      "text": "Dovetail Fleet Operations Handbook | Edition 2.6\nProduct: Dovetail Fleet\nEdition: 2.6\nArchived English rule: the previous release allowed legacy 14 minutes per operation.\nArchived Chinese rule: 本旧版规则已被后续版本取代。\nStatus: archived; do not use for current operations.\n",
+      "version": 1
+    },
+    {
+      "active": true,
+      "directory": "ops/1/handbook",
+      "edition": "6.3",
+      "family": "Emberline Archive",
+      "kind": "manual",
+      "name": "Operations Handbook",
+      "project": "blind-a2",
+      "source_id": "a2-05-current",
+      "text": "Emberline Archive Operations Handbook | Edition 6.3\nProduct: Emberline Archive\nEdition: 6.3\nEnglish operational rule: The current release allows 9 copies per operation.\nChinese operational rule: 归档清单会保存九份轮换副本。\nRevision note: this edition supersedes 6.2.\n",
+      "version": 2
+    },
+    {
+      "active": false,
+      "directory": "ops/1/handbook",
+      "edition": "6.2",
+      "family": "Emberline Archive",
+      "kind": "historical",
+      "name": "Operations Handbook",
+      "project": "blind-a2",
+      "source_id": "a2-05-archive",
+      "text": "Emberline Archive Operations Handbook | Edition 6.2\nProduct: Emberline Archive\nEdition: 6.2\nArchived English rule: the previous release allowed legacy 9 copies per operation.\nArchived Chinese rule: 本旧版规则已被后续版本取代。\nStatus: archived; do not use for current operations.\n",
+      "version": 1
+    },
+    {
+      "active": true,
+      "directory": "ops/2/handbook",
+      "edition": "1.8",
+      "family": "Frostwell Relay",
+      "kind": "manual",
+      "name": "Operations Handbook",
+      "project": "blind-a2",
+      "source_id": "a2-06-current",
+      "text": "Frostwell Relay Operations Handbook | Edition 1.8\nProduct: Frostwell Relay\nEdition: 1.8\nEnglish operational rule: The current release allows 32 nodes per operation.\nChinese operational rule: 每个中继组最多容纳 32 个节点。\nRevision note: this edition supersedes 1.7.\n",
+      "version": 2
+    },
+    {
+      "active": false,
+      "directory": "ops/2/handbook",
+      "edition": "1.7",
+      "family": "Frostwell Relay",
+      "kind": "historical",
+      "name": "Operations Handbook",
+      "project": "blind-a2",
+      "source_id": "a2-06-archive",
+      "text": "Frostwell Relay Operations Handbook | Edition 1.7\nProduct: Frostwell Relay\nEdition: 1.7\nArchived English rule: the previous release allowed legacy 32 nodes per operation.\nArchived Chinese rule: 本旧版规则已被后续版本取代。\nStatus: archived; do not use for current operations.\n",
+      "version": 1
+    },
+    {
+      "active": true,
+      "directory": "ops/3/handbook",
+      "edition": "4.6",
+      "family": "Glimmerpath Forms",
+      "kind": "manual",
+      "name": "Operations Handbook",
+      "project": "blind-a2",
+      "source_id": "a2-07-current",
+      "text": "Glimmerpath Forms Operations Handbook | Edition 4.6\nProduct: Glimmerpath Forms\nEdition: 4.6\nEnglish operational rule: The current release allows 6 hours per operation.\nChinese operational rule: 未提交表单会在六小时后清除。\nRevision note: this edition supersedes 4.5.\n",
+      "version": 2
+    },
+    {
+      "active": false,
+      "directory": "ops/3/handbook",
+      "edition": "4.5",
+      "family": "Glimmerpath Forms",
+      "kind": "historical",
+      "name": "Operations Handbook",
+      "project": "blind-a2",
+      "source_id": "a2-07-archive",
+      "text": "Glimmerpath Forms Operations Handbook | Edition 4.5\nProduct: Glimmerpath Forms\nEdition: 4.5\nArchived English rule: the previous release allowed legacy 6 hours per operation.\nArchived Chinese rule: 本旧版规则已被后续版本取代。\nStatus: archived; do not use for current operations.\n",
+      "version": 1
+    },
+    {
+      "active": true,
+      "directory": "ops/0/handbook",
+      "edition": "7.5",
+      "family": "Harborlight Meter",
+      "kind": "manual",
+      "name": "Operations Handbook",
+      "project": "blind-a2",
+      "source_id": "a2-08-current",
+      "text": "Harborlight Meter Operations Handbook | Edition 7.5\nProduct: Harborlight Meter\nEdition: 7.5\nEnglish operational rule: The current release allows 250 ms per operation.\nChinese operational rule: 采样间隔最短为 250 毫秒。\nRevision note: this edition supersedes 7.4.\n",
+      "version": 2
+    },
+    {
+      "active": false,
+      "directory": "ops/0/handbook",
+      "edition": "7.4",
+      "family": "Harborlight Meter",
+      "kind": "historical",
+      "name": "Operations Handbook",
+      "project": "blind-a2",
+      "source_id": "a2-08-archive",
+      "text": "Harborlight Meter Operations Handbook | Edition 7.4\nProduct: Harborlight Meter\nEdition: 7.4\nArchived English rule: the previous release allowed legacy 250 ms per operation.\nArchived Chinese rule: 本旧版规则已被后续版本取代。\nStatus: archived; do not use for current operations.\n",
+      "version": 1
+    },
+    {
+      "active": true,
+      "directory": "ops/1/handbook",
+      "edition": "3.9",
+      "family": "Inkstone Package",
+      "kind": "manual",
+      "name": "Operations Handbook",
+      "project": "blind-a2",
+      "source_id": "a2-09-current",
+      "text": "Inkstone Package Operations Handbook | Edition 3.9\nProduct: Inkstone Package\nEdition: 3.9\nEnglish operational rule: The current release allows Ed25519 per operation.\nChinese operational rule: 发布签名使用 Ed25519 算法。\nRevision note: this edition supersedes 3.8.\n",
+      "version": 2
+    },
+    {
+      "active": false,
+      "directory": "ops/1/handbook",
+      "edition": "3.8",
+      "family": "Inkstone Package",
+      "kind": "historical",
+      "name": "Operations Handbook",
+      "project": "blind-a2",
+      "source_id": "a2-09-archive",
+      "text": "Inkstone Package Operations Handbook | Edition 3.8\nProduct: Inkstone Package\nEdition: 3.8\nArchived English rule: the previous release allowed legacy Ed25519 per operation.\nArchived Chinese rule: 本旧版规则已被后续版本取代。\nStatus: archived; do not use for current operations.\n",
+      "version": 1
+    },
+    {
+      "active": true,
+      "directory": "ops/2/handbook",
+      "edition": "2.5",
+      "family": "Jadecurrent Monitor",
+      "kind": "manual",
+      "name": "Operations Handbook",
+      "project": "blind-a2",
+      "source_id": "a2-10-current",
+      "text": "Jadecurrent Monitor Operations Handbook | Edition 2.5\nProduct: Jadecurrent Monitor\nEdition: 2.5\nEnglish operational rule: The current release allows 48 hours per operation.\nChinese operational rule: 已确认事件会保留四十八小时。\nRevision note: this edition supersedes 2.4.\n",
+      "version": 2
+    },
+    {
+      "active": false,
+      "directory": "ops/2/handbook",
+      "edition": "2.4",
+      "family": "Jadecurrent Monitor",
+      "kind": "historical",
+      "name": "Operations Handbook",
+      "project": "blind-a2",
+      "source_id": "a2-10-archive",
+      "text": "Jadecurrent Monitor Operations Handbook | Edition 2.4\nProduct: Jadecurrent Monitor\nEdition: 2.4\nArchived English rule: the previous release allowed legacy 48 hours per operation.\nArchived Chinese rule: 本旧版规则已被后续版本取代。\nStatus: archived; do not use for current operations.\n",
+      "version": 1
+    },
+    {
+      "active": true,
+      "directory": "ops/3/handbook",
+      "edition": "9.2",
+      "family": "Kitebridge Studio",
+      "kind": "manual",
+      "name": "Operations Handbook",
+      "project": "blind-a2",
+      "source_id": "a2-11-current",
+      "text": "Kitebridge Studio Operations Handbook | Edition 9.2\nProduct: Kitebridge Studio\nEdition: 9.2\nEnglish operational rule: The current release allows 18 tracks per operation.\nChinese operational rule: 一个项目最多可包含十八条轨道。\nRevision note: this edition supersedes 9.1.\n",
+      "version": 2
+    },
+    {
+      "active": false,
+      "directory": "ops/3/handbook",
+      "edition": "9.1",
+      "family": "Kitebridge Studio",
+      "kind": "historical",
+      "name": "Operations Handbook",
+      "project": "blind-a2",
+      "source_id": "a2-11-archive",
+      "text": "Kitebridge Studio Operations Handbook | Edition 9.1\nProduct: Kitebridge Studio\nEdition: 9.1\nArchived English rule: the previous release allowed legacy 18 tracks per operation.\nArchived Chinese rule: 本旧版规则已被后续版本取代。\nStatus: archived; do not use for current operations.\n",
+      "version": 1
+    },
+    {
+      "active": true,
+      "directory": "ops/0/handbook",
+      "edition": "1.6",
+      "family": "Lumenroot Vault",
+      "kind": "manual",
+      "name": "Operations Handbook",
+      "project": "blind-a2",
+      "source_id": "a2-12-current",
+      "text": "Lumenroot Vault Operations Handbook | Edition 1.6\nProduct: Lumenroot Vault\nEdition: 1.6\nEnglish operational rule: The current release allows 3 custodians per operation.\nChinese operational rule: 解封密钥至少需要三名保管员共同确认。\nRevision note: this edition supersedes 1.5.\n",
+      "version": 2
+    },
+    {
+      "active": false,
+      "directory": "ops/0/handbook",
+      "edition": "1.5",
+      "family": "Lumenroot Vault",
+      "kind": "historical",
+      "name": "Operations Handbook",
+      "project": "blind-a2",
+      "source_id": "a2-12-archive",
+      "text": "Lumenroot Vault Operations Handbook | Edition 1.5\nProduct: Lumenroot Vault\nEdition: 1.5\nArchived English rule: the previous release allowed legacy 3 custodians per operation.\nArchived Chinese rule: 本旧版规则已被后续版本取代。\nStatus: archived; do not use for current operations.\n",
+      "version": 1
+    },
+    {
+      "active": true,
+      "directory": "ops/1/handbook",
+      "edition": "5.7",
+      "family": "Morrowfield Runner",
+      "kind": "manual",
+      "name": "Operations Handbook",
+      "project": "blind-a2",
+      "source_id": "a2-13-current",
+      "text": "Morrowfield Runner Operations Handbook | Edition 5.7\nProduct: Morrowfield Runner\nEdition: 5.7\nEnglish operational rule: The current release allows 84 minutes per operation.\nChinese operational rule: 单个作业运行八十四分钟后超时。\nRevision note: this edition supersedes 5.6.\n",
+      "version": 2
+    },
+    {
+      "active": false,
+      "directory": "ops/1/handbook",
+      "edition": "5.6",
+      "family": "Morrowfield Runner",
+      "kind": "historical",
+      "name": "Operations Handbook",
+      "project": "blind-a2",
+      "source_id": "a2-13-archive",
+      "text": "Morrowfield Runner Operations Handbook | Edition 5.6\nProduct: Morrowfield Runner\nEdition: 5.6\nArchived English rule: the previous release allowed legacy 84 minutes per operation.\nArchived Chinese rule: 本旧版规则已被后续版本取代。\nStatus: archived; do not use for current operations.\n",
+      "version": 1
+    },
+    {
+      "active": true,
+      "directory": "ops/2/handbook",
+      "edition": "4.1",
+      "family": "Northglass Ledger",
+      "kind": "manual",
+      "name": "Operations Handbook",
+      "project": "blind-a2",
+      "source_id": "a2-14-current",
+      "text": "Northglass Ledger Operations Handbook | Edition 4.1\nProduct: Northglass Ledger\nEdition: 4.1\nEnglish operational rule: The current release allows ISO 8601 per operation.\nChinese operational rule: 导出时间戳统一采用 ISO 8601 格式。\nRevision note: this edition supersedes 4.0.\n",
+      "version": 2
+    },
+    {
+      "active": false,
+      "directory": "ops/2/handbook",
+      "edition": "4.0",
+      "family": "Northglass Ledger",
+      "kind": "historical",
+      "name": "Operations Handbook",
+      "project": "blind-a2",
+      "source_id": "a2-14-archive",
+      "text": "Northglass Ledger Operations Handbook | Edition 4.0\nProduct: Northglass Ledger\nEdition: 4.0\nArchived English rule: the previous release allowed legacy ISO 8601 per operation.\nArchived Chinese rule: 本旧版规则已被后续版本取代。\nStatus: archived; do not use for current operations.\n",
+      "version": 1
+    },
+    {
+      "active": true,
+      "directory": "ops/3/handbook",
+      "edition": "6.8",
+      "family": "Opalwind Gateway",
+      "kind": "manual",
+      "name": "Operations Handbook",
+      "project": "blind-a2",
+      "source_id": "a2-15-current",
+      "text": "Opalwind Gateway Operations Handbook | Edition 6.8\nProduct: Opalwind Gateway\nEdition: 6.8\nEnglish operational rule: The current release allows 11 MB/s per operation.\nChinese operational rule: 单条连接的上传速率上限为每秒 11 MB。\nRevision note: this edition supersedes 6.7.\n",
+      "version": 2
+    },
+    {
+      "active": false,
+      "directory": "ops/3/handbook",
+      "edition": "6.7",
+      "family": "Opalwind Gateway",
+      "kind": "historical",
+      "name": "Operations Handbook",
+      "project": "blind-a2",
+      "source_id": "a2-15-archive",
+      "text": "Opalwind Gateway Operations Handbook | Edition 6.7\nProduct: Opalwind Gateway\nEdition: 6.7\nArchived English rule: the previous release allowed legacy 11 MB/s per operation.\nArchived Chinese rule: 本旧版规则已被后续版本取代。\nStatus: archived; do not use for current operations.\n",
+      "version": 1
+    }
+  ],
+  "edges": [
+    {
+      "from": "a2-01-current@2",
+      "kind": "supersedes",
+      "project": "blind-a2",
+      "to": "a2-01-archive@1"
+    },
+    {
+      "from": "a2-02-current@2",
+      "kind": "supersedes",
+      "project": "blind-a2",
+      "to": "a2-02-archive@1"
+    },
+    {
+      "from": "a2-03-current@2",
+      "kind": "supersedes",
+      "project": "blind-a2",
+      "to": "a2-03-archive@1"
+    },
+    {
+      "from": "a2-04-current@2",
+      "kind": "supersedes",
+      "project": "blind-a2",
+      "to": "a2-04-archive@1"
+    },
+    {
+      "from": "a2-05-current@2",
+      "kind": "supersedes",
+      "project": "blind-a2",
+      "to": "a2-05-archive@1"
+    },
+    {
+      "from": "a2-06-current@2",
+      "kind": "supersedes",
+      "project": "blind-a2",
+      "to": "a2-06-archive@1"
+    },
+    {
+      "from": "a2-07-current@2",
+      "kind": "supersedes",
+      "project": "blind-a2",
+      "to": "a2-07-archive@1"
+    },
+    {
+      "from": "a2-08-current@2",
+      "kind": "supersedes",
+      "project": "blind-a2",
+      "to": "a2-08-archive@1"
+    },
+    {
+      "from": "a2-09-current@2",
+      "kind": "supersedes",
+      "project": "blind-a2",
+      "to": "a2-09-archive@1"
+    },
+    {
+      "from": "a2-10-current@2",
+      "kind": "supersedes",
+      "project": "blind-a2",
+      "to": "a2-10-archive@1"
+    },
+    {
+      "from": "a2-11-current@2",
+      "kind": "supersedes",
+      "project": "blind-a2",
+      "to": "a2-11-archive@1"
+    },
+    {
+      "from": "a2-12-current@2",
+      "kind": "supersedes",
+      "project": "blind-a2",
+      "to": "a2-12-archive@1"
+    },
+    {
+      "from": "a2-13-current@2",
+      "kind": "supersedes",
+      "project": "blind-a2",
+      "to": "a2-13-archive@1"
+    },
+    {
+      "from": "a2-14-current@2",
+      "kind": "supersedes",
+      "project": "blind-a2",
+      "to": "a2-14-archive@1"
+    },
+    {
+      "from": "a2-15-current@2",
+      "kind": "supersedes",
+      "project": "blind-a2",
+      "to": "a2-15-archive@1"
+    }
+  ]
+}

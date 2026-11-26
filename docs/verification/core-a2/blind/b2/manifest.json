@@ -1,0 +1,52 @@
+{
+  "schema": 1,
+  "dataset": "CORE-A2-BLIND-B2",
+  "authoring": "independently authored fictional handbook families; no model answer grading",
+  "generator": "integration/core_a2_blind_b2_corpus.py",
+  "generator_sha256": "4fa4ba84214615dd6bee29880a118e59cf34d5f975cb06cf7ff390d6bc4f2b36",
+  "blind": {
+    "families": 15,
+    "questions": 90,
+    "answerable": 60,
+    "unanswerable": 30,
+    "direction_counts": {
+      "en_to_en": 15,
+      "en_to_zh": 15,
+      "zh_to_zh": 15,
+      "zh_to_en": 15,
+      "unanswerable": 30
+    },
+    "documents": 75,
+    "corpus_file": "core-a2-blind-b2-corpus.json",
+    "gold_file": "core-a2-blind-b2-gold.json",
+    "corpus_file_sha256": "c3f8df59568db49627582a816639afa0cdb2d8b8bad610a63e3bcc129d5d42b3",
+    "gold_file_sha256": "b4550d7cb523dc6102361312b98da607824ff52519362008fea62334359e883e",
+    "corpus_sha256": "07d90559db6e2913af73c8d48c0ed4a3d7d0f8093847d4192d65733bddc73fb8",
+    "gold_sha256": "9518923bc1bf2101be842566b48aff52960f556f36255f114eaaa63f34bcf751",
+    "family_holdout": true,
+    "query_languages": [
+      "en",
+      "zh"
+    ],
+    "evidence_languages": [
+      "en",
+      "zh"
+    ],
+    "cross_language_directions": [
+      "en_to_zh",
+      "zh_to_en"
+    ]
+  },
+  "gold_contract": "Gold stays local to the harness. Requests contain only literal questions; exact source ids, versions, byte ranges and span digests are used only by the scorer.",
+  "metrics_contract": {
+    "k": 5,
+    "candidate_recall_at_5_denominator": "required current source-version units",
+    "precision_at_5_denominator": 5,
+    "selected_coverage_denominator": "required current source-version units",
+    "noanswer_false_evidence_denominator": "unanswerable questions",
+    "historical_conflict_co_selection_denominator": "answerable questions"
+  },
+  "language_validation": "Every full question, source body and gold byte span is classified by Unicode Han script and checked against its declared language; each query is checked against its evidence language.",
+  "evaluation_performed": false,
+  "model_answer_correctness": "not measured"
+}

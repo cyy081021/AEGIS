@@ -25,4 +25,8 @@ docs/verification/core-a1/**/*.png binary
 integration/core_a1*.py text eol=lf
 
 docs/verification/core-a2/** -text
+docs/verification/core-a2/**/*.log -whitespace
+docs/verification/core-a2/**/*.gz binary
+docs/verification/core-a2/**/*.png binary
+docs/verification/core-a2/**/*.json whitespace=trailing-space,cr-at-eol
 integration/core_a2*.py text eol=lf

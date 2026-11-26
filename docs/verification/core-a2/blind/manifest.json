@@ -1,0 +1,37 @@
+{
+  "schema": 1,
+  "dataset": "CORE-A2-BLIND-1",
+  "authoring": "independently authored fictional handbook families; gold byte spans independently recorded by source and edition",
+  "generator": "integration/core_a2_blind_corpus.py",
+  "generator_sha256": "a0bccf9c9a7daa3b865f06ddaae5a53acdfa075430eff33efded40f68efe86e5",
+  "blind": {
+    "families": 15,
+    "answerable_questions": 60,
+    "unanswerable_questions": 30,
+    "question_count": 90,
+    "corpus_file": "core-a2-blind-corpus.json",
+    "gold_file": "core-a2-blind-gold.json",
+    "corpus_file_sha256": "1778dbd9ff83f40255a66693dbc2c82037895254a7a0da701ef6aa26e48491a7",
+    "gold_file_sha256": "1da6a0fab84e38ef777d88859c9833a0043dd95d0dd149cb9a85192d9f4f2881",
+    "corpus_sha256": "87ab04ada2114d0f75cd470d476054c09d86ef2e5dce0d6e30ada38941857ba7",
+    "gold_sha256": "f675078fc00709240a25f1633c4c9e33d50772dadbff66c209c46bf55e540f33",
+    "family_holdout": true,
+    "languages": [
+      "en",
+      "zh"
+    ],
+    "cross_language_directions": [
+      "en_to_zh",
+      "zh_to_en"
+    ]
+  },
+  "gold_contract": "Required source ids and versions are separate from accepted UTF-8 byte spans; accepted span hashes are computed from exact canonical source text.",
+  "metrics_contract": {
+    "k": 5,
+    "answerable_recall_denominator": "one required source-version unit per question",
+    "unanswerable_false_evidence": "any final selected source",
+    "language_and_direction_slices": true
+  },
+  "evaluation_performed": false,
+  "model_answer_correctness": "not measured"
+}

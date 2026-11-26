@@ -90,7 +90,7 @@ def exercise(tmp, dsn, sql):
     sql("DROP TABLE collision")
     run([new,"migrate"],env=env)
     run([new,"init"],env=env)
-    check(sql("SELECT version FROM aegis_version"),"7")
+    check(sql("SELECT version FROM aegis_version"),"8")
     check(history(sql,v2=True),before)
     check(sql("SELECT count(*) FROM jobs WHERE revision=0 AND request_key IS NULL AND request_actor IS NULL"),"3")
     with service(new,env) as url:
@@ -119,7 +119,7 @@ def exercise(tmp, dsn, sql):
     print("PASS separate v1 backup restore including old service, evidence, jobs, roles and audit history")
 
     sql("ALTER TABLE jobs DROP CONSTRAINT jobs_project_id_material_id_fkey")
-    rejected([new,"serve"],env,"schema version 7 is incomplete")
+    rejected([new,"serve"],env,"schema version 8 is incomplete")
     sql("ALTER TABLE aegis_version DROP CONSTRAINT aegis_version_version_check; UPDATE aegis_version SET version=99")
     for cmd in ("serve","migrate"):
         rejected([new,cmd],env,"unsupported AEGIS schema version 99")

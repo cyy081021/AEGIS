@@ -71,12 +71,12 @@ def exercise(tmp, dsn, sql):
         newreceipt=must(api,"editor","POST",p+"/context-snapshots",dict(req,request_key="after",retrieval_policy_version=3),201)
         newpath=p+f"/context-snapshots/{newreceipt['id']}/items/1/sources"
         sources=must(api,"editor","GET",newpath)
-    after=tmp/"pair7"
-    check(blob_backup.backup(dsn,blob,after)["schema"],7)
-    restore(new,7,after)
-    with service(new,dict(env,AEGIS_DSN=dsn.replace("dbname=postgres","dbname=restored7"),AEGIS_BLOB_DIR=str(tmp/"restored7"))) as url:
+    after=tmp/"pair8"
+    check(blob_backup.backup(dsn,blob,after)["schema"],8)
+    restore(new,8,after)
+    with service(new,dict(env,AEGIS_DSN=dsn.replace("dbname=postgres","dbname=restored8"),AEGIS_BLOB_DIR=str(tmp/"restored8"))) as url:
         check(must(Client(url,tokens),"editor","GET",newpath),sources)
-    print(json.dumps({"old":"c9d36ba","migration":"6->7","v6_independent_restore":True,"failed_ddl_rolls_back_index_and_version":True,"old_snapshot_and_idempotency":True,"historical_hash_backfill":True,"v7_restored_aliases":len(sources["items"]),"paired_blob_sha256":hashlib.sha256(data).hexdigest()}))
+    print(json.dumps({"old":"c9d36ba","migration":"6->8","v6_independent_restore":True,"failed_ddl_rolls_back_index_and_version":True,"old_snapshot_and_idempotency":True,"historical_hash_backfill":True,"v8_restored_aliases":len(sources["items"]),"paired_blob_sha256":hashlib.sha256(data).hexdigest()}))
 if __name__=="__main__":
     with tempfile.TemporaryDirectory(prefix="aegis-a1-upgrade-",dir="/tmp") as folder:
         tmp=Path(folder)

@@ -1,0 +1,2147 @@
+{
+  "benchmark": "Core-A.2 provenance page reads; old two-query route vs one-query route",
+  "started_utc": "2026-11-26T05:24:07.446281+00:00",
+  "baseline_commit": "88dcca7",
+  "schema": 7,
+  "treatment_diff_scope": [
+    "internal/server/core_retrieval.go"
+  ],
+  "round_order": "paired request schedule alternates old/new first by round and shuffles fixed request ids with a recorded seed",
+  "percentiles": "nearest-rank; per-request end-to-end HTTP latency including connection setup",
+  "cells": [
+    {
+      "kind": "prepare",
+      "concurrency": 1,
+      "round": 1,
+      "first_path": "old",
+      "seed": 10575,
+      "paired_requests_per_path": 25,
+      "elapsed_s": 1.4001709919999712,
+      "combined_qps": 35.70992420617226,
+      "resources": {
+        "old_go": {
+          "peak_rss_bytes_sum": 18923520,
+          "proc_io_delta": {
+            "rchar": 1503269,
+            "wchar": 552080,
+            "syscr": 12980,
+            "syscw": 6888,
+            "read_bytes": 0,
+            "write_bytes": 0
+          },
+          "rss_sum_note": "sum of visible process-tree VmRSS values; RSS may double-count shared pages"
+        },
+        "new_go": {
+          "peak_rss_bytes_sum": 18952192,
+          "proc_io_delta": {
+            "rchar": 1503501,
+            "wchar": 552315,
+            "syscr": 13012,
+            "syscw": 6917,
+            "read_bytes": 0,
+            "write_bytes": 0
+          },
+          "rss_sum_note": "sum of visible process-tree VmRSS values; RSS may double-count shared pages"
+        },
+        "pg": {
+          "peak_rss_bytes_sum": 164966400,
+          "proc_io_delta": {
+            "rchar": 0,
+            "wchar": 1171456,
+            "syscr": 0,
+            "syscw": 119,
+            "read_bytes": 0,
+            "write_bytes": 0
+          },
+          "rss_sum_note": "sum of visible process-tree VmRSS values; RSS may double-count shared pages"
+        }
+      },
+      "pg": {
+        "sql_calls": 6301,
+        "rows": 5852,
+        "total_exec_time_ms": 70.79674699999997,
+        "shared_blks_hit": 14916,
+        "shared_blks_read": 0,
+        "blk_read_time_ms": 0.0,
+        "method": "pg_stat_statements delta, isolated cluster; introspection query excluded by query text"
+      },
+      "paired_identity_and_bytes_equal": true,
+      "old": {
+        "count": 25,
+        "p50_ms": 27.336834,
+        "p95_ms": 31.050634,
+        "p99_ms": 31.093903,
+        "qps_shared_cell": 17.85496210308613,
+        "mean_http_response_bytes": 269,
+        "mean_result_payload_bytes": 176,
+        "mean_http_requests_per_operation": 1.0
+      },
+      "new": {
+        "count": 25,
+        "p50_ms": 27.163327,
+        "p95_ms": 31.174086,
+        "p99_ms": 32.813373,
+        "qps_shared_cell": 17.85496210308613,
+        "mean_http_response_bytes": 269,
+        "mean_result_payload_bytes": 176,
+        "mean_http_requests_per_operation": 1.0
+      }
+    },
+    {
+      "kind": "prepare",
+      "concurrency": 1,
+      "round": 2,
+      "first_path": "new",
+      "seed": 10576,
+      "paired_requests_per_path": 25,
+      "elapsed_s": 1.4061138990000472,
+      "combined_qps": 35.55899705959618,
+      "resources": {
+        "old_go": {
+          "peak_rss_bytes_sum": 19128320,
+          "proc_io_delta": {
+            "rchar": 1505516,
+            "wchar": 553429,
+            "syscr": 13113,
+            "syscw": 7026,
+            "read_bytes": 0,
+            "write_bytes": 0
+          },
+          "rss_sum_note": "sum of visible process-tree VmRSS values; RSS may double-count shared pages"
+        },
+        "new_go": {
+          "peak_rss_bytes_sum": 19402752,
+          "proc_io_delta": {
+            "rchar": 1503205,
+            "wchar": 552037,
+            "syscr": 12957,
+            "syscw": 6869,
+            "read_bytes": 0,
+            "write_bytes": 0
+          },
+          "rss_sum_note": "sum of visible process-tree VmRSS values; RSS may double-count shared pages"
+        },
+        "pg": {
+          "peak_rss_bytes_sum": 183795712,
+          "proc_io_delta": {
+            "rchar": 0,
+            "wchar": 1114112,
+            "syscr": 0,
+            "syscw": 119,
+            "read_bytes": 0,
+            "write_bytes": 0
+          },
+          "rss_sum_note": "sum of visible process-tree VmRSS values; RSS may double-count shared pages"
+        }
+      },
+      "pg": {
+        "sql_calls": 6307,
+        "rows": 5852,
+        "total_exec_time_ms": 72.58035299999999,
+        "shared_blks_hit": 19226,
+        "shared_blks_read": 0,
+        "blk_read_time_ms": 0.0,
+        "method": "pg_stat_statements delta, isolated cluster; introspection query excluded by query text"
+      },
+      "paired_identity_and_bytes_equal": true,
+      "old": {
+        "count": 25,
+        "p50_ms": 26.748711,
+        "p95_ms": 35.631679,
+        "p99_ms": 41.784742,
+        "qps_shared_cell": 17.77949852979809,
+        "mean_http_response_bytes": 270,
+        "mean_result_payload_bytes": 176,
+        "mean_http_requests_per_operation": 1.0
+      },
+      "new": {
+        "count": 25,
+        "p50_ms": 26.220957,
+        "p95_ms": 39.695935,
+        "p99_ms": 48.387148,
+        "qps_shared_cell": 17.77949852979809,
+        "mean_http_response_bytes": 270,
+        "mean_result_payload_bytes": 176,
+        "mean_http_requests_per_operation": 1.0
+      }
+    },
+    {
+      "kind": "prepare",
+      "concurrency": 1,
+      "round": 3,
+      "first_path": "old",
+      "seed": 10577,
+      "paired_requests_per_path": 25,
+      "elapsed_s": 1.3326537819999658,
+      "combined_qps": 37.51912212710119,
+      "resources": {
+        "old_go": {
+          "peak_rss_bytes_sum": 19206144,
+          "proc_io_delta": {
+            "rchar": 1506245,
+            "wchar": 555142,
+            "syscr": 13329,
+            "syscw": 7249,
+            "read_bytes": 0,
+            "write_bytes": 0
+          },
+          "rss_sum_note": "sum of visible process-tree VmRSS values; RSS may double-count shared pages"
+        },
+        "new_go": {
+          "peak_rss_bytes_sum": 19816448,
+          "proc_io_delta": {
+            "rchar": 1504269,
+            "wchar": 553166,
+            "syscr": 13090,
+            "syscw": 7002,
+            "read_bytes": 0,
+            "write_bytes": 0
+          },
+          "rss_sum_note": "sum of visible process-tree VmRSS values; RSS may double-count shared pages"
+        },
+        "pg": {
+          "peak_rss_bytes_sum": 184365056,
+          "proc_io_delta": {
+            "rchar": 0,
+            "wchar": 1122304,
+            "syscr": 0,
+            "syscw": 119,
+            "read_bytes": 0,
+            "write_bytes": 0
+          },
+          "rss_sum_note": "sum of visible process-tree VmRSS values; RSS may double-count shared pages"
+        }
+      },
+      "pg": {
+        "sql_calls": 6307,
+        "rows": 5852,
+        "total_exec_time_ms": 67.86323400000029,
+        "shared_blks_hit": 24144,
+        "shared_blks_read": 0,
+        "blk_read_time_ms": 0.0,
+        "method": "pg_stat_statements delta, isolated cluster; introspection query excluded by query text"
+      },
+      "paired_identity_and_bytes_equal": true,
+      "old": {
+        "count": 25,
+        "p50_ms": 25.915593,
+        "p95_ms": 28.878233,
+        "p99_ms": 29.613965,
+        "qps_shared_cell": 18.759561063550596,
+        "mean_http_response_bytes": 271,
+        "mean_result_payload_bytes": 176,
+        "mean_http_requests_per_operation": 1.0
+      },
+      "new": {
+        "count": 25,
+        "p50_ms": 25.807507,
+        "p95_ms": 29.487879,
+        "p99_ms": 37.52985,
+        "qps_shared_cell": 18.759561063550596,
+        "mean_http_response_bytes": 271,
+        "mean_result_payload_bytes": 176,
+        "mean_http_requests_per_operation": 1.0
+      }
+    },
+    {
+      "kind": "prepare",
+      "concurrency": 4,
+      "round": 1,
+      "first_path": "old",
+      "seed": 10875,
+      "paired_requests_per_path": 25,
+      "elapsed_s": 0.4616578650000065,
+      "combined_qps": 108.30531393632663,
+      "resources": {
+        "old_go": {
+          "peak_rss_bytes_sum": 20054016,
+          "proc_io_delta": {
+            "rchar": 1504741,
+            "wchar": 553636,
+            "syscr": 13163,
+            "syscw": 7072,
+            "read_bytes": 0,
+            "write_bytes": 0
+          },
+          "rss_sum_note": "sum of visible process-tree VmRSS values; RSS may double-count shared pages"
+        },
+        "new_go": {
+          "peak_rss_bytes_sum": 19701760,
+          "proc_io_delta": {
+            "rchar": 1505140,
+            "wchar": 553113,
+            "syscr": 13099,
+            "syscw": 6990,
+            "read_bytes": 0,
+            "write_bytes": 0
+          },
+          "rss_sum_note": "sum of visible process-tree VmRSS values; RSS may double-count shared pages"
+        },
+        "pg": {
+          "peak_rss_bytes_sum": 228229120,
+          "proc_io_delta": {
+            "rchar": 6492,
+            "wchar": 1130496,
+            "syscr": 23,
+            "syscw": 118,
+            "read_bytes": 0,
+            "write_bytes": 0
+          },
+          "rss_sum_note": "sum of visible process-tree VmRSS values; RSS may double-count shared pages"
+        }
+      },
+      "pg": {
+        "sql_calls": 6301,
+        "rows": 5852,
+        "total_exec_time_ms": 85.18376799999947,
+        "shared_blks_hit": 28495,
+        "shared_blks_read": 0,
+        "blk_read_time_ms": 0.0,
+        "method": "pg_stat_statements delta, isolated cluster; introspection query excluded by query text"
+      },
+      "paired_identity_and_bytes_equal": true,
+      "old": {
+        "count": 25,
+        "p50_ms": 34.386208,
+        "p95_ms": 44.357054,
+        "p99_ms": 44.819784,
+        "qps_shared_cell": 54.15265696816331,
+        "mean_http_response_bytes": 271,
+        "mean_result_payload_bytes": 176,
+        "mean_http_requests_per_operation": 1.0
+      },
+      "new": {
+        "count": 25,
+        "p50_ms": 34.298447,
+        "p95_ms": 36.369769,
+        "p99_ms": 36.431121,
+        "qps_shared_cell": 54.15265696816331,
+        "mean_http_response_bytes": 271,
+        "mean_result_payload_bytes": 176,
+        "mean_http_requests_per_operation": 1.0
+      }
+    },
+    {
+      "kind": "prepare",
+      "concurrency": 4,
+      "round": 2,
+      "first_path": "new",
+      "seed": 10876,
+      "paired_requests_per_path": 25,
+      "elapsed_s": 0.4555855659999679,
+      "combined_qps": 109.7488676803328,
+      "resources": {
+        "old_go": {
+          "peak_rss_bytes_sum": 19853312,
+          "proc_io_delta": {
+            "rchar": 1505940,
+            "wchar": 553924,
+            "syscr": 13184,
+            "syscw": 7080,
+            "read_bytes": 0,
+            "write_bytes": 0
+          },
+          "rss_sum_note": "sum of visible process-tree VmRSS values; RSS may double-count shared pages"
+        },
+        "new_go": {
+          "peak_rss_bytes_sum": 19615744,
+          "proc_io_delta": {
+            "rchar": 1504292,
+            "wchar": 552276,
+            "syscr": 12970,
+            "syscw": 6874,
+            "read_bytes": 0,
+            "write_bytes": 0
+          },
+          "rss_sum_note": "sum of visible process-tree VmRSS values; RSS may double-count shared pages"
+        },
+        "pg": {
+          "peak_rss_bytes_sum": 265474048,
+          "proc_io_delta": {
+            "rchar": 953826,
+            "wchar": 5808592,
+            "syscr": 204,
+            "syscw": 670,
+            "read_bytes": 8192,
+            "write_bytes": 0
+          },
+          "rss_sum_note": "sum of visible process-tree VmRSS values; RSS may double-count shared pages"
+        }
+      },
+      "pg": {
+        "sql_calls": 6307,
+        "rows": 5852,
+        "total_exec_time_ms": 86.38919000000013,
+        "shared_blks_hit": 32957,
+        "shared_blks_read": 0,
+        "blk_read_time_ms": 0.0,
+        "method": "pg_stat_statements delta, isolated cluster; introspection query excluded by query text"
+      },
+      "paired_identity_and_bytes_equal": true,
+      "old": {
+        "count": 25,
+        "p50_ms": 34.10762,
+        "p95_ms": 38.116405,
+        "p99_ms": 45.316886,
+        "qps_shared_cell": 54.8744338401664,
+        "mean_http_response_bytes": 271,
+        "mean_result_payload_bytes": 176,
+        "mean_http_requests_per_operation": 1.0
+      },
+      "new": {
+        "count": 25,
+        "p50_ms": 34.471511,
+        "p95_ms": 38.214102,
+        "p99_ms": 38.315193,
+        "qps_shared_cell": 54.8744338401664,
+        "mean_http_response_bytes": 271,
+        "mean_result_payload_bytes": 176,
+        "mean_http_requests_per_operation": 1.0
+      }
+    },
+    {
+      "kind": "prepare",
+      "concurrency": 4,
+      "round": 3,
+      "first_path": "old",
+      "seed": 10877,
+      "paired_requests_per_path": 25,
+      "elapsed_s": 0.4508412729999236,
+      "combined_qps": 110.9037769929473,
+      "resources": {
+        "old_go": {
+          "peak_rss_bytes_sum": 19939328,
+          "proc_io_delta": {
+            "rchar": 1504693,
+            "wchar": 553588,
+            "syscr": 13161,
+            "syscw": 7066,
+            "read_bytes": 0,
+            "write_bytes": 0
+          },
+          "rss_sum_note": "sum of visible process-tree VmRSS values; RSS may double-count shared pages"
+        },
+        "new_go": {
+          "peak_rss_bytes_sum": 19755008,
+          "proc_io_delta": {
+            "rchar": 1504405,
+            "wchar": 553300,
+            "syscr": 13123,
+            "syscw": 7030,
+            "read_bytes": 0,
+            "write_bytes": 0
+          },
+          "rss_sum_note": "sum of visible process-tree VmRSS values; RSS may double-count shared pages"
+        },
+        "pg": {
+          "peak_rss_bytes_sum": 226021376,
+          "proc_io_delta": {
+            "rchar": 5980,
+            "wchar": 1138688,
+            "syscr": 19,
+            "syscw": 120,
+            "read_bytes": 0,
+            "write_bytes": 0
+          },
+          "rss_sum_note": "sum of visible process-tree VmRSS values; RSS may double-count shared pages"
+        }
+      },
+      "pg": {
+        "sql_calls": 6301,
+        "rows": 5852,
+        "total_exec_time_ms": 87.0590230000002,
+        "shared_blks_hit": 37949,
+        "shared_blks_read": 0,
+        "blk_read_time_ms": 0.0,
+        "method": "pg_stat_statements delta, isolated cluster; introspection query excluded by query text"
+      },
+      "paired_identity_and_bytes_equal": true,
+      "old": {
+        "count": 25,
+        "p50_ms": 33.561023,
+        "p95_ms": 37.901032,
+        "p99_ms": 37.957148,
+        "qps_shared_cell": 55.45188849647365,
+        "mean_http_response_bytes": 271,
+        "mean_result_payload_bytes": 176,
+        "mean_http_requests_per_operation": 1.0
+      },
+      "new": {
+        "count": 25,
+        "p50_ms": 33.754972,
+        "p95_ms": 36.765143,
+        "p99_ms": 37.020988,
+        "qps_shared_cell": 55.45188849647365,
+        "mean_http_response_bytes": 271,
+        "mean_result_payload_bytes": 176,
+        "mean_http_requests_per_operation": 1.0
+      }
+    },
+    {
+      "kind": "single_page",
+      "concurrency": 1,
+      "round": 1,
+      "first_path": "old",
+      "seed": 15762,
+      "paired_requests_per_path": 25,
+      "elapsed_s": 0.31348560100002487,
+      "combined_qps": 159.4969588411687,
+      "resources": {
+        "old_go": {
+          "peak_rss_bytes_sum": 19189760,
+          "proc_io_delta": {
+            "rchar": 39549,
+            "wchar": 94778,
+            "syscr": 748,
+            "syscw": 419,
+            "read_bytes": 0,
+            "write_bytes": 0
+          },
+          "rss_sum_note": "sum of visible process-tree VmRSS values; RSS may double-count shared pages"
+        },
+        "new_go": {
+          "peak_rss_bytes_sum": 19173376,
+          "proc_io_delta": {
+            "rchar": 80373,
+            "wchar": 94752,
+            "syscr": 650,
+            "syscw": 372,
+            "read_bytes": 0,
+            "write_bytes": 0
+          },
+          "rss_sum_note": "sum of visible process-tree VmRSS values; RSS may double-count shared pages"
+        },
+        "pg": {
+          "peak_rss_bytes_sum": 225808384,
+          "proc_io_delta": {
+            "rchar": 0,
+            "wchar": 417792,
+            "syscr": 0,
+            "syscw": 50,
+            "read_bytes": 0,
+            "write_bytes": 0
+          },
+          "rss_sum_note": "sum of visible process-tree VmRSS values; RSS may double-count shared pages"
+        }
+      },
+      "pg": {
+        "sql_calls": 326,
+        "rows": 727,
+        "total_exec_time_ms": 4.479663000000009,
+        "shared_blks_hit": 1419,
+        "shared_blks_read": 0,
+        "blk_read_time_ms": 0.0,
+        "method": "pg_stat_statements delta, isolated cluster; introspection query excluded by query text"
+      },
+      "paired_identity_and_bytes_equal": true,
+      "old": {
+        "count": 25,
+        "p50_ms": 5.345258,
+        "p95_ms": 6.03129,
+        "p99_ms": 37.282646,
+        "qps_shared_cell": 79.74847942058435,
+        "mean_http_response_bytes": 2407,
+        "mean_result_payload_bytes": 2380,
+        "mean_http_requests_per_operation": 1.0
+      },
+      "new": {
+        "count": 25,
+        "p50_ms": 5.271965,
+        "p95_ms": 5.895828,
+        "p99_ms": 6.141491,
+        "qps_shared_cell": 79.74847942058435,
+        "mean_http_response_bytes": 2407,
+        "mean_result_payload_bytes": 2380,
+        "mean_http_requests_per_operation": 1.0
+      }
+    },
+    {
+      "kind": "single_page",
+      "concurrency": 1,
+      "round": 2,
+      "first_path": "new",
+      "seed": 15763,
+      "paired_requests_per_path": 25,
+      "elapsed_s": 0.3208931719999555,
+      "combined_qps": 155.8150947506198,
+      "resources": {
+        "old_go": {
+          "peak_rss_bytes_sum": 19193856,
+          "proc_io_delta": {
+            "rchar": 39565,
+            "wchar": 94794,
+            "syscr": 751,
+            "syscw": 421,
+            "read_bytes": 0,
+            "write_bytes": 0
+          },
+          "rss_sum_note": "sum of visible process-tree VmRSS values; RSS may double-count shared pages"
+        },
+        "new_go": {
+          "peak_rss_bytes_sum": 19267584,
+          "proc_io_delta": {
+            "rchar": 80325,
+            "wchar": 94704,
+            "syscr": 647,
+            "syscw": 366,
+            "read_bytes": 0,
+            "write_bytes": 0
+          },
+          "rss_sum_note": "sum of visible process-tree VmRSS values; RSS may double-count shared pages"
+        },
+        "pg": {
+          "peak_rss_bytes_sum": 225976320,
+          "proc_io_delta": {
+            "rchar": 128,
+            "wchar": 417792,
+            "syscr": 1,
+            "syscw": 50,
+            "read_bytes": 0,
+            "write_bytes": 0
+          },
+          "rss_sum_note": "sum of visible process-tree VmRSS values; RSS may double-count shared pages"
+        }
+      },
+      "pg": {
+        "sql_calls": 326,
+        "rows": 727,
+        "total_exec_time_ms": 4.434658999999998,
+        "shared_blks_hit": 1419,
+        "shared_blks_read": 0,
+        "blk_read_time_ms": 0.0,
+        "method": "pg_stat_statements delta, isolated cluster; introspection query excluded by query text"
+      },
+      "paired_identity_and_bytes_equal": true,
+      "old": {
+        "count": 25,
+        "p50_ms": 5.52138,
+        "p95_ms": 6.300779,
+        "p99_ms": 6.503577,
+        "qps_shared_cell": 77.9075473753099,
+        "mean_http_response_bytes": 2407,
+        "mean_result_payload_bytes": 2380,
+        "mean_http_requests_per_operation": 1.0
+      },
+      "new": {
+        "count": 25,
+        "p50_ms": 5.519518,
+        "p95_ms": 7.641931,
+        "p99_ms": 36.38551,
+        "qps_shared_cell": 77.9075473753099,
+        "mean_http_response_bytes": 2407,
+        "mean_result_payload_bytes": 2380,
+        "mean_http_requests_per_operation": 1.0
+      }
+    },
+    {
+      "kind": "single_page",
+      "concurrency": 1,
+      "round": 3,
+      "first_path": "old",
+      "seed": 15764,
+      "paired_requests_per_path": 25,
+      "elapsed_s": 0.26299034400005894,
+      "combined_qps": 190.12104870279495,
+      "resources": {
+        "old_go": {
+          "peak_rss_bytes_sum": 19206144,
+          "proc_io_delta": {
+            "rchar": 39461,
+            "wchar": 94690,
+            "syscr": 734,
+            "syscw": 408,
+            "read_bytes": 0,
+            "write_bytes": 0
+          },
+          "rss_sum_note": "sum of visible process-tree VmRSS values; RSS may double-count shared pages"
+        },
+        "new_go": {
+          "peak_rss_bytes_sum": 19304448,
+          "proc_io_delta": {
+            "rchar": 80381,
+            "wchar": 94760,
+            "syscr": 650,
+            "syscw": 373,
+            "read_bytes": 0,
+            "write_bytes": 0
+          },
+          "rss_sum_note": "sum of visible process-tree VmRSS values; RSS may double-count shared pages"
+        },
+        "pg": {
+          "peak_rss_bytes_sum": 226041856,
+          "proc_io_delta": {
+            "rchar": 256,
+            "wchar": 409600,
+            "syscr": 2,
+            "syscw": 50,
+            "read_bytes": 0,
+            "write_bytes": 0
+          },
+          "rss_sum_note": "sum of visible process-tree VmRSS values; RSS may double-count shared pages"
+        }
+      },
+      "pg": {
+        "sql_calls": 326,
+        "rows": 727,
+        "total_exec_time_ms": 4.083593999999994,
+        "shared_blks_hit": 1419,
+        "shared_blks_read": 0,
+        "blk_read_time_ms": 0.0,
+        "method": "pg_stat_statements delta, isolated cluster; introspection query excluded by query text"
+      },
+      "paired_identity_and_bytes_equal": true,
+      "old": {
+        "count": 25,
+        "p50_ms": 5.015222,
+        "p95_ms": 5.785224,
+        "p99_ms": 6.572713,
+        "qps_shared_cell": 95.06052435139748,
+        "mean_http_response_bytes": 2407,
+        "mean_result_payload_bytes": 2380,
+        "mean_http_requests_per_operation": 1.0
+      },
+      "new": {
+        "count": 25,
+        "p50_ms": 4.737631,
+        "p95_ms": 5.862893,
+        "p99_ms": 6.5344,
+        "qps_shared_cell": 95.06052435139748,
+        "mean_http_response_bytes": 2407,
+        "mean_result_payload_bytes": 2380,
+        "mean_http_requests_per_operation": 1.0
+      }
+    },
+    {
+      "kind": "single_page",
+      "concurrency": 4,
+      "round": 1,
+      "first_path": "old",
+      "seed": 16062,
+      "paired_requests_per_path": 25,
+      "elapsed_s": 0.115018579999969,
+      "combined_qps": 434.7123742965134,
+      "resources": {
+        "old_go": {
+          "peak_rss_bytes_sum": 19271680,
+          "proc_io_delta": {
+            "rchar": 39357,
+            "wchar": 94586,
+            "syscr": 734,
+            "syscw": 395,
+            "read_bytes": 0,
+            "write_bytes": 0
+          },
+          "rss_sum_note": "sum of visible process-tree VmRSS values; RSS may double-count shared pages"
+        },
+        "new_go": {
+          "peak_rss_bytes_sum": 19333120,
+          "proc_io_delta": {
+            "rchar": 80253,
+            "wchar": 94632,
+            "syscr": 644,
+            "syscw": 357,
+            "read_bytes": 0,
+            "write_bytes": 0
+          },
+          "rss_sum_note": "sum of visible process-tree VmRSS values; RSS may double-count shared pages"
+        },
+        "pg": {
+          "peak_rss_bytes_sum": 226361344,
+          "proc_io_delta": {
+            "rchar": 128,
+            "wchar": 409600,
+            "syscr": 1,
+            "syscw": 50,
+            "read_bytes": 0,
+            "write_bytes": 0
+          },
+          "rss_sum_note": "sum of visible process-tree VmRSS values; RSS may double-count shared pages"
+        }
+      },
+      "pg": {
+        "sql_calls": 326,
+        "rows": 727,
+        "total_exec_time_ms": 4.240588999999997,
+        "shared_blks_hit": 1419,
+        "shared_blks_read": 0,
+        "blk_read_time_ms": 0.0,
+        "method": "pg_stat_statements delta, isolated cluster; introspection query excluded by query text"
+      },
+      "paired_identity_and_bytes_equal": true,
+      "old": {
+        "count": 25,
+        "p50_ms": 6.097381,
+        "p95_ms": 29.71618,
+        "p99_ms": 30.770129,
+        "qps_shared_cell": 217.3561871482567,
+        "mean_http_response_bytes": 2407,
+        "mean_result_payload_bytes": 2380,
+        "mean_http_requests_per_operation": 1.0
+      },
+      "new": {
+        "count": 25,
+        "p50_ms": 5.698272,
+        "p95_ms": 7.954118,
+        "p99_ms": 29.096374,
+        "qps_shared_cell": 217.3561871482567,
+        "mean_http_response_bytes": 2407,
+        "mean_result_payload_bytes": 2380,
+        "mean_http_requests_per_operation": 1.0
+      }
+    },
+    {
+      "kind": "single_page",
+      "concurrency": 4,
+      "round": 2,
+      "first_path": "new",
+      "seed": 16063,
+      "paired_requests_per_path": 25,
+      "elapsed_s": 0.09469536899996456,
+      "combined_qps": 528.0089251251422,
+      "resources": {
+        "old_go": {
+          "peak_rss_bytes_sum": 19275776,
+          "proc_io_delta": {
+            "rchar": 39357,
+            "wchar": 94586,
+            "syscr": 728,
+            "syscw": 395,
+            "read_bytes": 0,
+            "write_bytes": 0
+          },
+          "rss_sum_note": "sum of visible process-tree VmRSS values; RSS may double-count shared pages"
+        },
+        "new_go": {
+          "peak_rss_bytes_sum": 19333120,
+          "proc_io_delta": {
+            "rchar": 80317,
+            "wchar": 94696,
+            "syscr": 650,
+            "syscw": 365,
+            "read_bytes": 0,
+            "write_bytes": 0
+          },
+          "rss_sum_note": "sum of visible process-tree VmRSS values; RSS may double-count shared pages"
+        },
+        "pg": {
+          "peak_rss_bytes_sum": 226390016,
+          "proc_io_delta": {
+            "rchar": 0,
+            "wchar": 417792,
+            "syscr": 0,
+            "syscw": 50,
+            "read_bytes": 0,
+            "write_bytes": 0
+          },
+          "rss_sum_note": "sum of visible process-tree VmRSS values; RSS may double-count shared pages"
+        }
+      },
+      "pg": {
+        "sql_calls": 326,
+        "rows": 727,
+        "total_exec_time_ms": 4.248899999999997,
+        "shared_blks_hit": 1419,
+        "shared_blks_read": 0,
+        "blk_read_time_ms": 0.0,
+        "method": "pg_stat_statements delta, isolated cluster; introspection query excluded by query text"
+      },
+      "paired_identity_and_bytes_equal": true,
+      "old": {
+        "count": 25,
+        "p50_ms": 6.02819,
+        "p95_ms": 7.273817,
+        "p99_ms": 8.217241,
+        "qps_shared_cell": 264.0044625625711,
+        "mean_http_response_bytes": 2407,
+        "mean_result_payload_bytes": 2380,
+        "mean_http_requests_per_operation": 1.0
+      },
+      "new": {
+        "count": 25,
+        "p50_ms": 5.650411,
+        "p95_ms": 6.672028,
+        "p99_ms": 6.732742,
+        "qps_shared_cell": 264.0044625625711,
+        "mean_http_response_bytes": 2407,
+        "mean_result_payload_bytes": 2380,
+        "mean_http_requests_per_operation": 1.0
+      }
+    },
+    {
+      "kind": "single_page",
+      "concurrency": 4,
+      "round": 3,
+      "first_path": "old",
+      "seed": 16064,
+      "paired_requests_per_path": 25,
+      "elapsed_s": 0.11663908600007744,
+      "combined_qps": 428.67276926335654,
+      "resources": {
+        "old_go": {
+          "peak_rss_bytes_sum": 19275776,
+          "proc_io_delta": {
+            "rchar": 39317,
+            "wchar": 94546,
+            "syscr": 725,
+            "syscw": 390,
+            "read_bytes": 0,
+            "write_bytes": 0
+          },
+          "rss_sum_note": "sum of visible process-tree VmRSS values; RSS may double-count shared pages"
+        },
+        "new_go": {
+          "peak_rss_bytes_sum": 19337216,
+          "proc_io_delta": {
+            "rchar": 80445,
+            "wchar": 94824,
+            "syscr": 671,
+            "syscw": 381,
+            "read_bytes": 0,
+            "write_bytes": 0
+          },
+          "rss_sum_note": "sum of visible process-tree VmRSS values; RSS may double-count shared pages"
+        },
+        "pg": {
+          "peak_rss_bytes_sum": 226406400,
+          "proc_io_delta": {
+            "rchar": 0,
+            "wchar": 417792,
+            "syscr": 0,
+            "syscw": 50,
+            "read_bytes": 0,
+            "write_bytes": 0
+          },
+          "rss_sum_note": "sum of visible process-tree VmRSS values; RSS may double-count shared pages"
+        }
+      },
+      "pg": {
+        "sql_calls": 326,
+        "rows": 727,
+        "total_exec_time_ms": 3.943933000000004,
+        "shared_blks_hit": 1419,
+        "shared_blks_read": 0,
+        "blk_read_time_ms": 0.0,
+        "method": "pg_stat_statements delta, isolated cluster; introspection query excluded by query text"
+      },
+      "paired_identity_and_bytes_equal": true,
+      "old": {
+        "count": 25,
+        "p50_ms": 5.822406,
+        "p95_ms": 31.924589,
+        "p99_ms": 33.45197,
+        "qps_shared_cell": 214.33638463167827,
+        "mean_http_response_bytes": 2407,
+        "mean_result_payload_bytes": 2380,
+        "mean_http_requests_per_operation": 1.0
+      },
+      "new": {
+        "count": 25,
+        "p50_ms": 5.655495,
+        "p95_ms": 32.839651,
+        "p99_ms": 33.284681,
+        "qps_shared_cell": 214.33638463167827,
+        "mean_http_response_bytes": 2407,
+        "mean_result_payload_bytes": 2380,
+        "mean_http_requests_per_operation": 1.0
+      }
+    },
+    {
+      "kind": "complete_read",
+      "concurrency": 1,
+      "round": 1,
+      "first_path": "old",
+      "seed": 18544,
+      "paired_requests_per_path": 25,
+      "elapsed_s": 2.9505849770000623,
+      "combined_qps": 16.945792237726472,
+      "resources": {
+        "old_go": {
+          "peak_rss_bytes_sum": 19599360,
+          "proc_io_delta": {
+            "rchar": 395663,
+            "wchar": 948021,
+            "syscr": 7496,
+            "syscw": 4189,
+            "read_bytes": 0,
+            "write_bytes": 0
+          },
+          "rss_sum_note": "sum of visible process-tree VmRSS values; RSS may double-count shared pages"
+        },
+        "new_go": {
+          "peak_rss_bytes_sum": 19869696,
+          "proc_io_delta": {
+            "rchar": 803247,
+            "wchar": 947105,
+            "syscr": 6448,
+            "syscw": 3637,
+            "read_bytes": 0,
+            "write_bytes": 0
+          },
+          "rss_sum_note": "sum of visible process-tree VmRSS values; RSS may double-count shared pages"
+        },
+        "pg": {
+          "peak_rss_bytes_sum": 226865152,
+          "proc_io_delta": {
+            "rchar": 0,
+            "wchar": 4128768,
+            "syscr": 0,
+            "syscw": 500,
+            "read_bytes": 0,
+            "write_bytes": 0
+          },
+          "rss_sum_note": "sum of visible process-tree VmRSS values; RSS may double-count shared pages"
+        }
+      },
+      "pg": {
+        "sql_calls": 3263,
+        "rows": 6802,
+        "total_exec_time_ms": 47.225780000000015,
+        "shared_blks_hit": 9298,
+        "shared_blks_read": 0,
+        "blk_read_time_ms": 0.0,
+        "method": "pg_stat_statements delta, isolated cluster; introspection query excluded by query text"
+      },
+      "paired_identity_and_bytes_equal": true,
+      "old": {
+        "count": 25,
+        "p50_ms": 56.451165,
+        "p95_ms": 85.64779,
+        "p99_ms": 101.716584,
+        "qps_shared_cell": 8.472896118863236,
+        "mean_http_response_bytes": 24074,
+        "mean_result_payload_bytes": 23793,
+        "mean_http_requests_per_operation": 10.0
+      },
+      "new": {
+        "count": 25,
+        "p50_ms": 54.400304,
+        "p95_ms": 60.401615,
+        "p99_ms": 88.834159,
+        "qps_shared_cell": 8.472896118863236,
+        "mean_http_response_bytes": 24074,
+        "mean_result_payload_bytes": 23793,
+        "mean_http_requests_per_operation": 10.0
+      }
+    },
+    {
+      "kind": "complete_read",
+      "concurrency": 1,
+      "round": 2,
+      "first_path": "new",
+      "seed": 18545,
+      "paired_requests_per_path": 25,
+      "elapsed_s": 2.6725260650000564,
+      "combined_qps": 18.708891432270818,
+      "resources": {
+        "old_go": {
+          "peak_rss_bytes_sum": 19791872,
+          "proc_io_delta": {
+            "rchar": 394879,
+            "wchar": 947235,
+            "syscr": 7401,
+            "syscw": 4102,
+            "read_bytes": 0,
+            "write_bytes": 0
+          },
+          "rss_sum_note": "sum of visible process-tree VmRSS values; RSS may double-count shared pages"
+        },
+        "new_go": {
+          "peak_rss_bytes_sum": 19906560,
+          "proc_io_delta": {
+            "rchar": 803479,
+            "wchar": 947335,
+            "syscr": 6476,
+            "syscw": 3677,
+            "read_bytes": 0,
+            "write_bytes": 0
+          },
+          "rss_sum_note": "sum of visible process-tree VmRSS values; RSS may double-count shared pages"
+        },
+        "pg": {
+          "peak_rss_bytes_sum": 226865152,
+          "proc_io_delta": {
+            "rchar": 0,
+            "wchar": 4145152,
+            "syscr": 0,
+            "syscw": 500,
+            "read_bytes": 0,
+            "write_bytes": 0
+          },
+          "rss_sum_note": "sum of visible process-tree VmRSS values; RSS may double-count shared pages"
+        }
+      },
+      "pg": {
+        "sql_calls": 3257,
+        "rows": 6802,
+        "total_exec_time_ms": 41.372160000000015,
+        "shared_blks_hit": 9296,
+        "shared_blks_read": 0,
+        "blk_read_time_ms": 0.0,
+        "method": "pg_stat_statements delta, isolated cluster; introspection query excluded by query text"
+      },
+      "paired_identity_and_bytes_equal": true,
+      "old": {
+        "count": 25,
+        "p50_ms": 49.976136,
+        "p95_ms": 76.919134,
+        "p99_ms": 86.113147,
+        "qps_shared_cell": 9.354445716135409,
+        "mean_http_response_bytes": 24074,
+        "mean_result_payload_bytes": 23793,
+        "mean_http_requests_per_operation": 10.0
+      },
+      "new": {
+        "count": 25,
+        "p50_ms": 49.599023,
+        "p95_ms": 66.361972,
+        "p99_ms": 81.349264,
+        "qps_shared_cell": 9.354445716135409,
+        "mean_http_response_bytes": 24074,
+        "mean_result_payload_bytes": 23793,
+        "mean_http_requests_per_operation": 10.0
+      }
+    },
+    {
+      "kind": "complete_read",
+      "concurrency": 1,
+      "round": 3,
+      "first_path": "old",
+      "seed": 18546,
+      "paired_requests_per_path": 25,
+      "elapsed_s": 2.705635958000016,
+      "combined_qps": 18.479943634752544,
+      "resources": {
+        "old_go": {
+          "peak_rss_bytes_sum": 20094976,
+          "proc_io_delta": {
+            "rchar": 395127,
+            "wchar": 947485,
+            "syscr": 7423,
+            "syscw": 4122,
+            "read_bytes": 0,
+            "write_bytes": 0
+          },
+          "rss_sum_note": "sum of visible process-tree VmRSS values; RSS may double-count shared pages"
+        },
+        "new_go": {
+          "peak_rss_bytes_sum": 19714048,
+          "proc_io_delta": {
+            "rchar": 802911,
+            "wchar": 946769,
+            "syscr": 6392,
+            "syscw": 3595,
+            "read_bytes": 0,
+            "write_bytes": 0
+          },
+          "rss_sum_note": "sum of visible process-tree VmRSS values; RSS may double-count shared pages"
+        },
+        "pg": {
+          "peak_rss_bytes_sum": 227061760,
+          "proc_io_delta": {
+            "rchar": 256,
+            "wchar": 4136960,
+            "syscr": 2,
+            "syscw": 500,
+            "read_bytes": 0,
+            "write_bytes": 0
+          },
+          "rss_sum_note": "sum of visible process-tree VmRSS values; RSS may double-count shared pages"
+        }
+      },
+      "pg": {
+        "sql_calls": 3263,
+        "rows": 6802,
+        "total_exec_time_ms": 43.10317199999992,
+        "shared_blks_hit": 9298,
+        "shared_blks_read": 0,
+        "blk_read_time_ms": 0.0,
+        "method": "pg_stat_statements delta, isolated cluster; introspection query excluded by query text"
+      },
+      "paired_identity_and_bytes_equal": true,
+      "old": {
+        "count": 25,
+        "p50_ms": 51.914152,
+        "p95_ms": 66.398518,
+        "p99_ms": 66.575065,
+        "qps_shared_cell": 9.239971817376272,
+        "mean_http_response_bytes": 24074,
+        "mean_result_payload_bytes": 23793,
+        "mean_http_requests_per_operation": 10.0
+      },
+      "new": {
+        "count": 25,
+        "p50_ms": 50.639774,
+        "p95_ms": 67.359795,
+        "p99_ms": 68.515367,
+        "qps_shared_cell": 9.239971817376272,
+        "mean_http_response_bytes": 24074,
+        "mean_result_payload_bytes": 23793,
+        "mean_http_requests_per_operation": 10.0
+      }
+    },
+    {
+      "kind": "complete_read",
+      "concurrency": 4,
+      "round": 1,
+      "first_path": "old",
+      "seed": 18844,
+      "paired_requests_per_path": 25,
+      "elapsed_s": 0.9736631320000697,
+      "combined_qps": 51.35246304057081,
+      "resources": {
+        "old_go": {
+          "peak_rss_bytes_sum": 20267008,
+          "proc_io_delta": {
+            "rchar": 394495,
+            "wchar": 946845,
+            "syscr": 7429,
+            "syscw": 4065,
+            "read_bytes": 0,
+            "write_bytes": 0
+          },
+          "rss_sum_note": "sum of visible process-tree VmRSS values; RSS may double-count shared pages"
+        },
+        "new_go": {
+          "peak_rss_bytes_sum": 19656704,
+          "proc_io_delta": {
+            "rchar": 803247,
+            "wchar": 947097,
+            "syscr": 6547,
+            "syscw": 3659,
+            "read_bytes": 0,
+            "write_bytes": 0
+          },
+          "rss_sum_note": "sum of visible process-tree VmRSS values; RSS may double-count shared pages"
+        },
+        "pg": {
+          "peak_rss_bytes_sum": 227401728,
+          "proc_io_delta": {
+            "rchar": 256,
+            "wchar": 4161536,
+            "syscr": 2,
+            "syscw": 500,
+            "read_bytes": 0,
+            "write_bytes": 0
+          },
+          "rss_sum_note": "sum of visible process-tree VmRSS values; RSS may double-count shared pages"
+        }
+      },
+      "pg": {
+        "sql_calls": 3251,
+        "rows": 6802,
+        "total_exec_time_ms": 39.758058000000055,
+        "shared_blks_hit": 9294,
+        "shared_blks_read": 0,
+        "blk_read_time_ms": 0.0,
+        "method": "pg_stat_statements delta, isolated cluster; introspection query excluded by query text"
+      },
+      "paired_identity_and_bytes_equal": true,
+      "old": {
+        "count": 25,
+        "p50_ms": 75.621145,
+        "p95_ms": 89.233125,
+        "p99_ms": 91.838414,
+        "qps_shared_cell": 25.676231520285405,
+        "mean_http_response_bytes": 24074,
+        "mean_result_payload_bytes": 23793,
+        "mean_http_requests_per_operation": 10.0
+      },
+      "new": {
+        "count": 25,
+        "p50_ms": 74.969844,
+        "p95_ms": 88.64724,
+        "p99_ms": 91.304265,
+        "qps_shared_cell": 25.676231520285405,
+        "mean_http_response_bytes": 24074,
+        "mean_result_payload_bytes": 23793,
+        "mean_http_requests_per_operation": 10.0
+      }
+    },
+    {
+      "kind": "complete_read",
+      "concurrency": 4,
+      "round": 2,
+      "first_path": "new",
+      "seed": 18845,
+      "paired_requests_per_path": 25,
+      "elapsed_s": 1.0191115889999764,
+      "combined_qps": 49.06234070899291,
+      "resources": {
+        "old_go": {
+          "peak_rss_bytes_sum": 19902464,
+          "proc_io_delta": {
+            "rchar": 396110,
+            "wchar": 947549,
+            "syscr": 7493,
+            "syscw": 4125,
+            "read_bytes": 0,
+            "write_bytes": 0
+          },
+          "rss_sum_note": "sum of visible process-tree VmRSS values; RSS may double-count shared pages"
+        },
+        "new_go": {
+          "peak_rss_bytes_sum": 19836928,
+          "proc_io_delta": {
+            "rchar": 803215,
+            "wchar": 947071,
+            "syscr": 6519,
+            "syscw": 3644,
+            "read_bytes": 0,
+            "write_bytes": 0
+          },
+          "rss_sum_note": "sum of visible process-tree VmRSS values; RSS may double-count shared pages"
+        },
+        "pg": {
+          "peak_rss_bytes_sum": 227729408,
+          "proc_io_delta": {
+            "rchar": 190787,
+            "wchar": 4112384,
+            "syscr": 54,
+            "syscw": 496,
+            "read_bytes": 0,
+            "write_bytes": 0
+          },
+          "rss_sum_note": "sum of visible process-tree VmRSS values; RSS may double-count shared pages"
+        }
+      },
+      "pg": {
+        "sql_calls": 3257,
+        "rows": 6802,
+        "total_exec_time_ms": 42.82746599999997,
+        "shared_blks_hit": 9296,
+        "shared_blks_read": 0,
+        "blk_read_time_ms": 0.0,
+        "method": "pg_stat_statements delta, isolated cluster; introspection query excluded by query text"
+      },
+      "paired_identity_and_bytes_equal": true,
+      "old": {
+        "count": 25,
+        "p50_ms": 76.220661,
+        "p95_ms": 105.137241,
+        "p99_ms": 110.727365,
+        "qps_shared_cell": 24.531170354496457,
+        "mean_http_response_bytes": 24074,
+        "mean_result_payload_bytes": 23793,
+        "mean_http_requests_per_operation": 10.0
+      },
+      "new": {
+        "count": 25,
+        "p50_ms": 72.847232,
+        "p95_ms": 100.859182,
+        "p99_ms": 103.163503,
+        "qps_shared_cell": 24.531170354496457,
+        "mean_http_response_bytes": 24074,
+        "mean_result_payload_bytes": 23793,
+        "mean_http_requests_per_operation": 10.0
+      }
+    },
+    {
+      "kind": "complete_read",
+      "concurrency": 4,
+      "round": 3,
+      "first_path": "old",
+      "seed": 18846,
+      "paired_requests_per_path": 25,
+      "elapsed_s": 0.984109678999971,
+      "combined_qps": 50.80734502155168,
+      "resources": {
+        "old_go": {
+          "peak_rss_bytes_sum": 19931136,
+          "proc_io_delta": {
+            "rchar": 395327,
+            "wchar": 947677,
+            "syscr": 7550,
+            "syscw": 4169,
+            "read_bytes": 0,
+            "write_bytes": 0
+          },
+          "rss_sum_note": "sum of visible process-tree VmRSS values; RSS may double-count shared pages"
+        },
+        "new_go": {
+          "peak_rss_bytes_sum": 19640320,
+          "proc_io_delta": {
+            "rchar": 802623,
+            "wchar": 946473,
+            "syscr": 6467,
+            "syscw": 3581,
+            "read_bytes": 0,
+            "write_bytes": 0
+          },
+          "rss_sum_note": "sum of visible process-tree VmRSS values; RSS may double-count shared pages"
+        },
+        "pg": {
+          "peak_rss_bytes_sum": 228007936,
+          "proc_io_delta": {
+            "rchar": 128,
+            "wchar": 4153344,
+            "syscr": 1,
+            "syscw": 499,
+            "read_bytes": 0,
+            "write_bytes": 0
+          },
+          "rss_sum_note": "sum of visible process-tree VmRSS values; RSS may double-count shared pages"
+        }
+      },
+      "pg": {
+        "sql_calls": 3251,
+        "rows": 6802,
+        "total_exec_time_ms": 39.5208660000002,
+        "shared_blks_hit": 9294,
+        "shared_blks_read": 0,
+        "blk_read_time_ms": 0.0,
+        "method": "pg_stat_statements delta, isolated cluster; introspection query excluded by query text"
+      },
+      "paired_identity_and_bytes_equal": true,
+      "old": {
+        "count": 25,
+        "p50_ms": 75.686716,
+        "p95_ms": 91.417266,
+        "p99_ms": 91.816828,
+        "qps_shared_cell": 25.40367251077584,
+        "mean_http_response_bytes": 24074,
+        "mean_result_payload_bytes": 23793,
+        "mean_http_requests_per_operation": 10.0
+      },
+      "new": {
+        "count": 25,
+        "p50_ms": 74.805735,
+        "p95_ms": 90.963484,
+        "p99_ms": 92.455185,
+        "qps_shared_cell": 25.40367251077584,
+        "mean_http_response_bytes": 24074,
+        "mean_result_payload_bytes": 23793,
+        "mean_http_requests_per_operation": 10.0
+      }
+    },
+    {
+      "kind": "audit_export",
+      "concurrency": 1,
+      "round": 1,
+      "first_path": "old",
+      "seed": 17764,
+      "paired_requests_per_path": 25,
+      "elapsed_s": 2.7140332170000647,
+      "combined_qps": 18.422766415242002,
+      "resources": {
+        "old_go": {
+          "peak_rss_bytes_sum": 20467712,
+          "proc_io_delta": {
+            "rchar": 395655,
+            "wchar": 948013,
+            "syscr": 7488,
+            "syscw": 4188,
+            "read_bytes": 0,
+            "write_bytes": 0
+          },
+          "rss_sum_note": "sum of visible process-tree VmRSS values; RSS may double-count shared pages"
+        },
+        "new_go": {
+          "peak_rss_bytes_sum": 19828736,
+          "proc_io_delta": {
+            "rchar": 802815,
+            "wchar": 946673,
+            "syscr": 6380,
+            "syscw": 3583,
+            "read_bytes": 0,
+            "write_bytes": 0
+          },
+          "rss_sum_note": "sum of visible process-tree VmRSS values; RSS may double-count shared pages"
+        },
+        "pg": {
+          "peak_rss_bytes_sum": 228139008,
+          "proc_io_delta": {
+            "rchar": 0,
+            "wchar": 4136960,
+            "syscr": 0,
+            "syscw": 500,
+            "read_bytes": 0,
+            "write_bytes": 0
+          },
+          "rss_sum_note": "sum of visible process-tree VmRSS values; RSS may double-count shared pages"
+        }
+      },
+      "pg": {
+        "sql_calls": 3263,
+        "rows": 6802,
+        "total_exec_time_ms": 41.89277300000014,
+        "shared_blks_hit": 9298,
+        "shared_blks_read": 0,
+        "blk_read_time_ms": 0.0,
+        "method": "pg_stat_statements delta, isolated cluster; introspection query excluded by query text"
+      },
+      "paired_identity_and_bytes_equal": true,
+      "old": {
+        "count": 25,
+        "p50_ms": 51.613541,
+        "p95_ms": 69.20087,
+        "p99_ms": 76.902051,
+        "qps_shared_cell": 9.211383207621001,
+        "mean_http_response_bytes": 24074,
+        "mean_result_payload_bytes": 23793,
+        "mean_http_requests_per_operation": 10.0
+      },
+      "new": {
+        "count": 25,
+        "p50_ms": 49.682962,
+        "p95_ms": 64.4218,
+        "p99_ms": 69.630875,
+        "qps_shared_cell": 9.211383207621001,
+        "mean_http_response_bytes": 24074,
+        "mean_result_payload_bytes": 23793,
+        "mean_http_requests_per_operation": 10.0
+      }
+    },
+    {
+      "kind": "audit_export",
+      "concurrency": 1,
+      "round": 2,
+      "first_path": "new",
+      "seed": 17765,
+      "paired_requests_per_path": 25,
+      "elapsed_s": 2.783543319000046,
+      "combined_qps": 17.962716677950567,
+      "resources": {
+        "old_go": {
+          "peak_rss_bytes_sum": 20033536,
+          "proc_io_delta": {
+            "rchar": 395367,
+            "wchar": 947723,
+            "syscr": 7454,
+            "syscw": 4163,
+            "read_bytes": 0,
+            "write_bytes": 0
+          },
+          "rss_sum_note": "sum of visible process-tree VmRSS values; RSS may double-count shared pages"
+        },
+        "new_go": {
+          "peak_rss_bytes_sum": 19865600,
+          "proc_io_delta": {
+            "rchar": 802935,
+            "wchar": 946791,
+            "syscr": 6409,
+            "syscw": 3609,
+            "read_bytes": 0,
+            "write_bytes": 0
+          },
+          "rss_sum_note": "sum of visible process-tree VmRSS values; RSS may double-count shared pages"
+        },
+        "pg": {
+          "peak_rss_bytes_sum": 228204544,
+          "proc_io_delta": {
+            "rchar": 0,
+            "wchar": 4136960,
+            "syscr": 0,
+            "syscw": 500,
+            "read_bytes": 0,
+            "write_bytes": 0
+          },
+          "rss_sum_note": "sum of visible process-tree VmRSS values; RSS may double-count shared pages"
+        }
+      },
+      "pg": {
+        "sql_calls": 3257,
+        "rows": 6802,
+        "total_exec_time_ms": 44.19929800000017,
+        "shared_blks_hit": 9296,
+        "shared_blks_read": 0,
+        "blk_read_time_ms": 0.0,
+        "method": "pg_stat_statements delta, isolated cluster; introspection query excluded by query text"
+      },
+      "paired_identity_and_bytes_equal": true,
+      "old": {
+        "count": 25,
+        "p50_ms": 53.541707,
+        "p95_ms": 67.252789,
+        "p99_ms": 67.276468,
+        "qps_shared_cell": 8.981358338975284,
+        "mean_http_response_bytes": 24074,
+        "mean_result_payload_bytes": 23793,
+        "mean_http_requests_per_operation": 10.0
+      },
+      "new": {
+        "count": 25,
+        "p50_ms": 50.902122,
+        "p95_ms": 70.860765,
+        "p99_ms": 76.055385,
+        "qps_shared_cell": 8.981358338975284,
+        "mean_http_response_bytes": 24074,
+        "mean_result_payload_bytes": 23793,
+        "mean_http_requests_per_operation": 10.0
+      }
+    },
+    {
+      "kind": "audit_export",
+      "concurrency": 1,
+      "round": 3,
+      "first_path": "old",
+      "seed": 17766,
+      "paired_requests_per_path": 25,
+      "elapsed_s": 2.8798721699999987,
+      "combined_qps": 17.361881725465622,
+      "resources": {
+        "old_go": {
+          "peak_rss_bytes_sum": 19636224,
+          "proc_io_delta": {
+            "rchar": 395711,
+            "wchar": 948069,
+            "syscr": 7513,
+            "syscw": 4195,
+            "read_bytes": 0,
+            "write_bytes": 0
+          },
+          "rss_sum_note": "sum of visible process-tree VmRSS values; RSS may double-count shared pages"
+        },
+        "new_go": {
+          "peak_rss_bytes_sum": 20058112,
+          "proc_io_delta": {
+            "rchar": 802735,
+            "wchar": 946593,
+            "syscr": 6383,
+            "syscw": 3573,
+            "read_bytes": 0,
+            "write_bytes": 0
+          },
+          "rss_sum_note": "sum of visible process-tree VmRSS values; RSS may double-count shared pages"
+        },
+        "pg": {
+          "peak_rss_bytes_sum": 228282368,
+          "proc_io_delta": {
+            "rchar": 512,
+            "wchar": 4136960,
+            "syscr": 4,
+            "syscw": 501,
+            "read_bytes": 0,
+            "write_bytes": 0
+          },
+          "rss_sum_note": "sum of visible process-tree VmRSS values; RSS may double-count shared pages"
+        }
+      },
+      "pg": {
+        "sql_calls": 3263,
+        "rows": 6802,
+        "total_exec_time_ms": 44.01300900000035,
+        "shared_blks_hit": 9298,
+        "shared_blks_read": 0,
+        "blk_read_time_ms": 0.0,
+        "method": "pg_stat_statements delta, isolated cluster; introspection query excluded by query text"
+      },
+      "paired_identity_and_bytes_equal": true,
+      "old": {
+        "count": 25,
+        "p50_ms": 57.733276,
+        "p95_ms": 61.605697,
+        "p99_ms": 62.020003,
+        "qps_shared_cell": 8.680940862732811,
+        "mean_http_response_bytes": 24074,
+        "mean_result_payload_bytes": 23793,
+        "mean_http_requests_per_operation": 10.0
+      },
+      "new": {
+        "count": 25,
+        "p50_ms": 55.802569,
+        "p95_ms": 59.546275,
+        "p99_ms": 63.00826,
+        "qps_shared_cell": 8.680940862732811,
+        "mean_http_response_bytes": 24074,
+        "mean_result_payload_bytes": 23793,
+        "mean_http_requests_per_operation": 10.0
+      }
+    },
+    {
+      "kind": "audit_export",
+      "concurrency": 4,
+      "round": 1,
+      "first_path": "old",
+      "seed": 18064,
+      "paired_requests_per_path": 25,
+      "elapsed_s": 1.0588842720000002,
+      "combined_qps": 47.21951333318131,
+      "resources": {
+        "old_go": {
+          "peak_rss_bytes_sum": 19693568,
+          "proc_io_delta": {
+            "rchar": 396095,
+            "wchar": 948445,
+            "syscr": 7655,
+            "syscw": 4265,
+            "read_bytes": 0,
+            "write_bytes": 0
+          },
+          "rss_sum_note": "sum of visible process-tree VmRSS values; RSS may double-count shared pages"
+        },
+        "new_go": {
+          "peak_rss_bytes_sum": 19824640,
+          "proc_io_delta": {
+            "rchar": 802895,
+            "wchar": 946745,
+            "syscr": 6483,
+            "syscw": 3615,
+            "read_bytes": 0,
+            "write_bytes": 0
+          },
+          "rss_sum_note": "sum of visible process-tree VmRSS values; RSS may double-count shared pages"
+        },
+        "pg": {
+          "peak_rss_bytes_sum": 228552704,
+          "proc_io_delta": {
+            "rchar": 128,
+            "wchar": 4161536,
+            "syscr": 1,
+            "syscw": 500,
+            "read_bytes": 0,
+            "write_bytes": 0
+          },
+          "rss_sum_note": "sum of visible process-tree VmRSS values; RSS may double-count shared pages"
+        }
+      },
+      "pg": {
+        "sql_calls": 3251,
+        "rows": 6802,
+        "total_exec_time_ms": 39.029154999999975,
+        "shared_blks_hit": 9294,
+        "shared_blks_read": 0,
+        "blk_read_time_ms": 0.0,
+        "method": "pg_stat_statements delta, isolated cluster; introspection query excluded by query text"
+      },
+      "paired_identity_and_bytes_equal": true,
+      "old": {
+        "count": 25,
+        "p50_ms": 61.108313,
+        "p95_ms": 302.295453,
+        "p99_ms": 306.818019,
+        "qps_shared_cell": 23.609756666590656,
+        "mean_http_response_bytes": 24074,
+        "mean_result_payload_bytes": 23793,
+        "mean_http_requests_per_operation": 10.0
+      },
+      "new": {
+        "count": 25,
+        "p50_ms": 60.937215,
+        "p95_ms": 303.151408,
+        "p99_ms": 304.772349,
+        "qps_shared_cell": 23.609756666590656,
+        "mean_http_response_bytes": 24074,
+        "mean_result_payload_bytes": 23793,
+        "mean_http_requests_per_operation": 10.0
+      }
+    },
+    {
+      "kind": "audit_export",
+      "concurrency": 4,
+      "round": 2,
+      "first_path": "new",
+      "seed": 18065,
+      "paired_requests_per_path": 25,
+      "elapsed_s": 1.1388768889999028,
+      "combined_qps": 43.90290160678137,
+      "resources": {
+        "old_go": {
+          "peak_rss_bytes_sum": 19853312,
+          "proc_io_delta": {
+            "rchar": 395935,
+            "wchar": 948285,
+            "syscr": 7634,
+            "syscw": 4245,
+            "read_bytes": 0,
+            "write_bytes": 0
+          },
+          "rss_sum_note": "sum of visible process-tree VmRSS values; RSS may double-count shared pages"
+        },
+        "new_go": {
+          "peak_rss_bytes_sum": 19836928,
+          "proc_io_delta": {
+            "rchar": 802679,
+            "wchar": 946529,
+            "syscr": 6489,
+            "syscw": 3588,
+            "read_bytes": 0,
+            "write_bytes": 0
+          },
+          "rss_sum_note": "sum of visible process-tree VmRSS values; RSS may double-count shared pages"
+        },
+        "pg": {
+          "peak_rss_bytes_sum": 228835328,
+          "proc_io_delta": {
+            "rchar": 0,
+            "wchar": 4128768,
+            "syscr": 0,
+            "syscw": 498,
+            "read_bytes": 0,
+            "write_bytes": 0
+          },
+          "rss_sum_note": "sum of visible process-tree VmRSS values; RSS may double-count shared pages"
+        }
+      },
+      "pg": {
+        "sql_calls": 3251,
+        "rows": 6802,
+        "total_exec_time_ms": 44.49476100000011,
+        "shared_blks_hit": 9294,
+        "shared_blks_read": 0,
+        "blk_read_time_ms": 0.0,
+        "method": "pg_stat_statements delta, isolated cluster; introspection query excluded by query text"
+      },
+      "paired_identity_and_bytes_equal": true,
+      "old": {
+        "count": 25,
+        "p50_ms": 70.52932,
+        "p95_ms": 283.513256,
+        "p99_ms": 289.409249,
+        "qps_shared_cell": 21.951450803390685,
+        "mean_http_response_bytes": 24074,
+        "mean_result_payload_bytes": 23793,
+        "mean_http_requests_per_operation": 10.0
+      },
+      "new": {
+        "count": 25,
+        "p50_ms": 68.258461,
+        "p95_ms": 286.20371,
+        "p99_ms": 287.113609,
+        "qps_shared_cell": 21.951450803390685,
+        "mean_http_response_bytes": 24074,
+        "mean_result_payload_bytes": 23793,
+        "mean_http_requests_per_operation": 10.0
+      }
+    },
+    {
+      "kind": "audit_export",
+      "concurrency": 4,
+      "round": 3,
+      "first_path": "old",
+      "seed": 18066,
+      "paired_requests_per_path": 25,
+      "elapsed_s": 0.9673121439999477,
+      "combined_qps": 51.689622951743594,
+      "resources": {
+        "old_go": {
+          "peak_rss_bytes_sum": 19939328,
+          "proc_io_delta": {
+            "rchar": 394983,
+            "wchar": 947341,
+            "syscr": 7481,
+            "syscw": 4104,
+            "read_bytes": 0,
+            "write_bytes": 0
+          },
+          "rss_sum_note": "sum of visible process-tree VmRSS values; RSS may double-count shared pages"
+        },
+        "new_go": {
+          "peak_rss_bytes_sum": 19800064,
+          "proc_io_delta": {
+            "rchar": 802327,
+            "wchar": 946185,
+            "syscr": 6406,
+            "syscw": 3522,
+            "read_bytes": 0,
+            "write_bytes": 0
+          },
+          "rss_sum_note": "sum of visible process-tree VmRSS values; RSS may double-count shared pages"
+        },
+        "pg": {
+          "peak_rss_bytes_sum": 229167104,
+          "proc_io_delta": {
+            "rchar": 0,
+            "wchar": 4136960,
+            "syscr": 0,
+            "syscw": 498,
+            "read_bytes": 0,
+            "write_bytes": 0
+          },
+          "rss_sum_note": "sum of visible process-tree VmRSS values; RSS may double-count shared pages"
+        }
+      },
+      "pg": {
+        "sql_calls": 3263,
+        "rows": 6802,
+        "total_exec_time_ms": 39.778994999999966,
+        "shared_blks_hit": 9298,
+        "shared_blks_read": 0,
+        "blk_read_time_ms": 0.0,
+        "method": "pg_stat_statements delta, isolated cluster; introspection query excluded by query text"
+      },
+      "paired_identity_and_bytes_equal": true,
+      "old": {
+        "count": 25,
+        "p50_ms": 62.053879,
+        "p95_ms": 212.62884,
+        "p99_ms": 214.206995,
+        "qps_shared_cell": 25.844811475871797,
+        "mean_http_response_bytes": 24074,
+        "mean_result_payload_bytes": 23793,
+        "mean_http_requests_per_operation": 10.0
+      },
+      "new": {
+        "count": 25,
+        "p50_ms": 61.25451,
+        "p95_ms": 209.96874,
+        "p99_ms": 210.055315,
+        "qps_shared_cell": 25.844811475871797,
+        "mean_http_response_bytes": 24074,
+        "mean_result_payload_bytes": 23793,
+        "mean_http_requests_per_operation": 10.0
+      }
+    }
+  ],
+  "checks": {
+    "prepare_state": "ready",
+    "selected_group_count": 1,
+    "first_page_equal": true,
+    "first_page_items": 10,
+    "full_read_equal": true,
+    "full_read_source_count": 100,
+    "full_read_page_count": 10,
+    "full_read_envelope_bytes_old": 24074,
+    "full_read_envelope_bytes_new": 24074,
+    "canonical_record_bytes": 23793,
+    "identity_order_and_digest_equal": true,
+    "export_path": "snapshot-provenance.jsonl",
+    "export_records": 100,
+    "export_bytes": 33684,
+    "export_sha256": "1037ef1050cc9676e192221fe11ac46328b69b44a5a2bab06be3cbb183bcf8a5",
+    "export_roundtrip": true,
+    "singleton_page_terminates": true,
+    "singleton_source_count": 1,
+    "legacy_null_members_match": true,
+    "legacy_null_members_max_cursor_status": {
+      "old": 200,
+      "new": 200
+    },
+    "large_cursor_empty_status": {
+      "2147483647": 200,
+      "9223372036854775807": 200
+    },
+    "missing_ordinal_status": 404,
+    "cross_project_denied": true,
+    "cross_project_status": 404,
+    "revoked_generation_denied": true,
+    "revocation_status": 403,
+    "old_new_prepare_items_equal": true,
+    "old_new_prepare_sources_equal": true,
+    "old_prepare_snapshot": "3",
+    "new_prepare_snapshot": "4"
+  },
+  "environment": {
+    "python": "3.14.4",
+    "platform": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.43",
+    "go": "go version go1.26.8 linux/amd64",
+    "postgres": "18.6 (Ubuntu 18.6-0ubuntu0.26.04.1)"
+  },
+  "fixture": {
+    "project": "1",
+    "snapshot": "1",
+    "ordinal": 1,
+    "materials": 100,
+    "group_size": 100,
+    "source_digest": "27bb56342832bde4f31deeadc5f9cb49a1831276520527fc6477644f91c5a1d4",
+    "version_basis": "source_ref ids and digest frozen in one prepared snapshot"
+  },
+  "paths": {
+    "prepare": {
+      "old": {
+        "requests": 150,
+        "failures": 0,
+        "http_requests": 150,
+        "p50_ms": 30.498497,
+        "p95_ms": 37.901032,
+        "p99_ms": 44.819784,
+        "throughput_qps_shared_cell": 27.237945026069063,
+        "mean_http_response_bytes": 270,
+        "mean_result_payload_bytes": 176,
+        "mean_export_bytes": null,
+        "go_peak_rss_max_bytes": 20054016,
+        "go_proc_io_delta_sum": {
+          "rchar": 9030404,
+          "wchar": 3321799,
+          "syscr": 78930,
+          "syscw": 42381,
+          "read_bytes": 0,
+          "write_bytes": 0
+        },
+        "pg_peak_rss_max_bytes": 265474048,
+        "pg_sql_calls_sum": 37824,
+        "pg_exec_time_ms_sum": 469.87231500000007
+      },
+      "new": {
+        "requests": 150,
+        "failures": 0,
+        "http_requests": 150,
+        "p50_ms": 30.416101,
+        "p95_ms": 36.579408,
+        "p99_ms": 39.695935,
+        "throughput_qps_shared_cell": 27.237945026069063,
+        "mean_http_response_bytes": 270,
+        "mean_result_payload_bytes": 176,
+        "mean_export_bytes": null,
+        "go_peak_rss_max_bytes": 19816448,
+        "go_proc_io_delta_sum": {
+          "rchar": 9024812,
+          "wchar": 3316207,
+          "syscr": 78251,
+          "syscw": 41682,
+          "read_bytes": 0,
+          "write_bytes": 0
+        },
+        "pg_peak_rss_max_bytes": 265474048,
+        "pg_sql_calls_sum": 37824,
+        "pg_exec_time_ms_sum": 469.87231500000007
+      }
+    },
+    "single_page": {
+      "old": {
+        "requests": 150,
+        "failures": 0,
+        "http_requests": 150,
+        "p50_ms": 5.534926,
+        "p95_ms": 7.879036,
+        "p99_ms": 33.45197,
+        "throughput_qps_shared_cell": 122.5768445515513,
+        "mean_http_response_bytes": 2407,
+        "mean_result_payload_bytes": 2380,
+        "mean_export_bytes": null,
+        "go_peak_rss_max_bytes": 19275776,
+        "go_proc_io_delta_sum": {
+          "rchar": 236606,
+          "wchar": 567980,
+          "syscr": 4420,
+          "syscw": 2428,
+          "read_bytes": 0,
+          "write_bytes": 0
+        },
+        "pg_peak_rss_max_bytes": 226406400,
+        "pg_sql_calls_sum": 1956,
+        "pg_exec_time_ms_sum": 25.431338
+      },
+      "new": {
+        "requests": 150,
+        "failures": 0,
+        "http_requests": 150,
+        "p50_ms": 5.432025,
+        "p95_ms": 6.732742,
+        "p99_ms": 33.284681,
+        "throughput_qps_shared_cell": 122.5768445515513,
+        "mean_http_response_bytes": 2407,
+        "mean_result_payload_bytes": 2380,
+        "mean_export_bytes": null,
+        "go_peak_rss_max_bytes": 19337216,
+        "go_proc_io_delta_sum": {
+          "rchar": 482094,
+          "wchar": 568368,
+          "syscr": 3912,
+          "syscw": 2214,
+          "read_bytes": 0,
+          "write_bytes": 0
+        },
+        "pg_peak_rss_max_bytes": 226406400,
+        "pg_sql_calls_sum": 1956,
+        "pg_exec_time_ms_sum": 25.431338
+      }
+    },
+    "complete_read": {
+      "old": {
+        "requests": 150,
+        "failures": 0,
+        "http_requests": 1500,
+        "p50_ms": 63.5933,
+        "p95_ms": 95.51707,
+        "p99_ms": 105.137241,
+        "throughput_qps_shared_cell": 13.26772425996464,
+        "mean_http_response_bytes": 24074,
+        "mean_result_payload_bytes": 23793,
+        "mean_export_bytes": null,
+        "go_peak_rss_max_bytes": 20267008,
+        "go_proc_io_delta_sum": {
+          "rchar": 2371601,
+          "wchar": 5684812,
+          "syscr": 44792,
+          "syscw": 24772,
+          "read_bytes": 0,
+          "write_bytes": 0
+        },
+        "pg_peak_rss_max_bytes": 228007936,
+        "pg_sql_calls_sum": 19542,
+        "pg_exec_time_ms_sum": 253.80750200000017
+      },
+      "new": {
+        "requests": 150,
+        "failures": 0,
+        "http_requests": 1500,
+        "p50_ms": 60.46607,
+        "p95_ms": 98.031238,
+        "p99_ms": 100.859182,
+        "throughput_qps_shared_cell": 13.26772425996464,
+        "mean_http_response_bytes": 24074,
+        "mean_result_payload_bytes": 23793,
+        "mean_export_bytes": null,
+        "go_peak_rss_max_bytes": 19906560,
+        "go_proc_io_delta_sum": {
+          "rchar": 4818722,
+          "wchar": 5681850,
+          "syscr": 38849,
+          "syscw": 21793,
+          "read_bytes": 0,
+          "write_bytes": 0
+        },
+        "pg_peak_rss_max_bytes": 228007936,
+        "pg_sql_calls_sum": 19542,
+        "pg_exec_time_ms_sum": 253.80750200000017
+      }
+    },
+    "audit_export": {
+      "old": {
+        "requests": 150,
+        "failures": 0,
+        "http_requests": 1500,
+        "p50_ms": 59.924396,
+        "p95_ms": 80.804979,
+        "p99_ms": 302.295453,
+        "throughput_qps_shared_cell": 12.995426810280355,
+        "mean_http_response_bytes": 24074,
+        "mean_result_payload_bytes": 23793,
+        "mean_export_bytes": 33684,
+        "go_peak_rss_max_bytes": 20467712,
+        "go_proc_io_delta_sum": {
+          "rchar": 2373746,
+          "wchar": 5687876,
+          "syscr": 45225,
+          "syscw": 25160,
+          "read_bytes": 0,
+          "write_bytes": 0
+        },
+        "pg_peak_rss_max_bytes": 229167104,
+        "pg_sql_calls_sum": 19548,
+        "pg_exec_time_ms_sum": 253.40799100000072
+      },
+      "new": {
+        "requests": 150,
+        "failures": 0,
+        "http_requests": 1500,
+        "p50_ms": 58.944277,
+        "p95_ms": 76.055385,
+        "p99_ms": 303.151408,
+        "throughput_qps_shared_cell": 12.995426810280355,
+        "mean_http_response_bytes": 24074,
+        "mean_result_payload_bytes": 23793,
+        "mean_export_bytes": 33684,
+        "go_peak_rss_max_bytes": 20058112,
+        "go_proc_io_delta_sum": {
+          "rchar": 4816386,
+          "wchar": 5679516,
+          "syscr": 38550,
+          "syscw": 21490,
+          "read_bytes": 0,
+          "write_bytes": 0
+        },
+        "pg_peak_rss_max_bytes": 229167104,
+        "pg_sql_calls_sum": 19548,
+        "pg_exec_time_ms_sum": 253.40799100000072
+      }
+    }
+  },
+  "raw_samples": {
+    "path": "paired-raw.jsonl",
+    "records": 1200,
+    "sha256": "acb4ff14097ebaab5580871cb91d73c7c2de547d82013157201c003d586f52b1"
+  },
+  "completed_utc": "2026-11-26T05:25:05.292020+00:00",
+  "complete": true
+}
