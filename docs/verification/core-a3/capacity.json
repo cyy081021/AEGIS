@@ -1,0 +1,2818 @@
+{
+  "samples_per_round": 8,
+  "cpu": "x86_64",
+  "kernel": "6.18.58.1-microsoft-standard-WSL2",
+  "postgres": "18.6 (Ubuntu 18.6-0ubuntu0.26.04.1)",
+  "clock_ticks": 100,
+  "dataset": "one exact answer plus repeated byte-identical unrelated documents",
+  "cells": [
+    {
+      "size": 100,
+      "concurrency": 1,
+      "trial": 1,
+      "first_after_load": {
+        "i": -1,
+        "ms": 22.92990300000497,
+        "selected": [
+          1
+        ],
+        "indexed": 100,
+        "used": 117,
+        "correct": true
+      },
+      "go_cpu_ticks": 9,
+      "go_process_peak_kib": 17944,
+      "wall_s": 0.1697908999999811,
+      "ops_per_s": 47.11677716533036,
+      "samples": [
+        {
+          "i": 0,
+          "ms": 21.862986000002138,
+          "selected": [
+            1
+          ],
+          "indexed": 100,
+          "used": 117,
+          "correct": true
+        },
+        {
+          "i": 1,
+          "ms": 23.27024800001709,
+          "selected": [
+            1
+          ],
+          "indexed": 100,
+          "used": 117,
+          "correct": true
+        },
+        {
+          "i": 2,
+          "ms": 20.591569999993453,
+          "selected": [
+            1
+          ],
+          "indexed": 100,
+          "used": 117,
+          "correct": true
+        },
+        {
+          "i": 3,
+          "ms": 20.701855999988084,
+          "selected": [
+            1
+          ],
+          "indexed": 100,
+          "used": 117,
+          "correct": true
+        },
+        {
+          "i": 4,
+          "ms": 20.870381999998244,
+          "selected": [
+            1
+          ],
+          "indexed": 100,
+          "used": 117,
+          "correct": true
+        },
+        {
+          "i": 5,
+          "ms": 20.75805300000866,
+          "selected": [
+            1
+          ],
+          "indexed": 100,
+          "used": 117,
+          "correct": true
+        },
+        {
+          "i": 6,
+          "ms": 19.879258999992544,
+          "selected": [
+            1
+          ],
+          "indexed": 100,
+          "used": 117,
+          "correct": true
+        },
+        {
+          "i": 7,
+          "ms": 20.82499599998755,
+          "selected": [
+            1
+          ],
+          "indexed": 100,
+          "used": 117,
+          "correct": true
+        }
+      ],
+      "p50_ms": 20.75805300000866,
+      "p95_ms": 23.27024800001709,
+      "p99_ms": 23.27024800001709
+    },
+    {
+      "size": 100,
+      "concurrency": 1,
+      "trial": 2,
+      "first_after_load": {
+        "i": -1,
+        "ms": 22.92990300000497,
+        "selected": [
+          1
+        ],
+        "indexed": 100,
+        "used": 117,
+        "correct": true
+      },
+      "go_cpu_ticks": 10,
+      "go_process_peak_kib": 18172,
+      "wall_s": 0.17046347100000503,
+      "ops_per_s": 46.93087588249194,
+      "samples": [
+        {
+          "i": 0,
+          "ms": 22.12893000000804,
+          "selected": [
+            1
+          ],
+          "indexed": 100,
+          "used": 117,
+          "correct": true
+        },
+        {
+          "i": 1,
+          "ms": 19.868091000006416,
+          "selected": [
+            1
+          ],
+          "indexed": 100,
+          "used": 117,
+          "correct": true
+        },
+        {
+          "i": 2,
+          "ms": 18.936006999979327,
+          "selected": [
+            1
+          ],
+          "indexed": 100,
+          "used": 117,
+          "correct": true
+        },
+        {
+          "i": 3,
+          "ms": 21.450170000008484,
+          "selected": [
+            1
+          ],
+          "indexed": 100,
+          "used": 117,
+          "correct": true
+        },
+        {
+          "i": 4,
+          "ms": 21.708110000020042,
+          "selected": [
+            1
+          ],
+          "indexed": 100,
+          "used": 117,
+          "correct": true
+        },
+        {
+          "i": 5,
+          "ms": 21.938822999999275,
+          "selected": [
+            1
+          ],
+          "indexed": 100,
+          "used": 117,
+          "correct": true
+        },
+        {
+          "i": 6,
+          "ms": 21.825805999981185,
+          "selected": [
+            1
+          ],
+          "indexed": 100,
+          "used": 117,
+          "correct": true
+        },
+        {
+          "i": 7,
+          "ms": 21.754197000007025,
+          "selected": [
+            1
+          ],
+          "indexed": 100,
+          "used": 117,
+          "correct": true
+        }
+      ],
+      "p50_ms": 21.708110000020042,
+      "p95_ms": 22.12893000000804,
+      "p99_ms": 22.12893000000804
+    },
+    {
+      "size": 100,
+      "concurrency": 1,
+      "trial": 3,
+      "first_after_load": {
+        "i": -1,
+        "ms": 22.92990300000497,
+        "selected": [
+          1
+        ],
+        "indexed": 100,
+        "used": 117,
+        "correct": true
+      },
+      "go_cpu_ticks": 10,
+      "go_process_peak_kib": 18532,
+      "wall_s": 0.18288413000001924,
+      "ops_per_s": 43.743544068034545,
+      "samples": [
+        {
+          "i": 0,
+          "ms": 21.40616899998804,
+          "selected": [
+            1
+          ],
+          "indexed": 100,
+          "used": 117,
+          "correct": true
+        },
+        {
+          "i": 1,
+          "ms": 21.596963999996888,
+          "selected": [
+            1
+          ],
+          "indexed": 100,
+          "used": 117,
+          "correct": true
+        },
+        {
+          "i": 2,
+          "ms": 21.67664499998523,
+          "selected": [
+            1
+          ],
+          "indexed": 100,
+          "used": 117,
+          "correct": true
+        },
+        {
+          "i": 3,
+          "ms": 22.278505000002724,
+          "selected": [
+            1
+          ],
+          "indexed": 100,
+          "used": 117,
+          "correct": true
+        },
+        {
+          "i": 4,
+          "ms": 22.326526000000513,
+          "selected": [
+            1
+          ],
+          "indexed": 100,
+          "used": 117,
+          "correct": true
+        },
+        {
+          "i": 5,
+          "ms": 23.367454000009502,
+          "selected": [
+            1
+          ],
+          "indexed": 100,
+          "used": 117,
+          "correct": true
+        },
+        {
+          "i": 6,
+          "ms": 21.173737999987452,
+          "selected": [
+            1
+          ],
+          "indexed": 100,
+          "used": 117,
+          "correct": true
+        },
+        {
+          "i": 7,
+          "ms": 28.180282000022316,
+          "selected": [
+            1
+          ],
+          "indexed": 100,
+          "used": 117,
+          "correct": true
+        }
+      ],
+      "p50_ms": 21.67664499998523,
+      "p95_ms": 28.180282000022316,
+      "p99_ms": 28.180282000022316
+    },
+    {
+      "size": 100,
+      "concurrency": 4,
+      "trial": 1,
+      "first_after_load": {
+        "i": -1,
+        "ms": 22.92990300000497,
+        "selected": [
+          1
+        ],
+        "indexed": 100,
+        "used": 117,
+        "correct": true
+      },
+      "go_cpu_ticks": 12,
+      "go_process_peak_kib": 19124,
+      "wall_s": 0.07364412700002276,
+      "ops_per_s": 108.63052256695944,
+      "samples": [
+        {
+          "i": 0,
+          "ms": 42.33833899999695,
+          "selected": [
+            1
+          ],
+          "indexed": 100,
+          "used": 117,
+          "correct": true
+        },
+        {
+          "i": 1,
+          "ms": 23.464832000001934,
+          "selected": [
+            1
+          ],
+          "indexed": 100,
+          "used": 117,
+          "correct": true
+        },
+        {
+          "i": 2,
+          "ms": 37.47653100001003,
+          "selected": [
+            1
+          ],
+          "indexed": 100,
+          "used": 117,
+          "correct": true
+        },
+        {
+          "i": 3,
+          "ms": 45.55269499999781,
+          "selected": [
+            1
+          ],
+          "indexed": 100,
+          "used": 117,
+          "correct": true
+        },
+        {
+          "i": 4,
+          "ms": 27.04982900002051,
+          "selected": [
+            1
+          ],
+          "indexed": 100,
+          "used": 117,
+          "correct": true
+        },
+        {
+          "i": 5,
+          "ms": 23.88364200001547,
+          "selected": [
+            1
+          ],
+          "indexed": 100,
+          "used": 117,
+          "correct": true
+        },
+        {
+          "i": 6,
+          "ms": 25.819048000016664,
+          "selected": [
+            1
+          ],
+          "indexed": 100,
+          "used": 117,
+          "correct": true
+        },
+        {
+          "i": 7,
+          "ms": 25.45101000001182,
+          "selected": [
+            1
+          ],
+          "indexed": 100,
+          "used": 117,
+          "correct": true
+        }
+      ],
+      "p50_ms": 25.819048000016664,
+      "p95_ms": 45.55269499999781,
+      "p99_ms": 45.55269499999781
+    },
+    {
+      "size": 100,
+      "concurrency": 4,
+      "trial": 2,
+      "first_after_load": {
+        "i": -1,
+        "ms": 22.92990300000497,
+        "selected": [
+          1
+        ],
+        "indexed": 100,
+        "used": 117,
+        "correct": true
+      },
+      "go_cpu_ticks": 10,
+      "go_process_peak_kib": 18336,
+      "wall_s": 0.07023506400000201,
+      "ops_per_s": 113.90322076163795,
+      "samples": [
+        {
+          "i": 0,
+          "ms": 23.940226999997094,
+          "selected": [
+            1
+          ],
+          "indexed": 100,
+          "used": 117,
+          "correct": true
+        },
+        {
+          "i": 1,
+          "ms": 37.3165680000227,
+          "selected": [
+            1
+          ],
+          "indexed": 100,
+          "used": 117,
+          "correct": true
+        },
+        {
+          "i": 2,
+          "ms": 29.50641199998927,
+          "selected": [
+            1
+          ],
+          "indexed": 100,
+          "used": 117,
+          "correct": true
+        },
+        {
+          "i": 3,
+          "ms": 46.31942800000388,
+          "selected": [
+            1
+          ],
+          "indexed": 100,
+          "used": 117,
+          "correct": true
+        },
+        {
+          "i": 4,
+          "ms": 26.47988999999029,
+          "selected": [
+            1
+          ],
+          "indexed": 100,
+          "used": 117,
+          "correct": true
+        },
+        {
+          "i": 5,
+          "ms": 22.72926499998107,
+          "selected": [
+            1
+          ],
+          "indexed": 100,
+          "used": 117,
+          "correct": true
+        },
+        {
+          "i": 6,
+          "ms": 26.208816999996998,
+          "selected": [
+            1
+          ],
+          "indexed": 100,
+          "used": 117,
+          "correct": true
+        },
+        {
+          "i": 7,
+          "ms": 21.57977799998889,
+          "selected": [
+            1
+          ],
+          "indexed": 100,
+          "used": 117,
+          "correct": true
+        }
+      ],
+      "p50_ms": 26.208816999996998,
+      "p95_ms": 46.31942800000388,
+      "p99_ms": 46.31942800000388
+    },
+    {
+      "size": 100,
+      "concurrency": 4,
+      "trial": 3,
+      "first_after_load": {
+        "i": -1,
+        "ms": 22.92990300000497,
+        "selected": [
+          1
+        ],
+        "indexed": 100,
+        "used": 117,
+        "correct": true
+      },
+      "go_cpu_ticks": 12,
+      "go_process_peak_kib": 18524,
+      "wall_s": 0.07380119399999785,
+      "ops_per_s": 108.39933023306145,
+      "samples": [
+        {
+          "i": 0,
+          "ms": 28.66930799999068,
+          "selected": [
+            1
+          ],
+          "indexed": 100,
+          "used": 117,
+          "correct": true
+        },
+        {
+          "i": 1,
+          "ms": 31.039087999999992,
+          "selected": [
+            1
+          ],
+          "indexed": 100,
+          "used": 117,
+          "correct": true
+        },
+        {
+          "i": 2,
+          "ms": 40.617970999988984,
+          "selected": [
+            1
+          ],
+          "indexed": 100,
+          "used": 117,
+          "correct": true
+        },
+        {
+          "i": 3,
+          "ms": 47.536868999998205,
+          "selected": [
+            1
+          ],
+          "indexed": 100,
+          "used": 117,
+          "correct": true
+        },
+        {
+          "i": 4,
+          "ms": 24.975606999987576,
+          "selected": [
+            1
+          ],
+          "indexed": 100,
+          "used": 117,
+          "correct": true
+        },
+        {
+          "i": 5,
+          "ms": 31.614122000007683,
+          "selected": [
+            1
+          ],
+          "indexed": 100,
+          "used": 117,
+          "correct": true
+        },
+        {
+          "i": 6,
+          "ms": 27.0049449999874,
+          "selected": [
+            1
+          ],
+          "indexed": 100,
+          "used": 117,
+          "correct": true
+        },
+        {
+          "i": 7,
+          "ms": 23.794287999976405,
+          "selected": [
+            1
+          ],
+          "indexed": 100,
+          "used": 117,
+          "correct": true
+        }
+      ],
+      "p50_ms": 28.66930799999068,
+      "p95_ms": 47.536868999998205,
+      "p99_ms": 47.536868999998205
+    },
+    {
+      "size": 100,
+      "concurrency": 8,
+      "trial": 1,
+      "first_after_load": {
+        "i": -1,
+        "ms": 22.92990300000497,
+        "selected": [
+          1
+        ],
+        "indexed": 100,
+        "used": 117,
+        "correct": true
+      },
+      "go_cpu_ticks": 12,
+      "go_process_peak_kib": 18552,
+      "wall_s": 1.0486398390000033,
+      "ops_per_s": 7.628930069669015,
+      "samples": [
+        {
+          "i": 0,
+          "ms": 42.61007600001676,
+          "selected": [
+            1
+          ],
+          "indexed": 100,
+          "used": 117,
+          "correct": true
+        },
+        {
+          "i": 1,
+          "ms": 34.32996099999741,
+          "selected": [
+            1
+          ],
+          "indexed": 100,
+          "used": 117,
+          "correct": true
+        },
+        {
+          "i": 2,
+          "ms": 25.664065000000846,
+          "selected": [
+            1
+          ],
+          "indexed": 100,
+          "used": 117,
+          "correct": true
+        },
+        {
+          "i": 3,
+          "ms": 55.28315500001213,
+          "selected": [
+            1
+          ],
+          "indexed": 100,
+          "used": 117,
+          "correct": true
+        },
+        {
+          "i": 4,
+          "ms": 48.74021599999878,
+          "selected": [
+            1
+          ],
+          "indexed": 100,
+          "used": 117,
+          "correct": true
+        },
+        {
+          "i": 5,
+          "ms": 56.802968999988934,
+          "selected": [
+            1
+          ],
+          "indexed": 100,
+          "used": 117,
+          "correct": true
+        },
+        {
+          "i": 6,
+          "ms": 1044.480612000001,
+          "selected": [
+            1
+          ],
+          "indexed": 100,
+          "used": 117,
+          "correct": true
+        },
+        {
+          "i": 7,
+          "ms": 61.65859699999032,
+          "selected": [
+            1
+          ],
+          "indexed": 100,
+          "used": 117,
+          "correct": true
+        }
+      ],
+      "p50_ms": 48.74021599999878,
+      "p95_ms": 1044.480612000001,
+      "p99_ms": 1044.480612000001
+    },
+    {
+      "size": 100,
+      "concurrency": 8,
+      "trial": 2,
+      "first_after_load": {
+        "i": -1,
+        "ms": 22.92990300000497,
+        "selected": [
+          1
+        ],
+        "indexed": 100,
+        "used": 117,
+        "correct": true
+      },
+      "go_cpu_ticks": 12,
+      "go_process_peak_kib": 18824,
+      "wall_s": 0.07701678999998762,
+      "ops_per_s": 103.87345408710601,
+      "samples": [
+        {
+          "i": 0,
+          "ms": 30.082243999999037,
+          "selected": [
+            1
+          ],
+          "indexed": 100,
+          "used": 117,
+          "correct": true
+        },
+        {
+          "i": 1,
+          "ms": 40.09275499998921,
+          "selected": [
+            1
+          ],
+          "indexed": 100,
+          "used": 117,
+          "correct": true
+        },
+        {
+          "i": 2,
+          "ms": 55.239759000016875,
+          "selected": [
+            1
+          ],
+          "indexed": 100,
+          "used": 117,
+          "correct": true
+        },
+        {
+          "i": 3,
+          "ms": 32.560224999997445,
+          "selected": [
+            1
+          ],
+          "indexed": 100,
+          "used": 117,
+          "correct": true
+        },
+        {
+          "i": 4,
+          "ms": 73.47309599998653,
+          "selected": [
+            1
+          ],
+          "indexed": 100,
+          "used": 117,
+          "correct": true
+        },
+        {
+          "i": 5,
+          "ms": 69.85072199998399,
+          "selected": [
+            1
+          ],
+          "indexed": 100,
+          "used": 117,
+          "correct": true
+        },
+        {
+          "i": 6,
+          "ms": 46.792179999982864,
+          "selected": [
+            1
+          ],
+          "indexed": 100,
+          "used": 117,
+          "correct": true
+        },
+        {
+          "i": 7,
+          "ms": 60.69786699998758,
+          "selected": [
+            1
+          ],
+          "indexed": 100,
+          "used": 117,
+          "correct": true
+        }
+      ],
+      "p50_ms": 46.792179999982864,
+      "p95_ms": 73.47309599998653,
+      "p99_ms": 73.47309599998653
+    },
+    {
+      "size": 100,
+      "concurrency": 8,
+      "trial": 3,
+      "first_after_load": {
+        "i": -1,
+        "ms": 22.92990300000497,
+        "selected": [
+          1
+        ],
+        "indexed": 100,
+        "used": 117,
+        "correct": true
+      },
+      "go_cpu_ticks": 11,
+      "go_process_peak_kib": 19936,
+      "wall_s": 0.07467358000002378,
+      "ops_per_s": 107.13293778063745,
+      "samples": [
+        {
+          "i": 0,
+          "ms": 43.88072100002205,
+          "selected": [
+            1
+          ],
+          "indexed": 100,
+          "used": 117,
+          "correct": true
+        },
+        {
+          "i": 1,
+          "ms": 33.683465999985174,
+          "selected": [
+            1
+          ],
+          "indexed": 100,
+          "used": 117,
+          "correct": true
+        },
+        {
+          "i": 2,
+          "ms": 27.052873000002364,
+          "selected": [
+            1
+          ],
+          "indexed": 100,
+          "used": 117,
+          "correct": true
+        },
+        {
+          "i": 3,
+          "ms": 66.2333129999979,
+          "selected": [
+            1
+          ],
+          "indexed": 100,
+          "used": 117,
+          "correct": true
+        },
+        {
+          "i": 4,
+          "ms": 52.62075400000299,
+          "selected": [
+            1
+          ],
+          "indexed": 100,
+          "used": 117,
+          "correct": true
+        },
+        {
+          "i": 5,
+          "ms": 70.27146000001494,
+          "selected": [
+            1
+          ],
+          "indexed": 100,
+          "used": 117,
+          "correct": true
+        },
+        {
+          "i": 6,
+          "ms": 44.17706899999985,
+          "selected": [
+            1
+          ],
+          "indexed": 100,
+          "used": 117,
+          "correct": true
+        },
+        {
+          "i": 7,
+          "ms": 59.071734000013976,
+          "selected": [
+            1
+          ],
+          "indexed": 100,
+          "used": 117,
+          "correct": true
+        }
+      ],
+      "p50_ms": 44.17706899999985,
+      "p95_ms": 70.27146000001494,
+      "p99_ms": 70.27146000001494
+    },
+    {
+      "size": 1000,
+      "concurrency": 1,
+      "trial": 1,
+      "first_after_load": {
+        "i": -1,
+        "ms": 93.68378400000665,
+        "selected": [
+          1
+        ],
+        "indexed": 1000,
+        "used": 117,
+        "correct": true
+      },
+      "go_cpu_ticks": 73,
+      "go_process_peak_kib": 20044,
+      "wall_s": 0.7062206140000171,
+      "ops_per_s": 11.327904965401938,
+      "samples": [
+        {
+          "i": 0,
+          "ms": 89.84359200002245,
+          "selected": [
+            1
+          ],
+          "indexed": 1000,
+          "used": 117,
+          "correct": true
+        },
+        {
+          "i": 1,
+          "ms": 91.19340899999884,
+          "selected": [
+            1
+          ],
+          "indexed": 1000,
+          "used": 117,
+          "correct": true
+        },
+        {
+          "i": 2,
+          "ms": 88.68061800001215,
+          "selected": [
+            1
+          ],
+          "indexed": 1000,
+          "used": 117,
+          "correct": true
+        },
+        {
+          "i": 3,
+          "ms": 87.25585100000899,
+          "selected": [
+            1
+          ],
+          "indexed": 1000,
+          "used": 117,
+          "correct": true
+        },
+        {
+          "i": 4,
+          "ms": 92.32881399998405,
+          "selected": [
+            1
+          ],
+          "indexed": 1000,
+          "used": 117,
+          "correct": true
+        },
+        {
+          "i": 5,
+          "ms": 81.33701899998869,
+          "selected": [
+            1
+          ],
+          "indexed": 1000,
+          "used": 117,
+          "correct": true
+        },
+        {
+          "i": 6,
+          "ms": 83.98031900000547,
+          "selected": [
+            1
+          ],
+          "indexed": 1000,
+          "used": 117,
+          "correct": true
+        },
+        {
+          "i": 7,
+          "ms": 90.80834799999593,
+          "selected": [
+            1
+          ],
+          "indexed": 1000,
+          "used": 117,
+          "correct": true
+        }
+      ],
+      "p50_ms": 88.68061800001215,
+      "p95_ms": 92.32881399998405,
+      "p99_ms": 92.32881399998405
+    },
+    {
+      "size": 1000,
+      "concurrency": 1,
+      "trial": 2,
+      "first_after_load": {
+        "i": -1,
+        "ms": 93.68378400000665,
+        "selected": [
+          1
+        ],
+        "indexed": 1000,
+        "used": 117,
+        "correct": true
+      },
+      "go_cpu_ticks": 68,
+      "go_process_peak_kib": 19824,
+      "wall_s": 0.6544047250000062,
+      "ops_per_s": 12.224850607550128,
+      "samples": [
+        {
+          "i": 0,
+          "ms": 83.3405490000132,
+          "selected": [
+            1
+          ],
+          "indexed": 1000,
+          "used": 117,
+          "correct": true
+        },
+        {
+          "i": 1,
+          "ms": 81.29712800001698,
+          "selected": [
+            1
+          ],
+          "indexed": 1000,
+          "used": 117,
+          "correct": true
+        },
+        {
+          "i": 2,
+          "ms": 84.44017700000472,
+          "selected": [
+            1
+          ],
+          "indexed": 1000,
+          "used": 117,
+          "correct": true
+        },
+        {
+          "i": 3,
+          "ms": 79.44333400001824,
+          "selected": [
+            1
+          ],
+          "indexed": 1000,
+          "used": 117,
+          "correct": true
+        },
+        {
+          "i": 4,
+          "ms": 80.21483100000637,
+          "selected": [
+            1
+          ],
+          "indexed": 1000,
+          "used": 117,
+          "correct": true
+        },
+        {
+          "i": 5,
+          "ms": 85.97249799998963,
+          "selected": [
+            1
+          ],
+          "indexed": 1000,
+          "used": 117,
+          "correct": true
+        },
+        {
+          "i": 6,
+          "ms": 82.80281500000797,
+          "selected": [
+            1
+          ],
+          "indexed": 1000,
+          "used": 117,
+          "correct": true
+        },
+        {
+          "i": 7,
+          "ms": 76.16485100001569,
+          "selected": [
+            1
+          ],
+          "indexed": 1000,
+          "used": 117,
+          "correct": true
+        }
+      ],
+      "p50_ms": 81.29712800001698,
+      "p95_ms": 85.97249799998963,
+      "p99_ms": 85.97249799998963
+    },
+    {
+      "size": 1000,
+      "concurrency": 1,
+      "trial": 3,
+      "first_after_load": {
+        "i": -1,
+        "ms": 93.68378400000665,
+        "selected": [
+          1
+        ],
+        "indexed": 1000,
+        "used": 117,
+        "correct": true
+      },
+      "go_cpu_ticks": 65,
+      "go_process_peak_kib": 19744,
+      "wall_s": 0.6327671190000217,
+      "ops_per_s": 12.642881969977529,
+      "samples": [
+        {
+          "i": 0,
+          "ms": 75.94018099999289,
+          "selected": [
+            1
+          ],
+          "indexed": 1000,
+          "used": 117,
+          "correct": true
+        },
+        {
+          "i": 1,
+          "ms": 78.37453800001981,
+          "selected": [
+            1
+          ],
+          "indexed": 1000,
+          "used": 117,
+          "correct": true
+        },
+        {
+          "i": 2,
+          "ms": 76.46221199999559,
+          "selected": [
+            1
+          ],
+          "indexed": 1000,
+          "used": 117,
+          "correct": true
+        },
+        {
+          "i": 3,
+          "ms": 77.02845000000025,
+          "selected": [
+            1
+          ],
+          "indexed": 1000,
+          "used": 117,
+          "correct": true
+        },
+        {
+          "i": 4,
+          "ms": 81.10574200000542,
+          "selected": [
+            1
+          ],
+          "indexed": 1000,
+          "used": 117,
+          "correct": true
+        },
+        {
+          "i": 5,
+          "ms": 74.45408199998838,
+          "selected": [
+            1
+          ],
+          "indexed": 1000,
+          "used": 117,
+          "correct": true
+        },
+        {
+          "i": 6,
+          "ms": 82.00311600000987,
+          "selected": [
+            1
+          ],
+          "indexed": 1000,
+          "used": 117,
+          "correct": true
+        },
+        {
+          "i": 7,
+          "ms": 86.70196799999985,
+          "selected": [
+            1
+          ],
+          "indexed": 1000,
+          "used": 117,
+          "correct": true
+        }
+      ],
+      "p50_ms": 77.02845000000025,
+      "p95_ms": 86.70196799999985,
+      "p99_ms": 86.70196799999985
+    },
+    {
+      "size": 1000,
+      "concurrency": 4,
+      "trial": 1,
+      "first_after_load": {
+        "i": -1,
+        "ms": 93.68378400000665,
+        "selected": [
+          1
+        ],
+        "indexed": 1000,
+        "used": 117,
+        "correct": true
+      },
+      "go_cpu_ticks": 82,
+      "go_process_peak_kib": 20280,
+      "wall_s": 0.26112843499998917,
+      "ops_per_s": 30.636265253917415,
+      "samples": [
+        {
+          "i": 0,
+          "ms": 129.15543799999796,
+          "selected": [
+            1
+          ],
+          "indexed": 1000,
+          "used": 117,
+          "correct": true
+        },
+        {
+          "i": 1,
+          "ms": 118.84981499997593,
+          "selected": [
+            1
+          ],
+          "indexed": 1000,
+          "used": 117,
+          "correct": true
+        },
+        {
+          "i": 2,
+          "ms": 106.51301799998691,
+          "selected": [
+            1
+          ],
+          "indexed": 1000,
+          "used": 117,
+          "correct": true
+        },
+        {
+          "i": 3,
+          "ms": 121.18624500001829,
+          "selected": [
+            1
+          ],
+          "indexed": 1000,
+          "used": 117,
+          "correct": true
+        },
+        {
+          "i": 4,
+          "ms": 105.47414600000593,
+          "selected": [
+            1
+          ],
+          "indexed": 1000,
+          "used": 117,
+          "correct": true
+        },
+        {
+          "i": 5,
+          "ms": 106.20192799999018,
+          "selected": [
+            1
+          ],
+          "indexed": 1000,
+          "used": 117,
+          "correct": true
+        },
+        {
+          "i": 6,
+          "ms": 103.2172699999876,
+          "selected": [
+            1
+          ],
+          "indexed": 1000,
+          "used": 117,
+          "correct": true
+        },
+        {
+          "i": 7,
+          "ms": 103.46627999999214,
+          "selected": [
+            1
+          ],
+          "indexed": 1000,
+          "used": 117,
+          "correct": true
+        }
+      ],
+      "p50_ms": 106.20192799999018,
+      "p95_ms": 129.15543799999796,
+      "p99_ms": 129.15543799999796
+    },
+    {
+      "size": 1000,
+      "concurrency": 4,
+      "trial": 2,
+      "first_after_load": {
+        "i": -1,
+        "ms": 93.68378400000665,
+        "selected": [
+          1
+        ],
+        "indexed": 1000,
+        "used": 117,
+        "correct": true
+      },
+      "go_cpu_ticks": 84,
+      "go_process_peak_kib": 21452,
+      "wall_s": 0.2379130690000011,
+      "ops_per_s": 33.625727387006066,
+      "samples": [
+        {
+          "i": 0,
+          "ms": 110.80899700002078,
+          "selected": [
+            1
+          ],
+          "indexed": 1000,
+          "used": 117,
+          "correct": true
+        },
+        {
+          "i": 1,
+          "ms": 105.3689039999881,
+          "selected": [
+            1
+          ],
+          "indexed": 1000,
+          "used": 117,
+          "correct": true
+        },
+        {
+          "i": 2,
+          "ms": 125.2365290000057,
+          "selected": [
+            1
+          ],
+          "indexed": 1000,
+          "used": 117,
+          "correct": true
+        },
+        {
+          "i": 3,
+          "ms": 127.27863800000705,
+          "selected": [
+            1
+          ],
+          "indexed": 1000,
+          "used": 117,
+          "correct": true
+        },
+        {
+          "i": 4,
+          "ms": 110.31088800001498,
+          "selected": [
+            1
+          ],
+          "indexed": 1000,
+          "used": 117,
+          "correct": true
+        },
+        {
+          "i": 5,
+          "ms": 111.11570299999585,
+          "selected": [
+            1
+          ],
+          "indexed": 1000,
+          "used": 117,
+          "correct": true
+        },
+        {
+          "i": 6,
+          "ms": 105.05523400001948,
+          "selected": [
+            1
+          ],
+          "indexed": 1000,
+          "used": 117,
+          "correct": true
+        },
+        {
+          "i": 7,
+          "ms": 108.51296199999183,
+          "selected": [
+            1
+          ],
+          "indexed": 1000,
+          "used": 117,
+          "correct": true
+        }
+      ],
+      "p50_ms": 110.31088800001498,
+      "p95_ms": 127.27863800000705,
+      "p99_ms": 127.27863800000705
+    },
+    {
+      "size": 1000,
+      "concurrency": 4,
+      "trial": 3,
+      "first_after_load": {
+        "i": -1,
+        "ms": 93.68378400000665,
+        "selected": [
+          1
+        ],
+        "indexed": 1000,
+        "used": 117,
+        "correct": true
+      },
+      "go_cpu_ticks": 85,
+      "go_process_peak_kib": 22200,
+      "wall_s": 0.2434625550000078,
+      "ops_per_s": 32.85926248494248,
+      "samples": [
+        {
+          "i": 0,
+          "ms": 104.74602600001504,
+          "selected": [
+            1
+          ],
+          "indexed": 1000,
+          "used": 117,
+          "correct": true
+        },
+        {
+          "i": 1,
+          "ms": 127.6509180000005,
+          "selected": [
+            1
+          ],
+          "indexed": 1000,
+          "used": 117,
+          "correct": true
+        },
+        {
+          "i": 2,
+          "ms": 111.65484800000058,
+          "selected": [
+            1
+          ],
+          "indexed": 1000,
+          "used": 117,
+          "correct": true
+        },
+        {
+          "i": 3,
+          "ms": 125.63453299998173,
+          "selected": [
+            1
+          ],
+          "indexed": 1000,
+          "used": 117,
+          "correct": true
+        },
+        {
+          "i": 4,
+          "ms": 108.04119899998454,
+          "selected": [
+            1
+          ],
+          "indexed": 1000,
+          "used": 117,
+          "correct": true
+        },
+        {
+          "i": 5,
+          "ms": 112.1680720000029,
+          "selected": [
+            1
+          ],
+          "indexed": 1000,
+          "used": 117,
+          "correct": true
+        },
+        {
+          "i": 6,
+          "ms": 109.38657799999874,
+          "selected": [
+            1
+          ],
+          "indexed": 1000,
+          "used": 117,
+          "correct": true
+        },
+        {
+          "i": 7,
+          "ms": 114.59592399998542,
+          "selected": [
+            1
+          ],
+          "indexed": 1000,
+          "used": 117,
+          "correct": true
+        }
+      ],
+      "p50_ms": 111.65484800000058,
+      "p95_ms": 127.6509180000005,
+      "p99_ms": 127.6509180000005
+    },
+    {
+      "size": 1000,
+      "concurrency": 8,
+      "trial": 1,
+      "first_after_load": {
+        "i": -1,
+        "ms": 93.68378400000665,
+        "selected": [
+          1
+        ],
+        "indexed": 1000,
+        "used": 117,
+        "correct": true
+      },
+      "go_cpu_ticks": 99,
+      "go_process_peak_kib": 23336,
+      "wall_s": 1.1403269230000035,
+      "ops_per_s": 7.015531983541509,
+      "samples": [
+        {
+          "i": 0,
+          "ms": 157.23065800000313,
+          "selected": [
+            1
+          ],
+          "indexed": 1000,
+          "used": 117,
+          "correct": true
+        },
+        {
+          "i": 1,
+          "ms": 143.82360400000493,
+          "selected": [
+            1
+          ],
+          "indexed": 1000,
+          "used": 117,
+          "correct": true
+        },
+        {
+          "i": 2,
+          "ms": 136.26949500002183,
+          "selected": [
+            1
+          ],
+          "indexed": 1000,
+          "used": 117,
+          "correct": true
+        },
+        {
+          "i": 3,
+          "ms": 170.5300980000004,
+          "selected": [
+            1
+          ],
+          "indexed": 1000,
+          "used": 117,
+          "correct": true
+        },
+        {
+          "i": 4,
+          "ms": 163.03014199999666,
+          "selected": [
+            1
+          ],
+          "indexed": 1000,
+          "used": 117,
+          "correct": true
+        },
+        {
+          "i": 5,
+          "ms": 167.15928399997892,
+          "selected": [
+            1
+          ],
+          "indexed": 1000,
+          "used": 117,
+          "correct": true
+        },
+        {
+          "i": 6,
+          "ms": 168.8510699999881,
+          "selected": [
+            1
+          ],
+          "indexed": 1000,
+          "used": 117,
+          "correct": true
+        },
+        {
+          "i": 7,
+          "ms": 1136.1420719999842,
+          "selected": [
+            1
+          ],
+          "indexed": 1000,
+          "used": 117,
+          "correct": true
+        }
+      ],
+      "p50_ms": 163.03014199999666,
+      "p95_ms": 1136.1420719999842,
+      "p99_ms": 1136.1420719999842
+    },
+    {
+      "size": 1000,
+      "concurrency": 8,
+      "trial": 2,
+      "first_after_load": {
+        "i": -1,
+        "ms": 93.68378400000665,
+        "selected": [
+          1
+        ],
+        "indexed": 1000,
+        "used": 117,
+        "correct": true
+      },
+      "go_cpu_ticks": 114,
+      "go_process_peak_kib": 23336,
+      "wall_s": 0.21918876600000203,
+      "ops_per_s": 36.498220898784226,
+      "samples": [
+        {
+          "i": 0,
+          "ms": 205.5775659999881,
+          "selected": [
+            1
+          ],
+          "indexed": 1000,
+          "used": 117,
+          "correct": true
+        },
+        {
+          "i": 1,
+          "ms": 163.5087859999942,
+          "selected": [
+            1
+          ],
+          "indexed": 1000,
+          "used": 117,
+          "correct": true
+        },
+        {
+          "i": 2,
+          "ms": 200.34259799999177,
+          "selected": [
+            1
+          ],
+          "indexed": 1000,
+          "used": 117,
+          "correct": true
+        },
+        {
+          "i": 3,
+          "ms": 181.24442299998123,
+          "selected": [
+            1
+          ],
+          "indexed": 1000,
+          "used": 117,
+          "correct": true
+        },
+        {
+          "i": 4,
+          "ms": 174.3016420000174,
+          "selected": [
+            1
+          ],
+          "indexed": 1000,
+          "used": 117,
+          "correct": true
+        },
+        {
+          "i": 5,
+          "ms": 209.5744750000108,
+          "selected": [
+            1
+          ],
+          "indexed": 1000,
+          "used": 117,
+          "correct": true
+        },
+        {
+          "i": 6,
+          "ms": 188.06345999999508,
+          "selected": [
+            1
+          ],
+          "indexed": 1000,
+          "used": 117,
+          "correct": true
+        },
+        {
+          "i": 7,
+          "ms": 213.8536090000116,
+          "selected": [
+            1
+          ],
+          "indexed": 1000,
+          "used": 117,
+          "correct": true
+        }
+      ],
+      "p50_ms": 188.06345999999508,
+      "p95_ms": 213.8536090000116,
+      "p99_ms": 213.8536090000116
+    },
+    {
+      "size": 1000,
+      "concurrency": 8,
+      "trial": 3,
+      "first_after_load": {
+        "i": -1,
+        "ms": 93.68378400000665,
+        "selected": [
+          1
+        ],
+        "indexed": 1000,
+        "used": 117,
+        "correct": true
+      },
+      "go_cpu_ticks": 117,
+      "go_process_peak_kib": 23336,
+      "wall_s": 0.22117914499997937,
+      "ops_per_s": 36.16977540988662,
+      "samples": [
+        {
+          "i": 0,
+          "ms": 174.0630470000042,
+          "selected": [
+            1
+          ],
+          "indexed": 1000,
+          "used": 117,
+          "correct": true
+        },
+        {
+          "i": 1,
+          "ms": 180.7320000000061,
+          "selected": [
+            1
+          ],
+          "indexed": 1000,
+          "used": 117,
+          "correct": true
+        },
+        {
+          "i": 2,
+          "ms": 197.27598199997942,
+          "selected": [
+            1
+          ],
+          "indexed": 1000,
+          "used": 117,
+          "correct": true
+        },
+        {
+          "i": 3,
+          "ms": 189.07080400001064,
+          "selected": [
+            1
+          ],
+          "indexed": 1000,
+          "used": 117,
+          "correct": true
+        },
+        {
+          "i": 4,
+          "ms": 205.1880209999979,
+          "selected": [
+            1
+          ],
+          "indexed": 1000,
+          "used": 117,
+          "correct": true
+        },
+        {
+          "i": 5,
+          "ms": 206.93967299999372,
+          "selected": [
+            1
+          ],
+          "indexed": 1000,
+          "used": 117,
+          "correct": true
+        },
+        {
+          "i": 6,
+          "ms": 200.41537599999515,
+          "selected": [
+            1
+          ],
+          "indexed": 1000,
+          "used": 117,
+          "correct": true
+        },
+        {
+          "i": 7,
+          "ms": 215.68546200001038,
+          "selected": [
+            1
+          ],
+          "indexed": 1000,
+          "used": 117,
+          "correct": true
+        }
+      ],
+      "p50_ms": 197.27598199997942,
+      "p95_ms": 215.68546200001038,
+      "p99_ms": 215.68546200001038
+    },
+    {
+      "size": 10000,
+      "concurrency": 1,
+      "trial": 1,
+      "first_after_load": {
+        "i": -1,
+        "ms": 682.2509780000132,
+        "selected": [
+          1
+        ],
+        "indexed": 10000,
+        "used": 117,
+        "correct": true
+      },
+      "go_cpu_ticks": 618,
+      "go_process_peak_kib": 27656,
+      "wall_s": 5.264672579000006,
+      "ops_per_s": 1.519562685039675,
+      "samples": [
+        {
+          "i": 0,
+          "ms": 772.5486079999939,
+          "selected": [
+            1
+          ],
+          "indexed": 10000,
+          "used": 117,
+          "correct": true
+        },
+        {
+          "i": 1,
+          "ms": 665.2305780000063,
+          "selected": [
+            1
+          ],
+          "indexed": 10000,
+          "used": 117,
+          "correct": true
+        },
+        {
+          "i": 2,
+          "ms": 645.5457630000012,
+          "selected": [
+            1
+          ],
+          "indexed": 10000,
+          "used": 117,
+          "correct": true
+        },
+        {
+          "i": 3,
+          "ms": 663.6218030000123,
+          "selected": [
+            1
+          ],
+          "indexed": 10000,
+          "used": 117,
+          "correct": true
+        },
+        {
+          "i": 4,
+          "ms": 637.0247440000014,
+          "selected": [
+            1
+          ],
+          "indexed": 10000,
+          "used": 117,
+          "correct": true
+        },
+        {
+          "i": 5,
+          "ms": 621.3766220000139,
+          "selected": [
+            1
+          ],
+          "indexed": 10000,
+          "used": 117,
+          "correct": true
+        },
+        {
+          "i": 6,
+          "ms": 631.5764729999955,
+          "selected": [
+            1
+          ],
+          "indexed": 10000,
+          "used": 117,
+          "correct": true
+        },
+        {
+          "i": 7,
+          "ms": 626.8699560000073,
+          "selected": [
+            1
+          ],
+          "indexed": 10000,
+          "used": 117,
+          "correct": true
+        }
+      ],
+      "p50_ms": 637.0247440000014,
+      "p95_ms": 772.5486079999939,
+      "p99_ms": 772.5486079999939
+    },
+    {
+      "size": 10000,
+      "concurrency": 1,
+      "trial": 2,
+      "first_after_load": {
+        "i": -1,
+        "ms": 682.2509780000132,
+        "selected": [
+          1
+        ],
+        "indexed": 10000,
+        "used": 117,
+        "correct": true
+      },
+      "go_cpu_ticks": 588,
+      "go_process_peak_kib": 27360,
+      "wall_s": 5.026299361000014,
+      "ops_per_s": 1.5916282388736094,
+      "samples": [
+        {
+          "i": 0,
+          "ms": 636.7494719999911,
+          "selected": [
+            1
+          ],
+          "indexed": 10000,
+          "used": 117,
+          "correct": true
+        },
+        {
+          "i": 1,
+          "ms": 618.8072220000151,
+          "selected": [
+            1
+          ],
+          "indexed": 10000,
+          "used": 117,
+          "correct": true
+        },
+        {
+          "i": 2,
+          "ms": 622.2387440000148,
+          "selected": [
+            1
+          ],
+          "indexed": 10000,
+          "used": 117,
+          "correct": true
+        },
+        {
+          "i": 3,
+          "ms": 615.0384259999555,
+          "selected": [
+            1
+          ],
+          "indexed": 10000,
+          "used": 117,
+          "correct": true
+        },
+        {
+          "i": 4,
+          "ms": 630.8069130000149,
+          "selected": [
+            1
+          ],
+          "indexed": 10000,
+          "used": 117,
+          "correct": true
+        },
+        {
+          "i": 5,
+          "ms": 647.1204349999766,
+          "selected": [
+            1
+          ],
+          "indexed": 10000,
+          "used": 117,
+          "correct": true
+        },
+        {
+          "i": 6,
+          "ms": 634.0315619999615,
+          "selected": [
+            1
+          ],
+          "indexed": 10000,
+          "used": 117,
+          "correct": true
+        },
+        {
+          "i": 7,
+          "ms": 620.8453559999612,
+          "selected": [
+            1
+          ],
+          "indexed": 10000,
+          "used": 117,
+          "correct": true
+        }
+      ],
+      "p50_ms": 622.2387440000148,
+      "p95_ms": 647.1204349999766,
+      "p99_ms": 647.1204349999766
+    },
+    {
+      "size": 10000,
+      "concurrency": 1,
+      "trial": 3,
+      "first_after_load": {
+        "i": -1,
+        "ms": 682.2509780000132,
+        "selected": [
+          1
+        ],
+        "indexed": 10000,
+        "used": 117,
+        "correct": true
+      },
+      "go_cpu_ticks": 610,
+      "go_process_peak_kib": 27904,
+      "wall_s": 5.200290825000025,
+      "ops_per_s": 1.5383755003740511,
+      "samples": [
+        {
+          "i": 0,
+          "ms": 626.8032149999954,
+          "selected": [
+            1
+          ],
+          "indexed": 10000,
+          "used": 117,
+          "correct": true
+        },
+        {
+          "i": 1,
+          "ms": 626.5745970000012,
+          "selected": [
+            1
+          ],
+          "indexed": 10000,
+          "used": 117,
+          "correct": true
+        },
+        {
+          "i": 2,
+          "ms": 625.5157000000509,
+          "selected": [
+            1
+          ],
+          "indexed": 10000,
+          "used": 117,
+          "correct": true
+        },
+        {
+          "i": 3,
+          "ms": 641.7340869999748,
+          "selected": [
+            1
+          ],
+          "indexed": 10000,
+          "used": 117,
+          "correct": true
+        },
+        {
+          "i": 4,
+          "ms": 666.9162390000452,
+          "selected": [
+            1
+          ],
+          "indexed": 10000,
+          "used": 117,
+          "correct": true
+        },
+        {
+          "i": 5,
+          "ms": 654.5235199999979,
+          "selected": [
+            1
+          ],
+          "indexed": 10000,
+          "used": 117,
+          "correct": true
+        },
+        {
+          "i": 6,
+          "ms": 695.0478219999923,
+          "selected": [
+            1
+          ],
+          "indexed": 10000,
+          "used": 117,
+          "correct": true
+        },
+        {
+          "i": 7,
+          "ms": 662.486107999996,
+          "selected": [
+            1
+          ],
+          "indexed": 10000,
+          "used": 117,
+          "correct": true
+        }
+      ],
+      "p50_ms": 641.7340869999748,
+      "p95_ms": 695.0478219999923,
+      "p99_ms": 695.0478219999923
+    },
+    {
+      "size": 10000,
+      "concurrency": 4,
+      "trial": 1,
+      "first_after_load": {
+        "i": -1,
+        "ms": 682.2509780000132,
+        "selected": [
+          1
+        ],
+        "indexed": 10000,
+        "used": 117,
+        "correct": true
+      },
+      "go_cpu_ticks": 691,
+      "go_process_peak_kib": 49432,
+      "wall_s": 1.6255146359999912,
+      "ops_per_s": 4.921518282779733,
+      "samples": [
+        {
+          "i": 0,
+          "ms": 812.8952970000114,
+          "selected": [
+            1
+          ],
+          "indexed": 10000,
+          "used": 117,
+          "correct": true
+        },
+        {
+          "i": 1,
+          "ms": 794.253513000001,
+          "selected": [
+            1
+          ],
+          "indexed": 10000,
+          "used": 117,
+          "correct": true
+        },
+        {
+          "i": 2,
+          "ms": 806.2287749999655,
+          "selected": [
+            1
+          ],
+          "indexed": 10000,
+          "used": 117,
+          "correct": true
+        },
+        {
+          "i": 3,
+          "ms": 804.1428970000197,
+          "selected": [
+            1
+          ],
+          "indexed": 10000,
+          "used": 117,
+          "correct": true
+        },
+        {
+          "i": 4,
+          "ms": 805.7418710000093,
+          "selected": [
+            1
+          ],
+          "indexed": 10000,
+          "used": 117,
+          "correct": true
+        },
+        {
+          "i": 5,
+          "ms": 809.5714319999843,
+          "selected": [
+            1
+          ],
+          "indexed": 10000,
+          "used": 117,
+          "correct": true
+        },
+        {
+          "i": 6,
+          "ms": 809.6577389999879,
+          "selected": [
+            1
+          ],
+          "indexed": 10000,
+          "used": 117,
+          "correct": true
+        },
+        {
+          "i": 7,
+          "ms": 811.7686279999816,
+          "selected": [
+            1
+          ],
+          "indexed": 10000,
+          "used": 117,
+          "correct": true
+        }
+      ],
+      "p50_ms": 806.2287749999655,
+      "p95_ms": 812.8952970000114,
+      "p99_ms": 812.8952970000114
+    },
+    {
+      "size": 10000,
+      "concurrency": 4,
+      "trial": 2,
+      "first_after_load": {
+        "i": -1,
+        "ms": 682.2509780000132,
+        "selected": [
+          1
+        ],
+        "indexed": 10000,
+        "used": 117,
+        "correct": true
+      },
+      "go_cpu_ticks": 685,
+      "go_process_peak_kib": 49432,
+      "wall_s": 1.603660538999975,
+      "ops_per_s": 4.988586926874631,
+      "samples": [
+        {
+          "i": 0,
+          "ms": 784.7714540000084,
+          "selected": [
+            1
+          ],
+          "indexed": 10000,
+          "used": 117,
+          "correct": true
+        },
+        {
+          "i": 1,
+          "ms": 808.66656500001,
+          "selected": [
+            1
+          ],
+          "indexed": 10000,
+          "used": 117,
+          "correct": true
+        },
+        {
+          "i": 2,
+          "ms": 796.4417659999867,
+          "selected": [
+            1
+          ],
+          "indexed": 10000,
+          "used": 117,
+          "correct": true
+        },
+        {
+          "i": 3,
+          "ms": 820.0687190000053,
+          "selected": [
+            1
+          ],
+          "indexed": 10000,
+          "used": 117,
+          "correct": true
+        },
+        {
+          "i": 4,
+          "ms": 791.435819999947,
+          "selected": [
+            1
+          ],
+          "indexed": 10000,
+          "used": 117,
+          "correct": true
+        },
+        {
+          "i": 5,
+          "ms": 792.0885049999811,
+          "selected": [
+            1
+          ],
+          "indexed": 10000,
+          "used": 117,
+          "correct": true
+        },
+        {
+          "i": 6,
+          "ms": 780.6275780000078,
+          "selected": [
+            1
+          ],
+          "indexed": 10000,
+          "used": 117,
+          "correct": true
+        },
+        {
+          "i": 7,
+          "ms": 781.7360379999627,
+          "selected": [
+            1
+          ],
+          "indexed": 10000,
+          "used": 117,
+          "correct": true
+        }
+      ],
+      "p50_ms": 791.435819999947,
+      "p95_ms": 820.0687190000053,
+      "p99_ms": 820.0687190000053
+    },
+    {
+      "size": 10000,
+      "concurrency": 4,
+      "trial": 3,
+      "first_after_load": {
+        "i": -1,
+        "ms": 682.2509780000132,
+        "selected": [
+          1
+        ],
+        "indexed": 10000,
+        "used": 117,
+        "correct": true
+      },
+      "go_cpu_ticks": 677,
+      "go_process_peak_kib": 49432,
+      "wall_s": 1.5895155429999477,
+      "ops_per_s": 5.032980039252289,
+      "samples": [
+        {
+          "i": 0,
+          "ms": 782.7308379999636,
+          "selected": [
+            1
+          ],
+          "indexed": 10000,
+          "used": 117,
+          "correct": true
+        },
+        {
+          "i": 1,
+          "ms": 795.182728000043,
+          "selected": [
+            1
+          ],
+          "indexed": 10000,
+          "used": 117,
+          "correct": true
+        },
+        {
+          "i": 2,
+          "ms": 789.011166000023,
+          "selected": [
+            1
+          ],
+          "indexed": 10000,
+          "used": 117,
+          "correct": true
+        },
+        {
+          "i": 3,
+          "ms": 800.0871520000032,
+          "selected": [
+            1
+          ],
+          "indexed": 10000,
+          "used": 117,
+          "correct": true
+        },
+        {
+          "i": 4,
+          "ms": 777.955142000053,
+          "selected": [
+            1
+          ],
+          "indexed": 10000,
+          "used": 117,
+          "correct": true
+        },
+        {
+          "i": 5,
+          "ms": 786.0539280000012,
+          "selected": [
+            1
+          ],
+          "indexed": 10000,
+          "used": 117,
+          "correct": true
+        },
+        {
+          "i": 6,
+          "ms": 780.6158489999575,
+          "selected": [
+            1
+          ],
+          "indexed": 10000,
+          "used": 117,
+          "correct": true
+        },
+        {
+          "i": 7,
+          "ms": 787.5979240000106,
+          "selected": [
+            1
+          ],
+          "indexed": 10000,
+          "used": 117,
+          "correct": true
+        }
+      ],
+      "p50_ms": 786.0539280000012,
+      "p95_ms": 800.0871520000032,
+      "p99_ms": 800.0871520000032
+    },
+    {
+      "size": 10000,
+      "concurrency": 8,
+      "trial": 1,
+      "first_after_load": {
+        "i": -1,
+        "ms": 682.2509780000132,
+        "selected": [
+          1
+        ],
+        "indexed": 10000,
+        "used": 117,
+        "correct": true
+      },
+      "go_cpu_ticks": 790,
+      "go_process_peak_kib": 68320,
+      "wall_s": 1.707279218999986,
+      "ops_per_s": 4.685818178403111,
+      "samples": [
+        {
+          "i": 0,
+          "ms": 1016.0730169999965,
+          "selected": [
+            1
+          ],
+          "indexed": 10000,
+          "used": 117,
+          "correct": true
+        },
+        {
+          "i": 1,
+          "ms": 991.1723590000179,
+          "selected": [
+            1
+          ],
+          "indexed": 10000,
+          "used": 117,
+          "correct": true
+        },
+        {
+          "i": 2,
+          "ms": 1017.8149359999793,
+          "selected": [
+            1
+          ],
+          "indexed": 10000,
+          "used": 117,
+          "correct": true
+        },
+        {
+          "i": 3,
+          "ms": 1016.762056999994,
+          "selected": [
+            1
+          ],
+          "indexed": 10000,
+          "used": 117,
+          "correct": true
+        },
+        {
+          "i": 4,
+          "ms": 998.9371230000188,
+          "selected": [
+            1
+          ],
+          "indexed": 10000,
+          "used": 117,
+          "correct": true
+        },
+        {
+          "i": 5,
+          "ms": 1015.3486230000226,
+          "selected": [
+            1
+          ],
+          "indexed": 10000,
+          "used": 117,
+          "correct": true
+        },
+        {
+          "i": 6,
+          "ms": 1704.4128360000173,
+          "selected": [
+            1
+          ],
+          "indexed": 10000,
+          "used": 117,
+          "correct": true
+        },
+        {
+          "i": 7,
+          "ms": 1026.9744700000274,
+          "selected": [
+            1
+          ],
+          "indexed": 10000,
+          "used": 117,
+          "correct": true
+        }
+      ],
+      "p50_ms": 1016.0730169999965,
+      "p95_ms": 1704.4128360000173,
+      "p99_ms": 1704.4128360000173
+    },
+    {
+      "size": 10000,
+      "concurrency": 8,
+      "trial": 2,
+      "first_after_load": {
+        "i": -1,
+        "ms": 682.2509780000132,
+        "selected": [
+          1
+        ],
+        "indexed": 10000,
+        "used": 117,
+        "correct": true
+      },
+      "go_cpu_ticks": 749,
+      "go_process_peak_kib": 68320,
+      "wall_s": 1.6818580489999704,
+      "ops_per_s": 4.7566440014106925,
+      "samples": [
+        {
+          "i": 0,
+          "ms": 986.2101379999899,
+          "selected": [
+            1
+          ],
+          "indexed": 10000,
+          "used": 117,
+          "correct": true
+        },
+        {
+          "i": 1,
+          "ms": 943.1976900000336,
+          "selected": [
+            1
+          ],
+          "indexed": 10000,
+          "used": 117,
+          "correct": true
+        },
+        {
+          "i": 2,
+          "ms": 997.293835999983,
+          "selected": [
+            1
+          ],
+          "indexed": 10000,
+          "used": 117,
+          "correct": true
+        },
+        {
+          "i": 3,
+          "ms": 982.2650159999853,
+          "selected": [
+            1
+          ],
+          "indexed": 10000,
+          "used": 117,
+          "correct": true
+        },
+        {
+          "i": 4,
+          "ms": 1006.563577999998,
+          "selected": [
+            1
+          ],
+          "indexed": 10000,
+          "used": 117,
+          "correct": true
+        },
+        {
+          "i": 5,
+          "ms": 991.9438219999961,
+          "selected": [
+            1
+          ],
+          "indexed": 10000,
+          "used": 117,
+          "correct": true
+        },
+        {
+          "i": 6,
+          "ms": 1679.0097659999788,
+          "selected": [
+            1
+          ],
+          "indexed": 10000,
+          "used": 117,
+          "correct": true
+        },
+        {
+          "i": 7,
+          "ms": 998.526580000032,
+          "selected": [
+            1
+          ],
+          "indexed": 10000,
+          "used": 117,
+          "correct": true
+        }
+      ],
+      "p50_ms": 991.9438219999961,
+      "p95_ms": 1679.0097659999788,
+      "p99_ms": 1679.0097659999788
+    },
+    {
+      "size": 10000,
+      "concurrency": 8,
+      "trial": 3,
+      "first_after_load": {
+        "i": -1,
+        "ms": 682.2509780000132,
+        "selected": [
+          1
+        ],
+        "indexed": 10000,
+        "used": 117,
+        "correct": true
+      },
+      "go_cpu_ticks": 752,
+      "go_process_peak_kib": 68320,
+      "wall_s": 1.6881711629999927,
+      "ops_per_s": 4.738855973456783,
+      "samples": [
+        {
+          "i": 0,
+          "ms": 937.4140990000228,
+          "selected": [
+            1
+          ],
+          "indexed": 10000,
+          "used": 117,
+          "correct": true
+        },
+        {
+          "i": 1,
+          "ms": 961.0524869999608,
+          "selected": [
+            1
+          ],
+          "indexed": 10000,
+          "used": 117,
+          "correct": true
+        },
+        {
+          "i": 2,
+          "ms": 953.2425410000087,
+          "selected": [
+            1
+          ],
+          "indexed": 10000,
+          "used": 117,
+          "correct": true
+        },
+        {
+          "i": 3,
+          "ms": 971.2027589999934,
+          "selected": [
+            1
+          ],
+          "indexed": 10000,
+          "used": 117,
+          "correct": true
+        },
+        {
+          "i": 4,
+          "ms": 963.6042989999964,
+          "selected": [
+            1
+          ],
+          "indexed": 10000,
+          "used": 117,
+          "correct": true
+        },
+        {
+          "i": 5,
+          "ms": 959.3951190000212,
+          "selected": [
+            1
+          ],
+          "indexed": 10000,
+          "used": 117,
+          "correct": true
+        },
+        {
+          "i": 6,
+          "ms": 962.1690669999907,
+          "selected": [
+            1
+          ],
+          "indexed": 10000,
+          "used": 117,
+          "correct": true
+        },
+        {
+          "i": 7,
+          "ms": 1685.0808359999974,
+          "selected": [
+            1
+          ],
+          "indexed": 10000,
+          "used": 117,
+          "correct": true
+        }
+      ],
+      "p50_ms": 961.0524869999608,
+      "p95_ms": 1685.0808359999974,
+      "p99_ms": 1685.0808359999974
+    }
+  ]
+}

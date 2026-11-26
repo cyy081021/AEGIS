@@ -77,3 +77,7 @@ aegis serve
 ## Schema 7 → 8
 
 迁移 008 在同一事务内创建项目分块的词项、单字与标题索引，回填历史分块并安装新分块触发器。原有 v1 全文索引及 v1–v3 快照继续可读。升级前以 v7 服务和配对 Blob 工具备份；程序回退需在独立空库和独立 Blob 目录还原对应备份。v8 扩展准备策略至 5；旧服务拒绝 v8。使用 `python3 integration/migration_core_a2.py` 验证晚期 DDL 失败、旧记录、重放及两版独立恢复。
+
+## Core-A.3 组件迁移
+
+基础版本 8 上独立登记语义组件版本 1。[操作、回滚边界与恢复](core/CORE_A3_SEMANTIC.md) · [历史库实测](verification/core-a3/migration.log)

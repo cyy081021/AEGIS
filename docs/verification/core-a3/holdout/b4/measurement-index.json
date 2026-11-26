@@ -1,0 +1,31 @@
+{
+  "dataset": "CORE-A3-B4-HOLDOUT",
+  "fixture_sealed_sha256": "e2f85c2ebfff908570d3e3156ad711460c565af32c72b7aed50ffcab24e79558",
+  "released_fixture_sha256": "18531146f33633b87dd8a5f6fd150191ea80979bd5837b1712e3f706587f7485",
+  "plaintext_commitment_sha256": "18531146f33633b87dd8a5f6fd150191ea80979bd5837b1712e3f706587f7485",
+  "family_overlap_with_b3": 0,
+  "normalized_question_template_overlap_with_b3": 0,
+  "g7": {
+    "freeze": "8f17bf3f3616bd853f954922dd7d4fdb8f376fff",
+    "results": "g7.jsonl",
+    "results_sha256": "bd28753c3da6fe0973977c415c993a177f1bbf4e1be24defb5a191805944195d",
+    "run": "g7.run.json",
+    "run_sha256": "66f630f73727bf97cfcd8137f17965ea334b844123b81b77cfc6cec97cbc70a2",
+    "metrics": "g7.metrics.json",
+    "metrics_sha256": "1e103603e44d68c00e83b032958e9974a162a56e1b8822aba4450a4c33e2af60"
+  },
+  "g8": {
+    "freeze": "cc36c273e261660523900fc5662c9fbe27d1fa41",
+    "results": "g8.jsonl",
+    "results_sha256": "508ca954d7679efbcb39b6751d01ef01bc775c356b7483c66583c1f52a309816",
+    "run": "g8.run.json",
+    "run_sha256": "036317197f335557b79073de5d2b9095eec8db2aa9e30d8fad99787dfb70bb32",
+    "metrics": "g8.metrics.json",
+    "metrics_sha256": "022213a4fa3084a1f8aa539250a718dd8aab8cd61b20c6a7d4d86d3e8210fa33"
+  },
+  "paired_comparison": "paired-comparison.json",
+  "paired_comparison_sha256": "2272f8972d2f8d56dcf507d12411a193ed8fc062711cf31178c53d0f26ad58b8",
+  "requests_identical_except_strategy": true,
+  "normalized_request_sha256": "db80f04fccd889d17e2b4ad9b21f3a0c9a2ac19d5f87d5e4fbe5ba9d8fdecb15",
+  "scoring": "same integration/core_a3_holdout.py scorer as B3; all selected items evaluated for final evidence byte coverage; k=5 candidate metrics; failed questions included in denominators"
+}

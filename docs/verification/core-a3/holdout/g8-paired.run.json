@@ -1,0 +1,30 @@
+{
+  "format": "core-a3-measured-v1",
+  "ranking_freeze": "cc36c273e261660523900fc5662c9fbe27d1fa41",
+  "dataset": "CORE-A3-SEALED-HOLDOUT",
+  "created_at_epoch": 1795673792.5722365,
+  "python": "3.14.4",
+  "results_file": "g8-paired.jsonl",
+  "strategy": "g8",
+  "result_count": 76,
+  "http_success_count": 76,
+  "http_failure_count": 0,
+  "latency_ms": {
+    "p50": 15.549678500001107,
+    "max": 49.109147999999436,
+    "n": 76
+  },
+  "response_jsonl_sha256": "7c8208b8c69e8fa5192a1369ce6b2403ce29c70a38e81108c9560df13e42919f",
+  "projects_created": 2,
+  "main_sources_indexed": 68,
+  "denied_sources_indexed": 4,
+  "state_counts": {
+    "prepared": 67,
+    "insufficient_sources": 9
+  },
+  "unindexed_materials_max": 0,
+  "model_id": "minilm-e8f8c211-mean128s32-u8-v1",
+  "request_set_sha256": "d15f33bc5ea1e17bc8a9ba9df2f5cf75fc75f9e82d950f3f8a6c52b5b71533c4",
+  "target_language_oracle_sent": false,
+  "request_set_without_strategy_sha256": "66958e781f66fc708ef1d4fdc8deaa6d357a6fc33e0e8ab11a561fc0f028fdbb"
+}

@@ -31,7 +31,7 @@ docs/verification/core-a2/**/*.png binary
 docs/verification/core-a2/**/*.json whitespace=trailing-space,cr-at-eol
 integration/core_a2*.py text eol=lf
 
-docs/verification/core-a3/** -text
+docs/verification/core-a3/** -text whitespace=trailing-space,cr-at-eol
 docs/verification/core-a3/**/*.log -whitespace
 docs/verification/core-a3/**/*.gz binary
 docs/verification/core-a3/**/*.png binary

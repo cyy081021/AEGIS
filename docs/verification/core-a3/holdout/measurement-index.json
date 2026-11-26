@@ -1,0 +1,47 @@
+{
+  "dataset": "CORE-A3-SEALED-HOLDOUT",
+  "released_fixture_sha256": "8f59a11cf72839d7a7b4cd81176c543e79059085503e54ecaa4e982100b985b5",
+  "sealed_fixture_sha256": "5ffb6a98563c2dcad0e0d1ea2c0ff33ac38e82d815dbd0b5f8e96240bc7cb039",
+  "seal_history_file": "seal-history.md",
+  "measurements": {
+    "first_g7_default": {
+      "fixture_plaintext_version": "v2",
+      "request_file": "measured.requests.jsonl",
+      "request_count": 76,
+      "request_sha256": "cefc3d2a7ebf1c69010ceef56d68533126d8aa21fa0170b0853be30143053135",
+      "response_file": "measured.jsonl",
+      "response_file_sha256": "01eae93c8a3015aa9ac91018abe5a0bd10ee50c2e03effbb47f8565dc50de3af",
+      "run_file": "measured.run.json",
+      "run_file_sha256": "28db2a4b0f01674ee89a00ab7659362ba9dfb89154d4846857f2920d97d1ec66",
+      "rescored_metrics_file": "metrics.json",
+      "metrics_sha256": "d29a1b2d280d3f946c2a86545662a46c4a984311f369390fb23cd8a6279202b5",
+      "fixture_query_or_source_body_changed_after_run": false,
+      "only_scoring_gold_extension_after_run": "v3 added equivalent-source evidence spans"
+    },
+    "paired_g7": {
+      "ranking_freeze": "8f17bf3f3616bd853f954922dd7d4fdb8f376fff",
+      "result_file": "g7-paired.jsonl",
+      "result_sha256": "fbfe40bd1f97fbd7913977aaadfc080aa4379364eb99ec1a1051db49849f1929",
+      "run_file": "g7-paired.run.json",
+      "run_sha256": "e439c2243a2cca4eee1e16a6d37b0534aca0bc620042974a61e1a6e8941cc4c0",
+      "metrics_file": "g7-paired.metrics.json",
+      "metrics_sha256": "d29a1b2d280d3f946c2a86545662a46c4a984311f369390fb23cd8a6279202b5"
+    },
+    "paired_g8": {
+      "ranking_freeze": "cc36c273e261660523900fc5662c9fbe27d1fa41",
+      "result_file": "g8-paired.jsonl",
+      "result_sha256": "7c8208b8c69e8fa5192a1369ce6b2403ce29c70a38e81108c9560df13e42919f",
+      "run_file": "g8-paired.run.json",
+      "run_sha256": "9a46a0a2a703e537422f4eec815920ea36a07ca806659c88bcf79bbe405018c8",
+      "metrics_file": "g8-paired.metrics.json",
+      "metrics_sha256": "d0f5ab0d34bfc0a766a89575058f88c044e82f5674ff237f3930616156b5eadd"
+    },
+    "paired_comparison_file": "paired-comparison.json",
+    "paired_comparison_sha256": "c9aaa815ab4e760b52f65ca878041b522f0250708df392c2a77d08abc79c288a",
+    "requests_same_except_strategy": true,
+    "normalized_request_sha256": "66958e781f66fc708ef1d4fdc8deaa6d357a6fc33e0e8ab11a561fc0f028fdbb"
+  },
+  "scoring_scope": "k=5 candidate recall/precision; final required-source and equivalent-source byte coverage over all selected items; fixed and equivalent material denominators separated; per-direction, query-language, evidence-language, version-intent and no-answer class splits; selected source/version/range/budget/project violations and failed HTTP counts.",
+  "paired_comparison_sha256": "c9aaa815ab4e760b52f65ca878041b522f0250708df392c2a77d08abc79c288a",
+  "paired_request_sha256": "66958e781f66fc708ef1d4fdc8deaa6d357a6fc33e0e8ab11a561fc0f028fdbb"
+}

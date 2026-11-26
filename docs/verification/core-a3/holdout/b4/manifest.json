@@ -1,0 +1,58 @@
+{
+  "schema": 1,
+  "dataset": "CORE-A3-B4-SEALED-HOLDOUT",
+  "authoring": "independently authored fictional desktop and business software handbooks",
+  "source_count": 112,
+  "question_count": 76,
+  "answerable": 60,
+  "unanswerable": 16,
+  "family_count": 20,
+  "bilingual_answerable_families": 15,
+  "monolingual_families": 5,
+  "direction_counts": {
+    "en_to_en": 15,
+    "en_to_zh": 15,
+    "zh_to_en": 15,
+    "zh_to_zh": 15,
+    "unanswerable": 16
+  },
+  "unanswerable_types": {
+    "ambiguous_conflict": 4,
+    "no_translation": 4,
+    "not_documented": 4,
+    "denied_project_only": 4
+  },
+  "version_intent_counts": {
+    "implicit_current": 36,
+    "explicit_current": 12,
+    "historical_explicit": 12
+  },
+  "answerable_gold_denominators": {
+    "fixed_sources_per_question": 1,
+    "equivalent_alternatives_per_question": 1,
+    "fixed_source_total": 60,
+    "equivalent_alternative_source_total": 60,
+    "fixed_plus_equivalent_source_total": 120
+  },
+  "project_count": 2,
+  "projects": [
+    "main",
+    "denied"
+  ],
+  "same_edition_chapter_decoys": 30,
+  "holdout_sealed": true,
+  "evaluation_performed": false,
+  "answer_correctness_measured": false,
+  "ranking_freeze_required_before_plaintext_release": true,
+  "scorer": "integration/core_a3_holdout.py; same G7/G8 k=5 implementation",
+  "sealed_sha256": "e2f85c2ebfff908570d3e3156ad711460c565af32c72b7aed50ffcab24e79558",
+  "plaintext_commitment_sha256": "18531146f33633b87dd8a5f6fd150191ea80979bd5837b1712e3f706587f7485",
+  "sealed_file": "core-a3-b4-holdout.aesgcm",
+  "public_fixture_file": "core-a3-holdout.json",
+  "public_fixture_sha256": "18531146f33633b87dd8a5f6fd150191ea80979bd5837b1712e3f706587f7485",
+  "release_state": "public after G7 and G8 ranking freezes",
+  "ranking_freezes": {
+    "g7": "8f17bf3f3616bd853f954922dd7d4fdb8f376fff",
+    "g8": "cc36c273e261660523900fc5662c9fbe27d1fa41"
+  }
+}

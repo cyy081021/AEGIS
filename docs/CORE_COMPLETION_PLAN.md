@@ -58,3 +58,7 @@ Core-A.1 的工程输入是 `c9d36ba`，检索策略冻结于 `0e68628`。先重
 ## Core-A.2 与 Core-B
 
 按[独立盲测、来源读取与准入结论](VERIFICATION-CORE-A2.md)推进。生产目录保留既有默认策略；C04 的真实模型 Tokenizer、跨会话、动态预算及历史压缩仍有独立实施与验收依赖。
+
+## Core-A.3 与 Core-B 并行
+
+RT-01/MF-01 的本次开发准入以固定来源接口为前提。自动检索的部署须单独通过 CX-01。双线完成后再以同库双向迁移、配对恢复、兼容性和授权证据评审 Core-C。 [架构决策](adr/0011-independent-document-tracks.md) · [本分支工程记录](VERIFICATION-CORE-A3.md)

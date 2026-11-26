@@ -1,0 +1,60 @@
+{
+  "schema": 1,
+  "dataset": "CORE-A3-SEALED-HOLDOUT",
+  "authoring": "independently authored synthetic ordinary software handbooks",
+  "source_count": 72,
+  "question_count": 76,
+  "answerable": 60,
+  "unanswerable": 16,
+  "direction_counts": {
+    "en_to_en": 15,
+    "en_to_zh": 15,
+    "zh_to_en": 15,
+    "zh_to_zh": 15,
+    "unanswerable": 16
+  },
+  "unanswerable_types": {
+    "ambiguous_conflict": 4,
+    "not_documented": 8,
+    "denied_project_only": 4
+  },
+  "project_count": 2,
+  "projects": [
+    "main",
+    "denied"
+  ],
+  "holdout_sealed": true,
+  "evaluation_performed": false,
+  "answer_correctness_measured": false,
+  "ranking_freeze_required_before_key_release": true,
+  "input_schema": "JSONL {qid,response,materials}; materials maps response material_id string to encrypted fixture source key",
+  "sealed_sha256": "5ffb6a98563c2dcad0e0d1ea2c0ff33ac38e82d815dbd0b5f8e96240bc7cb039",
+  "plaintext_commitment_sha256": "8f59a11cf72839d7a7b4cd81176c543e79059085503e54ecaa4e982100b985b5",
+  "version_intent_counts": {
+    "implicit_current": 36,
+    "explicit_current": 12,
+    "historical_explicit": 12
+  },
+  "answerable_gold_denominators": {
+    "fixed_sources_per_question": 1,
+    "equivalent_alternatives_per_question": 1,
+    "fixed_source_total": 60,
+    "equivalent_alternative_source_total": 60,
+    "fixed_plus_equivalent_source_total": 120
+  },
+  "public_fixture_file": "core-a3-holdout.json",
+  "public_fixture_sha256": "8f59a11cf72839d7a7b4cd81176c543e79059085503e54ecaa4e982100b985b5",
+  "release_state": "public after ranking freeze",
+  "first_seal_sha256": "4bc8692dafde5a07ac373cd9b8603f5692ee6e7d93a60717b9e4e591c9aa7de9",
+  "intermediate_seal_sha256": "34edaca0a370e14d7cd4a7dffbce92de3358cc69089acf45fa45fe14e485e884",
+  "plaintext_sha256_by_version": {
+    "v1_initial": "318b83416f7fcacca27368197617dd3466c76ffdf6aa5ca2f7860c3e0e6715a2",
+    "v2_version_and_equivalent_metadata": "2993eda457396afa49ed786765d7cb82feac59d1e0eb015802f2f6ba05e1052d",
+    "v3_equivalent_byte_spans": "8f59a11cf72839d7a7b4cd81176c543e79059085503e54ecaa4e982100b985b5"
+  },
+  "source_bodies_unchanged_across_versions": true,
+  "version_change_reasons": [
+    "v2 changed 36 current questions from explicit edition wording to implicit current wording; added edition-intent labels and one alternate-language equivalent source key per answerable question.",
+    "v3 added exact byte ranges and hashes for each alternate-language equivalent; source bodies and questions unchanged."
+  ]
+}
