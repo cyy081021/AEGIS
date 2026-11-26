@@ -1,0 +1,40 @@
+{
+  "base": "d49fde93eb7b72daddb2e80535fa423439a0630d",
+  "versions": [
+    4,
+    5
+  ],
+  "schema": 9,
+  "pre_objects": 3,
+  "post_objects": 3,
+  "busy": "2026/11/26 23:39:47 document feedback offline upgrade requires other clients to disconnect",
+  "rolled_back": "2026/11/26 23:39:48 pq: injected feedback DDL failure",
+  "fenced": {
+    "serve": "2026/11/26 23:39:48 check conversation extension schema (run migrate): fixed context schema v1 is incomplete",
+    "migrate": "2026/11/26 23:39:48 fixed context schema v1 is incomplete"
+  },
+  "fixed_snapshot": {
+    "contract_version": 2,
+    "fixed_sources": [
+      {
+        "kind": "material",
+        "id": "1",
+        "version": 1,
+        "origin": "explicit",
+        "role": "preserved",
+        "representation": "original_excerpt",
+        "original_sha256": "086daf0587efb3dfbcae896c7dbea1c405cfb3825935f2814cce61e246133a59",
+        "range": {
+          "start": 0,
+          "end": 47
+        },
+        "excerpt_sha256": "086daf0587efb3dfbcae896c7dbea1c405cfb3825935f2814cce61e246133a59",
+        "name": "Widget manual",
+        "original_byte_length": 47,
+        "content": "Widget manual v1\nSupported format: plain text.\n"
+      }
+    ],
+    "id": 1,
+    "digest": "5668006837a5b0bbba939f903fb9606c6b4ca84af84b7d205afc524bfc3b4d5b"
+  }
+}

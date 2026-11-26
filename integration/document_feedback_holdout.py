@@ -112,6 +112,7 @@ def score_one(task, gold, sample):
     receipts=[]
     usage=Counter()
     technical=[]
+    native_ms=0
     for trial in trials:
         sent_message=trial["ledger"]["effective_messages"][-1]["content"]
         if sent_message.startswith('{"goal":'):
@@ -120,12 +121,14 @@ def score_one(task, gold, sample):
         technical.append(trial["ledger"]["state"])
         if trial.get("wire"):
             reply=json.loads(trial["wire"]["response_utf8"])
+            timing=reply.get("timings",{})
+            native_ms+=timing.get("prompt_ms",0)+timing.get("predicted_ms",0)
             for key in ("prompt_tokens","completion_tokens"):
                 usage[key]+=reply.get("usage",{}).get(key,0)
     support=sum(any(i in sent for i in f["docs"]) for f in facts)
     return dict(id=task["id"],status=answer.get("status"),technical=technical,model_calls=len(trials),
                 receipts=receipts,tool_calls=sum(r["tool_calls"] for r in receipts),
-                request_handles=[r["request"].get("handles",[]) for r in receipts],tokens=dict(usage),
+                request_handles=[r["request"].get("handles",[]) for r in receipts],tokens=dict(usage),native_model_ms=native_ms,
                 necessary=len(facts),candidate_coverage=sum(any(i<=len(task["documents"]) for i in f["docs"]) for f in facts),
                 sent_coverage=support,matched_facts=sum(hits),supported_matches=sum(supported),
                 lexical_complete=bool(facts) and all(supported) and answer.get("status")==gold.get("status","complete"),
@@ -156,7 +159,8 @@ def score(args):
                 for r in rows),declared_insufficient_despite_required_evidence=sum(
                 r["declared_insufficient"] and r["necessary"]>0 and r["sent_coverage"]==r["necessary"] for r in rows),
             no_answer_declared_insufficient=sum(r["declared_insufficient"] and r["no_answer_expected"] for r in rows),
-            model_calls=sum(r["model_calls"] for r in rows),tool_calls=sum(r["tool_calls"] for r in rows),rows=rows)
+            model_calls=sum(r["model_calls"] for r in rows),tool_calls=sum(r["tool_calls"] for r in rows),
+            native_model_ms=sum(r["native_model_ms"] for r in rows),rows=rows)
     write(args.out,metrics)
 
 

@@ -1,0 +1,14 @@
+native amber single ['read']
+Traceback (most recent call last):
+  File "/mnt/c/Users/11279/Documents/Codex/2026-11-25/referenced-chatgpt-conversation-this-is-an/outputs/AEGIS-Core-C3/integration/document_feedback.py", line 282, in <module>
+    main(p.parse_args())
+    ~~~~^^^^^^^^^^^^^^^^
+  File "/mnt/c/Users/11279/Documents/Codex/2026-11-25/referenced-chatgpt-conversation-this-is-an/outputs/AEGIS-Core-C3/integration/document_feedback.py", line 259, in main
+    row=scenario(api,p,m,ini,cat,f"native-{marker}-{mode}",mode,calls)
+  File "/mnt/c/Users/11279/Documents/Codex/2026-11-25/referenced-chatgpt-conversation-this-is-an/outputs/AEGIS-Core-C3/integration/document_feedback.py", line 137, in scenario
+    turn=advance(api,p,cid,f"{key}-advance-{i}",version)
+  File "/mnt/c/Users/11279/Documents/Codex/2026-11-25/referenced-chatgpt-conversation-this-is-an/outputs/AEGIS-Core-C3/integration/document_feedback.py", line 89, in advance
+    return must(api,"editor","POST",path+"/document-feedback/advance",data,wanted)
+  File "/mnt/c/Users/11279/Documents/Codex/2026-11-25/referenced-chatgpt-conversation-this-is-an/outputs/AEGIS-Core-C3/integration/http_fixture.py", line 31, in must
+    raise RuntimeError(f"{method} {path}: got HTTP {status}, expected {expected}: {body}")
+RuntimeError: POST /1/conversations/12/document-feedback/advance: got HTTP 409, expected 202: {'error': 'Conflict', 'code': 'conflict', 'reason': 'feedback_stop_required'}

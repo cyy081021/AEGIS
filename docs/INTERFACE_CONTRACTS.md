@@ -66,3 +66,11 @@ Finding 的状态为 candidate、confirmed、refuted、insufficient。后面三�
 ## Core-C.0 会话固定来源
 
 项目下增加 `POST /fixed-context-snapshots` 和 `GET /fixed-context-snapshots/{id}`。Core-B 首轮和后续轮次支持显式传入 `context_snapshot_id`；原有 `refs` 请求及请求键重放兼容。调用详情增加 `input_evidence`，有显式绑定时还返回快照 ID 与摘要。[权限、请求示例和状态语义](core/CORE_C0_FIXED_CONTEXT.md)
+
+## 普通文档反馈实验
+
+`POST /v1/projects/{project}/conversations` 可为显式登记的 `document-feedback@1` Manifest 提交 `document_feedback`，包含 `catalog_snapshot_id`、`mode`（`single`、`feedback` 或 `feedback-hints`），以及可选 `work_unit_id`。现有 `context_snapshot_id` 指定初始读集。批准目录与读集均需本项目、本操作者和当前代次的 v2 快照。目录只含正常文本及固定范围。WorkUnit 状态及 revision 只读投影。模式不作会话中途切换。
+
+`POST /v1/projects/{project}/conversations/{conversation}/document-feedback/advance` 接收 `request_key`、`revision` 和可选 `history_summary_version`。客户端持当前 revision，服务器消费最新成功 Invocation 中的模型动作。有效搜索为短题目或标题词组。读取接受最多两个目录句柄。客户端无需在推进中交付下一工具、目标材料或结果。允许的动作随剩余步数及停止条件变化，供应商输出在结果校验时也受当前动作集合约束。每个工具结果含对应调用 ID、请求、状态、命中的句柄或实际读入的句柄。正文按新固定快照进入下一次 Invocation 的本次编号来源；详情仍从原会话及调用账本读取。拒权或无可推进记录沿用 403/404 或有理由的 409；已接纳的操作可用相同请求键幂等读回。
+
+`finish` 带嵌套的原文档结果。结果中的业务状态与 Invocation 的技术状态分别读取。旧客户端继续用原契约。初始目录的候选身份不计为实际发送的事实或引用。补读版本变更通过新句柄和固定摘录表达。压缩结果仍遵循 C.2 逐条保留模型动作、服务端结果和原文指针。普通消息路径对反馈会话关闭，以免客户端伪造工具结果。[ADR 0014](adr/0014-bounded-document-feedback.md)

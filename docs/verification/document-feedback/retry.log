@@ -1,0 +1,7 @@
+native amber single ['finish']
+native amber feedback ['read', 'finish']
+native amber feedback-hints ['read', 'finish']
+native jade single ['finish']
+native jade feedback ['read', 'finish']
+native jade feedback-hints ['read', 'finish']
+PASS production feedback, packed restart, tool bounds, audit, cancellation, epochs and unknown
