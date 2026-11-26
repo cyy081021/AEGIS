@@ -94,7 +94,7 @@ func readHistoryTurns(ctx context.Context, tx *sql.Tx, p, c, through int64) ([]o
 	rows, err := tx.QueryContext(ctx, `SELECT u.seq,u.content,a.content,i.id,b.snapshot_id,i.user_data,i.input_sha256,i.context_digest,i.budget_plan,
         coalesce(g.grant_id,0),coalesce(encode(sha256(convert_to(imported.body,'UTF8')),'hex'),''),coalesce(octet_length(imported.body),0),
         i.input_sha256=encode(sha256(convert_to(i.effective_messages,'UTF8')),'hex'),
-        jsonb_path_query_array(i.effective_messages::jsonb,'$[last - $count to last]',jsonb_build_object('count',i.source_count)), m.result_profile='document-review'
+        jsonb_path_query_array(i.effective_messages::jsonb,'$[last - $count to last]',jsonb_build_object('count',i.source_count)), m.result_profile IN ('document-review','document-feedback')
         FROM coreb_messages u JOIN coreb_invocations i ON (i.project_id,i.conversation_id,i.user_seq)=(u.project_id,u.conversation_id,u.seq)
         JOIN coreb_messages a ON (a.project_id,a.conversation_id,a.seq)=(u.project_id,u.conversation_id,u.seq+1) AND a.role='assistant'
         JOIN coreb_conversations c ON (c.project_id,c.id)=(u.project_id,u.conversation_id)

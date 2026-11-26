@@ -39,6 +39,8 @@ func ResultContract(key string) (ContractPin, json.RawMessage, bool) {
 		src = experimentSchema
 	case DocumentReview:
 		src = documentReviewSchema
+	case DocumentFeedback:
+		src, _ = json.Marshal(feedbackSchema(documentReviewSchema, 16, nil))
 	default:
 		return ContractPin{}, nil, false
 	}
@@ -79,7 +81,9 @@ func (p *localModel) PrepareContract(messages json.RawMessage, pin ContractPin, 
 	if err := json.Unmarshal(schema, &wire); err != nil {
 		return nil, err
 	}
-	if pin.Key == DocumentReview {
+	if pin.Key == DocumentFeedback {
+		wire = feedbackSchema(documentReviewSchema, count, feedbackAllowed(messages))
+	} else if pin.Key == DocumentReview {
 		documentWireSchema(wire, count)
 	} else {
 		props := wire["properties"].(map[string]any)
@@ -163,6 +167,16 @@ func (p *localModel) Exchange(ctx context.Context, invocation int64, payload []b
 		return r, errOutput
 	}
 	r.Draft, err = validateContractResult(pin, choice.Message.Content, n)
+	if err == nil && pin.Key == DocumentFeedback {
+		var sent struct {
+			Messages json.RawMessage `json:"messages"`
+		}
+		step, _ := DecodeDocumentStep(r.Draft, n)
+		if json.Unmarshal(payload, &sent) != nil || !feedbackAllowed(sent.Messages)[step.Action] {
+			r.Draft = nil
+			err = errOutput
+		}
+	}
 	return r, err
 }
 
@@ -173,6 +187,12 @@ func validateContractResult(pin ContractPin, raw string, count int) (json.RawMes
 	}
 	if err := uniqueKeys([]byte(raw)); err != nil {
 		return nil, errOutput
+	}
+	if pin.Key == DocumentFeedback {
+		if _, err := DecodeDocumentStep(json.RawMessage(raw), count); err != nil {
+			return nil, err
+		}
+		return json.RawMessage(raw), nil
 	}
 	if pin.Key == DocumentReview {
 		if !validDocument(raw, count) {

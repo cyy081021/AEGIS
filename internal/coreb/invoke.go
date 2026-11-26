@@ -134,6 +134,14 @@ func (s Store) invoke(ctx context.Context, p pending) {
 		}
 		return
 	}
+	deadline, err := feedbackExpiry(ctx, tx, p.project, p.conversation)
+	if err != nil {
+		return
+	}
+	if !deadline.IsZero() && !time.Now().Before(deadline) {
+		_ = rejectPrepared(ctx, tx, p, "budget_exceeded")
+		return
+	}
 	raw := []byte(effective)
 	sum := sha256.Sum256(raw)
 	var messages []agentruntime.Message
@@ -142,6 +150,16 @@ func (s Store) invoke(ctx context.Context, p pending) {
 			_ = rejectPrepared(ctx, tx, p, "input_changed")
 		}
 		return
+	}
+	if !deadline.IsZero() {
+		reason, e := s.verifyFeedbackSources(ctx, tx, p, messages, count)
+		if e != nil {
+			return
+		}
+		if reason != "" {
+			_ = rejectPrepared(ctx, tx, p, reason)
+			return
+		}
 	}
 	dispatch, reason, err := s.preflight(ctx, tx, p, raw, provider, model, count)
 	if err != nil {
@@ -164,6 +182,11 @@ func (s Store) invoke(ctx context.Context, p pending) {
 	}
 	if err = tx.Commit(); err != nil {
 		return
+	}
+	if !deadline.IsZero() {
+		var cancel context.CancelFunc
+		ctx, cancel = context.WithDeadline(ctx, deadline)
+		defer cancel()
 	}
 	prov := s.Providers[provider]
 	var draft agentruntime.Draft

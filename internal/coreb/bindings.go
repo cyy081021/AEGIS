@@ -30,8 +30,9 @@ type boundTurn struct {
 	HistorySummaryVersion int64
 	HistoryGrantID        int64
 	agentconfig.Snapshot
-	Fixed    []contextmanager.ResolvedFixedSource
-	Document bool
+	Fixed               []contextmanager.ResolvedFixedSource
+	Document            bool
+	FeedbackTokenBudget int
 }
 
 func (s Store) bindTurn(ctx context.Context, tx *sql.Tx, p int64, m Manifest, refs []agentconfig.Ref, fixedID int64) (boundTurn, error) {
@@ -61,7 +62,7 @@ func (s Store) bindTurn(ctx context.Context, tx *sql.Tx, p int64, m Manifest, re
 		if err != nil || pins != *m.Contracts || system != m.Snapshot.System {
 			return boundTurn{}, platform.ErrConflict
 		}
-		document := m.Contracts.Result.Key == agentruntime.DocumentReview
+		document := m.Contracts.Result.Key == agentruntime.DocumentReview || m.Contracts.Result.Key == agentruntime.DocumentFeedback
 		if !document && fixed.NoSources {
 			return boundTurn{}, platform.ErrInvalid
 		}

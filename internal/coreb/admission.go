@@ -193,6 +193,8 @@ func (s Store) prepareTurn(ctx context.Context, tx *sql.Tx, p, conv, seq int64, 
 				result.capacity = string(report)
 			}
 			switch {
+			case err == nil && b.FeedbackTokenBudget > 0 && r.InputTokens+r.OutputReserve > b.FeedbackTokenBudget:
+				result.status = "budget_exceeded"
 			case errors.Is(err, modelcapacity.ErrBudgetExceeded):
 				result.status = "budget_exceeded"
 			case err != nil:

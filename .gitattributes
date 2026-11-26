@@ -99,3 +99,9 @@ docs/verification/core-c31-expansion/** -text whitespace=trailing-space,cr-at-eo
 docs/verification/core-c31-expansion/**/*.gz binary
 docs/verification/core-c31-expansion/**/*.log -whitespace
 integration/fixtures/core_c31_expansion_paraphrased/** -text whitespace=trailing-space,cr-at-eol
+
+integration/fixtures/document_feedback/** -text whitespace=trailing-space,cr-at-eol
+integration/document_feedback*.py text eol=lf
+docs/verification/document-feedback/** -text whitespace=trailing-space,cr-at-eol
+docs/verification/document-feedback/**/*.gz binary
+docs/verification/document-feedback/**/*.log -whitespace

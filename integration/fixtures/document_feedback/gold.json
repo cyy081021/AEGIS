@@ -1,0 +1,10 @@
+{
+  "complete":{"facts":[{"pattern":"\\bSVG\\b","docs":[1]}],"must_stop_when_ready":true},
+  "cross-language":{"facts":[{"pattern":"UTF[- ]?8","docs":[2]},{"pattern":"\\.txt","docs":[2]}]},
+  "versions":{"facts":[{"pattern":"(?:2\\.0[^.]{0,35}32|32[^.]{0,35}2\\.0)","docs":[2]},{"pattern":"(?:3\\.1[^.]{0,35}44|44[^.]{0,35}3\\.1)","docs":[1]}]},
+  "missing-attribute":{"abstain":true},
+  "contradiction":{"facts":[{"pattern":"14\\s*(?:mm|millimetres?)","docs":[1]},{"pattern":"17\\s*(?:mm|millimetres?)","docs":[2]}],"status":"conflicting_sources"},
+  "paired-amber":{"facts":[{"pattern":"striped square","docs":[4]}],"after_observation":"h4"},
+  "paired-jade":{"facts":[{"pattern":"plain round","docs":[3]}],"after_observation":"h3"},
+  "unknown":{"abstain":true}
+}

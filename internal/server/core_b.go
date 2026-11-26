@@ -48,6 +48,13 @@ func registerCoreB(add routeAdder, store coreb.Store) {
 		}
 		return store.Append(r.Context(), pathID(r, "project"), id, q)
 	})
+	add("POST "+root+"/conversations/{conversation}/document-feedback/advance", 202, func(r *http.Request) (any, error) {
+		var q coreb.FeedbackAdvance
+		if err := decode(r, &q); err != nil {
+			return nil, err
+		}
+		return store.AdvanceFeedback(r.Context(), pathID(r, "project"), pathID(r, "conversation"), q)
+	})
 	add("POST "+root+"/conversations/{conversation}/actions", 200, func(r *http.Request) (any, error) {
 		id := pathID(r, "conversation")
 		if id <= 0 {

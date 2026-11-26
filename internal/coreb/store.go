@@ -58,6 +58,7 @@ type CreateRequest struct {
 		Version int64 `json:"version"`
 	} `json:"manifest"`
 	Message           string            `json:"message"`
+	Feedback          *FeedbackStart    `json:"document_feedback,omitempty"`
 	Refs              []agentconfig.Ref `json:"refs"`
 	ContextSnapshotID int64             `json:"context_snapshot_id,omitempty"`
 }
@@ -70,6 +71,7 @@ type CreateResult struct {
 	InvocationID    int64  `json:"invocation_id"`
 }
 type AppendRequest struct {
+	AdvanceFeedback       bool              `json:"-"`
 	HistoryGrantID        int64             `json:"history_grant_id,omitempty"`
 	RequestKey            string            `json:"request_key"`
 	Revision              int64             `json:"revision"`
@@ -252,6 +254,10 @@ func (s Store) Create(ctx context.Context, p int64, q CreateRequest) (CreateResu
 	if e != nil {
 		return CreateResult{}, e
 	}
+	isFeedback := manifest.Contracts != nil && manifest.Contracts.Result.Key == agentruntime.DocumentFeedback
+	if isFeedback != (q.Feedback != nil) {
+		return CreateResult{}, platform.ErrInvalid
+	}
 	ver := manifest.Version
 	if ver != q.Manifest.Version {
 		return CreateResult{}, platform.ErrConflict
@@ -272,7 +278,15 @@ func (s Store) Create(ctx context.Context, p int64, q CreateRequest) (CreateResu
 	if e != nil {
 		return CreateResult{}, e
 	}
-	if e = tx.QueryRowContext(ctx, `INSERT INTO coreb_messages(project_id,conversation_id,seq,role,content) VALUES($1,$2,1,'user',$3) RETURNING seq`, p, id, q.Message).Scan(&msg); e != nil {
+	content := q.Message
+	if isFeedback {
+		content, e = s.beginFeedback(ctx, tx, p, id, q, bound)
+		if e != nil {
+			return CreateResult{}, e
+		}
+		bound.FeedbackTokenBudget = feedbackTokens
+	}
+	if e = tx.QueryRowContext(ctx, `INSERT INTO coreb_messages(project_id,conversation_id,seq,role,content) VALUES($1,$2,1,'user',$3) RETURNING seq`, p, id, content).Scan(&msg); e != nil {
 		return CreateResult{}, e
 	}
 	inv, admission, e := s.admitInvocation(ctx, tx, p, id, msg, q.RequestKey, fp, manifest, bound, actorGen, modelGen, gen)
@@ -405,10 +419,20 @@ func (s Store) Read(ctx context.Context, p, id int64) (Conversation, error) {
 }
 
 func (s Store) Append(ctx context.Context, p, id int64, q AppendRequest) (AppendResult, error) {
-	if p <= 0 || id <= 0 || !validKey(q.RequestKey) || q.Revision <= 0 || strings.TrimSpace(q.Content) == "" || len([]rune(q.Content)) > 20000 || !validSourceChoice(q.ContextSnapshotID, q.Refs) {
+	if p <= 0 || id <= 0 || !validKey(q.RequestKey) || q.Revision <= 0 ||
+		(!q.AdvanceFeedback && (strings.TrimSpace(q.Content) == "" || len([]rune(q.Content)) > 20000 || !validSourceChoice(q.ContextSnapshotID, q.Refs))) {
 		return AppendResult{}, platform.ErrInvalid
 	}
-	fp, _, e := digest(q)
+	var fp string
+	var e error
+	if q.AdvanceFeedback {
+		fp, _, e = digest(struct {
+			Action            string
+			Revision, Summary int64
+		}{"document-feedback-advance@1", q.Revision, q.HistorySummaryVersion})
+	} else {
+		fp, _, e = digest(q)
+	}
 	if e != nil {
 		return AppendResult{}, e
 	}
@@ -480,10 +504,22 @@ func (s Store) Append(ctx context.Context, p, id int64, q AppendRequest) (Append
 	if e != nil {
 		return AppendResult{}, e
 	}
+	isFeedback := manifest.Contracts != nil && manifest.Contracts.Result.Key == agentruntime.DocumentFeedback
+	if isFeedback != q.AdvanceFeedback {
+		return AppendResult{}, platform.ErrInvalid
+	}
+	var remaining int
+	if isFeedback {
+		remaining, e = s.applyFeedback(ctx, tx, p, id, manifest, &q)
+		if e != nil {
+			return AppendResult{}, e
+		}
+	}
 	bound, e := s.bindTurn(ctx, tx, p, manifest, q.Refs, q.ContextSnapshotID)
 	if e != nil {
 		return AppendResult{}, e
 	}
+	bound.FeedbackTokenBudget = remaining
 	if q.HistoryGrantID < 0 || (q.HistoryGrantID != 0 && manifest.ContractVersion != 2) {
 		return AppendResult{}, platform.ErrInvalid
 	}
