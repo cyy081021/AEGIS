@@ -79,31 +79,37 @@ func registerCoreContext(add routeAdder, db *sql.DB, blobs artifact.Store) {
 		if !exists {
 			return nil, sql.ErrNoRows
 		}
-		rows, err := tx.QueryContext(r.Context(), `SELECT ordinal,source_ref,original_sha256,representation,range_start,range_end,derived_sha256,content,omission_reason,rank,hit_reason FROM context_snapshot_items WHERE project_id=$1 AND snapshot_id=$2 AND ordinal>$3 ORDER BY ordinal LIMIT $4`, p, id, after, limit+1)
+		rows, err := tx.QueryContext(r.Context(), `SELECT ordinal,source_ref,original_sha256,representation,range_start,range_end,derived_sha256,content,omission_reason,rank,hit_reason,coalesce(rank_reason,''),CASE WHEN rank_reason IS NULL THEN 0 ELSE coalesce(cardinality(material_members),1) END FROM context_snapshot_items WHERE project_id=$1 AND snapshot_id=$2 AND ordinal>$3 ORDER BY ordinal LIMIT $4`, p, id, after, limit+1)
 		if err != nil {
 			return nil, err
 		}
 		defer rows.Close()
 		type rowItem struct {
-			Ordinal        int             `json:"ordinal"`
-			SourceRef      json.RawMessage `json:"source_ref"`
-			OriginalSHA256 string          `json:"original_sha256"`
-			Representation string          `json:"representation"`
-			RangeStart     *int64          `json:"range_start"`
-			RangeEnd       *int64          `json:"range_end"`
-			DerivedSHA256  *string         `json:"derived_sha256"`
-			Content        *string         `json:"content"`
-			OmissionReason *string         `json:"omission_reason"`
-			Rank           int             `json:"rank"`
-			HitReason      string          `json:"hit_reason"`
+			RankReason         string          `json:"rank_reason,omitempty"`
+			GroupSize          int             `json:"group_size,omitempty"`
+			ContentGroupSHA256 string          `json:"content_group_sha256,omitempty"`
+			Ordinal            int             `json:"ordinal"`
+			SourceRef          json.RawMessage `json:"source_ref"`
+			OriginalSHA256     string          `json:"original_sha256"`
+			Representation     string          `json:"representation"`
+			RangeStart         *int64          `json:"range_start"`
+			RangeEnd           *int64          `json:"range_end"`
+			DerivedSHA256      *string         `json:"derived_sha256"`
+			Content            *string         `json:"content"`
+			OmissionReason     *string         `json:"omission_reason"`
+			Rank               int             `json:"rank"`
+			HitReason          string          `json:"hit_reason"`
 		}
 		items := []rowItem{}
 		for rows.Next() {
 			var it rowItem
 			var start, end sql.NullInt64
 			var derived, content, omission sql.NullString
-			if err = rows.Scan(&it.Ordinal, &it.SourceRef, &it.OriginalSHA256, &it.Representation, &start, &end, &derived, &content, &omission, &it.Rank, &it.HitReason); err != nil {
+			if err = rows.Scan(&it.Ordinal, &it.SourceRef, &it.OriginalSHA256, &it.Representation, &start, &end, &derived, &content, &omission, &it.Rank, &it.HitReason, &it.RankReason, &it.GroupSize); err != nil {
 				return nil, err
+			}
+			if it.GroupSize > 0 {
+				it.ContentGroupSHA256 = it.OriginalSHA256
 			}
 			if start.Valid {
 				x := start.Int64
@@ -140,6 +146,7 @@ func registerCoreContext(add routeAdder, db *sql.DB, blobs artifact.Store) {
 		}
 		return map[string]any{"items": items, "next_after": next}, nil
 	})
+	add("GET "+base+"/{snapshot}/items/{ordinal}/sources", 200, groupSources(db))
 }
 
 func authorizeSnapshotGeneration(r *http.Request, tx *sql.Tx, project, id int64) error {
@@ -159,7 +166,7 @@ func authorizeSnapshotGeneration(r *http.Request, tx *sql.Tx, project, id int64)
 func snapshotReceipt(ctx context.Context, tx *sql.Tx, p, id int64) (any, error) {
 	var out contextmanager.SnapshotReceipt
 	var window, input, reserve, margin int
-	err := tx.QueryRowContext(ctx, `SELECT index_watermark::text,tokenizer_ref,window_tokens,input_tokens,output_reserve,safety_margin,measurement FROM context_snapshots WHERE project_id=$1 AND id=$2 AND state='ready'`, p, id).Scan(&out.IndexWatermark, &out.TokenizerRef, &window, &input, &reserve, &margin, &out.Budget.Measurement)
+	err := tx.QueryRowContext(ctx, `SELECT CASE WHEN policy_version>1 THEN policy_version ELSE 0 END,index_watermark::text,tokenizer_ref,window_tokens,input_tokens,output_reserve,safety_margin,measurement FROM context_snapshots WHERE project_id=$1 AND id=$2 AND state='ready'`, p, id).Scan(&out.RetrievalPolicyVersion, &out.IndexWatermark, &out.TokenizerRef, &window, &input, &reserve, &margin, &out.Budget.Measurement)
 	if err != nil {
 		return nil, err
 	}

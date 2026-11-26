@@ -100,28 +100,32 @@ type Budget struct {
 	Measurement   string `json:"measurement"`
 }
 type SnapshotReceipt struct {
-	ContractVersion int    `json:"contract_version"`
-	ID              int64  `json:"id,string"`
-	State           string `json:"state"`
-	IndexWatermark  string `json:"index_watermark"`
-	TokenizerRef    string `json:"tokenizer_ref"`
-	Budget          Budget `json:"budget"`
-	SelectedCount   int    `json:"selected_count"`
+	RetrievalPolicyVersion int    `json:"retrieval_policy_version,omitempty"`
+	ContractVersion        int    `json:"contract_version"`
+	ID                     int64  `json:"id,string"`
+	State                  string `json:"state"`
+	IndexWatermark         string `json:"index_watermark"`
+	TokenizerRef           string `json:"tokenizer_ref"`
+	Budget                 Budget `json:"budget"`
+	SelectedCount          int    `json:"selected_count"`
 }
 type ByteRange struct {
 	Start int64 `json:"start"`
 	End   int64 `json:"end"`
 }
 type SnapshotItem struct {
-	SourceRef      SourceRef  `json:"source_ref"`
-	OriginalSHA256 string     `json:"original_sha256"`
-	Representation string     `json:"representation"`
-	ByteRange      *ByteRange `json:"byte_range,omitempty"`
-	DerivedSHA256  string     `json:"derived_sha256,omitempty"`
-	Content        string     `json:"content,omitempty"`
-	OmissionReason string     `json:"omission_reason,omitempty"`
-	Rank           int        `json:"rank"`
-	HitReason      string     `json:"hit_reason"`
+	GroupSize          int        `json:"group_size,omitempty"`
+	ContentGroupSHA256 string     `json:"content_group_sha256,omitempty"`
+	RankReason         string     `json:"rank_reason,omitempty"`
+	SourceRef          SourceRef  `json:"source_ref"`
+	OriginalSHA256     string     `json:"original_sha256"`
+	Representation     string     `json:"representation"`
+	ByteRange          *ByteRange `json:"byte_range,omitempty"`
+	DerivedSHA256      string     `json:"derived_sha256,omitempty"`
+	Content            string     `json:"content,omitempty"`
+	OmissionReason     string     `json:"omission_reason,omitempty"`
+	Rank               int        `json:"rank"`
+	HitReason          string     `json:"hit_reason"`
 }
 type Extracted struct {
 	SourceRef      SourceRef  `json:"source_ref"`
@@ -134,6 +138,8 @@ type Extracted struct {
 }
 
 type source struct {
+	members             []int64
+	explanation         string
 	ref                 SourceRef
 	label, text, digest string
 	hit                 string
@@ -328,6 +334,11 @@ func (s Store) Prepare(ctx context.Context, project int64, req PrepareRequest) (
 		}
 		item := toItem(x)
 		item.Rank, item.HitReason = c.rank, c.hit
+		if req.RetrievalPolicyVersion > 1 {
+			item.GroupSize = max(1, len(c.members))
+			item.ContentGroupSHA256 = c.digest
+			item.RankReason = c.explanation
+		}
 		items = append(items, item)
 	}
 	inputTokens := used
@@ -376,8 +387,8 @@ func (s Store) Prepare(ctx context.Context, project int64, req PrepareRequest) (
 	}
 	for i, item := range items {
 		raw, _ := json.Marshal(item.SourceRef)
-		_, err = tx.ExecContext(ctx, `INSERT INTO context_snapshot_items(project_id,snapshot_id,ordinal,source_ref,original_sha256,representation,range_start,range_end,derived_sha256,content,omission_reason,rank,hit_reason) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13)`,
-			project, id, i+1, raw, item.OriginalSHA256, item.Representation, nullableRange(item.ByteRange, true), nullableRange(item.ByteRange, false), nullableString(item.DerivedSHA256), nullableString(item.Content), nullableString(item.OmissionReason), item.Rank, item.HitReason)
+		_, err = tx.ExecContext(ctx, `INSERT INTO context_snapshot_items(project_id,snapshot_id,ordinal,source_ref,original_sha256,representation,range_start,range_end,derived_sha256,content,omission_reason,rank,hit_reason,material_members,rank_reason) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15)`,
+			project, id, i+1, raw, item.OriginalSHA256, item.Representation, nullableRange(item.ByteRange, true), nullableRange(item.ByteRange, false), nullableString(item.DerivedSHA256), nullableString(item.Content), nullableString(item.OmissionReason), item.Rank, item.HitReason, pq.Array(candidates[i].members), nullableString(item.RankReason))
 		if err != nil {
 			return SnapshotReceipt{}, nil, err
 		}
@@ -388,11 +399,11 @@ func (s Store) Prepare(ctx context.Context, project int64, req PrepareRequest) (
 	if err = tx.Commit(); err != nil {
 		return SnapshotReceipt{}, nil, err
 	}
-	return SnapshotReceipt{ContractVersion: 1, ID: id, State: "ready", IndexWatermark: fmt.Sprint(watermark), TokenizerRef: TokenizerRef, Budget: Budget{Window: WindowTokens, InputTokens: inputTokens, OutputReserve: OutputReserve, SafetyMargin: SafetyMargin, Measurement: "estimate"}, SelectedCount: countSelected(items)}, items, nil
+	return SnapshotReceipt{RetrievalPolicyVersion: policyField(req.RetrievalPolicyVersion), ContractVersion: 1, ID: id, State: "ready", IndexWatermark: fmt.Sprint(watermark), TokenizerRef: TokenizerRef, Budget: Budget{Window: WindowTokens, InputTokens: inputTokens, OutputReserve: OutputReserve, SafetyMargin: SafetyMargin, Measurement: "estimate"}, SelectedCount: countSelected(items)}, items, nil
 }
 
 func (s Store) discover(ctx context.Context, project int64, req PrepareRequest, watermark int64) ([]source, error) {
-	tx, err := s.DB.BeginTx(ctx, nil)
+	tx, err := s.DB.BeginTx(ctx, &sql.TxOptions{Isolation: sql.LevelRepeatableRead})
 	if err != nil {
 		return nil, err
 	}
@@ -404,11 +415,23 @@ func (s Store) discover(ctx context.Context, project int64, req PrepareRequest, 
 	positions := map[string]int{}
 	add := func(c source) {
 		k := refKey(c.ref)
+		if req.RetrievalPolicyVersion > 1 && c.ref.Kind == "material" {
+			k = "material-body:" + c.digest
+			if len(c.members) == 0 {
+				c.members = []int64{c.ref.ID}
+			}
+		}
 		if i, ok := positions[k]; ok {
-			if c.hit == "full_text" {
+			if len(c.members) > 0 {
+				out[i].members = mergeIDs(out[i].members, c.members)
+			}
+			if c.hit == "full_text" && (req.RetrievalPolicyVersion == 1 || !out[i].required) {
 				out[i].startByte = c.startByte
 			}
 			return
+		}
+		if c.explanation == "" {
+			c.explanation = c.hit
 		}
 		positions[k] = len(out)
 		c.rank = len(out) + 1
@@ -446,15 +469,14 @@ func (s Store) discover(ctx context.Context, project int64, req PrepareRequest, 
 		}
 		return result, rows.Err()
 	}
-	exact, err := readMaterials(`SELECT id,name,body,0 FROM materials WHERE project_id=$1 AND id<=$3
+	var exact, fulltext []source
+	if req.RetrievalPolicyVersion == 1 {
+		exact, err = readMaterials(`SELECT id,name,body,0 FROM materials WHERE project_id=$1 AND id<=$3
 		AND lower(name COLLATE "C")=lower($2 COLLATE "C") ORDER BY id LIMIT 20`, "exact")
-	if err != nil {
-		return nil, err
-	}
-	for _, c := range exact {
-		add(c)
-	}
-	fulltext, err := readMaterials(`WITH query AS MATERIALIZED (
+		if err != nil {
+			return nil, err
+		}
+		fulltext, err = readMaterials(`WITH query AS MATERIALIZED (
 		SELECT plainto_tsquery('pg_catalog.english'::regconfig,aegis_context_terms_v1($2)) AS terms
 	), hits AS (
 		SELECT DISTINCT ON(c.material_id) c.material_id,c.start_char,ts_rank_cd(c.terms,q.terms) score
@@ -467,9 +489,23 @@ func (s Store) discover(ctx context.Context, project int64, req PrepareRequest, 
 	SELECT m.id,m.name,m.body,octet_length(left(m.body,h.start_char))
 	FROM top_hits h JOIN materials m ON m.id=h.material_id AND m.project_id=$1
 	ORDER BY h.score DESC,m.id`, "full_text")
-	if err != nil {
-		return nil, err
+		if err != nil {
+			return nil, err
+		}
+	} else {
+		exact, err = groupedMaterials(ctx, tx, project, req, watermark, true)
+		if err != nil {
+			return nil, err
+		}
+		fulltext, err = groupedMaterials(ctx, tx, project, req, watermark, false)
+		if err != nil {
+			return nil, err
+		}
 	}
+	for _, c := range exact {
+		add(c)
+	}
+
 	type anchor struct {
 		ID      int64  `json:"id"`
 		Version int64  `json:"version"`
@@ -485,7 +521,18 @@ func (s Store) discover(ctx context.Context, project int64, req PrepareRequest, 
 	materialIDs := make([]int64, 0, len(fulltext)+len(exact))
 	for _, list := range [][]source{exact, fulltext} {
 		for _, c := range list {
-			materialIDs = append(materialIDs, c.ref.ID)
+			if len(c.members) > 0 {
+				materialIDs = append(materialIDs, c.members...)
+			} else {
+				materialIDs = append(materialIDs, c.ref.ID)
+			}
+		}
+	}
+	if req.RetrievalPolicyVersion > 1 {
+		for _, ref := range req.SourceRefs {
+			if ref.Kind == "material" {
+				materialIDs = append(materialIDs, ref.ID)
+			}
 		}
 	}
 	pins, err := json.Marshal(anchors)
@@ -813,7 +860,7 @@ func validRequest(r PrepareRequest) bool {
 			return false
 		}
 	}
-	if r.ContractVersion != 1 || len(r.RequestKey) < 1 || len(r.RequestKey) > 128 || strings.TrimSpace(r.Query) == "" || len([]rune(r.Query)) > 2048 || r.Purpose != "document_check" && r.Purpose != "evidence_review" && r.Purpose != "material_qa" || r.RetrievalPolicyVersion != 1 || r.ModelProfileRef.Key != ProfileKey || r.ModelProfileRef.Version != ProfileVersion || len(r.SourceRefs) > 100 {
+	if r.ContractVersion != 1 || len(r.RequestKey) < 1 || len(r.RequestKey) > 128 || strings.TrimSpace(r.Query) == "" || len([]rune(r.Query)) > 2048 || r.Purpose != "document_check" && r.Purpose != "evidence_review" && r.Purpose != "material_qa" || (r.RetrievalPolicyVersion < 1 || r.RetrievalPolicyVersion > 3) || r.ModelProfileRef.Key != ProfileKey || r.ModelProfileRef.Version != ProfileVersion || len(r.SourceRefs) > 100 {
 		return false
 	}
 	for _, ref := range r.SourceRefs {
@@ -918,12 +965,12 @@ func readSnapshot(ctx context.Context, tx *sql.Tx, project, id int64) (SnapshotR
 	out.State = "ready"
 	out.TokenizerRef = TokenizerRef
 	var window, input, reserve, margin int
-	err := tx.QueryRowContext(ctx, `SELECT index_watermark,tokenizer_ref,window_tokens,input_tokens,output_reserve,safety_margin,measurement FROM context_snapshots WHERE project_id=$1 AND id=$2 AND state='ready'`, project, id).Scan(&out.IndexWatermark, &out.TokenizerRef, &window, &input, &reserve, &margin, &out.Budget.Measurement)
+	err := tx.QueryRowContext(ctx, `SELECT CASE WHEN policy_version>1 THEN policy_version ELSE 0 END,index_watermark,tokenizer_ref,window_tokens,input_tokens,output_reserve,safety_margin,measurement FROM context_snapshots WHERE project_id=$1 AND id=$2 AND state='ready'`, project, id).Scan(&out.RetrievalPolicyVersion, &out.IndexWatermark, &out.TokenizerRef, &window, &input, &reserve, &margin, &out.Budget.Measurement)
 	if err != nil {
 		return SnapshotReceipt{}, nil, err
 	}
 	out.Budget = Budget{Window: window, InputTokens: input, OutputReserve: reserve, SafetyMargin: margin, Measurement: out.Budget.Measurement}
-	rows, err := tx.QueryContext(ctx, `SELECT source_ref,original_sha256,representation,range_start,range_end,derived_sha256,content,omission_reason,rank,hit_reason FROM context_snapshot_items WHERE project_id=$1 AND snapshot_id=$2 ORDER BY ordinal`, project, id)
+	rows, err := tx.QueryContext(ctx, `SELECT source_ref,original_sha256,representation,range_start,range_end,derived_sha256,content,omission_reason,rank,hit_reason,coalesce(rank_reason,''),CASE WHEN rank_reason IS NULL THEN 0 ELSE coalesce(cardinality(material_members),1) END FROM context_snapshot_items WHERE project_id=$1 AND snapshot_id=$2 ORDER BY ordinal`, project, id)
 	if err != nil {
 		return SnapshotReceipt{}, nil, err
 	}
@@ -934,7 +981,7 @@ func readSnapshot(ctx context.Context, tx *sql.Tx, project, id int64) (SnapshotR
 		var raw []byte
 		var start, end sql.NullInt64
 		var derived, content, omission sql.NullString
-		if err = rows.Scan(&raw, &i.OriginalSHA256, &i.Representation, &start, &end, &derived, &content, &omission, &i.Rank, &i.HitReason); err != nil {
+		if err = rows.Scan(&raw, &i.OriginalSHA256, &i.Representation, &start, &end, &derived, &content, &omission, &i.Rank, &i.HitReason, &i.RankReason, &i.GroupSize); err != nil {
 			return SnapshotReceipt{}, nil, err
 		}
 		if err = json.Unmarshal(raw, &i.SourceRef); err != nil {
@@ -942,6 +989,9 @@ func readSnapshot(ctx context.Context, tx *sql.Tx, project, id int64) (SnapshotR
 		}
 		if start.Valid && end.Valid {
 			i.ByteRange = &ByteRange{start.Int64, end.Int64}
+		}
+		if i.GroupSize > 0 {
+			i.ContentGroupSHA256 = i.OriginalSHA256
 		}
 		i.DerivedSHA256 = derived.String
 		i.Content = content.String

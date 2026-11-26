@@ -13,8 +13,8 @@ const runReasons:Record<string,string> = {
     job_failed:"工作单元失败，可重试", membership_changed:"启动人的项目权限已变更",
     review_returned:"具名复核已退回"
 };
-type Receipt = { id: string; state: string; selected_count: number; tokenizer_ref: string; budget: { input_tokens: number; window: number; measurement: string } };
-type Item = { ordinal: number; source_ref: { kind: string; id: string; version?: number; sha256?: string }; representation: string; content?: string; omission_reason?: string; hit_reason: string; rank: number; range_start?: number; range_end?: number };
+type Receipt = { retrieval_policy_version?: number; id: string; state: string; selected_count: number; tokenizer_ref: string; budget: { input_tokens: number; window: number; measurement: string } };
+type Item = { group_size?: number; rank_reason?: string; ordinal: number; source_ref: { kind: string; id: string; version?: number; sha256?: string }; representation: string; content?: string; omission_reason?: string; hit_reason: string; rank: number; range_start?: number; range_end?: number };
 
 function usePage<T>(path: string | null) {
   const [after, setAfter] = useState("");
@@ -135,6 +135,16 @@ async function sha256(body: string) {
   const bytes = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(body));
   return Array.from(new Uint8Array(bytes), b => b.toString(16).padStart(2,"0")).join("");
 }
+function GroupSources({path}: {path: string}) {
+  const page = usePage<{name?:string; source_ref:Item["source_ref"]}>(path);
+  return <><ul>{page.rows.map(({name,source_ref:r})=><li key={r.kind+r.id}>{name} · {r.kind} #{r.id} {r.version && "v"+r.version}</li>)}</ul>{page.pager}<Problem text={page.error}/></>;
+}
+function GroupDetails({size,path}: {size:number;path:string}) {
+  const [expanded,setExpanded]=useState(false);
+  return <details onToggle={e=>setExpanded(e.currentTarget.open)}>
+    <summary>相同正文的 {size} 个材料来源</summary>{expanded && <GroupSources path={path}/>}
+  </details>;
+}
 function Inspector() {
   const { api, project, role, params, navigate } = useWorkbench();
   const root = "/projects/" + project;
@@ -158,17 +168,19 @@ function Inspector() {
           return {kind:"material",id:materialID,sha256:await sha256(m.body)};
         }));
         const result = await api.post<Receipt>(root + "/context-snapshots",{contract_version:1, request_key:crypto.randomUUID(),
-          query:query.trim(), source_refs:refs, purpose:"document_check", retrieval_policy_version:1, model_profile_ref:{key:"mock-doc",version:1}});
+          query:query.trim(), source_refs:refs, purpose:"document_check", retrieval_policy_version:3, model_profile_ref:{key:"mock-doc",version:1}});
         open(String(result.id));
       })}>准备并保存快照</button>
     </div>}{materials.pager}
     <div className="toolbar"><label>历史快照编号<input inputMode="numeric" value={lookup} onChange={e=>setLookup(e.target.value)}/></label>
       <button disabled={!/^[1-9][0-9]*$/.test(lookup)} onClick={()=>open(lookup)}>读取快照</button></div>
     {receipt.data && <><p><Badge>prepared</Badge> · 已准备，尚未发送给模型 · 快照 #{id}</p>
-      <p>选入 {receipt.data.selected_count} 项 · 输入 {receipt.data.budget.input_tokens} / 窗口 {receipt.data.budget.window} · {receipt.data.tokenizer_ref}</p>
+      <p>检索策略 v{receipt.data.retrieval_policy_version ?? 1} · 选入 {receipt.data.selected_count} 项 · 输入 {receipt.data.budget.input_tokens} / 窗口 {receipt.data.budget.window} · {receipt.data.tokenizer_ref}</p>
       <table><thead><tr><th>候选来源与固定版本</th><th>选入或遗漏</th><th>实际内容</th></tr></thead><tbody>
       {items.rows.map(it=><tr key={it.ordinal}><td>{it.source_ref.kind} #{it.source_ref.id} {it.source_ref.version && "v"+it.source_ref.version}
-        <small> {it.source_ref.sha256}</small></td><td>{it.hit_reason} · {it.omission_reason || "已选入"}<br/>{it.representation}</td>
+        <small> {it.source_ref.sha256}</small>
+        {(it.group_size ?? 0)>1 && <GroupDetails key={path+"/"+it.ordinal} size={it.group_size!} path={path+"/items/"+it.ordinal+"/sources"}/>}</td><td>
+        第 {it.rank} 位 · {it.hit_reason} · {it.omission_reason || "已选入"}<br/>{it.representation}{it.rank_reason && <details><summary>排序依据</summary>{it.rank_reason}</details>}</td>
         <td>{it.content != null ? <details><summary>查看来源摘录</summary><pre>{it.content}</pre>{it.range_start != null && it.range_end != null && <small>原始 UTF-8 字节区间 [{it.range_start}, {it.range_end})</small>}</details> : "—"}</td></tr>)}
       </tbody></table>{items.pager}</>}
     <Problem text={action.error || materials.error || receipt.error || items.error}/>
