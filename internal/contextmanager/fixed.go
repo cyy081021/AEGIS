@@ -38,6 +38,7 @@ type FixedExcerpt struct {
 
 type FixedSnapshot struct {
 	ContractVersion int                   `json:"contract_version,omitempty"`
+	NoSources       bool                  `json:"no_sources,omitempty"`
 	TypedSources    []ResolvedFixedSource `json:"fixed_sources,omitempty"`
 	ID              int64                 `json:"id"`
 	Search          int64                 `json:"search_id,omitempty"`

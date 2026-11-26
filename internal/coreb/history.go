@@ -84,6 +84,7 @@ type originalTurn struct {
 	user, assistant, data, inputSHA, contextSHA string
 	plan                                        []byte
 	tail                                        []agentruntime.Message
+	document                                    bool
 }
 
 func readHistoryTurns(ctx context.Context, tx *sql.Tx, p, c, through int64) ([]originalTurn, error) {
@@ -93,9 +94,11 @@ func readHistoryTurns(ctx context.Context, tx *sql.Tx, p, c, through int64) ([]o
 	rows, err := tx.QueryContext(ctx, `SELECT u.seq,u.content,a.content,i.id,b.snapshot_id,i.user_data,i.input_sha256,i.context_digest,i.budget_plan,
         coalesce(g.grant_id,0),coalesce(encode(sha256(convert_to(imported.body,'UTF8')),'hex'),''),coalesce(octet_length(imported.body),0),
         i.input_sha256=encode(sha256(convert_to(i.effective_messages,'UTF8')),'hex'),
-        jsonb_path_query_array(i.effective_messages::jsonb,'$[last - $count to last]',jsonb_build_object('count',i.source_count))
+        jsonb_path_query_array(i.effective_messages::jsonb,'$[last - $count to last]',jsonb_build_object('count',i.source_count)), m.result_profile='document-review'
         FROM coreb_messages u JOIN coreb_invocations i ON (i.project_id,i.conversation_id,i.user_seq)=(u.project_id,u.conversation_id,u.seq)
         JOIN coreb_messages a ON (a.project_id,a.conversation_id,a.seq)=(u.project_id,u.conversation_id,u.seq+1) AND a.role='assistant'
+        JOIN coreb_conversations c ON (c.project_id,c.id)=(u.project_id,u.conversation_id)
+        JOIN coreb_manifests m ON (m.project_id,m.id)=(c.project_id,c.manifest_id)
         JOIN fixed_context_invocations b ON (b.project_id,b.invocation_id)=(i.project_id,i.id)
         LEFT JOIN coreb_history_dependencies g ON (g.project_id,g.invocation_id)=(i.project_id,i.id) AND g.direct_use
         LEFT JOIN LATERAL (SELECT CASE WHEN (i.effective_messages::jsonb->(-i.source_count-2))->>'role'='user'
@@ -112,7 +115,7 @@ func readHistoryTurns(ctx context.Context, tx *sql.Tx, p, c, through int64) ([]o
 		var t originalTurn
 		var hashOK bool
 		var raw []byte
-		if err := rows.Scan(&t.seq, &t.user, &t.assistant, &t.invocation, &t.snapshot, &t.data, &t.inputSHA, &t.contextSHA, &t.plan, &t.grantID, &t.grantWireSHA, &t.grantWireBytes, &hashOK, &raw); err != nil {
+		if err := rows.Scan(&t.seq, &t.user, &t.assistant, &t.invocation, &t.snapshot, &t.data, &t.inputSHA, &t.contextSHA, &t.plan, &t.grantID, &t.grantWireSHA, &t.grantWireBytes, &hashOK, &raw, &t.document); err != nil {
 			return nil, err
 		}
 		if !hashOK || t.seq != int64(2*len(out)+1) || json.Unmarshal(raw, &t.tail) != nil {
@@ -149,7 +152,7 @@ func checkHistorySources(t originalTurn, fixed contextmanager.FixedSnapshot) ([]
 	if json.Unmarshal([]byte(t.data), &actual) != nil || !reflect.DeepEqual(want, actual) || !reflect.DeepEqual(plan, expectedPlan) {
 		return nil, nil, platform.ErrConflict
 	}
-	msgs, err := appendSourceData(nil, t.data, true)
+	msgs, err := appendTurnSources(nil, t.data, true, t.document, "current")
 	if err != nil {
 		return nil, nil, err
 	}

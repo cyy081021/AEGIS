@@ -3,15 +3,16 @@ package server
 import (
 	"math"
 	"sort"
-	"strings"
 )
 
 type searchInput struct {
-	Strategy   string `json:"strategy,omitempty"`
-	Query      string `json:"query"`
-	Edition    string `json:"edition,omitempty"`
-	Historical bool   `json:"historical,omitempty"`
-	Budget     int    `json:"budget,omitempty"`
+	Strategy   string      `json:"strategy,omitempty"`
+	Query      string      `json:"query"`
+	Edition    string      `json:"edition,omitempty"`
+	Historical bool        `json:"historical,omitempty"`
+	Budget     int         `json:"budget,omitempty"`
+	Scope      *queryScope `json:"scope,omitempty"`
+	Facets     [][]string  `json:"support_facets,omitempty"`
 }
 type semanticItem struct {
 	vector    []float32
@@ -31,6 +32,8 @@ type semanticItem struct {
 	End       int     `json:"range_end"`
 	Selected  bool    `json:"selected"`
 	Reason    string  `json:"reason"`
+	Rank      int     `json:"candidate_rank,omitempty"`
+	Facets    []int   `json:"matched_facets,omitempty"`
 	Content   string  `json:"content,omitempty"`
 }
 
@@ -57,16 +60,12 @@ func applyRank(items []semanticItem, in searchInput) []semanticItem {
 	rejected := make([]semanticItem, 0)
 	for _, it := range items {
 		it.Score = it.Semantic + 0.04*it.Lexical
-		switch {
-		case in.Edition != "" && !strings.EqualFold(it.Edition, in.Edition):
-			it.Reason = "edition_mismatch"
-		case in.Edition == "" && it.Current == in.Historical:
-			it.Reason = "edition_scope"
-		default:
+		if reason := in.exclude(it); reason != "" {
+			it.Reason = reason
+			rejected = append(rejected, it)
+		} else {
 			eligible = append(eligible, it)
-			continue
 		}
-		rejected = append(rejected, it)
 	}
 	stable := func(a, b semanticItem) bool {
 		if a.Score != b.Score {
@@ -109,8 +108,13 @@ func applyRank(items []semanticItem, in searchInput) []semanticItem {
 	// Abstention and coverage are separate from candidate membership.
 	for i := range pool {
 		it := &pool[i]
+		if in.Scope != nil {
+			it.Rank = i + 1
+		}
 		switch {
-		case top < 0.66:
+		case in.Strategy == "evidence-v1":
+			it.Reason = "eligible" // evaluated against the actual passage before preparing a receipt
+		case in.Strategy != "g8-no-query-gate" && top < 0.66:
 			it.Reason = "insufficient_relevance"
 		case it.Semantic < math.Max(0.53, top-0.16):
 			it.Reason = "weak_support"
@@ -121,7 +125,7 @@ func applyRank(items []semanticItem, in searchInput) []semanticItem {
 	if len(rejected) > 5 {
 		rejected = rejected[:5]
 	}
-	if in.Strategy == "g8" {
+	if in.Strategy == "g8" || in.Strategy == "g8-no-query-gate" {
 		includeParallelPassages(pool)
 	}
 	return append(pool, rejected...)

@@ -138,7 +138,7 @@ def backup(dsn, root, output):
                 CASE WHEN to_regclass('corec2_blob_inventory') IS NOT NULL THEN 'I' END)""")
             marker_exists=query("SELECT to_regclass('fixed_context_schema') IS NOT NULL")=="t"
             context_version=int(query("SELECT version FROM fixed_context_schema")) if marker_exists else 0
-            if context_version not in (0,1,2,3) or inventory_types!=("PI" if context_version==3 else ""):
+            if context_version not in (0,1,2,3,4) or inventory_types!=("PI" if context_version in (3,4) else ""):
                 raise ValueError("incomplete private blob inventory")
             relation="corec2_blob_inventory" if inventory_types=="PI" else "artifact_blob_versions"
             rows=query(INVENTORY.format(relation=relation))
@@ -189,9 +189,9 @@ DO $$ DECLARE restored_objects jsonb; context_version integer := 0; BEGIN
  IF to_regclass('fixed_context_schema') IS NOT NULL THEN
    EXECUTE 'SELECT version FROM fixed_context_schema' INTO STRICT context_version;
  END IF;
- IF context_version NOT IN (0,1,2,3)
- OR (context_version=3) <> (to_regclass('corec2_invocation_outputs') IS NOT NULL)
- OR (context_version=3) <> (to_regclass('corec2_blob_inventory') IS NOT NULL) THEN
+ IF context_version NOT IN (0,1,2,3,4)
+ OR (context_version IN (3,4)) <> (to_regclass('corec2_invocation_outputs') IS NOT NULL)
+ OR (context_version IN (3,4)) <> (to_regclass('corec2_blob_inventory') IS NOT NULL) THEN
    RAISE EXCEPTION 'incomplete private blob inventory';
  END IF;
  IF to_regclass('corec2_blob_inventory') IS NOT NULL THEN

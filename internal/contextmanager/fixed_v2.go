@@ -55,6 +55,7 @@ type PinRequestV2 struct {
 	ContractVersion int             `json:"contract_version"`
 	Search          int64           `json:"search_id,omitempty"`
 	Sources         []FixedSourceV2 `json:"sources"`
+	NoSources       bool            `json:"no_sources,omitempty"`
 	OptionalRoles   []string        `json:"optional_source_roles,omitempty"`
 }
 
@@ -69,7 +70,7 @@ func (q *PinRequestV2) UnmarshalJSON(data []byte) error {
 	if err := dec.Decode(&v); err != nil {
 		return err
 	}
-	fields, err := pinFields(data, []string{"contract_version", "sources"}, "optional_source_roles", "search_id")
+	fields, err := pinFields(data, []string{"contract_version", "sources"}, "optional_source_roles", "search_id", "no_sources")
 	if err != nil {
 		return err
 	}
@@ -144,8 +145,11 @@ func pinFields(data []byte, required []string, optional ...string) (map[string]j
 }
 
 func (q PinRequestV2) validate() (map[string]bool, error) {
-	if q.ContractVersion != 2 || len(q.Sources) == 0 || len(q.Sources) > 16 || q.Search < 0 {
+	if q.ContractVersion != 2 || len(q.Sources) > 16 || q.Search < 0 || q.NoSources != (len(q.Sources) == 0) || q.Sources == nil {
 		return nil, platform.ErrInvalid
+	}
+	if q.NoSources && len(q.OptionalRoles) == 0 {
+		return nil, nil
 	}
 	optional := map[string]bool{}
 	for _, role := range q.OptionalRoles {
@@ -235,10 +239,17 @@ func resolvePins(ctx context.Context, tx *sql.Tx, p, g int64, q PinRequestV2, bl
 		}
 		var receipt struct {
 			State string
+			Scope json.RawMessage
 			Items []selectedPassage
 		}
 		if err = json.Unmarshal(raw, &receipt); err != nil {
 			return nil, err
+		}
+		if q.NoSources {
+			if len(receipt.Scope) == 0 || receipt.State != "insufficient_sources" {
+				return nil, platform.ErrConflict
+			}
+			return []ResolvedFixedSource{}, nil
 		}
 		if receipt.State != "prepared" {
 			return nil, platform.ErrConflict
@@ -285,7 +296,7 @@ func FreezeV2(ctx context.Context, tx *sql.Tx, p int64, q PinRequestV2, blobs ar
 	if err != nil {
 		return FixedSnapshot{}, err
 	}
-	snap := FixedSnapshot{ContractVersion: 2, Search: q.Search, TypedSources: sources}
+	snap := FixedSnapshot{ContractVersion: 2, Search: q.Search, TypedSources: sources, NoSources: q.NoSources}
 	snap.Digest, err = typedDigest(p, g, actor, q.Search, sources)
 	if err != nil {
 		return FixedSnapshot{}, err
@@ -338,7 +349,8 @@ func loadTypedFixed(ctx context.Context, tx *sql.Tx, p, g int64, actor string, s
 	if digest != snap.Digest {
 		return FixedSnapshot{}, platform.ErrConflict
 	}
-	q := PinRequestV2{ContractVersion: 2, Search: snap.Search}
+	snap.NoSources = len(snap.TypedSources) == 0
+	q := PinRequestV2{ContractVersion: 2, Search: snap.Search, Sources: []FixedSourceV2{}, NoSources: snap.NoSources}
 	for _, s := range snap.TypedSources {
 		q.Sources = append(q.Sources, s.FixedSourceV2)
 		if s.Optional {

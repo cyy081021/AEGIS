@@ -3,6 +3,7 @@ package coreb
 import (
 	"context"
 	"database/sql"
+	"github.com/cyy081021/AEGIS/internal/agentruntime"
 	"github.com/cyy081021/AEGIS/internal/platform"
 
 	"github.com/cyy081021/AEGIS/internal/agentconfig"
@@ -29,7 +30,8 @@ type boundTurn struct {
 	HistorySummaryVersion int64
 	HistoryGrantID        int64
 	agentconfig.Snapshot
-	Fixed []contextmanager.ResolvedFixedSource
+	Fixed    []contextmanager.ResolvedFixedSource
+	Document bool
 }
 
 func (s Store) bindTurn(ctx context.Context, tx *sql.Tx, p int64, m Manifest, refs []agentconfig.Ref, fixedID int64) (boundTurn, error) {
@@ -59,9 +61,20 @@ func (s Store) bindTurn(ctx context.Context, tx *sql.Tx, p int64, m Manifest, re
 		if err != nil || pins != *m.Contracts || system != m.Snapshot.System {
 			return boundTurn{}, platform.ErrConflict
 		}
+		document := m.Contracts.Result.Key == agentruntime.DocumentReview
+		if !document && fixed.NoSources {
+			return boundTurn{}, platform.ErrInvalid
+		}
+		if document {
+			for _, source := range fixed.TypedSources {
+				if source.Representation == "metadata" || source.Content == "" {
+					return boundTurn{}, platform.Reason(platform.ErrInvalid, "document_source_requires_content")
+				}
+			}
+		}
 		base.System = system
 		base.Digest = fixed.Digest
-		return boundTurn{Snapshot: base, Fixed: fixed.TypedSources}, nil
+		return boundTurn{Snapshot: base, Fixed: fixed.TypedSources, Document: document}, nil
 	}
 	if fixed.ContractVersion == 2 {
 		return boundTurn{}, platform.ErrInvalid

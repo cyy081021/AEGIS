@@ -37,6 +37,8 @@ func ResultContract(key string) (ContractPin, json.RawMessage, bool) {
 		src = archiveSchema
 	case "experiment-draft":
 		src = experimentSchema
+	case DocumentReview:
+		src = documentReviewSchema
 	default:
 		return ContractPin{}, nil, false
 	}
@@ -68,7 +70,7 @@ type ContractProvider interface {
 
 func (p *localModel) PrepareContract(messages json.RawMessage, pin ContractPin, reserve int, invocation int64, count int) ([]byte, error) {
 	expected, schema, ok := ResultContract(pin.Key)
-	if !ok || expected != pin || reserve <= 0 || !json.Valid(messages) || invocation <= 0 || count < 1 || count > 16 {
+	if !ok || expected != pin || reserve <= 0 || !json.Valid(messages) || invocation <= 0 || !validSourceCount(pin, count) {
 		return nil, errOutput
 	}
 	// Tighten the grammar for this turn. The pinned business schema remains immutable;
@@ -77,14 +79,18 @@ func (p *localModel) PrepareContract(messages json.RawMessage, pin ContractPin, 
 	if err := json.Unmarshal(schema, &wire); err != nil {
 		return nil, err
 	}
-	props := wire["properties"].(map[string]any)
-	indices := map[string]any{"type": "array", "minItems": 1, "maxItems": count, "items": map[string]any{"type": "integer", "minimum": 1, "maximum": count}}
-	if pin.Key == "archive-draft" {
-		props["citations"] = indices
-		props["summary"] = map[string]any{"type": "string", "minLength": 1, "maxLength": 360}
+	if pin.Key == DocumentReview {
+		documentWireSchema(wire, count)
 	} else {
-		observation := props["observations"].(map[string]any)["items"].(map[string]any)
-		observation["properties"].(map[string]any)["source_indices"] = indices
+		props := wire["properties"].(map[string]any)
+		indices := map[string]any{"type": "array", "minItems": 1, "maxItems": count, "items": map[string]any{"type": "integer", "minimum": 1, "maximum": count}}
+		if pin.Key == "archive-draft" {
+			props["citations"] = indices
+			props["summary"] = map[string]any{"type": "string", "minLength": 1, "maxLength": 360}
+		} else {
+			observation := props["observations"].(map[string]any)["items"].(map[string]any)
+			observation["properties"].(map[string]any)["source_indices"] = indices
+		}
 	}
 	return json.Marshal(map[string]any{"model": p.model, "messages": messages, "stream": false, "temperature": 0, "max_tokens": reserve,
 		"response_format": map[string]any{"type": "json_schema", "json_schema": map[string]any{"name": strings.ReplaceAll(pin.Key, "-", "_"), "strict": true, "schema": wire}}})
@@ -162,11 +168,17 @@ func (p *localModel) Exchange(ctx context.Context, invocation int64, payload []b
 
 func validateContractResult(pin ContractPin, raw string, count int) (json.RawMessage, error) {
 	expected, _, ok := ResultContract(pin.Key)
-	if !ok || expected != pin || count < 1 || count > 16 || !utf8.ValidString(raw) || len(raw) > 20000 {
+	if !ok || expected != pin || !validSourceCount(pin, count) || !utf8.ValidString(raw) || len(raw) > 20000 {
 		return nil, errOutput
 	}
 	if err := uniqueKeys([]byte(raw)); err != nil {
 		return nil, errOutput
+	}
+	if pin.Key == DocumentReview {
+		if !validDocument(raw, count) {
+			return nil, errOutput
+		}
+		return json.RawMessage(raw), nil
 	}
 	if pin.Key == "archive-draft" {
 		var v map[string]json.RawMessage

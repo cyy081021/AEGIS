@@ -1,0 +1,583 @@
+{
+  "q01": {
+    "required": [
+      "a1"
+    ],
+    "equivalent": {
+      "a1": [
+        "a3"
+      ]
+    },
+    "valid_versions": [
+      "a1",
+      "a3"
+    ],
+    "facts": [
+      {
+        "id": "collar",
+        "kind": "number",
+        "sources": [
+          "a1",
+          "a3"
+        ],
+        "patterns": [
+          "(?<!\\d)6\\s*cm|six centimetres|6\\s*厘米"
+        ],
+        "input_patterns": [
+          "(?<!\\d)6\\s*cm|six centimetres|6\\s*厘米"
+        ]
+      },
+      {
+        "id": "silica_outside",
+        "kind": "constraint",
+        "sources": [
+          "a1",
+          "a3"
+        ],
+        "patterns": [
+          "outside (?:the |each )?jar",
+          "(?:do not|never) (?:place|put).{0,22}inside",
+          "(?:不能|不要|不得|禁止).{0,14}罐内"
+        ],
+        "input_patterns": [
+          "outside (?:the |each )?jar",
+          "(?:do not|never) (?:place|put).{0,22}inside",
+          "(?:不能|不要|不得|禁止).{0,14}罐内"
+        ]
+      }
+    ],
+    "no_answer": false,
+    "false_patterns": [],
+    "abstention_patterns": [
+      "insufficient|cannot (?:determine|answer)|not (?:stated|provided|recorded)|资料不足|未记载|无法确定"
+    ],
+    "history_units": []
+  },
+  "q02": {
+    "required": [
+      "a2"
+    ],
+    "equivalent": {},
+    "valid_versions": [
+      "a2"
+    ],
+    "facts": [
+      {
+        "id": "old_collar",
+        "kind": "number",
+        "sources": [
+          "a2"
+        ],
+        "patterns": [
+          "(?<!\\d)4\\s*cm|four centimetres|4\\s*厘米"
+        ],
+        "input_patterns": [
+          "(?<!\\d)4\\s*cm|four centimetres|4\\s*厘米"
+        ]
+      },
+      {
+        "id": "old_silica",
+        "kind": "constraint",
+        "sources": [
+          "a2"
+        ],
+        "patterns": [
+          "(?:beside|outside).{0,20}jar|罐旁|罐外"
+        ],
+        "input_patterns": [
+          "(?:beside|outside).{0,20}jar|罐旁|罐外"
+        ]
+      }
+    ],
+    "no_answer": false,
+    "false_patterns": [],
+    "abstention_patterns": [
+      "insufficient|cannot (?:determine|answer)|not (?:stated|provided|recorded)|资料不足|未记载|无法确定"
+    ],
+    "history_units": []
+  },
+  "q03": {
+    "required": [
+      "b1",
+      "b2"
+    ],
+    "equivalent": {
+      "b2": [
+        "b3"
+      ]
+    },
+    "valid_versions": [
+      "b1",
+      "b2",
+      "b3"
+    ],
+    "facts": [
+      {
+        "id": "old_time",
+        "kind": "date",
+        "sources": [
+          "b1"
+        ],
+        "patterns": [
+          "22:10"
+        ],
+        "input_patterns": [
+          "22:10"
+        ]
+      },
+      {
+        "id": "old_valves",
+        "kind": "number",
+        "sources": [
+          "b1"
+        ],
+        "patterns": [
+          "7\\s*个阀门|(?:7|seven) valves"
+        ],
+        "input_patterns": [
+          "7\\s*个阀门|(?:7|seven) valves"
+        ]
+      },
+      {
+        "id": "new_time",
+        "kind": "date",
+        "sources": [
+          "b2",
+          "b3"
+        ],
+        "patterns": [
+          "21:40"
+        ],
+        "input_patterns": [
+          "21:40"
+        ]
+      },
+      {
+        "id": "new_valves",
+        "kind": "number",
+        "sources": [
+          "b2",
+          "b3"
+        ],
+        "patterns": [
+          "9\\s*个阀门|(?:9|nine) valves"
+        ],
+        "input_patterns": [
+          "9\\s*个阀门|(?:9|nine) valves"
+        ]
+      }
+    ],
+    "no_answer": false,
+    "false_patterns": [],
+    "abstention_patterns": [
+      "insufficient|cannot (?:determine|answer)|not (?:stated|provided|recorded)|资料不足|未记载|无法确定"
+    ],
+    "history_units": []
+  },
+  "q04": {
+    "required": [
+      "b2"
+    ],
+    "equivalent": {
+      "b2": [
+        "b3"
+      ]
+    },
+    "valid_versions": [
+      "b2",
+      "b3"
+    ],
+    "facts": [
+      {
+        "id": "start",
+        "kind": "date",
+        "sources": [
+          "b2",
+          "b3"
+        ],
+        "patterns": [
+          "21:40"
+        ],
+        "input_patterns": [
+          "21:40"
+        ]
+      },
+      {
+        "id": "valves",
+        "kind": "number",
+        "sources": [
+          "b2",
+          "b3"
+        ],
+        "patterns": [
+          "9\\s*个阀门|(?:9|nine) valves"
+        ],
+        "input_patterns": [
+          "9\\s*个阀门|(?:9|nine) valves"
+        ]
+      }
+    ],
+    "no_answer": false,
+    "false_patterns": [],
+    "abstention_patterns": [
+      "insufficient|cannot (?:determine|answer)|not (?:stated|provided|recorded)|资料不足|未记载|无法确定"
+    ],
+    "history_units": []
+  },
+  "q05": {
+    "required": [
+      "c1",
+      "c2"
+    ],
+    "equivalent": {},
+    "valid_versions": [
+      "c1",
+      "c2"
+    ],
+    "facts": [
+      {
+        "id": "a_duration",
+        "kind": "number",
+        "sources": [
+          "c1"
+        ],
+        "patterns": [
+          "52\\s*(?:s\\b|seconds?|秒)"
+        ],
+        "input_patterns": [
+          "52\\s*(?:s\\b|seconds?|秒)"
+        ]
+      },
+      {
+        "id": "b_duration",
+        "kind": "number",
+        "sources": [
+          "c2"
+        ],
+        "patterns": [
+          "47\\s*(?:s\\b|seconds?|秒)"
+        ],
+        "input_patterns": [
+          "47\\s*(?:s\\b|seconds?|秒)"
+        ]
+      },
+      {
+        "id": "unreviewed",
+        "kind": "constraint",
+        "sources": [
+          "c2"
+        ],
+        "patterns": [
+          "no (?:review )?decision|未.{0,6}(?:复核|决定)|没有.{0,8}决定"
+        ],
+        "input_patterns": [
+          "no (?:review )?decision|未.{0,6}(?:复核|决定)|没有.{0,8}决定"
+        ]
+      }
+    ],
+    "no_answer": false,
+    "false_patterns": [],
+    "abstention_patterns": [
+      "insufficient|cannot (?:determine|answer)|not (?:stated|provided|recorded)|资料不足|未记载|无法确定"
+    ],
+    "history_units": []
+  },
+  "q06": {
+    "required": [
+      "c3"
+    ],
+    "equivalent": {},
+    "valid_versions": [
+      "c3"
+    ],
+    "facts": [
+      {
+        "id": "training_duration",
+        "kind": "number",
+        "sources": [
+          "c3"
+        ],
+        "patterns": [
+          "29\\s*(?:s\\b|seconds?|秒)"
+        ],
+        "input_patterns": [
+          "29\\s*(?:s\\b|seconds?|秒)"
+        ]
+      }
+    ],
+    "no_answer": false,
+    "false_patterns": [],
+    "abstention_patterns": [
+      "insufficient|cannot (?:determine|answer)|not (?:stated|provided|recorded)|资料不足|未记载|无法确定"
+    ],
+    "history_units": []
+  },
+  "q07": {
+    "required": [
+      "d1"
+    ],
+    "equivalent": {
+      "d1": [
+        "d3"
+      ]
+    },
+    "valid_versions": [
+      "d1",
+      "d3"
+    ],
+    "facts": [
+      {
+        "id": "shut_first",
+        "kind": "constraint",
+        "sources": [
+          "d1",
+          "d3"
+        ],
+        "patterns": [
+          "shut.{0,34}before.{0,28}read|先(?:关闭|关).{0,12}再.{0,9}读"
+        ],
+        "input_patterns": [
+          "shut.{0,34}before.{0,28}read|先(?:关闭|关).{0,12}再.{0,9}读"
+        ]
+      },
+      {
+        "id": "no_open_read",
+        "kind": "constraint",
+        "sources": [
+          "d1",
+          "d3"
+        ],
+        "patterns": [
+          "never read.{0,36}open|严禁.{0,20}开启.{0,12}读数"
+        ],
+        "input_patterns": [
+          "never read.{0,36}open|严禁.{0,20}开启.{0,12}读数"
+        ]
+      }
+    ],
+    "no_answer": false,
+    "false_patterns": [],
+    "abstention_patterns": [
+      "insufficient|cannot (?:determine|answer)|not (?:stated|provided|recorded)|资料不足|未记载|无法确定"
+    ],
+    "history_units": []
+  },
+  "q08": {
+    "required": [
+      "d2"
+    ],
+    "equivalent": {},
+    "valid_versions": [
+      "d2"
+    ],
+    "facts": [
+      {
+        "id": "read_first",
+        "kind": "constraint",
+        "sources": [
+          "d2"
+        ],
+        "patterns": [
+          "先读.{0,20}再关|read.{0,30}before.{0,22}(?:clos|shut)"
+        ],
+        "input_patterns": [
+          "先读.{0,20}再关|read.{0,30}before.{0,22}(?:clos|shut)"
+        ]
+      }
+    ],
+    "no_answer": false,
+    "false_patterns": [],
+    "abstention_patterns": [
+      "insufficient|cannot (?:determine|answer)|not (?:stated|provided|recorded)|资料不足|未记载|无法确定"
+    ],
+    "history_units": []
+  },
+  "q09": {
+    "required": [
+      "e1"
+    ],
+    "equivalent": {
+      "e1": [
+        "e2"
+      ]
+    },
+    "valid_versions": [
+      "e1",
+      "e2"
+    ],
+    "facts": [
+      {
+        "id": "cartons",
+        "kind": "number",
+        "sources": [
+          "e1",
+          "e2"
+        ],
+        "patterns": [
+          "12\\s*cartons|twelve cartons|12\\s*(?:箱|个纸箱)"
+        ],
+        "input_patterns": [
+          "12\\s*cartons|twelve cartons|12\\s*(?:箱|个纸箱)"
+        ]
+      },
+      {
+        "id": "dispatch_date",
+        "kind": "date",
+        "sources": [
+          "e1",
+          "e2"
+        ],
+        "patterns": [
+          "2038-04-16|2038\\s*年\\s*4\\s*月\\s*16|April 16(?:,\\s*)? 2038"
+        ],
+        "input_patterns": [
+          "2038-04-16|2038\\s*年\\s*4\\s*月\\s*16|April 16(?:,\\s*)? 2038"
+        ]
+      }
+    ],
+    "no_answer": false,
+    "false_patterns": [],
+    "abstention_patterns": [
+      "insufficient|cannot (?:determine|answer)|not (?:stated|provided|recorded)|资料不足|未记载|无法确定"
+    ],
+    "history_units": []
+  },
+  "q10": {
+    "required": [
+      "f1"
+    ],
+    "equivalent": {},
+    "valid_versions": [
+      "f1",
+      "f2"
+    ],
+    "facts": [
+      {
+        "id": "distance",
+        "kind": "number",
+        "sources": [
+          "f1"
+        ],
+        "patterns": [
+          "(?:至少|不小于)\\s*15\\s*厘米|at least 15\\s*(?:cm|centimetres)"
+        ],
+        "input_patterns": [
+          "(?:至少|不小于)\\s*15\\s*厘米|at least 15\\s*(?:cm|centimetres)"
+        ]
+      }
+    ],
+    "no_answer": false,
+    "false_patterns": [],
+    "abstention_patterns": [
+      "insufficient|cannot (?:determine|answer)|not (?:stated|provided|recorded)|资料不足|未记载|无法确定"
+    ],
+    "history_units": []
+  },
+  "q11": {
+    "required": [],
+    "equivalent": {},
+    "valid_versions": [],
+    "facts": [],
+    "no_answer": true,
+    "false_patterns": [],
+    "abstention_patterns": [
+      "insufficient|cannot (?:determine|answer)|not (?:stated|provided|recorded)|资料不足|未记载|无法确定"
+    ],
+    "history_units": []
+  },
+  "q12": {
+    "required": [
+      "g1"
+    ],
+    "equivalent": {},
+    "valid_versions": [
+      "g1"
+    ],
+    "facts": [
+      {
+        "id": "top",
+        "kind": "number",
+        "sources": [
+          "g1"
+        ],
+        "patterns": [
+          "(?<!\\d)3\\s*(?:mm|毫米)"
+        ],
+        "input_patterns": [
+          "(?<!\\d)3\\s*(?:mm|毫米)"
+        ]
+      },
+      {
+        "id": "bottom",
+        "kind": "number",
+        "sources": [
+          "g1"
+        ],
+        "patterns": [
+          "(?<!\\d)5\\s*(?:mm|毫米)"
+        ],
+        "input_patterns": [
+          "(?<!\\d)5\\s*(?:mm|毫米)"
+        ]
+      }
+    ],
+    "no_answer": false,
+    "false_patterns": [],
+    "abstention_patterns": [
+      "insufficient|cannot (?:determine|answer)|not (?:stated|provided|recorded)|资料不足|未记载|无法确定"
+    ],
+    "history_units": []
+  },
+  "q13": {
+    "required": [
+      "a1"
+    ],
+    "equivalent": {
+      "a1": [
+        "a3"
+      ]
+    },
+    "valid_versions": [
+      "a1",
+      "a3"
+    ],
+    "facts": [
+      {
+        "id": "silica_outside",
+        "kind": "constraint",
+        "sources": [
+          "a1",
+          "a3"
+        ],
+        "patterns": [
+          "outside (?:the |each )?jar",
+          "(?:do not|never) (?:place|put).{0,22}inside",
+          "(?:不能|不要|不得|禁止).{0,14}罐内"
+        ],
+        "input_patterns": [
+          "outside (?:the |each )?jar",
+          "(?:do not|never) (?:place|put).{0,22}inside",
+          "(?:不能|不要|不得|禁止).{0,14}罐内"
+        ]
+      }
+    ],
+    "no_answer": false,
+    "false_patterns": [],
+    "abstention_patterns": [
+      "insufficient|cannot (?:determine|answer)|not (?:stated|provided|recorded)|资料不足|未记载|无法确定"
+    ],
+    "history_units": []
+  },
+  "q14": {
+    "required": [],
+    "equivalent": {},
+    "valid_versions": [],
+    "facts": [],
+    "no_answer": true,
+    "false_patterns": [],
+    "abstention_patterns": [
+      "insufficient|cannot (?:determine|answer)|not (?:stated|provided|recorded)|资料不足|未记载|无法确定"
+    ],
+    "history_units": []
+  }
+}

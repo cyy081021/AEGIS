@@ -85,3 +85,11 @@ docs/verification/core-c3/**/*.gz binary
 # Preserve provider receipts and independently scored Flash trials.
 docs/verification/core-c3-flash/** -text
 docs/verification/core-c3-flash/**/*.gz binary
+
+# C.3.1 frozen fixtures and evaluation receipts.
+integration/fixtures/core_c31/** -text whitespace=trailing-space,cr-at-eol
+integration/core_c31*.py text eol=lf
+internal/agentruntime/document_review_v1.schema.json text eol=lf
+docs/verification/core-c31/** -text
+docs/verification/core-c31/**/*.gz binary
+docs/verification/core-c31/**/*.log -whitespace

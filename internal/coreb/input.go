@@ -11,7 +11,8 @@ import (
 	"github.com/cyy081021/AEGIS/internal/agentruntime"
 )
 
-func prepareMessages(ctx context.Context, tx *sql.Tx, p, conversation, userSeq int64, system, userData string, budget int, v2 bool, h historySelection) ([]byte, string, error) {
+func prepareMessages(ctx context.Context, tx *sql.Tx, p, conversation, userSeq int64, system, userData string, budget int, v2 bool, h historySelection, doc ...bool) ([]byte, string, error) {
+	document := len(doc) > 0 && doc[0]
 	msgs := []agentruntime.Message{{Role: "system", Content: system}}
 	var through int64
 	if h.local != nil {
@@ -33,7 +34,7 @@ func prepareMessages(ctx context.Context, tx *sql.Tx, p, conversation, userSeq i
 		}
 		if sourceData != "" {
 			// Historical citation numbers resolve against that turn's fixed source list.
-			msgs, err = appendSourceData(msgs, sourceData, v2)
+			msgs, err = appendTurnSources(msgs, sourceData, v2, document, "historical")
 			if err != nil {
 				rows.Close()
 				return nil, "", err
@@ -50,7 +51,7 @@ func prepareMessages(ctx context.Context, tx *sql.Tx, p, conversation, userSeq i
 		msgs = append(msgs, *h.imported)
 	}
 	if userData != "" {
-		msgs, err = appendSourceData(msgs, userData, v2)
+		msgs, err = appendTurnSources(msgs, userData, v2, document, "current")
 		if err != nil {
 			return nil, "", err
 		}
@@ -83,4 +84,31 @@ func appendSourceData(messages []agentruntime.Message, data string, v2 bool) ([]
 		messages = append(messages, agentruntime.Message{Role: "user", Content: string(source)})
 	}
 	return messages, nil
+}
+
+func appendTurnSources(msgs []agentruntime.Message, data string, v2, document bool, scope string) ([]agentruntime.Message, error) {
+	if !document {
+		return appendSourceData(msgs, data, v2)
+	}
+	var pins []citation
+	if err := json.Unmarshal([]byte(data), &pins); err != nil {
+		return nil, err
+	}
+	for _, src := range pins {
+		var index int
+		if scope == "current" {
+			index = src.Citation
+		}
+		raw, err := json.Marshal(struct {
+			Scope    string `json:"source_scope"`
+			Citation int    `json:"citation_index,omitempty"`
+			Title    string `json:"title"`
+			Content  string `json:"content"`
+		}{scope, index, src.Name, src.Content})
+		if err != nil {
+			return nil, err
+		}
+		msgs = append(msgs, agentruntime.Message{Role: "user", Content: string(raw)})
+	}
+	return msgs, nil
 }

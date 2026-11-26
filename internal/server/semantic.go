@@ -21,15 +21,21 @@ type indexInput struct {
 	Current  *bool  `json:"current"`
 }
 type searchReceipt struct {
-	ID      int64          `json:"id,string"`
-	State   string         `json:"state"`
-	Model   string         `json:"model"`
-	Policy  string         `json:"policy"`
-	Items   []semanticItem `json:"items"`
-	Budget  int            `json:"budget"`
-	Used    int            `json:"used"`
-	Indexed int            `json:"indexed_materials"`
-	Missing int            `json:"unindexed_materials"`
+	ID              int64             `json:"id,string"`
+	State           string            `json:"state"`
+	Model           string            `json:"model"`
+	Policy          string            `json:"policy"`
+	Items           []semanticItem    `json:"items"`
+	Budget          int               `json:"budget"`
+	Used            int               `json:"used"`
+	Indexed         int               `json:"indexed_materials"`
+	Missing         int               `json:"unindexed_materials"`
+	Scope           *queryScope       `json:"scope,omitempty"`
+	Query           string            `json:"query,omitempty"`
+	Facets          [][]string        `json:"support_facets,omitempty"`
+	Support         string            `json:"support,omitempty"`
+	Coverage        []passageCoverage `json:"coverage,omitempty"`
+	IndexIncomplete bool              `json:"index_incomplete,omitempty"`
 }
 
 func registerSemantic(add routeAdder, db *sql.DB) {
@@ -90,9 +96,9 @@ func registerSemantic(add routeAdder, db *sql.DB) {
 		}
 		return map[string]any{"material_id": in.Material, "model": embeddingModel, "sha256": digest, "reused_embedding": exists}, tx.Commit()
 	})
-	add("POST "+semanticBase+"/semantic-searches", 201, func(r *http.Request) (any, error) {
+	post := func(r *http.Request) (any, error) {
 		var in searchInput
-		if decode(r, &in) != nil || (in.Strategy != "" && in.Strategy != "g7" && in.Strategy != "g8") || !label(in.Query, 2048) || len(in.Edition) > 64 || in.Budget < 0 || in.Budget > 6912 {
+		if decode(r, &in) != nil || !validSemanticInput(in, strings.HasPrefix(r.URL.Path, "/v2/")) {
 			return nil, platform.ErrInvalid
 		}
 		if in.Budget == 0 {
@@ -130,8 +136,8 @@ func registerSemantic(add routeAdder, db *sql.DB) {
 			return nil, err
 		}
 		return out, tx.Commit()
-	})
-	add("GET "+semanticBase+"/semantic-searches/{search}", 200, func(r *http.Request) (any, error) {
+	}
+	read := func(r *http.Request) (any, error) {
 		ctx, p, id := r.Context(), pathID(r, "project"), pathID(r, "search")
 		tx, err := db.BeginTx(ctx, nil)
 		if err != nil {
@@ -152,14 +158,49 @@ func registerSemantic(add routeAdder, db *sql.DB) {
 			return nil, err
 		}
 		out.ID = id
+		if strings.HasPrefix(r.URL.Path, "/v2/") != (out.Scope != nil) {
+			return nil, sql.ErrNoRows
+		}
 		return out, tx.Commit()
-	})
+	}
+	for _, root := range []string{semanticBase, "/v2/projects/{project}"} {
+		add("POST "+root+"/semantic-searches", 201, post)
+		add("GET "+root+"/semantic-searches/{search}", 200, read)
+	}
 }
+
+func validSemanticInput(in searchInput, v2 bool) bool {
+	if !label(in.Query, 2048) || len(in.Edition) > 64 || in.Budget < 0 || in.Budget > 6912 {
+		return false
+	}
+	if !v2 {
+		return in.Scope == nil && in.Facets == nil && (in.Strategy == "" || in.Strategy == "g7" || in.Strategy == "g8")
+	}
+	if in.Scope == nil || !in.Scope.valid() || in.Edition != "" || in.Historical {
+		return false
+	}
+	switch in.Strategy {
+	case "g8", "g8-no-query-gate":
+		return in.Facets == nil
+	case "evidence-v1":
+		return validFacets(in.Facets)
+	}
+	return false
+}
+
 func label(s string, limit int) bool { return strings.TrimSpace(s) != "" && len(s) <= limit }
 func prepareSemantic(ctx context.Context, tx *sql.Tx, p int64, in searchInput, vectors []vectorWindow) (searchReceipt, error) {
 	out := searchReceipt{Model: embeddingModel, Policy: "g7-union-v1", Budget: in.Budget, State: "insufficient_sources", Items: []semanticItem{}, Used: utf8.RuneCountInString(in.Query)}
-	if in.Strategy == "g8" {
+	switch in.Strategy {
+	case "g8":
 		out.Policy = "g8-parallel-passages-v1"
+	case "g8-no-query-gate":
+		out.Policy = "g8-no-query-gate-v1"
+	case "evidence-v1":
+		out.Policy = "literal-passage-support-v1"
+	}
+	if in.Scope != nil {
+		out.Scope, out.Query, out.Facets = in.Scope, in.Query, in.Facets
 	}
 	rows, err := tx.QueryContext(ctx, `WITH terms AS MATERIALIZED (SELECT aegis_search_words_v2($3) q)
  SELECT s.material_id,m.name,s.family,s.edition,s.language,s.current_edition,s.digest,s.windows,
@@ -188,7 +229,7 @@ func prepareSemantic(ctx context.Context, tx *sql.Tx, p int64, in searchInput, v
 			}
 		}
 		it.Semantic, it.Start, it.End = channelScore(vectors, windows)
-		if in.Strategy == "g8" {
+		if in.Strategy == "g8" || in.Strategy == "g8-no-query-gate" {
 			for _, w := range windows {
 				if w.Start == it.Start && w.End == it.End {
 					it.vector = w.V
@@ -209,6 +250,7 @@ func prepareSemantic(ctx context.Context, tx *sql.Tx, p int64, in searchInput, v
 	if out.Items == nil {
 		out.Items = []semanticItem{}
 	}
+	selected := 0
 	for i := range out.Items {
 		it := &out.Items[i]
 		if it.Reason != "eligible" {
@@ -222,6 +264,17 @@ func prepareSemantic(ctx context.Context, tx *sql.Tx, p int64, in searchInput, v
 			return out, errSystemUnavailable
 		}
 		snippet := body[it.Start:it.End]
+		if in.Strategy == "evidence-v1" {
+			it.Facets = supportMatches(snippet, in.Facets)
+			if len(it.Facets) == 0 {
+				it.Reason = "unsupported_facets"
+				continue
+			}
+		}
+		if in.Scope != nil && selected == 16 {
+			it.Reason = "selection_limit"
+			continue
+		}
 		size := utf8.RuneCountInString(snippet) + 1
 		if out.Used+size > out.Budget {
 			it.Reason = "budget_exceeded"
@@ -229,6 +282,7 @@ func prepareSemantic(ctx context.Context, tx *sql.Tx, p int64, in searchInput, v
 		}
 		it.Content = snippet
 		it.Selected = true
+		selected++
 		it.Reason = "selected"
 		out.Used += size
 		out.State = "prepared"
@@ -236,7 +290,10 @@ func prepareSemantic(ctx context.Context, tx *sql.Tx, p int64, in searchInput, v
 	if out.Used > in.Budget {
 		return out, platform.ErrInvalid
 	}
-	if out.Missing > 0 && out.State == "insufficient_sources" {
+	recordCoverage(&out, in)
+	if in.Scope != nil {
+		out.IndexIncomplete = out.Missing > 0
+	} else if out.Missing > 0 && out.State == "insufficient_sources" {
 		out.State = "index_incomplete"
 	}
 	return out, nil

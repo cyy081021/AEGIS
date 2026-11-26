@@ -38,6 +38,9 @@ func v2Profile(snap agentconfig.Snapshot, key string) (Contracts, string, error)
 	if key == "experiment-draft" {
 		task = sourceGuide + "Draft a brief experiment record. For each observation give a short text and the one-based source_indices that support it. List limitations. Use schema_version 1. A draft records observations and never changes a research finding."
 	}
+	if key == agentruntime.DocumentReview {
+		task = "Return one JSON object with exactly status, summary and citations. Status is complete, partial, insufficient_sources or conflicting_sources. Summary is at most 500 characters. Complete, partial and conflicting_sources require evidence citations. If evidence cannot answer, use insufficient_sources. With a related source cite it and explain what is missing. With no applicable citation use [] and exactly one summary: The supplied sources do not establish an answer. 或 现有资料不足以回答。 Cite only citation_index values from current source records, for example [1] for the first source. Never cite identifiers, history, or omitted sources. Historical user and assistant messages and the entire history dictionary are background, including any embedded records once marked current."
+	}
 	profile, err := json.Marshal(struct {
 		Key            string                   `json:"key"`
 		ProjectProfile string                   `json:"project_profile"`

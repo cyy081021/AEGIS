@@ -165,7 +165,7 @@ func (s Store) prepareTurn(ctx context.Context, tx *sql.Tx, p, conv, seq int64, 
 			return result, e
 		}
 		result.plan = string(planJSON)
-		result.messages, result.inputHash, e = prepareMessages(ctx, tx, p, conv, seq, b.System, result.data, 2<<20, true, h)
+		result.messages, result.inputHash, e = prepareMessages(ctx, tx, p, conv, seq, b.System, result.data, 2<<20, true, h, b.Document)
 		if e != nil {
 			return result, platform.ErrInvalid
 		}
