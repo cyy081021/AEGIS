@@ -1,0 +1,19 @@
+{
+  "fixture": {
+    "files": {
+      "families.txt": "867b8668ccac9332fd1c7fc42c11707b9fbf79fcbffc118222e0aa3405b41881",
+      "documents.json": "e2ba8bb0cdb4ad9a2e9fe58786a2241ce4592c061b55b11e36306e686af67f85",
+      "questions.json": "7caf9b4eb2f69af9e687843d4006b6e4137e8e5606b12dcd0cc39a0e0e37eed8",
+      "gold.json": "ec721bf3f2444af849a6125ced3777f297d2d6e8212779bf188ecaa049ebc411"
+    },
+    "families": 48,
+    "projects": 12,
+    "documents": 192,
+    "queries": 240,
+    "source_positions": 240
+  },
+  "os": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.43",
+  "go": "go version go1.26.8 linux/amd64",
+  "postgres": "18.6 (Ubuntu 18.6-0ubuntu0.26.04.1)",
+  "engine": "Production v2 HTTP on temporary local PostgreSQL with pinned MiniLM"
+}

@@ -319,12 +319,42 @@ def evaluate(folder, raw, out):
                                   bootstrap_replicates=REPLICATES, scope_violations=0, budget_violations=0))
 
 
+def compare_conditions(original, revised, out):
+    first = read(original / "per-question.json")
+    second = read(revised / "per-question.json")
+    projects = sorted({r["project"] for r in first[POLICIES[0]]})
+    rand = random.Random(SEED)
+    samples = [rand.choices(range(len(projects)), k=len(projects)) for _ in range(REPLICATES)]
+    result = {}
+    for policy in POLICIES:
+        before = {r["id"]: r for r in first[policy]}
+        after = {r["id"]: r for r in second[policy]}
+        assert set(before) == set(after)
+        for key in before:
+            assert all(before[key][f] == after[key][f] for f in ("required","lang","project","scope","type"))
+        metrics = {}
+        for label in ("overall","lang/en","lang/zh"):
+            a = strata(list(before.values()))[label]
+            b = strata(list(after.values()))[label]
+            old_counts = cluster_data(a,projects,"omission")
+            new_counts = cluster_data(b,projects,"omission")
+            old_boot = bootstrap(old_counts,samples)
+            new_boot = bootstrap(new_counts,samples)
+            old_rate = sum(n for n,d in old_counts) / sum(d for n,d in old_counts)
+            new_rate = sum(n for n,d in new_counts) / sum(d for n,d in new_counts)
+            metrics[label] = dict(delta=new_rate-old_rate,
+                                 paired_cluster95=quantiles([y-x for x,y in zip(old_boot,new_boot)]))
+        result[policy] = metrics
+    write(out, result)
+
+
 if __name__ == "__main__":
     parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("mode", choices=("build","run","score"))
+    parser.add_argument("mode", choices=("build","run","score","compare"))
     parser.add_argument("--fixtures", type=Path, default=FIXTURES)
     parser.add_argument("--raw", type=Path)
     parser.add_argument("--out", type=Path)
+    parser.add_argument("--reference", type=Path)
     args=parser.parse_args()
     if args.mode=="build":
         if (args.fixtures/"SEALED.json").exists():
@@ -332,6 +362,10 @@ if __name__ == "__main__":
         build(args.fixtures)
     elif not args.out or (args.mode=="score" and not args.raw):
         parser.error("provide --out and, for scoring, --raw")
+    elif args.mode=="compare":
+        if not args.raw or not args.reference:
+            parser.error("compare requires --reference and --raw scored directories")
+        compare_conditions(args.reference,args.raw,args.out)
     elif args.mode=="run":
         run_trial(args.fixtures,args.out)
     else:
