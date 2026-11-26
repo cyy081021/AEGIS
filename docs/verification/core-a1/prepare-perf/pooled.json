@@ -1,0 +1,57 @@
+{
+  "target": "prepare-only, 10000 materials; per-request POST through parsed receipt",
+  "policies": [
+    {
+      "policy": 1,
+      "requests": 900,
+      "failures": 0,
+      "p50_ms": 15.259123,
+      "p95_ms": 36.06155,
+      "p99_ms": 45.237337,
+      "throughput_qps": 132.4854448380571,
+      "peak_go_rss_mib": 20.24609375,
+      "peak_pg_tree_rss_mib": 495.85546875,
+      "pg_per_request": {
+        "sql_calls": 36.736666666666665,
+        "total_exec_time_ms": 4.175552840000003,
+        "shared_blks_hit": 1416.908888888889,
+        "shared_blks_read": 0.0
+      }
+    },
+    {
+      "policy": 2,
+      "requests": 900,
+      "failures": 0,
+      "p50_ms": 16.651086,
+      "p95_ms": 30.308704,
+      "p99_ms": 36.238128,
+      "throughput_qps": 147.1069456967269,
+      "peak_go_rss_mib": 20.38671875,
+      "peak_pg_tree_rss_mib": 487.65625,
+      "pg_per_request": {
+        "sql_calls": 28.866666666666667,
+        "total_exec_time_ms": 4.331741794444437,
+        "shared_blks_hit": 1770.54,
+        "shared_blks_read": 0.0
+      }
+    },
+    {
+      "policy": 3,
+      "requests": 900,
+      "failures": 0,
+      "p50_ms": 17.945854,
+      "p95_ms": 32.857775,
+      "p99_ms": 39.56478,
+      "throughput_qps": 136.55392993405658,
+      "peak_go_rss_mib": 20.3359375,
+      "peak_pg_tree_rss_mib": 502.05078125,
+      "pg_per_request": {
+        "sql_calls": 30.433333333333334,
+        "total_exec_time_ms": 5.267361055555555,
+        "shared_blks_hit": 1858.1144444444444,
+        "shared_blks_read": 0.0
+      }
+    }
+  ],
+  "method": "nearest-rank pooled latencies; requests / total cell wall time; maximum per-cell sampled RSS"
+}

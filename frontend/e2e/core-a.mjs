@@ -38,12 +38,15 @@ try {
   await page.getByText(new RegExp("复核 #" + fixture.review + "$")).first().waitFor();
   await capture("workflow-restored.png");
   await page.goto(url("context"));
-  await page.getByLabel("检索问题").fill("Atlas format");
+  await page.getByLabel("检索问题").fill("Atlas");
   await page.getByLabel("固定来源材料").selectOption([String(fixture.material)]);
   await click("准备并保存快照");
   await status("prepared");
   await page.getByText("查看来源摘录",{exact:true}).first().click();
   await page.getByText("Atlas 1.2 stores release notes as plain text.",{exact:true}).first().waitFor();
+  await page.getByText("相同正文的 2 个材料来源",{exact:true}).click();
+  await page.getByText("Archive mirror · material #"+fixture.alias,{exact:false}).waitFor();
+  await page.getByText("排序依据",{exact:true}).first().click();
   await capture("prepared-context.png");
   await page.reload();
   await status("prepared");

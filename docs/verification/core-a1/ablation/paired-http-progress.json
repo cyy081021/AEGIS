@@ -1,0 +1,69 @@
+{
+  "status": "measured",
+  "last_cell": {
+    "size": 10000,
+    "policy": 3,
+    "concurrency": 8,
+    "round": 3,
+    "request_count": 100,
+    "throughput_qps": 159.7317337478005,
+    "answerable": 88,
+    "recall_at_5_macro": 1.0,
+    "precision_at_5_macro": 0.2340909090909091,
+    "initial_candidate_recall_macro": 1.0,
+    "required_omitted": 0,
+    "required_units": 103,
+    "failed_http_or_read_requests": 0,
+    "alias_unmapped": 0,
+    "alias_digest_mismatches": 0,
+    "alias_excerpt_mismatches": 0,
+    "alias_wrong_versions": 0,
+    "alias_derived_digest_mismatches": 0,
+    "forbidden_cross_project_hits": 0,
+    "budget_violations": 0,
+    "grouped_duplicate_slots": 15,
+    "duplicate_aliases": 12382,
+    "duplicate_occupied_top5_slots": 15,
+    "latency_post_p95_ms": 31.864516,
+    "latency_post_p50_ms": 19.90006,
+    "latency_post_p99_ms": 35.194213,
+    "latency_post_plus_reads_p50_ms": 29.618028,
+    "latency_post_and_sources_p95_ms": 126.844241,
+    "latency_post_plus_reads_p99_ms": 162.976006,
+    "resource_metrics": {
+      "go_service": {
+        "peak_rss_bytes_sum": 20934656,
+        "proc_io_delta": {
+          "rchar": 1367184,
+          "wchar": 4376582,
+          "syscr": 16422,
+          "syscw": 8809,
+          "read_bytes": 0,
+          "write_bytes": 0
+        },
+        "rss_sum_note": "sum of visible process-tree VmRSS values; RSS may double-count shared pages"
+      },
+      "postgres_tree": {
+        "peak_rss_bytes_sum": 449396736,
+        "proc_io_delta": {
+          "rchar": 23512484,
+          "wchar": 7077888,
+          "syscr": 6917,
+          "syscw": 797,
+          "read_bytes": 0,
+          "write_bytes": 0
+        },
+        "rss_sum_note": "sum of visible process-tree VmRSS values; RSS may double-count shared pages"
+      }
+    },
+    "checkpoint": "p3-s10000-c8-r3.json.gz"
+  },
+  "completed_cells": 81,
+  "expected_cells": 81,
+  "completed_samples": 8100,
+  "expected_samples": 8100,
+  "completed_schedules_each_cell": 84,
+  "failures_recorded": 0,
+  "time_utc": "2026-11-26T04:24:43.283270+00:00",
+  "time_utc_finalized": "2026-11-26T04:26:21.272361+00:00"
+}

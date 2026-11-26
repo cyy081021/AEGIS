@@ -1,0 +1,31 @@
+Thu Nov 26 04:31:29 UTC 2026
+RUN python3 integration/core_a1_prepare_perf.py --with-sources
+C1 R1 P1 100 requests; errors=0
+C1 R1 P2 100 requests; errors=0
+C1 R1 P3 100 requests; errors=0
+C1 R2 P2 100 requests; errors=0
+C1 R2 P3 100 requests; errors=0
+C1 R2 P1 100 requests; errors=0
+C1 R3 P3 100 requests; errors=0
+C1 R3 P1 100 requests; errors=0
+C1 R3 P2 100 requests; errors=0
+C4 R1 P1 100 requests; errors=0
+C4 R1 P2 100 requests; errors=0
+C4 R1 P3 100 requests; errors=0
+C4 R2 P2 100 requests; errors=0
+C4 R2 P3 100 requests; errors=0
+C4 R2 P1 100 requests; errors=0
+C4 R3 P3 100 requests; errors=0
+C4 R3 P1 100 requests; errors=0
+C4 R3 P2 100 requests; errors=0
+C8 R1 P1 100 requests; errors=0
+C8 R1 P2 100 requests; errors=0
+C8 R1 P3 100 requests; errors=0
+C8 R2 P2 100 requests; errors=0
+C8 R2 P3 100 requests; errors=0
+C8 R2 P1 100 requests; errors=0
+C8 R3 P3 100 requests; errors=0
+C8 R3 P1 100 requests; errors=0
+C8 R3 P2 100 requests; errors=0
+PASS
+Thu Nov 26 04:32:13 UTC 2026

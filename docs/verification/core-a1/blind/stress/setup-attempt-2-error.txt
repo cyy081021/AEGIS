@@ -1,0 +1,6 @@
+Attempt 2, before any stress question was sent
+Command: same as setup-attempt-1-error.txt
+Exit status: 1
+Failure: graph edges in the stress corpus use human-stable labels such as `stress-current@3`; the normalized SQL fixture map uses generated numeric material IDs, so `by_gold[ref]` raised KeyError: 'stress-current@3'.
+Stage: fixture graph construction after materials were loaded; no stress question POST was sent. Temporary cluster/service exited with the failed run.
+Correction: resolve the fixture's source label and pinned logical edition first, then use the normalized ID/version pair for graph endpoints. A version mismatch now fails explicitly.

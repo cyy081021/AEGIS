@@ -1,0 +1,2 @@
+Supplemental LIVE HTTP attempt 2
+The complete 18-sample aggregate JSON.GZ and summary were written, including all three passed denial probes. Post-run per-sample export then raised KeyError: 'query_id'; the raw rows use `qid`. The aggregate HTTP evidence is intact. The exporter has been corrected and will produce separate per-query gzip files offline; no extra HTTP requests are needed for this correction.

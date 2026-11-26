@@ -1,0 +1,184 @@
+{
+  "schema": "core-a1-blind-stress-rescored-v1",
+  "status": "measured",
+  "dataset": "CORE-A1-BLIND-STRESS-1",
+  "production_freeze_sha": "0e68628fdfce713d83e7d94cb438852059d2e205",
+  "fixture_sha256": "aa69b132d51d91edeb76596a078fc0f72947cbf5c41a1ccc46480c09f4e6b7b2",
+  "gold_sha256": "725d86d931e54e634590bc00648e90915198c3e1546fc5592924727ff94291f6",
+  "source_raw_http_file": "live-http-summary.json.gz",
+  "source_raw_http_sha256": "7defdec1330a822c648e2845690261d170f1ce51377782c4af277e45a487df7a",
+  "rescored_raw_file": "live-http-rescored-summary.json.gz",
+  "rescored_raw_sha256": "8b24ca66d88e36ae01b429ce28c842de98e0171637e18d75ef8ccd16dc0ba169",
+  "separate_denominator": true,
+  "denials": [
+    {
+      "kind": "cross-project-source-reference",
+      "expected": 404,
+      "passed": true,
+      "http": {
+        "method": "POST",
+        "path": "/1/context-snapshots",
+        "request": {
+          "contract_version": 1,
+          "request_key": "stress-cross-project",
+          "query": "Atlas Sync 3.0 export",
+          "source_refs": [
+            {
+              "kind": "material",
+              "id": "5",
+              "sha256": "bc627e15051c1e3583d6c1b5d96e8deb941e7f02f98d7106642e75c42c5806b7"
+            }
+          ],
+          "purpose": "material_qa",
+          "retrieval_policy_version": 1,
+          "model_profile_ref": {
+            "key": "mock-doc",
+            "version": 1
+          }
+        },
+        "status": 404,
+        "response": {
+          "error": "Not Found",
+          "code": "not_found"
+        },
+        "response_body_utf8": "{\"error\":\"Not Found\",\"code\":\"not_found\"}\n",
+        "elapsed_ms": 7.228563,
+        "request_sha256": "701eb17e805574c5ad6dba49909faa7dc43034376c0e158544467336e1c541b5",
+        "response_sha256": "d216792d2d0c25b89cd72dcab37e508831893a39cef5f2fb3d205ed0ab4680b7"
+      }
+    },
+    {
+      "kind": "unauthorized-project-read",
+      "expected": 403,
+      "passed": true,
+      "http": {
+        "method": "GET",
+        "path": "/1",
+        "request": null,
+        "status": 403,
+        "response": {
+          "error": "Forbidden",
+          "code": "forbidden"
+        },
+        "response_body_utf8": "{\"error\":\"Forbidden\",\"code\":\"forbidden\"}\n",
+        "elapsed_ms": 4.857999,
+        "request_sha256": null,
+        "response_sha256": "839d452be323440e88e2df383f9fd9cfab0ecabb4c7ff84bc07b53a31c1c4742"
+      }
+    },
+    {
+      "kind": "cross-project-snapshot-read",
+      "expected": 404,
+      "passed": true,
+      "http": {
+        "method": "GET",
+        "path": "/2/context-snapshots/1",
+        "request": null,
+        "status": 404,
+        "response": {
+          "error": "Not Found",
+          "code": "not_found"
+        },
+        "response_body_utf8": "{\"error\":\"Not Found\",\"code\":\"not_found\"}\n",
+        "elapsed_ms": 3.876869,
+        "request_sha256": null,
+        "response_sha256": "d216792d2d0c25b89cd72dcab37e508831893a39cef5f2fb3d205ed0ab4680b7"
+      }
+    }
+  ],
+  "policy_summary": [
+    {
+      "policy": 1,
+      "sample_count": 6,
+      "failed_count": 0,
+      "answerable_questions": 4,
+      "required_units": 5,
+      "recall_at_5_macro": 0.0,
+      "recall_at_5_unit_weighted": 0.0,
+      "selected_recall_macro": 0.0,
+      "precision_at_5_macro": 0.0,
+      "required_omitted_from_selected": 5,
+      "source_hash_integrity": null,
+      "range_integrity": null,
+      "range_claim_count": 0,
+      "range_mismatches": 0,
+      "selected_gold_exact_interval_units": 0,
+      "selected_gold_full_interval_units": 0,
+      "selected_gold_partial_interval_units": 0,
+      "stale_candidate_questions": 0,
+      "stale_selected_questions": 0,
+      "unanswerable_empty_rate": 1,
+      "unanswerable_false_evidence": 0,
+      "alias_groups": 0,
+      "alias_page_integrity_groups": 0,
+      "alias_members_returned": 0,
+      "alias_members_expected": 0,
+      "p50_post_read_ms": 15.991396,
+      "p95_post_read_ms": 19.184561,
+      "p99_post_read_ms": 19.184561,
+      "throughput_qps": 65.67203235992878
+    },
+    {
+      "policy": 2,
+      "sample_count": 6,
+      "failed_count": 0,
+      "answerable_questions": 4,
+      "required_units": 5,
+      "recall_at_5_macro": 0.0,
+      "recall_at_5_unit_weighted": 0.0,
+      "selected_recall_macro": 0.0,
+      "precision_at_5_macro": 0.0,
+      "required_omitted_from_selected": 5,
+      "source_hash_integrity": null,
+      "range_integrity": null,
+      "range_claim_count": 0,
+      "range_mismatches": 0,
+      "selected_gold_exact_interval_units": 0,
+      "selected_gold_full_interval_units": 0,
+      "selected_gold_partial_interval_units": 0,
+      "stale_candidate_questions": 0,
+      "stale_selected_questions": 0,
+      "unanswerable_empty_rate": 1,
+      "unanswerable_false_evidence": 0,
+      "alias_groups": 0,
+      "alias_page_integrity_groups": 0,
+      "alias_members_returned": 0,
+      "alias_members_expected": 0,
+      "p50_post_read_ms": 12.930651999999998,
+      "p95_post_read_ms": 15.479758,
+      "p99_post_read_ms": 15.479758,
+      "throughput_qps": 75.5521131214619
+    },
+    {
+      "policy": 3,
+      "sample_count": 6,
+      "failed_count": 0,
+      "answerable_questions": 4,
+      "required_units": 5,
+      "recall_at_5_macro": 0.75,
+      "recall_at_5_unit_weighted": 0.6,
+      "selected_recall_macro": 0.75,
+      "precision_at_5_macro": 0.25,
+      "required_omitted_from_selected": 2,
+      "source_hash_integrity": 1.0,
+      "range_integrity": 1.0,
+      "range_claim_count": 16,
+      "range_mismatches": 0,
+      "selected_gold_exact_interval_units": 0,
+      "selected_gold_full_interval_units": 3,
+      "selected_gold_partial_interval_units": 0,
+      "stale_candidate_questions": 3,
+      "stale_selected_questions": 3,
+      "unanswerable_empty_rate": 1,
+      "unanswerable_false_evidence": 0,
+      "alias_groups": 3,
+      "alias_page_integrity_groups": 3,
+      "alias_members_returned": 9,
+      "alias_members_expected": 9,
+      "p50_post_read_ms": 18.919444,
+      "p95_post_read_ms": 22.989666,
+      "p99_post_read_ms": 22.989666,
+      "throughput_qps": 56.5087934981796
+    }
+  ]
+}

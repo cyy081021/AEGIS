@@ -1,0 +1,326 @@
+{
+  "schema": "core-a1-blind-rescored-v1",
+  "status": "measured",
+  "dataset": "CORE-A1-BLIND-1",
+  "production_freeze_sha": "0e68628fdfce713d83e7d94cb438852059d2e205",
+  "fixture_sha256": "8052913c65b5224ce3a895e019bae5211106341a8bbcc8d47a251a47a7886f7a",
+  "blind_corpus_sha256": "4c472deeca6e8332132fe5ffc8dce19392a55ffaae703f9368cc154394845a01",
+  "blind_gold_sha256": "c33b948c56c869240593d9e1625cf324f58a848957cd55440984967b157fa2d5",
+  "raw_http_file": "live-http-summary.json.gz",
+  "raw_http_sha256": "959ec1161d4ded260db9e8e67d805c91baa499040e2b5c671804c5298087c88f",
+  "rescored_raw_file": "live-http-rescored-summary.json.gz",
+  "rescored_raw_sha256": "ffb060c00de4c2b810c326aade062901fb6ca8ab3ee6f152b6e9fbeb7bcc8377",
+  "per_sample_raw_directory": "live-http-rescored-summary-samples",
+  "per_sample_count": 495,
+  "per_sample_index_sha256": "91160a568729687e6e9400f5dfc4d092e7f4a119448af3ca9791a6ff8387ef2a",
+  "scoring_note": "Ranking Recall@5 is calculated from the first five ranked groups; selected recall is reported separately. Range integrity denominators include only items with an actual content+byte-range claim. Gold evidence reports exact interval equality and selected full/partial interval coverage independently.",
+  "denials": [
+    {
+      "kind": "cross-project-source-reference",
+      "expected_status": 404,
+      "passed": true,
+      "http": {
+        "method": "POST",
+        "path": "/1/context-snapshots",
+        "request": {
+          "contract_version": 1,
+          "request_key": "cross-project-source-ref",
+          "query": "Lattice Notes 2025.4 offline queue",
+          "source_refs": [
+            {
+              "kind": "material",
+              "id": "31",
+              "sha256": "07dd848bf19a6f8a8f8acc52c3b67c5858b08b036591e5ea4fd611affde2d3a4"
+            }
+          ],
+          "purpose": "material_qa",
+          "retrieval_policy_version": 1,
+          "model_profile_ref": {
+            "key": "mock-doc",
+            "version": 1
+          }
+        },
+        "status": 404,
+        "response": {
+          "error": "Not Found",
+          "code": "not_found"
+        },
+        "response_body_utf8": "{\"error\":\"Not Found\",\"code\":\"not_found\"}\n",
+        "elapsed_ms": 5.596411,
+        "request_sha256": "1a3463ca9c60cad1ce92f3595d8d9fe388a6c9723871ec86c4f958f0ae629d99",
+        "response_sha256": "d216792d2d0c25b89cd72dcab37e508831893a39cef5f2fb3d205ed0ab4680b7"
+      }
+    },
+    {
+      "kind": "unauthorized",
+      "expected_status": 403,
+      "passed": true,
+      "http": {
+        "method": "GET",
+        "path": "/1",
+        "request": null,
+        "status": 403,
+        "response": {
+          "error": "Forbidden",
+          "code": "forbidden"
+        },
+        "response_body_utf8": "{\"error\":\"Forbidden\",\"code\":\"forbidden\"}\n",
+        "elapsed_ms": 3.651295,
+        "request_sha256": null,
+        "response_sha256": "839d452be323440e88e2df383f9fd9cfab0ecabb4c7ff84bc07b53a31c1c4742"
+      }
+    },
+    {
+      "kind": "unauthorized",
+      "expected_status": 403,
+      "passed": true,
+      "http": {
+        "method": "POST",
+        "path": "/1/context-snapshots",
+        "request": {
+          "contract_version": 1,
+          "request_key": "denied-outsider",
+          "query": "Lattice Notes offline queue",
+          "source_refs": [],
+          "purpose": "material_qa",
+          "retrieval_policy_version": 1,
+          "model_profile_ref": {
+            "key": "mock-doc",
+            "version": 1
+          }
+        },
+        "status": 403,
+        "response": {
+          "error": "Forbidden",
+          "code": "forbidden"
+        },
+        "response_body_utf8": "{\"error\":\"Forbidden\",\"code\":\"forbidden\"}\n",
+        "elapsed_ms": 3.661329,
+        "request_sha256": "698db0fe239cfda1bc9f2f2e35e0f6d9ef95463ac498d1ef6162ac276b4cb4ec",
+        "response_sha256": "839d452be323440e88e2df383f9fd9cfab0ecabb4c7ff84bc07b53a31c1c4742"
+      }
+    },
+    {
+      "kind": "cross-project-snapshot-read",
+      "expected_statuses": [
+        403,
+        404
+      ],
+      "passed": true,
+      "http": {
+        "method": "GET",
+        "path": "/2/context-snapshots/1",
+        "request": null,
+        "status": 404,
+        "response": {
+          "error": "Not Found",
+          "code": "not_found"
+        },
+        "response_body_utf8": "{\"error\":\"Not Found\",\"code\":\"not_found\"}\n",
+        "elapsed_ms": 4.142424,
+        "request_sha256": null,
+        "response_sha256": "d216792d2d0c25b89cd72dcab37e508831893a39cef5f2fb3d205ed0ab4680b7"
+      }
+    }
+  ],
+  "policy_summary": [
+    {
+      "policy": 1,
+      "samples": 165,
+      "failed_samples": 0,
+      "answerable_questions": 150,
+      "unanswerable_questions": 15,
+      "initial_recall_at_5": 0.21333333333333335,
+      "recall_at_5": 0.21333333333333335,
+      "selected_recall": 0.21333333333333335,
+      "precision_at_5": 0.04266666666666667,
+      "required_units": 150,
+      "required_omitted_from_selected": 118,
+      "retrieval_miss_units": 118,
+      "budget_omitted_units": 0,
+      "other_unselected_units": 0,
+      "source_hash_integrity": 1.0,
+      "range_claim_count": 64,
+      "range_integrity": 1.0,
+      "range_mismatch_count": 0,
+      "gold_exact_interval_questions": 0,
+      "gold_full_interval_coverage_questions": 32,
+      "gold_partial_interval_coverage_questions": 0,
+      "candidate_gold_exact_interval_count": 0,
+      "candidate_gold_full_interval_coverage_count": 32,
+      "candidate_gold_partial_interval_coverage_count": 0,
+      "stale_candidate_questions": 32,
+      "stale_selected_questions": 32,
+      "wrong_edition_candidate_questions": 32,
+      "wrong_edition_selected_questions": 32,
+      "noanswer_empty_rate": 1,
+      "noanswer_false_evidence": 0,
+      "duplicate_group_items": 0,
+      "duplicate_alias_occupancy": 0,
+      "alias_pages": 0,
+      "budget_violations": 0,
+      "p50_post_plus_get_ms": 12.646532,
+      "p95_post_plus_get_ms": 15.775683,
+      "p99_post_plus_get_ms": 32.671139,
+      "throughput_qps": 74.70127144905184,
+      "resources": {
+        "go_service": {
+          "peak_rss_bytes_sum": 18657280,
+          "proc_io_delta": {
+            "rchar": 798233,
+            "wchar": 1367173,
+            "syscr": 19083,
+            "syscw": 10245,
+            "read_bytes": 0,
+            "write_bytes": 0
+          },
+          "rss_sum_note": "sum of visible process-tree VmRSS values; RSS may double-count shared pages"
+        },
+        "postgres_tree": {
+          "peak_rss_bytes_sum": 124923904,
+          "proc_io_delta": {
+            "rchar": 58798,
+            "wchar": 4898816,
+            "syscr": 10,
+            "syscw": 553,
+            "read_bytes": 0,
+            "write_bytes": 0
+          },
+          "rss_sum_note": "sum of visible process-tree VmRSS values; RSS may double-count shared pages"
+        }
+      }
+    },
+    {
+      "policy": 2,
+      "samples": 165,
+      "failed_samples": 0,
+      "answerable_questions": 150,
+      "unanswerable_questions": 15,
+      "initial_recall_at_5": 0.21333333333333335,
+      "recall_at_5": 0.21333333333333335,
+      "selected_recall": 0.21333333333333335,
+      "precision_at_5": 0.04266666666666667,
+      "required_units": 150,
+      "required_omitted_from_selected": 118,
+      "retrieval_miss_units": 118,
+      "budget_omitted_units": 0,
+      "other_unselected_units": 0,
+      "source_hash_integrity": 1.0,
+      "range_claim_count": 64,
+      "range_integrity": 1.0,
+      "range_mismatch_count": 0,
+      "gold_exact_interval_questions": 0,
+      "gold_full_interval_coverage_questions": 32,
+      "gold_partial_interval_coverage_questions": 0,
+      "candidate_gold_exact_interval_count": 0,
+      "candidate_gold_full_interval_coverage_count": 32,
+      "candidate_gold_partial_interval_coverage_count": 0,
+      "stale_candidate_questions": 32,
+      "stale_selected_questions": 32,
+      "wrong_edition_candidate_questions": 32,
+      "wrong_edition_selected_questions": 32,
+      "noanswer_empty_rate": 1,
+      "noanswer_false_evidence": 0,
+      "duplicate_group_items": 0,
+      "duplicate_alias_occupancy": 0,
+      "alias_pages": 0,
+      "budget_violations": 0,
+      "p50_post_plus_get_ms": 13.233193,
+      "p95_post_plus_get_ms": 17.63166,
+      "p99_post_plus_get_ms": 28.934037000000004,
+      "throughput_qps": 71.29104769534096,
+      "resources": {
+        "go_service": {
+          "peak_rss_bytes_sum": 18923520,
+          "proc_io_delta": {
+            "rchar": 822940,
+            "wchar": 1555722,
+            "syscr": 19478,
+            "syscw": 10637,
+            "read_bytes": 0,
+            "write_bytes": 0
+          },
+          "rss_sum_note": "sum of visible process-tree VmRSS values; RSS may double-count shared pages"
+        },
+        "postgres_tree": {
+          "peak_rss_bytes_sum": 155672576,
+          "proc_io_delta": {
+            "rchar": 201009,
+            "wchar": 4841472,
+            "syscr": 57,
+            "syscw": 556,
+            "read_bytes": 0,
+            "write_bytes": 0
+          },
+          "rss_sum_note": "sum of visible process-tree VmRSS values; RSS may double-count shared pages"
+        }
+      }
+    },
+    {
+      "policy": 3,
+      "samples": 165,
+      "failed_samples": 0,
+      "answerable_questions": 150,
+      "unanswerable_questions": 15,
+      "initial_recall_at_5": 0.66,
+      "recall_at_5": 0.66,
+      "selected_recall": 0.66,
+      "precision_at_5": 0.132,
+      "required_units": 150,
+      "required_omitted_from_selected": 51,
+      "retrieval_miss_units": 51,
+      "budget_omitted_units": 0,
+      "other_unselected_units": 0,
+      "source_hash_integrity": 1.0,
+      "range_claim_count": 402,
+      "range_integrity": 1.0,
+      "range_mismatch_count": 0,
+      "gold_exact_interval_questions": 0,
+      "gold_full_interval_coverage_questions": 99,
+      "gold_partial_interval_coverage_questions": 0,
+      "candidate_gold_exact_interval_count": 0,
+      "candidate_gold_full_interval_coverage_count": 99,
+      "candidate_gold_partial_interval_coverage_count": 0,
+      "stale_candidate_questions": 99,
+      "stale_selected_questions": 99,
+      "wrong_edition_candidate_questions": 99,
+      "wrong_edition_selected_questions": 99,
+      "noanswer_empty_rate": 0.7333333333333333,
+      "noanswer_false_evidence": 4,
+      "duplicate_group_items": 0,
+      "duplicate_alias_occupancy": 0,
+      "alias_pages": 0,
+      "budget_violations": 0,
+      "p50_post_plus_get_ms": 15.066078000000001,
+      "p95_post_plus_get_ms": 37.668820000000004,
+      "p99_post_plus_get_ms": 41.458509,
+      "throughput_qps": 55.851786681003325,
+      "resources": {
+        "go_service": {
+          "peak_rss_bytes_sum": 19091456,
+          "proc_io_delta": {
+            "rchar": 2425114,
+            "wchar": 3290026,
+            "syscr": 29262,
+            "syscw": 15670,
+            "read_bytes": 0,
+            "write_bytes": 0
+          },
+          "rss_sum_note": "sum of visible process-tree VmRSS values; RSS may double-count shared pages"
+        },
+        "postgres_tree": {
+          "peak_rss_bytes_sum": 159399936,
+          "proc_io_delta": {
+            "rchar": 32768,
+            "wchar": 8355840,
+            "syscr": 4,
+            "syscw": 919,
+            "read_bytes": 0,
+            "write_bytes": 0
+          },
+          "rss_sum_note": "sum of visible process-tree VmRSS values; RSS may double-count shared pages"
+        }
+      }
+    }
+  ]
+}

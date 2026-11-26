@@ -1,0 +1,5 @@
+Thu Nov 26 01:32:10 UTC 2026
+RUN python3 integration/migration_core_a1.py
+{"old": "c9d36ba", "migration": "6->7", "v6_independent_restore": true, "failed_ddl_rolls_back_index_and_version": true, "old_snapshot_and_idempotency": true, "historical_hash_backfill": true, "v7_restored_aliases": 1, "paired_blob_sha256": "3e1c15a5d612afd9e952aabac3757ce9c10efed3a01727f83f279ce998e0b829"}
+PASS
+Thu Nov 26 01:32:43 UTC 2026

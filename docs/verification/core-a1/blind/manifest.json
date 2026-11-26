@@ -1,0 +1,35 @@
+{
+  "schema": 1,
+  "dataset": "CORE-A1-BLIND-1",
+  "authoring": "automated independently authored fictional software-manual fixtures; no human gold sign-off",
+  "generator": "integration/core_a1_blind_corpus.py",
+  "generator_sha256": "4b5c011e81943511c370d5314ad66185e88871c34dfea52666ab06b2e6dccae4",
+  "fixture_file": "core-a1-blind-fixtures.json",
+  "fixture_file_sha256": "8052913c65b5224ce3a895e019bae5211106341a8bbcc8d47a251a47a7886f7a",
+  "dev": {
+    "families": 3,
+    "answerable_questions": 30,
+    "unanswerable_questions": 0
+  },
+  "blind": {
+    "families": 15,
+    "answerable_questions": 150,
+    "unanswerable_questions": 15,
+    "question_count": 165,
+    "corpus_sha256": "4c472deeca6e8332132fe5ffc8dce19392a55ffaae703f9368cc154394845a01",
+    "gold_sha256": "c33b948c56c869240593d9e1625cf324f58a848957cd55440984967b157fa2d5",
+    "family_holdout": true,
+    "full_natural_language_en_zh": true
+  },
+  "gold_contract": "Source IDs and fixed versions are canonical; accepted ranges are half-open UTF-8 byte offsets into exact source text; accepted bytes are separately hashed.",
+  "metrics_contract": {
+    "k": 5,
+    "recall_denominator": "unique required source-version units per answerable question",
+    "precision_denominator": 5,
+    "unanswerable_success": "no returned source asserted as answer evidence",
+    "omission": "required source-version unit absent from final selected items",
+    "latency": "per HTTP POST plus item GET; report p50/p95 and throughput"
+  },
+  "freeze_only": true,
+  "no_evaluation_performed": true
+}

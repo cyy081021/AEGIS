@@ -16,3 +16,10 @@ docs/verification/core-a/**/*.log -text -whitespace
 docs/verification/core-a/**/*.png binary
 docs/verification/core-a/**/*.gz binary
 integration/context_core_a_benchmark*.py text eol=lf
+
+# Retain frozen fixtures, wire measurements and their manifests byte-for-byte.
+docs/verification/core-a1/**/*.json -text whitespace=trailing-space,cr-at-eol
+docs/verification/core-a1/**/*.log -text -whitespace
+docs/verification/core-a1/**/*.gz binary
+docs/verification/core-a1/**/*.png binary
+integration/core_a1*.py text eol=lf

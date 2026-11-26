@@ -1,0 +1,6 @@
+Attempt 1, before any blinded query was sent
+Command: wsl -d Ubuntu -- bash ../../work/core-a-env.sh python3 -u integration/core_a1_blind_eval.py --out docs/verification/core-a1/blind/live-http-summary.json --production-freeze-sha 0e68628fdfce713d83e7d94cb438852059d2e205
+Exit status: 1
+Failure: fixture-loader attempted int(psql_output) for an INSERT ... RETURNING id command. The psql output was '1\nINSERT 0 1', raising ValueError: invalid literal for int() with base 10: '1\nINSERT 0 1'.
+Stage: temporary PostgreSQL and Go HTTP service started; blind project/material/graph fixtures were being loaded. No blind query POST had been sent. The temporary cluster/service exited with the failed run.
+Correction: parse the first output line for returned artifact and graph-node IDs. The frozen corpus files were not changed.

@@ -1,0 +1,6 @@
+Attempt 1, before any stress question was sent
+Command: wsl -d Ubuntu -- bash ../../work/core-a-env.sh python3 -u integration/core_a1_blind_stress.py --out docs/verification/core-a1/blind/stress/live-http-summary.json --production-freeze-sha 0e68628fdfce713d83e7d94cb438852059d2e205
+Exit status: 1
+Failure: `load_stress` received documents already normalized by `primary.normalize`, then attempted to read the original `text` property and raised KeyError: 'text'.
+Stage: temporary PostgreSQL and Go HTTP service started, but failure occurred during local project fixture loading. No stress query POST was sent. Temporary cluster/service exited with the failed run.
+Correction: pass the frozen raw corpus documents and edges into `load_stress`; retain normalized copies only for scoring.

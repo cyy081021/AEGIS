@@ -1,0 +1,148 @@
+{
+  "schema": "core-a1-blind-stress-http-v1",
+  "dataset": "CORE-A1-BLIND-STRESS-1",
+  "production_freeze_sha": "0e68628fdfce713d83e7d94cb438852059d2e205",
+  "created_at_utc": "2026-11-26T04:31:06.313605+00:00",
+  "question_order": [
+    "stress-01-en",
+    "stress-02-zh",
+    "stress-03-en",
+    "stress-04-en",
+    "stress-05-en",
+    "stress-06-zh"
+  ],
+  "separate_denominator": true,
+  "fixtures_identical_across_policies": true,
+  "policies": {
+    "1": "G0",
+    "2": "G1",
+    "3": "G2"
+  },
+  "denials": [
+    {
+      "kind": "cross-project-source-reference",
+      "expected": 404,
+      "passed": true,
+      "http": {
+        "method": "POST",
+        "path": "/1/context-snapshots",
+        "request": {
+          "contract_version": 1,
+          "request_key": "stress-cross-project",
+          "query": "Atlas Sync 3.0 export",
+          "source_refs": [
+            {
+              "kind": "material",
+              "id": "5",
+              "sha256": "bc627e15051c1e3583d6c1b5d96e8deb941e7f02f98d7106642e75c42c5806b7"
+            }
+          ],
+          "purpose": "material_qa",
+          "retrieval_policy_version": 1,
+          "model_profile_ref": {
+            "key": "mock-doc",
+            "version": 1
+          }
+        },
+        "status": 404,
+        "response": {
+          "error": "Not Found",
+          "code": "not_found"
+        },
+        "response_body_utf8": "{\"error\":\"Not Found\",\"code\":\"not_found\"}\n",
+        "elapsed_ms": 7.228563,
+        "request_sha256": "701eb17e805574c5ad6dba49909faa7dc43034376c0e158544467336e1c541b5",
+        "response_sha256": "d216792d2d0c25b89cd72dcab37e508831893a39cef5f2fb3d205ed0ab4680b7"
+      }
+    },
+    {
+      "kind": "unauthorized-project-read",
+      "expected": 403,
+      "passed": true,
+      "http": {
+        "method": "GET",
+        "path": "/1",
+        "request": null,
+        "status": 403,
+        "response": {
+          "error": "Forbidden",
+          "code": "forbidden"
+        },
+        "response_body_utf8": "{\"error\":\"Forbidden\",\"code\":\"forbidden\"}\n",
+        "elapsed_ms": 4.857999,
+        "request_sha256": null,
+        "response_sha256": "839d452be323440e88e2df383f9fd9cfab0ecabb4c7ff84bc07b53a31c1c4742"
+      }
+    },
+    {
+      "kind": "cross-project-snapshot-read",
+      "expected": 404,
+      "passed": true,
+      "http": {
+        "method": "GET",
+        "path": "/2/context-snapshots/1",
+        "request": null,
+        "status": 404,
+        "response": {
+          "error": "Not Found",
+          "code": "not_found"
+        },
+        "response_body_utf8": "{\"error\":\"Not Found\",\"code\":\"not_found\"}\n",
+        "elapsed_ms": 3.876869,
+        "request_sha256": null,
+        "response_sha256": "d216792d2d0c25b89cd72dcab37e508831893a39cef5f2fb3d205ed0ab4680b7"
+      }
+    }
+  ],
+  "postgres": "18.6 (Ubuntu 18.6-0ubuntu0.26.04.1)",
+  "fixture": {
+    "project": "1",
+    "materials": 5,
+    "aliases": 3,
+    "beta_project": "2"
+  },
+  "policy_wall_seconds": {
+    "1": 0.09136309300001244,
+    "2": 0.07941538299999706,
+    "3": 0.10617816499998867
+  },
+  "policy_summary": [
+    {
+      "policy": 1,
+      "samples": 6,
+      "wall_seconds": 0.09136309300001244,
+      "recall_at_5_macro": 0.0,
+      "alias_pages": 0,
+      "duplicate_groups": 0,
+      "stale_selected_questions": 0,
+      "unanswerable_false_evidence": 0
+    },
+    {
+      "policy": 2,
+      "samples": 6,
+      "wall_seconds": 0.07941538299999706,
+      "recall_at_5_macro": 0.0,
+      "alias_pages": 0,
+      "duplicate_groups": 0,
+      "stale_selected_questions": 0,
+      "unanswerable_false_evidence": 0
+    },
+    {
+      "policy": 3,
+      "samples": 6,
+      "wall_seconds": 0.10617816499998867,
+      "recall_at_5_macro": 0.0,
+      "alias_pages": 3,
+      "duplicate_groups": 3,
+      "stale_selected_questions": 3,
+      "unanswerable_false_evidence": 0
+    }
+  ],
+  "denial_failures": 0,
+  "failed_samples": 0,
+  "status": "measured",
+  "raw_file": "live-http-summary.json.gz",
+  "raw_sha256": "7defdec1330a822c648e2845690261d170f1ce51377782c4af277e45a487df7a",
+  "fixture_sha256": "aa69b132d51d91edeb76596a078fc0f72947cbf5c41a1ccc46480c09f4e6b7b2",
+  "gold_sha256": "725d86d931e54e634590bc00648e90915198c3e1546fc5592924727ff94291f6"
+}

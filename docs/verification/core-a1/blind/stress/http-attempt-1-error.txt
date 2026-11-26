@@ -1,0 +1,5 @@
+Supplemental LIVE HTTP attempt 1
+Command: wsl -d Ubuntu -- bash ../../work/core-a-env.sh python3 -u integration/core_a1_blind_stress.py --out docs/verification/core-a1/blind/stress/live-http-summary.json --production-freeze-sha 0e68628fdfce713d83e7d94cb438852059d2e205
+Exit status: 1
+Observed: all three policy loops were reached and completed six question calls each (18 query attempts total). The final cross-project snapshot probe failed in the harness with KeyError: 'snapshot_id'; the successful sample schema stores the receipt ID under `receipt.id`.
+Evidence limitation: the process had not yet written the result gzip or per-sample files, so those 18 transient response records were not durably captured. Do not count this as a measured result. The corrected run checkpoints each policy before subsequent probes and uses `receipt.id`.

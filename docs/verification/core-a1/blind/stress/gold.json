@@ -1,0 +1,131 @@
+[
+  {
+    "answerable": true,
+    "family": "Atlas Sync",
+    "gold": [
+      {
+        "accepted_bytes_sha256": [
+          "9630a79508e3b22c42a5e866fe09e7d32c782e949451680672ea0450a9892e87"
+        ],
+        "byte_ranges": [
+          [
+            134,
+            207
+          ]
+        ],
+        "source_id": "stress-current",
+        "version": 3
+      }
+    ],
+    "language": "en",
+    "project": "stress-alpha",
+    "qid": "stress-01-en",
+    "question": "In the Atlas Sync 3.0 handbook, what is the supported maximum number of records in one export package?",
+    "split": "stress"
+  },
+  {
+    "answerable": true,
+    "family": "Atlas Sync",
+    "gold": [
+      {
+        "accepted_bytes_sha256": [
+          "9630a79508e3b22c42a5e866fe09e7d32c782e949451680672ea0450a9892e87"
+        ],
+        "byte_ranges": [
+          [
+            134,
+            207
+          ]
+        ],
+        "source_id": "stress-current",
+        "version": 3
+      },
+      {
+        "accepted_bytes_sha256": [
+          "9e13aba29e8ab6d65b5c456a4ab59b1eb49e20b78bb4ac48ae6f03463866a827"
+        ],
+        "byte_ranges": [
+          [
+            134,
+            209
+          ]
+        ],
+        "source_id": "stress-prior",
+        "version": 2
+      }
+    ],
+    "language": "zh",
+    "project": "stress-alpha",
+    "qid": "stress-02-zh",
+    "question": "Atlas Sync 3.0 每个导出包最多支持多少条记录？旧版的 40 条限制还适用吗？",
+    "split": "stress"
+  },
+  {
+    "answerable": true,
+    "family": "Atlas Sync",
+    "gold": [
+      {
+        "accepted_bytes_sha256": [
+          "4f812c494c987bf5e747c32bd7582dcd3688a6fa2c352b7626fb21dec0d3ebd5"
+        ],
+        "byte_ranges": [
+          [
+            51,
+            92
+          ]
+        ],
+        "source_id": "stress-current",
+        "version": 3
+      }
+    ],
+    "language": "en",
+    "project": "stress-alpha",
+    "qid": "stress-03-en",
+    "question": "Which exact directory path does the Atlas Sync 3.0 handbook name for shared imports?",
+    "split": "stress"
+  },
+  {
+    "answerable": true,
+    "family": "Atlas Sync",
+    "gold": [
+      {
+        "accepted_bytes_sha256": [
+          "9e13aba29e8ab6d65b5c456a4ab59b1eb49e20b78bb4ac48ae6f03463866a827"
+        ],
+        "byte_ranges": [
+          [
+            134,
+            209
+          ]
+        ],
+        "source_id": "stress-prior",
+        "version": 2
+      }
+    ],
+    "language": "en",
+    "project": "stress-alpha",
+    "qid": "stress-04-en",
+    "question": "What export cap did the archived Atlas Sync edition 2.0 specify?",
+    "split": "stress"
+  },
+  {
+    "answerable": false,
+    "family": "Atlas Sync",
+    "gold": [],
+    "language": "en",
+    "project": "stress-alpha",
+    "qid": "stress-05-en",
+    "question": "Which customer-managed encryption key does Atlas Sync 3.0 use for export packages?",
+    "split": "stress"
+  },
+  {
+    "answerable": false,
+    "family": "Atlas Sync",
+    "gold": [],
+    "language": "zh",
+    "project": "stress-alpha",
+    "qid": "stress-06-zh",
+    "question": "Atlas Sync 3.0 是否默认把导出记录保存在新加坡区域？",
+    "split": "stress"
+  }
+]

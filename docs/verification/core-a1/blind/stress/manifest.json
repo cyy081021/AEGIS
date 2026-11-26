@@ -1,0 +1,27 @@
+{
+  "schema": 1,
+  "dataset": "CORE-A1-BLIND-STRESS-1",
+  "independent_of": "CORE-A1-BLIND-1",
+  "authoring": "small self-authored fictional manuals; automated gold, no human sign-off",
+  "corpus_file": "corpus.json",
+  "corpus_file_sha256": "aa69b132d51d91edeb76596a078fc0f72947cbf5c41a1ccc46480c09f4e6b7b2",
+  "gold_file": "gold.json",
+  "gold_file_sha256": "725d86d931e54e634590bc00648e90915198c3e1546fc5592924727ff94291f6",
+  "corpus_sha256": "bd777d4fb86de7c51b0498b1c9d910ccd313ad1a7b47b589328569079937d543",
+  "gold_sha256": "451803b53f23b4f09bbdea7add33c99c659ab929947fa363475170f9f2dabfa7",
+  "families": 1,
+  "answerable_questions": 4,
+  "unanswerable_questions": 2,
+  "question_count": 6,
+  "coverage": [
+    "identical current-version material aliases and G1/G2 source pagination",
+    "directory paths included in source text",
+    "explicit v3-v2 contradictory values with a fixed supersedes edge",
+    "edition-pinned older-version question",
+    "separate-project same-title decoy",
+    "unanswerable and permission/cross-project probes"
+  ],
+  "denominator": "This six-question stress set is reported separately; it is not pooled with the 165-question primary set.",
+  "gold_contract": "Canonical source/version plus half-open UTF-8 byte ranges and SHA-256 of each acceptable line.",
+  "no_evaluation_performed": true
+}

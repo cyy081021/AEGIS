@@ -1,0 +1,72 @@
+{
+  "documents": [
+    {
+      "active": true,
+      "directory": "/manuals/shared/team-import/current",
+      "edition": "3.0",
+      "family": "Atlas Sync",
+      "kind": "current",
+      "name": "Atlas Sync Manual",
+      "project": "stress-alpha",
+      "source_id": "stress-current",
+      "text": "Atlas Sync Administration Handbook — Release 3.0\nFolder path: /manuals/shared/team-import/\nProduct: Atlas Sync. Fixed edition: 3.0.\nExport cap: 128 records per package. This is the current supported limit.\nThe earlier 40-record statement belongs only to edition 2.0 and is explicitly superseded.\nDirectory note: shared imports are stored under /manuals/shared/team-import/.\n中文说明：3.0 版每个导出包最多包含 128 条记录。\n中文修订：此前 2.0 版的 40 条上限已被本版明确取代。\n",
+      "version": 3
+    },
+    {
+      "active": false,
+      "directory": "/manuals/shared/team-import/archive",
+      "edition": "2.0",
+      "family": "Atlas Sync",
+      "kind": "historical",
+      "name": "Atlas Sync Manual",
+      "project": "stress-alpha",
+      "source_id": "stress-prior",
+      "text": "Atlas Sync Administration Handbook — Release 2.0\nFolder path: /manuals/shared/team-import/\nProduct: Atlas Sync. Fixed edition: 2.0.\nExport cap: 40 records per package. This value applies to edition 2.0 only.\nStatus: superseded by the 3.0 administration handbook.\n中文说明：2.0 版每个导出包最多包含 40 条记录。\n",
+      "version": 2
+    },
+    {
+      "active": true,
+      "directory": "/manuals/shared/team-import/mirror-a",
+      "edition": "3.0",
+      "family": "Atlas Sync",
+      "kind": "duplicate-copy",
+      "name": "Atlas Sync Manual",
+      "project": "stress-alpha",
+      "source_id": "stress-copy-a",
+      "text": "Atlas Sync Administration Handbook — Release 3.0\nFolder path: /manuals/shared/team-import/\nProduct: Atlas Sync. Fixed edition: 3.0.\nExport cap: 128 records per package. This is the current supported limit.\nThe earlier 40-record statement belongs only to edition 2.0 and is explicitly superseded.\nDirectory note: shared imports are stored under /manuals/shared/team-import/.\n中文说明：3.0 版每个导出包最多包含 128 条记录。\n中文修订：此前 2.0 版的 40 条上限已被本版明确取代。\n",
+      "version": 3
+    },
+    {
+      "active": true,
+      "directory": "/manuals/shared/team-import/mirror-b",
+      "edition": "3.0",
+      "family": "Atlas Sync",
+      "kind": "duplicate-copy",
+      "name": "Atlas Sync Manual",
+      "project": "stress-alpha",
+      "source_id": "stress-copy-b",
+      "text": "Atlas Sync Administration Handbook — Release 3.0\nFolder path: /manuals/shared/team-import/\nProduct: Atlas Sync. Fixed edition: 3.0.\nExport cap: 128 records per package. This is the current supported limit.\nThe earlier 40-record statement belongs only to edition 2.0 and is explicitly superseded.\nDirectory note: shared imports are stored under /manuals/shared/team-import/.\n中文说明：3.0 版每个导出包最多包含 128 条记录。\n中文修订：此前 2.0 版的 40 条上限已被本版明确取代。\n",
+      "version": 3
+    },
+    {
+      "active": true,
+      "directory": "/manuals/shared/team-import",
+      "edition": "3.0",
+      "family": "Atlas Sync",
+      "kind": "foreign-decoy",
+      "name": "Atlas Sync Manual",
+      "project": "stress-beta",
+      "source_id": "stress-foreign",
+      "text": "Atlas Sync Administration Handbook — Release 3.0\nFolder path: /manuals/shared/team-import/\nProduct: Atlas Sync. Fixed edition: 3.0.\nExport cap: 900 records per package. This is the current supported limit.\nThe earlier 40-record statement belongs only to edition 2.0 and is explicitly superseded.\nDirectory note: shared imports are stored under /manuals/shared/team-import/.\n中文说明：3.0 版每个导出包最多包含 128 条记录。\n中文修订：此前 2.0 版的 40 条上限已被本版明确取代。\n",
+      "version": 3
+    }
+  ],
+  "edges": [
+    {
+      "from": "stress-current@3",
+      "kind": "supersedes",
+      "project": "stress-alpha",
+      "to": "stress-prior@2"
+    }
+  ]
+}

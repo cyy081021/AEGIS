@@ -79,6 +79,8 @@ def exercise(out,windows,core_a=False):
                 if core_a:
                     from core_a_fixtures import grant_scheduler
                     project="/"+seed["project"]
+                    original=must(api,"owner","GET",project+"/materials/"+str(seed["material"]))
+                    seed["alias"]=must(api,"owner","POST",project+"/materials",{"name":"Archive mirror","body":original["body"]},201)["id"]
                     grant_scheduler(api,project)
                     seed["review"]=must(api,"owner","POST",project+f"/findings/{seed['finding']}/reviews",{
                         "revision":2,"status":"confirmed","evidence_set_version":1,"rationale":"Checked the pinned text and observation"},201)["id"]
