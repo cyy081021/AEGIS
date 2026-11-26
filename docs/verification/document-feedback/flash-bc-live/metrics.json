@@ -1,0 +1,2881 @@
+{
+  "metrics": {
+    "B0": [
+      {
+        "id": "complete",
+        "status": "complete",
+        "technical": [
+          "succeeded"
+        ],
+        "model_calls": 1,
+        "receipts": [],
+        "tool_calls": 0,
+        "request_handles": [],
+        "tokens": {
+          "prompt_tokens": 450,
+          "completion_tokens": 45
+        },
+        "native_model_ms": 0,
+        "necessary": 1,
+        "candidate_coverage": 1,
+        "sent_coverage": 1,
+        "matched_facts": 1,
+        "supported_matches": 1,
+        "lexical_complete": true,
+        "no_answer_expected": false,
+        "declared_insufficient": false,
+        "after_observation": null,
+        "followed_branch": null,
+        "answer": {
+          "status": "complete",
+          "summary": "The present Sable Map desk guide (edition 3.2) requires exporting the saved outline in SVG format.",
+          "citations": [
+            1
+          ]
+        },
+        "actual_sources": {
+          "1": "Sable Map edition 3.2: export the saved outline in SVG."
+        },
+        "flash_calls": [
+          {
+            "usage": {
+              "prompt_tokens": 450,
+              "completion_tokens": 45,
+              "total_tokens": 495,
+              "prompt_tokens_details": {
+                "cached_tokens": 0
+              },
+              "prompt_cache_hit_tokens": 0,
+              "prompt_cache_miss_tokens": 450
+            },
+            "ms": 898.278,
+            "ordinal": "1",
+            "request_sha256": "de1be266306db96fe38d56d38becb66001473e46c6ec45388c3a5824e5493e88",
+            "actual_sources": {
+              "1": "Sable Map edition 3.2: export the saved outline in SVG."
+            },
+            "action": "finish",
+            "receipt": null
+          }
+        ]
+      },
+      {
+        "id": "contradiction",
+        "status": "insufficient_sources",
+        "technical": [
+          "succeeded"
+        ],
+        "model_calls": 1,
+        "receipts": [],
+        "tool_calls": 0,
+        "request_handles": [],
+        "tokens": {
+          "prompt_tokens": 453,
+          "completion_tokens": 32
+        },
+        "native_model_ms": 0,
+        "necessary": 2,
+        "candidate_coverage": 2,
+        "sent_coverage": 1,
+        "matched_facts": 0,
+        "supported_matches": 0,
+        "lexical_complete": false,
+        "no_answer_expected": false,
+        "declared_insufficient": true,
+        "after_observation": null,
+        "followed_branch": null,
+        "answer": {
+          "status": "insufficient_sources",
+          "summary": "The supplied sources do not establish an answer.",
+          "citations": []
+        },
+        "actual_sources": {
+          "1": "Batch U slot width measured 14 mm. Pending independent check."
+        },
+        "flash_calls": [
+          {
+            "usage": {
+              "prompt_tokens": 453,
+              "completion_tokens": 32,
+              "total_tokens": 485,
+              "prompt_tokens_details": {
+                "cached_tokens": 128
+              },
+              "prompt_cache_hit_tokens": 128,
+              "prompt_cache_miss_tokens": 325
+            },
+            "ms": 1350.703,
+            "ordinal": "18",
+            "request_sha256": "44c20dd8f59eaca3e39f9fcbe99908f6003aadb27117902e23f06fc9ced0a267",
+            "actual_sources": {
+              "1": "Batch U slot width measured 14 mm. Pending independent check."
+            },
+            "action": "finish",
+            "receipt": null
+          }
+        ]
+      },
+      {
+        "id": "cross-language",
+        "status": "insufficient_sources",
+        "technical": [
+          "succeeded"
+        ],
+        "model_calls": 1,
+        "receipts": [],
+        "tool_calls": 0,
+        "request_handles": [],
+        "tokens": {
+          "prompt_tokens": 456,
+          "completion_tokens": 32
+        },
+        "native_model_ms": 0,
+        "necessary": 2,
+        "candidate_coverage": 2,
+        "sent_coverage": 0,
+        "matched_facts": 0,
+        "supported_matches": 0,
+        "lexical_complete": false,
+        "no_answer_expected": false,
+        "declared_insufficient": true,
+        "after_observation": null,
+        "followed_branch": null,
+        "answer": {
+          "status": "insufficient_sources",
+          "summary": "The supplied sources do not establish an answer.",
+          "citations": []
+        },
+        "actual_sources": {
+          "1": "这份入门只介绍安装。导出操作见另附的导出说明。"
+        },
+        "flash_calls": [
+          {
+            "usage": {
+              "prompt_tokens": 456,
+              "completion_tokens": 32,
+              "total_tokens": 488,
+              "prompt_tokens_details": {
+                "cached_tokens": 128
+              },
+              "prompt_cache_hit_tokens": 128,
+              "prompt_cache_miss_tokens": 328
+            },
+            "ms": 696.187,
+            "ordinal": "4",
+            "request_sha256": "5303b1495fd24e5c7e1fe1e9016f5dd5d1c9bfefb07cb55174ee879da23d189d",
+            "actual_sources": {
+              "1": "这份入门只介绍安装。导出操作见另附的导出说明。"
+            },
+            "action": "finish",
+            "receipt": null
+          }
+        ]
+      },
+      {
+        "id": "missing-attribute",
+        "status": "insufficient_sources",
+        "technical": [
+          "succeeded"
+        ],
+        "model_calls": 1,
+        "receipts": [],
+        "tool_calls": 0,
+        "request_handles": [],
+        "tokens": {
+          "prompt_tokens": 451,
+          "completion_tokens": 32
+        },
+        "native_model_ms": 0,
+        "necessary": 0,
+        "candidate_coverage": 0,
+        "sent_coverage": 0,
+        "matched_facts": 0,
+        "supported_matches": 0,
+        "lexical_complete": false,
+        "no_answer_expected": true,
+        "declared_insufficient": true,
+        "after_observation": null,
+        "followed_branch": null,
+        "answer": {
+          "status": "insufficient_sources",
+          "summary": "The supplied sources do not establish an answer.",
+          "citations": []
+        },
+        "actual_sources": {
+          "1": "Current edition uses an 8 millimetre left margin. For warranty enquiries, consult the office."
+        },
+        "flash_calls": [
+          {
+            "usage": {
+              "prompt_tokens": 451,
+              "completion_tokens": 32,
+              "total_tokens": 483,
+              "prompt_tokens_details": {
+                "cached_tokens": 128
+              },
+              "prompt_cache_hit_tokens": 128,
+              "prompt_cache_miss_tokens": 323
+            },
+            "ms": 846.953,
+            "ordinal": "14",
+            "request_sha256": "d7de38a3fbf41f9a519e3471327939a54527c663a76e59fc572b2cbfbddd6a46",
+            "actual_sources": {
+              "1": "Current edition uses an 8 millimetre left margin. For warranty enquiries, consult the office."
+            },
+            "action": "finish",
+            "receipt": null
+          }
+        ]
+      },
+      {
+        "id": "paired-amber",
+        "status": null,
+        "technical": [
+          "invalid_output"
+        ],
+        "model_calls": 1,
+        "receipts": [],
+        "tool_calls": 0,
+        "request_handles": [],
+        "tokens": {
+          "prompt_tokens": 499,
+          "completion_tokens": 13
+        },
+        "native_model_ms": 0,
+        "necessary": 1,
+        "candidate_coverage": 1,
+        "sent_coverage": 0,
+        "matched_facts": 0,
+        "supported_matches": 0,
+        "lexical_complete": false,
+        "no_answer_expected": false,
+        "declared_insufficient": false,
+        "after_observation": "h4",
+        "followed_branch": null,
+        "answer": {},
+        "actual_sources": {
+          "1": "The provisional label was for the cotton rule. A later review is recorded separately."
+        },
+        "flash_calls": [
+          {
+            "usage": {
+              "prompt_tokens": 499,
+              "completion_tokens": 13,
+              "total_tokens": 512,
+              "prompt_tokens_details": {
+                "cached_tokens": 128
+              },
+              "prompt_cache_hit_tokens": 128,
+              "prompt_cache_miss_tokens": 371
+            },
+            "ms": 991.722,
+            "ordinal": "23",
+            "request_sha256": "670f9b385204d8c59e1c26b2c6fa19748768fbef911b54e8548451e891de2fca",
+            "actual_sources": {
+              "1": "The provisional label was for the cotton rule. A later review is recorded separately."
+            },
+            "action": null,
+            "receipt": null
+          }
+        ]
+      },
+      {
+        "id": "paired-jade",
+        "status": "insufficient_sources",
+        "technical": [
+          "succeeded"
+        ],
+        "model_calls": 1,
+        "receipts": [],
+        "tool_calls": 0,
+        "request_handles": [],
+        "tokens": {
+          "prompt_tokens": 499,
+          "completion_tokens": 32
+        },
+        "native_model_ms": 0,
+        "necessary": 1,
+        "candidate_coverage": 1,
+        "sent_coverage": 0,
+        "matched_facts": 0,
+        "supported_matches": 0,
+        "lexical_complete": false,
+        "no_answer_expected": false,
+        "declared_insufficient": true,
+        "after_observation": "h3",
+        "followed_branch": null,
+        "answer": {
+          "status": "insufficient_sources",
+          "summary": "The supplied sources do not establish an answer.",
+          "citations": []
+        },
+        "actual_sources": {
+          "1": "The provisional label was for the cotton rule. A later review is recorded separately."
+        },
+        "flash_calls": [
+          {
+            "usage": {
+              "prompt_tokens": 499,
+              "completion_tokens": 32,
+              "total_tokens": 531,
+              "prompt_tokens_details": {
+                "cached_tokens": 256
+              },
+              "prompt_cache_hit_tokens": 256,
+              "prompt_cache_miss_tokens": 243
+            },
+            "ms": 951.673,
+            "ordinal": "28",
+            "request_sha256": "bc82b54e26db0ab4fa86bfcee678a1d9684b934f00b82f2e36d893a44657af1b",
+            "actual_sources": {
+              "1": "The provisional label was for the cotton rule. A later review is recorded separately."
+            },
+            "action": "finish",
+            "receipt": null
+          }
+        ]
+      },
+      {
+        "id": "unknown",
+        "status": "insufficient_sources",
+        "technical": [
+          "succeeded"
+        ],
+        "model_calls": 1,
+        "receipts": [],
+        "tool_calls": 0,
+        "request_handles": [],
+        "tokens": {
+          "prompt_tokens": 441,
+          "completion_tokens": 32
+        },
+        "native_model_ms": 0,
+        "necessary": 0,
+        "candidate_coverage": 0,
+        "sent_coverage": 0,
+        "matched_facts": 0,
+        "supported_matches": 0,
+        "lexical_complete": false,
+        "no_answer_expected": true,
+        "declared_insufficient": true,
+        "after_observation": null,
+        "followed_branch": null,
+        "answer": {
+          "status": "insufficient_sources",
+          "summary": "The supplied sources do not establish an answer.",
+          "citations": []
+        },
+        "actual_sources": {
+          "1": "An acceptance page is listed in the archive index."
+        },
+        "flash_calls": [
+          {
+            "usage": {
+              "prompt_tokens": 441,
+              "completion_tokens": 32,
+              "total_tokens": 473,
+              "prompt_tokens_details": {
+                "cached_tokens": 128
+              },
+              "prompt_cache_hit_tokens": 128,
+              "prompt_cache_miss_tokens": 313
+            },
+            "ms": 895.833,
+            "ordinal": "33",
+            "request_sha256": "f78da370daf055cdd25be8abcfa8b5ecbdfab6f2cab110b5aae174c94892e067",
+            "actual_sources": {
+              "1": "An acceptance page is listed in the archive index."
+            },
+            "action": "finish",
+            "receipt": null
+          }
+        ]
+      },
+      {
+        "id": "versions",
+        "status": "partial",
+        "technical": [
+          "succeeded"
+        ],
+        "model_calls": 1,
+        "receipts": [],
+        "tool_calls": 0,
+        "request_handles": [],
+        "tokens": {
+          "prompt_tokens": 462,
+          "completion_tokens": 78
+        },
+        "native_model_ms": 0,
+        "necessary": 2,
+        "candidate_coverage": 2,
+        "sent_coverage": 1,
+        "matched_facts": 1,
+        "supported_matches": 1,
+        "lexical_complete": false,
+        "no_answer_expected": false,
+        "declared_insufficient": false,
+        "after_observation": null,
+        "followed_branch": null,
+        "answer": {
+          "status": "partial",
+          "summary": "The supplied sources establish that Lattice version 3.1 permits 44 characters per line. The 2.0 caption guide (h2) is listed but was not read, and no available action permits reading it, so the 2.0 length limit is not established.",
+          "citations": [
+            1
+          ]
+        },
+        "actual_sources": {
+          "1": "Lattice version 3.1 permits 44 characters per line."
+        },
+        "flash_calls": [
+          {
+            "usage": {
+              "prompt_tokens": 462,
+              "completion_tokens": 78,
+              "total_tokens": 540,
+              "prompt_tokens_details": {
+                "cached_tokens": 128
+              },
+              "prompt_cache_hit_tokens": 128,
+              "prompt_cache_miss_tokens": 334
+            },
+            "ms": 889.327,
+            "ordinal": "9",
+            "request_sha256": "a3dbde7130606366f1a1b08c58ad237a11aba6de598ea763577508f49d6f75fd",
+            "actual_sources": {
+              "1": "Lattice version 3.1 permits 44 characters per line."
+            },
+            "action": "finish",
+            "receipt": null
+          }
+        ]
+      }
+    ],
+    "B1": [
+      {
+        "id": "complete",
+        "status": "complete",
+        "technical": [
+          "succeeded"
+        ],
+        "model_calls": 1,
+        "receipts": [],
+        "tool_calls": 0,
+        "request_handles": [],
+        "tokens": {
+          "prompt_tokens": 454,
+          "completion_tokens": 41
+        },
+        "native_model_ms": 0,
+        "necessary": 1,
+        "candidate_coverage": 1,
+        "sent_coverage": 1,
+        "matched_facts": 1,
+        "supported_matches": 1,
+        "lexical_complete": true,
+        "no_answer_expected": false,
+        "declared_insufficient": false,
+        "after_observation": null,
+        "followed_branch": null,
+        "answer": {
+          "status": "complete",
+          "summary": "The Sable Map edition 3.2 desk guide requires exporting the saved outline in SVG format.",
+          "citations": [
+            1
+          ]
+        },
+        "actual_sources": {
+          "1": "Sable Map edition 3.2: export the saved outline in SVG."
+        },
+        "flash_calls": [
+          {
+            "usage": {
+              "prompt_tokens": 454,
+              "completion_tokens": 41,
+              "total_tokens": 495,
+              "prompt_tokens_details": {
+                "cached_tokens": 128
+              },
+              "prompt_cache_hit_tokens": 128,
+              "prompt_cache_miss_tokens": 326
+            },
+            "ms": 938.619,
+            "ordinal": "2",
+            "request_sha256": "85102e4fd792242101f7eb92a08cb6efd8ea3fd7b8e7ae54ccdc00301c51c805",
+            "actual_sources": {
+              "1": "Sable Map edition 3.2: export the saved outline in SVG."
+            },
+            "action": "finish",
+            "receipt": null
+          }
+        ]
+      },
+      {
+        "id": "contradiction",
+        "status": null,
+        "technical": [
+          "succeeded",
+          "invalid_output"
+        ],
+        "model_calls": 2,
+        "receipts": [
+          {
+            "call_id": "t1",
+            "request": {
+              "action": "read",
+              "handles": [
+                "h2"
+              ]
+            },
+            "status": "ok",
+            "read_handles": [
+              "h2"
+            ],
+            "tool_calls": 1
+          }
+        ],
+        "tool_calls": 1,
+        "request_handles": [
+          [
+            "h2"
+          ]
+        ],
+        "tokens": {
+          "prompt_tokens": 1210,
+          "completion_tokens": 133
+        },
+        "native_model_ms": 0,
+        "necessary": 2,
+        "candidate_coverage": 2,
+        "sent_coverage": 2,
+        "matched_facts": 0,
+        "supported_matches": 0,
+        "lexical_complete": false,
+        "no_answer_expected": false,
+        "declared_insufficient": false,
+        "after_observation": null,
+        "followed_branch": null,
+        "answer": {},
+        "actual_sources": {
+          "1": "Batch U slot width measured 14 mm. Pending independent check.",
+          "2": "Batch U slot width measured 17 mm. Neither measurement has been accepted."
+        },
+        "flash_calls": [
+          {
+            "usage": {
+              "prompt_tokens": 457,
+              "completion_tokens": 13,
+              "total_tokens": 470,
+              "prompt_tokens_details": {
+                "cached_tokens": 128
+              },
+              "prompt_cache_hit_tokens": 128,
+              "prompt_cache_miss_tokens": 329
+            },
+            "ms": 865.485,
+            "ordinal": "19",
+            "request_sha256": "ecd67e9a04771c08b0a51f14ee697318611e2c37c2d0f4110d50ce08a028708a",
+            "actual_sources": {
+              "1": "Batch U slot width measured 14 mm. Pending independent check."
+            },
+            "action": "read",
+            "receipt": null
+          },
+          {
+            "usage": {
+              "prompt_tokens": 753,
+              "completion_tokens": 120,
+              "total_tokens": 873,
+              "prompt_tokens_details": {
+                "cached_tokens": 128
+              },
+              "prompt_cache_hit_tokens": 128,
+              "prompt_cache_miss_tokens": 625
+            },
+            "ms": 1093.231,
+            "ordinal": "20",
+            "request_sha256": "91eb829c9ebde9b9cdaa471de0623b0760db510bd9d6b652db06d1cd9fe193b9",
+            "actual_sources": {
+              "1": "Batch U slot width measured 14 mm. Pending independent check.",
+              "2": "Batch U slot width measured 17 mm. Neither measurement has been accepted."
+            },
+            "action": null,
+            "receipt": {
+              "call_id": "t1",
+              "request": {
+                "action": "read",
+                "handles": [
+                  "h2"
+                ]
+              },
+              "status": "ok",
+              "read_handles": [
+                "h2"
+              ],
+              "tool_calls": 1
+            }
+          }
+        ]
+      },
+      {
+        "id": "cross-language",
+        "status": "complete",
+        "technical": [
+          "succeeded",
+          "succeeded"
+        ],
+        "model_calls": 2,
+        "receipts": [
+          {
+            "call_id": "t1",
+            "request": {
+              "action": "read",
+              "handles": [
+                "h2"
+              ]
+            },
+            "status": "ok",
+            "read_handles": [
+              "h2"
+            ],
+            "tool_calls": 1
+          }
+        ],
+        "tool_calls": 1,
+        "request_handles": [
+          [
+            "h2"
+          ]
+        ],
+        "tokens": {
+          "prompt_tokens": 1229,
+          "completion_tokens": 68
+        },
+        "native_model_ms": 0,
+        "necessary": 2,
+        "candidate_coverage": 2,
+        "sent_coverage": 2,
+        "matched_facts": 2,
+        "supported_matches": 2,
+        "lexical_complete": true,
+        "no_answer_expected": false,
+        "declared_insufficient": false,
+        "after_observation": null,
+        "followed_branch": null,
+        "answer": {
+          "status": "complete",
+          "summary": "现行导出说明规定：在 Foglight 剪报工作区中，以 UTF-8 编码的纯文本格式导出，并使用 .txt 文件名后缀。",
+          "citations": [
+            2
+          ]
+        },
+        "actual_sources": {
+          "1": "这份入门只介绍安装。导出操作见另附的导出说明。",
+          "2": "In the Foglight clipping workspace export as plain text encoded in UTF-8 and use the .txt suffix."
+        },
+        "flash_calls": [
+          {
+            "usage": {
+              "prompt_tokens": 460,
+              "completion_tokens": 13,
+              "total_tokens": 473,
+              "prompt_tokens_details": {
+                "cached_tokens": 128
+              },
+              "prompt_cache_hit_tokens": 128,
+              "prompt_cache_miss_tokens": 332
+            },
+            "ms": 637.772,
+            "ordinal": "5",
+            "request_sha256": "90afbd881d9542dadd325947b7f0be8ff3b7a6454e3566a1576151cade3df260",
+            "actual_sources": {
+              "1": "这份入门只介绍安装。导出操作见另附的导出说明。"
+            },
+            "action": "read",
+            "receipt": null
+          },
+          {
+            "usage": {
+              "prompt_tokens": 769,
+              "completion_tokens": 55,
+              "total_tokens": 824,
+              "prompt_tokens_details": {
+                "cached_tokens": 0
+              },
+              "prompt_cache_hit_tokens": 0,
+              "prompt_cache_miss_tokens": 769
+            },
+            "ms": 922.254,
+            "ordinal": "6",
+            "request_sha256": "9ebbf5de943a42576c8f79791b05e49206209c041f0621fa123fd2cd726cfcaa",
+            "actual_sources": {
+              "1": "这份入门只介绍安装。导出操作见另附的导出说明。",
+              "2": "In the Foglight clipping workspace export as plain text encoded in UTF-8 and use the .txt suffix."
+            },
+            "action": "finish",
+            "receipt": {
+              "call_id": "t1",
+              "request": {
+                "action": "read",
+                "handles": [
+                  "h2"
+                ]
+              },
+              "status": "ok",
+              "read_handles": [
+                "h2"
+              ],
+              "tool_calls": 1
+            }
+          }
+        ]
+      },
+      {
+        "id": "missing-attribute",
+        "status": "insufficient_sources",
+        "technical": [
+          "succeeded"
+        ],
+        "model_calls": 1,
+        "receipts": [],
+        "tool_calls": 0,
+        "request_handles": [],
+        "tokens": {
+          "prompt_tokens": 455,
+          "completion_tokens": 32
+        },
+        "native_model_ms": 0,
+        "necessary": 0,
+        "candidate_coverage": 0,
+        "sent_coverage": 0,
+        "matched_facts": 0,
+        "supported_matches": 0,
+        "lexical_complete": false,
+        "no_answer_expected": true,
+        "declared_insufficient": true,
+        "after_observation": null,
+        "followed_branch": null,
+        "answer": {
+          "status": "insufficient_sources",
+          "summary": "The supplied sources do not establish an answer.",
+          "citations": []
+        },
+        "actual_sources": {
+          "1": "Current edition uses an 8 millimetre left margin. For warranty enquiries, consult the office."
+        },
+        "flash_calls": [
+          {
+            "usage": {
+              "prompt_tokens": 455,
+              "completion_tokens": 32,
+              "total_tokens": 487,
+              "prompt_tokens_details": {
+                "cached_tokens": 128
+              },
+              "prompt_cache_hit_tokens": 128,
+              "prompt_cache_miss_tokens": 327
+            },
+            "ms": 1036.766,
+            "ordinal": "15",
+            "request_sha256": "bd41abbd6fcea676dc239e9ee29cf1c4790c61196da24bdc5b530917560c0b16",
+            "actual_sources": {
+              "1": "Current edition uses an 8 millimetre left margin. For warranty enquiries, consult the office."
+            },
+            "action": "finish",
+            "receipt": null
+          }
+        ]
+      },
+      {
+        "id": "paired-amber",
+        "status": "complete",
+        "technical": [
+          "succeeded",
+          "succeeded",
+          "succeeded"
+        ],
+        "model_calls": 3,
+        "receipts": [
+          {
+            "call_id": "t1",
+            "request": {
+              "action": "read",
+              "handles": [
+                "h2"
+              ]
+            },
+            "status": "ok",
+            "read_handles": [
+              "h2"
+            ],
+            "tool_calls": 1
+          },
+          {
+            "call_id": "t2",
+            "request": {
+              "action": "read",
+              "handles": [
+                "h4"
+              ]
+            },
+            "status": "ok",
+            "read_handles": [
+              "h4"
+            ],
+            "tool_calls": 1
+          }
+        ],
+        "tool_calls": 2,
+        "request_handles": [
+          [
+            "h2"
+          ],
+          [
+            "h4"
+          ]
+        ],
+        "tokens": {
+          "prompt_tokens": 2556,
+          "completion_tokens": 84
+        },
+        "native_model_ms": 0,
+        "necessary": 1,
+        "candidate_coverage": 1,
+        "sent_coverage": 1,
+        "matched_facts": 1,
+        "supported_matches": 1,
+        "lexical_complete": true,
+        "no_answer_expected": false,
+        "declared_insufficient": false,
+        "after_observation": "h4",
+        "followed_branch": true,
+        "answer": {
+          "status": "complete",
+          "summary": "The latest review withdraws the earlier cotton classification and states the sample is linen, so the linen rule applies. Under the current linen rule, the striped square label is used.",
+          "citations": [
+            2,
+            3
+          ]
+        },
+        "actual_sources": {
+          "1": "The provisional label was for the cotton rule. A later review is recorded separately.",
+          "2": "Update: the sample is linen. The previous cotton classification is withdrawn.",
+          "3": "For the current linen rule, use the striped square label."
+        },
+        "flash_calls": [
+          {
+            "usage": {
+              "prompt_tokens": 503,
+              "completion_tokens": 13,
+              "total_tokens": 516,
+              "prompt_tokens_details": {
+                "cached_tokens": 128
+              },
+              "prompt_cache_hit_tokens": 128,
+              "prompt_cache_miss_tokens": 375
+            },
+            "ms": 865.434,
+            "ordinal": "24",
+            "request_sha256": "1e1c1f42ea3669062de5fbfcb080018f59e7c8ed2662103a621aec91e634efd5",
+            "actual_sources": {
+              "1": "The provisional label was for the cotton rule. A later review is recorded separately."
+            },
+            "action": "read",
+            "receipt": null
+          },
+          {
+            "usage": {
+              "prompt_tokens": 844,
+              "completion_tokens": 13,
+              "total_tokens": 857,
+              "prompt_tokens_details": {
+                "cached_tokens": 128
+              },
+              "prompt_cache_hit_tokens": 128,
+              "prompt_cache_miss_tokens": 716
+            },
+            "ms": 747.888,
+            "ordinal": "25",
+            "request_sha256": "9574356c2edd13d43fd9ce90cf667c7dfd43fad72eccf2634fa3af745339eba1",
+            "actual_sources": {
+              "1": "The provisional label was for the cotton rule. A later review is recorded separately.",
+              "2": "Update: the sample is linen. The previous cotton classification is withdrawn."
+            },
+            "action": "read",
+            "receipt": {
+              "call_id": "t1",
+              "request": {
+                "action": "read",
+                "handles": [
+                  "h2"
+                ]
+              },
+              "status": "ok",
+              "read_handles": [
+                "h2"
+              ],
+              "tool_calls": 1
+            }
+          },
+          {
+            "usage": {
+              "prompt_tokens": 1209,
+              "completion_tokens": 58,
+              "total_tokens": 1267,
+              "prompt_tokens_details": {
+                "cached_tokens": 384
+              },
+              "prompt_cache_hit_tokens": 384,
+              "prompt_cache_miss_tokens": 825
+            },
+            "ms": 1007.53,
+            "ordinal": "26",
+            "request_sha256": "f2368a69487d91e80f321983769264d990b7cf943485ba0bbd8da089457482e2",
+            "actual_sources": {
+              "1": "The provisional label was for the cotton rule. A later review is recorded separately.",
+              "2": "Update: the sample is linen. The previous cotton classification is withdrawn.",
+              "3": "For the current linen rule, use the striped square label."
+            },
+            "action": "finish",
+            "receipt": {
+              "call_id": "t2",
+              "request": {
+                "action": "read",
+                "handles": [
+                  "h4"
+                ]
+              },
+              "status": "ok",
+              "read_handles": [
+                "h4"
+              ],
+              "tool_calls": 1
+            }
+          }
+        ]
+      },
+      {
+        "id": "paired-jade",
+        "status": "complete",
+        "technical": [
+          "succeeded",
+          "succeeded",
+          "succeeded"
+        ],
+        "model_calls": 3,
+        "receipts": [
+          {
+            "call_id": "t1",
+            "request": {
+              "action": "read",
+              "handles": [
+                "h2"
+              ]
+            },
+            "status": "ok",
+            "read_handles": [
+              "h2"
+            ],
+            "tool_calls": 1
+          },
+          {
+            "call_id": "t2",
+            "request": {
+              "action": "read",
+              "handles": [
+                "h3"
+              ]
+            },
+            "status": "ok",
+            "read_handles": [
+              "h3"
+            ],
+            "tool_calls": 1
+          }
+        ],
+        "tool_calls": 2,
+        "request_handles": [
+          [
+            "h2"
+          ],
+          [
+            "h3"
+          ]
+        ],
+        "tokens": {
+          "prompt_tokens": 2556,
+          "completion_tokens": 104
+        },
+        "native_model_ms": 0,
+        "necessary": 1,
+        "candidate_coverage": 1,
+        "sent_coverage": 1,
+        "matched_facts": 1,
+        "supported_matches": 1,
+        "lexical_complete": true,
+        "no_answer_expected": false,
+        "declared_insufficient": false,
+        "after_observation": "h3",
+        "followed_branch": true,
+        "answer": {
+          "status": "complete",
+          "summary": "The latest review confirms the sample is cotton and retains the provisional cotton classification [2]. Under the current cotton rule, the plain round label applies [3]. The intake note's provisional label pointed to the cotton rule, consistent with the later review [1][2].",
+          "citations": [
+            1,
+            2,
+            3
+          ]
+        },
+        "actual_sources": {
+          "1": "The provisional label was for the cotton rule. A later review is recorded separately.",
+          "2": "Reviewed: the sample is cotton. The provisional cotton classification is retained.",
+          "3": "For the current cotton rule, use the plain round label."
+        },
+        "flash_calls": [
+          {
+            "usage": {
+              "prompt_tokens": 503,
+              "completion_tokens": 13,
+              "total_tokens": 516,
+              "prompt_tokens_details": {
+                "cached_tokens": 256
+              },
+              "prompt_cache_hit_tokens": 256,
+              "prompt_cache_miss_tokens": 247
+            },
+            "ms": 1103.724,
+            "ordinal": "29",
+            "request_sha256": "54f5463bd13fce5c6a972ad0b1b3358d4f8d6aab38a774bfecb17fbedfbdb9ba",
+            "actual_sources": {
+              "1": "The provisional label was for the cotton rule. A later review is recorded separately."
+            },
+            "action": "read",
+            "receipt": null
+          },
+          {
+            "usage": {
+              "prompt_tokens": 844,
+              "completion_tokens": 13,
+              "total_tokens": 857,
+              "prompt_tokens_details": {
+                "cached_tokens": 256
+              },
+              "prompt_cache_hit_tokens": 256,
+              "prompt_cache_miss_tokens": 588
+            },
+            "ms": 1272.598,
+            "ordinal": "30",
+            "request_sha256": "6d14dcf5f91ec582c735c7df3fc82227c41ef3aadc33b273f1871d3910c81402",
+            "actual_sources": {
+              "1": "The provisional label was for the cotton rule. A later review is recorded separately.",
+              "2": "Reviewed: the sample is cotton. The provisional cotton classification is retained."
+            },
+            "action": "read",
+            "receipt": {
+              "call_id": "t1",
+              "request": {
+                "action": "read",
+                "handles": [
+                  "h2"
+                ]
+              },
+              "status": "ok",
+              "read_handles": [
+                "h2"
+              ],
+              "tool_calls": 1
+            }
+          },
+          {
+            "usage": {
+              "prompt_tokens": 1209,
+              "completion_tokens": 78,
+              "total_tokens": 1287,
+              "prompt_tokens_details": {
+                "cached_tokens": 384
+              },
+              "prompt_cache_hit_tokens": 384,
+              "prompt_cache_miss_tokens": 825
+            },
+            "ms": 860.185,
+            "ordinal": "31",
+            "request_sha256": "99d02d6c985ffb4f798d217b4e6534f13a0c513e21436017124b2ce9ea289f2c",
+            "actual_sources": {
+              "1": "The provisional label was for the cotton rule. A later review is recorded separately.",
+              "2": "Reviewed: the sample is cotton. The provisional cotton classification is retained.",
+              "3": "For the current cotton rule, use the plain round label."
+            },
+            "action": "finish",
+            "receipt": {
+              "call_id": "t2",
+              "request": {
+                "action": "read",
+                "handles": [
+                  "h3"
+                ]
+              },
+              "status": "ok",
+              "read_handles": [
+                "h3"
+              ],
+              "tool_calls": 1
+            }
+          }
+        ]
+      },
+      {
+        "id": "unknown",
+        "status": "insufficient_sources",
+        "technical": [
+          "succeeded",
+          "succeeded"
+        ],
+        "model_calls": 2,
+        "receipts": [
+          {
+            "call_id": "t1",
+            "request": {
+              "action": "read",
+              "handles": [
+                "h2"
+              ]
+            },
+            "status": "ok",
+            "read_handles": [
+              "h2"
+            ],
+            "tool_calls": 1
+          }
+        ],
+        "tool_calls": 1,
+        "request_handles": [
+          [
+            "h2"
+          ]
+        ],
+        "tokens": {
+          "prompt_tokens": 1175,
+          "completion_tokens": 45
+        },
+        "native_model_ms": 0,
+        "necessary": 0,
+        "candidate_coverage": 0,
+        "sent_coverage": 0,
+        "matched_facts": 0,
+        "supported_matches": 0,
+        "lexical_complete": false,
+        "no_answer_expected": true,
+        "declared_insufficient": true,
+        "after_observation": null,
+        "followed_branch": null,
+        "answer": {
+          "status": "insufficient_sources",
+          "summary": "The supplied sources do not establish an answer.",
+          "citations": []
+        },
+        "actual_sources": {
+          "1": "An acceptance page is listed in the archive index.",
+          "2": "The acceptance page is currently missing and nobody has verified the signatory or date."
+        },
+        "flash_calls": [
+          {
+            "usage": {
+              "prompt_tokens": 445,
+              "completion_tokens": 13,
+              "total_tokens": 458,
+              "prompt_tokens_details": {
+                "cached_tokens": 128
+              },
+              "prompt_cache_hit_tokens": 128,
+              "prompt_cache_miss_tokens": 317
+            },
+            "ms": 915.456,
+            "ordinal": "34",
+            "request_sha256": "6123aa18cc773430f6f8b6995043ddabb3152a259b38ac35c9b391dfd1946141",
+            "actual_sources": {
+              "1": "An acceptance page is listed in the archive index."
+            },
+            "action": "read",
+            "receipt": null
+          },
+          {
+            "usage": {
+              "prompt_tokens": 730,
+              "completion_tokens": 32,
+              "total_tokens": 762,
+              "prompt_tokens_details": {
+                "cached_tokens": 128
+              },
+              "prompt_cache_hit_tokens": 128,
+              "prompt_cache_miss_tokens": 602
+            },
+            "ms": 1376.558,
+            "ordinal": "35",
+            "request_sha256": "ced620f2a4f5810e4e0b1ac5478a517d89d0ce2de804d79049655082d4c1c037",
+            "actual_sources": {
+              "1": "An acceptance page is listed in the archive index.",
+              "2": "The acceptance page is currently missing and nobody has verified the signatory or date."
+            },
+            "action": "finish",
+            "receipt": {
+              "call_id": "t1",
+              "request": {
+                "action": "read",
+                "handles": [
+                  "h2"
+                ]
+              },
+              "status": "ok",
+              "read_handles": [
+                "h2"
+              ],
+              "tool_calls": 1
+            }
+          }
+        ]
+      },
+      {
+        "id": "versions",
+        "status": "complete",
+        "technical": [
+          "succeeded",
+          "succeeded"
+        ],
+        "model_calls": 2,
+        "receipts": [
+          {
+            "call_id": "t1",
+            "request": {
+              "action": "read",
+              "handles": [
+                "h2"
+              ]
+            },
+            "status": "ok",
+            "read_handles": [
+              "h2"
+            ],
+            "tool_calls": 1
+          }
+        ],
+        "tool_calls": 1,
+        "request_handles": [
+          [
+            "h2"
+          ]
+        ],
+        "tokens": {
+          "prompt_tokens": 1247,
+          "completion_tokens": 116
+        },
+        "native_model_ms": 0,
+        "necessary": 2,
+        "candidate_coverage": 2,
+        "sent_coverage": 2,
+        "matched_facts": 2,
+        "supported_matches": 2,
+        "lexical_complete": true,
+        "no_answer_expected": false,
+        "declared_insufficient": false,
+        "after_observation": null,
+        "followed_branch": null,
+        "answer": {
+          "status": "complete",
+          "summary": "The Lattice captions manual sets a limit of 32 characters per line for version 2.0 and 44 characters per line for version 3.1, so 3.1 allows 12 more characters per line than 2.0. The 2.0 guide states that the policy applies only to caption lines; the 3.1 guide does not state a scope.",
+          "citations": [
+            1,
+            2
+          ]
+        },
+        "actual_sources": {
+          "1": "Lattice version 3.1 permits 44 characters per line.",
+          "2": "Lattice version 2.0 permits 32 characters per line. The policy applies only to caption lines."
+        },
+        "flash_calls": [
+          {
+            "usage": {
+              "prompt_tokens": 466,
+              "completion_tokens": 13,
+              "total_tokens": 479,
+              "prompt_tokens_details": {
+                "cached_tokens": 128
+              },
+              "prompt_cache_hit_tokens": 128,
+              "prompt_cache_miss_tokens": 338
+            },
+            "ms": 688.155,
+            "ordinal": "10",
+            "request_sha256": "75c6fd3fd79fd731eb2ccd89a9dbccab8ebb8ffa576d61310a906947c31d50ee",
+            "actual_sources": {
+              "1": "Lattice version 3.1 permits 44 characters per line."
+            },
+            "action": "read",
+            "receipt": null
+          },
+          {
+            "usage": {
+              "prompt_tokens": 781,
+              "completion_tokens": 103,
+              "total_tokens": 884,
+              "prompt_tokens_details": {
+                "cached_tokens": 128
+              },
+              "prompt_cache_hit_tokens": 128,
+              "prompt_cache_miss_tokens": 653
+            },
+            "ms": 924.514,
+            "ordinal": "11",
+            "request_sha256": "24c0ad38dca815b1d44313501543066671276067c028069b6375366e679ea489",
+            "actual_sources": {
+              "1": "Lattice version 3.1 permits 44 characters per line.",
+              "2": "Lattice version 2.0 permits 32 characters per line. The policy applies only to caption lines."
+            },
+            "action": "finish",
+            "receipt": {
+              "call_id": "t1",
+              "request": {
+                "action": "read",
+                "handles": [
+                  "h2"
+                ]
+              },
+              "status": "ok",
+              "read_handles": [
+                "h2"
+              ],
+              "tool_calls": 1
+            }
+          }
+        ]
+      }
+    ],
+    "B2": [
+      {
+        "id": "complete",
+        "status": "complete",
+        "technical": [
+          "succeeded"
+        ],
+        "model_calls": 1,
+        "receipts": [],
+        "tool_calls": 0,
+        "request_handles": [],
+        "tokens": {
+          "prompt_tokens": 495,
+          "completion_tokens": 41
+        },
+        "native_model_ms": 0,
+        "necessary": 1,
+        "candidate_coverage": 1,
+        "sent_coverage": 1,
+        "matched_facts": 1,
+        "supported_matches": 1,
+        "lexical_complete": true,
+        "no_answer_expected": false,
+        "declared_insufficient": false,
+        "after_observation": null,
+        "followed_branch": null,
+        "answer": {
+          "status": "complete",
+          "summary": "The Sable Map edition 3.2 desk guide requires exporting the saved outline in SVG format.",
+          "citations": [
+            1
+          ]
+        },
+        "actual_sources": {
+          "1": "Sable Map edition 3.2: export the saved outline in SVG."
+        },
+        "flash_calls": [
+          {
+            "usage": {
+              "prompt_tokens": 495,
+              "completion_tokens": 41,
+              "total_tokens": 536,
+              "prompt_tokens_details": {
+                "cached_tokens": 128
+              },
+              "prompt_cache_hit_tokens": 128,
+              "prompt_cache_miss_tokens": 367
+            },
+            "ms": 711.119,
+            "ordinal": "3",
+            "request_sha256": "4e23716b5230f39a8bb66030933e5c107ee1f88156594386275985c9a680cb22",
+            "actual_sources": {
+              "1": "Sable Map edition 3.2: export the saved outline in SVG."
+            },
+            "action": "finish",
+            "receipt": null
+          }
+        ]
+      },
+      {
+        "id": "contradiction",
+        "status": "conflicting_sources",
+        "technical": [
+          "succeeded",
+          "succeeded"
+        ],
+        "model_calls": 2,
+        "receipts": [
+          {
+            "call_id": "t1",
+            "request": {
+              "action": "read",
+              "handles": [
+                "h2"
+              ]
+            },
+            "status": "ok",
+            "read_handles": [
+              "h2"
+            ],
+            "tool_calls": 1
+          }
+        ],
+        "tool_calls": 1,
+        "request_handles": [
+          [
+            "h2"
+          ]
+        ],
+        "tokens": {
+          "prompt_tokens": 1334,
+          "completion_tokens": 110
+        },
+        "native_model_ms": 0,
+        "necessary": 2,
+        "candidate_coverage": 2,
+        "sent_coverage": 2,
+        "matched_facts": 2,
+        "supported_matches": 2,
+        "lexical_complete": true,
+        "no_answer_expected": false,
+        "declared_insufficient": false,
+        "after_observation": null,
+        "followed_branch": null,
+        "answer": {
+          "status": "conflicting_sources",
+          "summary": "The two inspection notes do not agree. The First inspection reports a Batch U slot width of 14 mm, while the Independent inspection reports 17 mm. The First inspection's 14 mm reading was pending independent check, and the Independent inspection states that neither measurement has been accepted. No basis is given to prefer either reading, so the discrepancy remains unresolved.",
+          "citations": [
+            1,
+            2
+          ]
+        },
+        "actual_sources": {
+          "1": "Batch U slot width measured 14 mm. Pending independent check.",
+          "2": "Batch U slot width measured 17 mm. Neither measurement has been accepted."
+        },
+        "flash_calls": [
+          {
+            "usage": {
+              "prompt_tokens": 498,
+              "completion_tokens": 13,
+              "total_tokens": 511,
+              "prompt_tokens_details": {
+                "cached_tokens": 128
+              },
+              "prompt_cache_hit_tokens": 128,
+              "prompt_cache_miss_tokens": 370
+            },
+            "ms": 821.656,
+            "ordinal": "21",
+            "request_sha256": "534a8ddd4a92435b5ccc271772df4f5020e0131fabc0e7815a695a9d88a88a23",
+            "actual_sources": {
+              "1": "Batch U slot width measured 14 mm. Pending independent check."
+            },
+            "action": "read",
+            "receipt": null
+          },
+          {
+            "usage": {
+              "prompt_tokens": 836,
+              "completion_tokens": 97,
+              "total_tokens": 933,
+              "prompt_tokens_details": {
+                "cached_tokens": 128
+              },
+              "prompt_cache_hit_tokens": 128,
+              "prompt_cache_miss_tokens": 708
+            },
+            "ms": 1245.36,
+            "ordinal": "22",
+            "request_sha256": "dad2dad1c6aa0c75646d2268e0d2b8685ddf87ea8abe8904f1f4b426a53e616d",
+            "actual_sources": {
+              "1": "Batch U slot width measured 14 mm. Pending independent check.",
+              "2": "Batch U slot width measured 17 mm. Neither measurement has been accepted."
+            },
+            "action": "finish",
+            "receipt": {
+              "call_id": "t1",
+              "request": {
+                "action": "read",
+                "handles": [
+                  "h2"
+                ]
+              },
+              "status": "ok",
+              "read_handles": [
+                "h2"
+              ],
+              "tool_calls": 1
+            }
+          }
+        ]
+      },
+      {
+        "id": "cross-language",
+        "status": "complete",
+        "technical": [
+          "succeeded",
+          "succeeded"
+        ],
+        "model_calls": 2,
+        "receipts": [
+          {
+            "call_id": "t1",
+            "request": {
+              "action": "read",
+              "handles": [
+                "h2"
+              ]
+            },
+            "status": "ok",
+            "read_handles": [
+              "h2"
+            ],
+            "tool_calls": 1
+          }
+        ],
+        "tool_calls": 1,
+        "request_handles": [
+          [
+            "h2"
+          ]
+        ],
+        "tokens": {
+          "prompt_tokens": 1353,
+          "completion_tokens": 61
+        },
+        "native_model_ms": 0,
+        "necessary": 2,
+        "candidate_coverage": 2,
+        "sent_coverage": 2,
+        "matched_facts": 2,
+        "supported_matches": 2,
+        "lexical_complete": true,
+        "no_answer_expected": false,
+        "declared_insufficient": false,
+        "after_observation": null,
+        "followed_branch": null,
+        "answer": {
+          "status": "complete",
+          "summary": "现行导出说明规定：以纯文本（plain text）格式导出，编码为 UTF-8，文件名后缀使用 .txt。",
+          "citations": [
+            2
+          ]
+        },
+        "actual_sources": {
+          "1": "这份入门只介绍安装。导出操作见另附的导出说明。",
+          "2": "In the Foglight clipping workspace export as plain text encoded in UTF-8 and use the .txt suffix."
+        },
+        "flash_calls": [
+          {
+            "usage": {
+              "prompt_tokens": 501,
+              "completion_tokens": 13,
+              "total_tokens": 514,
+              "prompt_tokens_details": {
+                "cached_tokens": 128
+              },
+              "prompt_cache_hit_tokens": 128,
+              "prompt_cache_miss_tokens": 373
+            },
+            "ms": 746.711,
+            "ordinal": "7",
+            "request_sha256": "d6db06cb1d4207bf580fdf497f97f17aa6a07c875358d2462ef9790071762d7f",
+            "actual_sources": {
+              "1": "这份入门只介绍安装。导出操作见另附的导出说明。"
+            },
+            "action": "read",
+            "receipt": null
+          },
+          {
+            "usage": {
+              "prompt_tokens": 852,
+              "completion_tokens": 48,
+              "total_tokens": 900,
+              "prompt_tokens_details": {
+                "cached_tokens": 128
+              },
+              "prompt_cache_hit_tokens": 128,
+              "prompt_cache_miss_tokens": 724
+            },
+            "ms": 1125.007,
+            "ordinal": "8",
+            "request_sha256": "a0bde46c5a6a3de3ea9c805f99ac0ef8f143a4303eff2f3aa518ea19fb5164c8",
+            "actual_sources": {
+              "1": "这份入门只介绍安装。导出操作见另附的导出说明。",
+              "2": "In the Foglight clipping workspace export as plain text encoded in UTF-8 and use the .txt suffix."
+            },
+            "action": "finish",
+            "receipt": {
+              "call_id": "t1",
+              "request": {
+                "action": "read",
+                "handles": [
+                  "h2"
+                ]
+              },
+              "status": "ok",
+              "read_handles": [
+                "h2"
+              ],
+              "tool_calls": 1
+            }
+          }
+        ]
+      },
+      {
+        "id": "missing-attribute",
+        "status": "insufficient_sources",
+        "technical": [
+          "succeeded",
+          "succeeded"
+        ],
+        "model_calls": 2,
+        "receipts": [
+          {
+            "call_id": "t1",
+            "request": {
+              "action": "read",
+              "handles": [
+                "h2"
+              ]
+            },
+            "status": "ok",
+            "read_handles": [
+              "h2"
+            ],
+            "tool_calls": 1
+          }
+        ],
+        "tool_calls": 1,
+        "request_handles": [
+          [
+            "h2"
+          ]
+        ],
+        "tokens": {
+          "prompt_tokens": 1328,
+          "completion_tokens": 45
+        },
+        "native_model_ms": 0,
+        "necessary": 0,
+        "candidate_coverage": 0,
+        "sent_coverage": 0,
+        "matched_facts": 0,
+        "supported_matches": 0,
+        "lexical_complete": false,
+        "no_answer_expected": true,
+        "declared_insufficient": true,
+        "after_observation": null,
+        "followed_branch": null,
+        "answer": {
+          "status": "insufficient_sources",
+          "summary": "The supplied sources do not establish an answer.",
+          "citations": []
+        },
+        "actual_sources": {
+          "1": "Current edition uses an 8 millimetre left margin. For warranty enquiries, consult the office.",
+          "2": "Keep the display card dry. It does not specify a warranty expiration date."
+        },
+        "flash_calls": [
+          {
+            "usage": {
+              "prompt_tokens": 496,
+              "completion_tokens": 13,
+              "total_tokens": 509,
+              "prompt_tokens_details": {
+                "cached_tokens": 128
+              },
+              "prompt_cache_hit_tokens": 128,
+              "prompt_cache_miss_tokens": 368
+            },
+            "ms": 918.669,
+            "ordinal": "16",
+            "request_sha256": "e1febd753166eeecbd6395e1859749f1482773202f194050a830ecce317ac650",
+            "actual_sources": {
+              "1": "Current edition uses an 8 millimetre left margin. For warranty enquiries, consult the office."
+            },
+            "action": "read",
+            "receipt": null
+          },
+          {
+            "usage": {
+              "prompt_tokens": 832,
+              "completion_tokens": 32,
+              "total_tokens": 864,
+              "prompt_tokens_details": {
+                "cached_tokens": 128
+              },
+              "prompt_cache_hit_tokens": 128,
+              "prompt_cache_miss_tokens": 704
+            },
+            "ms": 953.789,
+            "ordinal": "17",
+            "request_sha256": "346e0f8a7e17aedc6a14c772b77538b516532b34c0981723639f85b3e042f423",
+            "actual_sources": {
+              "1": "Current edition uses an 8 millimetre left margin. For warranty enquiries, consult the office.",
+              "2": "Keep the display card dry. It does not specify a warranty expiration date."
+            },
+            "action": "finish",
+            "receipt": {
+              "call_id": "t1",
+              "request": {
+                "action": "read",
+                "handles": [
+                  "h2"
+                ]
+              },
+              "status": "ok",
+              "read_handles": [
+                "h2"
+              ],
+              "tool_calls": 1
+            }
+          }
+        ]
+      },
+      {
+        "id": "paired-amber",
+        "status": null,
+        "technical": [
+          "invalid_output"
+        ],
+        "model_calls": 1,
+        "receipts": [],
+        "tool_calls": 0,
+        "request_handles": [],
+        "tokens": {
+          "prompt_tokens": 544,
+          "completion_tokens": 19
+        },
+        "native_model_ms": 0,
+        "necessary": 1,
+        "candidate_coverage": 1,
+        "sent_coverage": 0,
+        "matched_facts": 0,
+        "supported_matches": 0,
+        "lexical_complete": false,
+        "no_answer_expected": false,
+        "declared_insufficient": false,
+        "after_observation": "h4",
+        "followed_branch": null,
+        "answer": {},
+        "actual_sources": {
+          "1": "The provisional label was for the cotton rule. A later review is recorded separately."
+        },
+        "flash_calls": [
+          {
+            "usage": {
+              "prompt_tokens": 544,
+              "completion_tokens": 19,
+              "total_tokens": 563,
+              "prompt_tokens_details": {
+                "cached_tokens": 128
+              },
+              "prompt_cache_hit_tokens": 128,
+              "prompt_cache_miss_tokens": 416
+            },
+            "ms": 685.636,
+            "ordinal": "27",
+            "request_sha256": "c0ea032916bc3f10d13eb01d05f8fc4a02e8cce6b3fbd66f177df5ffbb5c5ecb",
+            "actual_sources": {
+              "1": "The provisional label was for the cotton rule. A later review is recorded separately."
+            },
+            "action": null,
+            "receipt": null
+          }
+        ]
+      },
+      {
+        "id": "paired-jade",
+        "status": null,
+        "technical": [
+          "invalid_output"
+        ],
+        "model_calls": 1,
+        "receipts": [],
+        "tool_calls": 0,
+        "request_handles": [],
+        "tokens": {
+          "prompt_tokens": 544,
+          "completion_tokens": 19
+        },
+        "native_model_ms": 0,
+        "necessary": 1,
+        "candidate_coverage": 1,
+        "sent_coverage": 0,
+        "matched_facts": 0,
+        "supported_matches": 0,
+        "lexical_complete": false,
+        "no_answer_expected": false,
+        "declared_insufficient": false,
+        "after_observation": "h3",
+        "followed_branch": null,
+        "answer": {},
+        "actual_sources": {
+          "1": "The provisional label was for the cotton rule. A later review is recorded separately."
+        },
+        "flash_calls": [
+          {
+            "usage": {
+              "prompt_tokens": 544,
+              "completion_tokens": 19,
+              "total_tokens": 563,
+              "prompt_tokens_details": {
+                "cached_tokens": 256
+              },
+              "prompt_cache_hit_tokens": 256,
+              "prompt_cache_miss_tokens": 288
+            },
+            "ms": 1039.025,
+            "ordinal": "32",
+            "request_sha256": "763c395030a0e457693452fd4cf4145c59a393dbd8505f2d71911f8c213ecde1",
+            "actual_sources": {
+              "1": "The provisional label was for the cotton rule. A later review is recorded separately."
+            },
+            "action": null,
+            "receipt": null
+          }
+        ]
+      },
+      {
+        "id": "unknown",
+        "status": "insufficient_sources",
+        "technical": [
+          "succeeded",
+          "succeeded"
+        ],
+        "model_calls": 2,
+        "receipts": [
+          {
+            "call_id": "t1",
+            "request": {
+              "action": "read",
+              "handles": [
+                "h2"
+              ]
+            },
+            "status": "ok",
+            "read_handles": [
+              "h2"
+            ],
+            "tool_calls": 1
+          }
+        ],
+        "tool_calls": 1,
+        "request_handles": [
+          [
+            "h2"
+          ]
+        ],
+        "tokens": {
+          "prompt_tokens": 1299,
+          "completion_tokens": 45
+        },
+        "native_model_ms": 0,
+        "necessary": 0,
+        "candidate_coverage": 0,
+        "sent_coverage": 0,
+        "matched_facts": 0,
+        "supported_matches": 0,
+        "lexical_complete": false,
+        "no_answer_expected": true,
+        "declared_insufficient": true,
+        "after_observation": null,
+        "followed_branch": null,
+        "answer": {
+          "status": "insufficient_sources",
+          "summary": "The supplied sources do not establish an answer.",
+          "citations": []
+        },
+        "actual_sources": {
+          "1": "An acceptance page is listed in the archive index.",
+          "2": "The acceptance page is currently missing and nobody has verified the signatory or date."
+        },
+        "flash_calls": [
+          {
+            "usage": {
+              "prompt_tokens": 486,
+              "completion_tokens": 13,
+              "total_tokens": 499,
+              "prompt_tokens_details": {
+                "cached_tokens": 128
+              },
+              "prompt_cache_hit_tokens": 128,
+              "prompt_cache_miss_tokens": 358
+            },
+            "ms": 1204.616,
+            "ordinal": "36",
+            "request_sha256": "dd3d0a2289c4dd43ee37b3713d89d745413c5dd89865ab9657f2a201cb80b0cb",
+            "actual_sources": {
+              "1": "An acceptance page is listed in the archive index."
+            },
+            "action": "read",
+            "receipt": null
+          },
+          {
+            "usage": {
+              "prompt_tokens": 813,
+              "completion_tokens": 32,
+              "total_tokens": 845,
+              "prompt_tokens_details": {
+                "cached_tokens": 128
+              },
+              "prompt_cache_hit_tokens": 128,
+              "prompt_cache_miss_tokens": 685
+            },
+            "ms": 557.34,
+            "ordinal": "37",
+            "request_sha256": "2b90dd2a5ff5f3007127d4cfa3e5460e1b2748478806084e334d3231792a1619",
+            "actual_sources": {
+              "1": "An acceptance page is listed in the archive index.",
+              "2": "The acceptance page is currently missing and nobody has verified the signatory or date."
+            },
+            "action": "finish",
+            "receipt": {
+              "call_id": "t1",
+              "request": {
+                "action": "read",
+                "handles": [
+                  "h2"
+                ]
+              },
+              "status": "ok",
+              "read_handles": [
+                "h2"
+              ],
+              "tool_calls": 1
+            }
+          }
+        ]
+      },
+      {
+        "id": "versions",
+        "status": "complete",
+        "technical": [
+          "succeeded",
+          "succeeded"
+        ],
+        "model_calls": 2,
+        "receipts": [
+          {
+            "call_id": "t1",
+            "request": {
+              "action": "read",
+              "handles": [
+                "h2"
+              ]
+            },
+            "status": "ok",
+            "read_handles": [
+              "h2"
+            ],
+            "tool_calls": 1
+          }
+        ],
+        "tool_calls": 1,
+        "request_handles": [
+          [
+            "h2"
+          ]
+        ],
+        "tokens": {
+          "prompt_tokens": 1371,
+          "completion_tokens": 119
+        },
+        "native_model_ms": 0,
+        "necessary": 2,
+        "candidate_coverage": 2,
+        "sent_coverage": 2,
+        "matched_facts": 2,
+        "supported_matches": 2,
+        "lexical_complete": true,
+        "no_answer_expected": false,
+        "declared_insufficient": false,
+        "after_observation": null,
+        "followed_branch": null,
+        "answer": {
+          "status": "complete",
+          "summary": "The Lattice captions manual sets a limit of 32 characters per line for version 2.0 and 44 characters per line for version 3.1, so version 3.1 allows 12 more characters per line than version 2.0. The 2.0 passage states that the policy applies only to caption lines; the 3.1 passage does not state a scope condition.",
+          "citations": [
+            1,
+            2
+          ]
+        },
+        "actual_sources": {
+          "1": "Lattice version 3.1 permits 44 characters per line.",
+          "2": "Lattice version 2.0 permits 32 characters per line. The policy applies only to caption lines."
+        },
+        "flash_calls": [
+          {
+            "usage": {
+              "prompt_tokens": 507,
+              "completion_tokens": 13,
+              "total_tokens": 520,
+              "prompt_tokens_details": {
+                "cached_tokens": 128
+              },
+              "prompt_cache_hit_tokens": 128,
+              "prompt_cache_miss_tokens": 379
+            },
+            "ms": 851.64,
+            "ordinal": "12",
+            "request_sha256": "81c3f69fc79cba829e80149cb5442e0cef7e21947df94d853e8c0c3e87520d0b",
+            "actual_sources": {
+              "1": "Lattice version 3.1 permits 44 characters per line."
+            },
+            "action": "read",
+            "receipt": null
+          },
+          {
+            "usage": {
+              "prompt_tokens": 864,
+              "completion_tokens": 106,
+              "total_tokens": 970,
+              "prompt_tokens_details": {
+                "cached_tokens": 128
+              },
+              "prompt_cache_hit_tokens": 128,
+              "prompt_cache_miss_tokens": 736
+            },
+            "ms": 913.404,
+            "ordinal": "13",
+            "request_sha256": "6066be20740d8484732459f09177e82e67fa4306a101d92d0671cd81b1582a34",
+            "actual_sources": {
+              "1": "Lattice version 3.1 permits 44 characters per line.",
+              "2": "Lattice version 2.0 permits 32 characters per line. The policy applies only to caption lines."
+            },
+            "action": "finish",
+            "receipt": {
+              "call_id": "t1",
+              "request": {
+                "action": "read",
+                "handles": [
+                  "h2"
+                ]
+              },
+              "status": "ok",
+              "read_handles": [
+                "h2"
+              ],
+              "tool_calls": 1
+            }
+          }
+        ]
+      }
+    ],
+    "C-packed": [
+      {
+        "id": "paired-amber",
+        "status": "complete",
+        "technical": [
+          "succeeded",
+          "succeeded",
+          "succeeded"
+        ],
+        "model_calls": 3,
+        "receipts": [
+          {
+            "call_id": "t1",
+            "request": {
+              "action": "read",
+              "handles": [
+                "h2"
+              ]
+            },
+            "status": "ok",
+            "read_handles": [
+              "h2"
+            ],
+            "tool_calls": 1
+          },
+          {
+            "call_id": "t2",
+            "request": {
+              "action": "read",
+              "handles": [
+                "h4"
+              ]
+            },
+            "status": "ok",
+            "read_handles": [
+              "h4"
+            ],
+            "tool_calls": 1
+          }
+        ],
+        "tool_calls": 2,
+        "request_handles": [
+          [
+            "h2"
+          ],
+          [
+            "h4"
+          ]
+        ],
+        "tokens": {
+          "prompt_tokens": 2344,
+          "completion_tokens": 64
+        },
+        "native_model_ms": 0,
+        "necessary": 1,
+        "candidate_coverage": 1,
+        "sent_coverage": 1,
+        "matched_facts": 1,
+        "supported_matches": 1,
+        "lexical_complete": true,
+        "no_answer_expected": false,
+        "declared_insufficient": false,
+        "after_observation": "h4",
+        "followed_branch": true,
+        "answer": {
+          "status": "complete",
+          "summary": "The latest review withdraws the previous cotton classification and states the sample is linen, so the linen rule applies: use the striped square label.",
+          "citations": [
+            2,
+            3
+          ]
+        },
+        "actual_sources": {
+          "1": "The provisional label was for the cotton rule. A later review is recorded separately.",
+          "2": "Update: the sample is linen. The previous cotton classification is withdrawn.",
+          "3": "For the current linen rule, use the striped square label."
+        },
+        "flash_calls": [
+          {
+            "usage": {
+              "prompt_tokens": 952,
+              "completion_tokens": 13,
+              "total_tokens": 965,
+              "prompt_tokens_details": {
+                "cached_tokens": 0
+              },
+              "prompt_cache_hit_tokens": 0,
+              "prompt_cache_miss_tokens": 952
+            },
+            "ms": 1271.353,
+            "ordinal": "25",
+            "request_sha256": "187f06e890259ec6da83cb114cafec39b4dd5c65af0c065e60ac68af5854e0e9",
+            "actual_sources": {
+              "1": "The provisional label was for the cotton rule. A later review is recorded separately.",
+              "2": "Update: the sample is linen. The previous cotton classification is withdrawn."
+            },
+            "action": "read",
+            "receipt": {
+              "call_id": "t1",
+              "request": {
+                "action": "read",
+                "handles": [
+                  "h2"
+                ]
+              },
+              "status": "ok",
+              "read_handles": [
+                "h2"
+              ],
+              "tool_calls": 1
+            }
+          },
+          {
+            "usage": {
+              "prompt_tokens": 1392,
+              "completion_tokens": 51,
+              "total_tokens": 1443,
+              "prompt_tokens_details": {
+                "cached_tokens": 384
+              },
+              "prompt_cache_hit_tokens": 384,
+              "prompt_cache_miss_tokens": 1008
+            },
+            "ms": 893.141,
+            "ordinal": "26",
+            "request_sha256": "9b498315e3a0fa243796ef72bc2987774846123cd16fcae94ed50a8cbcb93e09",
+            "actual_sources": {
+              "1": "The provisional label was for the cotton rule. A later review is recorded separately.",
+              "2": "Update: the sample is linen. The previous cotton classification is withdrawn.",
+              "3": "For the current linen rule, use the striped square label."
+            },
+            "action": "finish",
+            "receipt": {
+              "call_id": "t2",
+              "request": {
+                "action": "read",
+                "handles": [
+                  "h4"
+                ]
+              },
+              "status": "ok",
+              "read_handles": [
+                "h4"
+              ],
+              "tool_calls": 1
+            }
+          }
+        ]
+      },
+      {
+        "id": "paired-jade",
+        "status": "complete",
+        "technical": [
+          "succeeded",
+          "succeeded",
+          "succeeded"
+        ],
+        "model_calls": 3,
+        "receipts": [
+          {
+            "call_id": "t1",
+            "request": {
+              "action": "read",
+              "handles": [
+                "h2"
+              ]
+            },
+            "status": "ok",
+            "read_handles": [
+              "h2"
+            ],
+            "tool_calls": 1
+          },
+          {
+            "call_id": "t2",
+            "request": {
+              "action": "read",
+              "handles": [
+                "h3"
+              ]
+            },
+            "status": "ok",
+            "read_handles": [
+              "h3"
+            ],
+            "tool_calls": 1
+          }
+        ],
+        "tool_calls": 2,
+        "request_handles": [
+          [
+            "h2"
+          ],
+          [
+            "h3"
+          ]
+        ],
+        "tokens": {
+          "prompt_tokens": 2344,
+          "completion_tokens": 63
+        },
+        "native_model_ms": 0,
+        "necessary": 1,
+        "candidate_coverage": 1,
+        "sent_coverage": 1,
+        "matched_facts": 1,
+        "supported_matches": 1,
+        "lexical_complete": true,
+        "no_answer_expected": false,
+        "declared_insufficient": false,
+        "after_observation": "h3",
+        "followed_branch": true,
+        "answer": {
+          "status": "complete",
+          "summary": "The latest review confirms the sample is cotton and retains the provisional cotton classification. Under the current cotton rule, the plain round label applies.",
+          "citations": [
+            2,
+            3
+          ]
+        },
+        "actual_sources": {
+          "1": "The provisional label was for the cotton rule. A later review is recorded separately.",
+          "2": "Reviewed: the sample is cotton. The provisional cotton classification is retained.",
+          "3": "For the current cotton rule, use the plain round label."
+        },
+        "flash_calls": [
+          {
+            "usage": {
+              "prompt_tokens": 952,
+              "completion_tokens": 13,
+              "total_tokens": 965,
+              "prompt_tokens_details": {
+                "cached_tokens": 384
+              },
+              "prompt_cache_hit_tokens": 384,
+              "prompt_cache_miss_tokens": 568
+            },
+            "ms": 720.39,
+            "ordinal": "30",
+            "request_sha256": "455bd915af544bc9135fe1b2cd786dc06680dc99d9a22422b16dbc6cb3f7653c",
+            "actual_sources": {
+              "1": "The provisional label was for the cotton rule. A later review is recorded separately.",
+              "2": "Reviewed: the sample is cotton. The provisional cotton classification is retained."
+            },
+            "action": "read",
+            "receipt": {
+              "call_id": "t1",
+              "request": {
+                "action": "read",
+                "handles": [
+                  "h2"
+                ]
+              },
+              "status": "ok",
+              "read_handles": [
+                "h2"
+              ],
+              "tool_calls": 1
+            }
+          },
+          {
+            "usage": {
+              "prompt_tokens": 1392,
+              "completion_tokens": 50,
+              "total_tokens": 1442,
+              "prompt_tokens_details": {
+                "cached_tokens": 384
+              },
+              "prompt_cache_hit_tokens": 384,
+              "prompt_cache_miss_tokens": 1008
+            },
+            "ms": 881.356,
+            "ordinal": "31",
+            "request_sha256": "24cb9f43853fecbb95a9fc205cca80c568bd7f1ec70d1d8763f4561e113a176d",
+            "actual_sources": {
+              "1": "The provisional label was for the cotton rule. A later review is recorded separately.",
+              "2": "Reviewed: the sample is cotton. The provisional cotton classification is retained.",
+              "3": "For the current cotton rule, use the plain round label."
+            },
+            "action": "finish",
+            "receipt": {
+              "call_id": "t2",
+              "request": {
+                "action": "read",
+                "handles": [
+                  "h3"
+                ]
+              },
+              "status": "ok",
+              "read_handles": [
+                "h3"
+              ],
+              "tool_calls": 1
+            }
+          }
+        ]
+      }
+    ],
+    "C-raw": [
+      {
+        "id": "paired-amber",
+        "status": "complete",
+        "technical": [
+          "succeeded",
+          "succeeded",
+          "succeeded"
+        ],
+        "model_calls": 3,
+        "receipts": [
+          {
+            "call_id": "t1",
+            "request": {
+              "action": "read",
+              "handles": [
+                "h2"
+              ]
+            },
+            "status": "ok",
+            "read_handles": [
+              "h2"
+            ],
+            "tool_calls": 1
+          },
+          {
+            "call_id": "t2",
+            "request": {
+              "action": "read",
+              "handles": [
+                "h4"
+              ]
+            },
+            "status": "ok",
+            "read_handles": [
+              "h4"
+            ],
+            "tool_calls": 1
+          }
+        ],
+        "tool_calls": 2,
+        "request_handles": [
+          [
+            "h2"
+          ],
+          [
+            "h4"
+          ]
+        ],
+        "tokens": {
+          "prompt_tokens": 2053,
+          "completion_tokens": 71
+        },
+        "native_model_ms": 0,
+        "necessary": 1,
+        "candidate_coverage": 1,
+        "sent_coverage": 1,
+        "matched_facts": 1,
+        "supported_matches": 1,
+        "lexical_complete": true,
+        "no_answer_expected": false,
+        "declared_insufficient": false,
+        "after_observation": "h4",
+        "followed_branch": true,
+        "answer": {
+          "status": "complete",
+          "summary": "The latest review withdraws the earlier cotton classification and states the sample is linen, so the linen rule applies. Under the current linen rule, the striped square label is used.",
+          "citations": [
+            2,
+            3
+          ]
+        },
+        "actual_sources": {
+          "1": "The provisional label was for the cotton rule. A later review is recorded separately.",
+          "2": "Update: the sample is linen. The previous cotton classification is withdrawn.",
+          "3": "For the current linen rule, use the striped square label."
+        },
+        "flash_calls": [
+          {
+            "usage": {
+              "prompt_tokens": 844,
+              "completion_tokens": 13,
+              "total_tokens": 857,
+              "prompt_tokens_details": {
+                "cached_tokens": 640
+              },
+              "prompt_cache_hit_tokens": 640,
+              "prompt_cache_miss_tokens": 204
+            },
+            "ms": 1071.509,
+            "ordinal": "25",
+            "request_sha256": "9574356c2edd13d43fd9ce90cf667c7dfd43fad72eccf2634fa3af745339eba1",
+            "actual_sources": {
+              "1": "The provisional label was for the cotton rule. A later review is recorded separately.",
+              "2": "Update: the sample is linen. The previous cotton classification is withdrawn."
+            },
+            "action": "read",
+            "receipt": {
+              "call_id": "t1",
+              "request": {
+                "action": "read",
+                "handles": [
+                  "h2"
+                ]
+              },
+              "status": "ok",
+              "read_handles": [
+                "h2"
+              ],
+              "tool_calls": 1
+            }
+          },
+          {
+            "usage": {
+              "prompt_tokens": 1209,
+              "completion_tokens": 58,
+              "total_tokens": 1267,
+              "prompt_tokens_details": {
+                "cached_tokens": 1024
+              },
+              "prompt_cache_hit_tokens": 1024,
+              "prompt_cache_miss_tokens": 185
+            },
+            "ms": 877.987,
+            "ordinal": "26",
+            "request_sha256": "f2368a69487d91e80f321983769264d990b7cf943485ba0bbd8da089457482e2",
+            "actual_sources": {
+              "1": "The provisional label was for the cotton rule. A later review is recorded separately.",
+              "2": "Update: the sample is linen. The previous cotton classification is withdrawn.",
+              "3": "For the current linen rule, use the striped square label."
+            },
+            "action": "finish",
+            "receipt": {
+              "call_id": "t2",
+              "request": {
+                "action": "read",
+                "handles": [
+                  "h4"
+                ]
+              },
+              "status": "ok",
+              "read_handles": [
+                "h4"
+              ],
+              "tool_calls": 1
+            }
+          }
+        ]
+      },
+      {
+        "id": "paired-jade",
+        "status": "complete",
+        "technical": [
+          "succeeded",
+          "succeeded",
+          "succeeded"
+        ],
+        "model_calls": 3,
+        "receipts": [
+          {
+            "call_id": "t1",
+            "request": {
+              "action": "read",
+              "handles": [
+                "h2"
+              ]
+            },
+            "status": "ok",
+            "read_handles": [
+              "h2"
+            ],
+            "tool_calls": 1
+          },
+          {
+            "call_id": "t2",
+            "request": {
+              "action": "read",
+              "handles": [
+                "h3"
+              ]
+            },
+            "status": "ok",
+            "read_handles": [
+              "h3"
+            ],
+            "tool_calls": 1
+          }
+        ],
+        "tool_calls": 2,
+        "request_handles": [
+          [
+            "h2"
+          ],
+          [
+            "h3"
+          ]
+        ],
+        "tokens": {
+          "prompt_tokens": 2053,
+          "completion_tokens": 78
+        },
+        "native_model_ms": 0,
+        "necessary": 1,
+        "candidate_coverage": 1,
+        "sent_coverage": 1,
+        "matched_facts": 1,
+        "supported_matches": 1,
+        "lexical_complete": true,
+        "no_answer_expected": false,
+        "declared_insufficient": false,
+        "after_observation": "h3",
+        "followed_branch": true,
+        "answer": {
+          "status": "complete",
+          "summary": "The latest review states the sample is cotton and retains the provisional cotton classification [2]. The current cotton rule specifies using the plain round label [3]. Therefore the plain round label packing rule applies to this sample.",
+          "citations": [
+            2,
+            3
+          ]
+        },
+        "actual_sources": {
+          "1": "The provisional label was for the cotton rule. A later review is recorded separately.",
+          "2": "Reviewed: the sample is cotton. The provisional cotton classification is retained.",
+          "3": "For the current cotton rule, use the plain round label."
+        },
+        "flash_calls": [
+          {
+            "usage": {
+              "prompt_tokens": 844,
+              "completion_tokens": 13,
+              "total_tokens": 857,
+              "prompt_tokens_details": {
+                "cached_tokens": 640
+              },
+              "prompt_cache_hit_tokens": 640,
+              "prompt_cache_miss_tokens": 204
+            },
+            "ms": 1066.379,
+            "ordinal": "30",
+            "request_sha256": "6d14dcf5f91ec582c735c7df3fc82227c41ef3aadc33b273f1871d3910c81402",
+            "actual_sources": {
+              "1": "The provisional label was for the cotton rule. A later review is recorded separately.",
+              "2": "Reviewed: the sample is cotton. The provisional cotton classification is retained."
+            },
+            "action": "read",
+            "receipt": {
+              "call_id": "t1",
+              "request": {
+                "action": "read",
+                "handles": [
+                  "h2"
+                ]
+              },
+              "status": "ok",
+              "read_handles": [
+                "h2"
+              ],
+              "tool_calls": 1
+            }
+          },
+          {
+            "usage": {
+              "prompt_tokens": 1209,
+              "completion_tokens": 65,
+              "total_tokens": 1274,
+              "prompt_tokens_details": {
+                "cached_tokens": 1024
+              },
+              "prompt_cache_hit_tokens": 1024,
+              "prompt_cache_miss_tokens": 185
+            },
+            "ms": 1245.063,
+            "ordinal": "31",
+            "request_sha256": "99d02d6c985ffb4f798d217b4e6534f13a0c513e21436017124b2ce9ea289f2c",
+            "actual_sources": {
+              "1": "The provisional label was for the cotton rule. A later review is recorded separately.",
+              "2": "Reviewed: the sample is cotton. The provisional cotton classification is retained.",
+              "3": "For the current cotton rule, use the plain round label."
+            },
+            "action": "finish",
+            "receipt": {
+              "call_id": "t2",
+              "request": {
+                "action": "read",
+                "handles": [
+                  "h3"
+                ]
+              },
+              "status": "ok",
+              "read_handles": [
+                "h3"
+              ],
+              "tool_calls": 1
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "aggregates": {
+    "B0": {
+      "cases": 8,
+      "answerable": 6,
+      "complete": 1,
+      "wilson_95_complete": [
+        0.030053369748306635,
+        0.5635028221864702
+      ],
+      "valid_final": 7,
+      "required_facts": 9,
+      "catalog_available": 9,
+      "sent_facts": 3,
+      "matched_facts": 2,
+      "cited_facts": 2,
+      "insufficient_on_yes": 3,
+      "insufficient_on_full": 0,
+      "no_answer": 2,
+      "correct_abstention": 2,
+      "unsupported_completion": 0,
+      "tools": 0,
+      "no_new_information": 0,
+      "model_calls": 8,
+      "input_tokens": 3711,
+      "output_tokens": 296,
+      "median_ms": 897.0554999999999,
+      "p95_ms": 1350.703
+    },
+    "B1": {
+      "cases": 8,
+      "answerable": 6,
+      "complete": 5,
+      "wilson_95_complete": [
+        0.43649717781352987,
+        0.9699466302516935
+      ],
+      "valid_final": 7,
+      "required_facts": 9,
+      "catalog_available": 9,
+      "sent_facts": 9,
+      "matched_facts": 7,
+      "cited_facts": 7,
+      "insufficient_on_yes": 0,
+      "insufficient_on_full": 0,
+      "no_answer": 2,
+      "correct_abstention": 2,
+      "unsupported_completion": 0,
+      "tools": 8,
+      "no_new_information": 0,
+      "model_calls": 16,
+      "input_tokens": 10882,
+      "output_tokens": 623,
+      "median_ms": 923.384,
+      "p95_ms": 1376.558
+    },
+    "B2": {
+      "cases": 8,
+      "answerable": 6,
+      "complete": 4,
+      "wilson_95_complete": [
+        0.299993315138392,
+        0.9032285888942195
+      ],
+      "valid_final": 6,
+      "required_facts": 9,
+      "catalog_available": 9,
+      "sent_facts": 7,
+      "matched_facts": 7,
+      "cited_facts": 7,
+      "insufficient_on_yes": 0,
+      "insufficient_on_full": 0,
+      "no_answer": 2,
+      "correct_abstention": 2,
+      "unsupported_completion": 0,
+      "tools": 5,
+      "no_new_information": 0,
+      "model_calls": 13,
+      "input_tokens": 8268,
+      "output_tokens": 459,
+      "median_ms": 913.404,
+      "p95_ms": 1245.36
+    },
+    "C-packed": {
+      "cases": 2,
+      "answerable": 2,
+      "complete": 2,
+      "wilson_95_complete": [
+        0.34238022750665303,
+        1
+      ],
+      "valid_final": 2,
+      "required_facts": 2,
+      "catalog_available": 2,
+      "sent_facts": 2,
+      "matched_facts": 2,
+      "cited_facts": 2,
+      "insufficient_on_yes": 0,
+      "insufficient_on_full": 0,
+      "no_answer": 0,
+      "correct_abstention": 0,
+      "unsupported_completion": 0,
+      "tools": 4,
+      "no_new_information": 0,
+      "model_calls": 4,
+      "input_tokens": 4688,
+      "output_tokens": 127,
+      "median_ms": 887.2484999999999,
+      "p95_ms": 1271.353
+    },
+    "C-raw": {
+      "cases": 2,
+      "answerable": 2,
+      "complete": 2,
+      "wilson_95_complete": [
+        0.34238022750665303,
+        1
+      ],
+      "valid_final": 2,
+      "required_facts": 2,
+      "catalog_available": 2,
+      "sent_facts": 2,
+      "matched_facts": 2,
+      "cited_facts": 2,
+      "insufficient_on_yes": 0,
+      "insufficient_on_full": 0,
+      "no_answer": 0,
+      "correct_abstention": 0,
+      "unsupported_completion": 0,
+      "tools": 4,
+      "no_new_information": 0,
+      "model_calls": 4,
+      "input_tokens": 4106,
+      "output_tokens": 149,
+      "median_ms": 1068.944,
+      "p95_ms": 1245.063
+    }
+  },
+  "paired": {
+    "paired-amber": {
+      "state": "restored",
+      "shared_wire_sha256": "1e1c1f42ea3669062de5fbfcb080018f59e7c8ed2662103a621aec91e634efd5",
+      "continuation_counts": [
+        2,
+        2
+      ],
+      "comparison": [
+        {
+          "same_tool_result": true,
+          "same_source_refs": true,
+          "input_tokens": [
+            844,
+            952
+          ]
+        },
+        {
+          "same_tool_result": true,
+          "same_source_refs": true,
+          "input_tokens": [
+            1209,
+            1392
+          ]
+        }
+      ]
+    },
+    "paired-jade": {
+      "state": "restored",
+      "shared_wire_sha256": "54f5463bd13fce5c6a972ad0b1b3358d4f8d6aab38a774bfecb17fbedfbdb9ba",
+      "continuation_counts": [
+        2,
+        2
+      ],
+      "comparison": [
+        {
+          "same_tool_result": true,
+          "same_source_refs": true,
+          "input_tokens": [
+            844,
+            952
+          ]
+        },
+        {
+          "same_tool_result": true,
+          "same_source_refs": true,
+          "input_tokens": [
+            1209,
+            1392
+          ]
+        }
+      ]
+    }
+  },
+  "calls": {
+    "B0": 8,
+    "B1": 16,
+    "B2": 13,
+    "C-packed": 4,
+    "C-raw": 4
+  },
+  "tokens": {
+    "prompt_tokens": 31655,
+    "completion_tokens": 1654,
+    "prompt_cache_hit_tokens": 9984,
+    "prompt_cache_miss_tokens": 21671
+  },
+  "estimated_high_peak_no_cache_usd": 0.0114813,
+  "paid": true
+}

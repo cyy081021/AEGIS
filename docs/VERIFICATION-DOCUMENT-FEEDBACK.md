@@ -1,5 +1,9 @@
 # AEGIS 普通文档反馈工程验收
 
+2026-11-27 补测。DeepSeek Flash 的完整资料校准、真实补读及同检查点恢复已完成。两条配对任务都观察到正确的分支行动。B1 的完整正确率为 5/6，未达到冻结质量门槛。[A 组实测](verification/document-feedback/FLASH_A_RESULT.md) · [B/C 实测](verification/document-feedback/FLASH_BC_RESULT.md)
+
+以下内容为当时的本地工程验收和试验计划。
+
 **有界只读反馈、重启与历史压缩的工程路径已验证。真实 Qwen 会提出补读请求，但本次未证明它能根据后续观察可靠修订判断。较强模型与新版结果契约的质量验证仍待本批次付费授权。**
 
 基线为检索扩样提交 `d49fde93eb7b72daddb2e80535fa423439a0630d`。独立分支 `dev/core-c3-document-feedback` 的生产工程提交为 `8aff92e794455329b0ceb075fba57a8bd6b2a672`。[复用清单、契约与架构决定](adr/0014-bounded-document-feedback.md) · [HTTP 接口](INTERFACE_CONTRACTS.md) · [冻结评测和成本计划](core/DOCUMENT_FEEDBACK_EVALUATION.md)

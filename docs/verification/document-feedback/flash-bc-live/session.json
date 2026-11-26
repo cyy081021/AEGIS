@@ -1,0 +1,28 @@
+{
+  "seal": {
+    "public.json": "6e0b772d46740e85b9ca82f28c1dfb1fb0339092ae8e32f1e9acada70957dae7",
+    "gold.json": "ef2792f39555a31e5eb32aa456a2e1da0e4faf16a5dcbb16de456e609dbd554d"
+  },
+  "limits": {
+    "B0": 8,
+    "B1": 24,
+    "B2": 24,
+    "C-raw": 6,
+    "C-packed": 6
+  },
+  "paid": true,
+  "local_go_counter": {
+    "version": "llama.cpp-text-chat@1",
+    "model": "aegis-synthetic",
+    "model_sha256": "74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db",
+    "template_sha256": "4e9918361c284a93880606d182d64da6a9fe97cdc1f5c5a78c1c8840444246fc",
+    "build_info": "b12681-d141011c2",
+    "context_window": 4096,
+    "output_reserve": 384,
+    "safety_margin": 64
+  },
+  "upstream_model": "deepseek-flash",
+  "input_local_reserve": 512,
+  "bound_input": 4096,
+  "bound_output": 384
+}

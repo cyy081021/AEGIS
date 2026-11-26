@@ -75,7 +75,7 @@ def source_count(messages):
     return len(messages) - 2
 
 
-def prepare_bundle(counter_dir):
+def load_tokenizer(counter_dir):
     from tokenizers import Tokenizer
 
     for name, expected in TOKENIZER_PINS.items():
@@ -84,6 +84,11 @@ def prepare_bundle(counter_dir):
     encoder = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(encoder)
     tokenizer = Tokenizer.from_file(str(counter_dir/"tokenizer.json"))
+    return encoder, tokenizer
+
+
+def prepare_bundle(counter_dir):
+    encoder, tokenizer = load_tokenizer(counter_dir)
 
     def wrap(identifier, messages):
         rendered = encoder.encode_messages(messages, thinking_mode="chat")
