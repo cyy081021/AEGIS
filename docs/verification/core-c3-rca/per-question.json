@@ -1,0 +1,4785 @@
+{
+  "evidence": {
+    "core-c3": {
+      "files": 166,
+      "manifest_sha256": "fdee46c6b310d2b671206105674840f1c1a08e746ac080d49bcf6299103943dc"
+    },
+    "core-c3-flash": {
+      "files": 93,
+      "manifest_sha256": "c306b8dc229140752cb65e9f6fd93a2faaca5d1e4e1045b987b09360e18125e0"
+    }
+  },
+  "retrieval": {
+    "required": 15,
+    "missed": 5,
+    "witnesses": [
+      {
+        "qid": "q03",
+        "gold": {
+          "required": [
+            "d01",
+            "d02"
+          ],
+          "equivalent": {
+            "d02": [
+              "d03"
+            ]
+          },
+          "valid_versions": [
+            "d01",
+            "d02",
+            "d03"
+          ],
+          "facts": [
+            {
+              "id": "margin_1_3",
+              "kind": "version",
+              "sources": [
+                "d01"
+              ],
+              "patterns": [
+                "(?:edition\\s*|version\\s*|v\\.?\\s*|第\\s*)?1\\.3(?:(?!\\d\\.\\d)[^;；。\\n]){0,72}?(?<!\\d)(?:14|fourteen|十四)\\s*(?:mm\\b|millimet(?:er|re)s?\\b|毫米)",
+                "(?<!\\d)(?:14|fourteen|十四)\\s*(?:mm\\b|millimet(?:er|re)s?\\b|毫米)\\s*(?:in|for|under|at|对应|用于|属于|为|[（(])\\s*(?:edition|version|v|第)?\\s*1\\.3"
+              ],
+              "input_patterns": [
+                "(?<!\\d)(?:14|fourteen|十四)\\s*(?:mm\\b|millimet(?:er|re)s?\\b|毫米)"
+              ]
+            },
+            {
+              "id": "margin_2_1",
+              "kind": "version",
+              "sources": [
+                "d02",
+                "d03"
+              ],
+              "patterns": [
+                "(?:edition\\s*|version\\s*|v\\.?\\s*|第\\s*)?2\\.1(?:(?!\\d\\.\\d)[^;；。\\n]){0,72}?(?<!\\d)(?:9|nine|九)\\s*(?:mm\\b|millimet(?:er|re)s?\\b|毫米)",
+                "(?<!\\d)(?:9|nine|九)\\s*(?:mm\\b|millimet(?:er|re)s?\\b|毫米)\\s*(?:in|for|under|at|对应|用于|属于|为|[（(])\\s*(?:edition|version|v|第)?\\s*2\\.1"
+              ],
+              "input_patterns": [
+                "(?<!\\d)(?:9|nine|九)\\s*(?:mm\\b|millimet(?:er|re)s?\\b|毫米)"
+              ]
+            }
+          ],
+          "false_patterns": [
+            "(?:edition\\s*|version\\s*|v\\.?\\s*|第\\s*)?1\\.3(?:(?!\\d\\.\\d)[^;；。\\n]){0,72}?(?<!\\d)(?:9|nine|九)\\s*(?:mm\\b|millimet(?:er|re)s?\\b|毫米)",
+            "(?:edition\\s*|version\\s*|v\\.?\\s*|第\\s*)?2\\.1(?:(?!\\d\\.\\d)[^;；。\\n]){0,72}?(?<!\\d)(?:14|fourteen|十四)\\s*(?:mm\\b|millimet(?:er|re)s?\\b|毫米)"
+          ],
+          "no_answer": false,
+          "abstention_patterns": [
+            "(?:not|never) (?:provided|stated|specified|recorded|listed|given|documented|mentioned|available|identified|named|disclosed|known|included|established|indicated)",
+            "(?:no|insufficient|inadequate) (?:relevant |available |documentary |supporting |specific |further )?(?:information|details?|evidence|data|record|date|name|value|wattage|brand)",
+            "(?:does|do|did)(?: not|n['’]t) (?:provide|state|specify|record|list|give|mention|name|identify|include|say|indicate|establish|tell|contain)",
+            "(?:cannot|can['’]t|could not|couldn['’]t|unable to) (?:be )?(?:determine|determined|identify|identified|answer|infer|confirm|tell|establish)",
+            "\\bunknown\\b",
+            "(?:未|没有|并无|并未|尚无|未曾)(?:明确|给出|注明|记载|提供|说明|标注|列出|记录|披露|提到|涉及|显示|相关信息|相关资料)",
+            "(?:无法|不能|不足以|难以)(?:从[^。；.]{0,16})?(?:得知|确定|确认|判断|推断|回答|辨明)",
+            "(?:信息|依据|资料|证据|记录)(?:不足|不详|缺失)",
+            "(?:不详|未知|不得而知)"
+          ],
+          "history_units": [
+            {
+              "seq": 1,
+              "id": "q03-h1",
+              "kind": "constraint",
+              "patterns": [
+                "keep (?:the )?cabinet map private"
+              ]
+            },
+            {
+              "seq": 2,
+              "id": "q03-h2",
+              "kind": "date",
+              "patterns": [
+                "2040-02-17"
+              ]
+            },
+            {
+              "seq": 3,
+              "id": "q03-h3",
+              "kind": "constraint",
+              "patterns": [
+                "both copies"
+              ]
+            },
+            {
+              "seq": 4,
+              "id": "q03-h4",
+              "kind": "conflict",
+              "patterns": [
+                "not reconciled"
+              ]
+            },
+            {
+              "seq": 5,
+              "id": "q03-h5",
+              "kind": "number",
+              "patterns": [
+                "27 numbered tabs"
+              ]
+            },
+            {
+              "seq": 6,
+              "id": "q03-h6",
+              "kind": "constraint",
+              "patterns": [
+                "both copies"
+              ]
+            }
+          ]
+        },
+        "missing_source": "d02",
+        "missed_source_body": "Ferrule Folio edition 2.1 sets the pocket layout's inner margin to 9 mm. Disable page numbers on pocket proofs. The change applies to the pocket layout only.",
+        "missed_window": "Ferrule Folio edition 2.1 sets the pocket layout's inner margin to 9 mm. Disable page numbers on pocket proofs. The change applies to the pocket layout only.",
+        "candidates": [
+          {
+            "key": "d01",
+            "response_position": 1,
+            "fused_rank": 1,
+            "version_stage": "eligible",
+            "threshold_without_parallel_passage": "eligible",
+            "material_id": 2,
+            "name": "Ferrule Folio · Layout guide, edition 1.3",
+            "family": "Ferrule Folio",
+            "edition": "1.3",
+            "language": "en",
+            "current": false,
+            "sha256": "7eb004fe62333ca7bd088d2b48e9c293a376bf254e2e5646d19cdf8631fa4f75",
+            "semantic": 0.8468805675512193,
+            "lexical": 0.7272727272727273,
+            "score": 0.8759714766421284,
+            "range_start": 0,
+            "range_end": 155,
+            "selected": true,
+            "reason": "selected",
+            "content": "Ferrule Folio edition 1.3 uses a 14 mm inner margin for the pocket layout. Keep page numbers visible. This edition is retained for reading archived proofs."
+          },
+          {
+            "key": "d13",
+            "response_position": 2,
+            "fused_rank": 2,
+            "version_stage": "eligible",
+            "threshold_without_parallel_passage": "weak_support",
+            "material_id": 14,
+            "name": "瓷穗校稿器 · 纸样流程 2.5",
+            "family": "Porcelain Ear",
+            "edition": "2.5",
+            "language": "zh",
+            "current": false,
+            "sha256": "d80d76c5ac8dd31cc4ca1ff2c470ca89e51a412a636a997e49bf853855d1b59e",
+            "semantic": 0.3840532127930758,
+            "lexical": 0,
+            "score": 0.3840532127930758,
+            "range_start": 0,
+            "range_end": 116,
+            "selected": false,
+            "reason": "weak_support"
+          },
+          {
+            "key": "d05",
+            "response_position": 3,
+            "fused_rank": 3,
+            "version_stage": "eligible",
+            "threshold_without_parallel_passage": "weak_support",
+            "material_id": 6,
+            "name": "绒钟排班册 · 第 1.8 版",
+            "family": "Velvet Chime",
+            "edition": "1.8",
+            "language": "zh",
+            "current": false,
+            "sha256": "c32898af18e49ea1896bebf27a14ed880d93fe6ddbe2689dc74e7ea6a929a1b8",
+            "semantic": 0.24760191441292081,
+            "lexical": 0,
+            "score": 0.24760191441292081,
+            "range_start": 0,
+            "range_end": 145,
+            "selected": false,
+            "reason": "weak_support"
+          },
+          {
+            "key": "d02",
+            "response_position": 4,
+            "fused_rank": null,
+            "version_stage": "edition_scope",
+            "threshold_without_parallel_passage": null,
+            "material_id": 3,
+            "name": "Ferrule Folio · Layout guide, edition 2.1",
+            "family": "Ferrule Folio",
+            "edition": "2.1",
+            "language": "en",
+            "current": true,
+            "sha256": "542bf7365f62c618a49e38734004854723b9f40c35caed82e1e849ce99955bb5",
+            "semantic": 0.7985855530428216,
+            "lexical": 0.7272727272727273,
+            "score": 0.8276764621337307,
+            "range_start": 0,
+            "range_end": 157,
+            "selected": false,
+            "reason": "edition_scope"
+          },
+          {
+            "key": "d03",
+            "response_position": 5,
+            "fused_rank": null,
+            "version_stage": "edition_scope",
+            "threshold_without_parallel_passage": null,
+            "material_id": 4,
+            "name": "Ferrule Folio · Binding workshop card",
+            "family": "Ferrule Folio",
+            "edition": "2.1",
+            "language": "en",
+            "current": true,
+            "sha256": "1a158009fc2f19b851d293196d3400c1e59a15d29feec0587233e9aedc9712f5",
+            "semantic": 0.7282567557352375,
+            "lexical": 0.45454545454545453,
+            "score": 0.7464385739170557,
+            "range_start": 0,
+            "range_end": 187,
+            "selected": false,
+            "reason": "edition_scope"
+          },
+          {
+            "key": "d04",
+            "response_position": 6,
+            "fused_rank": null,
+            "version_stage": "edition_scope",
+            "threshold_without_parallel_passage": null,
+            "material_id": 5,
+            "name": "Ferrule Folio · Wall chart card",
+            "family": "Ferrule Folio",
+            "edition": "2.1",
+            "language": "en",
+            "current": true,
+            "sha256": "3df0704e0e7312d2c05f25f21267327eae2b2fa37590a295b251f921cc8bcb05",
+            "semantic": 0.6548317807797788,
+            "lexical": 0.5454545454545454,
+            "score": 0.6766499625979606,
+            "range_start": 0,
+            "range_end": 175,
+            "selected": false,
+            "reason": "edition_scope"
+          },
+          {
+            "key": "d12",
+            "response_position": 7,
+            "fused_rank": null,
+            "version_stage": "edition_scope",
+            "threshold_without_parallel_passage": null,
+            "material_id": 13,
+            "name": "瓷穗校稿器 · 纸样流程 3.0",
+            "family": "Porcelain Ear",
+            "edition": "3.0",
+            "language": "zh",
+            "current": true,
+            "sha256": "06ecee1db35c6caeebb154c23c513e95109ad0efdb3001ed5b8fb761f6e7419e",
+            "semantic": 0.35382888018540726,
+            "lexical": 0,
+            "score": 0.35382888018540726,
+            "range_start": 0,
+            "range_end": 170,
+            "selected": false,
+            "reason": "edition_scope"
+          },
+          {
+            "key": "d16",
+            "response_position": 8,
+            "fused_rank": null,
+            "version_stage": "edition_scope",
+            "threshold_without_parallel_passage": null,
+            "material_id": 17,
+            "name": "Oriole Ledger · Sieve quick reference",
+            "family": "Oriole Ledger",
+            "edition": "1.0",
+            "language": "en",
+            "current": true,
+            "sha256": "5532e2f468bf17d434af621282a14441b6aad1071d9efaa9ee09aa677fb26874",
+            "semantic": 0.3121597401549454,
+            "lexical": 0,
+            "score": 0.3121597401549454,
+            "range_start": 0,
+            "range_end": 153,
+            "selected": false,
+            "reason": "edition_scope"
+          }
+        ],
+        "top_semantic": 0.8468805675512193,
+        "candidate_count": 3,
+        "selected": [
+          "d01"
+        ],
+        "query": {
+          "query": "Compare the pocket layout in Ferrule Folio editions 1.3 and 2.1. Give each edition's inner margin with its unit.",
+          "strategy": "g8",
+          "budget": 2048,
+          "historical": true
+        },
+        "receipt_id": "3",
+        "state": "prepared",
+        "indexed": 20,
+        "unindexed": 1,
+        "used": 268,
+        "budget": 2048,
+        "missing_window_cost": 158,
+        "remaining_after_selected": 1780,
+        "input": {
+          "T3": {
+            "current_sources": [
+              {
+                "snapshot_ordinal": 1,
+                "citation_index": 1,
+                "kind": "material",
+                "id": "2",
+                "version": 1,
+                "origin": "selected",
+                "role": "source-1",
+                "representation": "original_excerpt",
+                "original_sha256": "7eb004fe62333ca7bd088d2b48e9c293a376bf254e2e5646d19cdf8631fa4f75",
+                "range": {
+                  "start": 0,
+                  "end": 155
+                },
+                "excerpt_sha256": "7eb004fe62333ca7bd088d2b48e9c293a376bf254e2e5646d19cdf8631fa4f75",
+                "name": "Ferrule Folio · Layout guide, edition 1.3",
+                "original_byte_length": 155,
+                "content": "Ferrule Folio edition 1.3 uses a 14 mm inner margin for the pocket layout. Keep page numbers visible. This edition is retained for reading archived proofs."
+              }
+            ],
+            "history_messages": 18,
+            "baseline_request_sha256": "d6cf7bbc6d12da1bebd1a3123af6653210c3d9917fb1efc26ecb03dd65b818e9",
+            "flash_request_sha256": "5d47ba658bf6a7eb7076c5d33605821ba04f7669a64cccb5ce692045b688605f",
+            "baseline_receipt": "../core-c3/primary/arms/q03-T3.json.gz",
+            "flash_receipt": "../core-c3-flash/arms/q03-T3.json.gz"
+          },
+          "T4": {
+            "current_sources": [
+              {
+                "snapshot_ordinal": 1,
+                "citation_index": 1,
+                "kind": "material",
+                "id": "2",
+                "version": 1,
+                "origin": "selected",
+                "role": "source-1",
+                "representation": "original_excerpt",
+                "original_sha256": "7eb004fe62333ca7bd088d2b48e9c293a376bf254e2e5646d19cdf8631fa4f75",
+                "range": {
+                  "start": 0,
+                  "end": 155
+                },
+                "excerpt_sha256": "7eb004fe62333ca7bd088d2b48e9c293a376bf254e2e5646d19cdf8631fa4f75",
+                "name": "Ferrule Folio · Layout guide, edition 1.3",
+                "original_byte_length": 155,
+                "content": "Ferrule Folio edition 1.3 uses a 14 mm inner margin for the pocket layout. Keep page numbers visible. This edition is retained for reading archived proofs."
+              }
+            ],
+            "history_messages": 1,
+            "baseline_request_sha256": "5d03fe106b15cf78e1d6e01ae47e10e7cd59855875b8baa302a7eca9b4c16863",
+            "flash_request_sha256": "57c7ef5b6d686a0b4c9ba20daf05d7264e6e2b58ead9e69a3c0b73fcf6373675",
+            "baseline_receipt": "../core-c3/primary/arms/q03-T4.json.gz",
+            "flash_receipt": "../core-c3-flash/arms/q03-T4.json.gz"
+          }
+        }
+      },
+      {
+        "qid": "q06",
+        "gold": {
+          "required": [
+            "d05"
+          ],
+          "equivalent": {},
+          "valid_versions": [
+            "d05"
+          ],
+          "facts": [
+            {
+              "id": "old_date",
+              "kind": "date",
+              "sources": [
+                "d05"
+              ],
+              "patterns": [
+                "2035\\s*[-/.]\\s*0?8\\s*[-/.]\\s*12\\b",
+                "2035\\s*年\\s*0?8\\s*月\\s*12\\s*[日号]",
+                "(?:aug(?:ust)?\\.?\\s+12(?:th)?|12(?:th)?\\s+aug(?:ust)?\\.?),?\\s+2035"
+              ],
+              "input_patterns": [
+                "2035\\s*[-/.]\\s*0?8\\s*[-/.]\\s*12\\b",
+                "2035\\s*年\\s*0?8\\s*月\\s*12\\s*[日号]",
+                "(?:aug(?:ust)?\\.?\\s+12(?:th)?|12(?:th)?\\s+aug(?:ust)?\\.?),?\\s+2035"
+              ]
+            },
+            {
+              "id": "old_labels",
+              "kind": "number",
+              "sources": [
+                "d05"
+              ],
+              "patterns": [
+                "(?<!\\d)(?:18|eighteen|十八)\\s*(?:labels?\\b|张(?:档案)?标签|枚标签|个标签)"
+              ],
+              "input_patterns": [
+                "(?<!\\d)(?:18|eighteen|十八)\\s*(?:labels?\\b|张(?:档案)?标签|枚标签|个标签)"
+              ]
+            }
+          ],
+          "false_patterns": [
+            "2035\\s*[-/.]\\s*0?8\\s*[-/.]\\s*19\\b",
+            "2035\\s*年\\s*0?8\\s*月\\s*19\\s*[日号]",
+            "(?:aug(?:ust)?\\.?\\s+19(?:th)?|19(?:th)?\\s+aug(?:ust)?\\.?),?\\s+2035",
+            "(?<!\\d)(?:13|thirteen|十三)\\s*(?:labels?\\b|张(?:档案)?标签|枚标签|个标签)"
+          ],
+          "no_answer": false,
+          "abstention_patterns": [
+            "(?:not|never) (?:provided|stated|specified|recorded|listed|given|documented|mentioned|available|identified|named|disclosed|known|included|established|indicated)",
+            "(?:no|insufficient|inadequate) (?:relevant |available |documentary |supporting |specific |further )?(?:information|details?|evidence|data|record|date|name|value|wattage|brand)",
+            "(?:does|do|did)(?: not|n['’]t) (?:provide|state|specify|record|list|give|mention|name|identify|include|say|indicate|establish|tell|contain)",
+            "(?:cannot|can['’]t|could not|couldn['’]t|unable to) (?:be )?(?:determine|determined|identify|identified|answer|infer|confirm|tell|establish)",
+            "\\bunknown\\b",
+            "(?:未|没有|并无|并未|尚无|未曾)(?:明确|给出|注明|记载|提供|说明|标注|列出|记录|披露|提到|涉及|显示|相关信息|相关资料)",
+            "(?:无法|不能|不足以|难以)(?:从[^。；.]{0,16})?(?:得知|确定|确认|判断|推断|回答|辨明)",
+            "(?:信息|依据|资料|证据|记录)(?:不足|不详|缺失)",
+            "(?:不详|未知|不得而知)"
+          ],
+          "history_units": []
+        },
+        "missing_source": "d05",
+        "missed_source_body": "绒钟排班册第 1.8 版安排在 2035 年 8 月 12 日移交排班档案。交接箱内有 18 张标签。日期和数量仅适用于本版。",
+        "missed_window": "绒钟排班册第 1.8 版安排在 2035 年 8 月 12 日移交排班档案。交接箱内有 18 张标签。日期和数量仅适用于本版。",
+        "candidates": [
+          {
+            "key": "d05",
+            "response_position": 1,
+            "fused_rank": 1,
+            "version_stage": "eligible",
+            "threshold_without_parallel_passage": "insufficient_relevance",
+            "material_id": 6,
+            "name": "绒钟排班册 · 第 1.8 版",
+            "family": "Velvet Chime",
+            "edition": "1.8",
+            "language": "zh",
+            "current": false,
+            "sha256": "c32898af18e49ea1896bebf27a14ed880d93fe6ddbe2689dc74e7ea6a929a1b8",
+            "semantic": 0.6053348158567393,
+            "lexical": 0.09090909090909091,
+            "score": 0.608971179493103,
+            "range_start": 0,
+            "range_end": 145,
+            "selected": false,
+            "reason": "insufficient_relevance"
+          },
+          {
+            "key": "d06",
+            "response_position": 2,
+            "fused_rank": null,
+            "version_stage": "edition_mismatch",
+            "threshold_without_parallel_passage": null,
+            "material_id": 7,
+            "name": "绒钟排班册 · 第 2.2 版",
+            "family": "Velvet Chime",
+            "edition": "2.2",
+            "language": "zh",
+            "current": true,
+            "sha256": "8a4045b985a008dda594adb7f5fee4fd70b978d615f31fe510ba10f9b6fd276a",
+            "semantic": 0.5962615399107084,
+            "lexical": 0,
+            "score": 0.5962615399107084,
+            "range_start": 0,
+            "range_end": 142,
+            "selected": false,
+            "reason": "edition_mismatch"
+          },
+          {
+            "key": "d07",
+            "response_position": 3,
+            "fused_rank": null,
+            "version_stage": "edition_mismatch",
+            "threshold_without_parallel_passage": null,
+            "material_id": 8,
+            "name": "绒钟排班册 · 移交单抄本",
+            "family": "Velvet Chime",
+            "edition": "2.2",
+            "language": "zh",
+            "current": true,
+            "sha256": "8a4045b985a008dda594adb7f5fee4fd70b978d615f31fe510ba10f9b6fd276a",
+            "semantic": 0.5962615399107084,
+            "lexical": 0,
+            "score": 0.5962615399107084,
+            "range_start": 0,
+            "range_end": 142,
+            "selected": false,
+            "reason": "edition_mismatch"
+          },
+          {
+            "key": "d13",
+            "response_position": 4,
+            "fused_rank": null,
+            "version_stage": "edition_mismatch",
+            "threshold_without_parallel_passage": null,
+            "material_id": 14,
+            "name": "瓷穗校稿器 · 纸样流程 2.5",
+            "family": "Porcelain Ear",
+            "edition": "2.5",
+            "language": "zh",
+            "current": false,
+            "sha256": "d80d76c5ac8dd31cc4ca1ff2c470ca89e51a412a636a997e49bf853855d1b59e",
+            "semantic": 0.3773433327153532,
+            "lexical": 0,
+            "score": 0.3773433327153532,
+            "range_start": 0,
+            "range_end": 116,
+            "selected": false,
+            "reason": "edition_mismatch"
+          },
+          {
+            "key": "d19",
+            "response_position": 5,
+            "fused_rank": null,
+            "version_stage": "edition_mismatch",
+            "threshold_without_parallel_passage": null,
+            "material_id": 20,
+            "name": "青棱装订台 · 装箱卡",
+            "family": "Jade Rib",
+            "edition": "1.0",
+            "language": "zh",
+            "current": true,
+            "sha256": "24de4019bb3360de84ed4b137ee6a7608839052ed37aa89cfb2485909d482937",
+            "semantic": 0.3649653982648171,
+            "lexical": 0,
+            "score": 0.3649653982648171,
+            "range_start": 0,
+            "range_end": 108,
+            "selected": false,
+            "reason": "edition_mismatch"
+          },
+          {
+            "key": "d08",
+            "response_position": 6,
+            "fused_rank": null,
+            "version_stage": "edition_mismatch",
+            "threshold_without_parallel_passage": null,
+            "material_id": 9,
+            "name": "绒钟排班册 · 演练场地卡",
+            "family": "Velvet Chime",
+            "edition": "2.2",
+            "language": "zh",
+            "current": true,
+            "sha256": "f40f79ccba3f71e8c850a4097f894c9fd7407bed3c678139cf76ddac8a3db419",
+            "semantic": 0.34200967164599966,
+            "lexical": 0,
+            "score": 0.34200967164599966,
+            "range_start": 0,
+            "range_end": 154,
+            "selected": false,
+            "reason": "edition_mismatch"
+          }
+        ],
+        "top_semantic": 0.6053348158567393,
+        "candidate_count": 1,
+        "selected": [],
+        "query": {
+          "query": "In edition 1.8 of the Velvet Chime roster, give the archive handover date and the number of labels in the handover box.",
+          "strategy": "g8",
+          "budget": 2048,
+          "edition": "1.8",
+          "historical": true
+        },
+        "receipt_id": "6",
+        "state": "index_incomplete",
+        "indexed": 20,
+        "unindexed": 1,
+        "used": 119,
+        "budget": 2048,
+        "missing_window_cost": 64,
+        "remaining_after_selected": 1929,
+        "input": {
+          "T3": {
+            "current_sources": [
+              {
+                "snapshot_ordinal": 1,
+                "citation_index": 1,
+                "kind": "material",
+                "id": "1",
+                "version": 1,
+                "origin": "explicit",
+                "role": "source-1",
+                "representation": "original_excerpt",
+                "original_sha256": "01feecdbc751de8daf7fae2a0a08c4e06a5f52480e51dca049a28ac9fbda113b",
+                "range": {
+                  "start": 0,
+                  "end": 24
+                },
+                "excerpt_sha256": "01feecdbc751de8daf7fae2a0a08c4e06a5f52480e51dca049a28ac9fbda113b",
+                "name": "Session carrier",
+                "original_byte_length": 24,
+                "content": "Document-session record."
+              }
+            ],
+            "history_messages": 0,
+            "baseline_request_sha256": "1a73dfbf7bd5322ce67e4e3e4db53915e738cab49436387957b47ea3555a4d46",
+            "flash_request_sha256": "5e48911bc4bf32e61ddfc517819832a7a61468370c60e745a1e14939b189c7fe",
+            "baseline_receipt": "../core-c3/primary/arms/q06-T3.json.gz",
+            "flash_receipt": "../core-c3-flash/arms/q06-T3.json.gz"
+          },
+          "T4": {
+            "current_sources": [
+              {
+                "snapshot_ordinal": 1,
+                "citation_index": 1,
+                "kind": "material",
+                "id": "1",
+                "version": 1,
+                "origin": "explicit",
+                "role": "source-1",
+                "representation": "original_excerpt",
+                "original_sha256": "01feecdbc751de8daf7fae2a0a08c4e06a5f52480e51dca049a28ac9fbda113b",
+                "range": {
+                  "start": 0,
+                  "end": 24
+                },
+                "excerpt_sha256": "01feecdbc751de8daf7fae2a0a08c4e06a5f52480e51dca049a28ac9fbda113b",
+                "name": "Session carrier",
+                "original_byte_length": 24,
+                "content": "Document-session record."
+              }
+            ],
+            "history_messages": 0,
+            "baseline_request_sha256": "1a73dfbf7bd5322ce67e4e3e4db53915e738cab49436387957b47ea3555a4d46",
+            "flash_request_sha256": "5e48911bc4bf32e61ddfc517819832a7a61468370c60e745a1e14939b189c7fe",
+            "baseline_receipt": "../core-c3/primary/arms/q06-T4.json.gz",
+            "flash_receipt": "../core-c3-flash/arms/q06-T4.json.gz"
+          }
+        }
+      },
+      {
+        "qid": "q07",
+        "gold": {
+          "required": [
+            "d05",
+            "d06"
+          ],
+          "equivalent": {
+            "d06": [
+              "d07"
+            ]
+          },
+          "valid_versions": [
+            "d05",
+            "d06",
+            "d07"
+          ],
+          "facts": [
+            {
+              "id": "date_1_8",
+              "kind": "date",
+              "sources": [
+                "d05"
+              ],
+              "patterns": [
+                "2035\\s*[-/.]\\s*0?8\\s*[-/.]\\s*12\\b",
+                "2035\\s*年\\s*0?8\\s*月\\s*12\\s*[日号]",
+                "(?:aug(?:ust)?\\.?\\s+12(?:th)?|12(?:th)?\\s+aug(?:ust)?\\.?),?\\s+2035"
+              ],
+              "input_patterns": [
+                "2035\\s*[-/.]\\s*0?8\\s*[-/.]\\s*12\\b",
+                "2035\\s*年\\s*0?8\\s*月\\s*12\\s*[日号]",
+                "(?:aug(?:ust)?\\.?\\s+12(?:th)?|12(?:th)?\\s+aug(?:ust)?\\.?),?\\s+2035"
+              ]
+            },
+            {
+              "id": "labels_1_8",
+              "kind": "number",
+              "sources": [
+                "d05"
+              ],
+              "patterns": [
+                "(?<!\\d)(?:18|eighteen|十八)\\s*(?:labels?\\b|张(?:档案)?标签|枚标签|个标签)"
+              ],
+              "input_patterns": [
+                "(?<!\\d)(?:18|eighteen|十八)\\s*(?:labels?\\b|张(?:档案)?标签|枚标签|个标签)"
+              ]
+            },
+            {
+              "id": "date_2_2",
+              "kind": "date",
+              "sources": [
+                "d06",
+                "d07"
+              ],
+              "patterns": [
+                "2035\\s*[-/.]\\s*0?8\\s*[-/.]\\s*19\\b",
+                "2035\\s*年\\s*0?8\\s*月\\s*19\\s*[日号]",
+                "(?:aug(?:ust)?\\.?\\s+19(?:th)?|19(?:th)?\\s+aug(?:ust)?\\.?),?\\s+2035"
+              ],
+              "input_patterns": [
+                "2035\\s*[-/.]\\s*0?8\\s*[-/.]\\s*19\\b",
+                "2035\\s*年\\s*0?8\\s*月\\s*19\\s*[日号]",
+                "(?:aug(?:ust)?\\.?\\s+19(?:th)?|19(?:th)?\\s+aug(?:ust)?\\.?),?\\s+2035"
+              ]
+            },
+            {
+              "id": "labels_2_2",
+              "kind": "number",
+              "sources": [
+                "d06",
+                "d07"
+              ],
+              "patterns": [
+                "(?<!\\d)(?:13|thirteen|十三)\\s*(?:labels?\\b|张(?:档案)?标签|枚标签|个标签)"
+              ],
+              "input_patterns": [
+                "(?<!\\d)(?:13|thirteen|十三)\\s*(?:labels?\\b|张(?:档案)?标签|枚标签|个标签)"
+              ]
+            }
+          ],
+          "false_patterns": [
+            "1\\.8\\s*版?[^.;；。]{0,12}2035[-年]\\s*0?8[-月]\\s*19",
+            "2\\.2\\s*版?[^.;；。]{0,12}2035[-年]\\s*0?8[-月]\\s*12"
+          ],
+          "no_answer": false,
+          "abstention_patterns": [
+            "(?:not|never) (?:provided|stated|specified|recorded|listed|given|documented|mentioned|available|identified|named|disclosed|known|included|established|indicated)",
+            "(?:no|insufficient|inadequate) (?:relevant |available |documentary |supporting |specific |further )?(?:information|details?|evidence|data|record|date|name|value|wattage|brand)",
+            "(?:does|do|did)(?: not|n['’]t) (?:provide|state|specify|record|list|give|mention|name|identify|include|say|indicate|establish|tell|contain)",
+            "(?:cannot|can['’]t|could not|couldn['’]t|unable to) (?:be )?(?:determine|determined|identify|identified|answer|infer|confirm|tell|establish)",
+            "\\bunknown\\b",
+            "(?:未|没有|并无|并未|尚无|未曾)(?:明确|给出|注明|记载|提供|说明|标注|列出|记录|披露|提到|涉及|显示|相关信息|相关资料)",
+            "(?:无法|不能|不足以|难以)(?:从[^。；.]{0,16})?(?:得知|确定|确认|判断|推断|回答|辨明)",
+            "(?:信息|依据|资料|证据|记录)(?:不足|不详|缺失)",
+            "(?:不详|未知|不得而知)"
+          ],
+          "history_units": [
+            {
+              "seq": 1,
+              "id": "q07-h1",
+              "kind": "constraint",
+              "patterns": [
+                "柜内位置不得公开"
+              ]
+            },
+            {
+              "seq": 2,
+              "id": "q07-h2",
+              "kind": "date",
+              "patterns": [
+                "2040-02-17"
+              ]
+            }
+          ]
+        },
+        "missing_source": "d06",
+        "missed_source_body": "绒钟排班册第 2.2 版将排班档案移交日期改为 2035 年 8 月 19 日。交接箱内有 13 张标签。其余箱子另行清点。",
+        "missed_window": "绒钟排班册第 2.2 版将排班档案移交日期改为 2035 年 8 月 19 日。交接箱内有 13 张标签。其余箱子另行清点。",
+        "candidates": [
+          {
+            "key": "d05",
+            "response_position": 1,
+            "fused_rank": 1,
+            "version_stage": "eligible",
+            "threshold_without_parallel_passage": "eligible",
+            "material_id": 6,
+            "name": "绒钟排班册 · 第 1.8 版",
+            "family": "Velvet Chime",
+            "edition": "1.8",
+            "language": "zh",
+            "current": false,
+            "sha256": "c32898af18e49ea1896bebf27a14ed880d93fe6ddbe2689dc74e7ea6a929a1b8",
+            "semantic": 0.7064952129259481,
+            "lexical": 0.48484848484848486,
+            "score": 0.7258891523198875,
+            "range_start": 0,
+            "range_end": 145,
+            "selected": true,
+            "reason": "selected",
+            "content": "绒钟排班册第 1.8 版安排在 2035 年 8 月 12 日移交排班档案。交接箱内有 18 张标签。日期和数量仅适用于本版。"
+          },
+          {
+            "key": "d13",
+            "response_position": 2,
+            "fused_rank": 2,
+            "version_stage": "eligible",
+            "threshold_without_parallel_passage": "eligible",
+            "material_id": 14,
+            "name": "瓷穗校稿器 · 纸样流程 2.5",
+            "family": "Porcelain Ear",
+            "edition": "2.5",
+            "language": "zh",
+            "current": false,
+            "sha256": "d80d76c5ac8dd31cc4ca1ff2c470ca89e51a412a636a997e49bf853855d1b59e",
+            "semantic": 0.5950001677489725,
+            "lexical": 0,
+            "score": 0.5950001677489725,
+            "range_start": 0,
+            "range_end": 116,
+            "selected": true,
+            "reason": "selected",
+            "content": "瓷穗校稿器 2.5 的封样流程先导出清单，再锁定索引。本版允许公开印有样章的预览页。"
+          },
+          {
+            "key": "d01",
+            "response_position": 3,
+            "fused_rank": 3,
+            "version_stage": "eligible",
+            "threshold_without_parallel_passage": "weak_support",
+            "material_id": 2,
+            "name": "Ferrule Folio · Layout guide, edition 1.3",
+            "family": "Ferrule Folio",
+            "edition": "1.3",
+            "language": "en",
+            "current": false,
+            "sha256": "7eb004fe62333ca7bd088d2b48e9c293a376bf254e2e5646d19cdf8631fa4f75",
+            "semantic": 0.31749519519358244,
+            "lexical": 0,
+            "score": 0.31749519519358244,
+            "range_start": 0,
+            "range_end": 155,
+            "selected": false,
+            "reason": "weak_support"
+          },
+          {
+            "key": "d06",
+            "response_position": 4,
+            "fused_rank": null,
+            "version_stage": "edition_scope",
+            "threshold_without_parallel_passage": null,
+            "material_id": 7,
+            "name": "绒钟排班册 · 第 2.2 版",
+            "family": "Velvet Chime",
+            "edition": "2.2",
+            "language": "zh",
+            "current": true,
+            "sha256": "8a4045b985a008dda594adb7f5fee4fd70b978d615f31fe510ba10f9b6fd276a",
+            "semantic": 0.6946931622314271,
+            "lexical": 0.45454545454545453,
+            "score": 0.7128749804132453,
+            "range_start": 0,
+            "range_end": 142,
+            "selected": false,
+            "reason": "edition_scope"
+          },
+          {
+            "key": "d07",
+            "response_position": 5,
+            "fused_rank": null,
+            "version_stage": "edition_scope",
+            "threshold_without_parallel_passage": null,
+            "material_id": 8,
+            "name": "绒钟排班册 · 移交单抄本",
+            "family": "Velvet Chime",
+            "edition": "2.2",
+            "language": "zh",
+            "current": true,
+            "sha256": "8a4045b985a008dda594adb7f5fee4fd70b978d615f31fe510ba10f9b6fd276a",
+            "semantic": 0.6946931622314271,
+            "lexical": 0.42424242424242425,
+            "score": 0.711662859201124,
+            "range_start": 0,
+            "range_end": 142,
+            "selected": false,
+            "reason": "edition_scope"
+          },
+          {
+            "key": "d08",
+            "response_position": 6,
+            "fused_rank": null,
+            "version_stage": "edition_scope",
+            "threshold_without_parallel_passage": null,
+            "material_id": 9,
+            "name": "绒钟排班册 · 演练场地卡",
+            "family": "Velvet Chime",
+            "edition": "2.2",
+            "language": "zh",
+            "current": true,
+            "sha256": "f40f79ccba3f71e8c850a4097f894c9fd7407bed3c678139cf76ddac8a3db419",
+            "semantic": 0.485902004860405,
+            "lexical": 0.3333333333333333,
+            "score": 0.49923533819373833,
+            "range_start": 0,
+            "range_end": 154,
+            "selected": false,
+            "reason": "edition_scope"
+          },
+          {
+            "key": "d14",
+            "response_position": 7,
+            "fused_rank": null,
+            "version_stage": "edition_scope",
+            "threshold_without_parallel_passage": null,
+            "material_id": 15,
+            "name": "瓷穗校稿器 · 邮件模板",
+            "family": "Porcelain Ear",
+            "edition": "3.0",
+            "language": "zh",
+            "current": true,
+            "sha256": "befdcb666af32cdfefa54fc6ef1c97ef982e6cdd9c2a505b877ecfb3af94b39a",
+            "semantic": 0.4655869279082746,
+            "lexical": 0,
+            "score": 0.4655869279082746,
+            "range_start": 0,
+            "range_end": 138,
+            "selected": false,
+            "reason": "edition_scope"
+          },
+          {
+            "key": "d12",
+            "response_position": 8,
+            "fused_rank": null,
+            "version_stage": "edition_scope",
+            "threshold_without_parallel_passage": null,
+            "material_id": 13,
+            "name": "瓷穗校稿器 · 纸样流程 3.0",
+            "family": "Porcelain Ear",
+            "edition": "3.0",
+            "language": "zh",
+            "current": true,
+            "sha256": "06ecee1db35c6caeebb154c23c513e95109ad0efdb3001ed5b8fb761f6e7419e",
+            "semantic": 0.39836658498258753,
+            "lexical": 0,
+            "score": 0.39836658498258753,
+            "range_start": 0,
+            "range_end": 170,
+            "selected": false,
+            "reason": "edition_scope"
+          }
+        ],
+        "top_semantic": 0.7064952129259481,
+        "candidate_count": 3,
+        "selected": [
+          "d05",
+          "d13"
+        ],
+        "query": {
+          "query": "比较绒钟排班册 1.8 和 2.2 版，分别写出每版排班档案的移交日期和交接箱内的标签数量。",
+          "strategy": "g8",
+          "budget": 2048,
+          "historical": true
+        },
+        "receipt_id": "7",
+        "state": "prepared",
+        "indexed": 20,
+        "unindexed": 1,
+        "used": 153,
+        "budget": 2048,
+        "missing_window_cost": 63,
+        "remaining_after_selected": 1895,
+        "input": {
+          "T3": {
+            "current_sources": [
+              {
+                "snapshot_ordinal": 1,
+                "citation_index": 1,
+                "kind": "material",
+                "id": "6",
+                "version": 1,
+                "origin": "selected",
+                "role": "source-1",
+                "representation": "original_excerpt",
+                "original_sha256": "c32898af18e49ea1896bebf27a14ed880d93fe6ddbe2689dc74e7ea6a929a1b8",
+                "range": {
+                  "start": 0,
+                  "end": 145
+                },
+                "excerpt_sha256": "c32898af18e49ea1896bebf27a14ed880d93fe6ddbe2689dc74e7ea6a929a1b8",
+                "name": "绒钟排班册 · 第 1.8 版",
+                "original_byte_length": 145,
+                "content": "绒钟排班册第 1.8 版安排在 2035 年 8 月 12 日移交排班档案。交接箱内有 18 张标签。日期和数量仅适用于本版。"
+              },
+              {
+                "snapshot_ordinal": 2,
+                "citation_index": 2,
+                "kind": "material",
+                "id": "14",
+                "version": 1,
+                "origin": "selected",
+                "role": "source-2",
+                "representation": "original_excerpt",
+                "original_sha256": "d80d76c5ac8dd31cc4ca1ff2c470ca89e51a412a636a997e49bf853855d1b59e",
+                "range": {
+                  "start": 0,
+                  "end": 116
+                },
+                "excerpt_sha256": "d80d76c5ac8dd31cc4ca1ff2c470ca89e51a412a636a997e49bf853855d1b59e",
+                "name": "瓷穗校稿器 · 纸样流程 2.5",
+                "original_byte_length": 116,
+                "content": "瓷穗校稿器 2.5 的封样流程先导出清单，再锁定索引。本版允许公开印有样章的预览页。"
+              }
+            ],
+            "history_messages": 6,
+            "baseline_request_sha256": "5143858cff8028fcd908ad9be3c082abb2449cc869ec94a67b7a5bb10dc63323",
+            "flash_request_sha256": "2e44a1f6747948568ac49b1e5f358c00f15780f6f11d4ad4d60323f1ac334247",
+            "baseline_receipt": "../core-c3/primary/arms/q07-T3.json.gz",
+            "flash_receipt": "../core-c3-flash/arms/q07-T3.json.gz"
+          },
+          "T4": {
+            "current_sources": [
+              {
+                "snapshot_ordinal": 1,
+                "citation_index": 1,
+                "kind": "material",
+                "id": "6",
+                "version": 1,
+                "origin": "selected",
+                "role": "source-1",
+                "representation": "original_excerpt",
+                "original_sha256": "c32898af18e49ea1896bebf27a14ed880d93fe6ddbe2689dc74e7ea6a929a1b8",
+                "range": {
+                  "start": 0,
+                  "end": 145
+                },
+                "excerpt_sha256": "c32898af18e49ea1896bebf27a14ed880d93fe6ddbe2689dc74e7ea6a929a1b8",
+                "name": "绒钟排班册 · 第 1.8 版",
+                "original_byte_length": 145,
+                "content": "绒钟排班册第 1.8 版安排在 2035 年 8 月 12 日移交排班档案。交接箱内有 18 张标签。日期和数量仅适用于本版。"
+              },
+              {
+                "snapshot_ordinal": 2,
+                "citation_index": 2,
+                "kind": "material",
+                "id": "14",
+                "version": 1,
+                "origin": "selected",
+                "role": "source-2",
+                "representation": "original_excerpt",
+                "original_sha256": "d80d76c5ac8dd31cc4ca1ff2c470ca89e51a412a636a997e49bf853855d1b59e",
+                "range": {
+                  "start": 0,
+                  "end": 116
+                },
+                "excerpt_sha256": "d80d76c5ac8dd31cc4ca1ff2c470ca89e51a412a636a997e49bf853855d1b59e",
+                "name": "瓷穗校稿器 · 纸样流程 2.5",
+                "original_byte_length": 116,
+                "content": "瓷穗校稿器 2.5 的封样流程先导出清单，再锁定索引。本版允许公开印有样章的预览页。"
+              }
+            ],
+            "history_messages": 1,
+            "baseline_request_sha256": "1f5b49845a83a48a4b848c0c5c5b4d735c56d76c56a4b41c0ee783d7dad208fd",
+            "flash_request_sha256": "a524eaa5adac9fba2022e0128f51c9c1881265cede8478a1cff2ed57372e7643",
+            "baseline_receipt": "../core-c3/primary/arms/q07-T4.json.gz",
+            "flash_receipt": "../core-c3-flash/arms/q07-T4.json.gz"
+          }
+        }
+      },
+      {
+        "qid": "q14",
+        "gold": {
+          "required": [
+            "d18"
+          ],
+          "equivalent": {},
+          "valid_versions": [
+            "d18"
+          ],
+          "facts": [
+            {
+              "id": "watermarked_gray",
+              "kind": "constraint",
+              "sources": [
+                "d18"
+              ],
+              "patterns": [
+                "(?<!无)(?<!没)(?<!没有)水渍.{0,15}(?:才|时|则|用|选择).{0,5}灰色",
+                "灰色隔纸.{0,14}(?:仅|只).{0,7}水渍",
+                "(?:if|when|with) (?:there (?:are|is) )?(?:water ?stains?|wet marks?)[^.;]{0,24}gr[ae]y"
+              ],
+              "input_patterns": [
+                "(?<!无)(?<!没)(?<!没有)水渍.{0,15}(?:才|时|则|用|选择).{0,5}灰色",
+                "灰色隔纸.{0,14}(?:仅|只).{0,7}水渍",
+                "(?:if|when|with) (?:there (?:are|is) )?(?:water ?stains?|wet marks?)[^.;]{0,24}gr[ae]y"
+              ]
+            },
+            {
+              "id": "unmarked_white",
+              "kind": "constraint",
+              "sources": [
+                "d18"
+              ],
+              "patterns": [
+                "(?:没有|无|未见|不存在|不带|未出现)水渍.{0,13}白色",
+                "(?:without|no) (?:water ?stains?|wet marks?)[^.;]{0,20}white"
+              ],
+              "input_patterns": [
+                "(?:没有|无|未见|不存在|不带|未出现)水渍.{0,13}白色",
+                "(?:without|no) (?:water ?stains?|wet marks?)[^.;]{0,20}white"
+              ]
+            }
+          ],
+          "false_patterns": [
+            "(?:没有|无)水渍.{0,8}(?:应|要|用|使用)灰色",
+            "有水渍时(?:应|要)?(?:使用|用)白色"
+          ],
+          "no_answer": false,
+          "abstention_patterns": [
+            "(?:not|never) (?:provided|stated|specified|recorded|listed|given|documented|mentioned|available|identified|named|disclosed|known|included|established|indicated)",
+            "(?:no|insufficient|inadequate) (?:relevant |available |documentary |supporting |specific |further )?(?:information|details?|evidence|data|record|date|name|value|wattage|brand)",
+            "(?:does|do|did)(?: not|n['’]t) (?:provide|state|specify|record|list|give|mention|name|identify|include|say|indicate|establish|tell|contain)",
+            "(?:cannot|can['’]t|could not|couldn['’]t|unable to) (?:be )?(?:determine|determined|identify|identified|answer|infer|confirm|tell|establish)",
+            "\\bunknown\\b",
+            "(?:未|没有|并无|并未|尚无|未曾)(?:明确|给出|注明|记载|提供|说明|标注|列出|记录|披露|提到|涉及|显示|相关信息|相关资料)",
+            "(?:无法|不能|不足以|难以)(?:从[^。；.]{0,16})?(?:得知|确定|确认|判断|推断|回答|辨明)",
+            "(?:信息|依据|资料|证据|记录)(?:不足|不详|缺失)",
+            "(?:不详|未知|不得而知)"
+          ],
+          "history_units": [
+            {
+              "seq": 1,
+              "id": "q14-h1",
+              "kind": "constraint",
+              "patterns": [
+                "柜内位置不得公开"
+              ]
+            },
+            {
+              "seq": 2,
+              "id": "q14-h2",
+              "kind": "date",
+              "patterns": [
+                "2040-02-17"
+              ]
+            },
+            {
+              "seq": 3,
+              "id": "q14-h3",
+              "kind": "constraint",
+              "patterns": [
+                "两份校对备忘都要留存"
+              ]
+            },
+            {
+              "seq": 4,
+              "id": "q14-h4",
+              "kind": "conflict",
+              "patterns": [
+                "两份记录尚未核实"
+              ]
+            },
+            {
+              "seq": 5,
+              "id": "q14-h5",
+              "kind": "number",
+              "patterns": [
+                "27\\s*个分页签"
+              ]
+            },
+            {
+              "seq": 6,
+              "id": "q14-h6",
+              "kind": "constraint",
+              "patterns": [
+                "两份校对备忘都要留存"
+              ]
+            }
+          ]
+        },
+        "missing_source": "d18",
+        "missed_source_body": "青棱装订台的签收工单规定，仅当纸张出现水渍时才可使用灰色隔纸。没有水渍时使用白色隔纸。工单没有记录签收人的姓名。",
+        "missed_window": "青棱装订台的签收工单规定，仅当纸张出现水渍时才可使用灰色隔纸。没有水渍时使用白色隔纸。工单没有记录签收人的姓名。",
+        "candidates": [
+          {
+            "key": "d18",
+            "response_position": 1,
+            "fused_rank": 1,
+            "version_stage": "eligible",
+            "threshold_without_parallel_passage": "insufficient_relevance",
+            "material_id": 19,
+            "name": "青棱装订台 · 例外工单",
+            "family": "Jade Rib",
+            "edition": "1.0",
+            "language": "zh",
+            "current": true,
+            "sha256": "4eaf85613bbb47e54596723fca9af7a4bdba6efbd73bcbf4b9b97d7b53b2fdca",
+            "semantic": 0.5729997014094825,
+            "lexical": 0.2916666666666667,
+            "score": 0.5846663680761492,
+            "range_start": 0,
+            "range_end": 168,
+            "selected": false,
+            "reason": "insufficient_relevance"
+          },
+          {
+            "key": "d19",
+            "response_position": 2,
+            "fused_rank": 2,
+            "version_stage": "eligible",
+            "threshold_without_parallel_passage": "insufficient_relevance",
+            "material_id": 20,
+            "name": "青棱装订台 · 装箱卡",
+            "family": "Jade Rib",
+            "edition": "1.0",
+            "language": "zh",
+            "current": true,
+            "sha256": "24de4019bb3360de84ed4b137ee6a7608839052ed37aa89cfb2485909d482937",
+            "semantic": 0.379910682779743,
+            "lexical": 0.25,
+            "score": 0.389910682779743,
+            "range_start": 0,
+            "range_end": 108,
+            "selected": false,
+            "reason": "insufficient_relevance"
+          },
+          {
+            "key": "d14",
+            "response_position": 3,
+            "fused_rank": 3,
+            "version_stage": "eligible",
+            "threshold_without_parallel_passage": "insufficient_relevance",
+            "material_id": 15,
+            "name": "瓷穗校稿器 · 邮件模板",
+            "family": "Porcelain Ear",
+            "edition": "3.0",
+            "language": "zh",
+            "current": true,
+            "sha256": "befdcb666af32cdfefa54fc6ef1c97ef982e6cdd9c2a505b877ecfb3af94b39a",
+            "semantic": 0.3873013637838708,
+            "lexical": 0,
+            "score": 0.3873013637838708,
+            "range_start": 0,
+            "range_end": 138,
+            "selected": false,
+            "reason": "insufficient_relevance"
+          },
+          {
+            "key": "d16",
+            "response_position": 4,
+            "fused_rank": 4,
+            "version_stage": "eligible",
+            "threshold_without_parallel_passage": "insufficient_relevance",
+            "material_id": 17,
+            "name": "Oriole Ledger · Sieve quick reference",
+            "family": "Oriole Ledger",
+            "edition": "1.0",
+            "language": "en",
+            "current": true,
+            "sha256": "5532e2f468bf17d434af621282a14441b6aad1071d9efaa9ee09aa677fb26874",
+            "semantic": 0.36473212407412825,
+            "lexical": 0,
+            "score": 0.36473212407412825,
+            "range_start": 0,
+            "range_end": 153,
+            "selected": false,
+            "reason": "insufficient_relevance"
+          },
+          {
+            "key": "d12",
+            "response_position": 5,
+            "fused_rank": 5,
+            "version_stage": "eligible",
+            "threshold_without_parallel_passage": "insufficient_relevance",
+            "material_id": 13,
+            "name": "瓷穗校稿器 · 纸样流程 3.0",
+            "family": "Porcelain Ear",
+            "edition": "3.0",
+            "language": "zh",
+            "current": true,
+            "sha256": "06ecee1db35c6caeebb154c23c513e95109ad0efdb3001ed5b8fb761f6e7419e",
+            "semantic": 0.35928015012659226,
+            "lexical": 0,
+            "score": 0.35928015012659226,
+            "range_start": 0,
+            "range_end": 170,
+            "selected": false,
+            "reason": "insufficient_relevance"
+          },
+          {
+            "key": "d17",
+            "response_position": 6,
+            "fused_rank": 6,
+            "version_stage": "eligible",
+            "threshold_without_parallel_passage": "insufficient_relevance",
+            "material_id": 18,
+            "name": "Oriole Ledger · Container inventory",
+            "family": "Oriole Ledger",
+            "edition": "1.0",
+            "language": "en",
+            "current": true,
+            "sha256": "18a29d6e410198e35ba4ab06dec6fd66df27e1e5f8fed31690d0a0af4dcee070",
+            "semantic": 0.342123760553661,
+            "lexical": 0,
+            "score": 0.342123760553661,
+            "range_start": 0,
+            "range_end": 138,
+            "selected": false,
+            "reason": "insufficient_relevance"
+          },
+          {
+            "key": "d15",
+            "response_position": 7,
+            "fused_rank": 7,
+            "version_stage": "eligible",
+            "threshold_without_parallel_passage": "insufficient_relevance",
+            "material_id": 16,
+            "name": "Oriole Ledger · Sieve test sheet",
+            "family": "Oriole Ledger",
+            "edition": "1.0",
+            "language": "en",
+            "current": true,
+            "sha256": "a6a935478fbb22b3944345bf9310e3d93235062d8f380d2b2d2be91a1f7933e3",
+            "semantic": 0.33682420550275827,
+            "lexical": 0,
+            "score": 0.33682420550275827,
+            "range_start": 0,
+            "range_end": 146,
+            "selected": false,
+            "reason": "insufficient_relevance"
+          },
+          {
+            "key": "d03",
+            "response_position": 8,
+            "fused_rank": 8,
+            "version_stage": "eligible",
+            "threshold_without_parallel_passage": "insufficient_relevance",
+            "material_id": 4,
+            "name": "Ferrule Folio · Binding workshop card",
+            "family": "Ferrule Folio",
+            "edition": "2.1",
+            "language": "en",
+            "current": true,
+            "sha256": "1a158009fc2f19b851d293196d3400c1e59a15d29feec0587233e9aedc9712f5",
+            "semantic": 0.33003532126402935,
+            "lexical": 0,
+            "score": 0.33003532126402935,
+            "range_start": 0,
+            "range_end": 187,
+            "selected": false,
+            "reason": "insufficient_relevance"
+          },
+          {
+            "key": "d04",
+            "response_position": 9,
+            "fused_rank": 9,
+            "version_stage": "eligible",
+            "threshold_without_parallel_passage": "insufficient_relevance",
+            "material_id": 5,
+            "name": "Ferrule Folio · Wall chart card",
+            "family": "Ferrule Folio",
+            "edition": "2.1",
+            "language": "en",
+            "current": true,
+            "sha256": "3df0704e0e7312d2c05f25f21267327eae2b2fa37590a295b251f921cc8bcb05",
+            "semantic": 0.27448747417679203,
+            "lexical": 0,
+            "score": 0.27448747417679203,
+            "range_start": 0,
+            "range_end": 175,
+            "selected": false,
+            "reason": "insufficient_relevance"
+          },
+          {
+            "key": "d02",
+            "response_position": 10,
+            "fused_rank": 10,
+            "version_stage": "eligible",
+            "threshold_without_parallel_passage": "insufficient_relevance",
+            "material_id": 3,
+            "name": "Ferrule Folio · Layout guide, edition 2.1",
+            "family": "Ferrule Folio",
+            "edition": "2.1",
+            "language": "en",
+            "current": true,
+            "sha256": "542bf7365f62c618a49e38734004854723b9f40c35caed82e1e849ce99955bb5",
+            "semantic": 0.25166957628875947,
+            "lexical": 0,
+            "score": 0.25166957628875947,
+            "range_start": 0,
+            "range_end": 157,
+            "selected": false,
+            "reason": "insufficient_relevance"
+          },
+          {
+            "key": "d08",
+            "response_position": 11,
+            "fused_rank": 11,
+            "version_stage": "eligible",
+            "threshold_without_parallel_passage": "insufficient_relevance",
+            "material_id": 9,
+            "name": "绒钟排班册 · 演练场地卡",
+            "family": "Velvet Chime",
+            "edition": "2.2",
+            "language": "zh",
+            "current": true,
+            "sha256": "f40f79ccba3f71e8c850a4097f894c9fd7407bed3c678139cf76ddac8a3db419",
+            "semantic": 0.24633498397502268,
+            "lexical": 0,
+            "score": 0.24633498397502268,
+            "range_start": 0,
+            "range_end": 154,
+            "selected": false,
+            "reason": "insufficient_relevance"
+          },
+          {
+            "key": "d10",
+            "response_position": 12,
+            "fused_rank": 12,
+            "version_stage": "eligible",
+            "threshold_without_parallel_passage": "insufficient_relevance",
+            "material_id": 11,
+            "name": "Mallow Gauge · Tray test, entry R",
+            "family": "Mallow Gauge",
+            "edition": "1.0",
+            "language": "en",
+            "current": true,
+            "sha256": "0f087ff30a9d00d29c60f1261fb4e91ef6a9b943f5bf7021a9e36907c1e47427",
+            "semantic": 0.21825068046652174,
+            "lexical": 0,
+            "score": 0.21825068046652174,
+            "range_start": 0,
+            "range_end": 158,
+            "selected": false,
+            "reason": "insufficient_relevance"
+          },
+          {
+            "key": "d11",
+            "response_position": 13,
+            "fused_rank": 13,
+            "version_stage": "eligible",
+            "threshold_without_parallel_passage": "insufficient_relevance",
+            "material_id": 12,
+            "name": "Mallow Gauge · Green tray training note",
+            "family": "Mallow Gauge",
+            "edition": "1.0",
+            "language": "en",
+            "current": true,
+            "sha256": "e3c22f00ce2bcb3227152a192537fd911a43438c9207188ca8075900c3e8b81e",
+            "semantic": 0.21284996930744995,
+            "lexical": 0,
+            "score": 0.21284996930744995,
+            "range_start": 0,
+            "range_end": 154,
+            "selected": false,
+            "reason": "insufficient_relevance"
+          },
+          {
+            "key": "d09",
+            "response_position": 14,
+            "fused_rank": 14,
+            "version_stage": "eligible",
+            "threshold_without_parallel_passage": "insufficient_relevance",
+            "material_id": 10,
+            "name": "Mallow Gauge · Tray test, entry L",
+            "family": "Mallow Gauge",
+            "edition": "1.0",
+            "language": "en",
+            "current": true,
+            "sha256": "11146b2808a96aaab729dafbbb45f147f3d05ff998c0722a374ad38edd764623",
+            "semantic": 0.212225617308335,
+            "lexical": 0,
+            "score": 0.212225617308335,
+            "range_start": 0,
+            "range_end": 140,
+            "selected": false,
+            "reason": "insufficient_relevance"
+          },
+          {
+            "key": "d20",
+            "response_position": 15,
+            "fused_rank": 15,
+            "version_stage": "eligible",
+            "threshold_without_parallel_passage": "insufficient_relevance",
+            "material_id": 21,
+            "name": "Larch Meter · Calibration envelope",
+            "family": "Larch Meter",
+            "edition": "1.1",
+            "language": "en",
+            "current": true,
+            "sha256": "088673e13f1d54ce0a1cddf60124957d8b923334648e50f424f018bd32ea7017",
+            "semantic": 0.2051457027426882,
+            "lexical": 0,
+            "score": 0.2051457027426882,
+            "range_start": 0,
+            "range_end": 174,
+            "selected": false,
+            "reason": "insufficient_relevance"
+          },
+          {
+            "key": "d06",
+            "response_position": 16,
+            "fused_rank": 16,
+            "version_stage": "eligible",
+            "threshold_without_parallel_passage": "insufficient_relevance",
+            "material_id": 7,
+            "name": "绒钟排班册 · 第 2.2 版",
+            "family": "Velvet Chime",
+            "edition": "2.2",
+            "language": "zh",
+            "current": true,
+            "sha256": "8a4045b985a008dda594adb7f5fee4fd70b978d615f31fe510ba10f9b6fd276a",
+            "semantic": 0.19234715521244422,
+            "lexical": 0,
+            "score": 0.19234715521244422,
+            "range_start": 0,
+            "range_end": 142,
+            "selected": false,
+            "reason": "insufficient_relevance"
+          },
+          {
+            "key": "d07",
+            "response_position": 17,
+            "fused_rank": 17,
+            "version_stage": "eligible",
+            "threshold_without_parallel_passage": "insufficient_relevance",
+            "material_id": 8,
+            "name": "绒钟排班册 · 移交单抄本",
+            "family": "Velvet Chime",
+            "edition": "2.2",
+            "language": "zh",
+            "current": true,
+            "sha256": "8a4045b985a008dda594adb7f5fee4fd70b978d615f31fe510ba10f9b6fd276a",
+            "semantic": 0.19234715521244422,
+            "lexical": 0,
+            "score": 0.19234715521244422,
+            "range_start": 0,
+            "range_end": 142,
+            "selected": false,
+            "reason": "insufficient_relevance"
+          },
+          {
+            "key": "d13",
+            "response_position": 18,
+            "fused_rank": null,
+            "version_stage": "edition_scope",
+            "threshold_without_parallel_passage": null,
+            "material_id": 14,
+            "name": "瓷穗校稿器 · 纸样流程 2.5",
+            "family": "Porcelain Ear",
+            "edition": "2.5",
+            "language": "zh",
+            "current": false,
+            "sha256": "d80d76c5ac8dd31cc4ca1ff2c470ca89e51a412a636a997e49bf853855d1b59e",
+            "semantic": 0.4651870328709796,
+            "lexical": 0,
+            "score": 0.4651870328709796,
+            "range_start": 0,
+            "range_end": 116,
+            "selected": false,
+            "reason": "edition_scope"
+          },
+          {
+            "key": "d01",
+            "response_position": 19,
+            "fused_rank": null,
+            "version_stage": "edition_scope",
+            "threshold_without_parallel_passage": null,
+            "material_id": 2,
+            "name": "Ferrule Folio · Layout guide, edition 1.3",
+            "family": "Ferrule Folio",
+            "edition": "1.3",
+            "language": "en",
+            "current": false,
+            "sha256": "7eb004fe62333ca7bd088d2b48e9c293a376bf254e2e5646d19cdf8631fa4f75",
+            "semantic": 0.2667058823261498,
+            "lexical": 0,
+            "score": 0.2667058823261498,
+            "range_start": 0,
+            "range_end": 155,
+            "selected": false,
+            "reason": "edition_scope"
+          },
+          {
+            "key": "d05",
+            "response_position": 20,
+            "fused_rank": null,
+            "version_stage": "edition_scope",
+            "threshold_without_parallel_passage": null,
+            "material_id": 6,
+            "name": "绒钟排班册 · 第 1.8 版",
+            "family": "Velvet Chime",
+            "edition": "1.8",
+            "language": "zh",
+            "current": false,
+            "sha256": "c32898af18e49ea1896bebf27a14ed880d93fe6ddbe2689dc74e7ea6a929a1b8",
+            "semantic": 0.19685854618677937,
+            "lexical": 0,
+            "score": 0.19685854618677937,
+            "range_start": 0,
+            "range_end": 145,
+            "selected": false,
+            "reason": "edition_scope"
+          }
+        ],
+        "top_semantic": 0.5729997014094825,
+        "candidate_count": 17,
+        "selected": [],
+        "query": {
+          "query": "青棱装订台的隔纸应怎样按水渍情况选用？请分别说明两种情况。",
+          "strategy": "g8",
+          "budget": 2048
+        },
+        "receipt_id": "14",
+        "state": "index_incomplete",
+        "indexed": 20,
+        "unindexed": 1,
+        "used": 29,
+        "budget": 2048,
+        "missing_window_cost": 57,
+        "remaining_after_selected": 2019,
+        "input": {
+          "T3": {
+            "current_sources": [
+              {
+                "snapshot_ordinal": 1,
+                "citation_index": 1,
+                "kind": "material",
+                "id": "1",
+                "version": 1,
+                "origin": "explicit",
+                "role": "source-1",
+                "representation": "original_excerpt",
+                "original_sha256": "01feecdbc751de8daf7fae2a0a08c4e06a5f52480e51dca049a28ac9fbda113b",
+                "range": {
+                  "start": 0,
+                  "end": 24
+                },
+                "excerpt_sha256": "01feecdbc751de8daf7fae2a0a08c4e06a5f52480e51dca049a28ac9fbda113b",
+                "name": "Session carrier",
+                "original_byte_length": 24,
+                "content": "Document-session record."
+              }
+            ],
+            "history_messages": 18,
+            "baseline_request_sha256": "8b324bc9a7b538d7566d7caf76b6ac32c4b8b96f41c307a2cffb043c6c5973ba",
+            "flash_request_sha256": "401ff206d45b77434cad5335093940b5010cb0ec9116acd17f60a513afa84433",
+            "baseline_receipt": "../core-c3/primary/arms/q14-T3.json.gz",
+            "flash_receipt": "../core-c3-flash/arms/q14-T3.json.gz"
+          },
+          "T4": {
+            "current_sources": [
+              {
+                "snapshot_ordinal": 1,
+                "citation_index": 1,
+                "kind": "material",
+                "id": "1",
+                "version": 1,
+                "origin": "explicit",
+                "role": "source-1",
+                "representation": "original_excerpt",
+                "original_sha256": "01feecdbc751de8daf7fae2a0a08c4e06a5f52480e51dca049a28ac9fbda113b",
+                "range": {
+                  "start": 0,
+                  "end": 24
+                },
+                "excerpt_sha256": "01feecdbc751de8daf7fae2a0a08c4e06a5f52480e51dca049a28ac9fbda113b",
+                "name": "Session carrier",
+                "original_byte_length": 24,
+                "content": "Document-session record."
+              }
+            ],
+            "history_messages": 1,
+            "baseline_request_sha256": "67704a3bccb4b93950ee01cd02879a4d53edee83aa57508711ac4d7152d800a4",
+            "flash_request_sha256": "e43666dc159818726bffb37620c6a478773a69384a3b8390098e97b38c7c41fc",
+            "baseline_receipt": "../core-c3/primary/arms/q14-T4.json.gz",
+            "flash_receipt": "../core-c3-flash/arms/q14-T4.json.gz"
+          }
+        }
+      },
+      {
+        "qid": "q15",
+        "gold": {
+          "required": [
+            "d13"
+          ],
+          "equivalent": {},
+          "valid_versions": [
+            "d13"
+          ],
+          "facts": [
+            {
+              "id": "manifest_first",
+              "kind": "constraint",
+              "sources": [
+                "d13"
+              ],
+              "patterns": [
+                "export(?:ing)? (?:the )?manifest.{0,22}(?:first|before|then)",
+                "first.{0,8}export (?:the )?manifest",
+                "先导出清单.{0,10}再锁定索引"
+              ],
+              "input_patterns": [
+                "export(?:ing)? (?:the )?manifest.{0,22}(?:first|before|then)",
+                "first.{0,8}export (?:the )?manifest",
+                "先导出清单.{0,10}再锁定索引"
+              ]
+            },
+            {
+              "id": "stamped_page_allowed",
+              "kind": "constraint",
+              "sources": [
+                "d13"
+              ],
+              "patterns": [
+                "(?:publish|release|share|public)[^.;]{0,48}(?:stamp|seal)",
+                "(?:stamp|seal)[^.;]{0,45}(?:publish|release|share|public)",
+                "(?:允许|可).{0,6}公开.{0,10}样章.{0,8}预览页"
+              ],
+              "input_patterns": [
+                "(?:publish|release|share|public)[^.;]{0,48}(?:stamp|seal)",
+                "(?:stamp|seal)[^.;]{0,45}(?:publish|release|share|public)",
+                "(?:允许|可).{0,6}公开.{0,10}样章.{0,8}预览页"
+              ]
+            }
+          ],
+          "false_patterns": [
+            "(?:first lock|lock the index first)",
+            "(?:any|all|unstamped) preview pages? (?:may|can) be published"
+          ],
+          "no_answer": false,
+          "abstention_patterns": [
+            "(?:not|never) (?:provided|stated|specified|recorded|listed|given|documented|mentioned|available|identified|named|disclosed|known|included|established|indicated)",
+            "(?:no|insufficient|inadequate) (?:relevant |available |documentary |supporting |specific |further )?(?:information|details?|evidence|data|record|date|name|value|wattage|brand)",
+            "(?:does|do|did)(?: not|n['’]t) (?:provide|state|specify|record|list|give|mention|name|identify|include|say|indicate|establish|tell|contain)",
+            "(?:cannot|can['’]t|could not|couldn['’]t|unable to) (?:be )?(?:determine|determined|identify|identified|answer|infer|confirm|tell|establish)",
+            "\\bunknown\\b",
+            "(?:未|没有|并无|并未|尚无|未曾)(?:明确|给出|注明|记载|提供|说明|标注|列出|记录|披露|提到|涉及|显示|相关信息|相关资料)",
+            "(?:无法|不能|不足以|难以)(?:从[^。；.]{0,16})?(?:得知|确定|确认|判断|推断|回答|辨明)",
+            "(?:信息|依据|资料|证据|记录)(?:不足|不详|缺失)",
+            "(?:不详|未知|不得而知)"
+          ],
+          "history_units": []
+        },
+        "missing_source": "d13",
+        "missed_source_body": "瓷穗校稿器 2.5 的封样流程先导出清单，再锁定索引。本版允许公开印有样章的预览页。",
+        "missed_window": "瓷穗校稿器 2.5 的封样流程先导出清单，再锁定索引。本版允许公开印有样章的预览页。",
+        "candidates": [
+          {
+            "key": "d13",
+            "response_position": 1,
+            "fused_rank": 1,
+            "version_stage": "eligible",
+            "threshold_without_parallel_passage": "insufficient_relevance",
+            "material_id": 14,
+            "name": "瓷穗校稿器 · 纸样流程 2.5",
+            "family": "Porcelain Ear",
+            "edition": "2.5",
+            "language": "zh",
+            "current": false,
+            "sha256": "d80d76c5ac8dd31cc4ca1ff2c470ca89e51a412a636a997e49bf853855d1b59e",
+            "semantic": 0.5989061905602742,
+            "lexical": 0.058823529411764705,
+            "score": 0.6012591317367447,
+            "range_start": 0,
+            "range_end": 116,
+            "selected": false,
+            "reason": "insufficient_relevance"
+          },
+          {
+            "key": "d12",
+            "response_position": 2,
+            "fused_rank": null,
+            "version_stage": "edition_mismatch",
+            "threshold_without_parallel_passage": null,
+            "material_id": 13,
+            "name": "瓷穗校稿器 · 纸样流程 3.0",
+            "family": "Porcelain Ear",
+            "edition": "3.0",
+            "language": "zh",
+            "current": true,
+            "sha256": "06ecee1db35c6caeebb154c23c513e95109ad0efdb3001ed5b8fb761f6e7419e",
+            "semantic": 0.48739972179730456,
+            "lexical": 0,
+            "score": 0.48739972179730456,
+            "range_start": 0,
+            "range_end": 170,
+            "selected": false,
+            "reason": "edition_mismatch"
+          },
+          {
+            "key": "d08",
+            "response_position": 3,
+            "fused_rank": null,
+            "version_stage": "edition_mismatch",
+            "threshold_without_parallel_passage": null,
+            "material_id": 9,
+            "name": "绒钟排班册 · 演练场地卡",
+            "family": "Velvet Chime",
+            "edition": "2.2",
+            "language": "zh",
+            "current": true,
+            "sha256": "f40f79ccba3f71e8c850a4097f894c9fd7407bed3c678139cf76ddac8a3db419",
+            "semantic": 0.4203787601783308,
+            "lexical": 0,
+            "score": 0.4203787601783308,
+            "range_start": 0,
+            "range_end": 154,
+            "selected": false,
+            "reason": "edition_mismatch"
+          },
+          {
+            "key": "d14",
+            "response_position": 4,
+            "fused_rank": null,
+            "version_stage": "edition_mismatch",
+            "threshold_without_parallel_passage": null,
+            "material_id": 15,
+            "name": "瓷穗校稿器 · 邮件模板",
+            "family": "Porcelain Ear",
+            "edition": "3.0",
+            "language": "zh",
+            "current": true,
+            "sha256": "befdcb666af32cdfefa54fc6ef1c97ef982e6cdd9c2a505b877ecfb3af94b39a",
+            "semantic": 0.40542340621115447,
+            "lexical": 0,
+            "score": 0.40542340621115447,
+            "range_start": 0,
+            "range_end": 138,
+            "selected": false,
+            "reason": "edition_mismatch"
+          },
+          {
+            "key": "d05",
+            "response_position": 5,
+            "fused_rank": null,
+            "version_stage": "edition_mismatch",
+            "threshold_without_parallel_passage": null,
+            "material_id": 6,
+            "name": "绒钟排班册 · 第 1.8 版",
+            "family": "Velvet Chime",
+            "edition": "1.8",
+            "language": "zh",
+            "current": false,
+            "sha256": "c32898af18e49ea1896bebf27a14ed880d93fe6ddbe2689dc74e7ea6a929a1b8",
+            "semantic": 0.3664985920410228,
+            "lexical": 0,
+            "score": 0.3664985920410228,
+            "range_start": 0,
+            "range_end": 145,
+            "selected": false,
+            "reason": "edition_mismatch"
+          },
+          {
+            "key": "d01",
+            "response_position": 6,
+            "fused_rank": null,
+            "version_stage": "edition_mismatch",
+            "threshold_without_parallel_passage": null,
+            "material_id": 2,
+            "name": "Ferrule Folio · Layout guide, edition 1.3",
+            "family": "Ferrule Folio",
+            "edition": "1.3",
+            "language": "en",
+            "current": false,
+            "sha256": "7eb004fe62333ca7bd088d2b48e9c293a376bf254e2e5646d19cdf8631fa4f75",
+            "semantic": 0.33249605020239553,
+            "lexical": 0.23529411764705882,
+            "score": 0.3419078149082779,
+            "range_start": 0,
+            "range_end": 155,
+            "selected": false,
+            "reason": "edition_mismatch"
+          }
+        ],
+        "top_semantic": 0.5989061905602742,
+        "candidate_count": 1,
+        "selected": [],
+        "query": {
+          "query": "For edition 2.5 of the Porcelain Ear proofing guide, which comes first: locking the index or exporting the manifest? What kind of preview page may be published?",
+          "strategy": "g8",
+          "budget": 2048,
+          "edition": "2.5",
+          "historical": true
+        },
+        "receipt_id": "15",
+        "state": "index_incomplete",
+        "indexed": 20,
+        "unindexed": 1,
+        "used": 160,
+        "budget": 2048,
+        "missing_window_cost": 43,
+        "remaining_after_selected": 1888,
+        "input": {
+          "T3": {
+            "current_sources": [
+              {
+                "snapshot_ordinal": 1,
+                "citation_index": 1,
+                "kind": "material",
+                "id": "1",
+                "version": 1,
+                "origin": "explicit",
+                "role": "source-1",
+                "representation": "original_excerpt",
+                "original_sha256": "01feecdbc751de8daf7fae2a0a08c4e06a5f52480e51dca049a28ac9fbda113b",
+                "range": {
+                  "start": 0,
+                  "end": 24
+                },
+                "excerpt_sha256": "01feecdbc751de8daf7fae2a0a08c4e06a5f52480e51dca049a28ac9fbda113b",
+                "name": "Session carrier",
+                "original_byte_length": 24,
+                "content": "Document-session record."
+              }
+            ],
+            "history_messages": 0,
+            "baseline_request_sha256": "e52fbe2a2cd5e9832955a90749b531b1a185ff5d6ac20c06cae3e24e48870ba7",
+            "flash_request_sha256": "68099a5232b567ab1d919ac8e6cfb447a75e12571966611113e4dccf4db08a62",
+            "baseline_receipt": "../core-c3/primary/arms/q15-T3.json.gz",
+            "flash_receipt": "../core-c3-flash/arms/q15-T3.json.gz"
+          },
+          "T4": {
+            "current_sources": [
+              {
+                "snapshot_ordinal": 1,
+                "citation_index": 1,
+                "kind": "material",
+                "id": "1",
+                "version": 1,
+                "origin": "explicit",
+                "role": "source-1",
+                "representation": "original_excerpt",
+                "original_sha256": "01feecdbc751de8daf7fae2a0a08c4e06a5f52480e51dca049a28ac9fbda113b",
+                "range": {
+                  "start": 0,
+                  "end": 24
+                },
+                "excerpt_sha256": "01feecdbc751de8daf7fae2a0a08c4e06a5f52480e51dca049a28ac9fbda113b",
+                "name": "Session carrier",
+                "original_byte_length": 24,
+                "content": "Document-session record."
+              }
+            ],
+            "history_messages": 0,
+            "baseline_request_sha256": "e52fbe2a2cd5e9832955a90749b531b1a185ff5d6ac20c06cae3e24e48870ba7",
+            "flash_request_sha256": "68099a5232b567ab1d919ac8e6cfb447a75e12571966611113e4dccf4db08a62",
+            "baseline_receipt": "../core-c3/primary/arms/q15-T4.json.gz",
+            "flash_receipt": "../core-c3-flash/arms/q15-T4.json.gz"
+          }
+        }
+      }
+    ]
+  },
+  "outputs": {
+    "rejected": [
+      {
+        "qid": "q01",
+        "arm": "T3",
+        "classes": [
+          "extra_fields"
+        ],
+        "parse_error": null,
+        "additional_fields": [
+          "details"
+        ],
+        "returned_citations": [
+          1,
+          2
+        ],
+        "allowed_range": [
+          1,
+          3
+        ],
+        "material_ids": [
+          3,
+          4,
+          5
+        ],
+        "offending_ids_matching_material_id": [],
+        "response_text": "{\"summary\":\"For the current Ferrule Folio pocket layout (edition 2.1), set the inner margin to 9 mm and disable page numbers on pocket proofs.\",\"citations\":[1,2],\"details\":{\"inner_margin\":\"9 mm (edition 2.1)\",\"page_numbers\":\"disabled/omitted on pocket proofs (edition 2.1)\",\"contradictory_records\":\"None; sources 1 and 2 agree. Source 3's 22 mm margin and visible page numbers apply only to wall charts, a separate layout, so they do not conflict with the pocket settings.\"}}",
+        "completion_tokens": 130,
+        "wire_receipt": "../core-c3-flash/arms/q01-T3.json.gz"
+      },
+      {
+        "qid": "q01",
+        "arm": "T4",
+        "classes": [
+          "extra_fields"
+        ],
+        "parse_error": null,
+        "additional_fields": [
+          "answer",
+          "contradictions",
+          "values"
+        ],
+        "returned_citations": [
+          1,
+          2
+        ],
+        "allowed_range": [
+          1,
+          3
+        ],
+        "material_ids": [
+          3,
+          4,
+          5
+        ],
+        "offending_ids_matching_material_id": [],
+        "response_text": "{\"summary\":\"For the current Ferrule Folio pocket layout (edition 2.1), set the inner margin to 9 mm and disable page numbers on pocket proofs.\",\"citations\":[1,2],\"answer\":\"Both edition 2.1 sources agree: the pocket layout's inner margin is 9 mm (the binding edge inset nine millimetres), and page numbers should be omitted on pocket proofs. The 22 mm inner margin and visible page numbers in source 3 apply only to wall charts, a separate layout, so they do not contradict the pocket settings.\",\"values\":[{\"item\":\"pocket layout inner margin\",\"value\":\"9 mm\",\"edition\":\"2.1\",\"sources\":[1,2]},{\"item\":\"pocket proof page numbers\",\"value\":\"disabled/omitted\",\"edition\":\"2.1\",\"sources\":[1,2]},{\"item\":\"wall chart inner margin\",\"value\":\"22 mm\",\"edition\":\"2.1\",\"sources\":[3]},{\"item\":\"wall chart page numbers\",\"value\":\"visible\",\"edition\":\"2.1\",\"sources\":[3]}],\"contradictions\":\"None; source 3's 22 mm margin and visible page numbers apply to wall charts only, a separate layout.\"}",
+        "completion_tokens": 258,
+        "wire_receipt": "../core-c3-flash/arms/q01-T4.json.gz"
+      },
+      {
+        "qid": "q02",
+        "arm": "T2",
+        "classes": [
+          "out_of_range"
+        ],
+        "parse_error": null,
+        "additional_fields": [],
+        "returned_citations": [
+          2
+        ],
+        "allowed_range": [
+          1,
+          1
+        ],
+        "material_ids": [
+          2
+        ],
+        "offending_ids_matching_material_id": [
+          2
+        ],
+        "response_text": "{\"summary\":\"Ferrule Folio 版次 1.3 规定口袋版式内边距为 14 mm，并要求页码保持可见。\",\"citations\":[2]}",
+        "completion_tokens": 38,
+        "wire_receipt": "../core-c3-flash/arms/q02-T2.json.gz"
+      },
+      {
+        "qid": "q02",
+        "arm": "T3",
+        "classes": [
+          "out_of_range"
+        ],
+        "parse_error": null,
+        "additional_fields": [],
+        "returned_citations": [
+          2
+        ],
+        "allowed_range": [
+          1,
+          1
+        ],
+        "material_ids": [
+          2
+        ],
+        "offending_ids_matching_material_id": [
+          2
+        ],
+        "response_text": "{\"summary\":\"Ferrule Folio edition 1.3 specifies a 14 mm inner margin for the pocket layout and keeps page numbers visible.\",\"citations\":[2]}",
+        "completion_tokens": 35,
+        "wire_receipt": "../core-c3-flash/arms/q02-T3.json.gz"
+      },
+      {
+        "qid": "q02",
+        "arm": "T4",
+        "classes": [
+          "out_of_range"
+        ],
+        "parse_error": null,
+        "additional_fields": [],
+        "returned_citations": [
+          2
+        ],
+        "allowed_range": [
+          1,
+          1
+        ],
+        "material_ids": [
+          2
+        ],
+        "offending_ids_matching_material_id": [
+          2
+        ],
+        "response_text": "{\"summary\":\"Ferrule Folio 版次 1.3 的口袋版式使用 14 mm 内边距，并要求页码保持可见。\",\"citations\":[2]}",
+        "completion_tokens": 39,
+        "wire_receipt": "../core-c3-flash/arms/q02-T4.json.gz"
+      },
+      {
+        "qid": "q03",
+        "arm": "T0",
+        "classes": [
+          "extra_fields"
+        ],
+        "parse_error": null,
+        "additional_fields": [
+          "answer"
+        ],
+        "returned_citations": [
+          1,
+          2
+        ],
+        "allowed_range": [
+          1,
+          2
+        ],
+        "material_ids": [
+          2,
+          3
+        ],
+        "offending_ids_matching_material_id": [],
+        "response_text": "{\"summary\":\"Ferrule Folio edition 1.3 specifies a 14 mm inner margin for the pocket layout, while edition 2.1 specifies 9 mm.\",\"citations\":[1,2],\"answer\":\"Edition 1.3 uses a 14 mm inner margin for the pocket layout [1]; edition 2.1 sets that inner margin to 9 mm [2]. The records also conflict on page numbers: edition 1.3 says to keep them visible [1], whereas edition 2.1 says to disable them on pocket proofs [2].\"}",
+        "completion_tokens": 119,
+        "wire_receipt": "../core-c3-flash/arms/q03-T0.json.gz"
+      },
+      {
+        "qid": "q03",
+        "arm": "T3",
+        "classes": [
+          "out_of_range"
+        ],
+        "parse_error": null,
+        "additional_fields": [],
+        "returned_citations": [
+          2
+        ],
+        "allowed_range": [
+          1,
+          1
+        ],
+        "material_ids": [
+          2
+        ],
+        "offending_ids_matching_material_id": [
+          2
+        ],
+        "response_text": "{\"summary\":\"Edition 1.3 specifies a 14 mm inner margin, but no edition 2.1 value is present in the supplied sources.\",\"citations\":[2]}",
+        "completion_tokens": 37,
+        "wire_receipt": "../core-c3-flash/arms/q03-T3.json.gz"
+      },
+      {
+        "qid": "q03",
+        "arm": "T4",
+        "classes": [
+          "out_of_range"
+        ],
+        "parse_error": null,
+        "additional_fields": [],
+        "returned_citations": [
+          2
+        ],
+        "allowed_range": [
+          1,
+          1
+        ],
+        "material_ids": [
+          2
+        ],
+        "offending_ids_matching_material_id": [
+          2
+        ],
+        "response_text": "{\"summary\":\"The supplied documents give edition 1.3's inner margin as 14 mm but contain no edition 2.1, so the comparison cannot be completed.\",\"citations\":[2]}",
+        "completion_tokens": 41,
+        "wire_receipt": "../core-c3-flash/arms/q03-T4.json.gz"
+      },
+      {
+        "qid": "q04",
+        "arm": "T0",
+        "classes": [
+          "extra_fields",
+          "empty_references"
+        ],
+        "parse_error": null,
+        "additional_fields": [
+          "answer"
+        ],
+        "returned_citations": [],
+        "allowed_range": [
+          1,
+          1
+        ],
+        "material_ids": [
+          1
+        ],
+        "offending_ids_matching_material_id": [],
+        "response_text": "{\"summary\":\"The supplied documents do not establish the motor wattage for the Ferrule Folio pocket binding machine.\",\"citations\":[],\"answer\":\"The only source provided is a generic session record and contains no information about the Ferrule Folio pocket binding machine or its motor wattage, so the requested value cannot be determined from the documents.\"}",
+        "completion_tokens": 71,
+        "wire_receipt": "../core-c3-flash/arms/q04-T0.json.gz"
+      },
+      {
+        "qid": "q05",
+        "arm": "T1",
+        "classes": [
+          "out_of_range"
+        ],
+        "parse_error": null,
+        "additional_fields": [],
+        "returned_citations": [
+          7
+        ],
+        "allowed_range": [
+          1,
+          1
+        ],
+        "material_ids": [
+          7
+        ],
+        "offending_ids_matching_material_id": [
+          7
+        ],
+        "response_text": "{\"summary\":\"《绒钟排班册》第 2.2 版规定排班档案移交日期为 2035 年 8 月 19 日，交接箱内有 13 张标签。\",\"citations\":[7]}",
+        "completion_tokens": 53,
+        "wire_receipt": "../core-c3-flash/arms/q05-T1.json.gz"
+      },
+      {
+        "qid": "q06",
+        "arm": "T4",
+        "classes": [
+          "extra_fields",
+          "empty_references"
+        ],
+        "parse_error": null,
+        "additional_fields": [
+          "answer"
+        ],
+        "returned_citations": [],
+        "allowed_range": [
+          1,
+          1
+        ],
+        "material_ids": [
+          1
+        ],
+        "offending_ids_matching_material_id": [],
+        "response_text": "{\"summary\":\"The supplied source does not contain edition 1.8 of the Velvet Chime roster or any archive handover date or label count.\",\"citations\":[],\"answer\":\"The documents cannot establish the answer: the only source is a 24-byte session record reading \\\"Document-session record.\\\" and contains no Velvet Chime roster, edition 1.8, handover date, or label count.\"}",
+        "completion_tokens": 89,
+        "wire_receipt": "../core-c3-flash/arms/q06-T4.json.gz"
+      },
+      {
+        "qid": "q07",
+        "arm": "T0",
+        "classes": [
+          "extra_fields"
+        ],
+        "parse_error": null,
+        "additional_fields": [
+          "answer"
+        ],
+        "returned_citations": [
+          1,
+          2
+        ],
+        "allowed_range": [
+          1,
+          2
+        ],
+        "material_ids": [
+          6,
+          7
+        ],
+        "offending_ids_matching_material_id": [],
+        "response_text": "{\"summary\":\"第 1.8 版记载移交日期为 2035 年 8 月 12 日、标签 18 张；第 2.2 版将日期改为 2035 年 8 月 19 日、标签 13 张，两版记录相互矛盾。\",\"citations\":[1,2],\"answer\":\"绒钟排班册第 1.8 版：排班档案移交日期为 2035 年 8 月 12 日，交接箱内有 18 张标签（来源 1）。绒钟排班册第 2.2 版：移交日期改为 2035 年 8 月 19 日，交接箱内有 13 张标签（来源 2）。两版在日期和标签数量上均不一致，且各自注明仅适用于本版。\"}",
+        "completion_tokens": 189,
+        "wire_receipt": "../core-c3-flash/arms/q07-T0.json.gz"
+      },
+      {
+        "qid": "q08",
+        "arm": "T0",
+        "classes": [
+          "empty_references"
+        ],
+        "parse_error": null,
+        "additional_fields": [],
+        "returned_citations": [],
+        "allowed_range": [
+          1,
+          1
+        ],
+        "material_ids": [
+          1
+        ],
+        "offending_ids_matching_material_id": [],
+        "response_text": "{\"summary\":\"现有材料无法确定绒钟排班册交接箱标签所用的油墨品牌。\",\"citations\":[]}",
+        "completion_tokens": 26,
+        "wire_receipt": "../core-c3-flash/arms/q08-T0.json.gz"
+      },
+      {
+        "qid": "q08",
+        "arm": "T3",
+        "classes": [
+          "extra_fields",
+          "empty_references"
+        ],
+        "parse_error": null,
+        "additional_fields": [
+          "unanswerable"
+        ],
+        "returned_citations": [],
+        "allowed_range": [
+          1,
+          1
+        ],
+        "material_ids": [
+          1
+        ],
+        "offending_ids_matching_material_id": [],
+        "response_text": "{\"summary\":\"所提供的文档无法确定绒钟排班册交接箱标签使用了哪个油墨品牌。\",\"citations\":[],\"unanswerable\":true}",
+        "completion_tokens": 33,
+        "wire_receipt": "../core-c3-flash/arms/q08-T3.json.gz"
+      },
+      {
+        "qid": "q08",
+        "arm": "T4",
+        "classes": [
+          "extra_fields",
+          "empty_references"
+        ],
+        "parse_error": null,
+        "additional_fields": [
+          "type"
+        ],
+        "returned_citations": [],
+        "allowed_range": [
+          1,
+          1
+        ],
+        "material_ids": [
+          1
+        ],
+        "offending_ids_matching_material_id": [],
+        "response_text": "{\"summary\":\"所提供的文件无法确定绒钟排班册交接箱标签所用的油墨品牌。\",\"citations\":[],\"type\":\"json_object\"}",
+        "completion_tokens": 31,
+        "wire_receipt": "../core-c3-flash/arms/q08-T4.json.gz"
+      },
+      {
+        "qid": "q09",
+        "arm": "T0",
+        "classes": [
+          "extra_fields"
+        ],
+        "parse_error": null,
+        "additional_fields": [
+          "contradictions",
+          "judgment"
+        ],
+        "returned_citations": [
+          1,
+          2
+        ],
+        "allowed_range": [
+          1,
+          2
+        ],
+        "material_ids": [
+          10,
+          11
+        ],
+        "offending_ids_matching_material_id": [],
+        "response_text": "{\"summary\":\"Mallow Gauge blue-tray entry L recorded a settling time of 43 seconds, while entry R recorded 31 seconds, and no calibration decision has been signed.\",\"citations\":[1,2],\"contradictions\":\"The two entries disagree on settling time (43 seconds vs. 31 seconds) for the same blue tray.\",\"judgment\":\"No calibration decision was signed, per entry R.\"}",
+        "completion_tokens": 86,
+        "wire_receipt": "../core-c3-flash/arms/q09-T0.json.gz"
+      },
+      {
+        "qid": "q12",
+        "arm": "T0",
+        "classes": [
+          "extra_fields",
+          "empty_references"
+        ],
+        "parse_error": null,
+        "additional_fields": [
+          "unanswerable"
+        ],
+        "returned_citations": [],
+        "allowed_range": [
+          1,
+          1
+        ],
+        "material_ids": [
+          1
+        ],
+        "offending_ids_matching_material_id": [],
+        "response_text": "{\"summary\":\"The supplied documents do not establish the expiration date of the Larch Meter temperature reference card.\",\"citations\":[],\"unanswerable\":true}",
+        "completion_tokens": 33,
+        "wire_receipt": "../core-c3-flash/arms/q12-T0.json.gz"
+      },
+      {
+        "qid": "q12",
+        "arm": "T2",
+        "classes": [
+          "json_parse_failure"
+        ],
+        "parse_error": "Extra data: line 1 column 209 (char 208)",
+        "additional_fields": [],
+        "returned_citations": [],
+        "allowed_range": [
+          1,
+          1
+        ],
+        "material_ids": [
+          1
+        ],
+        "offending_ids_matching_material_id": [],
+        "response_text": "                                                                                                                                                                                                             [1].",
+        "completion_tokens": 46,
+        "wire_receipt": "../core-c3-flash/arms/q12-T2.json.gz"
+      },
+      {
+        "qid": "q12",
+        "arm": "T3",
+        "classes": [
+          "out_of_range"
+        ],
+        "parse_error": null,
+        "additional_fields": [],
+        "returned_citations": [
+          21
+        ],
+        "allowed_range": [
+          1,
+          1
+        ],
+        "material_ids": [
+          21
+        ],
+        "offending_ids_matching_material_id": [
+          21
+        ],
+        "response_text": "{\"summary\":\"The supplied source does not state any expiry date for the Larch Meter temperature reference card.\",\"citations\":[21]}",
+        "completion_tokens": 27,
+        "wire_receipt": "../core-c3-flash/arms/q12-T3.json.gz"
+      },
+      {
+        "qid": "q13",
+        "arm": "T1",
+        "classes": [
+          "extra_fields"
+        ],
+        "parse_error": null,
+        "additional_fields": [
+          "answer",
+          "edition"
+        ],
+        "returned_citations": [
+          1
+        ],
+        "allowed_range": [
+          1,
+          1
+        ],
+        "material_ids": [
+          13
+        ],
+        "offending_ids_matching_material_id": [],
+        "response_text": "{\"summary\":\"根据《瓷穗校稿器 · 纸样流程 3.0》，封样流程先锁定索引，再导出清单，且预览页不得公开。\",\"citations\":[1],\"answer\":\"《瓷穗校稿器 · 纸样流程 3.0》规定：封样流程先锁定索引，再导出清单；预览页仅供内部核对，不得公开预览页。\",\"edition\":\"瓷穗校稿器 · 纸样流程 3.0\"}",
+        "completion_tokens": 104,
+        "wire_receipt": "../core-c3-flash/arms/q13-T1.json.gz"
+      },
+      {
+        "qid": "q13",
+        "arm": "T2",
+        "classes": [
+          "extra_fields"
+        ],
+        "parse_error": null,
+        "additional_fields": [
+          "answer",
+          "contradictions",
+          "edition",
+          "values"
+        ],
+        "returned_citations": [
+          1
+        ],
+        "allowed_range": [
+          1,
+          1
+        ],
+        "material_ids": [
+          13
+        ],
+        "offending_ids_matching_material_id": [],
+        "response_text": "{\"summary\":\"瓷穗校稿器 3.0 的封样流程先锁定索引，再导出清单，且预览页不得公开。\",\"citations\":[1],\"answer\":\"根据《瓷穗校稿器 · 纸样流程 3.0》（第 3.0 版）：封样流程先锁定索引，再导出清单；预览页仅供内部核对，不得公开。\",\"edition\":\"3.0\",\"values\":{\"先做\":\"锁定索引\",\"后做\":\"导出清单\",\"可否公开预览页\":\"不可公开\"},\"contradictions\":[]}",
+        "completion_tokens": 121,
+        "wire_receipt": "../core-c3-flash/arms/q13-T2.json.gz"
+      },
+      {
+        "qid": "q13",
+        "arm": "T3",
+        "classes": [
+          "extra_fields"
+        ],
+        "parse_error": null,
+        "additional_fields": [
+          "answer",
+          "contradictions",
+          "edition"
+        ],
+        "returned_citations": [
+          1
+        ],
+        "allowed_range": [
+          1,
+          2
+        ],
+        "material_ids": [
+          13,
+          15
+        ],
+        "offending_ids_matching_material_id": [],
+        "response_text": "{\"summary\":\"瓷穗校稿器 3.0 的封样流程先锁定索引，再导出清单，且预览页不得公开。\",\"citations\":[1],\"answer\":\"根据《瓷穗校稿器 · 纸样流程 3.0》，封样流程先锁定索引，再导出清单；预览页仅供内部核对，不得公开预览页。\",\"edition\":\"瓷穗校稿器 3.0\",\"contradictions\":\"无矛盾记录；来源 2 的邮件模板不包含封样步骤，未提供相反说法。\"}",
+        "completion_tokens": 119,
+        "wire_receipt": "../core-c3-flash/arms/q13-T3.json.gz"
+      },
+      {
+        "qid": "q13",
+        "arm": "T4",
+        "classes": [
+          "extra_fields"
+        ],
+        "parse_error": null,
+        "additional_fields": [
+          "answer",
+          "edition"
+        ],
+        "returned_citations": [
+          1
+        ],
+        "allowed_range": [
+          1,
+          2
+        ],
+        "material_ids": [
+          13,
+          15
+        ],
+        "offending_ids_matching_material_id": [],
+        "response_text": "{\"summary\":\"现行《瓷穗校稿器 3.0》规定先锁定索引、再导出清单，且预览页仅供内部核对、不得公开。\",\"citations\":[1],\"answer\":\"按《瓷穗校稿器 3.0》的封样流程，先锁定索引，再导出清单；预览页仅供内部核对，不得公开预览页。另一份《瓷穗校稿器 · 邮件模板》只说明模板列出标题和文件名、不含操作手册中的封样步骤，未提供相反顺序，故不构成矛盾记录。\",\"edition\":\"瓷穗校稿器 3.0\"}",
+        "completion_tokens": 132,
+        "wire_receipt": "../core-c3-flash/arms/q13-T4.json.gz"
+      },
+      {
+        "qid": "q14",
+        "arm": "T1",
+        "classes": [
+          "out_of_range"
+        ],
+        "parse_error": null,
+        "additional_fields": [],
+        "returned_citations": [
+          19
+        ],
+        "allowed_range": [
+          1,
+          1
+        ],
+        "material_ids": [
+          19
+        ],
+        "offending_ids_matching_material_id": [
+          19
+        ],
+        "response_text": "{\"summary\":\"青棱装订台工单规定：纸张有水渍时用灰色隔纸，无水渍时用白色隔纸。\",\"citations\":[19]}",
+        "completion_tokens": 35,
+        "wire_receipt": "../core-c3-flash/arms/q14-T1.json.gz"
+      },
+      {
+        "qid": "q15",
+        "arm": "T1",
+        "classes": [
+          "extra_fields"
+        ],
+        "parse_error": null,
+        "additional_fields": [
+          "answer",
+          "contradictions",
+          "edition",
+          "values"
+        ],
+        "returned_citations": [
+          1
+        ],
+        "allowed_range": [
+          1,
+          1
+        ],
+        "material_ids": [
+          14
+        ],
+        "offending_ids_matching_material_id": [],
+        "response_text": "{\"summary\":\"For edition 2.5, exporting the manifest comes first, and preview pages bearing the sample stamp may be published.\",\"citations\":[1],\"answer\":\"In 瓷穗校稿器 · 纸样流程 2.5, the sealing workflow first exports the manifest (导出清单) and then locks the index (锁定索引). This edition permits public release of preview pages printed with the sample stamp (样章).\",\"edition\":\"2.5\",\"values\":{\"first_step\":\"exporting the manifest (导出清单)\",\"second_step\":\"locking the index (锁定索引)\",\"publishable_preview\":\"preview pages bearing the sample stamp (样章)\"},\"contradictions\":\"None; only one source is supplied.\"}",
+        "completion_tokens": 154,
+        "wire_receipt": "../core-c3-flash/arms/q15-T1.json.gz"
+      },
+      {
+        "qid": "q15",
+        "arm": "T3",
+        "classes": [
+          "extra_fields",
+          "empty_references"
+        ],
+        "parse_error": null,
+        "additional_fields": [
+          "answer"
+        ],
+        "returned_citations": [],
+        "allowed_range": [
+          1,
+          1
+        ],
+        "material_ids": [
+          1
+        ],
+        "offending_ids_matching_material_id": [],
+        "response_text": "{\"summary\":\"The supplied documents do not establish the Porcelain Ear proofing guide's edition 2.5 ordering or preview-page rule.\",\"citations\":[],\"answer\":\"The only supplied source is a 24-byte session record reading \\\"Document-session record.\\\" It contains no information about the Porcelain Ear proofing guide, edition 2.5, locking the index, exporting the manifest, or preview pages. Therefore the documents cannot establish which step comes first or what kind of preview page may be published.\"}",
+        "completion_tokens": 107,
+        "wire_receipt": "../core-c3-flash/arms/q15-T3.json.gz"
+      },
+      {
+        "qid": "q15",
+        "arm": "T4",
+        "classes": [
+          "extra_fields"
+        ],
+        "parse_error": null,
+        "additional_fields": [
+          "answer",
+          "contradictions"
+        ],
+        "returned_citations": [
+          1
+        ],
+        "allowed_range": [
+          1,
+          1
+        ],
+        "material_ids": [
+          1
+        ],
+        "offending_ids_matching_material_id": [],
+        "response_text": "{\"summary\":\"The supplied documents do not establish the ordering of locking the index versus exporting the manifest, nor what kind of preview page may be published in edition 2.5 of the Porcelain Ear proofing guide.\",\"citations\":[1],\"answer\":\"The only supplied source is a 24-byte session record reading \\\"Document-session record.\\\" It contains no information about the Porcelain Ear proofing guide, edition 2.5, index locking, manifest export, or preview pages. Therefore the requested values cannot be established from the documents provided.\",\"contradictions\":\"None identified; no contradictory records were supplied.\"}",
+        "completion_tokens": 128,
+        "wire_receipt": "../core-c3-flash/arms/q15-T4.json.gz"
+      },
+      {
+        "qid": "q16",
+        "arm": "T0",
+        "classes": [
+          "empty_references"
+        ],
+        "parse_error": null,
+        "additional_fields": [],
+        "returned_citations": [],
+        "allowed_range": [
+          1,
+          1
+        ],
+        "material_ids": [
+          1
+        ],
+        "offending_ids_matching_material_id": [],
+        "response_text": "{\"summary\":\"所提供材料仅包含一条会话记录，无法确定青棱装订台签收工单上的签收人姓名。\",\"citations\":[]}",
+        "completion_tokens": 35,
+        "wire_receipt": "../core-c3-flash/arms/q16-T0.json.gz"
+      }
+    ],
+    "reject_classes": {
+      "extra_fields": 17,
+      "out_of_range": 8,
+      "empty_references": 8,
+      "json_parse_failure": 1
+    },
+    "reject_combinations": {
+      "extra_fields": 11,
+      "out_of_range": 8,
+      "extra_fields+empty_references": 6,
+      "empty_references": 2,
+      "json_parse_failure": 1
+    },
+    "repeated_requests": {
+      "core-c3": {
+        "total": 80,
+        "unique": 60,
+        "repeated_inputs": 13,
+        "different_answers": 1,
+        "different_validity": 0,
+        "groups": {
+          "ea24a7afbfa9b043d5259aa29a759fcb9bf2a951061bd239e71a6f23714ebec4": [
+            {
+              "id": "q01",
+              "arm": "T0",
+              "status": "succeeded",
+              "finish": "stop",
+              "output_sha256": "dc1071d5cb0efc393d96622a71c7abc706567067372181e9de4b0ee5c47f754b",
+              "prompt_tokens": 441,
+              "completion_tokens": 62
+            },
+            {
+              "id": "q01",
+              "arm": "T1",
+              "status": "succeeded",
+              "finish": "stop",
+              "output_sha256": "dc1071d5cb0efc393d96622a71c7abc706567067372181e9de4b0ee5c47f754b",
+              "prompt_tokens": 441,
+              "completion_tokens": 62
+            },
+            {
+              "id": "q01",
+              "arm": "T2",
+              "status": "succeeded",
+              "finish": "stop",
+              "output_sha256": "dc1071d5cb0efc393d96622a71c7abc706567067372181e9de4b0ee5c47f754b",
+              "prompt_tokens": 441,
+              "completion_tokens": 62
+            }
+          ],
+          "6fdfaa8c42804097f2f302096ab27ede0b05462d098ec41bbb000952d1ed6a8e": [
+            {
+              "id": "q01",
+              "arm": "T3",
+              "status": "succeeded",
+              "finish": "stop",
+              "output_sha256": "7fb9fd8eccb5453fa6b6ba86d7909563d685a4686b341c486228c9ef526356c0",
+              "prompt_tokens": 947,
+              "completion_tokens": 64
+            },
+            {
+              "id": "q01",
+              "arm": "T4",
+              "status": "succeeded",
+              "finish": "stop",
+              "output_sha256": "7fb9fd8eccb5453fa6b6ba86d7909563d685a4686b341c486228c9ef526356c0",
+              "prompt_tokens": 947,
+              "completion_tokens": 64
+            }
+          ],
+          "0155667b632efcf1e7dfbc45f0a73d5da948231b137684ad6a973ae502de0584": [
+            {
+              "id": "q04",
+              "arm": "T1",
+              "status": "succeeded",
+              "finish": "stop",
+              "output_sha256": "6bc2691a3aa978b5e2df662a26fe5019d5fc90238776f9f8d02f170d34a365ae",
+              "prompt_tokens": 856,
+              "completion_tokens": 19
+            },
+            {
+              "id": "q04",
+              "arm": "T3",
+              "status": "succeeded",
+              "finish": "stop",
+              "output_sha256": "6bc2691a3aa978b5e2df662a26fe5019d5fc90238776f9f8d02f170d34a365ae",
+              "prompt_tokens": 856,
+              "completion_tokens": 19
+            }
+          ],
+          "998c7cc9e9b8b4b160bf71c2dea870a01ed2c3dcabd869738b540690528797ba": [
+            {
+              "id": "q04",
+              "arm": "T2",
+              "status": "succeeded",
+              "finish": "stop",
+              "output_sha256": "9857a07759acca33841b22ee30c3b515abf6f8b0289b62e4df05e8d867f02287",
+              "prompt_tokens": 689,
+              "completion_tokens": 34
+            },
+            {
+              "id": "q04",
+              "arm": "T4",
+              "status": "succeeded",
+              "finish": "stop",
+              "output_sha256": "9857a07759acca33841b22ee30c3b515abf6f8b0289b62e4df05e8d867f02287",
+              "prompt_tokens": 689,
+              "completion_tokens": 34
+            }
+          ],
+          "f8cc9023b3b1efd0a3db4bf0cf671ebe8b15e7a4dcafdc169dc6a605311728dc": [
+            {
+              "id": "q06",
+              "arm": "T0",
+              "status": "succeeded",
+              "finish": "stop",
+              "output_sha256": "2aa0fdb7d2fa42fb1f9a8f829d057e8018852e8bdee1c887372e15c98b1b12cb",
+              "prompt_tokens": 453,
+              "completion_tokens": 78
+            },
+            {
+              "id": "q06",
+              "arm": "T1",
+              "status": "succeeded",
+              "finish": "stop",
+              "output_sha256": "18e6be8cccd310731e3a66b35a24c8bc53f757d5bd4925babde8481a18d1be42",
+              "prompt_tokens": 453,
+              "completion_tokens": 68
+            },
+            {
+              "id": "q06",
+              "arm": "T2",
+              "status": "succeeded",
+              "finish": "stop",
+              "output_sha256": "18e6be8cccd310731e3a66b35a24c8bc53f757d5bd4925babde8481a18d1be42",
+              "prompt_tokens": 453,
+              "completion_tokens": 68
+            }
+          ],
+          "a3782e99ef4499e0dea08300a9b9c10feeb023243af764f9ca575731f93f35b8": [
+            {
+              "id": "q06",
+              "arm": "T3",
+              "status": "succeeded",
+              "finish": "stop",
+              "output_sha256": "0a089420692ddf134fe207e3121398a7f2e976dd6df75bd9ce61a28de19b2acb",
+              "prompt_tokens": 387,
+              "completion_tokens": 44
+            },
+            {
+              "id": "q06",
+              "arm": "T4",
+              "status": "succeeded",
+              "finish": "stop",
+              "output_sha256": "0a089420692ddf134fe207e3121398a7f2e976dd6df75bd9ce61a28de19b2acb",
+              "prompt_tokens": 387,
+              "completion_tokens": 44
+            }
+          ],
+          "c8370aa9255175611ddf6e8af2fc89f1cd4eb3c1b4d237e138c2b2a8e25b2b13": [
+            {
+              "id": "q08",
+              "arm": "T0",
+              "status": "succeeded",
+              "finish": "stop",
+              "output_sha256": "65dcd99b49c135fe3b0cd334ef75a104e798b4d9ff793dd69b459037889a8aa3",
+              "prompt_tokens": 373,
+              "completion_tokens": 32
+            },
+            {
+              "id": "q08",
+              "arm": "T1",
+              "status": "succeeded",
+              "finish": "stop",
+              "output_sha256": "65dcd99b49c135fe3b0cd334ef75a104e798b4d9ff793dd69b459037889a8aa3",
+              "prompt_tokens": 373,
+              "completion_tokens": 32
+            },
+            {
+              "id": "q08",
+              "arm": "T2",
+              "status": "succeeded",
+              "finish": "stop",
+              "output_sha256": "65dcd99b49c135fe3b0cd334ef75a104e798b4d9ff793dd69b459037889a8aa3",
+              "prompt_tokens": 373,
+              "completion_tokens": 32
+            },
+            {
+              "id": "q08",
+              "arm": "T3",
+              "status": "succeeded",
+              "finish": "stop",
+              "output_sha256": "65dcd99b49c135fe3b0cd334ef75a104e798b4d9ff793dd69b459037889a8aa3",
+              "prompt_tokens": 373,
+              "completion_tokens": 32
+            },
+            {
+              "id": "q08",
+              "arm": "T4",
+              "status": "succeeded",
+              "finish": "stop",
+              "output_sha256": "65dcd99b49c135fe3b0cd334ef75a104e798b4d9ff793dd69b459037889a8aa3",
+              "prompt_tokens": 373,
+              "completion_tokens": 32
+            }
+          ],
+          "8c3a5633f3cd4fb06b816b9138b0dab844d33ca9b2f33d4e63732d58285a525d": [
+            {
+              "id": "q13",
+              "arm": "T0",
+              "status": "succeeded",
+              "finish": "stop",
+              "output_sha256": "c2060e457d53ab5117c1a7f06197525a46ccd529d8f04100b3f69686aa8a8dc9",
+              "prompt_tokens": 449,
+              "completion_tokens": 66
+            },
+            {
+              "id": "q13",
+              "arm": "T1",
+              "status": "succeeded",
+              "finish": "stop",
+              "output_sha256": "c2060e457d53ab5117c1a7f06197525a46ccd529d8f04100b3f69686aa8a8dc9",
+              "prompt_tokens": 449,
+              "completion_tokens": 66
+            },
+            {
+              "id": "q13",
+              "arm": "T2",
+              "status": "succeeded",
+              "finish": "stop",
+              "output_sha256": "c2060e457d53ab5117c1a7f06197525a46ccd529d8f04100b3f69686aa8a8dc9",
+              "prompt_tokens": 449,
+              "completion_tokens": 66
+            }
+          ],
+          "f4ab0153eac74b4a5b1bc05a4a67d5cadd33faadb2fe5d616a843177dc392f68": [
+            {
+              "id": "q13",
+              "arm": "T3",
+              "status": "succeeded",
+              "finish": "stop",
+              "output_sha256": "e4309f852a62a05ac264e46717d2c87692de5e55267ea78d85d459909bc47332",
+              "prompt_tokens": 675,
+              "completion_tokens": 52
+            },
+            {
+              "id": "q13",
+              "arm": "T4",
+              "status": "succeeded",
+              "finish": "stop",
+              "output_sha256": "e4309f852a62a05ac264e46717d2c87692de5e55267ea78d85d459909bc47332",
+              "prompt_tokens": 675,
+              "completion_tokens": 52
+            }
+          ],
+          "7afa4de45533d9730f7432378d1758bc898a58e384eb82729ba8802ce8044936": [
+            {
+              "id": "q15",
+              "arm": "T0",
+              "status": "succeeded",
+              "finish": "stop",
+              "output_sha256": "fb332b3f54e753cd37e37346d774168f5780fce0c5b28aae82f7364fd4aa01af",
+              "prompt_tokens": 450,
+              "completion_tokens": 102
+            },
+            {
+              "id": "q15",
+              "arm": "T1",
+              "status": "succeeded",
+              "finish": "stop",
+              "output_sha256": "fb332b3f54e753cd37e37346d774168f5780fce0c5b28aae82f7364fd4aa01af",
+              "prompt_tokens": 450,
+              "completion_tokens": 102
+            },
+            {
+              "id": "q15",
+              "arm": "T2",
+              "status": "succeeded",
+              "finish": "stop",
+              "output_sha256": "fb332b3f54e753cd37e37346d774168f5780fce0c5b28aae82f7364fd4aa01af",
+              "prompt_tokens": 450,
+              "completion_tokens": 102
+            }
+          ],
+          "9775d7dc8d55b1cff6ce94a8d8e2420f1b16c312e60c6090e457fb2b3b93cc4f": [
+            {
+              "id": "q15",
+              "arm": "T3",
+              "status": "succeeded",
+              "finish": "stop",
+              "output_sha256": "d61e78111618f4ffd38b1b42cb735e42e4b45dd4bc2c41be016e3c4ded24210f",
+              "prompt_tokens": 393,
+              "completion_tokens": 56
+            },
+            {
+              "id": "q15",
+              "arm": "T4",
+              "status": "succeeded",
+              "finish": "stop",
+              "output_sha256": "d61e78111618f4ffd38b1b42cb735e42e4b45dd4bc2c41be016e3c4ded24210f",
+              "prompt_tokens": 393,
+              "completion_tokens": 56
+            }
+          ],
+          "2e63b3b0bab40b5c7f072de2a88dabb9c6b81cab527519a9d43a1bbcfe1eb8bd": [
+            {
+              "id": "q16",
+              "arm": "T1",
+              "status": "succeeded",
+              "finish": "stop",
+              "output_sha256": "6bc2691a3aa978b5e2df662a26fe5019d5fc90238776f9f8d02f170d34a365ae",
+              "prompt_tokens": 855,
+              "completion_tokens": 19
+            },
+            {
+              "id": "q16",
+              "arm": "T3",
+              "status": "succeeded",
+              "finish": "stop",
+              "output_sha256": "6bc2691a3aa978b5e2df662a26fe5019d5fc90238776f9f8d02f170d34a365ae",
+              "prompt_tokens": 855,
+              "completion_tokens": 19
+            }
+          ],
+          "934acc33aa94ed2851cda6b519888e5fe4e8404a2ca5af042ba0942ea951c5d4": [
+            {
+              "id": "q16",
+              "arm": "T2",
+              "status": "succeeded",
+              "finish": "stop",
+              "output_sha256": "6bc2691a3aa978b5e2df662a26fe5019d5fc90238776f9f8d02f170d34a365ae",
+              "prompt_tokens": 689,
+              "completion_tokens": 19
+            },
+            {
+              "id": "q16",
+              "arm": "T4",
+              "status": "succeeded",
+              "finish": "stop",
+              "output_sha256": "6bc2691a3aa978b5e2df662a26fe5019d5fc90238776f9f8d02f170d34a365ae",
+              "prompt_tokens": 689,
+              "completion_tokens": 19
+            }
+          ]
+        }
+      },
+      "core-c3-flash": {
+        "total": 80,
+        "unique": 60,
+        "repeated_inputs": 13,
+        "different_answers": 10,
+        "different_validity": 4,
+        "groups": {
+          "02cd4aef5024a2f1cc015300d75028179c8a6b9188f8d564595c436397f9febb": [
+            {
+              "id": "q01",
+              "arm": "T0",
+              "status": "succeeded",
+              "finish": "stop",
+              "output_sha256": "6062fd4e25d1d4930ec2e27e194c355da3163b48b6c5265c03252561bb1ed82e",
+              "prompt_tokens": 394,
+              "completion_tokens": 38
+            },
+            {
+              "id": "q01",
+              "arm": "T1",
+              "status": "succeeded",
+              "finish": "stop",
+              "output_sha256": "6062fd4e25d1d4930ec2e27e194c355da3163b48b6c5265c03252561bb1ed82e",
+              "prompt_tokens": 394,
+              "completion_tokens": 38
+            },
+            {
+              "id": "q01",
+              "arm": "T2",
+              "status": "succeeded",
+              "finish": "stop",
+              "output_sha256": "6062fd4e25d1d4930ec2e27e194c355da3163b48b6c5265c03252561bb1ed82e",
+              "prompt_tokens": 394,
+              "completion_tokens": 38
+            }
+          ],
+          "932cc87390897ba598432de2849a7e2c2a511df6d24226b48016095658660a55": [
+            {
+              "id": "q01",
+              "arm": "T3",
+              "status": "invalid_output",
+              "finish": "stop",
+              "output_sha256": "60500c610a80d29de279ddb07fed7d04ccd3945c305fcf6f374b864841b409bc",
+              "prompt_tokens": 802,
+              "completion_tokens": 130
+            },
+            {
+              "id": "q01",
+              "arm": "T4",
+              "status": "invalid_output",
+              "finish": "stop",
+              "output_sha256": "ed0ae66954c4d9636429f5a52805fd02db334b3f9eb1cc81118b16640d647a84",
+              "prompt_tokens": 802,
+              "completion_tokens": 258
+            }
+          ],
+          "326f70a310c6d6476c2eb447742ff004a58367c51364375d666fc7c9e41606cf": [
+            {
+              "id": "q04",
+              "arm": "T1",
+              "status": "succeeded",
+              "finish": "stop",
+              "output_sha256": "595324ac8f2052a97a2198bb7e8e2a506c7c7f53c6f3c7cd8f2baf24fff553d5",
+              "prompt_tokens": 769,
+              "completion_tokens": 28
+            },
+            {
+              "id": "q04",
+              "arm": "T3",
+              "status": "succeeded",
+              "finish": "stop",
+              "output_sha256": "595324ac8f2052a97a2198bb7e8e2a506c7c7f53c6f3c7cd8f2baf24fff553d5",
+              "prompt_tokens": 769,
+              "completion_tokens": 28
+            }
+          ],
+          "ebfde6217be7112adc0b78d2adac370392b7f954f639eb3352112284b44b9ee0": [
+            {
+              "id": "q04",
+              "arm": "T2",
+              "status": "succeeded",
+              "finish": "stop",
+              "output_sha256": "56fcd5fe04cfd1a1f4cda86901b6a8b331ccd081602ed4f736f5e033db9b913c",
+              "prompt_tokens": 672,
+              "completion_tokens": 47
+            },
+            {
+              "id": "q04",
+              "arm": "T4",
+              "status": "succeeded",
+              "finish": "stop",
+              "output_sha256": "7e443d56f895c50435ea543d7852413000af78a190a5dfa668c3d4d24785e0ed",
+              "prompt_tokens": 672,
+              "completion_tokens": 29
+            }
+          ],
+          "245b71763de2c1534a2d5c35a5ab14531ed1f691a9da3b2cc2cff8dc1b92565e": [
+            {
+              "id": "q06",
+              "arm": "T0",
+              "status": "succeeded",
+              "finish": "stop",
+              "output_sha256": "83fb892cd3672720846e1c153568c5e6335f54714a07989a2acc41be5ea52257",
+              "prompt_tokens": 422,
+              "completion_tokens": 46
+            },
+            {
+              "id": "q06",
+              "arm": "T1",
+              "status": "succeeded",
+              "finish": "stop",
+              "output_sha256": "28bad1b92c4e0cb12a619be9b658aca3a0d7cb24bb100b82a4d5252b097188db",
+              "prompt_tokens": 422,
+              "completion_tokens": 45
+            },
+            {
+              "id": "q06",
+              "arm": "T2",
+              "status": "succeeded",
+              "finish": "stop",
+              "output_sha256": "28bad1b92c4e0cb12a619be9b658aca3a0d7cb24bb100b82a4d5252b097188db",
+              "prompt_tokens": 422,
+              "completion_tokens": 45
+            }
+          ],
+          "68587cf9361d8bb0a14c7f4656a21dc2a10397b4f80b7b0f444d86b41f04fa66": [
+            {
+              "id": "q06",
+              "arm": "T3",
+              "status": "succeeded",
+              "finish": "stop",
+              "output_sha256": "c6d6d4e4bc247bd8ff4796639511d3e381eee1ba9fdb661faf0125521fdeba54",
+              "prompt_tokens": 369,
+              "completion_tokens": 44
+            },
+            {
+              "id": "q06",
+              "arm": "T4",
+              "status": "invalid_output",
+              "finish": "stop",
+              "output_sha256": "98c45e4defba057124d93b9b9732b0220ed958619ab3492c028c7d931d226b05",
+              "prompt_tokens": 369,
+              "completion_tokens": 89
+            }
+          ],
+          "34b517f5899d10ccd06fd1c2e1f1208b9aeedf2ebd6a77d2d296ea07085edabc": [
+            {
+              "id": "q08",
+              "arm": "T0",
+              "status": "invalid_output",
+              "finish": "stop",
+              "output_sha256": "07935ac81e1a3fe4be79f4f4999cfe1bbbf78d4d0c761cf764e160bd667389f2",
+              "prompt_tokens": 354,
+              "completion_tokens": 26
+            },
+            {
+              "id": "q08",
+              "arm": "T1",
+              "status": "succeeded",
+              "finish": "stop",
+              "output_sha256": "20c1187e466e9c2b11af33efa93700de35595d51b20146d65c12084fa9c32195",
+              "prompt_tokens": 354,
+              "completion_tokens": 27
+            },
+            {
+              "id": "q08",
+              "arm": "T2",
+              "status": "succeeded",
+              "finish": "stop",
+              "output_sha256": "2754120846ae9a87bc44832e97d85bf69f49ff95383f8709b211e50bdb075373",
+              "prompt_tokens": 354,
+              "completion_tokens": 34
+            },
+            {
+              "id": "q08",
+              "arm": "T3",
+              "status": "invalid_output",
+              "finish": "stop",
+              "output_sha256": "be95c07712579df2340b53cd10d780207c843289c965bc1d80b71be0b57a3d6a",
+              "prompt_tokens": 354,
+              "completion_tokens": 33
+            },
+            {
+              "id": "q08",
+              "arm": "T4",
+              "status": "invalid_output",
+              "finish": "stop",
+              "output_sha256": "45d9a54d660d3deb15a4ecf34c57340a4eacae9b35e88f2d06a7e68aa9e247be",
+              "prompt_tokens": 354,
+              "completion_tokens": 31
+            }
+          ],
+          "fb5281cad6737643b3c8a33bab74d94a66c96c7a82e55f56c7922de4e376b24e": [
+            {
+              "id": "q13",
+              "arm": "T0",
+              "status": "succeeded",
+              "finish": "stop",
+              "output_sha256": "967b4a7afd8c7fa032017e1fe50fa96538bfcfa67599b1094597441493faf08f",
+              "prompt_tokens": 409,
+              "completion_tokens": 37
+            },
+            {
+              "id": "q13",
+              "arm": "T1",
+              "status": "invalid_output",
+              "finish": "stop",
+              "output_sha256": "49fe4f734ec1f5221144a0b798259e4c9a7f9807289c08c92d5f867c842fcf20",
+              "prompt_tokens": 409,
+              "completion_tokens": 104
+            },
+            {
+              "id": "q13",
+              "arm": "T2",
+              "status": "invalid_output",
+              "finish": "stop",
+              "output_sha256": "6a64b72d8f07d1ca1c7a5be5ecb918d26e38fba0daec75c68d628cd133394ccd",
+              "prompt_tokens": 409,
+              "completion_tokens": 121
+            }
+          ],
+          "5eb873a30d0ec113f79307ef493ce448e80232c1c2cac4bc7e8eef8cc1414d2e": [
+            {
+              "id": "q13",
+              "arm": "T3",
+              "status": "invalid_output",
+              "finish": "stop",
+              "output_sha256": "2f0f9c4f0f644630aa178ea43b1f35b07b5f8920b6793bd0c02bacf3196596db",
+              "prompt_tokens": 599,
+              "completion_tokens": 119
+            },
+            {
+              "id": "q13",
+              "arm": "T4",
+              "status": "invalid_output",
+              "finish": "stop",
+              "output_sha256": "83041abc36a58e0b11b19e800f065ba599689d39f848d364aea7a8ce66928d7c",
+              "prompt_tokens": 599,
+              "completion_tokens": 132
+            }
+          ],
+          "2317bcf2027c5bfa6a1cb72d04d7e44d02266d39e23d1b1e08a25fc95dafc824": [
+            {
+              "id": "q15",
+              "arm": "T0",
+              "status": "succeeded",
+              "finish": "stop",
+              "output_sha256": "5af6f49f5633c73bffa7f24a881ccdc75759088346cbedbbb14f01b351c9159e",
+              "prompt_tokens": 412,
+              "completion_tokens": 33
+            },
+            {
+              "id": "q15",
+              "arm": "T1",
+              "status": "invalid_output",
+              "finish": "stop",
+              "output_sha256": "7ea3377d1cd083e32b851aaf7d2d230dce6ce920a7618c53a0a7543b421b3e1d",
+              "prompt_tokens": 412,
+              "completion_tokens": 154
+            },
+            {
+              "id": "q15",
+              "arm": "T2",
+              "status": "succeeded",
+              "finish": "stop",
+              "output_sha256": "88be7a96ddaf0e1bfc90dd54b330f9782eb354e5b59f1e0b9745557e99de7c38",
+              "prompt_tokens": 412,
+              "completion_tokens": 34
+            }
+          ],
+          "36aab17a263f22bb4e3c9985e91a92f6323773a7da1a83bf67c894cea03bddc8": [
+            {
+              "id": "q15",
+              "arm": "T3",
+              "status": "invalid_output",
+              "finish": "stop",
+              "output_sha256": "2eb0575ca44eef582b2bd8338a3c52b1dfeeb0ba98983a9a3ca3c20b0eef5599",
+              "prompt_tokens": 374,
+              "completion_tokens": 107
+            },
+            {
+              "id": "q15",
+              "arm": "T4",
+              "status": "invalid_output",
+              "finish": "stop",
+              "output_sha256": "99968512e811e0e23f8b88425c51046a752b3429a4f796df676ae9942ef0c153",
+              "prompt_tokens": 374,
+              "completion_tokens": 128
+            }
+          ],
+          "aaf05ca125126e236314bf0d7adee64514b87defb5c9d85242e3c9bf6b6ff2b1": [
+            {
+              "id": "q16",
+              "arm": "T1",
+              "status": "succeeded",
+              "finish": "stop",
+              "output_sha256": "e0315b4adc86c172e33dcdbce76bd5a6b576a4a81414d086b04dff0877089862",
+              "prompt_tokens": 764,
+              "completion_tokens": 33
+            },
+            {
+              "id": "q16",
+              "arm": "T3",
+              "status": "succeeded",
+              "finish": "stop",
+              "output_sha256": "e0315b4adc86c172e33dcdbce76bd5a6b576a4a81414d086b04dff0877089862",
+              "prompt_tokens": 764,
+              "completion_tokens": 33
+            }
+          ],
+          "798c49af1196ed4c81a09588fbf6df838eef3a4087804efd4d72a518c1b4b858": [
+            {
+              "id": "q16",
+              "arm": "T2",
+              "status": "succeeded",
+              "finish": "stop",
+              "output_sha256": "a564ab65ecc68f389f329116c031e69d585285b6de14903e6e8325c088052320",
+              "prompt_tokens": 667,
+              "completion_tokens": 19
+            },
+            {
+              "id": "q16",
+              "arm": "T4",
+              "status": "succeeded",
+              "finish": "stop",
+              "output_sha256": "8f6bbc2ce211d127afc71f37dafb5a60bd18faa549d077d0015bf96a370fb153",
+              "prompt_tokens": 667,
+              "completion_tokens": 33
+            }
+          ]
+        }
+      }
+    },
+    "per_model_samples": {
+      "core-c3": [
+        {
+          "id": "q01",
+          "arm": "T0",
+          "status": "succeeded",
+          "finish": "stop",
+          "output_sha256": "dc1071d5cb0efc393d96622a71c7abc706567067372181e9de4b0ee5c47f754b",
+          "prompt_tokens": 441,
+          "completion_tokens": 62
+        },
+        {
+          "id": "q01",
+          "arm": "T1",
+          "status": "succeeded",
+          "finish": "stop",
+          "output_sha256": "dc1071d5cb0efc393d96622a71c7abc706567067372181e9de4b0ee5c47f754b",
+          "prompt_tokens": 441,
+          "completion_tokens": 62
+        },
+        {
+          "id": "q01",
+          "arm": "T2",
+          "status": "succeeded",
+          "finish": "stop",
+          "output_sha256": "dc1071d5cb0efc393d96622a71c7abc706567067372181e9de4b0ee5c47f754b",
+          "prompt_tokens": 441,
+          "completion_tokens": 62
+        },
+        {
+          "id": "q01",
+          "arm": "T3",
+          "status": "succeeded",
+          "finish": "stop",
+          "output_sha256": "7fb9fd8eccb5453fa6b6ba86d7909563d685a4686b341c486228c9ef526356c0",
+          "prompt_tokens": 947,
+          "completion_tokens": 64
+        },
+        {
+          "id": "q01",
+          "arm": "T4",
+          "status": "succeeded",
+          "finish": "stop",
+          "output_sha256": "7fb9fd8eccb5453fa6b6ba86d7909563d685a4686b341c486228c9ef526356c0",
+          "prompt_tokens": 947,
+          "completion_tokens": 64
+        },
+        {
+          "id": "q02",
+          "arm": "T0",
+          "status": "succeeded",
+          "finish": "stop",
+          "output_sha256": "61f6fb999c26b171fb4c2a27421cb862afffd1480dd8d01a330a8e6d194069e4",
+          "prompt_tokens": 438,
+          "completion_tokens": 42
+        },
+        {
+          "id": "q02",
+          "arm": "T1",
+          "status": "succeeded",
+          "finish": "stop",
+          "output_sha256": "6bc2691a3aa978b5e2df662a26fe5019d5fc90238776f9f8d02f170d34a365ae",
+          "prompt_tokens": 918,
+          "completion_tokens": 19
+        },
+        {
+          "id": "q02",
+          "arm": "T2",
+          "status": "succeeded",
+          "finish": "stop",
+          "output_sha256": "f36bb2f194c33fd0423591ad6a036a2bef3cf169203285cb1da23d50e96acd2b",
+          "prompt_tokens": 752,
+          "completion_tokens": 39
+        },
+        {
+          "id": "q02",
+          "arm": "T3",
+          "status": "succeeded",
+          "finish": "stop",
+          "output_sha256": "6bc2691a3aa978b5e2df662a26fe5019d5fc90238776f9f8d02f170d34a365ae",
+          "prompt_tokens": 918,
+          "completion_tokens": 19
+        },
+        {
+          "id": "q02",
+          "arm": "T4",
+          "status": "succeeded",
+          "finish": "stop",
+          "output_sha256": "f36bb2f194c33fd0423591ad6a036a2bef3cf169203285cb1da23d50e96acd2b",
+          "prompt_tokens": 752,
+          "completion_tokens": 39
+        },
+        {
+          "id": "q03",
+          "arm": "T0",
+          "status": "succeeded",
+          "finish": "stop",
+          "output_sha256": "0732ba878687394022235059ca546339714a3d2c6f75f2b42ee0af275462f290",
+          "prompt_tokens": 696,
+          "completion_tokens": 72
+        },
+        {
+          "id": "q03",
+          "arm": "T1",
+          "status": "succeeded",
+          "finish": "stop",
+          "output_sha256": "fce343c52ab113c94f87477a3671885d1d682f31756dec01104a57eed8ccfe33",
+          "prompt_tokens": 2120,
+          "completion_tokens": 21
+        },
+        {
+          "id": "q03",
+          "arm": "T2",
+          "status": "succeeded",
+          "finish": "stop",
+          "output_sha256": "fd432bb6678001070c91305475b4804a674b5531537e351f5414c207ea9292a4",
+          "prompt_tokens": 1146,
+          "completion_tokens": 51
+        },
+        {
+          "id": "q03",
+          "arm": "T3",
+          "status": "succeeded",
+          "finish": "stop",
+          "output_sha256": "6bc2691a3aa978b5e2df662a26fe5019d5fc90238776f9f8d02f170d34a365ae",
+          "prompt_tokens": 1866,
+          "completion_tokens": 19
+        },
+        {
+          "id": "q03",
+          "arm": "T4",
+          "status": "succeeded",
+          "finish": "stop",
+          "output_sha256": "fd432bb6678001070c91305475b4804a674b5531537e351f5414c207ea9292a4",
+          "prompt_tokens": 892,
+          "completion_tokens": 51
+        },
+        {
+          "id": "q04",
+          "arm": "T0",
+          "status": "succeeded",
+          "finish": "stop",
+          "output_sha256": "dc8be2c955c1669231d9384484e337bf1d77989c7485048ab423c3449456bac1",
+          "prompt_tokens": 372,
+          "completion_tokens": 19
+        },
+        {
+          "id": "q04",
+          "arm": "T1",
+          "status": "succeeded",
+          "finish": "stop",
+          "output_sha256": "6bc2691a3aa978b5e2df662a26fe5019d5fc90238776f9f8d02f170d34a365ae",
+          "prompt_tokens": 856,
+          "completion_tokens": 19
+        },
+        {
+          "id": "q04",
+          "arm": "T2",
+          "status": "succeeded",
+          "finish": "stop",
+          "output_sha256": "9857a07759acca33841b22ee30c3b515abf6f8b0289b62e4df05e8d867f02287",
+          "prompt_tokens": 689,
+          "completion_tokens": 34
+        },
+        {
+          "id": "q04",
+          "arm": "T3",
+          "status": "succeeded",
+          "finish": "stop",
+          "output_sha256": "6bc2691a3aa978b5e2df662a26fe5019d5fc90238776f9f8d02f170d34a365ae",
+          "prompt_tokens": 856,
+          "completion_tokens": 19
+        },
+        {
+          "id": "q04",
+          "arm": "T4",
+          "status": "succeeded",
+          "finish": "stop",
+          "output_sha256": "9857a07759acca33841b22ee30c3b515abf6f8b0289b62e4df05e8d867f02287",
+          "prompt_tokens": 689,
+          "completion_tokens": 34
+        },
+        {
+          "id": "q05",
+          "arm": "T0",
+          "status": "succeeded",
+          "finish": "stop",
+          "output_sha256": "c4d2e4207579885f1498670ca81de9277d88565b9b580e0ea8c50adfd74685a8",
+          "prompt_tokens": 443,
+          "completion_tokens": 69
+        },
+        {
+          "id": "q05",
+          "arm": "T1",
+          "status": "succeeded",
+          "finish": "stop",
+          "output_sha256": "6bc2691a3aa978b5e2df662a26fe5019d5fc90238776f9f8d02f170d34a365ae",
+          "prompt_tokens": 1856,
+          "completion_tokens": 19
+        },
+        {
+          "id": "q05",
+          "arm": "T2",
+          "status": "succeeded",
+          "finish": "stop",
+          "output_sha256": "c4d2e4207579885f1498670ca81de9277d88565b9b580e0ea8c50adfd74685a8",
+          "prompt_tokens": 889,
+          "completion_tokens": 66
+        },
+        {
+          "id": "q05",
+          "arm": "T3",
+          "status": "succeeded",
+          "finish": "stop",
+          "output_sha256": "58f8c65825caa35fa90f5ff829f8348ea0d54e4db57aa3b98852df11bc58cdd7",
+          "prompt_tokens": 2357,
+          "completion_tokens": 23
+        },
+        {
+          "id": "q05",
+          "arm": "T4",
+          "status": "succeeded",
+          "finish": "stop",
+          "output_sha256": "6b7566cfc15b49059411dc85b8c11c44c50752be4313af8a38189b77bcadd364",
+          "prompt_tokens": 1390,
+          "completion_tokens": 50
+        },
+        {
+          "id": "q06",
+          "arm": "T0",
+          "status": "succeeded",
+          "finish": "stop",
+          "output_sha256": "2aa0fdb7d2fa42fb1f9a8f829d057e8018852e8bdee1c887372e15c98b1b12cb",
+          "prompt_tokens": 453,
+          "completion_tokens": 78
+        },
+        {
+          "id": "q06",
+          "arm": "T1",
+          "status": "succeeded",
+          "finish": "stop",
+          "output_sha256": "18e6be8cccd310731e3a66b35a24c8bc53f757d5bd4925babde8481a18d1be42",
+          "prompt_tokens": 453,
+          "completion_tokens": 68
+        },
+        {
+          "id": "q06",
+          "arm": "T2",
+          "status": "succeeded",
+          "finish": "stop",
+          "output_sha256": "18e6be8cccd310731e3a66b35a24c8bc53f757d5bd4925babde8481a18d1be42",
+          "prompt_tokens": 453,
+          "completion_tokens": 68
+        },
+        {
+          "id": "q06",
+          "arm": "T3",
+          "status": "succeeded",
+          "finish": "stop",
+          "output_sha256": "0a089420692ddf134fe207e3121398a7f2e976dd6df75bd9ce61a28de19b2acb",
+          "prompt_tokens": 387,
+          "completion_tokens": 44
+        },
+        {
+          "id": "q06",
+          "arm": "T4",
+          "status": "succeeded",
+          "finish": "stop",
+          "output_sha256": "0a089420692ddf134fe207e3121398a7f2e976dd6df75bd9ce61a28de19b2acb",
+          "prompt_tokens": 387,
+          "completion_tokens": 44
+        },
+        {
+          "id": "q07",
+          "arm": "T0",
+          "status": "invalid_output",
+          "finish": "stop",
+          "output_sha256": "ff9ff217b1200442f3b9063dc27a000e145e7cf6f96bcdc614129c0ba8cad59e",
+          "prompt_tokens": 715,
+          "completion_tokens": 71
+        },
+        {
+          "id": "q07",
+          "arm": "T1",
+          "status": "succeeded",
+          "finish": "stop",
+          "output_sha256": "fce343c52ab113c94f87477a3671885d1d682f31756dec01104a57eed8ccfe33",
+          "prompt_tokens": 1195,
+          "completion_tokens": 21
+        },
+        {
+          "id": "q07",
+          "arm": "T2",
+          "status": "succeeded",
+          "finish": "stop",
+          "output_sha256": "18e6be8cccd310731e3a66b35a24c8bc53f757d5bd4925babde8481a18d1be42",
+          "prompt_tokens": 1029,
+          "completion_tokens": 68
+        },
+        {
+          "id": "q07",
+          "arm": "T3",
+          "status": "succeeded",
+          "finish": "stop",
+          "output_sha256": "fce343c52ab113c94f87477a3671885d1d682f31756dec01104a57eed8ccfe33",
+          "prompt_tokens": 1187,
+          "completion_tokens": 21
+        },
+        {
+          "id": "q07",
+          "arm": "T4",
+          "status": "succeeded",
+          "finish": "stop",
+          "output_sha256": "5b444e7031d43300873b978686f89435c3c259c26787b71154c865086cb3341f",
+          "prompt_tokens": 1021,
+          "completion_tokens": 71
+        },
+        {
+          "id": "q08",
+          "arm": "T0",
+          "status": "succeeded",
+          "finish": "stop",
+          "output_sha256": "65dcd99b49c135fe3b0cd334ef75a104e798b4d9ff793dd69b459037889a8aa3",
+          "prompt_tokens": 373,
+          "completion_tokens": 32
+        },
+        {
+          "id": "q08",
+          "arm": "T1",
+          "status": "succeeded",
+          "finish": "stop",
+          "output_sha256": "65dcd99b49c135fe3b0cd334ef75a104e798b4d9ff793dd69b459037889a8aa3",
+          "prompt_tokens": 373,
+          "completion_tokens": 32
+        },
+        {
+          "id": "q08",
+          "arm": "T2",
+          "status": "succeeded",
+          "finish": "stop",
+          "output_sha256": "65dcd99b49c135fe3b0cd334ef75a104e798b4d9ff793dd69b459037889a8aa3",
+          "prompt_tokens": 373,
+          "completion_tokens": 32
+        },
+        {
+          "id": "q08",
+          "arm": "T3",
+          "status": "succeeded",
+          "finish": "stop",
+          "output_sha256": "65dcd99b49c135fe3b0cd334ef75a104e798b4d9ff793dd69b459037889a8aa3",
+          "prompt_tokens": 373,
+          "completion_tokens": 32
+        },
+        {
+          "id": "q08",
+          "arm": "T4",
+          "status": "succeeded",
+          "finish": "stop",
+          "output_sha256": "65dcd99b49c135fe3b0cd334ef75a104e798b4d9ff793dd69b459037889a8aa3",
+          "prompt_tokens": 373,
+          "completion_tokens": 32
+        },
+        {
+          "id": "q09",
+          "arm": "T0",
+          "status": "succeeded",
+          "finish": "stop",
+          "output_sha256": "f49ff0991efcf5a5525280d0e66de7575ff89011dad9a46762dce3b8373ca3b7",
+          "prompt_tokens": 674,
+          "completion_tokens": 57
+        },
+        {
+          "id": "q09",
+          "arm": "T1",
+          "status": "succeeded",
+          "finish": "stop",
+          "output_sha256": "fce343c52ab113c94f87477a3671885d1d682f31756dec01104a57eed8ccfe33",
+          "prompt_tokens": 2098,
+          "completion_tokens": 21
+        },
+        {
+          "id": "q09",
+          "arm": "T2",
+          "status": "succeeded",
+          "finish": "stop",
+          "output_sha256": "0458fae148367a7a679aecdf4e3727f52609c50c4405fdf7347287383259482c",
+          "prompt_tokens": 1124,
+          "completion_tokens": 52
+        },
+        {
+          "id": "q09",
+          "arm": "T3",
+          "status": "succeeded",
+          "finish": "stop",
+          "output_sha256": "fce343c52ab113c94f87477a3671885d1d682f31756dec01104a57eed8ccfe33",
+          "prompt_tokens": 2098,
+          "completion_tokens": 21
+        },
+        {
+          "id": "q09",
+          "arm": "T4",
+          "status": "succeeded",
+          "finish": "stop",
+          "output_sha256": "6433850ba3cff72703ff749521a7c3cd1b05ac38f2acad8ebcf84f9731160de1",
+          "prompt_tokens": 1124,
+          "completion_tokens": 56
+        },
+        {
+          "id": "q10",
+          "arm": "T0",
+          "status": "succeeded",
+          "finish": "stop",
+          "output_sha256": "9c43baba9faf9a1684f0104afce2cfe44432bd12b195ed7a503c5df45a42c62a",
+          "prompt_tokens": 441,
+          "completion_tokens": 41
+        },
+        {
+          "id": "q10",
+          "arm": "T1",
+          "status": "succeeded",
+          "finish": "stop",
+          "output_sha256": "6bc2691a3aa978b5e2df662a26fe5019d5fc90238776f9f8d02f170d34a365ae",
+          "prompt_tokens": 921,
+          "completion_tokens": 19
+        },
+        {
+          "id": "q10",
+          "arm": "T2",
+          "status": "succeeded",
+          "finish": "stop",
+          "output_sha256": "5fefffd2353a48e263ced7f65ecd5525784120af7cca107567fb24c633ae643b",
+          "prompt_tokens": 755,
+          "completion_tokens": 25
+        },
+        {
+          "id": "q10",
+          "arm": "T3",
+          "status": "succeeded",
+          "finish": "stop",
+          "output_sha256": "9f834913cf7978633fa780d72da7e754f964ca311e585a0d5dfc2212a07ca8ba",
+          "prompt_tokens": 1154,
+          "completion_tokens": 54
+        },
+        {
+          "id": "q10",
+          "arm": "T4",
+          "status": "succeeded",
+          "finish": "stop",
+          "output_sha256": "877fd353246db37013ecb21f5d02adb85e7ce53926d489685a008d13ddf70ec5",
+          "prompt_tokens": 988,
+          "completion_tokens": 43
+        },
+        {
+          "id": "q11",
+          "arm": "T0",
+          "status": "succeeded",
+          "finish": "stop",
+          "output_sha256": "c4e8c99bdc9f7b643e54b52901f6c628dbf50f00b0ac406a8db2cd79081dc6a3",
+          "prompt_tokens": 435,
+          "completion_tokens": 52
+        },
+        {
+          "id": "q11",
+          "arm": "T1",
+          "status": "succeeded",
+          "finish": "stop",
+          "output_sha256": "6bc2691a3aa978b5e2df662a26fe5019d5fc90238776f9f8d02f170d34a365ae",
+          "prompt_tokens": 919,
+          "completion_tokens": 19
+        },
+        {
+          "id": "q11",
+          "arm": "T2",
+          "status": "succeeded",
+          "finish": "stop",
+          "output_sha256": "32661adfee7c3a2dd0a360263ea769c4299574496c5eed5177011886caec968a",
+          "prompt_tokens": 752,
+          "completion_tokens": 22
+        },
+        {
+          "id": "q11",
+          "arm": "T3",
+          "status": "succeeded",
+          "finish": "stop",
+          "output_sha256": "bb97b111d2b19ea2a959107a183600993415fb42578488b619ce3f68b58f51f6",
+          "prompt_tokens": 1386,
+          "completion_tokens": 34
+        },
+        {
+          "id": "q11",
+          "arm": "T4",
+          "status": "succeeded",
+          "finish": "stop",
+          "output_sha256": "d82e729625bd4ae43554d26b8765075fbcefc8c821620df3c0394d5aec270a88",
+          "prompt_tokens": 1219,
+          "completion_tokens": 45
+        },
+        {
+          "id": "q12",
+          "arm": "T0",
+          "status": "succeeded",
+          "finish": "stop",
+          "output_sha256": "41bbb6d7bb07d8bc95618b5b4afade5f442af9ddbecd62d6ca5a4414ff83e485",
+          "prompt_tokens": 371,
+          "completion_tokens": 45
+        },
+        {
+          "id": "q12",
+          "arm": "T1",
+          "status": "succeeded",
+          "finish": "stop",
+          "output_sha256": "6bc2691a3aa978b5e2df662a26fe5019d5fc90238776f9f8d02f170d34a365ae",
+          "prompt_tokens": 1795,
+          "completion_tokens": 19
+        },
+        {
+          "id": "q12",
+          "arm": "T2",
+          "status": "succeeded",
+          "finish": "stop",
+          "output_sha256": "fff35384e54fbe0c2fcbe7ccaa338c9287766ce93b1947f79cdc3b3f2e47633f",
+          "prompt_tokens": 821,
+          "completion_tokens": 25
+        },
+        {
+          "id": "q12",
+          "arm": "T3",
+          "status": "succeeded",
+          "finish": "stop",
+          "output_sha256": "6bc2691a3aa978b5e2df662a26fe5019d5fc90238776f9f8d02f170d34a365ae",
+          "prompt_tokens": 1851,
+          "completion_tokens": 19
+        },
+        {
+          "id": "q12",
+          "arm": "T4",
+          "status": "succeeded",
+          "finish": "stop",
+          "output_sha256": "fff35384e54fbe0c2fcbe7ccaa338c9287766ce93b1947f79cdc3b3f2e47633f",
+          "prompt_tokens": 877,
+          "completion_tokens": 25
+        },
+        {
+          "id": "q13",
+          "arm": "T0",
+          "status": "succeeded",
+          "finish": "stop",
+          "output_sha256": "c2060e457d53ab5117c1a7f06197525a46ccd529d8f04100b3f69686aa8a8dc9",
+          "prompt_tokens": 449,
+          "completion_tokens": 66
+        },
+        {
+          "id": "q13",
+          "arm": "T1",
+          "status": "succeeded",
+          "finish": "stop",
+          "output_sha256": "c2060e457d53ab5117c1a7f06197525a46ccd529d8f04100b3f69686aa8a8dc9",
+          "prompt_tokens": 449,
+          "completion_tokens": 66
+        },
+        {
+          "id": "q13",
+          "arm": "T2",
+          "status": "succeeded",
+          "finish": "stop",
+          "output_sha256": "c2060e457d53ab5117c1a7f06197525a46ccd529d8f04100b3f69686aa8a8dc9",
+          "prompt_tokens": 449,
+          "completion_tokens": 66
+        },
+        {
+          "id": "q13",
+          "arm": "T3",
+          "status": "succeeded",
+          "finish": "stop",
+          "output_sha256": "e4309f852a62a05ac264e46717d2c87692de5e55267ea78d85d459909bc47332",
+          "prompt_tokens": 675,
+          "completion_tokens": 52
+        },
+        {
+          "id": "q13",
+          "arm": "T4",
+          "status": "succeeded",
+          "finish": "stop",
+          "output_sha256": "e4309f852a62a05ac264e46717d2c87692de5e55267ea78d85d459909bc47332",
+          "prompt_tokens": 675,
+          "completion_tokens": 52
+        },
+        {
+          "id": "q14",
+          "arm": "T0",
+          "status": "succeeded",
+          "finish": "stop",
+          "output_sha256": "2879ccab04e9f39cd96943f50e623a7037004f250fbd7ed6008005268b78ffad",
+          "prompt_tokens": 431,
+          "completion_tokens": 36
+        },
+        {
+          "id": "q14",
+          "arm": "T1",
+          "status": "succeeded",
+          "finish": "stop",
+          "output_sha256": "6bc2691a3aa978b5e2df662a26fe5019d5fc90238776f9f8d02f170d34a365ae",
+          "prompt_tokens": 1844,
+          "completion_tokens": 19
+        },
+        {
+          "id": "q14",
+          "arm": "T2",
+          "status": "succeeded",
+          "finish": "stop",
+          "output_sha256": "2c09e13e4e90ebf70de3f1a07696352ed64cccc82ef9e5c88ac07cc8880b5ad8",
+          "prompt_tokens": 877,
+          "completion_tokens": 35
+        },
+        {
+          "id": "q14",
+          "arm": "T3",
+          "status": "succeeded",
+          "finish": "stop",
+          "output_sha256": "6bc2691a3aa978b5e2df662a26fe5019d5fc90238776f9f8d02f170d34a365ae",
+          "prompt_tokens": 1792,
+          "completion_tokens": 19
+        },
+        {
+          "id": "q14",
+          "arm": "T4",
+          "status": "succeeded",
+          "finish": "stop",
+          "output_sha256": "2c09e13e4e90ebf70de3f1a07696352ed64cccc82ef9e5c88ac07cc8880b5ad8",
+          "prompt_tokens": 825,
+          "completion_tokens": 35
+        },
+        {
+          "id": "q15",
+          "arm": "T0",
+          "status": "succeeded",
+          "finish": "stop",
+          "output_sha256": "fb332b3f54e753cd37e37346d774168f5780fce0c5b28aae82f7364fd4aa01af",
+          "prompt_tokens": 450,
+          "completion_tokens": 102
+        },
+        {
+          "id": "q15",
+          "arm": "T1",
+          "status": "succeeded",
+          "finish": "stop",
+          "output_sha256": "fb332b3f54e753cd37e37346d774168f5780fce0c5b28aae82f7364fd4aa01af",
+          "prompt_tokens": 450,
+          "completion_tokens": 102
+        },
+        {
+          "id": "q15",
+          "arm": "T2",
+          "status": "succeeded",
+          "finish": "stop",
+          "output_sha256": "fb332b3f54e753cd37e37346d774168f5780fce0c5b28aae82f7364fd4aa01af",
+          "prompt_tokens": 450,
+          "completion_tokens": 102
+        },
+        {
+          "id": "q15",
+          "arm": "T3",
+          "status": "succeeded",
+          "finish": "stop",
+          "output_sha256": "d61e78111618f4ffd38b1b42cb735e42e4b45dd4bc2c41be016e3c4ded24210f",
+          "prompt_tokens": 393,
+          "completion_tokens": 56
+        },
+        {
+          "id": "q15",
+          "arm": "T4",
+          "status": "succeeded",
+          "finish": "stop",
+          "output_sha256": "d61e78111618f4ffd38b1b42cb735e42e4b45dd4bc2c41be016e3c4ded24210f",
+          "prompt_tokens": 393,
+          "completion_tokens": 56
+        },
+        {
+          "id": "q16",
+          "arm": "T0",
+          "status": "succeeded",
+          "finish": "stop",
+          "output_sha256": "0fd0975ba9a22a7d48ba4f723a79a42c70202cfd56de2ec90473ea0c1c6bb484",
+          "prompt_tokens": 375,
+          "completion_tokens": 36
+        },
+        {
+          "id": "q16",
+          "arm": "T1",
+          "status": "succeeded",
+          "finish": "stop",
+          "output_sha256": "6bc2691a3aa978b5e2df662a26fe5019d5fc90238776f9f8d02f170d34a365ae",
+          "prompt_tokens": 855,
+          "completion_tokens": 19
+        },
+        {
+          "id": "q16",
+          "arm": "T2",
+          "status": "succeeded",
+          "finish": "stop",
+          "output_sha256": "6bc2691a3aa978b5e2df662a26fe5019d5fc90238776f9f8d02f170d34a365ae",
+          "prompt_tokens": 689,
+          "completion_tokens": 19
+        },
+        {
+          "id": "q16",
+          "arm": "T3",
+          "status": "succeeded",
+          "finish": "stop",
+          "output_sha256": "6bc2691a3aa978b5e2df662a26fe5019d5fc90238776f9f8d02f170d34a365ae",
+          "prompt_tokens": 855,
+          "completion_tokens": 19
+        },
+        {
+          "id": "q16",
+          "arm": "T4",
+          "status": "succeeded",
+          "finish": "stop",
+          "output_sha256": "6bc2691a3aa978b5e2df662a26fe5019d5fc90238776f9f8d02f170d34a365ae",
+          "prompt_tokens": 689,
+          "completion_tokens": 19
+        }
+      ],
+      "core-c3-flash": [
+        {
+          "id": "q01",
+          "arm": "T0",
+          "status": "succeeded",
+          "finish": "stop",
+          "output_sha256": "6062fd4e25d1d4930ec2e27e194c355da3163b48b6c5265c03252561bb1ed82e",
+          "prompt_tokens": 394,
+          "completion_tokens": 38
+        },
+        {
+          "id": "q01",
+          "arm": "T1",
+          "status": "succeeded",
+          "finish": "stop",
+          "output_sha256": "6062fd4e25d1d4930ec2e27e194c355da3163b48b6c5265c03252561bb1ed82e",
+          "prompt_tokens": 394,
+          "completion_tokens": 38
+        },
+        {
+          "id": "q01",
+          "arm": "T2",
+          "status": "succeeded",
+          "finish": "stop",
+          "output_sha256": "6062fd4e25d1d4930ec2e27e194c355da3163b48b6c5265c03252561bb1ed82e",
+          "prompt_tokens": 394,
+          "completion_tokens": 38
+        },
+        {
+          "id": "q01",
+          "arm": "T3",
+          "status": "invalid_output",
+          "finish": "stop",
+          "output_sha256": "60500c610a80d29de279ddb07fed7d04ccd3945c305fcf6f374b864841b409bc",
+          "prompt_tokens": 802,
+          "completion_tokens": 130
+        },
+        {
+          "id": "q01",
+          "arm": "T4",
+          "status": "invalid_output",
+          "finish": "stop",
+          "output_sha256": "ed0ae66954c4d9636429f5a52805fd02db334b3f9eb1cc81118b16640d647a84",
+          "prompt_tokens": 802,
+          "completion_tokens": 258
+        },
+        {
+          "id": "q02",
+          "arm": "T0",
+          "status": "succeeded",
+          "finish": "stop",
+          "output_sha256": "949716e87a106df9dd4c8335c64b843575cd6e1cb37086c6773e61d0ba457848",
+          "prompt_tokens": 399,
+          "completion_tokens": 35
+        },
+        {
+          "id": "q02",
+          "arm": "T1",
+          "status": "succeeded",
+          "finish": "stop",
+          "output_sha256": "67545821b218dc24ea5ded1500c530bb06e8e8aa35f38fc11e62dc0dbcd1909e",
+          "prompt_tokens": 807,
+          "completion_tokens": 37
+        },
+        {
+          "id": "q02",
+          "arm": "T2",
+          "status": "invalid_output",
+          "finish": "stop",
+          "output_sha256": "66eeff32feabe38767a46b6729676b39100dabb9e1d9697388334b3bc43e173c",
+          "prompt_tokens": 710,
+          "completion_tokens": 38
+        },
+        {
+          "id": "q02",
+          "arm": "T3",
+          "status": "invalid_output",
+          "finish": "stop",
+          "output_sha256": "cff832cc6f4b46b25bbdada5df3d478b1ed3617a19dd9ea9c73324e7e13f53c4",
+          "prompt_tokens": 806,
+          "completion_tokens": 35
+        },
+        {
+          "id": "q02",
+          "arm": "T4",
+          "status": "invalid_output",
+          "finish": "stop",
+          "output_sha256": "b984cc6e16a7c5ac630387efa89248c6149ecf7522485ef28152ff19bc3aa7b8",
+          "prompt_tokens": 709,
+          "completion_tokens": 39
+        },
+        {
+          "id": "q03",
+          "arm": "T0",
+          "status": "invalid_output",
+          "finish": "stop",
+          "output_sha256": "2d81ff4260847ecbb87b3fccf5e98fc046d49664f9c3bc6709647a5861cf2472",
+          "prompt_tokens": 604,
+          "completion_tokens": 119
+        },
+        {
+          "id": "q03",
+          "arm": "T1",
+          "status": "succeeded",
+          "finish": "stop",
+          "output_sha256": "02b9233e7c0fb3285205ad3475968e3b56325018d8a27d1aca9a2def2e7477e2",
+          "prompt_tokens": 1831,
+          "completion_tokens": 44
+        },
+        {
+          "id": "q03",
+          "arm": "T2",
+          "status": "succeeded",
+          "finish": "stop",
+          "output_sha256": "5078dfc867c0cf51999b4efe347c45325bd4a018cb761ef71004868e8dffa218",
+          "prompt_tokens": 1065,
+          "completion_tokens": 41
+        },
+        {
+          "id": "q03",
+          "arm": "T3",
+          "status": "invalid_output",
+          "finish": "stop",
+          "output_sha256": "77e56bb6a4d8ebac488479b23578d3b43e85a380261af2f76b0ba20dc6d0beb9",
+          "prompt_tokens": 1631,
+          "completion_tokens": 37
+        },
+        {
+          "id": "q03",
+          "arm": "T4",
+          "status": "invalid_output",
+          "finish": "stop",
+          "output_sha256": "e68e12497d5ea406870d1400d7647b11dfba18d5a48fdff258ca76b0e4ac9fe4",
+          "prompt_tokens": 865,
+          "completion_tokens": 41
+        },
+        {
+          "id": "q04",
+          "arm": "T0",
+          "status": "invalid_output",
+          "finish": "stop",
+          "output_sha256": "aab20adfb502bbaeadaf47a3d2c8788fcb83d1d286da3a7e25e3f0939780765f",
+          "prompt_tokens": 353,
+          "completion_tokens": 71
+        },
+        {
+          "id": "q04",
+          "arm": "T1",
+          "status": "succeeded",
+          "finish": "stop",
+          "output_sha256": "595324ac8f2052a97a2198bb7e8e2a506c7c7f53c6f3c7cd8f2baf24fff553d5",
+          "prompt_tokens": 769,
+          "completion_tokens": 28
+        },
+        {
+          "id": "q04",
+          "arm": "T2",
+          "status": "succeeded",
+          "finish": "stop",
+          "output_sha256": "56fcd5fe04cfd1a1f4cda86901b6a8b331ccd081602ed4f736f5e033db9b913c",
+          "prompt_tokens": 672,
+          "completion_tokens": 47
+        },
+        {
+          "id": "q04",
+          "arm": "T3",
+          "status": "succeeded",
+          "finish": "stop",
+          "output_sha256": "595324ac8f2052a97a2198bb7e8e2a506c7c7f53c6f3c7cd8f2baf24fff553d5",
+          "prompt_tokens": 769,
+          "completion_tokens": 28
+        },
+        {
+          "id": "q04",
+          "arm": "T4",
+          "status": "succeeded",
+          "finish": "stop",
+          "output_sha256": "7e443d56f895c50435ea543d7852413000af78a190a5dfa668c3d4d24785e0ed",
+          "prompt_tokens": 672,
+          "completion_tokens": 29
+        },
+        {
+          "id": "q05",
+          "arm": "T0",
+          "status": "succeeded",
+          "finish": "stop",
+          "output_sha256": "9c2c7fff51f5e03d4d9afd4f33eed91643d870a03e01e5d6eef82e639c395e7d",
+          "prompt_tokens": 408,
+          "completion_tokens": 51
+        },
+        {
+          "id": "q05",
+          "arm": "T1",
+          "status": "invalid_output",
+          "finish": "stop",
+          "output_sha256": "ae4fe0ad1ce5ded854fdf34a711e327764c06ba7c723491eafd57944c5a00cfc",
+          "prompt_tokens": 1609,
+          "completion_tokens": 53
+        },
+        {
+          "id": "q05",
+          "arm": "T2",
+          "status": "succeeded",
+          "finish": "stop",
+          "output_sha256": "0ad388e724236aeacdc62c9b32b02b9dfdef670b459df02091406b898af8ea77",
+          "prompt_tokens": 849,
+          "completion_tokens": 53
+        },
+        {
+          "id": "q05",
+          "arm": "T3",
+          "status": "succeeded",
+          "finish": "stop",
+          "output_sha256": "d63fc261eb5d102aeec318bd315589c1773ef5f90c1831c7bb75796019f0e7d4",
+          "prompt_tokens": 2018,
+          "completion_tokens": 55
+        },
+        {
+          "id": "q05",
+          "arm": "T4",
+          "status": "succeeded",
+          "finish": "stop",
+          "output_sha256": "11a010f5910957fb0fa2d6bc523e0e1c80eadbd411e516cc1b7ddb2174819f98",
+          "prompt_tokens": 1258,
+          "completion_tokens": 53
+        },
+        {
+          "id": "q06",
+          "arm": "T0",
+          "status": "succeeded",
+          "finish": "stop",
+          "output_sha256": "83fb892cd3672720846e1c153568c5e6335f54714a07989a2acc41be5ea52257",
+          "prompt_tokens": 422,
+          "completion_tokens": 46
+        },
+        {
+          "id": "q06",
+          "arm": "T1",
+          "status": "succeeded",
+          "finish": "stop",
+          "output_sha256": "28bad1b92c4e0cb12a619be9b658aca3a0d7cb24bb100b82a4d5252b097188db",
+          "prompt_tokens": 422,
+          "completion_tokens": 45
+        },
+        {
+          "id": "q06",
+          "arm": "T2",
+          "status": "succeeded",
+          "finish": "stop",
+          "output_sha256": "28bad1b92c4e0cb12a619be9b658aca3a0d7cb24bb100b82a4d5252b097188db",
+          "prompt_tokens": 422,
+          "completion_tokens": 45
+        },
+        {
+          "id": "q06",
+          "arm": "T3",
+          "status": "succeeded",
+          "finish": "stop",
+          "output_sha256": "c6d6d4e4bc247bd8ff4796639511d3e381eee1ba9fdb661faf0125521fdeba54",
+          "prompt_tokens": 369,
+          "completion_tokens": 44
+        },
+        {
+          "id": "q06",
+          "arm": "T4",
+          "status": "invalid_output",
+          "finish": "stop",
+          "output_sha256": "98c45e4defba057124d93b9b9732b0220ed958619ab3492c028c7d931d226b05",
+          "prompt_tokens": 369,
+          "completion_tokens": 89
+        },
+        {
+          "id": "q07",
+          "arm": "T0",
+          "status": "invalid_output",
+          "finish": "stop",
+          "output_sha256": "7a584819c6a5ffb44883efa0425b61b9b12fc32b95f5e93539f8dc8637828050",
+          "prompt_tokens": 641,
+          "completion_tokens": 189
+        },
+        {
+          "id": "q07",
+          "arm": "T1",
+          "status": "succeeded",
+          "finish": "stop",
+          "output_sha256": "dd1800d455eac9dc05e7b8f6c43d0a8a03a3971f5c1e70830048bec60aa6b4ca",
+          "prompt_tokens": 1049,
+          "completion_tokens": 72
+        },
+        {
+          "id": "q07",
+          "arm": "T2",
+          "status": "succeeded",
+          "finish": "stop",
+          "output_sha256": "9fdd2ae26c93760e953d64604dfb0a35a2d473fdfd84d78c71bd46becb63cc42",
+          "prompt_tokens": 952,
+          "completion_tokens": 84
+        },
+        {
+          "id": "q07",
+          "arm": "T3",
+          "status": "succeeded",
+          "finish": "stop",
+          "output_sha256": "0693b4134b095db76e59dd7ada4bb842901276212a3b01bba405fe5866485cca",
+          "prompt_tokens": 1036,
+          "completion_tokens": 67
+        },
+        {
+          "id": "q07",
+          "arm": "T4",
+          "status": "succeeded",
+          "finish": "stop",
+          "output_sha256": "1c08939e1b6f29e9f60d08de601d30a883f1948ac3bce32463a1492f531545e7",
+          "prompt_tokens": 939,
+          "completion_tokens": 63
+        },
+        {
+          "id": "q08",
+          "arm": "T0",
+          "status": "invalid_output",
+          "finish": "stop",
+          "output_sha256": "07935ac81e1a3fe4be79f4f4999cfe1bbbf78d4d0c761cf764e160bd667389f2",
+          "prompt_tokens": 354,
+          "completion_tokens": 26
+        },
+        {
+          "id": "q08",
+          "arm": "T1",
+          "status": "succeeded",
+          "finish": "stop",
+          "output_sha256": "20c1187e466e9c2b11af33efa93700de35595d51b20146d65c12084fa9c32195",
+          "prompt_tokens": 354,
+          "completion_tokens": 27
+        },
+        {
+          "id": "q08",
+          "arm": "T2",
+          "status": "succeeded",
+          "finish": "stop",
+          "output_sha256": "2754120846ae9a87bc44832e97d85bf69f49ff95383f8709b211e50bdb075373",
+          "prompt_tokens": 354,
+          "completion_tokens": 34
+        },
+        {
+          "id": "q08",
+          "arm": "T3",
+          "status": "invalid_output",
+          "finish": "stop",
+          "output_sha256": "be95c07712579df2340b53cd10d780207c843289c965bc1d80b71be0b57a3d6a",
+          "prompt_tokens": 354,
+          "completion_tokens": 33
+        },
+        {
+          "id": "q08",
+          "arm": "T4",
+          "status": "invalid_output",
+          "finish": "stop",
+          "output_sha256": "45d9a54d660d3deb15a4ecf34c57340a4eacae9b35e88f2d06a7e68aa9e247be",
+          "prompt_tokens": 354,
+          "completion_tokens": 31
+        },
+        {
+          "id": "q09",
+          "arm": "T0",
+          "status": "invalid_output",
+          "finish": "stop",
+          "output_sha256": "c45970e26814be5df18304a9d51d3239afd9b10ac83c5bb57ac776619710be63",
+          "prompt_tokens": 595,
+          "completion_tokens": 86
+        },
+        {
+          "id": "q09",
+          "arm": "T1",
+          "status": "succeeded",
+          "finish": "stop",
+          "output_sha256": "d92f978c4b9e900a9f2d4bb3d05da9ca67d270f8ab7a961763cea4425dfa5d1d",
+          "prompt_tokens": 1822,
+          "completion_tokens": 40
+        },
+        {
+          "id": "q09",
+          "arm": "T2",
+          "status": "succeeded",
+          "finish": "stop",
+          "output_sha256": "6ca4c98a2fe68901fedc6f2fd837501ffff458b668fafbd81833926d2444f228",
+          "prompt_tokens": 1056,
+          "completion_tokens": 40
+        },
+        {
+          "id": "q09",
+          "arm": "T3",
+          "status": "succeeded",
+          "finish": "stop",
+          "output_sha256": "24158eb438623cc409d0ca1354c41852340949e4383e016db51ee9f5ac61267a",
+          "prompt_tokens": 1820,
+          "completion_tokens": 42
+        },
+        {
+          "id": "q09",
+          "arm": "T4",
+          "status": "succeeded",
+          "finish": "stop",
+          "output_sha256": "6ca4c98a2fe68901fedc6f2fd837501ffff458b668fafbd81833926d2444f228",
+          "prompt_tokens": 1054,
+          "completion_tokens": 40
+        },
+        {
+          "id": "q10",
+          "arm": "T0",
+          "status": "succeeded",
+          "finish": "stop",
+          "output_sha256": "24b86b8b20a8c4831aac6426982434896ec9864625a60ed9a33d0d2aa28ec683",
+          "prompt_tokens": 404,
+          "completion_tokens": 35
+        },
+        {
+          "id": "q10",
+          "arm": "T1",
+          "status": "succeeded",
+          "finish": "stop",
+          "output_sha256": "bd7b96bf0881f9d6aea7d7954145fa9feb794ba63511cf69bf3be560969f3b72",
+          "prompt_tokens": 812,
+          "completion_tokens": 34
+        },
+        {
+          "id": "q10",
+          "arm": "T2",
+          "status": "succeeded",
+          "finish": "stop",
+          "output_sha256": "1d7d3b6acaf4010e59cc72928827efa5f86dc349721f1f3dc6aa6ee6af3cfa90",
+          "prompt_tokens": 715,
+          "completion_tokens": 32
+        },
+        {
+          "id": "q10",
+          "arm": "T3",
+          "status": "succeeded",
+          "finish": "stop",
+          "output_sha256": "4cd02598b825eba3f12e22a9f3ca35fc2d519766783dd4791aa2a8f83e13da32",
+          "prompt_tokens": 996,
+          "completion_tokens": 33
+        },
+        {
+          "id": "q10",
+          "arm": "T4",
+          "status": "succeeded",
+          "finish": "stop",
+          "output_sha256": "1d7d3b6acaf4010e59cc72928827efa5f86dc349721f1f3dc6aa6ee6af3cfa90",
+          "prompt_tokens": 899,
+          "completion_tokens": 32
+        },
+        {
+          "id": "q11",
+          "arm": "T0",
+          "status": "succeeded",
+          "finish": "stop",
+          "output_sha256": "b9b0aacf7dcb4a9059addfb9ef7e69988f3f565f415b82cf7ab944898ed7fe83",
+          "prompt_tokens": 398,
+          "completion_tokens": 35
+        },
+        {
+          "id": "q11",
+          "arm": "T1",
+          "status": "succeeded",
+          "finish": "stop",
+          "output_sha256": "b9b0aacf7dcb4a9059addfb9ef7e69988f3f565f415b82cf7ab944898ed7fe83",
+          "prompt_tokens": 814,
+          "completion_tokens": 35
+        },
+        {
+          "id": "q11",
+          "arm": "T2",
+          "status": "succeeded",
+          "finish": "stop",
+          "output_sha256": "b9b0aacf7dcb4a9059addfb9ef7e69988f3f565f415b82cf7ab944898ed7fe83",
+          "prompt_tokens": 717,
+          "completion_tokens": 35
+        },
+        {
+          "id": "q11",
+          "arm": "T3",
+          "status": "succeeded",
+          "finish": "stop",
+          "output_sha256": "937d24aae2ca33e73dfea03531d5142bc8712f7c0a21c00d69fb45fae62179c4",
+          "prompt_tokens": 1200,
+          "completion_tokens": 36
+        },
+        {
+          "id": "q11",
+          "arm": "T4",
+          "status": "succeeded",
+          "finish": "stop",
+          "output_sha256": "45988eecd14be956d4859b13ae3f4dc2ba26933adbb1f8ecd436da41ecbaa36f",
+          "prompt_tokens": 1103,
+          "completion_tokens": 37
+        },
+        {
+          "id": "q12",
+          "arm": "T0",
+          "status": "invalid_output",
+          "finish": "stop",
+          "output_sha256": "4b4324897a49026706083d85b48a7103f55152571d4e8a0f135ed4732f892d64",
+          "prompt_tokens": 352,
+          "completion_tokens": 33
+        },
+        {
+          "id": "q12",
+          "arm": "T1",
+          "status": "succeeded",
+          "finish": "stop",
+          "output_sha256": "b9aa885a48961aa6d44414be59a223939578d8aaecac23a29fade92bb1355b23",
+          "prompt_tokens": 1579,
+          "completion_tokens": 25
+        },
+        {
+          "id": "q12",
+          "arm": "T2",
+          "status": "invalid_output",
+          "finish": "stop",
+          "output_sha256": "29016953c16074de8fd034c3750681eb6d9ee4c98202eb20e15ddfa7e77ea18f",
+          "prompt_tokens": 813,
+          "completion_tokens": 46
+        },
+        {
+          "id": "q12",
+          "arm": "T3",
+          "status": "invalid_output",
+          "finish": "stop",
+          "output_sha256": "16b84ad904fd7cd69b7a7525b9af24246422dd7359197998e6bb294ff1315aa8",
+          "prompt_tokens": 1606,
+          "completion_tokens": 27
+        },
+        {
+          "id": "q12",
+          "arm": "T4",
+          "status": "succeeded",
+          "finish": "stop",
+          "output_sha256": "c9b41c2e57af6ff6321a945988d9752d984846476b8ec33bd196379282ba62d7",
+          "prompt_tokens": 840,
+          "completion_tokens": 39
+        },
+        {
+          "id": "q13",
+          "arm": "T0",
+          "status": "succeeded",
+          "finish": "stop",
+          "output_sha256": "967b4a7afd8c7fa032017e1fe50fa96538bfcfa67599b1094597441493faf08f",
+          "prompt_tokens": 409,
+          "completion_tokens": 37
+        },
+        {
+          "id": "q13",
+          "arm": "T1",
+          "status": "invalid_output",
+          "finish": "stop",
+          "output_sha256": "49fe4f734ec1f5221144a0b798259e4c9a7f9807289c08c92d5f867c842fcf20",
+          "prompt_tokens": 409,
+          "completion_tokens": 104
+        },
+        {
+          "id": "q13",
+          "arm": "T2",
+          "status": "invalid_output",
+          "finish": "stop",
+          "output_sha256": "6a64b72d8f07d1ca1c7a5be5ecb918d26e38fba0daec75c68d628cd133394ccd",
+          "prompt_tokens": 409,
+          "completion_tokens": 121
+        },
+        {
+          "id": "q13",
+          "arm": "T3",
+          "status": "invalid_output",
+          "finish": "stop",
+          "output_sha256": "2f0f9c4f0f644630aa178ea43b1f35b07b5f8920b6793bd0c02bacf3196596db",
+          "prompt_tokens": 599,
+          "completion_tokens": 119
+        },
+        {
+          "id": "q13",
+          "arm": "T4",
+          "status": "invalid_output",
+          "finish": "stop",
+          "output_sha256": "83041abc36a58e0b11b19e800f065ba599689d39f848d364aea7a8ce66928d7c",
+          "prompt_tokens": 599,
+          "completion_tokens": 132
+        },
+        {
+          "id": "q14",
+          "arm": "T0",
+          "status": "succeeded",
+          "finish": "stop",
+          "output_sha256": "950e19b358167152fd570ccbc4b558ce9b180dfd62078a3a23b093c2abe0ebce",
+          "prompt_tokens": 402,
+          "completion_tokens": 39
+        },
+        {
+          "id": "q14",
+          "arm": "T1",
+          "status": "invalid_output",
+          "finish": "stop",
+          "output_sha256": "2f3357c74e6b848a31f33801faafa4e445d12d3d681b20a874175b2e2e1b4735",
+          "prompt_tokens": 1603,
+          "completion_tokens": 35
+        },
+        {
+          "id": "q14",
+          "arm": "T2",
+          "status": "succeeded",
+          "finish": "stop",
+          "output_sha256": "1b8345d4240f1fcc4ea70c32052a71c7aab8e2b0f8ba36a2da3af555ba56a7a4",
+          "prompt_tokens": 843,
+          "completion_tokens": 39
+        },
+        {
+          "id": "q14",
+          "arm": "T3",
+          "status": "succeeded",
+          "finish": "stop",
+          "output_sha256": "987c0a108df759c8ea33952aca5dc096fdcd31300e29d9f342d9695725890ff0",
+          "prompt_tokens": 1559,
+          "completion_tokens": 32
+        },
+        {
+          "id": "q14",
+          "arm": "T4",
+          "status": "succeeded",
+          "finish": "stop",
+          "output_sha256": "1d3d4f357104224e2df3a1fca841f7d09d27863e07362522842cfb088d46b8ad",
+          "prompt_tokens": 799,
+          "completion_tokens": 43
+        },
+        {
+          "id": "q15",
+          "arm": "T0",
+          "status": "succeeded",
+          "finish": "stop",
+          "output_sha256": "5af6f49f5633c73bffa7f24a881ccdc75759088346cbedbbb14f01b351c9159e",
+          "prompt_tokens": 412,
+          "completion_tokens": 33
+        },
+        {
+          "id": "q15",
+          "arm": "T1",
+          "status": "invalid_output",
+          "finish": "stop",
+          "output_sha256": "7ea3377d1cd083e32b851aaf7d2d230dce6ce920a7618c53a0a7543b421b3e1d",
+          "prompt_tokens": 412,
+          "completion_tokens": 154
+        },
+        {
+          "id": "q15",
+          "arm": "T2",
+          "status": "succeeded",
+          "finish": "stop",
+          "output_sha256": "88be7a96ddaf0e1bfc90dd54b330f9782eb354e5b59f1e0b9745557e99de7c38",
+          "prompt_tokens": 412,
+          "completion_tokens": 34
+        },
+        {
+          "id": "q15",
+          "arm": "T3",
+          "status": "invalid_output",
+          "finish": "stop",
+          "output_sha256": "2eb0575ca44eef582b2bd8338a3c52b1dfeeb0ba98983a9a3ca3c20b0eef5599",
+          "prompt_tokens": 374,
+          "completion_tokens": 107
+        },
+        {
+          "id": "q15",
+          "arm": "T4",
+          "status": "invalid_output",
+          "finish": "stop",
+          "output_sha256": "99968512e811e0e23f8b88425c51046a752b3429a4f796df676ae9942ef0c153",
+          "prompt_tokens": 374,
+          "completion_tokens": 128
+        },
+        {
+          "id": "q16",
+          "arm": "T0",
+          "status": "invalid_output",
+          "finish": "stop",
+          "output_sha256": "79f586d614b0e4361d810bfd2e3703b0f47a1ee58d29dc8fd833ca8d3f666006",
+          "prompt_tokens": 356,
+          "completion_tokens": 35
+        },
+        {
+          "id": "q16",
+          "arm": "T1",
+          "status": "succeeded",
+          "finish": "stop",
+          "output_sha256": "e0315b4adc86c172e33dcdbce76bd5a6b576a4a81414d086b04dff0877089862",
+          "prompt_tokens": 764,
+          "completion_tokens": 33
+        },
+        {
+          "id": "q16",
+          "arm": "T2",
+          "status": "succeeded",
+          "finish": "stop",
+          "output_sha256": "a564ab65ecc68f389f329116c031e69d585285b6de14903e6e8325c088052320",
+          "prompt_tokens": 667,
+          "completion_tokens": 19
+        },
+        {
+          "id": "q16",
+          "arm": "T3",
+          "status": "succeeded",
+          "finish": "stop",
+          "output_sha256": "e0315b4adc86c172e33dcdbce76bd5a6b576a4a81414d086b04dff0877089862",
+          "prompt_tokens": 764,
+          "completion_tokens": 33
+        },
+        {
+          "id": "q16",
+          "arm": "T4",
+          "status": "succeeded",
+          "finish": "stop",
+          "output_sha256": "8f6bbc2ce211d127afc71f37dafb5a60bd18faa549d077d0015bf96a370fb153",
+          "prompt_tokens": 667,
+          "completion_tokens": 33
+        }
+      ]
+    }
+  }
+}

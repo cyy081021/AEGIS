@@ -1,0 +1,486 @@
+{
+  "postgres": "18.6 (Ubuntu 18.6-0ubuntu0.26.04.1)",
+  "queries": {
+    "q03": {
+      "query_terms": [
+        "1.3",
+        "2.1",
+        "compar",
+        "edit",
+        "ferrul",
+        "folio",
+        "inner",
+        "layout",
+        "margin",
+        "pocket",
+        "unit"
+      ],
+      "documents": [
+        {
+          "id": "d01",
+          "matched": [
+            "1.3",
+            "edit",
+            "ferrul",
+            "folio",
+            "inner",
+            "layout",
+            "margin",
+            "pocket"
+          ],
+          "lexical": 0.7272727272727273
+        },
+        {
+          "id": "d02",
+          "matched": [
+            "2.1",
+            "edit",
+            "ferrul",
+            "folio",
+            "inner",
+            "layout",
+            "margin",
+            "pocket"
+          ],
+          "lexical": 0.7272727272727273
+        },
+        {
+          "id": "d03",
+          "matched": [
+            "2.1",
+            "ferrul",
+            "folio",
+            "layout",
+            "pocket"
+          ],
+          "lexical": 0.45454545454545453
+        },
+        {
+          "id": "d04",
+          "matched": [
+            "2.1",
+            "edit",
+            "ferrul",
+            "folio",
+            "inner",
+            "margin"
+          ],
+          "lexical": 0.5454545454545454
+        },
+        {
+          "id": "d05",
+          "matched": [],
+          "lexical": 0
+        },
+        {
+          "id": "d12",
+          "matched": [],
+          "lexical": 0
+        },
+        {
+          "id": "d13",
+          "matched": [],
+          "lexical": 0
+        },
+        {
+          "id": "d16",
+          "matched": [],
+          "lexical": 0
+        }
+      ]
+    },
+    "q06": {
+      "query_terms": [
+        "1.8",
+        "archiv",
+        "box",
+        "chime",
+        "date",
+        "edit",
+        "handov",
+        "label",
+        "number",
+        "roster",
+        "velvet"
+      ],
+      "documents": [
+        {
+          "id": "d05",
+          "matched": [
+            "1.8"
+          ],
+          "lexical": 0.09090909090909091
+        },
+        {
+          "id": "d06",
+          "matched": [],
+          "lexical": 0
+        },
+        {
+          "id": "d07",
+          "matched": [],
+          "lexical": 0
+        },
+        {
+          "id": "d08",
+          "matched": [],
+          "lexical": 0
+        },
+        {
+          "id": "d13",
+          "matched": [],
+          "lexical": 0
+        },
+        {
+          "id": "d19",
+          "matched": [],
+          "lexical": 0
+        }
+      ]
+    },
+    "q07": {
+      "query_terms": [
+        "1.8",
+        "2.2",
+        "交接",
+        "交日",
+        "内的",
+        "写出",
+        "出每",
+        "分别",
+        "别写",
+        "和",
+        "和交",
+        "排班",
+        "接箱",
+        "数量",
+        "日期",
+        "期和",
+        "标签",
+        "案的",
+        "档案",
+        "每版",
+        "比较",
+        "版",
+        "版排",
+        "班册",
+        "班档",
+        "的标",
+        "的移",
+        "移交",
+        "签数",
+        "箱内",
+        "绒钟",
+        "较绒",
+        "钟排"
+      ],
+      "documents": [
+        {
+          "id": "d01",
+          "matched": [],
+          "lexical": 0
+        },
+        {
+          "id": "d05",
+          "matched": [
+            "1.8",
+            "交接",
+            "排班",
+            "接箱",
+            "数量",
+            "日期",
+            "期和",
+            "标签",
+            "档案",
+            "版",
+            "班册",
+            "班档",
+            "移交",
+            "箱内",
+            "绒钟",
+            "钟排"
+          ],
+          "lexical": 0.48484848484848486
+        },
+        {
+          "id": "d06",
+          "matched": [
+            "2.2",
+            "交接",
+            "交日",
+            "排班",
+            "接箱",
+            "日期",
+            "标签",
+            "档案",
+            "版",
+            "班册",
+            "班档",
+            "移交",
+            "箱内",
+            "绒钟",
+            "钟排"
+          ],
+          "lexical": 0.45454545454545453
+        },
+        {
+          "id": "d07",
+          "matched": [
+            "2.2",
+            "交接",
+            "交日",
+            "排班",
+            "接箱",
+            "日期",
+            "标签",
+            "档案",
+            "班册",
+            "班档",
+            "移交",
+            "箱内",
+            "绒钟",
+            "钟排"
+          ],
+          "lexical": 0.42424242424242425
+        },
+        {
+          "id": "d08",
+          "matched": [
+            "交接",
+            "排班",
+            "接箱",
+            "标签",
+            "案的",
+            "档案",
+            "班册",
+            "移交",
+            "箱内",
+            "绒钟",
+            "钟排"
+          ],
+          "lexical": 0.3333333333333333
+        },
+        {
+          "id": "d12",
+          "matched": [],
+          "lexical": 0
+        },
+        {
+          "id": "d13",
+          "matched": [],
+          "lexical": 0
+        },
+        {
+          "id": "d14",
+          "matched": [],
+          "lexical": 0
+        }
+      ]
+    },
+    "q14": {
+      "query_terms": [
+        "两种",
+        "况选",
+        "分别",
+        "别说",
+        "台的",
+        "应怎",
+        "怎样",
+        "情况",
+        "按水",
+        "明两",
+        "样按",
+        "棱装",
+        "水渍",
+        "渍情",
+        "的隔",
+        "种情",
+        "纸应",
+        "装订",
+        "订台",
+        "说明",
+        "请分",
+        "选用",
+        "隔纸",
+        "青棱"
+      ],
+      "documents": [
+        {
+          "id": "d01",
+          "matched": [],
+          "lexical": 0
+        },
+        {
+          "id": "d02",
+          "matched": [],
+          "lexical": 0
+        },
+        {
+          "id": "d03",
+          "matched": [],
+          "lexical": 0
+        },
+        {
+          "id": "d04",
+          "matched": [],
+          "lexical": 0
+        },
+        {
+          "id": "d05",
+          "matched": [],
+          "lexical": 0
+        },
+        {
+          "id": "d06",
+          "matched": [],
+          "lexical": 0
+        },
+        {
+          "id": "d07",
+          "matched": [],
+          "lexical": 0
+        },
+        {
+          "id": "d08",
+          "matched": [],
+          "lexical": 0
+        },
+        {
+          "id": "d09",
+          "matched": [],
+          "lexical": 0
+        },
+        {
+          "id": "d10",
+          "matched": [],
+          "lexical": 0
+        },
+        {
+          "id": "d11",
+          "matched": [],
+          "lexical": 0
+        },
+        {
+          "id": "d12",
+          "matched": [],
+          "lexical": 0
+        },
+        {
+          "id": "d13",
+          "matched": [],
+          "lexical": 0
+        },
+        {
+          "id": "d14",
+          "matched": [],
+          "lexical": 0
+        },
+        {
+          "id": "d15",
+          "matched": [],
+          "lexical": 0
+        },
+        {
+          "id": "d16",
+          "matched": [],
+          "lexical": 0
+        },
+        {
+          "id": "d17",
+          "matched": [],
+          "lexical": 0
+        },
+        {
+          "id": "d18",
+          "matched": [
+            "台的",
+            "棱装",
+            "水渍",
+            "装订",
+            "订台",
+            "隔纸",
+            "青棱"
+          ],
+          "lexical": 0.2916666666666667
+        },
+        {
+          "id": "d19",
+          "matched": [
+            "台的",
+            "棱装",
+            "装订",
+            "订台",
+            "隔纸",
+            "青棱"
+          ],
+          "lexical": 0.25
+        },
+        {
+          "id": "d20",
+          "matched": [],
+          "lexical": 0
+        }
+      ]
+    },
+    "q15": {
+      "query_terms": [
+        "2.5",
+        "come",
+        "ear",
+        "edit",
+        "export",
+        "first",
+        "guid",
+        "index",
+        "kind",
+        "lock",
+        "manifest",
+        "may",
+        "page",
+        "porcelain",
+        "preview",
+        "proof",
+        "publish"
+      ],
+      "documents": [
+        {
+          "id": "d01",
+          "matched": [
+            "edit",
+            "guid",
+            "page",
+            "proof"
+          ],
+          "lexical": 0.23529411764705882
+        },
+        {
+          "id": "d05",
+          "matched": [],
+          "lexical": 0
+        },
+        {
+          "id": "d08",
+          "matched": [],
+          "lexical": 0
+        },
+        {
+          "id": "d12",
+          "matched": [],
+          "lexical": 0
+        },
+        {
+          "id": "d13",
+          "matched": [
+            "2.5"
+          ],
+          "lexical": 0.058823529411764705
+        },
+        {
+          "id": "d14",
+          "matched": [],
+          "lexical": 0
+        }
+      ]
+    }
+  }
+}
