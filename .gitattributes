@@ -117,3 +117,9 @@ docs/core/CORE_C3_EVALUATION_PROTOCOL.md text eol=lf
 docs/verification/core-c-final-holdout/** -text whitespace=trailing-space,cr-at-eol
 docs/verification/core-c-final-holdout/**/*.gz binary
 docs/verification/core-c-final-holdout/**/*.log -whitespace
+
+# Core-C paired document evaluation preserves request and evidence bytes.
+integration/core_c_final_ab1*.py text eol=lf
+docs/core/CORE_C_FINAL_AB1_PROTOCOL.md text eol=lf
+docs/verification/core-c-final-ab1/** -text whitespace=trailing-space,cr-at-eol
+docs/verification/core-c-final-ab1/**/*.gz binary
