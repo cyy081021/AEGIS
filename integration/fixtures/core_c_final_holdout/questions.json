@@ -1,0 +1,2996 @@
+[
+  {
+    "id": "en01",
+    "project": "pe01",
+    "family": "alderwhistle-weaving-room",
+    "query": "If I only want to look at the weaving samples, do I have to book a slot?",
+    "language": "en",
+    "type": "same_language",
+    "scope": {
+      "version": 1,
+      "mode": "current"
+    },
+    "support_facets": [
+      [
+        "look at the weaving samples"
+      ],
+      [
+        "book a slot"
+      ]
+    ],
+    "scenario": "Reworded eligibility with a print duplicate"
+  },
+  {
+    "id": "en02",
+    "project": "pe01",
+    "family": "sallowmere-rain-garden-keys",
+    "query": "What's the latest I can take a borrowed shed key back on a Friday?",
+    "language": "en",
+    "type": "cross_language",
+    "scope": {
+      "version": 1,
+      "mode": "current"
+    },
+    "support_facets": [
+      [
+        "borrowed shed key"
+      ],
+      [
+        "Friday"
+      ]
+    ],
+    "scenario": "English query over a Chinese exchange notice"
+  },
+  {
+    "id": "en03",
+    "project": "pe01",
+    "family": "whitethorn-jams-label-desk",
+    "query": "What wording did the 2024 jar-label edition require for the line under the flavor name?",
+    "language": "en",
+    "type": "same_language",
+    "scope": {
+      "version": 1,
+      "mode": "edition",
+      "editions": [
+        "2024"
+      ]
+    },
+    "support_facets": [
+      [
+        "2024 jar-label edition"
+      ],
+      [
+        "line under the flavor name"
+      ]
+    ],
+    "scenario": "Named archived edition with a credible current revision"
+  },
+  {
+    "id": "en04",
+    "project": "pe01",
+    "family": "north-barrow-lantern-parade",
+    "query": "How many lanterns could I put on one rack under the February layout, and how many does the September layout allow?",
+    "language": "en",
+    "type": "same_language",
+    "scope": {
+      "version": 1,
+      "mode": "compare",
+      "editions": [
+        "February",
+        "September"
+      ]
+    },
+    "support_facets": [
+      [
+        "lanterns"
+      ],
+      [
+        "one rack"
+      ],
+      [
+        "February layout"
+      ],
+      [
+        "September layout"
+      ]
+    ],
+    "scenario": "Two-edition numeric comparison"
+  },
+  {
+    "id": "en05",
+    "project": "pe01",
+    "family": "cherrypool-seed-library",
+    "query": "If I want the bean seed swap on my calendar, which morning is it and where should I show up?",
+    "language": "en",
+    "type": "same_language",
+    "scope": {
+      "version": 1,
+      "mode": "current"
+    },
+    "support_facets": [
+      [
+        "bean seed swap"
+      ],
+      [
+        "which morning"
+      ],
+      [
+        "where should I show up"
+      ]
+    ],
+    "scenario": "Schedule and venue joined across two records"
+  },
+  {
+    "id": "en06",
+    "project": "pe01",
+    "family": "ploverglass-sketch-ferry",
+    "query": "Can I bring my folding stool on the first crossing, according to the current instructions?",
+    "language": "en",
+    "type": "same_language",
+    "scope": {
+      "version": 1,
+      "mode": "current"
+    },
+    "support_facets": [
+      [
+        "folding stool"
+      ],
+      [
+        "first crossing"
+      ],
+      [
+        "current instructions"
+      ]
+    ],
+    "scenario": "Conflicting current documents on the same permission"
+  },
+  {
+    "id": "en07",
+    "project": "pe01",
+    "family": "limefern-mural-cart",
+    "query": "Will the paint cart lend me a small roller if I join after lunch?",
+    "language": "en",
+    "type": "cross_language",
+    "scope": {
+      "version": 1,
+      "mode": "current"
+    },
+    "support_facets": [
+      [
+        "paint cart"
+      ],
+      [
+        "small roller"
+      ],
+      [
+        "after lunch"
+      ]
+    ],
+    "scenario": "Borrowing cutoff recovered from Chinese records"
+  },
+  {
+    "id": "en08",
+    "project": "pe01",
+    "family": "broomwick-listening-booth",
+    "query": "How long can one group reserve the listening booth for?",
+    "language": "en",
+    "type": "no_answer",
+    "scope": {
+      "version": 1,
+      "mode": "current"
+    },
+    "support_facets": [
+      [
+        "one group"
+      ],
+      [
+        "reserve"
+      ],
+      [
+        "listening booth"
+      ]
+    ],
+    "scenario": "Booking procedure without any duration or limit"
+  },
+  {
+    "id": "en09",
+    "project": "pe01",
+    "family": "nettlewild-repair-table",
+    "query": "What brand of fabric glue is in the repair table kit this week?",
+    "language": "en",
+    "type": "no_answer",
+    "scope": {
+      "version": 1,
+      "mode": "current"
+    },
+    "support_facets": [
+      [
+        "brand"
+      ],
+      [
+        "fabric glue"
+      ],
+      [
+        "this week"
+      ]
+    ],
+    "scenario": "Stock count without a brand"
+  },
+  {
+    "id": "en10",
+    "project": "pe01",
+    "family": "fallowkite-music-folios",
+    "query": "For the green folio, who arranged the opening tune?",
+    "language": "en",
+    "type": "no_answer",
+    "scope": {
+      "version": 1,
+      "mode": "current"
+    },
+    "support_facets": [
+      [
+        "green folio"
+      ],
+      [
+        "arranged"
+      ],
+      [
+        "opening tune"
+      ]
+    ],
+    "scenario": "Contents list without an arranger credit"
+  },
+  {
+    "id": "en11",
+    "project": "pe02",
+    "family": "juniper-rail-model-club",
+    "query": "For a visit on 20 May 2026, which entrance should I use for the model railway room?",
+    "language": "en",
+    "type": "same_language",
+    "scope": {
+      "version": 1,
+      "mode": "historical"
+    },
+    "support_facets": [
+      [
+        "20 May 2026"
+      ],
+      [
+        "entrance"
+      ],
+      [
+        "model railway room"
+      ]
+    ],
+    "scenario": "Date inside a temporary routing period"
+  },
+  {
+    "id": "en12",
+    "project": "pe02",
+    "family": "hazelpip-orchard-archive",
+    "query": "Could I take a phone picture of the handwritten orchard map if I keep the flash off?",
+    "language": "en",
+    "type": "cross_language",
+    "scope": {
+      "version": 1,
+      "mode": "current"
+    },
+    "support_facets": [
+      [
+        "phone picture"
+      ],
+      [
+        "handwritten orchard map"
+      ],
+      [
+        "flash off"
+      ]
+    ],
+    "scenario": "Conditional photography rule in Chinese"
+  },
+  {
+    "id": "en13",
+    "project": "pe02",
+    "family": "spinney-chalk-bowling-circle",
+    "query": "Do weekday players still collect their chalk tokens at the old kiosk, or has pickup moved?",
+    "language": "en",
+    "type": "same_language",
+    "scope": {
+      "version": 1,
+      "mode": "current"
+    },
+    "support_facets": [
+      [
+        "weekday players"
+      ],
+      [
+        "chalk tokens"
+      ],
+      [
+        "old kiosk"
+      ]
+    ],
+    "scenario": "Current collection point with a superseded rule"
+  },
+  {
+    "id": "en14",
+    "project": "pe02",
+    "family": "marshkite-kite-clinic",
+    "query": "Where do I leave a kite for restringing, and what should I attach so the clinic can send it back to me?",
+    "language": "en",
+    "type": "same_language",
+    "scope": {
+      "version": 1,
+      "mode": "current"
+    },
+    "support_facets": [
+      [
+        "leave a kite"
+      ],
+      [
+        "restringing"
+      ],
+      [
+        "attach"
+      ]
+    ],
+    "scenario": "Intake location and contact requirement from separate notices"
+  },
+  {
+    "id": "en15",
+    "project": "pe02",
+    "family": "sedgebrick-story-tram",
+    "query": "What was the maximum number of story cards riders could choose in the blue edition compared with the amber edition?",
+    "language": "en",
+    "type": "same_language",
+    "scope": {
+      "version": 1,
+      "mode": "compare",
+      "editions": [
+        "blue",
+        "amber"
+      ]
+    },
+    "support_facets": [
+      [
+        "maximum number"
+      ],
+      [
+        "story cards"
+      ],
+      [
+        "blue edition"
+      ],
+      [
+        "amber edition"
+      ]
+    ],
+    "scenario": "Explicit comparison between two named admissions handouts"
+  },
+  {
+    "id": "en16",
+    "project": "pe02",
+    "family": "oatmere-clay-exchange",
+    "query": "If I leave a lump of clay for the exchange, should it go in a sealed bag?",
+    "language": "en",
+    "type": "cross_language",
+    "scope": {
+      "version": 1,
+      "mode": "current"
+    },
+    "support_facets": [
+      [
+        "lump of clay"
+      ],
+      [
+        "exchange"
+      ],
+      [
+        "sealed bag"
+      ]
+    ],
+    "scenario": "Chinese preparation requirement with a material-specific exception"
+  },
+  {
+    "id": "en17",
+    "project": "pe02",
+    "family": "bayspur-film-canister-co-op",
+    "query": "When I borrow a metal canister, does the return deadline depend on the day I signed it out or on when I finish using it?",
+    "language": "en",
+    "type": "same_language",
+    "scope": {
+      "version": 1,
+      "mode": "current"
+    },
+    "support_facets": [
+      [
+        "metal canister"
+      ],
+      [
+        "return deadline"
+      ],
+      [
+        "signed it out"
+      ],
+      [
+        "finish using it"
+      ]
+    ],
+    "scenario": "Plain-language loan clock with equivalent notice"
+  },
+  {
+    "id": "en18",
+    "project": "pe02",
+    "family": "mallow-dock-bird-count",
+    "query": "What distance is there from the east sign to the count platform?",
+    "language": "en",
+    "type": "no_answer",
+    "scope": {
+      "version": 1,
+      "mode": "current"
+    },
+    "support_facets": [
+      [
+        "distance"
+      ],
+      [
+        "east sign"
+      ],
+      [
+        "count platform"
+      ]
+    ],
+    "scenario": "Directions name the landmarks without a distance"
+  },
+  {
+    "id": "en19",
+    "project": "pe02",
+    "family": "crosspetal-costume-rack",
+    "query": "Which year was the velvet cape added to the rental rack?",
+    "language": "en",
+    "type": "no_answer",
+    "scope": {
+      "version": 1,
+      "mode": "current"
+    },
+    "support_facets": [
+      [
+        "Which year"
+      ],
+      [
+        "velvet cape"
+      ],
+      [
+        "added to the rental rack"
+      ]
+    ],
+    "scenario": "Loan records mention an item without an accession date"
+  },
+  {
+    "id": "en20",
+    "project": "pe02",
+    "family": "dockmoss-chess-nook",
+    "query": "Can the folding chess clocks take rechargeable batteries?",
+    "language": "en",
+    "type": "no_answer",
+    "scope": {
+      "version": 1,
+      "mode": "current"
+    },
+    "support_facets": [
+      [
+        "folding chess clocks"
+      ],
+      [
+        "rechargeable batteries"
+      ]
+    ],
+    "scenario": "Battery compartment details omit rechargeable compatibility"
+  },
+  {
+    "id": "en21",
+    "project": "pe03",
+    "family": "plumstitch-apron-workshop",
+    "query": "For the apron workshop in the ochre handout, what width should the waistband strip be before it's folded?",
+    "language": "en",
+    "type": "same_language",
+    "scope": {
+      "version": 1,
+      "mode": "edition",
+      "editions": [
+        "ochre"
+      ]
+    },
+    "support_facets": [
+      [
+        "ochre handout"
+      ],
+      [
+        "width"
+      ],
+      [
+        "waistband strip"
+      ],
+      [
+        "before it's folded"
+      ]
+    ],
+    "scenario": "Requested named edition against a changed measurement"
+  },
+  {
+    "id": "en22",
+    "project": "pe03",
+    "family": "longfen-pond-print-station",
+    "query": "If I arrive with a roll of tracing paper, where should I leave it and how should I mark it?",
+    "language": "en",
+    "type": "cross_language",
+    "scope": {
+      "version": 1,
+      "mode": "current"
+    },
+    "support_facets": [
+      [
+        "roll of tracing paper"
+      ],
+      [
+        "where should I leave it"
+      ],
+      [
+        "how should I mark it"
+      ]
+    ],
+    "scenario": "Separate Chinese records jointly answer intake and labeling"
+  },
+  {
+    "id": "en23",
+    "project": "pe03",
+    "family": "copperlark-ceramic-glaze-chest",
+    "query": "Can I get a full refill of a glaze jar at the Tuesday bench, or only a small amount?",
+    "language": "en",
+    "type": "cross_language",
+    "scope": {
+      "version": 1,
+      "mode": "current"
+    },
+    "support_facets": [
+      [
+        "full refill"
+      ],
+      [
+        "glaze jar"
+      ],
+      [
+        "Tuesday bench"
+      ],
+      [
+        "small amount"
+      ]
+    ],
+    "scenario": "Allowance expressed in Chinese with a same-version substitute"
+  },
+  {
+    "id": "en24",
+    "project": "pe03",
+    "family": "kittiwind-listening-walk",
+    "query": "For a midweek listening walk, who brings pencils under the old winter instructions and who provides them under the current spring instructions?",
+    "language": "en",
+    "type": "same_language",
+    "scope": {
+      "version": 1,
+      "mode": "compare",
+      "editions": [
+        "winter",
+        "spring"
+      ]
+    },
+    "support_facets": [
+      [
+        "midweek listening walk"
+      ],
+      [
+        "brings pencils"
+      ],
+      [
+        "winter instructions"
+      ],
+      [
+        "spring instructions"
+      ]
+    ],
+    "scenario": "Current and archived responsibilities compared"
+  },
+  {
+    "id": "en25",
+    "project": "pe03",
+    "family": "tansy-hollow-cloth-market",
+    "query": "I need a stall only for the morning. Do the current seller notes say I can reserve one for half a day?",
+    "language": "en",
+    "type": "same_language",
+    "scope": {
+      "version": 1,
+      "mode": "current"
+    },
+    "support_facets": [
+      [
+        "stall"
+      ],
+      [
+        "morning"
+      ],
+      [
+        "half a day"
+      ]
+    ],
+    "scenario": "Unresolved current conflict on half-day reservations"
+  },
+  {
+    "id": "en26",
+    "project": "pe03",
+    "family": "ambermere-dahlia-round",
+    "query": "On a dahlia show entry card, do I put down how many blooms I brought or how many stems?",
+    "language": "en",
+    "type": "cross_language",
+    "scope": {
+      "version": 1,
+      "mode": "current"
+    },
+    "support_facets": [
+      [
+        "dahlia show entry card"
+      ],
+      [
+        "blooms"
+      ],
+      [
+        "stems"
+      ]
+    ],
+    "scenario": "Form field clarified by a Chinese entry standard"
+  },
+  {
+    "id": "en27",
+    "project": "pe03",
+    "family": "rippleash-calligraphy-drawers",
+    "query": "What should I do with a borrowed steel nib before dropping it back into the return drawer?",
+    "language": "en",
+    "type": "cross_language",
+    "scope": {
+      "version": 1,
+      "mode": "current"
+    },
+    "support_facets": [
+      [
+        "borrowed steel nib"
+      ],
+      [
+        "before dropping it back"
+      ],
+      [
+        "return drawer"
+      ]
+    ],
+    "scenario": "Rephrased Chinese return procedure"
+  },
+  {
+    "id": "en28",
+    "project": "pe03",
+    "family": "rookberry-bread-ledger",
+    "query": "What type of flour was used in the bread batch called Orchard Loaf?",
+    "language": "en",
+    "type": "no_answer",
+    "scope": {
+      "version": 1,
+      "mode": "current"
+    },
+    "support_facets": [
+      [
+        "type of flour"
+      ],
+      [
+        "bread batch"
+      ],
+      [
+        "Orchard Loaf"
+      ]
+    ],
+    "scenario": "Batch notes without an ingredient type"
+  },
+  {
+    "id": "en29",
+    "project": "pe03",
+    "family": "maplelatch-picnic-tiles",
+    "query": "Is the large picnic mosaic coated with a glossy or a matte sealer?",
+    "language": "en",
+    "type": "no_answer",
+    "scope": {
+      "version": 1,
+      "mode": "current"
+    },
+    "support_facets": [
+      [
+        "large picnic mosaic"
+      ],
+      [
+        "glossy"
+      ],
+      [
+        "matte sealer"
+      ]
+    ],
+    "scenario": "Finishing notes without the requested sheen"
+  },
+  {
+    "id": "en30",
+    "project": "pe03",
+    "family": "wrenwax-puppet-hall",
+    "query": "What time did the puppet hall finally open on 12 June 2026 after the curtain repair?",
+    "language": "en",
+    "type": "no_answer",
+    "scope": {
+      "version": 1,
+      "mode": "historical"
+    },
+    "support_facets": [
+      [
+        "What time"
+      ],
+      [
+        "puppet hall"
+      ],
+      [
+        "12 June 2026"
+      ],
+      [
+        "after the curtain repair"
+      ]
+    ],
+    "scenario": "Historical records give an estimate without actual opening"
+  },
+  {
+    "id": "en31",
+    "project": "pe04",
+    "family": "reedcap-sourdough-starter-queue",
+    "query": "If my kitchen will be warm, how much starter should I put in the trial jar from the April sheet?",
+    "language": "en",
+    "type": "same_language",
+    "scope": {
+      "version": 1,
+      "mode": "edition",
+      "editions": [
+        "April"
+      ]
+    },
+    "support_facets": [
+      [
+        "kitchen will be warm"
+      ],
+      [
+        "how much starter"
+      ],
+      [
+        "trial jar"
+      ],
+      [
+        "April sheet"
+      ]
+    ],
+    "scenario": "Version-specific condition with similar nearby quantities"
+  },
+  {
+    "id": "en32",
+    "project": "pe04",
+    "family": "flaxpool-miniature-boat-pond",
+    "query": "My boat is 29 centimetres long. Can I use the narrow practice lane, and when is it open to drop-ins?",
+    "language": "en",
+    "type": "cross_language",
+    "scope": {
+      "version": 1,
+      "mode": "current"
+    },
+    "support_facets": [
+      [
+        "29 centimetres"
+      ],
+      [
+        "narrow practice lane"
+      ],
+      [
+        "open to drop-ins"
+      ]
+    ],
+    "scenario": "Chinese size rule joined with English operating hours"
+  },
+  {
+    "id": "en33",
+    "project": "pe04",
+    "family": "softwick-candle-mold-circle",
+    "query": "Do they want the mold returned in its cardboard sleeve or left bare on the shelf?",
+    "language": "en",
+    "type": "same_language",
+    "scope": {
+      "version": 1,
+      "mode": "current"
+    },
+    "support_facets": [
+      [
+        "mold returned"
+      ],
+      [
+        "cardboard sleeve"
+      ],
+      [
+        "bare on the shelf"
+      ]
+    ],
+    "scenario": "Return conditions supported by a card or ledger entry"
+  },
+  {
+    "id": "en34",
+    "project": "pe04",
+    "family": "greylinden-leaf-press-rack",
+    "query": "After I use the leaf press for an hour, do I leave its straps tight or loosen them for the next person?",
+    "language": "en",
+    "type": "cross_language",
+    "scope": {
+      "version": 1,
+      "mode": "current"
+    },
+    "support_facets": [
+      [
+        "leaf press"
+      ],
+      [
+        "straps tight"
+      ],
+      [
+        "loosen them"
+      ],
+      [
+        "next person"
+      ]
+    ],
+    "scenario": "Chinese reset step with a distractor for stored presses"
+  },
+  {
+    "id": "en35",
+    "project": "pe04",
+    "family": "cressrock-marionette-shadow-room",
+    "query": "Should a late arrival enter the current matinee after the first scene ends or wait until the first scene change is underway?",
+    "language": "en",
+    "type": "same_language",
+    "scope": {
+      "version": 1,
+      "mode": "current"
+    },
+    "support_facets": [
+      [
+        "late arrival"
+      ],
+      [
+        "current matinee"
+      ],
+      [
+        "after the first scene"
+      ],
+      [
+        "first scene change"
+      ]
+    ],
+    "scenario": "Two active front-of-house instructions that disagree"
+  },
+  {
+    "id": "en36",
+    "project": "pe04",
+    "family": "pineglass-felting-cart",
+    "query": "If I can bring just one towel to the felt-making cart, does it have to be cotton?",
+    "language": "en",
+    "type": "cross_language",
+    "scope": {
+      "version": 1,
+      "mode": "current"
+    },
+    "support_facets": [
+      [
+        "one towel"
+      ],
+      [
+        "felt-making cart"
+      ],
+      [
+        "cotton"
+      ]
+    ],
+    "scenario": "Chinese material substitution rule"
+  },
+  {
+    "id": "en37",
+    "project": "pe04",
+    "family": "asterford-mending-tokens",
+    "query": "Under the old moss guide, how many mending tokens covered a jacket zip, and how many does the new slate guide require?",
+    "language": "en",
+    "type": "same_language",
+    "scope": {
+      "version": 1,
+      "mode": "compare",
+      "editions": [
+        "moss",
+        "slate"
+      ]
+    },
+    "support_facets": [
+      [
+        "old moss guide"
+      ],
+      [
+        "mending tokens"
+      ],
+      [
+        "jacket zip"
+      ],
+      [
+        "new slate guide"
+      ]
+    ],
+    "scenario": "Named editions of a service token schedule"
+  },
+  {
+    "id": "en38",
+    "project": "pe04",
+    "family": "vervain-porch-book-cart",
+    "query": "What is the weight of the porch book cart when it is empty?",
+    "language": "en",
+    "type": "no_answer",
+    "scope": {
+      "version": 1,
+      "mode": "current"
+    },
+    "support_facets": [
+      [
+        "weight"
+      ],
+      [
+        "porch book cart"
+      ],
+      [
+        "empty"
+      ]
+    ],
+    "scenario": "Storage dimensions and load rating leave cart weight unknown"
+  },
+  {
+    "id": "en39",
+    "project": "pe04",
+    "family": "tallowmere-window-screen-club",
+    "query": "What's the mesh color on the screen made for Window C?",
+    "language": "en",
+    "type": "no_answer",
+    "scope": {
+      "version": 1,
+      "mode": "current"
+    },
+    "support_facets": [
+      [
+        "mesh color"
+      ],
+      [
+        "Window C"
+      ]
+    ],
+    "scenario": "Installation location and mesh stock omit which color was fitted"
+  },
+  {
+    "id": "en40",
+    "project": "pe04",
+    "family": "dovetail-quay-reading-rugs",
+    "query": "How many reading rugs were actually returned at the end of the harbor storytelling afternoon?",
+    "language": "en",
+    "type": "no_answer",
+    "scope": {
+      "version": 1,
+      "mode": "current"
+    },
+    "support_facets": [
+      [
+        "reading rugs"
+      ],
+      [
+        "actually returned"
+      ],
+      [
+        "harbor storytelling afternoon"
+      ]
+    ],
+    "scenario": "Return target without an actual count"
+  },
+  {
+    "id": "en41",
+    "project": "pe05",
+    "family": "banksedge-watercolor-sample-swap",
+    "query": "If I post watercolor samples for the exchange, should I write my name on the front or on the back?",
+    "language": "en",
+    "type": "cross_language",
+    "scope": {
+      "version": 1,
+      "mode": "current"
+    },
+    "support_facets": [
+      [
+        "watercolor samples"
+      ],
+      [
+        "name"
+      ],
+      [
+        "front"
+      ],
+      [
+        "back"
+      ]
+    ],
+    "scenario": "Chinese labeling rule with a same-edition enclosure"
+  },
+  {
+    "id": "en42",
+    "project": "pe05",
+    "family": "thistledene-board-game-crates",
+    "query": "When picking up a games crate at 18:10 on 30 August 2026, should I go to the side alcove or use the hall cupboard?",
+    "language": "en",
+    "type": "same_language",
+    "scope": {
+      "version": 1,
+      "mode": "historical"
+    },
+    "support_facets": [
+      [
+        "games crate"
+      ],
+      [
+        "18:10"
+      ],
+      [
+        "30 August 2026"
+      ],
+      [
+        "side alcove"
+      ],
+      [
+        "hall cupboard"
+      ]
+    ],
+    "scenario": "Historical date and time combined with the revised schedule"
+  },
+  {
+    "id": "en43",
+    "project": "pe05",
+    "family": "alderbell-herbarium-cabinets",
+    "query": "If I'm contributing dried mint, how many stems do I bundle together and which shelf receives the bundle?",
+    "language": "en",
+    "type": "same_language",
+    "scope": {
+      "version": 1,
+      "mode": "current"
+    },
+    "support_facets": [
+      [
+        "dried mint"
+      ],
+      [
+        "how many stems"
+      ],
+      [
+        "which shelf"
+      ]
+    ],
+    "scenario": "Preparation and handoff supported by complementary sources"
+  },
+  {
+    "id": "en44",
+    "project": "pe05",
+    "family": "rimepost-card-printing-kiosk",
+    "query": "How many cards can I print on one visitor ticket under the current card-printing rules?",
+    "language": "en",
+    "type": "same_language",
+    "scope": {
+      "version": 1,
+      "mode": "current"
+    },
+    "support_facets": [
+      [
+        "How many cards"
+      ],
+      [
+        "one visitor ticket"
+      ],
+      [
+        "current card-printing rules"
+      ]
+    ],
+    "scenario": "Quantity mismatch across current records"
+  },
+  {
+    "id": "en45",
+    "project": "pe05",
+    "family": "whiteflax-loom-shuttle-post",
+    "query": "When a wooden shuttle is mailed back, do I wrap its thread in the parcel with it or remove it first?",
+    "language": "en",
+    "type": "cross_language",
+    "scope": {
+      "version": 1,
+      "mode": "current"
+    },
+    "support_facets": [
+      [
+        "wooden shuttle"
+      ],
+      [
+        "mailed back"
+      ],
+      [
+        "thread"
+      ],
+      [
+        "remove it first"
+      ]
+    ],
+    "scenario": "Chinese postal preparation with a competing in-person exception"
+  },
+  {
+    "id": "en46",
+    "project": "pe05",
+    "family": "cloverglass-photogram-sessions",
+    "query": "Could I make a photogram as a walk-in under the Copper schedule, and can I do that under the Pearl schedule?",
+    "language": "en",
+    "type": "same_language",
+    "scope": {
+      "version": 1,
+      "mode": "compare",
+      "editions": [
+        "Copper",
+        "Pearl"
+      ]
+    },
+    "support_facets": [
+      [
+        "photogram"
+      ],
+      [
+        "walk-in"
+      ],
+      [
+        "Copper schedule"
+      ],
+      [
+        "Pearl schedule"
+      ]
+    ],
+    "scenario": "Current and archived booking rules with a substitute for one side"
+  },
+  {
+    "id": "en47",
+    "project": "pe05",
+    "family": "gullbinder-teapot-showcase",
+    "query": "How much is the current entry fee to exhibit a teapot at the showcase?",
+    "language": "en",
+    "type": "no_answer",
+    "scope": {
+      "version": 1,
+      "mode": "current"
+    },
+    "support_facets": [
+      [
+        "current entry fee"
+      ],
+      [
+        "exhibit a teapot"
+      ],
+      [
+        "showcase"
+      ]
+    ],
+    "scenario": "Previous amount present while current rate is unpublished"
+  },
+  {
+    "id": "en48",
+    "project": "pe05",
+    "family": "snowthrush-ribbon-bookmark-stand",
+    "query": "What's the ribbon length in the finished school bookmark?",
+    "language": "en",
+    "type": "no_answer",
+    "scope": {
+      "version": 1,
+      "mode": "current"
+    },
+    "support_facets": [
+      [
+        "ribbon length"
+      ],
+      [
+        "finished"
+      ],
+      [
+        "school bookmark"
+      ]
+    ],
+    "scenario": "Instructions name a raw blank length without a finished length"
+  },
+  {
+    "id": "en49",
+    "project": "pe05",
+    "family": "tidebirch-shell-impressions-box",
+    "query": "Which species supplied the ridged shell in the impression marked R7?",
+    "language": "en",
+    "type": "no_answer",
+    "scope": {
+      "version": 1,
+      "mode": "current"
+    },
+    "support_facets": [
+      [
+        "species"
+      ],
+      [
+        "ridged shell"
+      ],
+      [
+        "R7"
+      ]
+    ],
+    "scenario": "Specimen reference with a known shape and missing species identification"
+  },
+  {
+    "id": "en50",
+    "project": "pe05",
+    "family": "foxmalt-young-makers-showcase",
+    "query": "Did the cardboard tower from the fox group win a people's choice ribbon?",
+    "language": "en",
+    "type": "no_answer",
+    "scope": {
+      "version": 1,
+      "mode": "current"
+    },
+    "support_facets": [
+      [
+        "cardboard tower"
+      ],
+      [
+        "fox group"
+      ],
+      [
+        "win a people's choice ribbon"
+      ]
+    ],
+    "scenario": "Entrant and award procedure without the final awards decision"
+  },
+  {
+    "id": "en51",
+    "project": "pe06",
+    "family": "mintlatch-pressed-flower-mailbox",
+    "query": "I plan to drop off my flower envelope on 3 February 2026. Which box should I use?",
+    "language": "en",
+    "type": "cross_language",
+    "scope": {
+      "version": 1,
+      "mode": "historical"
+    },
+    "support_facets": [
+      [
+        "3 February 2026"
+      ],
+      [
+        "flower envelope"
+      ],
+      [
+        "Which box"
+      ]
+    ],
+    "scenario": "Chinese time-bounded handover with current replacement"
+  },
+  {
+    "id": "en52",
+    "project": "pe06",
+    "family": "cobblemint-floor-puzzles",
+    "query": "Was a helper allowed to finish a visitor's puzzle under the Pebble rules? What about under the Slate rules?",
+    "language": "en",
+    "type": "cross_language",
+    "scope": {
+      "version": 1,
+      "mode": "compare",
+      "editions": [
+        "Pebble",
+        "Slate"
+      ]
+    },
+    "support_facets": [
+      [
+        "helper"
+      ],
+      [
+        "finish a visitor's puzzle"
+      ],
+      [
+        "Pebble rules"
+      ],
+      [
+        "Slate rules"
+      ]
+    ],
+    "scenario": "Two Chinese editions answer an English comparison"
+  },
+  {
+    "id": "en53",
+    "project": "pe06",
+    "family": "hillglass-terrarium-tickets",
+    "query": "Can I use the fern-pass code for the first terrarium table if I arrive at 10:20?",
+    "language": "en",
+    "type": "same_language",
+    "scope": {
+      "version": 1,
+      "mode": "current"
+    },
+    "support_facets": [
+      [
+        "fern-pass code"
+      ],
+      [
+        "first terrarium table"
+      ],
+      [
+        "10:20"
+      ]
+    ],
+    "scenario": "One eligibility decision requires the code window and the separate table time"
+  },
+  {
+    "id": "en54",
+    "project": "pe06",
+    "family": "ivywick-button-sorting-trolley",
+    "query": "Which tray takes a chipped button that's still usable?",
+    "language": "en",
+    "type": "same_language",
+    "scope": {
+      "version": 1,
+      "mode": "current"
+    },
+    "support_facets": [
+      [
+        "Which tray"
+      ],
+      [
+        "chipped button"
+      ],
+      [
+        "still usable"
+      ]
+    ],
+    "scenario": "Material category with a same-version alternative and a borderline case"
+  },
+  {
+    "id": "en55",
+    "project": "pe06",
+    "family": "pearlwick-paper-griffin-press",
+    "query": "When I put a fresh print in the drying rack, does the painted face go up, and do I need to clip it down?",
+    "language": "en",
+    "type": "same_language",
+    "scope": {
+      "version": 1,
+      "mode": "current"
+    },
+    "support_facets": [
+      [
+        "fresh print"
+      ],
+      [
+        "drying rack"
+      ],
+      [
+        "painted face go up"
+      ],
+      [
+        "clip it down"
+      ]
+    ],
+    "scenario": "Paper orientation and fastening from separate notes"
+  },
+  {
+    "id": "en56",
+    "project": "pe06",
+    "family": "bramblefin-music-box-bench",
+    "query": "Can I still ask for help winding my music box if I come alone and it has its own brass handle?",
+    "language": "en",
+    "type": "cross_language",
+    "scope": {
+      "version": 1,
+      "mode": "current"
+    },
+    "support_facets": [
+      [
+        "help winding"
+      ],
+      [
+        "music box"
+      ],
+      [
+        "come alone"
+      ],
+      [
+        "own brass handle"
+      ]
+    ],
+    "scenario": "Chinese service item policy qualified by a material distractor"
+  },
+  {
+    "id": "en57",
+    "project": "pe06",
+    "family": "everreed-museum-cushion-bin",
+    "query": "What material is the washable cover of the round sitting cushion made from?",
+    "language": "en",
+    "type": "no_answer",
+    "scope": {
+      "version": 1,
+      "mode": "current"
+    },
+    "support_facets": [
+      [
+        "material"
+      ],
+      [
+        "washable cover"
+      ],
+      [
+        "round sitting cushion"
+      ]
+    ],
+    "scenario": "Cleaning and shape specified, cover material absent"
+  },
+  {
+    "id": "en58",
+    "project": "pe06",
+    "family": "ashlark-roll-up-map-counter",
+    "query": "How many of the roll-up maps in the school bundle were printed in large type?",
+    "language": "en",
+    "type": "no_answer",
+    "scope": {
+      "version": 1,
+      "mode": "current"
+    },
+    "support_facets": [
+      [
+        "How many"
+      ],
+      [
+        "roll-up maps"
+      ],
+      [
+        "school bundle"
+      ],
+      [
+        "large type"
+      ]
+    ],
+    "scenario": "Bundle count and availability without count by format"
+  },
+  {
+    "id": "en59",
+    "project": "pe06",
+    "family": "junebark-tile-whistle-booth",
+    "query": "What is the make-up date for the whistle glazing session that was cancelled on 9 October 2026?",
+    "language": "en",
+    "type": "no_answer",
+    "scope": {
+      "version": 1,
+      "mode": "historical"
+    },
+    "support_facets": [
+      [
+        "make-up date"
+      ],
+      [
+        "whistle glazing session"
+      ],
+      [
+        "9 October 2026"
+      ]
+    ],
+    "scenario": "Historical cancellation with a postponement but no replacement date"
+  },
+  {
+    "id": "en60",
+    "project": "pe06",
+    "family": "gorsebarrow-kite-string-tags",
+    "query": "Is the numbered tag for the spool that went to Class Birch still in the cabinet?",
+    "language": "en",
+    "type": "no_answer",
+    "scope": {
+      "version": 1,
+      "mode": "current"
+    },
+    "support_facets": [
+      [
+        "numbered tag"
+      ],
+      [
+        "spool"
+      ],
+      [
+        "Class Birch"
+      ],
+      [
+        "still in the cabinet"
+      ]
+    ],
+    "scenario": "Earlier inventory and checkout fail to establish current state"
+  },
+  {
+    "id": "zh01",
+    "project": "pz01",
+    "family": "鸟眠岬纸艺义卖摊",
+    "query": "在鸟眠岬的纸艺义卖寄售一款书签，交货时至少带多少枚，还要用哪种包装？",
+    "language": "zh",
+    "type": "same_language",
+    "scope": {
+      "version": 1,
+      "mode": "current"
+    },
+    "support_facets": [
+      [
+        "书签"
+      ],
+      [
+        "多少枚"
+      ],
+      [
+        "包装"
+      ]
+    ],
+    "scenario": "joint_support"
+  },
+  {
+    "id": "zh02",
+    "project": "pz01",
+    "family": "毛竹巷制香课夹层",
+    "query": "毛竹巷制香课2024年版报名须知，师生名额是怎么分配的？",
+    "language": "zh",
+    "type": "no_answer",
+    "scope": {
+      "version": 1,
+      "mode": "edition",
+      "editions": [
+        "2024"
+      ]
+    },
+    "support_facets": [
+      [
+        "2024年版"
+      ],
+      [
+        "报名须知"
+      ],
+      [
+        "名额"
+      ]
+    ],
+    "scenario": "missing_edition"
+  },
+  {
+    "id": "zh03",
+    "project": "pz01",
+    "family": "兰砾织物馆借展交接",
+    "query": "巡展布样从展车卸下来以后，接手清点的人最迟什么时候交回签字单？",
+    "language": "zh",
+    "type": "cross_language",
+    "scope": {
+      "version": 1,
+      "mode": "current"
+    },
+    "support_facets": [
+      [
+        "卸下来"
+      ],
+      [
+        "清点"
+      ],
+      [
+        "签字单"
+      ]
+    ],
+    "scenario": "cross_language_paraphrase"
+  },
+  {
+    "id": "zh04",
+    "project": "pz01",
+    "family": "鹭线车站储伞架",
+    "query": "车站服务台借的伞，如果当天没赶上末班车，还伞宽限到第二天几点？",
+    "language": "zh",
+    "type": "cross_language",
+    "scope": {
+      "version": 1,
+      "mode": "current"
+    },
+    "support_facets": [
+      [
+        "借的伞"
+      ],
+      [
+        "没赶上末班车"
+      ],
+      [
+        "第二天几点"
+      ]
+    ],
+    "scenario": "cross_language_paraphrase"
+  },
+  {
+    "id": "zh05",
+    "project": "pz01",
+    "family": "松幕院排练室预订",
+    "query": "松幕院的排练室现在能提前几天订？",
+    "language": "zh",
+    "type": "same_language",
+    "scope": {
+      "version": 1,
+      "mode": "current"
+    },
+    "support_facets": [
+      [
+        "排练室"
+      ],
+      [
+        "现在"
+      ],
+      [
+        "提前几天"
+      ]
+    ],
+    "scenario": "current_vs_historical"
+  },
+  {
+    "id": "zh06",
+    "project": "pz01",
+    "family": "回水湾蒲扇工艺走访",
+    "query": "回水湾的蒲扇工艺走访，对想单独到访的人收多少讲解费？",
+    "language": "zh",
+    "type": "no_answer",
+    "scope": {
+      "version": 1,
+      "mode": "current"
+    },
+    "support_facets": [
+      [
+        "单独到访"
+      ],
+      [
+        "讲解费"
+      ]
+    ],
+    "scenario": "missing_attribute"
+  },
+  {
+    "id": "zh07",
+    "project": "pz01",
+    "family": "绛云堂读书函装订",
+    "query": "绛云堂会员读书函的装订规则，从2025版到2026版每册准收的页数上限怎么变了？",
+    "language": "zh",
+    "type": "same_language",
+    "scope": {
+      "version": 1,
+      "mode": "compare",
+      "editions": [
+        "2025",
+        "2026"
+      ]
+    },
+    "support_facets": [
+      [
+        "2025版"
+      ],
+      [
+        "2026版"
+      ],
+      [
+        "页数上限"
+      ]
+    ],
+    "scenario": "compare_editions"
+  },
+  {
+    "id": "zh08",
+    "project": "pz01",
+    "family": "青荻谷社群菜箱调换",
+    "query": "周三发的菜箱里如果有我吃不了的蔬菜，最晚什么时候报换？",
+    "language": "zh",
+    "type": "same_language",
+    "scope": {
+      "version": 1,
+      "mode": "current"
+    },
+    "support_facets": [
+      [
+        "周三"
+      ],
+      [
+        "吃不了"
+      ],
+      [
+        "最晚什么时候"
+      ]
+    ],
+    "scenario": "same_language_paraphrase"
+  },
+  {
+    "id": "zh09",
+    "project": "pz01",
+    "family": "半堰堤柳岸候鸟步道",
+    "query": "从入口走进半堰堤柳岸的观鸟步道，沿路有几处可以坐下等候的长椅？",
+    "language": "zh",
+    "type": "no_answer",
+    "scope": {
+      "version": 1,
+      "mode": "current"
+    },
+    "support_facets": [
+      [
+        "观鸟步道"
+      ],
+      [
+        "几处"
+      ],
+      [
+        "长椅"
+      ]
+    ],
+    "scenario": "missing_attribute"
+  },
+  {
+    "id": "zh10",
+    "project": "pz01",
+    "family": "屿青苔陶艺窑登记",
+    "query": "屿青苔陶艺坊的第二版（v2）公窑排程里，周末烧制要提前几小时送坯？",
+    "language": "zh",
+    "type": "cross_language",
+    "scope": {
+      "version": 1,
+      "mode": "edition",
+      "editions": [
+        "v2"
+      ]
+    },
+    "support_facets": [
+      [
+        "第二版（v2）"
+      ],
+      [
+        "周末烧制"
+      ],
+      [
+        "送坯"
+      ]
+    ],
+    "scenario": "edition_scope"
+  },
+  {
+    "id": "zh11",
+    "project": "pz02",
+    "family": "北瓦集夜读留座",
+    "query": "北瓦集夜读给迟到的人留座，2026年10月4日那晚留到几点？",
+    "language": "zh",
+    "type": "same_language",
+    "scope": {
+      "version": 1,
+      "mode": "historical"
+    },
+    "support_facets": [
+      [
+        "迟到"
+      ],
+      [
+        "2026年10月4日"
+      ],
+      [
+        "留到几点"
+      ]
+    ],
+    "scenario": "dated_applicability"
+  },
+  {
+    "id": "zh12",
+    "project": "pz02",
+    "family": "秋稷港纸浆雕塑回收",
+    "query": "秋稷港纸浆雕塑回收指引从2025版改到2026版后，潮湿作品按什么标准收，变化在哪？",
+    "language": "zh",
+    "type": "same_language",
+    "scope": {
+      "version": 1,
+      "mode": "compare",
+      "editions": [
+        "2025",
+        "2026"
+      ]
+    },
+    "support_facets": [
+      [
+        "2025版"
+      ],
+      [
+        "2026版"
+      ],
+      [
+        "潮湿作品"
+      ]
+    ],
+    "scenario": "compare_editions"
+  },
+  {
+    "id": "zh13",
+    "project": "pz02",
+    "family": "石潮港幼藤志愿换盆",
+    "query": "石潮港幼藤换盆日，携带自家花盆参加的话，现场是否能报销花盆费用？",
+    "language": "zh",
+    "type": "no_answer",
+    "scope": {
+      "version": 1,
+      "mode": "current"
+    },
+    "support_facets": [
+      [
+        "自家花盆"
+      ],
+      [
+        "报销"
+      ],
+      [
+        "花盆费用"
+      ]
+    ],
+    "scenario": "missing_attribute"
+  },
+  {
+    "id": "zh14",
+    "project": "pz02",
+    "family": "银莠园冬花展浇水",
+    "query": "银莠园冬花展给入口的盆栽补水，工作人员安排在每天哪个时间段，每盆最多给多少？",
+    "language": "zh",
+    "type": "cross_language",
+    "scope": {
+      "version": 1,
+      "mode": "current"
+    },
+    "support_facets": [
+      [
+        "入口的盆栽"
+      ],
+      [
+        "时间段"
+      ],
+      [
+        "最多给多少"
+      ]
+    ],
+    "scenario": "cross_language_joint_support"
+  },
+  {
+    "id": "zh15",
+    "project": "pz02",
+    "family": "岗岑馆印谱拓签",
+    "query": "岗岑馆拓签申领指引2025版和2026版，外地馆友可免费领取的份数变了多少？",
+    "language": "zh",
+    "type": "no_answer",
+    "scope": {
+      "version": 1,
+      "mode": "compare",
+      "editions": [
+        "2025",
+        "2026"
+      ]
+    },
+    "support_facets": [
+      [
+        "2025版"
+      ],
+      [
+        "2026版"
+      ],
+      [
+        "份数变了多少"
+      ]
+    ],
+    "scenario": "missing_comparison_side"
+  },
+  {
+    "id": "zh16",
+    "project": "pz02",
+    "family": "柳礁台停车场出场码",
+    "query": "柳礁台停车场给月租车换了临时车牌，第一次开出去时，临牌对应的纸质出场码要交给谁？",
+    "language": "zh",
+    "type": "same_language",
+    "scope": {
+      "version": 1,
+      "mode": "current"
+    },
+    "support_facets": [
+      [
+        "临时车牌"
+      ],
+      [
+        "第一次开出去"
+      ],
+      [
+        "出场码"
+      ]
+    ],
+    "scenario": "same_language_paraphrase"
+  },
+  {
+    "id": "zh17",
+    "project": "pz02",
+    "family": "栖纹社水彩开放桌",
+    "query": "栖纹社周末借用公用水彩笔后，离场前得用什么洗，洗完谁来收？",
+    "language": "zh",
+    "type": "cross_language",
+    "scope": {
+      "version": 1,
+      "mode": "current"
+    },
+    "support_facets": [
+      [
+        "水彩笔"
+      ],
+      [
+        "用什么洗"
+      ],
+      [
+        "谁来收"
+      ]
+    ],
+    "scenario": "cross_language_paraphrase"
+  },
+  {
+    "id": "zh18",
+    "project": "pz02",
+    "family": "柏熙市集底片领取袋",
+    "query": "柏熙市集替冲印摊保管没领的底片信封，什么情况下第二天还能取？",
+    "language": "zh",
+    "type": "cross_language",
+    "scope": {
+      "version": 1,
+      "mode": "current"
+    },
+    "support_facets": [
+      [
+        "底片信封"
+      ],
+      [
+        "第二天还能取"
+      ]
+    ],
+    "scenario": "cross_language_paraphrase"
+  },
+  {
+    "id": "zh19",
+    "project": "pz02",
+    "family": "白橡岛围棋活动报名",
+    "query": "白橡岛10月周日的围棋快棋，报名后没到场，活动券到底扣几张？",
+    "language": "zh",
+    "type": "same_language",
+    "scope": {
+      "version": 1,
+      "mode": "current"
+    },
+    "support_facets": [
+      [
+        "10月周日"
+      ],
+      [
+        "快棋"
+      ],
+      [
+        "扣几张"
+      ]
+    ],
+    "scenario": "same_scope_conflict"
+  },
+  {
+    "id": "zh20",
+    "project": "pz02",
+    "family": "枞石峪云雾摄影",
+    "query": "枞石峪云雾摄影台的无障碍观景段，最陡一截的坡度是多少？",
+    "language": "zh",
+    "type": "no_answer",
+    "scope": {
+      "version": 1,
+      "mode": "current"
+    },
+    "support_facets": [
+      [
+        "无障碍观景段"
+      ],
+      [
+        "最陡"
+      ],
+      [
+        "坡度"
+      ]
+    ],
+    "scenario": "missing_attribute"
+  },
+  {
+    "id": "zh21",
+    "project": "pz03",
+    "family": "栗灯垄观星手电借还",
+    "query": "栗灯垄观星用的红光手电忘还了，要到哪个柜台补还，最早几点开始收？",
+    "language": "zh",
+    "type": "cross_language",
+    "scope": {
+      "version": 1,
+      "mode": "current"
+    },
+    "support_facets": [
+      [
+        "红光手电"
+      ],
+      [
+        "柜台"
+      ],
+      [
+        "最早几点"
+      ]
+    ],
+    "scenario": "cross_language_paraphrase"
+  },
+  {
+    "id": "zh22",
+    "project": "pz03",
+    "family": "风雁畦蜂箱远望活动",
+    "query": "风雁畦的蜂箱远望活动遇上下小雨，会改期还是照常集合？",
+    "language": "zh",
+    "type": "no_answer",
+    "scope": {
+      "version": 1,
+      "mode": "current"
+    },
+    "support_facets": [
+      [
+        "蜂箱远望"
+      ],
+      [
+        "小雨"
+      ],
+      [
+        "改期"
+      ]
+    ],
+    "scenario": "missing_attribute"
+  },
+  {
+    "id": "zh23",
+    "project": "pz03",
+    "family": "梅钩坡晨鸟邮驿联络册",
+    "query": "我从梅钩坡晨鸟邮驿拿了一张纪念卡，想寄省外，需要贴多少邮资？",
+    "language": "zh",
+    "type": "no_answer",
+    "scope": {
+      "version": 1,
+      "mode": "current"
+    },
+    "support_facets": [
+      [
+        "纪念卡"
+      ],
+      [
+        "寄省外"
+      ],
+      [
+        "多少邮资"
+      ]
+    ],
+    "scenario": "missing_attribute"
+  },
+  {
+    "id": "zh24",
+    "project": "pz03",
+    "family": "芦钟埠竹编篮租用",
+    "query": "芦钟埠竹篮租单的2025版规定，短租两天，押金和归还后退回押金要等多久？",
+    "language": "zh",
+    "type": "cross_language",
+    "scope": {
+      "version": 1,
+      "mode": "edition",
+      "editions": [
+        "2025"
+      ]
+    },
+    "support_facets": [
+      [
+        "2025版"
+      ],
+      [
+        "短租两天"
+      ],
+      [
+        "押金"
+      ]
+    ],
+    "scenario": "edition_scope"
+  },
+  {
+    "id": "zh25",
+    "project": "pz03",
+    "family": "沙星渚乡音录音棚",
+    "query": "去沙星渚录方言故事，可以自己带录音笔吗？录的时候机器得设成什么模式？",
+    "language": "zh",
+    "type": "cross_language",
+    "scope": {
+      "version": 1,
+      "mode": "current"
+    },
+    "support_facets": [
+      [
+        "方言故事"
+      ],
+      [
+        "录音笔"
+      ],
+      [
+        "什么模式"
+      ]
+    ],
+    "scenario": "cross_language_paraphrase"
+  },
+  {
+    "id": "zh26",
+    "project": "pz03",
+    "family": "澄藻堂蓝染挂牌",
+    "query": "按现在的安排，澄藻堂的自带蓝染围巾在冲洗区用哪种颜色的晾签？",
+    "language": "zh",
+    "type": "same_language",
+    "scope": {
+      "version": 1,
+      "mode": "current"
+    },
+    "support_facets": [
+      [
+        "自带蓝染围巾"
+      ],
+      [
+        "晾签"
+      ],
+      [
+        "现在"
+      ]
+    ],
+    "scenario": "current_vs_historical"
+  },
+  {
+    "id": "zh27",
+    "project": "pz03",
+    "family": "冬禾田茶席回用盏",
+    "query": "冬禾田茶席在2026年7月16日这批活动，用完的回用杯最晚在散场后多久交回，还得倒空吗？",
+    "language": "zh",
+    "type": "same_language",
+    "scope": {
+      "version": 1,
+      "mode": "historical"
+    },
+    "support_facets": [
+      [
+        "2026年7月16日"
+      ],
+      [
+        "散场后多久"
+      ],
+      [
+        "倒空"
+      ]
+    ],
+    "scenario": "dated_applicability"
+  },
+  {
+    "id": "zh28",
+    "project": "pz03",
+    "family": "榆愿坡旧衣修补袋",
+    "query": "榆愿坡的旧衣修补袋在2026年2月9日交来，待领品店里会替人存几天？",
+    "language": "zh",
+    "type": "no_answer",
+    "scope": {
+      "version": 1,
+      "mode": "historical"
+    },
+    "support_facets": [
+      [
+        "2026年2月9日"
+      ],
+      [
+        "待领品"
+      ],
+      [
+        "存几天"
+      ]
+    ],
+    "scenario": "missing_historical"
+  },
+  {
+    "id": "zh29",
+    "project": "pz03",
+    "family": "薄云廊租画框挂件",
+    "query": "薄云廊租的可伸缩相框，临时加挂件时，什么情况下要先联系那边的登记台？",
+    "language": "zh",
+    "type": "same_language",
+    "scope": {
+      "version": 1,
+      "mode": "current"
+    },
+    "support_facets": [
+      [
+        "可伸缩相框"
+      ],
+      [
+        "加挂件"
+      ],
+      [
+        "登记台"
+      ]
+    ],
+    "scenario": "same_language_paraphrase"
+  },
+  {
+    "id": "zh30",
+    "project": "pz03",
+    "family": "白砂坊同城布件投寄",
+    "query": "把白砂坊的同城布件投寄到店外箱，必须几点前投，包裹外边写哪两个信息？",
+    "language": "zh",
+    "type": "same_language",
+    "scope": {
+      "version": 1,
+      "mode": "current"
+    },
+    "support_facets": [
+      [
+        "店外箱"
+      ],
+      [
+        "几点前投"
+      ],
+      [
+        "哪两个信息"
+      ]
+    ],
+    "scenario": "joint_support"
+  },
+  {
+    "id": "zh31",
+    "project": "pz04",
+    "family": "点枫滩雾网工坊候补",
+    "query": "点枫滩雾网工坊候补转正以后，留多久给我确认座位？",
+    "language": "zh",
+    "type": "no_answer",
+    "scope": {
+      "version": 1,
+      "mode": "current"
+    },
+    "support_facets": [
+      [
+        "候补转正"
+      ],
+      [
+        "多久"
+      ],
+      [
+        "确认座位"
+      ]
+    ],
+    "scenario": "missing_attribute"
+  },
+  {
+    "id": "zh32",
+    "project": "pz04",
+    "family": "玉楔桥河畔画架照明",
+    "query": "2025版到2026版，玉楔桥河畔画架夜场的灯几点关，延后了多长时间？",
+    "language": "zh",
+    "type": "cross_language",
+    "scope": {
+      "version": 1,
+      "mode": "compare",
+      "editions": [
+        "2025",
+        "2026"
+      ]
+    },
+    "support_facets": [
+      [
+        "2025版"
+      ],
+      [
+        "2026版"
+      ],
+      [
+        "灯几点关"
+      ]
+    ],
+    "scenario": "compare_editions"
+  },
+  {
+    "id": "zh33",
+    "project": "pz04",
+    "family": "河铃桥灯谣夜游取灯",
+    "query": "活动记录写我预约的是2026年8月18日的河铃桥灯谣，迟到后取灯的最后一班是几点？",
+    "language": "zh",
+    "type": "same_language",
+    "scope": {
+      "version": 1,
+      "mode": "historical"
+    },
+    "support_facets": [
+      [
+        "2026年8月18日"
+      ],
+      [
+        "迟到"
+      ],
+      [
+        "取灯"
+      ]
+    ],
+    "scenario": "dated_applicability"
+  },
+  {
+    "id": "zh34",
+    "project": "pz04",
+    "family": "浅苔町木偶手腕托",
+    "query": "浅苔町木偶制作课借手腕托，须年满几岁，拿到以后需要在多少分钟内试戴？",
+    "language": "zh",
+    "type": "cross_language",
+    "scope": {
+      "version": 1,
+      "mode": "current"
+    },
+    "support_facets": [
+      [
+        "手腕托"
+      ],
+      [
+        "年满几岁"
+      ],
+      [
+        "分钟内试戴"
+      ]
+    ],
+    "scenario": "cross_language_joint_support"
+  },
+  {
+    "id": "zh35",
+    "project": "pz04",
+    "family": "栾瓶井干花尝香",
+    "query": "栾瓶井干花尝香课如果临时不能来，报名的人最晚提前多久可以把名额转让给朋友？",
+    "language": "zh",
+    "type": "no_answer",
+    "scope": {
+      "version": 1,
+      "mode": "current"
+    },
+    "support_facets": [
+      [
+        "不能来"
+      ],
+      [
+        "最晚提前多久"
+      ],
+      [
+        "转让"
+      ]
+    ],
+    "scenario": "missing_attribute"
+  },
+  {
+    "id": "zh36",
+    "project": "pz04",
+    "family": "槐蜡岭帐篷泥垫清理",
+    "query": "槐蜡岭的营位泥垫沾了泥不能直接卷，按哪两步清干净再送回？",
+    "language": "zh",
+    "type": "same_language",
+    "scope": {
+      "version": 1,
+      "mode": "current"
+    },
+    "support_facets": [
+      [
+        "营位泥垫"
+      ],
+      [
+        "沾了泥"
+      ],
+      [
+        "哪两步"
+      ]
+    ],
+    "scenario": "same_language_paraphrase"
+  },
+  {
+    "id": "zh37",
+    "project": "pz04",
+    "family": "山市绳结样本捐赠",
+    "query": "山市收绳结样本的寄赠章程第三版（v3）允许往样本袋里放多少种绳结？",
+    "language": "zh",
+    "type": "no_answer",
+    "scope": {
+      "version": 1,
+      "mode": "edition",
+      "editions": [
+        "v3"
+      ]
+    },
+    "support_facets": [
+      [
+        "第三版（v3）"
+      ],
+      [
+        "样本袋"
+      ],
+      [
+        "多少种"
+      ]
+    ],
+    "scenario": "missing_edition"
+  },
+  {
+    "id": "zh38",
+    "project": "pz04",
+    "family": "曲沙坡沙盘木片补领",
+    "query": "曲沙坡领沙盘木片时，一套漏了好几块，补领是按一套走还是按片算？要带什么？",
+    "language": "zh",
+    "type": "cross_language",
+    "scope": {
+      "version": 1,
+      "mode": "current"
+    },
+    "support_facets": [
+      [
+        "漏了好几块"
+      ],
+      [
+        "按片算"
+      ],
+      [
+        "要带什么"
+      ]
+    ],
+    "scenario": "cross_language_paraphrase"
+  },
+  {
+    "id": "zh39",
+    "project": "pz04",
+    "family": "赛竹坳鞋楦展借拖鞋",
+    "query": "赛竹坳鞋楦展进内厅换拖鞋时，现行说明的换鞋押金到底是多少？",
+    "language": "zh",
+    "type": "same_language",
+    "scope": {
+      "version": 1,
+      "mode": "current"
+    },
+    "support_facets": [
+      [
+        "进内厅"
+      ],
+      [
+        "换拖鞋"
+      ],
+      [
+        "押金"
+      ]
+    ],
+    "scenario": "same_scope_conflict"
+  },
+  {
+    "id": "zh40",
+    "project": "pz04",
+    "family": "镜沙门露台植物标签",
+    "query": "镜沙门露台植物展上，手写盆签遇到一个盆里有两种，按现行办法给两种植物怎么写？",
+    "language": "zh",
+    "type": "same_language",
+    "scope": {
+      "version": 1,
+      "mode": "current"
+    },
+    "support_facets": [
+      [
+        "手写盆签"
+      ],
+      [
+        "两种植物"
+      ],
+      [
+        "现行办法"
+      ]
+    ],
+    "scenario": "current_vs_historical"
+  },
+  {
+    "id": "zh41",
+    "project": "pz05",
+    "family": "榆角门棉绳攀藤墙记分",
+    "query": "榆角门棉绳攀藤墙评比的2025版和2026版，坏掉一段展示绳所扣分数相差多少？",
+    "language": "zh",
+    "type": "no_answer",
+    "scope": {
+      "version": 1,
+      "mode": "compare",
+      "editions": [
+        "2025",
+        "2026"
+      ]
+    },
+    "support_facets": [
+      [
+        "2025版"
+      ],
+      [
+        "2026版"
+      ],
+      [
+        "扣分数相差多少"
+      ]
+    ],
+    "scenario": "missing_comparison_side"
+  },
+  {
+    "id": "zh42",
+    "project": "pz05",
+    "family": "枚雨瓦屏拼贴挂墙",
+    "query": "枚雨瓦屏挂墙规范的2024版，借用小件挂进共享画廊前，能用哪种固定钩，每件要几个？",
+    "language": "zh",
+    "type": "same_language",
+    "scope": {
+      "version": 1,
+      "mode": "edition",
+      "editions": [
+        "2024"
+      ]
+    },
+    "support_facets": [
+      [
+        "2024版"
+      ],
+      [
+        "固定钩"
+      ],
+      [
+        "每件要几个"
+      ]
+    ],
+    "scenario": "edition_scope"
+  },
+  {
+    "id": "zh43",
+    "project": "pz05",
+    "family": "塬线通讯短信抄送账单",
+    "query": "塬线通讯的短信抄送账单，如果同一张补发到两个号码，收取几次补发费？",
+    "language": "zh",
+    "type": "no_answer",
+    "scope": {
+      "version": 1,
+      "mode": "current"
+    },
+    "support_facets": [
+      [
+        "短信抄送账单"
+      ],
+      [
+        "两个号码"
+      ],
+      [
+        "几次补发费"
+      ]
+    ],
+    "scenario": "missing_attribute"
+  },
+  {
+    "id": "zh44",
+    "project": "pz05",
+    "family": "弦叶坞桦皮风铃试鸣",
+    "query": "弦叶坞桦皮风铃带回家前得在试声台试几次？每次之间要留多久？",
+    "language": "zh",
+    "type": "cross_language",
+    "scope": {
+      "version": 1,
+      "mode": "current"
+    },
+    "support_facets": [
+      [
+        "桦皮风铃"
+      ],
+      [
+        "试几次"
+      ],
+      [
+        "留多久"
+      ]
+    ],
+    "scenario": "cross_language_paraphrase"
+  },
+  {
+    "id": "zh45",
+    "project": "pz05",
+    "family": "岫雨坊砖拼拓印架",
+    "query": "岫雨坊做两色砖纹拓印，第二层颜料什么时候才能上？怎么看第一层够干了？",
+    "language": "zh",
+    "type": "cross_language",
+    "scope": {
+      "version": 1,
+      "mode": "current"
+    },
+    "support_facets": [
+      [
+        "两色"
+      ],
+      [
+        "第二层颜料"
+      ],
+      [
+        "够干"
+      ]
+    ],
+    "scenario": "cross_language_paraphrase"
+  },
+  {
+    "id": "zh46",
+    "project": "pz05",
+    "family": "白柞谷公共围巾编织角",
+    "query": "白柞谷公共编织角借羊毛线剩了半团，志愿者说要称重，那退还的半团最少得多重才接收？",
+    "language": "zh",
+    "type": "no_answer",
+    "scope": {
+      "version": 1,
+      "mode": "current"
+    },
+    "support_facets": [
+      [
+        "羊毛线"
+      ],
+      [
+        "最少"
+      ],
+      [
+        "多重"
+      ]
+    ],
+    "scenario": "missing_attribute"
+  },
+  {
+    "id": "zh47",
+    "project": "pz05",
+    "family": "扁舟石晨沏铜壶长桌",
+    "query": "扁舟石晨沏长桌自带铜壶参加的话，油布上的座位号要用什么颜色的记号笔写？",
+    "language": "zh",
+    "type": "no_answer",
+    "scope": {
+      "version": 1,
+      "mode": "current"
+    },
+    "support_facets": [
+      [
+        "自带铜壶"
+      ],
+      [
+        "座位号"
+      ],
+      [
+        "颜色"
+      ]
+    ],
+    "scenario": "missing_attribute"
+  },
+  {
+    "id": "zh48",
+    "project": "pz05",
+    "family": "茶涯里社区配书托盘",
+    "query": "茶涯里的配书员给小学低年级班装一托盘阅读包，最多装几袋？袋口标签要朝哪边？",
+    "language": "zh",
+    "type": "cross_language",
+    "scope": {
+      "version": 1,
+      "mode": "current"
+    },
+    "support_facets": [
+      [
+        "小学低年级"
+      ],
+      [
+        "最多装几袋"
+      ],
+      [
+        "袋口标签"
+      ]
+    ],
+    "scenario": "cross_language_joint_support"
+  },
+  {
+    "id": "zh49",
+    "project": "pz05",
+    "family": "朔堤联运周转箱新到库",
+    "query": "朔堤联运库现在收到外部承运人寄存的可折周转箱，箱号前两位和后两位各按什么排？",
+    "language": "zh",
+    "type": "same_language",
+    "scope": {
+      "version": 1,
+      "mode": "current"
+    },
+    "support_facets": [
+      [
+        "外部承运人"
+      ],
+      [
+        "可折周转箱"
+      ],
+      [
+        "箱号"
+      ]
+    ],
+    "scenario": "current_vs_historical"
+  },
+  {
+    "id": "zh50",
+    "project": "pz05",
+    "family": "长槛河芦管戏布景时段",
+    "query": "长槛河芦管戏第4轮演出，周六布景人员最晚几点能从东门进，还有没有一致的说法？",
+    "language": "zh",
+    "type": "same_language",
+    "scope": {
+      "version": 1,
+      "mode": "current"
+    },
+    "support_facets": [
+      [
+        "第4轮"
+      ],
+      [
+        "周六"
+      ],
+      [
+        "东门"
+      ]
+    ],
+    "scenario": "same_scope_conflict"
+  },
+  {
+    "id": "zh51",
+    "project": "pz06",
+    "family": "杉鲸楼共享办公静音舱",
+    "query": "杉鲸楼共享办公的单人静音舱订了40分钟，约定时间到了没人来，预订会保留几分钟？",
+    "language": "zh",
+    "type": "cross_language",
+    "scope": {
+      "version": 1,
+      "mode": "current"
+    },
+    "support_facets": [
+      [
+        "单人静音舱"
+      ],
+      [
+        "40分钟"
+      ],
+      [
+        "保留几分钟"
+      ]
+    ],
+    "scenario": "cross_language_paraphrase"
+  },
+  {
+    "id": "zh52",
+    "project": "pz06",
+    "family": "虹石线河湾骑行图贴纸",
+    "query": "虹石线河湾骑行图发的反光贴纸，贴在车架上以后能冲水清洗吗？",
+    "language": "zh",
+    "type": "no_answer",
+    "scope": {
+      "version": 1,
+      "mode": "current"
+    },
+    "support_facets": [
+      [
+        "反光贴纸"
+      ],
+      [
+        "车架"
+      ],
+      [
+        "冲水清洗"
+      ]
+    ],
+    "scenario": "missing_attribute"
+  },
+  {
+    "id": "zh53",
+    "project": "pz06",
+    "family": "藤鸥报社周末校样付印",
+    "query": "藤鸥报社周末副刊的校样，如果只改了图片说明不动正文，最终回件标题用什么格式？",
+    "language": "zh",
+    "type": "cross_language",
+    "scope": {
+      "version": 1,
+      "mode": "current"
+    },
+    "support_facets": [
+      [
+        "周末副刊"
+      ],
+      [
+        "图片说明"
+      ],
+      [
+        "回件标题"
+      ]
+    ],
+    "scenario": "cross_language_paraphrase"
+  },
+  {
+    "id": "zh54",
+    "project": "pz06",
+    "family": "帆米食材站周订鲜奶配送",
+    "query": "帆米食材站的鲜奶周订中，如果临时从自提改成同城送货，当周会补收多少配送费？",
+    "language": "zh",
+    "type": "no_answer",
+    "scope": {
+      "version": 1,
+      "mode": "current"
+    },
+    "support_facets": [
+      [
+        "鲜奶周订"
+      ],
+      [
+        "同城送货"
+      ],
+      [
+        "配送费"
+      ]
+    ],
+    "scenario": "missing_attribute"
+  },
+  {
+    "id": "zh55",
+    "project": "pz06",
+    "family": "沼桐岭无线气象展展签",
+    "query": "沼桐岭科普馆现在的天气展，在图表上标昨日雨量时数字精确到哪一位，用的单位是什么？",
+    "language": "zh",
+    "type": "same_language",
+    "scope": {
+      "version": 1,
+      "mode": "current"
+    },
+    "support_facets": [
+      [
+        "昨日雨量"
+      ],
+      [
+        "精确到哪一位"
+      ],
+      [
+        "单位"
+      ]
+    ],
+    "scenario": "current_vs_historical"
+  },
+  {
+    "id": "zh56",
+    "project": "pz06",
+    "family": "银锚停靠点周末单车代存",
+    "query": "银锚停靠点周末代存折叠自行车要锁在什么状态？晚上7点以后凭哪两样东西才能领走？",
+    "language": "zh",
+    "type": "same_language",
+    "scope": {
+      "version": 1,
+      "mode": "current"
+    },
+    "support_facets": [
+      [
+        "折叠自行车"
+      ],
+      [
+        "什么状态"
+      ],
+      [
+        "哪两样"
+      ]
+    ],
+    "scenario": "joint_support"
+  },
+  {
+    "id": "zh57",
+    "project": "pz06",
+    "family": "荻棚康体室低台球桌",
+    "query": "荻棚康体室的低台球桌，轮椅正面靠近时底下留有多高的净空？",
+    "language": "zh",
+    "type": "no_answer",
+    "scope": {
+      "version": 1,
+      "mode": "current"
+    },
+    "support_facets": [
+      [
+        "低台球桌"
+      ],
+      [
+        "轮椅"
+      ],
+      [
+        "净空"
+      ]
+    ],
+    "scenario": "missing_attribute"
+  },
+  {
+    "id": "zh58",
+    "project": "pz06",
+    "family": "留坞区公共饮水点巡视",
+    "query": "2026年4月13日那周，留坞区公园饮水点封条破了，巡视员拍照后该交给哪个班组？",
+    "language": "zh",
+    "type": "cross_language",
+    "scope": {
+      "version": 1,
+      "mode": "historical"
+    },
+    "support_facets": [
+      [
+        "2026年4月13日"
+      ],
+      [
+        "饮水点"
+      ],
+      [
+        "哪个班组"
+      ]
+    ],
+    "scenario": "dated_applicability"
+  },
+  {
+    "id": "zh59",
+    "project": "pz06",
+    "family": "荞星街小公寓回收纸品",
+    "query": "荞星街小公寓按2025版到2026版的回收说明，平拆纸盒每摞的厚度上限变了多少厘米？",
+    "language": "zh",
+    "type": "same_language",
+    "scope": {
+      "version": 1,
+      "mode": "compare",
+      "editions": [
+        "2025",
+        "2026"
+      ]
+    },
+    "support_facets": [
+      [
+        "2025版"
+      ],
+      [
+        "2026版"
+      ],
+      [
+        "厚度上限"
+      ]
+    ],
+    "scenario": "compare_editions"
+  },
+  {
+    "id": "zh60",
+    "project": "pz06",
+    "family": "久汛楼交换书橱旧藏值班",
+    "query": "2026年1月10日，久汛楼交换书橱的值班人每天要为每层书架抽查多少本？",
+    "language": "zh",
+    "type": "no_answer",
+    "scope": {
+      "version": 1,
+      "mode": "historical"
+    },
+    "support_facets": [
+      [
+        "2026年1月10日"
+      ],
+      [
+        "每层书架"
+      ],
+      [
+        "抽查多少本"
+      ]
+    ],
+    "scenario": "missing_historical"
+  }
+]

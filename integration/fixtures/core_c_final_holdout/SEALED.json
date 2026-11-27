@@ -1,0 +1,38 @@
+{
+  "files": {
+    "documents.json": "ea573470e4bc42cce83317ac259d4a288a190dea6d41f65a3a8bf0928cc8f7a4",
+    "questions.json": "6f3ef23bf15523a7df9afb9e5850fc98c66ed85fb84e33a1876a2304eca77c6b",
+    "PUBLIC_SEAL.json": "e457a60d93806916b1614059c35e1346f3f63733dede4b089040d0b0db91f01d",
+    "gold.json": "e7c71b12925ffb22cc1979ed58e7f90986741ee20ada2815f3d12ee6571f05b4",
+    "protocol.json": "b620156d196ab7849267dc9f590c4b49cb208a68d0e3ccbe34fee9102e343a72"
+  },
+  "source_protocol_files": {
+    "docs/core/DOCUMENT_ADJUDICATION_V2.md": "ff9733615a7dfdd1137885a3fc09a3f3ea166069551429227cfedbc47b2ba5d6",
+    "docs/core/CORE_C3_EVALUATION_PROTOCOL.md": "550b8cce56df1235dbd2946c9f3c3c154c411cf725e2e16dbb0aadb0471d9a7b",
+    "docs/core/CORE_C_FINAL_HOLDOUT_PROTOCOL.md": "771b658bc269c4746bedb173d71d467bcd03ebbd09a1fe4d2fa25955c394f8f2",
+    "integration/core_c_final_holdout_collect.py": "957f469da7309d8d3b291f10c018f4fec5ea0aab059adee145added93be33de2",
+    "integration/core_c_final_holdout_score.py": "65ccdb94932d3992f89aea52562a6150c9cbbe293117310d69b1cd733dfc4d2b",
+    "integration/core_c_final_holdout_freeze.py": "444cefbc2538f601b28cf4e1fb9a173d5e66747383c8be91957679c2dfb98bae",
+    "integration/core_c_final_holdout_t0.py": "cc5cd1f92f302fc0e2f8a9d4362ec99530e18d59c97d4f428547eeba0fe76fb9",
+    "integration/core_c3_packets.py": "9d68230e0d1bc6e2262befbe6619df5d11c9438a2c5bfd5ca35411ee4078abe8",
+    "integration/core_c3_score.py": "f9f79b8033e7b2f8dd33127a28e9bce52ac178a74c54d406b8e1e7a861f99776",
+    "integration/core_c31_expansion.py": "75d8cc53bd91f7475b75eb5d68c3d1133cf75b61aa953b3f5769fc6b5aad73e9",
+    "integration/core_c31.py": "c8860b1053231af0f5cb775ec604e298886ea88ec1c04efc58bc522cf4c7363a",
+    "integration/core_c3_retrieval.py": "17e4852f96b705775a034bf0da47a45d91bca2c3b5a78cc824827b989dad452c",
+    "integration/document_feedback_flash_a.py": "aed96afa4a5b73120d0a28aac95754c64b3193e92e42ff7343440b215c163213"
+  },
+  "production_base": "8006e6a290a7047fc52f38e22f9d585bdcfedb4c",
+  "historical_registry_counts": {
+    "family": 140,
+    "question": 356,
+    "body": 613
+  },
+  "question_count": 120,
+  "status_counts": {
+    "complete": 73,
+    "insufficient_sources": 40,
+    "conflicting_sources": 7
+  },
+  "strict_required_positions": 110,
+  "public_facets": "verbatim substrings of questions only; no gold-derived text"
+}

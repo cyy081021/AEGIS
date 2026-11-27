@@ -108,3 +108,12 @@ integration/document_feedback*.py text eol=lf
 docs/verification/document-feedback/** -text whitespace=trailing-space,cr-at-eol
 docs/verification/document-feedback/**/*.gz binary
 docs/verification/document-feedback/**/*.log -whitespace
+
+# Core-C final holdout seals and exact offline receipts.
+integration/fixtures/core_c_final_holdout/** -text whitespace=trailing-space,cr-at-eol
+integration/core_c_final_holdout*.py text eol=lf
+docs/core/CORE_C_FINAL_HOLDOUT_PROTOCOL.md text eol=lf
+docs/core/CORE_C3_EVALUATION_PROTOCOL.md text eol=lf
+docs/verification/core-c-final-holdout/** -text whitespace=trailing-space,cr-at-eol
+docs/verification/core-c-final-holdout/**/*.gz binary
+docs/verification/core-c-final-holdout/**/*.log -whitespace
