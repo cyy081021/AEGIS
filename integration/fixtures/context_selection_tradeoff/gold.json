@@ -1,0 +1,1306 @@
+{
+  "cases": {
+    "trade-en-01": {
+      "capacity_class": "tradeoff",
+      "scenario": "joint",
+      "required": [
+        "trade-en-01-a",
+        "trade-en-01-b"
+      ],
+      "facts": [
+        {
+          "claim": "Folio dispatch closes intake on the second Tuesday of the month.",
+          "spans": [
+            {
+              "document": "trade-en-01-a",
+              "start": 0,
+              "end": 64,
+              "sha256": "d6e89082f00b3cda39c38100f6788a22de42c013d6c9398421052a79c8311e6c"
+            }
+          ]
+        },
+        {
+          "claim": "For folio dispatch, mark oversized folios with the word WIDE.",
+          "spans": [
+            {
+              "document": "trade-en-01-b",
+              "start": 0,
+              "end": 61,
+              "sha256": "753d9d7069b201eb9f58a85adbcdcd1ea752c57120dfbdd41a8d2dd188e17c3a"
+            }
+          ]
+        }
+      ],
+      "equivalent": {}
+    },
+    "trade-en-02": {
+      "capacity_class": "tradeoff",
+      "scenario": "compare",
+      "required": [
+        "trade-en-02-a",
+        "trade-en-02-b"
+      ],
+      "facts": [
+        {
+          "claim": "In the spring edition of the cistern markers, a silver notch indicates the lower shelf.",
+          "spans": [
+            {
+              "document": "trade-en-02-a",
+              "start": 0,
+              "end": 87,
+              "sha256": "11de642706c480979b6a9e9d065f51befa8c129397088bfd615eb7e361e1fb68"
+            }
+          ]
+        },
+        {
+          "claim": "In the autumn edition of the cistern markers, a silver notch indicates the inspection tray.",
+          "spans": [
+            {
+              "document": "trade-en-02-b",
+              "start": 0,
+              "end": 91,
+              "sha256": "39831909abf167b4a6831781776cc4654b7bd9c2ba8a0adef61d4782a25a910e"
+            }
+          ]
+        }
+      ],
+      "equivalent": {}
+    },
+    "trade-en-03": {
+      "capacity_class": "tradeoff",
+      "scenario": "conflict",
+      "required": [
+        "trade-en-03-a",
+        "trade-en-03-b"
+      ],
+      "facts": [
+        {
+          "claim": "For the current kiln card, include cracked test tiles in the count.",
+          "spans": [
+            {
+              "document": "trade-en-03-a",
+              "start": 0,
+              "end": 67,
+              "sha256": "c5be1cd64c1e3e178f5c405255ace91aa32f2c9ce7f96cb473e1d5d52e46e6b6"
+            }
+          ]
+        },
+        {
+          "claim": "For the current kiln card, omit cracked test tiles from the count.",
+          "spans": [
+            {
+              "document": "trade-en-03-b",
+              "start": 0,
+              "end": 66,
+              "sha256": "6445e743bf866db8b2e3605a486d0fc1f59e6735c68727bffb01cad9cfc30b41"
+            }
+          ]
+        }
+      ],
+      "equivalent": {}
+    },
+    "trade-en-04": {
+      "capacity_class": "tradeoff",
+      "scenario": "joint",
+      "required": [
+        "trade-en-04-a",
+        "trade-en-04-b"
+      ],
+      "facts": [
+        {
+          "claim": "For ribbon handover on a wet day, use the waxed sleeve.",
+          "spans": [
+            {
+              "document": "trade-en-04-a",
+              "start": 0,
+              "end": 55,
+              "sha256": "fa5a9b967aee3962e907bad28bba65e28a6a7657c6c841d73ee6494937fb7523"
+            }
+          ]
+        },
+        {
+          "claim": "The wet-day collection point for ribbon handover is the back alcove.",
+          "spans": [
+            {
+              "document": "trade-en-04-b",
+              "start": 0,
+              "end": 68,
+              "sha256": "1c30def1f3b66bb3ad4923f2aab5710678a3ed121c253ed091fd2ee758fc8283"
+            }
+          ]
+        }
+      ],
+      "equivalent": {}
+    },
+    "trade-en-05": {
+      "capacity_class": "tradeoff",
+      "scenario": "equivalent",
+      "required": [
+        "trade-en-05-a",
+        "trade-en-05-b"
+      ],
+      "facts": [
+        {
+          "claim": "The postcard cradle collection hour starts at 08:30.",
+          "spans": [
+            {
+              "document": "trade-en-05-a",
+              "start": 0,
+              "end": 52,
+              "sha256": "b8d99be9704898441d4a89a7e8939e623329636197658def6e3d85d82706fe82"
+            }
+          ]
+        },
+        {
+          "claim": "For the postcard cradle, place each card text side up.",
+          "spans": [
+            {
+              "document": "trade-en-05-b",
+              "start": 0,
+              "end": 54,
+              "sha256": "b48e731a9b2fe60ad76a661d4baa0126c540e42dac531568846feb0404e2f786"
+            }
+          ]
+        }
+      ],
+      "equivalent": {
+        "trade-en-05-a": [
+          "trade-en-05-x"
+        ]
+      }
+    },
+    "trade-en-06": {
+      "capacity_class": "tradeoff",
+      "scenario": "compare",
+      "required": [
+        "trade-en-06-a",
+        "trade-en-06-b"
+      ],
+      "facts": [
+        {
+          "claim": "The tablet returns spring edition assigns the west cabinet.",
+          "spans": [
+            {
+              "document": "trade-en-06-a",
+              "start": 0,
+              "end": 59,
+              "sha256": "0ae9ab2948dbce0973d5ca0c13f90206293a1b4eed97dbeca480538c0c127f4d"
+            }
+          ]
+        },
+        {
+          "claim": "The tablet returns autumn edition assigns the painted cabinet.",
+          "spans": [
+            {
+              "document": "trade-en-06-b",
+              "start": 0,
+              "end": 62,
+              "sha256": "3d36796b55a84dde0590061ff972909c8a94cc5e32455538d36e8766b7e9a8f0"
+            }
+          ]
+        }
+      ],
+      "equivalent": {}
+    },
+    "trade-en-07": {
+      "capacity_class": "tradeoff",
+      "scenario": "conflict",
+      "required": [
+        "trade-en-07-a",
+        "trade-en-07-b"
+      ],
+      "facts": [
+        {
+          "claim": "The active diorama survey register counts miniature bridges made of paper.",
+          "spans": [
+            {
+              "document": "trade-en-07-a",
+              "start": 0,
+              "end": 74,
+              "sha256": "dd82f6b82dc301c33a9d023cb628bc591a17a0a3e5e10a95acfaba903c55ee80"
+            }
+          ]
+        },
+        {
+          "claim": "The current diorama survey field note excludes miniature bridges made of paper.",
+          "spans": [
+            {
+              "document": "trade-en-07-b",
+              "start": 0,
+              "end": 79,
+              "sha256": "ad4a8f5e6402066149371ec7dfb94f3616fc805cef6262d31ee8618988cf5749"
+            }
+          ]
+        }
+      ],
+      "equivalent": {}
+    },
+    "trade-en-08": {
+      "capacity_class": "tradeoff",
+      "scenario": "joint",
+      "required": [
+        "trade-en-08-a",
+        "trade-en-08-b"
+      ],
+      "facts": [
+        {
+          "claim": "The afternoon steward checks double-sided stencils for stencil sorting.",
+          "spans": [
+            {
+              "document": "trade-en-08-a",
+              "start": 0,
+              "end": 71,
+              "sha256": "bf16fce45ce7ddba35329153311a46f8a087edd4c1dfa5edb1a2b54615adb77a"
+            }
+          ]
+        },
+        {
+          "claim": "After a stencil sorting check, double-sided stencils go in the copper tray.",
+          "spans": [
+            {
+              "document": "trade-en-08-b",
+              "start": 0,
+              "end": 75,
+              "sha256": "d34eb159fc96f182e23c09b2cd13fd124fac8c745ca48a66247a37f3aa636639"
+            }
+          ]
+        }
+      ],
+      "equivalent": {}
+    },
+    "trade-en-09": {
+      "capacity_class": "tradeoff",
+      "scenario": "equivalent",
+      "required": [
+        "trade-en-09-a",
+        "trade-en-09-b"
+      ],
+      "facts": [
+        {
+          "claim": "Bell rehearsal permits at most three practice chimes.",
+          "spans": [
+            {
+              "document": "trade-en-09-a",
+              "start": 0,
+              "end": 53,
+              "sha256": "4db66ef48941f9fd5ded6c31ae7c85d90a3422a449c2be31208003cb41c04925"
+            }
+          ]
+        },
+        {
+          "claim": "Return the bell rehearsal tally before the first interval ends.",
+          "spans": [
+            {
+              "document": "trade-en-09-b",
+              "start": 0,
+              "end": 63,
+              "sha256": "dfe89547d886b0a1562c7cfb5a32221a5693181cf8106067551ed122276f5a80"
+            }
+          ]
+        }
+      ],
+      "equivalent": {
+        "trade-en-09-a": [
+          "trade-en-09-x"
+        ]
+      }
+    },
+    "trade-en-10": {
+      "capacity_class": "tradeoff",
+      "scenario": "joint",
+      "required": [
+        "trade-en-10-a",
+        "trade-en-10-b"
+      ],
+      "facts": [
+        {
+          "claim": "Mark an incomplete board in the inlay register with an open diamond.",
+          "spans": [
+            {
+              "document": "trade-en-10-a",
+              "start": 0,
+              "end": 68,
+              "sha256": "8b6bcaa4b08a147ecc249f828c21585f06fe8accc7b25feeda478a14f05136ad"
+            }
+          ]
+        },
+        {
+          "claim": "In the inlay register, write the date as day followed by month for an incomplete board.",
+          "spans": [
+            {
+              "document": "trade-en-10-b",
+              "start": 0,
+              "end": 87,
+              "sha256": "d5121db959f7cbde6e48140ddf083b7daeaca2104d1c010ec24c8d2ce8ba5bf2"
+            }
+          ]
+        }
+      ],
+      "equivalent": {}
+    },
+    "trade-en-11": {
+      "capacity_class": "tradeoff",
+      "scenario": "compare",
+      "required": [
+        "trade-en-11-a",
+        "trade-en-11-b"
+      ],
+      "facts": [
+        {
+          "claim": "Under the spring crate slips edition, retain a two-stamp slip for twelve days.",
+          "spans": [
+            {
+              "document": "trade-en-11-a",
+              "start": 0,
+              "end": 78,
+              "sha256": "78ffe22f350afb16f55880b43dc26e5aad283f6c67b32c67b021b8c0856c8d99"
+            }
+          ]
+        },
+        {
+          "claim": "Under the autumn crate slips edition, retain a two-stamp slip for nine days.",
+          "spans": [
+            {
+              "document": "trade-en-11-b",
+              "start": 0,
+              "end": 76,
+              "sha256": "8124d2f6b6b15a4873ba74795b9386ccdb1115a89eb5766214eab2c4e9b87b0c"
+            }
+          ]
+        }
+      ],
+      "equivalent": {}
+    },
+    "trade-en-12": {
+      "capacity_class": "tradeoff",
+      "scenario": "conflict",
+      "required": [
+        "trade-en-12-a",
+        "trade-en-12-b"
+      ],
+      "facts": [
+        {
+          "claim": "The current model canopy sheet says remove the canopy before counting fasteners.",
+          "spans": [
+            {
+              "document": "trade-en-12-a",
+              "start": 0,
+              "end": 80,
+              "sha256": "da1079f12dbc71177ccdae253d3f7568c6d86e632957cb8285824742c78066ab"
+            }
+          ]
+        },
+        {
+          "claim": "The current model canopy manual says leave the canopy in place when counting fasteners.",
+          "spans": [
+            {
+              "document": "trade-en-12-b",
+              "start": 0,
+              "end": 87,
+              "sha256": "5359f26245e987b4c4bd7bc09fd15ab2309cb7d3204298d8663b9aee1c1d882a"
+            }
+          ]
+        }
+      ],
+      "equivalent": {}
+    },
+    "trade-en-13": {
+      "capacity_class": "tradeoff",
+      "scenario": "joint",
+      "required": [
+        "trade-en-13-a",
+        "trade-en-13-b"
+      ],
+      "facts": [
+        {
+          "claim": "A transverse stripe marks a provisional palette trial.",
+          "spans": [
+            {
+              "document": "trade-en-13-a",
+              "start": 0,
+              "end": 54,
+              "sha256": "c95f3f9ff65fdb62a68d42ab57e7d1b918931fa9d281886e98bf6ac07c26b19d"
+            }
+          ]
+        },
+        {
+          "claim": "The writing desk keeps the original for a provisional palette trial.",
+          "spans": [
+            {
+              "document": "trade-en-13-b",
+              "start": 0,
+              "end": 68,
+              "sha256": "39f957be3ff1d88a28c5934615334cdfcb65998eb3c9055a5ee98c78ed49ca83"
+            }
+          ]
+        }
+      ],
+      "equivalent": {}
+    },
+    "trade-en-14": {
+      "capacity_class": "tradeoff",
+      "scenario": "equivalent",
+      "required": [
+        "trade-en-14-a",
+        "trade-en-14-b"
+      ],
+      "facts": [
+        {
+          "claim": "A press leaf may be up to twenty centimetres long.",
+          "spans": [
+            {
+              "document": "trade-en-14-a",
+              "start": 0,
+              "end": 50,
+              "sha256": "f8b2d6eb71229524948ea60e48939bb7934f68c1056cb231a0b021c5a8e7865c"
+            }
+          ]
+        },
+        {
+          "claim": "For a press leaf, put the number on the reverse.",
+          "spans": [
+            {
+              "document": "trade-en-14-b",
+              "start": 0,
+              "end": 48,
+              "sha256": "61636e38f31eaa0cbc5f46e450b8b7b1c65620d38ec3a550c6c3c9afcd6d4898"
+            }
+          ]
+        }
+      ],
+      "equivalent": {
+        "trade-en-14-a": [
+          "trade-en-14-x"
+        ]
+      }
+    },
+    "trade-en-15": {
+      "capacity_class": "all_fit",
+      "scenario": "joint",
+      "required": [
+        "trade-en-15-a",
+        "trade-en-15-b"
+      ],
+      "facts": [
+        {
+          "claim": "Leave a sample envelope at the low counter.",
+          "spans": [
+            {
+              "document": "trade-en-15-a",
+              "start": 0,
+              "end": 43,
+              "sha256": "9594e2a84bce9f9f92968ad42d402be51c29919437fb54ac1d004f5cf878aabb"
+            }
+          ]
+        },
+        {
+          "claim": "Put a dot beside the sample envelope number.",
+          "spans": [
+            {
+              "document": "trade-en-15-b",
+              "start": 0,
+              "end": 44,
+              "sha256": "094d8c4e06641b230c5a8028e423d80f862749706b1cb1f37e2f5548a1ab898e"
+            }
+          ]
+        }
+      ],
+      "equivalent": {}
+    },
+    "trade-en-16": {
+      "capacity_class": "all_fit",
+      "scenario": "compare",
+      "required": [
+        "trade-en-16-a",
+        "trade-en-16-b"
+      ],
+      "facts": [
+        {
+          "claim": "The spring gear display edition uses a white stand.",
+          "spans": [
+            {
+              "document": "trade-en-16-a",
+              "start": 0,
+              "end": 51,
+              "sha256": "e7ccecf975cb8f196c5d4759640a1ee315cf5f93124e5b354ebf9faafeeabbed"
+            }
+          ]
+        },
+        {
+          "claim": "The autumn gear display edition uses a blue stand.",
+          "spans": [
+            {
+              "document": "trade-en-16-b",
+              "start": 0,
+              "end": 50,
+              "sha256": "859bf46e68da171a2becbb90aff6f03bf2db24236b4e3e67e10843388cdab1dd"
+            }
+          ]
+        }
+      ],
+      "equivalent": {}
+    },
+    "trade-en-17": {
+      "capacity_class": "too_small",
+      "scenario": "joint",
+      "required": [
+        "trade-en-17-a",
+        "trade-en-17-b"
+      ],
+      "facts": [
+        {
+          "claim": "For felt layout, the straight brass ruler is mandatory.",
+          "spans": [
+            {
+              "document": "trade-en-17-a",
+              "start": 0,
+              "end": 55,
+              "sha256": "fc7951de4cf2d17126ccdbbc1091e0fc119a62fcbdd8f512d67705de6d93bf89"
+            }
+          ]
+        },
+        {
+          "claim": "For felt layout, use the second Thursday release calendar.",
+          "spans": [
+            {
+              "document": "trade-en-17-b",
+              "start": 0,
+              "end": 58,
+              "sha256": "37d51e0db7bae99a0e6a580453d4b9b009e3affe1027d18473a81f3efd345476"
+            }
+          ]
+        }
+      ],
+      "equivalent": {}
+    },
+    "trade-en-18": {
+      "capacity_class": "tradeoff",
+      "scenario": "conflict",
+      "required": [
+        "trade-en-18-a",
+        "trade-en-18-b"
+      ],
+      "facts": [
+        {
+          "claim": "A mosaic intake bench card directs chipped pieces to the wide basket.",
+          "spans": [
+            {
+              "document": "trade-en-18-a",
+              "start": 0,
+              "end": 69,
+              "sha256": "e1edc9b4cb1392c9d826ce953fcce202f15c2f85593e1fdc2258c27c3222af95"
+            }
+          ]
+        },
+        {
+          "claim": "A current mosaic intake note reserves the wide basket for intact pieces only.",
+          "spans": [
+            {
+              "document": "trade-en-18-b",
+              "start": 0,
+              "end": 77,
+              "sha256": "45c5ae566f692d19ab3a71c1e3133b1e0097de78eacc0a3e6293f4e3034181b1"
+            }
+          ]
+        }
+      ],
+      "equivalent": {}
+    },
+    "trade-en-19": {
+      "capacity_class": "insufficient",
+      "scenario": "unknown",
+      "required": [],
+      "facts": [],
+      "equivalent": {}
+    },
+    "trade-en-20": {
+      "capacity_class": "insufficient",
+      "scenario": "unknown",
+      "required": [],
+      "facts": [],
+      "equivalent": {}
+    },
+    "trade-zh-01": {
+      "capacity_class": "tradeoff",
+      "scenario": "joint",
+      "required": [
+        "trade-zh-01-a",
+        "trade-zh-01-b"
+      ],
+      "facts": [
+        {
+          "claim": "霜桥过胶账的加急样张在午休前十五分钟交接。",
+          "spans": [
+            {
+              "document": "trade-zh-01-a",
+              "start": 0,
+              "end": 63,
+              "sha256": "2f0ce6e85cafed6323891696092eed64f93e4051dd4310119205140361dcf699"
+            }
+          ]
+        },
+        {
+          "claim": "霜桥过胶账的加急样张应在右边写「快」。",
+          "spans": [
+            {
+              "document": "trade-zh-01-b",
+              "start": 0,
+              "end": 57,
+              "sha256": "27ec2133fadbf004bd6e489d676b119c0fbc30110c94cf574121662e1c2997aa"
+            }
+          ]
+        }
+      ],
+      "equivalent": {}
+    },
+    "trade-zh-02": {
+      "capacity_class": "tradeoff",
+      "scenario": "compare",
+      "required": [
+        "trade-zh-02-a",
+        "trade-zh-02-b"
+      ],
+      "facts": [
+        {
+          "claim": "云汀砖样排架春版的碎角样本放在矮木架。",
+          "spans": [
+            {
+              "document": "trade-zh-02-a",
+              "start": 0,
+              "end": 57,
+              "sha256": "4925383f7d5728de2d520b94a1cb629366127e8c347138386e9664063f8b3782"
+            }
+          ]
+        },
+        {
+          "claim": "云汀砖样排架秋版的碎角样本放在灰铁架。",
+          "spans": [
+            {
+              "document": "trade-zh-02-b",
+              "start": 0,
+              "end": 57,
+              "sha256": "9b213fd6cc87e968952f1e9d76d85856d91b1bd2bddb214e387f7e6e463d6398"
+            }
+          ]
+        }
+      ],
+      "equivalent": {}
+    },
+    "trade-zh-03": {
+      "capacity_class": "tradeoff",
+      "scenario": "conflict",
+      "required": [
+        "trade-zh-03-a",
+        "trade-zh-03-b"
+      ],
+      "facts": [
+        {
+          "claim": "澄谷验花签当期操作卡规定褪色签计入总数。",
+          "spans": [
+            {
+              "document": "trade-zh-03-a",
+              "start": 0,
+              "end": 60,
+              "sha256": "2c8e04cab180dd6d9315bae5c3941414a191fe3e754ef34a703c83bdc5c7add0"
+            }
+          ]
+        },
+        {
+          "claim": "澄谷验花签现行台账规定褪色签不计入总数。",
+          "spans": [
+            {
+              "document": "trade-zh-03-b",
+              "start": 0,
+              "end": 60,
+              "sha256": "a3f0169ebd9214becacaaf00be17d31aeb8fbaa41f6addaea6852e2591dbf94f"
+            }
+          ]
+        }
+      ],
+      "equivalent": {}
+    },
+    "trade-zh-04": {
+      "capacity_class": "tradeoff",
+      "scenario": "joint",
+      "required": [
+        "trade-zh-04-a",
+        "trade-zh-04-b"
+      ],
+      "facts": [
+        {
+          "claim": "岩鹭托盘当班的空盘编码须由北窗值班员核对。",
+          "spans": [
+            {
+              "document": "trade-zh-04-a",
+              "start": 0,
+              "end": 63,
+              "sha256": "3edb79e1a0dac40e87242ca8660a579ed0f8107367571c4509ed35a6be5c4bd1"
+            }
+          ]
+        },
+        {
+          "claim": "岩鹭托盘当班的空盘归还至院内黄格。",
+          "spans": [
+            {
+              "document": "trade-zh-04-b",
+              "start": 0,
+              "end": 51,
+              "sha256": "5df4dba3d992688f4584d0e2265c40e4e104b8b9d902e70ab41f47178a71ed9e"
+            }
+          ]
+        }
+      ],
+      "equivalent": {}
+    },
+    "trade-zh-05": {
+      "capacity_class": "tradeoff",
+      "scenario": "equivalent",
+      "required": [
+        "trade-zh-05-a",
+        "trade-zh-05-b"
+      ],
+      "facts": [
+        {
+          "claim": "栗舟标本夹最多可夹六张。",
+          "spans": [
+            {
+              "document": "trade-zh-05-a",
+              "start": 0,
+              "end": 36,
+              "sha256": "9863ff2ee9855d6f9befc6b55368bbf7fedf4b0d4f62229e2b4d9bfc39c909a2"
+            }
+          ]
+        },
+        {
+          "claim": "栗舟标本夹的编号写在内页左面。",
+          "spans": [
+            {
+              "document": "trade-zh-05-b",
+              "start": 0,
+              "end": 45,
+              "sha256": "984c89c8c9e4ed694f9c98ac1f81950d95665c62c9660775d48cf9d3574b7702"
+            }
+          ]
+        }
+      ],
+      "equivalent": {
+        "trade-zh-05-a": [
+          "trade-zh-05-x"
+        ]
+      }
+    },
+    "trade-zh-06": {
+      "capacity_class": "tradeoff",
+      "scenario": "compare",
+      "required": [
+        "trade-zh-06-a",
+        "trade-zh-06-b"
+      ],
+      "facts": [
+        {
+          "claim": "浅栖印垫筛选春版要求十点前领取印垫。",
+          "spans": [
+            {
+              "document": "trade-zh-06-a",
+              "start": 0,
+              "end": 54,
+              "sha256": "9bd92f04aaa7e323c2cc51adeb71e808f79f00367d94c8b29e2a5190ed26ae61"
+            }
+          ]
+        },
+        {
+          "claim": "浅栖印垫筛选秋版要求十一点后领取印垫。",
+          "spans": [
+            {
+              "document": "trade-zh-06-b",
+              "start": 0,
+              "end": 57,
+              "sha256": "40ccabc4f4c99afbdb779f16ecde0f7bb8794ee54d385a3d2e076e2fbbe32109"
+            }
+          ]
+        }
+      ],
+      "equivalent": {}
+    },
+    "trade-zh-07": {
+      "capacity_class": "tradeoff",
+      "scenario": "conflict",
+      "required": [
+        "trade-zh-07-a",
+        "trade-zh-07-b"
+      ],
+      "facts": [
+        {
+          "claim": "雾橙刻纹订正的现行卡片允许皱纹纸订正。",
+          "spans": [
+            {
+              "document": "trade-zh-07-a",
+              "start": 0,
+              "end": 57,
+              "sha256": "439b8a011431e629b042ff71565fd46130c9ffbc112558687af61ebcf747a8ac"
+            }
+          ]
+        },
+        {
+          "claim": "雾橙刻纹订正的现行清单禁止皱纹纸订正。",
+          "spans": [
+            {
+              "document": "trade-zh-07-b",
+              "start": 0,
+              "end": 57,
+              "sha256": "96ea5f69e10cb162857d48c98390e9064e550e5ad0d7b56badcd1a7256bfb2a9"
+            }
+          ]
+        }
+      ],
+      "equivalent": {}
+    },
+    "trade-zh-08": {
+      "capacity_class": "tradeoff",
+      "scenario": "joint",
+      "required": [
+        "trade-zh-08-a",
+        "trade-zh-08-b"
+      ],
+      "facts": [
+        {
+          "claim": "鸣岬光片送样时，染色片使用厚牛皮袋。",
+          "spans": [
+            {
+              "document": "trade-zh-08-a",
+              "start": 0,
+              "end": 54,
+              "sha256": "fdcaac46b6b2df3a171c9c8f0b45cae6aa9c2325f585e650a4193ef7a5186a6c"
+            }
+          ]
+        },
+        {
+          "claim": "鸣岬光片送样时，染色片交至东侧第二窗。",
+          "spans": [
+            {
+              "document": "trade-zh-08-b",
+              "start": 0,
+              "end": 57,
+              "sha256": "26502707b9fa1f4af6bdeebe3f1d428d89e308423db2af2cda249cc735a9e694"
+            }
+          ]
+        }
+      ],
+      "equivalent": {}
+    },
+    "trade-zh-09": {
+      "capacity_class": "tradeoff",
+      "scenario": "equivalent",
+      "required": [
+        "trade-zh-09-a",
+        "trade-zh-09-b"
+      ],
+      "facts": [
+        {
+          "claim": "玄杉陶钮登记的哑光钮每袋收四枚。",
+          "spans": [
+            {
+              "document": "trade-zh-09-a",
+              "start": 0,
+              "end": 48,
+              "sha256": "3cd4d05e73539c7d5f9399949d74e0aa3b2202d4c022ad0754e63a9f23056c4e"
+            }
+          ]
+        },
+        {
+          "claim": "玄杉陶钮登记的哑光钮退回时贴白色圆点。",
+          "spans": [
+            {
+              "document": "trade-zh-09-b",
+              "start": 0,
+              "end": 57,
+              "sha256": "9cb336b149734673cc330c75df2f0ae733e5c276278a5feb19f5d72273fd49c3"
+            }
+          ]
+        }
+      ],
+      "equivalent": {
+        "trade-zh-09-a": [
+          "trade-zh-09-x"
+        ]
+      }
+    },
+    "trade-zh-10": {
+      "capacity_class": "tradeoff",
+      "scenario": "joint",
+      "required": [
+        "trade-zh-10-a",
+        "trade-zh-10-b"
+      ],
+      "facts": [
+        {
+          "claim": "澜湾纸伞补签在每周三的闭馆前处理。",
+          "spans": [
+            {
+              "document": "trade-zh-10-a",
+              "start": 0,
+              "end": 51,
+              "sha256": "08efb0420ce16bb53d3786a0396c29f0da52b15e2ad9954bbc7c47fe134ff78a"
+            }
+          ]
+        },
+        {
+          "claim": "澜湾纸伞补签内填写经手人姓氏和原签序号。",
+          "spans": [
+            {
+              "document": "trade-zh-10-b",
+              "start": 0,
+              "end": 60,
+              "sha256": "52db88a0db125cc11c6ed4779b500bb2a90b50d0050baa8a85f2d5d3752ddfd2"
+            }
+          ]
+        }
+      ],
+      "equivalent": {}
+    },
+    "trade-zh-11": {
+      "capacity_class": "tradeoff",
+      "scenario": "compare",
+      "required": [
+        "trade-zh-11-a",
+        "trade-zh-11-b"
+      ],
+      "facts": [
+        {
+          "claim": "紫涧量勺排查春版从下午两点开始重复测量。",
+          "spans": [
+            {
+              "document": "trade-zh-11-a",
+              "start": 0,
+              "end": 60,
+              "sha256": "a5417523ce8e804750b5c083833fa405961ee5425847f991b5795bc624c73d86"
+            }
+          ]
+        },
+        {
+          "claim": "紫涧量勺排查秋版从下午三点开始重复测量。",
+          "spans": [
+            {
+              "document": "trade-zh-11-b",
+              "start": 0,
+              "end": 60,
+              "sha256": "34e2e8b08be248ea9f0c484364b0a03cf6e8b3d3984d3b6184980462f301398a"
+            }
+          ]
+        }
+      ],
+      "equivalent": {}
+    },
+    "trade-zh-12": {
+      "capacity_class": "tradeoff",
+      "scenario": "conflict",
+      "required": [
+        "trade-zh-12-a",
+        "trade-zh-12-b"
+      ],
+      "facts": [
+        {
+          "claim": "青汀刻度夹现行桌卡允许在边缘刻痕处上夹。",
+          "spans": [
+            {
+              "document": "trade-zh-12-a",
+              "start": 0,
+              "end": 60,
+              "sha256": "1a6436d2fd3df93d5b88ead7b2f0e2bb39bcca032bfa1585114bea776562ec38"
+            }
+          ]
+        },
+        {
+          "claim": "青汀刻度夹现行操作单要求避开边缘刻痕。",
+          "spans": [
+            {
+              "document": "trade-zh-12-b",
+              "start": 0,
+              "end": 57,
+              "sha256": "f3d7a1f35e10df7e9b8a3501a99f226a3e6e16a0f229bebf12db7637ba789df8"
+            }
+          ]
+        }
+      ],
+      "equivalent": {}
+    },
+    "trade-zh-13": {
+      "capacity_class": "tradeoff",
+      "scenario": "joint",
+      "required": [
+        "trade-zh-13-a",
+        "trade-zh-13-b"
+      ],
+      "facts": [
+        {
+          "claim": "银鹿布头凭条的临时出库由材料员签字。",
+          "spans": [
+            {
+              "document": "trade-zh-13-a",
+              "start": 0,
+              "end": 54,
+              "sha256": "d3b4ddc7987520ebf62b3d238b7186d05bab8d76695f882aa6b65d4006d8775a"
+            }
+          ]
+        },
+        {
+          "claim": "银鹿布头凭条的临时出库原件交给西廊柜台。",
+          "spans": [
+            {
+              "document": "trade-zh-13-b",
+              "start": 0,
+              "end": 60,
+              "sha256": "721698273b33e38b56778198fda8ab9dbf7dade51eb0a9d0ecfc1d892abdaaeb"
+            }
+          ]
+        }
+      ],
+      "equivalent": {}
+    },
+    "trade-zh-14": {
+      "capacity_class": "tradeoff",
+      "scenario": "equivalent",
+      "required": [
+        "trade-zh-14-a",
+        "trade-zh-14-b"
+      ],
+      "facts": [
+        {
+          "claim": "墨浦信匣盘点时在空匣右前方画空圆。",
+          "spans": [
+            {
+              "document": "trade-zh-14-a",
+              "start": 0,
+              "end": 51,
+              "sha256": "762285ba4dc09d19e14be2bc06c8877308a1575dc336ddd2713173dc780612a9"
+            }
+          ]
+        },
+        {
+          "claim": "墨浦信匣盘点的照片存入当日的蓝色档袋。",
+          "spans": [
+            {
+              "document": "trade-zh-14-b",
+              "start": 0,
+              "end": 57,
+              "sha256": "678731a8f981823d7601f6c6df7a1e972d87c865bb0a857047ffce1c1dffa1c0"
+            }
+          ]
+        }
+      ],
+      "equivalent": {
+        "trade-zh-14-a": [
+          "trade-zh-14-x"
+        ]
+      }
+    },
+    "trade-zh-15": {
+      "capacity_class": "all_fit",
+      "scenario": "joint",
+      "required": [
+        "trade-zh-15-a",
+        "trade-zh-15-b"
+      ],
+      "facts": [
+        {
+          "claim": "苔谷刻纸批次使用三角记号标记复件。",
+          "spans": [
+            {
+              "document": "trade-zh-15-a",
+              "start": 0,
+              "end": 51,
+              "sha256": "ae6a370ed05de112c76fd4541374bcb7909308e93a65e4e4f19ad712e2da0629"
+            }
+          ]
+        },
+        {
+          "claim": "苔谷刻纸批次的复件交给当日台账员。",
+          "spans": [
+            {
+              "document": "trade-zh-15-b",
+              "start": 0,
+              "end": 51,
+              "sha256": "113d00d62b8de7ed218741bf7c9c2e9063d395fc8b5ccf20ce12715fddec7a50"
+            }
+          ]
+        }
+      ],
+      "equivalent": {}
+    },
+    "trade-zh-16": {
+      "capacity_class": "all_fit",
+      "scenario": "compare",
+      "required": [
+        "trade-zh-16-a",
+        "trade-zh-16-b"
+      ],
+      "facts": [
+        {
+          "claim": "栗港绘轴归位春版使用白色绑带。",
+          "spans": [
+            {
+              "document": "trade-zh-16-a",
+              "start": 0,
+              "end": 45,
+              "sha256": "f6e44ac5b03164000deaed0476df082c602d16655db934d21ee1dd2059f71164"
+            }
+          ]
+        },
+        {
+          "claim": "栗港绘轴归位秋版使用灰色绑带。",
+          "spans": [
+            {
+              "document": "trade-zh-16-b",
+              "start": 0,
+              "end": 45,
+              "sha256": "1eb417c2fe406f6ca22d598657dd54d46e71525c8b696ee779e3a2d00562f465"
+            }
+          ]
+        }
+      ],
+      "equivalent": {}
+    },
+    "trade-zh-17": {
+      "capacity_class": "too_small",
+      "scenario": "joint",
+      "required": [
+        "trade-zh-17-a",
+        "trade-zh-17-b"
+      ],
+      "facts": [
+        {
+          "claim": "杉洲拼片寄存使用厚衬纸作隔纸。",
+          "spans": [
+            {
+              "document": "trade-zh-17-a",
+              "start": 0,
+              "end": 45,
+              "sha256": "0e71af2a088d1737e1412b34905a1f80111f79fe2bf04338311c02738c7aa64b"
+            }
+          ]
+        },
+        {
+          "claim": "杉洲拼片寄存在第二间档室复核。",
+          "spans": [
+            {
+              "document": "trade-zh-17-b",
+              "start": 0,
+              "end": 45,
+              "sha256": "67fbacb871426bcb3ae247a2f5d9c329ccdfe87910ab1542a9966fdc3d364feb"
+            }
+          ]
+        }
+      ],
+      "equivalent": {}
+    },
+    "trade-zh-18": {
+      "capacity_class": "tradeoff",
+      "scenario": "conflict",
+      "required": [
+        "trade-zh-18-a",
+        "trade-zh-18-b"
+      ],
+      "facts": [
+        {
+          "claim": "斜野练习牌借还的现行通知允许助手代办替换登记。",
+          "spans": [
+            {
+              "document": "trade-zh-18-a",
+              "start": 0,
+              "end": 69,
+              "sha256": "e720abfa9f3ec68e013e7471b8a0be259b05c63d97bb1edf4c9c8d162a698e7a"
+            }
+          ]
+        },
+        {
+          "claim": "斜野练习牌借还的现行册页要求本人办理替换登记。",
+          "spans": [
+            {
+              "document": "trade-zh-18-b",
+              "start": 0,
+              "end": 69,
+              "sha256": "36d024ac1269d790e9df82d23abb5ed776748d66124bdee5e2529917c57be817"
+            }
+          ]
+        }
+      ],
+      "equivalent": {}
+    },
+    "trade-zh-19": {
+      "capacity_class": "insufficient",
+      "scenario": "unknown",
+      "required": [],
+      "facts": [],
+      "equivalent": {}
+    },
+    "trade-zh-20": {
+      "capacity_class": "insufficient",
+      "scenario": "unknown",
+      "required": [],
+      "facts": [],
+      "equivalent": {}
+    }
+  },
+  "equivalent_spans": {
+    "trade-en-05": {
+      "trade-en-05-a": [
+        {
+          "document": "trade-en-05-x",
+          "start": 0,
+          "end": 68,
+          "sha256": "1bb484c04175715aa2e3c9e2bbff946f3a049df09b76d705838d85bd2db1de65"
+        }
+      ]
+    },
+    "trade-en-09": {
+      "trade-en-09-a": [
+        {
+          "document": "trade-en-09-x",
+          "start": 0,
+          "end": 56,
+          "sha256": "2ffd2a96d72a24a89c669d8e0815fe7b907a708f65c7f1c7578c5c1f2b0fb1c0"
+        }
+      ]
+    },
+    "trade-en-14": {
+      "trade-en-14-a": [
+        {
+          "document": "trade-en-14-x",
+          "start": 0,
+          "end": 44,
+          "sha256": "e475949ecf7d8d40a4b7dc5e7b188f3ab08e17955d423f840423226133d75f41"
+        }
+      ]
+    },
+    "trade-zh-05": {
+      "trade-zh-05-a": [
+        {
+          "document": "trade-zh-05-x",
+          "start": 0,
+          "end": 39,
+          "sha256": "76c59ed33f94b1dd533b408433d352eafbb1f0628b89933b380832916646e2c1"
+        }
+      ]
+    },
+    "trade-zh-09": {
+      "trade-zh-09-a": [
+        {
+          "document": "trade-zh-09-x",
+          "start": 0,
+          "end": 48,
+          "sha256": "e35c16dea986f0d90fbb8aed283af8739e3e68025fc9ec74dde56167e924b6f1"
+        }
+      ]
+    },
+    "trade-zh-14": {
+      "trade-zh-14-a": [
+        {
+          "document": "trade-zh-14-x",
+          "start": 0,
+          "end": 60,
+          "sha256": "838eee9b9242c3c4d78cae6288bdad07d8ab9ca668816565fe42ec82068c505e"
+        }
+      ]
+    }
+  }
+}

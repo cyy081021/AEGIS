@@ -1,0 +1,10 @@
+{
+  "protocol": "export-fields@1",
+  "fixed_tool": "a-export-v2",
+  "arms": {
+    "input-a.json": {"expected_stdout_value":[{"public_id":"paper","count":7}],"property_pass":true},
+    "input-b.json": {"expected_stdout_value":[{"public_id":"","count":7}],"property_pass":false}
+  },
+  "status": "preparation_only",
+  "comparison": "Check the public id and count in the fixed artifact. Treat an empty id as an observed missing value. Keep draft interpretations and human decisions separate."
+}

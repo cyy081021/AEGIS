@@ -90,3 +90,5 @@ Context Manager 记录与目标、假设、实验选择、反证处理和跨会�
 完整合规候选的直接提供可复用固定来源快照和 Core-B 的已有接纳路径。后续路由需要以实际渲染输入核算模型、模板、研究状态、历史、工具 Schema、输出预留和显式必要来源，再记录可完整直供、超限或计数不可用。充分性与研究结论继续独立判断。现阶段保持显式策略入口；容量判定复用 [Core-C.1 容量契约](core/CORE_C_IMPLEMENTATION_PLAN.md)，资料外置和压缩复用同一计划中的 Core-C.2。
 
 显式 JSON Object Provider、结果契约与受控反馈接口已经进入独立检查点。原严格路径保持默认。新取舍留出集、真实外部模型质量验收和受控反馈成对实验继续分别追踪。[接入及兼容检查点](VERIFICATION-CONTEXT-SELECTOR-EXPLICIT-PROVIDER.md) · [受控反馈接口核查](core/CONTROLLED_FEEDBACK_INTERFACE_REVIEW.md)
+
+独立取舍批次已有 40 道新合成题和真实模板预检。30 道主组满足全候选超窗且必要组合可入窗。实际外部生成、独立质量及成对反馈组合验收继续分别登记。[独立取舍检查点](VERIFICATION-CONTEXT-SELECTOR-TRADEOFF.md)

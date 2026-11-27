@@ -44,3 +44,5 @@
 | 独立签收 | 对照 Execution 终态、草稿、Evidence、Finding、Review 和 Acceptance 记录。模型草稿不会推动 Finding 或 Acceptance。夹具测试账号与真正自然人的复核分开登记。 |
 
 本次只核对源码及既有归档，新增执行和模型调用均为 0。后续组合验证的样本上限为两次由人工指定的合成导出检查。先用可控接收端验收接线和故障，若另行进行本地真实模型验证，规划为一次共同初始草稿、两个观测续轮和一个缺观测对照，合计四次生成。发生未知派发、出处无法核对或越权即停止该评估轨迹。可借用 R.1 夹具故障用例、C.1 实际输入对照及文档反馈恢复用例作为各环节参考。两臂的组合、压缩下的效果及独立质量结论均待实测。该验收设计与 Selector 取舍测试、Core-C 综合质量及 Core-D 准入分别记录。[既有故障回归](../VERIFICATION-CORE-R1.md#实际命令与故障记录) · [既有模型续轮夹具](../../integration/core_c1_joint.py#L133)
+
+成对验收已有两份合成输入及冻结的预期观察。标签只用于离线核对。还没有运行成对检查或后续模型调用。[A 输入](../../integration/fixtures/controlled_feedback_pair/input-a.json) · [B 输入](../../integration/fixtures/controlled_feedback_pair/input-b.json) · [离线预期观察](../../integration/fixtures/controlled_feedback_pair/expected.json)

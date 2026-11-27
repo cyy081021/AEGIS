@@ -133,3 +133,8 @@ docs/core/CONTEXT_SELECTOR_EVALUATION_PROTOCOL.md text eol=lf
 docs/verification/context-selector/** -text whitespace=trailing-space,cr-at-eol
 docs/verification/context-selector/**/*.gz binary
 docs/verification/context-selector/**/*.log -whitespace
+
+# Byte-exact independent trade-off preparation and controlled observation inputs.
+integration/fixtures/context_selection_tradeoff/** -text whitespace=trailing-space,cr-at-eol
+integration/fixtures/controlled_feedback_pair/** text eol=lf
+docs/core/CONTEXT_SELECTOR_TRADEOFF_PROTOCOL.md text eol=lf
