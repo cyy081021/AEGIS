@@ -4,6 +4,19 @@
 
 OpenAI Chat Completions 返回 `gpt-6.2-sol`，实际请求使用 `reasoning_effort: "high"`、JSON Object 及 8,192 个含推理的生成 Token 上限。原应用保留 700 Token 的本地输出预留和全部业务字段限制。Flash 基线禁用思考，供应商生成上限为 700 Token。本次改变了模型、推理档位和供应商生成参数。OpenAI 接入限于评测桥，常驻服务及生产默认策略保持原记录。[模型规格](https://developers.openai.com/api/docs/models/gpt-6.2-sol) · [批次配置和实际派发记录](verification/context-selector/security-devset-openai-sol-high/live/run.json)
 
+## 剔除首发无回执后的同题对照
+
+SEC-05 的 Sol 首发无供应商回执，已从两组的配对统计中同时剔除。它的单次重派单独归档。SEC-08 的 Flash 首发有正式回执，应用拒收仍计入交付失败。
+
+| 指标 | DeepSeek Flash | GPT-6.2 Sol High |
+| --- | --- | --- |
+| Selector 充分性标签符合金标 | 11/15 | 15/15 |
+| 完整必要证据实际送达 | 13/14 | 13/14 |
+| 必要事实的原文支持实际送达 | 38/42 | 41/42 |
+| 主 Agent 答复语义完整（双方都产出答复的 14 题） | 9/14 | 12/14 |
+
+证据组合仍按既有规则将 SEC-16 记为 N/A。回答配对只覆盖两组都产生了主 Agent 答复的 14 题，SEC-08 的交付失败仍保留在上表的证据指标中。下方冻结主批次统计继续保留。
+
 ## 主批次对照
 
 | 指标 | DeepSeek Flash | GPT-6.2 Sol High |
