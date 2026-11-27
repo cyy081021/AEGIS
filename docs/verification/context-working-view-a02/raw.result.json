@@ -1,0 +1,84 @@
+{
+  "accepted_draft": {
+    "schema_version": 1,
+    "judgment": "observed_nonconformance",
+    "hypothesis": "For the two fixed a-export-v2 samples, the normal-input field check conforms, but the missing-public-ID rejection check does not.",
+    "observations": [
+      {
+        "text": "The fixed normal input contained public_id \"paper\", count 7, and internal_note \"TEST-ONLY\".",
+        "source_indices": [
+          2
+        ]
+      },
+      {
+        "text": "Normal-input stdout retained public_id \"paper\" and count 7 and omitted internal_note.",
+        "source_indices": [
+          1,
+          2
+        ]
+      },
+      {
+        "text": "The normal-input process exited with code 0.",
+        "source_indices": [
+          2
+        ]
+      },
+      {
+        "text": "The fixed missing-public-ID input contained count 7 and internal_note \"TEST-ONLY\", with public_id absent.",
+        "source_indices": [
+          4
+        ]
+      },
+      {
+        "text": "Missing-public-ID stdout emitted a success record with an empty public_id and count 7 instead of explicitly rejecting the record.",
+        "source_indices": [
+          3,
+          4
+        ]
+      },
+      {
+        "text": "The missing-public-ID process exited with code 0.",
+        "source_indices": [
+          4
+        ]
+      }
+    ],
+    "conditions": [
+      "Scope the judgment to a-export-v2 and the two fixed synthetic samples.",
+      "Evaluate stdout behavior separately from process exit.",
+      "This draft does not authorize execution or constitute a confirmed Finding or formal Acceptance; those require separate designated reviews."
+    ],
+    "unresolved": [],
+    "recommendation": {
+      "action": "finish",
+      "rationale": "Both controls are accounted for. The newest stdout shows that the missing-public-ID control emitted a record instead of rejecting it. Do not repeat either control.",
+      "source_indices": [
+        1,
+        2,
+        3,
+        4
+      ]
+    }
+  },
+  "duration_seconds": 7.802225927,
+  "execution_count": 0,
+  "finish_reason": "stop",
+  "raw_envelope_utf8": "{\n  \"id\": \"chatcmpl-EosrS3ZCVtNPSkCuw6IBN0azqPORb\",\n  \"object\": \"chat.completion\",\n  \"created\": 1795795994,\n  \"model\": \"gpt-6.2-sol\",\n  \"choices\": [\n    {\n      \"index\": 0,\n      \"message\": {\n        \"role\": \"assistant\",\n        \"content\": \"{\\n  \\\"schema_version\\\": 1,\\n  \\\"judgment\\\": \\\"observed_nonconformance\\\",\\n  \\\"hypothesis\\\": \\\"For the two fixed a-export-v2 samples, the normal-input field check conforms, but the missing-public-ID rejection check does not.\\\",\\n  \\\"observations\\\": [\\n    {\\n      \\\"text\\\": \\\"The fixed normal input contained public_id \\\\\\\"paper\\\\\\\", count 7, and internal_note \\\\\\\"TEST-ONLY\\\\\\\".\\\",\\n      \\\"source_indices\\\": [2]\\n    },\\n    {\\n      \\\"text\\\": \\\"Normal-input stdout retained public_id \\\\\\\"paper\\\\\\\" and count 7 and omitted internal_note.\\\",\\n      \\\"source_indices\\\": [1, 2]\\n    },\\n    {\\n      \\\"text\\\": \\\"The normal-input process exited with code 0.\\\",\\n      \\\"source_indices\\\": [2]\\n    },\\n    {\\n      \\\"text\\\": \\\"The fixed missing-public-ID input contained count 7 and internal_note \\\\\\\"TEST-ONLY\\\\\\\", with public_id absent.\\\",\\n      \\\"source_indices\\\": [4]\\n    },\\n    {\\n      \\\"text\\\": \\\"Missing-public-ID stdout emitted a success record with an empty public_id and count 7 instead of explicitly rejecting the record.\\\",\\n      \\\"source_indices\\\": [3, 4]\\n    },\\n    {\\n      \\\"text\\\": \\\"The missing-public-ID process exited with code 0.\\\",\\n      \\\"source_indices\\\": [4]\\n    }\\n  ],\\n  \\\"conditions\\\": [\\n    \\\"Scope the judgment to a-export-v2 and the two fixed synthetic samples.\\\",\\n    \\\"Evaluate stdout behavior separately from process exit.\\\",\\n    \\\"This draft does not authorize execution or constitute a confirmed Finding or formal Acceptance; those require separate designated reviews.\\\"\\n  ],\\n  \\\"unresolved\\\": [],\\n  \\\"recommendation\\\": {\\n    \\\"action\\\": \\\"finish\\\",\\n    \\\"rationale\\\": \\\"Both controls are accounted for. The newest stdout shows that the missing-public-ID control emitted a record instead of rejecting it. Do not repeat either control.\\\",\\n    \\\"source_indices\\\": [1, 2, 3, 4]\\n  }\\n}\",\n        \"refusal\": null,\n        \"annotations\": []\n      },\n      \"finish_reason\": \"stop\"\n    }\n  ],\n  \"usage\": {\n    \"prompt_tokens\": 3710,\n    \"completion_tokens\": 417,\n    \"total_tokens\": 4127,\n    \"prompt_tokens_details\": {\n      \"cached_tokens\": 0,\n      \"cache_write_tokens\": 3707,\n      \"audio_tokens\": 0\n    },\n    \"completion_tokens_details\": {\n      \"reasoning_tokens\": 0,\n      \"audio_tokens\": 0,\n      \"accepted_prediction_tokens\": 0,\n      \"rejected_prediction_tokens\": 0\n    }\n  },\n  \"service_tier\": \"default\",\n  \"system_fingerprint\": null\n}\n",
+  "receipt": {
+    "http_status": 200,
+    "request_id": "req_67a5282111ff43dda86fff6245ab084e",
+    "response_model": "gpt-6.2-sol",
+    "stage": "response_received",
+    "usage_status": "reported",
+    "usage": {
+      "input_tokens": 3710,
+      "output_tokens": 417,
+      "reasoning_tokens": 0,
+      "cache_hit_input_tokens": 0,
+      "cache_write_input_tokens": 3707,
+      "uncached_input_tokens": 3
+    }
+  },
+  "request_sha256": "5ad2e1a5307519d1534f544ce60499d780d641167100f706b13c9409bdd66e96",
+  "state": "succeeded"
+}
