@@ -13,3 +13,9 @@ Set coverage.status to "partial" only when the current question has both support
 func selectionJSONObjectPrompt() string {
 	return selectionPrompt + selectionJSONObjectGuidanceV1
 }
+
+const selectionSufficiencyGuidanceV2 = `
+
+Question-scope examples (context-selection-sufficiency@2).
+Map each required part to covered or to a concrete missing prerequisite. A supported negative answer is sufficient. Only comparing two current rules? Opposite clauses are enough to establish disagreement. Only one side read? Record that clause and the missing comparison; do not claim a verified conflict. Asked which rule to follow? Without applicable precedence, record that gap. Asked both? Record the known disagreement and the unresolved action separately as partial. Add applicable precedence evidence? Cite it and update the action judgment. Differences across editions alone are not a same-scope conflict. Coverage does not authorize execution or decide final review.
+`

@@ -46,3 +46,7 @@
 ## 显式 JSON Object Provider
 
 现有调用继续使用严格 Schema。部署者可开启独立的 Selector JSON Object 协议，再由项目所有者通过 v2 Manifest 选择，创建时锁定协议及新 Profile 版本。接入配置、原始请求和转换回执的读取方式，以及旧数据升级记录见[显式 Provider 检查点](../VERIFICATION-CONTEXT-SELECTOR-EXPLICIT-PROVIDER.md)。
+
+## 充分性与版本化指导
+
+新 v2 清单使用公共政策 v4。显式 JSON Object Selector 使用 Profile 锁定版本 3 和充分性指导 v2，原 `context-selection@1` 仍适用。旧清单按原锁定值重建。合法 `partial` 的固定片段可继续绑定普通会话，覆盖说明可从原回执显式带入。详见[充分性语义及应用证据](../VERIFICATION-CONTEXT-SELECTOR-SUFFICIENCY.md)。

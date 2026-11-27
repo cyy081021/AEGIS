@@ -83,3 +83,7 @@ v0.8 负责定位出处审计导出的尾延迟。Core-A.2 的分开计时结果
 严格默认路由延续。已登记的显式 JSON Object 路由仅覆盖受信回环端点、固化的 Selector Profile 和已知顶层协议标记。旧 Schema 的 Unicode 限制与必填契约保持原样。待验证项包括真实外部 Provider 的原生模板和计量、独立取舍任务族质量，以及受控本地观察的端到端成对证据。反馈设计阶段继续使用人工授权的固定实验及独立人工判断。阶段测试约束与授权、完整性、失败恢复约束分别维护。[接入检查点](VERIFICATION-CONTEXT-SELECTOR-EXPLICIT-PROVIDER.md) · [结果契约决定](core/CONTEXT_SELECTOR_RESULT_CONTRACT_REVIEW.md)
 
 独立取舍批次已封存并完成本地预检。外部生成的候选批次为 Flash 40 次，上限 US$0.08。语义质量、自然人签收与受控反馈组合仍待实测。[冻结协议](core/CONTEXT_SELECTOR_TRADEOFF_PROTOCOL.md)
+
+## Selector 充分性与研究推进
+
+显式 JSON Object 的新版充分性指导已进入实际请求，结果契约和覆盖状态的消费规则维持既有边界。`partial` 的结构化缺口留在选择回执，续轮可显式提供说明。待验收新版真实模型的任务范围判定。受控反馈当前完成静态回执与状态夹具，未取得真实组合执行和模型转向证据。旧 31/36、Core-C 综合质量、Core-D 准入与延期长稳状态不变。[离线验收与有限对照准备](VERIFICATION-CONTEXT-SELECTOR-SUFFICIENCY.md)

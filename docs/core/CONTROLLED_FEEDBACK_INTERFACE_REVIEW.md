@@ -46,3 +46,24 @@
 本次只核对源码及既有归档，新增执行和模型调用均为 0。后续组合验证的样本上限为两次由人工指定的合成导出检查。先用可控接收端验收接线和故障，若另行进行本地真实模型验证，规划为一次共同初始草稿、两个观测续轮和一个缺观测对照，合计四次生成。发生未知派发、出处无法核对或越权即停止该评估轨迹。可借用 R.1 夹具故障用例、C.1 实际输入对照及文档反馈恢复用例作为各环节参考。两臂的组合、压缩下的效果及独立质量结论均待实测。该验收设计与 Selector 取舍测试、Core-C 综合质量及 Core-D 准入分别记录。[既有故障回归](../VERIFICATION-CORE-R1.md#实际命令与故障记录) · [既有模型续轮夹具](../../integration/core_c1_joint.py#L133)
 
 成对验收已有两份合成输入及冻结的预期观察。标签只用于离线核对。还没有运行成对检查或后续模型调用。[A 输入](../../integration/fixtures/controlled_feedback_pair/input-a.json) · [B 输入](../../integration/fixtures/controlled_feedback_pair/input-b.json) · [离线预期观察](../../integration/fixtures/controlled_feedback_pair/expected.json)
+
+## 充分性修订阶段的离线回执
+
+本节以 `341d01e8ea77afa507198c8a1e11844b07557c77` 为核查基线。已有接口可以闭合人工批准的固定检查、已登记观察和现有会话续轮。当前缺少的最小衔接是一份按实际标识关联前后轮次的可核对记录。首个验证把该记录留在本地验收产物。需要在界面展示时，可以评估从现有授权账本派生只读视图，并继续区分已检查、已固定、已送达和尚未确认。[固定成员解析](../../internal/contextmanager/fixed_v2_read.go#L137) · [续轮输入装配](../../internal/coreb/input.go#L14) · [既有收发核对](../../integration/core_c1_joint.py#L146)
+
+| 环节 | 离线夹具所关联的记录 |
+| --- | --- |
+| 目标和假设 | A、B 共用目标、初始假设和同一个续轮问题，保存前一 Invocation 标识。初始消息只说明如何核对固定样本。 |
+| 人工批准的能力与观察 | 固定 `a-export-v2` 和 `export-fields@1`。Execution 的 stdout 通过具体角色、序号和制品版本关联 Observation。记录半开字节范围、摘要和输入父项。样本中公开 ID 为空时，计数依然得到支持，且空 ID 反驳“此样本具有保留的非空公开 ID”。由于 B 的输入本来没有该字段，不能据此推断导出器丢失了已提供的字段。 |
+| 续轮确实收到什么 | 同项目固定快照绑定 stdout 和 Observation 正文，保留固定成员、引用序号和摘要。模拟接收端的请求字节和 Invocation 的有效消息独立保存并逐项核对。B 的反证必须从原始 stdout 可见，观察标签作为有出处的补充。 |
+| 日常推进与确认 | A 草稿可以建议在当前样本范围内结案，B 草稿可以将关注点转向输入字段完整性。没有观察的对照保留未知，并建议补充观察。其他样本的行为仍未决；若需新的固定对照，由人工按既有授权决定。建议属于离线判据，现有草稿仍只提交 `observations` 和 `limitations`。Finding 保持 `candidate`，Review、Acceptance 均为空，已配置的人工门保持 `waiting_review`。 |
+
+对已完成 Execution 在冻结前的中断，验收以原产物回执恢复；对已接纳但尚未派发的 Invocation，沿现有接纳记录恢复；已派发但未获得可确认终态的 Invocation 保持 `unknown`；丢失运行所有者的 Execution 保持 `interrupted`。后两种情况不重复执行，未取得已归档产物时不为下一轮补写观察。记录关联应使用实际项目和身份标识，不能以两个产物内容相同推断属于同一次执行。[运行恢复](../../internal/execution/manager.go#L303) · [会话恢复](../../internal/coreb/invoke.go#L39) · [人工门写入](../../internal/workflow/core_commands.go#L293) · [Finding 复核与目标验收入口](../../internal/research/store.go#L248)
+
+可执行的静态检查覆盖两臂、缺观察对照、四个恢复检查点和十项负例，负例包括外项目、执行错配、版本错配、请求摘要篡改、必要来源降为可选、反证错标、跳过具名复核或人工门，以及未知调用重复派发。数据使用合成标识和模拟的回执、草稿及状态。静态通过只证明这些离线记录可区分并核对，应用组合接线、实际重启与真实模型判断仍需另行验收。
+
+```sh
+python3 integration/fixtures/controlled_feedback_pair/verify.py
+```
+
+[离线回执与状态](../../integration/fixtures/controlled_feedback_pair/feedback_cases.json) · [校验器](../../integration/fixtures/controlled_feedback_pair/verify.py)

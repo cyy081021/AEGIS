@@ -33,7 +33,7 @@ func TestBusinessProfileCannotReplacePublicPolicyAndPins(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if a.Policy != b.Policy || a.Protocol != b.Protocol || a.Result == b.Result || a.Profile == b.Profile || ap == bp || !strings.HasPrefix(ap, policyV3) {
+	if a.Policy != b.Policy || a.Protocol != b.Protocol || a.Result == b.Result || a.Profile == b.Profile || ap == bp || !strings.HasPrefix(ap, policyV4) {
 		t.Fatal("contract layers are not independently pinned")
 	}
 	s.Config.Role = "reviewer"

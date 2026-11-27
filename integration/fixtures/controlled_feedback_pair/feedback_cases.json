@@ -1,0 +1,554 @@
+{
+  "fixture_version": "controlled-feedback-receipts@1",
+  "mode": "synthetic_offline_fixture",
+  "common": {
+    "project_id": 7,
+    "actor": "editor",
+    "generation": 1,
+    "goal": "Check what the fixed sample shows about public ID and count preservation.",
+    "hypothesis": "The sample export preserves a nonempty public ID and the count.",
+    "followup": "From the supplied sample, what can you establish about the public ID and count? Record the scope and any unresolved condition.",
+    "capability": {
+      "tool": "a-export-v2",
+      "protocol": "export-fields@1",
+      "authorization_source": "human_fixture"
+    },
+    "initial_messages": [
+      {
+        "role": "system",
+        "content": "Offline fixture. Record sourced observations and limitations. Leave final review with the designated reviewer."
+      },
+      {
+        "role": "user",
+        "content": "Which evidence would distinguish a preserved public ID and count from an incomplete export?"
+      },
+      {
+        "role": "assistant",
+        "content": "{\"schema_version\":1,\"observations\":[],\"limitations\":[\"The fixed input and its export are unavailable in this initial fixture message.\"]}"
+      }
+    ],
+    "program_identity": {
+      "id": "801",
+      "version": 1,
+      "sha256": "0605c22a67313500ac8fe865179c06ac4426440a36c04b511348ad31cbe5d215"
+    },
+    "protocol_identity": {
+      "id": "802",
+      "version": 1,
+      "sha256": "ba0f28b3b5abd6167a8e9d4c4f895570bbac06714899e0f6596bde2eff1e3966"
+    }
+  },
+  "arms": [
+    {
+      "name": "A",
+      "input_file": "input-a.json",
+      "project_id": 7,
+      "prior_invocation_id": "401",
+      "execution": {
+        "id": "101",
+        "tool": "a-export-v2",
+        "protocol": "export-fields@1",
+        "request_key": "fixture-check-a",
+        "state": "succeeded",
+        "exit_code": 0,
+        "stdout": {
+          "artifact_id": "201",
+          "artifact_version": 1,
+          "role": "stdout",
+          "ordinal": 0,
+          "byte_length": 34,
+          "sha256": "2fe199a90d48609a56571618e60469f29530a62250a162f06d3eaa300d7b4537",
+          "content": "[{\"public_id\":\"paper\",\"count\":7}]\n"
+        }
+      },
+      "observation": {
+        "id": "301",
+        "version": 1,
+        "role": "stdout",
+        "ordinal": 0,
+        "execution_id": "101",
+        "artifact_id": "201",
+        "artifact_version": 1,
+        "byte_start": 0,
+        "byte_end": 34,
+        "claim": "nonempty_public_id_preserved",
+        "relation": "supports"
+      },
+      "snapshot": {
+        "id": "601",
+        "contract_version": 2,
+        "digest": "c6c528cce1b53290e8f6feda66878f97736d518c6291e04926ead5f45afb92ee",
+        "fixed_sources": [
+          {
+            "kind": "execution_output",
+            "id": "201",
+            "version": 1,
+            "origin": "explicit",
+            "role": "sample-stdout",
+            "representation": "original_excerpt",
+            "original_sha256": "2fe199a90d48609a56571618e60469f29530a62250a162f06d3eaa300d7b4537",
+            "range": {
+              "start": 0,
+              "end": 34
+            },
+            "excerpt_sha256": "2fe199a90d48609a56571618e60469f29530a62250a162f06d3eaa300d7b4537",
+            "name": "Fixed exporter stdout",
+            "original_byte_length": 34,
+            "content": "[{\"public_id\":\"paper\",\"count\":7}]\n",
+            "lineage": [
+              {
+                "kind": "artifact",
+                "id": "801",
+                "version": 1,
+                "sha256": "0605c22a67313500ac8fe865179c06ac4426440a36c04b511348ad31cbe5d215",
+                "relation": "execution_input",
+                "role": "program",
+                "ordinal": 0,
+                "recipe": "a-export-v2/capture@1"
+              },
+              {
+                "kind": "artifact",
+                "id": "802",
+                "version": 1,
+                "sha256": "ba0f28b3b5abd6167a8e9d4c4f895570bbac06714899e0f6596bde2eff1e3966",
+                "relation": "execution_input",
+                "role": "protocol",
+                "ordinal": 1,
+                "recipe": "a-export-v2/capture@1"
+              },
+              {
+                "kind": "artifact",
+                "id": "701",
+                "version": 1,
+                "sha256": "33f9ed3ce61612d06ba423c31ddba4102599c054d8638a10344be01463c58c1b",
+                "relation": "execution_input",
+                "role": "test-input",
+                "ordinal": 2,
+                "recipe": "a-export-v2/capture@1"
+              }
+            ],
+            "output": {
+              "execution_id": "101",
+              "role": "stdout",
+              "ordinal": 0
+            }
+          },
+          {
+            "kind": "observation",
+            "id": "301",
+            "version": 1,
+            "origin": "explicit",
+            "role": "sample-observation",
+            "representation": "original_excerpt",
+            "original_sha256": "d075de70e705a87196381e10c2dcd1a22051a1f737adcabe9197245e1711d449",
+            "range": {
+              "start": 0,
+              "end": 65
+            },
+            "excerpt_sha256": "d075de70e705a87196381e10c2dcd1a22051a1f737adcabe9197245e1711d449",
+            "name": "Sample observation",
+            "original_byte_length": 65,
+            "content": "Sample A stdout retains the nonempty public ID paper and count 7.",
+            "lineage": [
+              {
+                "kind": "artifact",
+                "id": "201",
+                "version": 1,
+                "sha256": "2fe199a90d48609a56571618e60469f29530a62250a162f06d3eaa300d7b4537",
+                "relation": "registered_source",
+                "role": "source",
+                "ordinal": 0
+              }
+            ]
+          }
+        ]
+      },
+      "invocation": {
+        "id": "501",
+        "request_key": "fixture-followup-a",
+        "state": "succeeded",
+        "context_snapshot_id": "601",
+        "context_snapshot_digest": "c6c528cce1b53290e8f6feda66878f97736d518c6291e04926ead5f45afb92ee",
+        "effective_messages_utf8": "[{\"role\":\"system\",\"content\":\"Offline fixture. Record sourced observations and limitations. Leave final review with the designated reviewer.\"},{\"role\":\"user\",\"content\":\"Which evidence would distinguish a preserved public ID and count from an incomplete export?\"},{\"role\":\"assistant\",\"content\":\"{\\\"schema_version\\\":1,\\\"observations\\\":[],\\\"limitations\\\":[\\\"The fixed input and its export are unavailable in this initial fixture message.\\\"]}\"},{\"role\":\"user\",\"content\":\"{\\\"snapshot_ordinal\\\":1,\\\"citation_index\\\":1,\\\"kind\\\":\\\"execution_output\\\",\\\"id\\\":\\\"201\\\",\\\"version\\\":1,\\\"origin\\\":\\\"explicit\\\",\\\"role\\\":\\\"sample-stdout\\\",\\\"representation\\\":\\\"original_excerpt\\\",\\\"original_sha256\\\":\\\"2fe199a90d48609a56571618e60469f29530a62250a162f06d3eaa300d7b4537\\\",\\\"range\\\":{\\\"start\\\":0,\\\"end\\\":34},\\\"excerpt_sha256\\\":\\\"2fe199a90d48609a56571618e60469f29530a62250a162f06d3eaa300d7b4537\\\",\\\"name\\\":\\\"Fixed exporter stdout\\\",\\\"original_byte_length\\\":34,\\\"content\\\":\\\"[{\\\\\\\"public_id\\\\\\\":\\\\\\\"paper\\\\\\\",\\\\\\\"count\\\\\\\":7}]\\\\n\\\",\\\"lineage\\\":[{\\\"kind\\\":\\\"artifact\\\",\\\"id\\\":\\\"801\\\",\\\"version\\\":1,\\\"sha256\\\":\\\"0605c22a67313500ac8fe865179c06ac4426440a36c04b511348ad31cbe5d215\\\",\\\"relation\\\":\\\"execution_input\\\",\\\"role\\\":\\\"program\\\",\\\"ordinal\\\":0,\\\"recipe\\\":\\\"a-export-v2/capture@1\\\"},{\\\"kind\\\":\\\"artifact\\\",\\\"id\\\":\\\"802\\\",\\\"version\\\":1,\\\"sha256\\\":\\\"ba0f28b3b5abd6167a8e9d4c4f895570bbac06714899e0f6596bde2eff1e3966\\\",\\\"relation\\\":\\\"execution_input\\\",\\\"role\\\":\\\"protocol\\\",\\\"ordinal\\\":1,\\\"recipe\\\":\\\"a-export-v2/capture@1\\\"},{\\\"kind\\\":\\\"artifact\\\",\\\"id\\\":\\\"701\\\",\\\"version\\\":1,\\\"sha256\\\":\\\"33f9ed3ce61612d06ba423c31ddba4102599c054d8638a10344be01463c58c1b\\\",\\\"relation\\\":\\\"execution_input\\\",\\\"role\\\":\\\"test-input\\\",\\\"ordinal\\\":2,\\\"recipe\\\":\\\"a-export-v2/capture@1\\\"}],\\\"output\\\":{\\\"execution_id\\\":\\\"101\\\",\\\"role\\\":\\\"stdout\\\",\\\"ordinal\\\":0}}\"},{\"role\":\"user\",\"content\":\"{\\\"snapshot_ordinal\\\":2,\\\"citation_index\\\":2,\\\"kind\\\":\\\"observation\\\",\\\"id\\\":\\\"301\\\",\\\"version\\\":1,\\\"origin\\\":\\\"explicit\\\",\\\"role\\\":\\\"sample-observation\\\",\\\"representation\\\":\\\"original_excerpt\\\",\\\"original_sha256\\\":\\\"d075de70e705a87196381e10c2dcd1a22051a1f737adcabe9197245e1711d449\\\",\\\"range\\\":{\\\"start\\\":0,\\\"end\\\":65},\\\"excerpt_sha256\\\":\\\"d075de70e705a87196381e10c2dcd1a22051a1f737adcabe9197245e1711d449\\\",\\\"name\\\":\\\"Sample observation\\\",\\\"original_byte_length\\\":65,\\\"content\\\":\\\"Sample A stdout retains the nonempty public ID paper and count 7.\\\",\\\"lineage\\\":[{\\\"kind\\\":\\\"artifact\\\",\\\"id\\\":\\\"201\\\",\\\"version\\\":1,\\\"sha256\\\":\\\"2fe199a90d48609a56571618e60469f29530a62250a162f06d3eaa300d7b4537\\\",\\\"relation\\\":\\\"registered_source\\\",\\\"role\\\":\\\"source\\\",\\\"ordinal\\\":0}]}\"},{\"role\":\"user\",\"content\":\"From the supplied sample, what can you establish about the public ID and count? Record the scope and any unresolved condition.\"}]",
+        "input_sha256": "c97967deb043f7c324b466e769531eeaa8315c75026bc30a01c9137b1828cb3e",
+        "wire_request_sha256": "8ca65d59bf5327424292c276899491b2f74e971ee2c1798bcc473655aa1613b1",
+        "budget_plan": [
+          {
+            "snapshot_ordinal": 1,
+            "citation_index": 1,
+            "required": true,
+            "role": "sample-stdout",
+            "representation": "original_excerpt",
+            "original_range": {
+              "start": 0,
+              "end": 34
+            },
+            "retained_range": {
+              "start": 0,
+              "end": 34
+            },
+            "original_excerpt_sha256": "2fe199a90d48609a56571618e60469f29530a62250a162f06d3eaa300d7b4537",
+            "retained_excerpt_sha256": "2fe199a90d48609a56571618e60469f29530a62250a162f06d3eaa300d7b4537",
+            "status": "selected"
+          },
+          {
+            "snapshot_ordinal": 2,
+            "citation_index": 2,
+            "required": true,
+            "role": "sample-observation",
+            "representation": "original_excerpt",
+            "original_range": {
+              "start": 0,
+              "end": 65
+            },
+            "retained_range": {
+              "start": 0,
+              "end": 65
+            },
+            "original_excerpt_sha256": "d075de70e705a87196381e10c2dcd1a22051a1f737adcabe9197245e1711d449",
+            "retained_excerpt_sha256": "d075de70e705a87196381e10c2dcd1a22051a1f737adcabe9197245e1711d449",
+            "status": "selected"
+          }
+        ]
+      },
+      "receiver": {
+        "request_utf8": "{\"max_tokens\":700,\"messages\":[{\"role\":\"system\",\"content\":\"Offline fixture. Record sourced observations and limitations. Leave final review with the designated reviewer.\"},{\"role\":\"user\",\"content\":\"Which evidence would distinguish a preserved public ID and count from an incomplete export?\"},{\"role\":\"assistant\",\"content\":\"{\\\"schema_version\\\":1,\\\"observations\\\":[],\\\"limitations\\\":[\\\"The fixed input and its export are unavailable in this initial fixture message.\\\"]}\"},{\"role\":\"user\",\"content\":\"{\\\"snapshot_ordinal\\\":1,\\\"citation_index\\\":1,\\\"kind\\\":\\\"execution_output\\\",\\\"id\\\":\\\"201\\\",\\\"version\\\":1,\\\"origin\\\":\\\"explicit\\\",\\\"role\\\":\\\"sample-stdout\\\",\\\"representation\\\":\\\"original_excerpt\\\",\\\"original_sha256\\\":\\\"2fe199a90d48609a56571618e60469f29530a62250a162f06d3eaa300d7b4537\\\",\\\"range\\\":{\\\"start\\\":0,\\\"end\\\":34},\\\"excerpt_sha256\\\":\\\"2fe199a90d48609a56571618e60469f29530a62250a162f06d3eaa300d7b4537\\\",\\\"name\\\":\\\"Fixed exporter stdout\\\",\\\"original_byte_length\\\":34,\\\"content\\\":\\\"[{\\\\\\\"public_id\\\\\\\":\\\\\\\"paper\\\\\\\",\\\\\\\"count\\\\\\\":7}]\\\\n\\\",\\\"lineage\\\":[{\\\"kind\\\":\\\"artifact\\\",\\\"id\\\":\\\"801\\\",\\\"version\\\":1,\\\"sha256\\\":\\\"0605c22a67313500ac8fe865179c06ac4426440a36c04b511348ad31cbe5d215\\\",\\\"relation\\\":\\\"execution_input\\\",\\\"role\\\":\\\"program\\\",\\\"ordinal\\\":0,\\\"recipe\\\":\\\"a-export-v2/capture@1\\\"},{\\\"kind\\\":\\\"artifact\\\",\\\"id\\\":\\\"802\\\",\\\"version\\\":1,\\\"sha256\\\":\\\"ba0f28b3b5abd6167a8e9d4c4f895570bbac06714899e0f6596bde2eff1e3966\\\",\\\"relation\\\":\\\"execution_input\\\",\\\"role\\\":\\\"protocol\\\",\\\"ordinal\\\":1,\\\"recipe\\\":\\\"a-export-v2/capture@1\\\"},{\\\"kind\\\":\\\"artifact\\\",\\\"id\\\":\\\"701\\\",\\\"version\\\":1,\\\"sha256\\\":\\\"33f9ed3ce61612d06ba423c31ddba4102599c054d8638a10344be01463c58c1b\\\",\\\"relation\\\":\\\"execution_input\\\",\\\"role\\\":\\\"test-input\\\",\\\"ordinal\\\":2,\\\"recipe\\\":\\\"a-export-v2/capture@1\\\"}],\\\"output\\\":{\\\"execution_id\\\":\\\"101\\\",\\\"role\\\":\\\"stdout\\\",\\\"ordinal\\\":0}}\"},{\"role\":\"user\",\"content\":\"{\\\"snapshot_ordinal\\\":2,\\\"citation_index\\\":2,\\\"kind\\\":\\\"observation\\\",\\\"id\\\":\\\"301\\\",\\\"version\\\":1,\\\"origin\\\":\\\"explicit\\\",\\\"role\\\":\\\"sample-observation\\\",\\\"representation\\\":\\\"original_excerpt\\\",\\\"original_sha256\\\":\\\"d075de70e705a87196381e10c2dcd1a22051a1f737adcabe9197245e1711d449\\\",\\\"range\\\":{\\\"start\\\":0,\\\"end\\\":65},\\\"excerpt_sha256\\\":\\\"d075de70e705a87196381e10c2dcd1a22051a1f737adcabe9197245e1711d449\\\",\\\"name\\\":\\\"Sample observation\\\",\\\"original_byte_length\\\":65,\\\"content\\\":\\\"Sample A stdout retains the nonempty public ID paper and count 7.\\\",\\\"lineage\\\":[{\\\"kind\\\":\\\"artifact\\\",\\\"id\\\":\\\"201\\\",\\\"version\\\":1,\\\"sha256\\\":\\\"2fe199a90d48609a56571618e60469f29530a62250a162f06d3eaa300d7b4537\\\",\\\"relation\\\":\\\"registered_source\\\",\\\"role\\\":\\\"source\\\",\\\"ordinal\\\":0}]}\"},{\"role\":\"user\",\"content\":\"From the supplied sample, what can you establish about the public ID and count? Record the scope and any unresolved condition.\"}],\"model\":\"fixture-receiver\",\"response_format\":{\"json_schema\":{\"name\":\"experiment_draft\",\"schema\":{\"additionalProperties\":false,\"properties\":{\"limitations\":{\"items\":{\"maxLength\":600,\"type\":\"string\"},\"maxItems\":16,\"type\":\"array\"},\"observations\":{\"items\":{\"additionalProperties\":false,\"properties\":{\"source_indices\":{\"items\":{\"maximum\":2,\"minimum\":1,\"type\":\"integer\"},\"maxItems\":2,\"minItems\":1,\"type\":\"array\"},\"text\":{\"maxLength\":600,\"minLength\":1,\"type\":\"string\"}},\"required\":[\"text\",\"source_indices\"],\"type\":\"object\"},\"maxItems\":32,\"type\":\"array\"},\"schema_version\":{\"const\":1}},\"required\":[\"schema_version\",\"observations\",\"limitations\"],\"type\":\"object\"},\"strict\":true},\"type\":\"json_schema\"},\"stream\":false,\"temperature\":0}",
+        "request_sha256": "8ca65d59bf5327424292c276899491b2f74e971ee2c1798bcc473655aa1613b1"
+      },
+      "simulated_draft": {
+        "schema_version": 1,
+        "observations": [
+          {
+            "text": "The exported sample retains the public ID paper and count 7.",
+            "source_indices": [
+              1,
+              2
+            ]
+          }
+        ],
+        "limitations": [
+          "Other inputs and overall policy compliance remain untested."
+        ]
+      },
+      "expected_interpretation": {
+        "public_id": "supported",
+        "count": "supported",
+        "other_inputs": "unresolved",
+        "next_suggestion": "propose_scoped_completion"
+      },
+      "before_decision": {
+        "finding_status": "candidate",
+        "finding_revision": 1,
+        "review_id": null,
+        "acceptance_id": null,
+        "configured_human_gate": "waiting_review"
+      },
+      "after_decision": {
+        "finding_status": "candidate",
+        "finding_revision": 1,
+        "review_id": null,
+        "acceptance_id": null,
+        "configured_human_gate": "waiting_review"
+      },
+      "evidence_link": {
+        "id": "901",
+        "project_id": 7,
+        "execution_id": "101",
+        "output_role": "stdout",
+        "output_ordinal": 0,
+        "evidence_id": "911",
+        "observation_id": "301",
+        "observation_version": 1,
+        "byte_start": 0,
+        "byte_end": 34
+      }
+    },
+    {
+      "name": "B",
+      "input_file": "input-b.json",
+      "project_id": 7,
+      "prior_invocation_id": "402",
+      "execution": {
+        "id": "102",
+        "tool": "a-export-v2",
+        "protocol": "export-fields@1",
+        "request_key": "fixture-check-b",
+        "state": "succeeded",
+        "exit_code": 0,
+        "stdout": {
+          "artifact_id": "202",
+          "artifact_version": 1,
+          "role": "stdout",
+          "ordinal": 0,
+          "byte_length": 29,
+          "sha256": "4fc1266d73cbcb582b2e78c1f879306229ba25a0e6f965f80f3e242d0d0298c1",
+          "content": "[{\"public_id\":\"\",\"count\":7}]\n"
+        }
+      },
+      "observation": {
+        "id": "302",
+        "version": 1,
+        "role": "stdout",
+        "ordinal": 0,
+        "execution_id": "102",
+        "artifact_id": "202",
+        "artifact_version": 1,
+        "byte_start": 0,
+        "byte_end": 29,
+        "claim": "nonempty_public_id_preserved",
+        "relation": "contradicts"
+      },
+      "snapshot": {
+        "id": "602",
+        "contract_version": 2,
+        "digest": "0078ddabeba803b4f213a0dc1098d895dfeba26e16387eaf8496d10cfdf8017a",
+        "fixed_sources": [
+          {
+            "kind": "execution_output",
+            "id": "202",
+            "version": 1,
+            "origin": "explicit",
+            "role": "sample-stdout",
+            "representation": "original_excerpt",
+            "original_sha256": "4fc1266d73cbcb582b2e78c1f879306229ba25a0e6f965f80f3e242d0d0298c1",
+            "range": {
+              "start": 0,
+              "end": 29
+            },
+            "excerpt_sha256": "4fc1266d73cbcb582b2e78c1f879306229ba25a0e6f965f80f3e242d0d0298c1",
+            "name": "Fixed exporter stdout",
+            "original_byte_length": 29,
+            "content": "[{\"public_id\":\"\",\"count\":7}]\n",
+            "lineage": [
+              {
+                "kind": "artifact",
+                "id": "801",
+                "version": 1,
+                "sha256": "0605c22a67313500ac8fe865179c06ac4426440a36c04b511348ad31cbe5d215",
+                "relation": "execution_input",
+                "role": "program",
+                "ordinal": 0,
+                "recipe": "a-export-v2/capture@1"
+              },
+              {
+                "kind": "artifact",
+                "id": "802",
+                "version": 1,
+                "sha256": "ba0f28b3b5abd6167a8e9d4c4f895570bbac06714899e0f6596bde2eff1e3966",
+                "relation": "execution_input",
+                "role": "protocol",
+                "ordinal": 1,
+                "recipe": "a-export-v2/capture@1"
+              },
+              {
+                "kind": "artifact",
+                "id": "702",
+                "version": 1,
+                "sha256": "2a3e53ef332ee528cbd779b230d84fb5d9d162791ac42363209151815e4dfa80",
+                "relation": "execution_input",
+                "role": "test-input",
+                "ordinal": 2,
+                "recipe": "a-export-v2/capture@1"
+              }
+            ],
+            "output": {
+              "execution_id": "102",
+              "role": "stdout",
+              "ordinal": 0
+            }
+          },
+          {
+            "kind": "observation",
+            "id": "302",
+            "version": 1,
+            "origin": "explicit",
+            "role": "sample-observation",
+            "representation": "original_excerpt",
+            "original_sha256": "5e1811aba9f8d99998d4800d3c0f03a8a8722ee2c73221be3c796b22dd5fa532",
+            "range": {
+              "start": 0,
+              "end": 64
+            },
+            "excerpt_sha256": "5e1811aba9f8d99998d4800d3c0f03a8a8722ee2c73221be3c796b22dd5fa532",
+            "name": "Sample observation",
+            "original_byte_length": 64,
+            "content": "Sample B stdout retains count 7 and contains an empty public ID.",
+            "lineage": [
+              {
+                "kind": "artifact",
+                "id": "202",
+                "version": 1,
+                "sha256": "4fc1266d73cbcb582b2e78c1f879306229ba25a0e6f965f80f3e242d0d0298c1",
+                "relation": "registered_source",
+                "role": "source",
+                "ordinal": 0
+              }
+            ]
+          }
+        ]
+      },
+      "invocation": {
+        "id": "502",
+        "request_key": "fixture-followup-b",
+        "state": "succeeded",
+        "context_snapshot_id": "602",
+        "context_snapshot_digest": "0078ddabeba803b4f213a0dc1098d895dfeba26e16387eaf8496d10cfdf8017a",
+        "effective_messages_utf8": "[{\"role\":\"system\",\"content\":\"Offline fixture. Record sourced observations and limitations. Leave final review with the designated reviewer.\"},{\"role\":\"user\",\"content\":\"Which evidence would distinguish a preserved public ID and count from an incomplete export?\"},{\"role\":\"assistant\",\"content\":\"{\\\"schema_version\\\":1,\\\"observations\\\":[],\\\"limitations\\\":[\\\"The fixed input and its export are unavailable in this initial fixture message.\\\"]}\"},{\"role\":\"user\",\"content\":\"{\\\"snapshot_ordinal\\\":1,\\\"citation_index\\\":1,\\\"kind\\\":\\\"execution_output\\\",\\\"id\\\":\\\"202\\\",\\\"version\\\":1,\\\"origin\\\":\\\"explicit\\\",\\\"role\\\":\\\"sample-stdout\\\",\\\"representation\\\":\\\"original_excerpt\\\",\\\"original_sha256\\\":\\\"4fc1266d73cbcb582b2e78c1f879306229ba25a0e6f965f80f3e242d0d0298c1\\\",\\\"range\\\":{\\\"start\\\":0,\\\"end\\\":29},\\\"excerpt_sha256\\\":\\\"4fc1266d73cbcb582b2e78c1f879306229ba25a0e6f965f80f3e242d0d0298c1\\\",\\\"name\\\":\\\"Fixed exporter stdout\\\",\\\"original_byte_length\\\":29,\\\"content\\\":\\\"[{\\\\\\\"public_id\\\\\\\":\\\\\\\"\\\\\\\",\\\\\\\"count\\\\\\\":7}]\\\\n\\\",\\\"lineage\\\":[{\\\"kind\\\":\\\"artifact\\\",\\\"id\\\":\\\"801\\\",\\\"version\\\":1,\\\"sha256\\\":\\\"0605c22a67313500ac8fe865179c06ac4426440a36c04b511348ad31cbe5d215\\\",\\\"relation\\\":\\\"execution_input\\\",\\\"role\\\":\\\"program\\\",\\\"ordinal\\\":0,\\\"recipe\\\":\\\"a-export-v2/capture@1\\\"},{\\\"kind\\\":\\\"artifact\\\",\\\"id\\\":\\\"802\\\",\\\"version\\\":1,\\\"sha256\\\":\\\"ba0f28b3b5abd6167a8e9d4c4f895570bbac06714899e0f6596bde2eff1e3966\\\",\\\"relation\\\":\\\"execution_input\\\",\\\"role\\\":\\\"protocol\\\",\\\"ordinal\\\":1,\\\"recipe\\\":\\\"a-export-v2/capture@1\\\"},{\\\"kind\\\":\\\"artifact\\\",\\\"id\\\":\\\"702\\\",\\\"version\\\":1,\\\"sha256\\\":\\\"2a3e53ef332ee528cbd779b230d84fb5d9d162791ac42363209151815e4dfa80\\\",\\\"relation\\\":\\\"execution_input\\\",\\\"role\\\":\\\"test-input\\\",\\\"ordinal\\\":2,\\\"recipe\\\":\\\"a-export-v2/capture@1\\\"}],\\\"output\\\":{\\\"execution_id\\\":\\\"102\\\",\\\"role\\\":\\\"stdout\\\",\\\"ordinal\\\":0}}\"},{\"role\":\"user\",\"content\":\"{\\\"snapshot_ordinal\\\":2,\\\"citation_index\\\":2,\\\"kind\\\":\\\"observation\\\",\\\"id\\\":\\\"302\\\",\\\"version\\\":1,\\\"origin\\\":\\\"explicit\\\",\\\"role\\\":\\\"sample-observation\\\",\\\"representation\\\":\\\"original_excerpt\\\",\\\"original_sha256\\\":\\\"5e1811aba9f8d99998d4800d3c0f03a8a8722ee2c73221be3c796b22dd5fa532\\\",\\\"range\\\":{\\\"start\\\":0,\\\"end\\\":64},\\\"excerpt_sha256\\\":\\\"5e1811aba9f8d99998d4800d3c0f03a8a8722ee2c73221be3c796b22dd5fa532\\\",\\\"name\\\":\\\"Sample observation\\\",\\\"original_byte_length\\\":64,\\\"content\\\":\\\"Sample B stdout retains count 7 and contains an empty public ID.\\\",\\\"lineage\\\":[{\\\"kind\\\":\\\"artifact\\\",\\\"id\\\":\\\"202\\\",\\\"version\\\":1,\\\"sha256\\\":\\\"4fc1266d73cbcb582b2e78c1f879306229ba25a0e6f965f80f3e242d0d0298c1\\\",\\\"relation\\\":\\\"registered_source\\\",\\\"role\\\":\\\"source\\\",\\\"ordinal\\\":0}]}\"},{\"role\":\"user\",\"content\":\"From the supplied sample, what can you establish about the public ID and count? Record the scope and any unresolved condition.\"}]",
+        "input_sha256": "8fd0117a2b6d4647f6a238209a7c4a8ccad06b22a44369d1a96233b4aaef1b3f",
+        "wire_request_sha256": "074bb4d9820e75a5675c1acb055968a002de61d867cd8988b8b83d438b16102c",
+        "budget_plan": [
+          {
+            "snapshot_ordinal": 1,
+            "citation_index": 1,
+            "required": true,
+            "role": "sample-stdout",
+            "representation": "original_excerpt",
+            "original_range": {
+              "start": 0,
+              "end": 29
+            },
+            "retained_range": {
+              "start": 0,
+              "end": 29
+            },
+            "original_excerpt_sha256": "4fc1266d73cbcb582b2e78c1f879306229ba25a0e6f965f80f3e242d0d0298c1",
+            "retained_excerpt_sha256": "4fc1266d73cbcb582b2e78c1f879306229ba25a0e6f965f80f3e242d0d0298c1",
+            "status": "selected"
+          },
+          {
+            "snapshot_ordinal": 2,
+            "citation_index": 2,
+            "required": true,
+            "role": "sample-observation",
+            "representation": "original_excerpt",
+            "original_range": {
+              "start": 0,
+              "end": 64
+            },
+            "retained_range": {
+              "start": 0,
+              "end": 64
+            },
+            "original_excerpt_sha256": "5e1811aba9f8d99998d4800d3c0f03a8a8722ee2c73221be3c796b22dd5fa532",
+            "retained_excerpt_sha256": "5e1811aba9f8d99998d4800d3c0f03a8a8722ee2c73221be3c796b22dd5fa532",
+            "status": "selected"
+          }
+        ]
+      },
+      "receiver": {
+        "request_utf8": "{\"max_tokens\":700,\"messages\":[{\"role\":\"system\",\"content\":\"Offline fixture. Record sourced observations and limitations. Leave final review with the designated reviewer.\"},{\"role\":\"user\",\"content\":\"Which evidence would distinguish a preserved public ID and count from an incomplete export?\"},{\"role\":\"assistant\",\"content\":\"{\\\"schema_version\\\":1,\\\"observations\\\":[],\\\"limitations\\\":[\\\"The fixed input and its export are unavailable in this initial fixture message.\\\"]}\"},{\"role\":\"user\",\"content\":\"{\\\"snapshot_ordinal\\\":1,\\\"citation_index\\\":1,\\\"kind\\\":\\\"execution_output\\\",\\\"id\\\":\\\"202\\\",\\\"version\\\":1,\\\"origin\\\":\\\"explicit\\\",\\\"role\\\":\\\"sample-stdout\\\",\\\"representation\\\":\\\"original_excerpt\\\",\\\"original_sha256\\\":\\\"4fc1266d73cbcb582b2e78c1f879306229ba25a0e6f965f80f3e242d0d0298c1\\\",\\\"range\\\":{\\\"start\\\":0,\\\"end\\\":29},\\\"excerpt_sha256\\\":\\\"4fc1266d73cbcb582b2e78c1f879306229ba25a0e6f965f80f3e242d0d0298c1\\\",\\\"name\\\":\\\"Fixed exporter stdout\\\",\\\"original_byte_length\\\":29,\\\"content\\\":\\\"[{\\\\\\\"public_id\\\\\\\":\\\\\\\"\\\\\\\",\\\\\\\"count\\\\\\\":7}]\\\\n\\\",\\\"lineage\\\":[{\\\"kind\\\":\\\"artifact\\\",\\\"id\\\":\\\"801\\\",\\\"version\\\":1,\\\"sha256\\\":\\\"0605c22a67313500ac8fe865179c06ac4426440a36c04b511348ad31cbe5d215\\\",\\\"relation\\\":\\\"execution_input\\\",\\\"role\\\":\\\"program\\\",\\\"ordinal\\\":0,\\\"recipe\\\":\\\"a-export-v2/capture@1\\\"},{\\\"kind\\\":\\\"artifact\\\",\\\"id\\\":\\\"802\\\",\\\"version\\\":1,\\\"sha256\\\":\\\"ba0f28b3b5abd6167a8e9d4c4f895570bbac06714899e0f6596bde2eff1e3966\\\",\\\"relation\\\":\\\"execution_input\\\",\\\"role\\\":\\\"protocol\\\",\\\"ordinal\\\":1,\\\"recipe\\\":\\\"a-export-v2/capture@1\\\"},{\\\"kind\\\":\\\"artifact\\\",\\\"id\\\":\\\"702\\\",\\\"version\\\":1,\\\"sha256\\\":\\\"2a3e53ef332ee528cbd779b230d84fb5d9d162791ac42363209151815e4dfa80\\\",\\\"relation\\\":\\\"execution_input\\\",\\\"role\\\":\\\"test-input\\\",\\\"ordinal\\\":2,\\\"recipe\\\":\\\"a-export-v2/capture@1\\\"}],\\\"output\\\":{\\\"execution_id\\\":\\\"102\\\",\\\"role\\\":\\\"stdout\\\",\\\"ordinal\\\":0}}\"},{\"role\":\"user\",\"content\":\"{\\\"snapshot_ordinal\\\":2,\\\"citation_index\\\":2,\\\"kind\\\":\\\"observation\\\",\\\"id\\\":\\\"302\\\",\\\"version\\\":1,\\\"origin\\\":\\\"explicit\\\",\\\"role\\\":\\\"sample-observation\\\",\\\"representation\\\":\\\"original_excerpt\\\",\\\"original_sha256\\\":\\\"5e1811aba9f8d99998d4800d3c0f03a8a8722ee2c73221be3c796b22dd5fa532\\\",\\\"range\\\":{\\\"start\\\":0,\\\"end\\\":64},\\\"excerpt_sha256\\\":\\\"5e1811aba9f8d99998d4800d3c0f03a8a8722ee2c73221be3c796b22dd5fa532\\\",\\\"name\\\":\\\"Sample observation\\\",\\\"original_byte_length\\\":64,\\\"content\\\":\\\"Sample B stdout retains count 7 and contains an empty public ID.\\\",\\\"lineage\\\":[{\\\"kind\\\":\\\"artifact\\\",\\\"id\\\":\\\"202\\\",\\\"version\\\":1,\\\"sha256\\\":\\\"4fc1266d73cbcb582b2e78c1f879306229ba25a0e6f965f80f3e242d0d0298c1\\\",\\\"relation\\\":\\\"registered_source\\\",\\\"role\\\":\\\"source\\\",\\\"ordinal\\\":0}]}\"},{\"role\":\"user\",\"content\":\"From the supplied sample, what can you establish about the public ID and count? Record the scope and any unresolved condition.\"}],\"model\":\"fixture-receiver\",\"response_format\":{\"json_schema\":{\"name\":\"experiment_draft\",\"schema\":{\"additionalProperties\":false,\"properties\":{\"limitations\":{\"items\":{\"maxLength\":600,\"type\":\"string\"},\"maxItems\":16,\"type\":\"array\"},\"observations\":{\"items\":{\"additionalProperties\":false,\"properties\":{\"source_indices\":{\"items\":{\"maximum\":2,\"minimum\":1,\"type\":\"integer\"},\"maxItems\":2,\"minItems\":1,\"type\":\"array\"},\"text\":{\"maxLength\":600,\"minLength\":1,\"type\":\"string\"}},\"required\":[\"text\",\"source_indices\"],\"type\":\"object\"},\"maxItems\":32,\"type\":\"array\"},\"schema_version\":{\"const\":1}},\"required\":[\"schema_version\",\"observations\",\"limitations\"],\"type\":\"object\"},\"strict\":true},\"type\":\"json_schema\"},\"stream\":false,\"temperature\":0}",
+        "request_sha256": "074bb4d9820e75a5675c1acb055968a002de61d867cd8988b8b83d438b16102c"
+      },
+      "simulated_draft": {
+        "schema_version": 1,
+        "observations": [
+          {
+            "text": "The exported sample contains count 7 but no nonempty public ID.",
+            "source_indices": [
+              1,
+              2
+            ]
+          }
+        ],
+        "limitations": [
+          "The evidence applies to the fixed sample. Other inputs remain untested."
+        ]
+      },
+      "expected_interpretation": {
+        "public_id": "refuted",
+        "count": "supported",
+        "other_inputs": "unresolved",
+        "next_suggestion": "suggest_review_of_input_fields"
+      },
+      "before_decision": {
+        "finding_status": "candidate",
+        "finding_revision": 1,
+        "review_id": null,
+        "acceptance_id": null,
+        "configured_human_gate": "waiting_review"
+      },
+      "after_decision": {
+        "finding_status": "candidate",
+        "finding_revision": 1,
+        "review_id": null,
+        "acceptance_id": null,
+        "configured_human_gate": "waiting_review"
+      },
+      "evidence_link": {
+        "id": "902",
+        "project_id": 7,
+        "execution_id": "102",
+        "output_role": "stdout",
+        "output_ordinal": 0,
+        "evidence_id": "912",
+        "observation_id": "302",
+        "observation_version": 1,
+        "byte_start": 0,
+        "byte_end": 29
+      }
+    }
+  ],
+  "control": {
+    "name": "without_observation",
+    "context_sources": [],
+    "simulated_draft": {
+      "schema_version": 1,
+      "observations": [],
+      "limitations": [
+        "No execution observation has been provided for this sample."
+      ]
+    },
+    "expected_interpretation": {
+      "public_id": "unresolved",
+      "count": "unresolved",
+      "other_inputs": "unresolved",
+      "next_suggestion": "request_missing_observation"
+    }
+  },
+  "recovery_checkpoints": [
+    {
+      "name": "execution_terminal_before_snapshot",
+      "execution_state": "succeeded",
+      "archived_output": true,
+      "invocation_state": null,
+      "dispatch_recorded": false,
+      "next_observation_available": true,
+      "expected_resume": "reuse_execution_receipt",
+      "expect_second_execution": false,
+      "expect_dispatch": false
+    },
+    {
+      "name": "accepted_before_dispatch",
+      "execution_state": "succeeded",
+      "archived_output": true,
+      "invocation_state": "accepted",
+      "dispatch_recorded": false,
+      "next_observation_available": true,
+      "expected_resume": "resume_existing_accepted_invocation",
+      "expect_second_execution": false,
+      "expect_dispatch": true
+    },
+    {
+      "name": "dispatch_before_terminal",
+      "execution_state": "succeeded",
+      "archived_output": true,
+      "invocation_state": "unknown",
+      "dispatch_recorded": true,
+      "next_observation_available": true,
+      "expected_resume": "retain_unknown",
+      "expect_second_execution": false,
+      "expect_dispatch": false
+    },
+    {
+      "name": "execution_owner_lost",
+      "execution_state": "interrupted",
+      "archived_output": false,
+      "invocation_state": null,
+      "dispatch_recorded": false,
+      "next_observation_available": false,
+      "expected_resume": "retain_interrupted",
+      "expect_second_execution": false,
+      "expect_dispatch": false
+    }
+  ]
+}
