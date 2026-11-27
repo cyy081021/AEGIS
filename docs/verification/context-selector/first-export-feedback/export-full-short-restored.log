@@ -1,0 +1,72 @@
+RUN migration_v4
+psql:verify.sql:23: ERROR:  database and restored file inventory differ
+CONTEXT:  PL/pgSQL function inline_code_block line 22 at RAISE
+PASS ab2c7a7 populated v3, failed v4 DDL rolls back, independent pre-upgrade restore readable by old binary
+PASS v3-to-v9 full historical row projection, legacy API and review acceptance preserved
+PASS bundle blocked on active upload, restore pair committed, competing restore published no losing directory, corrupted backup refused
+RUN multireview_v030
+ERROR:  immutable archive record in finding_evidence_set_items
+CONTEXT:  PL/pgSQL function aegis_retain_record() line 3 at RAISE
+PASS immutable multi-evidence sets, mixed owner judgment, CAS, audit rollback, acceptance invalidation and restart history
+RUN runtime_v030
+PASS real checksums, mismatch/evidence, candidate isolation, grant, cross-project, typed input, and idempotency
+PASS timeout, cancellation, role downgrade/regrant fence, unavailable environment and terminal audit rollback
+PASS service SIGKILL, live-owner fence, child reaping, no retry, anonymous staging and real private tmpfs ENOSPC
+RUN blob_v030
+PASS PostgreSQL fallback through 1 MiB, external objects >1 MiB, inclusive max, project quota race and old API compatibility
+PASS missing/corrupt files fail before payload, write/SQL/transport failures, crash/temp/orphan recovery and backup-lock coordination
+PASS wrong/missing directory refusal and stored versions remain readable after reducing the configured upload cap
+RUN large_blob_v030
+PASS 64 MiB streaming upload/readback in 64 KiB blocks; real 512 KiB tmpfs exhaustion rolls back registration
+RUN container_v030
+DEPRECATED: The legacy builder is deprecated and will be removed in a future release.
+            Install the buildx component to build images with BuildKit:
+            https://docs.docker.com/go/buildx/
+
+Sending build context to Docker daemon  5.631MB
+Step 1/5 : FROM scratch
+ ---> 
+Step 2/5 : COPY aegis-checksum /aegis-checksum
+ ---> 9c8fedd89381
+Step 3/5 : COPY isolation-probe /isolation-probe
+ ---> b0e131049bd8
+Step 4/5 : USER 65532:65532
+ ---> Running in 2bc4eb723670
+ ---> Removed intermediate container 2bc4eb723670
+ ---> b8f25c8327bc
+Step 5/5 : ENTRYPOINT ["/aegis-checksum"]
+ ---> Running in b18da4e787a8
+ ---> Removed intermediate container b18da4e787a8
+ ---> 497746817795
+Successfully built 497746817795
+Successfully tagged aegis-local-check:62ffdc4fdfed4610afb7d77ca44448f3
+Untagged: aegis-local-check:62ffdc4fdfed4610afb7d77ca44448f3
+Deleted: sha256:4977468177956b9ee9d38cef8bc762ee7ec599aea4a4479687be81d016584fb2
+Deleted: sha256:b8f25c8327bc948eb65aa48a9208f12b25995aa580e3c08f51dfffc43d9b44a0
+Deleted: sha256:b0e131049bd8eff230bc18a631fe561510bc2886a1ab73f00c538e1b40ecb478
+Deleted: sha256:9c8fedd89381fa86645c11417eac61822ebe5cb0756ce2118cab372f431e9ebe
+verified uid, capabilities, no-new-privileges, loopback, read-only root and cgroup limits
+PASS local offline scratch image, measured isolation, matching and mismatching inputs, container/image cleanup
+RUN agent_config_v040
+PASS agent profiles, component pinning/reuse, CAS/history/diff, bounded snapshots, artifact digest, Finding revision, project authorization
+RUN agent_v040
+PASS 4 workflows, pinned archive provenance, independent grants, untrusted material and provider replacement
+PASS model/tool failure separation, refusal with no retry, timeout, cancellation, revocation and audit rollback
+PASS duplicate admission, live owner fencing, abrupt restart with no replay, stable work unit/Finding
+PASS role change invalidates in-flight grants, two-session limit, per-tool health, tampered catalog rejected
+RUN migration_v5
+fatal: could not open '/tmp/aegis-v5-nvop_r5p/src.tar' for writing: No such file or directory
+Traceback (most recent call last):
+  File "/mnt/c/Users/11279/Documents/Codex/2026-11-25/referenced-chatgpt-conversation-this-is-an/outputs/AEGIS-Core-C3/integration/migration_v5.py", line 102, in <module>
+    with database(tmp) as (dsn,sql,_):exercise(tmp,dsn,sql)
+                                      ~~~~~~~~^^^^^^^^^^^^^
+  File "/mnt/c/Users/11279/Documents/Codex/2026-11-25/referenced-chatgpt-conversation-this-is-an/outputs/AEGIS-Core-C3/integration/migration_v5.py", line 24, in exercise
+    run(["git","archive","-o",archive,"e846c25"],cwd=ROOT)
+    ~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/c/Users/11279/Documents/Codex/2026-11-25/referenced-chatgpt-conversation-this-is-an/outputs/AEGIS-Core-C3/integration/acceptance.py", line 23, in run
+    return subprocess.run(args, check=True, text=True, capture_output=True, **opts)
+           ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/subprocess.py", line 578, in run
+    raise CalledProcessError(retcode, process.args,
+                             output=stdout, stderr=stderr)
+subprocess.CalledProcessError: Command '['git', 'archive', '-o', PosixPath('/tmp/aegis-v5-nvop_r5p/src.tar'), 'e846c25']' returned non-zero exit status 128.

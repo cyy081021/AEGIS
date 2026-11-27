@@ -1,0 +1,28 @@
+RUN migration
+PASS legacy v1 API data, rollback on late DDL failure, v1-to-v9 upgrade/replay, migrated roles and new writes
+PASS separate v1 backup restore including old service, evidence, jobs, roles and audit history
+PASS unsupported schema refused without mutation
+RUN migration_v3
+PASS v2→v9 migration preserves full legacy rows, rolls back late DDL conflict, and replays cleanly
+PASS pre-v3 dump restored and readable by exact f2e4f13 binary
+PASS service refuses v9 with disabled review history guard
+RUN migration_v4
+Last PostgreSQL error: 2026-11-27 22:40:04.260 CST [5819] ERROR:  relation "executions_recovery" already exists
+Traceback (most recent call last):
+  File "/mnt/c/Users/11279/Documents/Codex/2026-11-25/referenced-chatgpt-conversation-this-is-an/outputs/AEGIS-Core-C3/integration/migration_v4.py", line 230, in <module>
+    exercise(tmp,dsn,sql)
+    ~~~~~~~~^^^^^^^^^^^^^
+  File "/mnt/c/Users/11279/Documents/Codex/2026-11-25/referenced-chatgpt-conversation-this-is-an/outputs/AEGIS-Core-C3/integration/migration_v4.py", line 136, in exercise
+    manifest=future.result(timeout=60)
+  File "/usr/lib/python3.14/concurrent/futures/_base.py", line 450, in result
+    return self.__get_result()
+           ~~~~~~~~~~~~~~~~~^^
+  File "/usr/lib/python3.14/concurrent/futures/_base.py", line 395, in __get_result
+    raise self._exception
+  File "/usr/lib/python3.14/concurrent/futures/thread.py", line 86, in run
+    result = ctx.run(self.task)
+  File "/usr/lib/python3.14/concurrent/futures/thread.py", line 73, in run
+    return fn(*args, **kwargs)
+  File "/mnt/c/Users/11279/Documents/Codex/2026-11-25/referenced-chatgpt-conversation-this-is-an/outputs/AEGIS-Core-C3/ops/blob_backup.py", line 142, in backup
+    raise ValueError("incomplete private blob inventory")
+ValueError: incomplete private blob inventory

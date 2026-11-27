@@ -67,3 +67,7 @@ python3 integration/fixtures/controlled_feedback_pair/verify.py
 ```
 
 [离线回执与状态](../../integration/fixtures/controlled_feedback_pair/feedback_cases.json) · [校验器](../../integration/fixtures/controlled_feedback_pair/verify.py)
+
+## 导出字段切片的实际接线
+
+固定作用域的实现已采用独立 `export-field-check` Profile。模型可提出两个已登记用例、请求证据或结束；验收驱动只执行已授权、未执行的单个固定用例。WorkUnit、Execution、Observation、固定快照和 Invocation 均走既有接口。首个切片的结构校验、状态变更和实测时间线见验收报告。两臂夹具和历史设计保留为独立证据。[实际验收](../VERIFICATION-CONTROLLED-EXPORT-FEEDBACK.md)

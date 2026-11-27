@@ -107,3 +107,9 @@ C.1 直接继承验收后的 R.1，已有 v9 数据库仅升级固定来源和�
 ## Core-C.2 数据兼容
 
 基础版本 9，固定上下文组件版本 3。离线升级、配对恢复、旧写进程检查及备份程序兼容边界见[操作说明](core/CORE_C2_API.md)。[真实 C.1 历史库升级和独立恢复](verification/core-c2/migration-and-faults.json)
+
+## 固定上下文组件 v7 → v8
+
+基础 PostgreSQL schema 仍为 9。v8 添加两个可选 Manifest 结果键，并允许分别归档派发前失败和外部回执未知。迁移在现有事务中更换约束并更新组件版本；既有清单、提示词、Invocation、输出摘要和证据链接按原值保留。
+
+升级前停止旧服务和其他数据库客户端，并用 `ops/blob_backup.py` 创建数据库与 Blob 的配对备份。新版 `aegis migrate` 事务性升级，历史约束和标记在失败时一起回滚。新版备份工具识别 v8 的私有 Invocation 输出清单。应在独立数据库和 Blob 目录执行恢复并检查证据摘要。要回到 v7 写服务，使用升级前配对备份及支持 v7 的二进制；组件 v8 按新版服务启动检查。恢复流程与 schema 降级是不同操作。[工程验收](VERIFICATION-CONTROLLED-EXPORT-FEEDBACK.md)

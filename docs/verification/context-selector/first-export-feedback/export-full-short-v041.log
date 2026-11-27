@@ -1,0 +1,11 @@
+RUN migration_v5
+PASS e846c25 v4 real execution/legacy review/file, 24 historical tables compared, late DDL rollback
+PASS missing role-revocation guard blocks startup; separate v4 restore with old binary; v9 paired restore with exact archive snapshot, invocation and draft
+RUN public_lists_v041
+PASS membership-scoped project and project data lists; keyset paging; strict query validation; material detail scope; revocation
+RUN context_contract_v041
+PASS config and context disclosure, viewer isolation, source-byte hashes, transformed text, budget omission, skipped model and sensitive fields
+RUN platform_contracts_v041
+PASS actual v0.4.0 archive upgraded from schema 5; old session and pinned report survive restart
+PASS public version/error/header/identity/status; catalog pagination, schemas, previews cannot start sessions
+PASS reporting, event cursor replay, two-project isolation, revocation and allowlisted output

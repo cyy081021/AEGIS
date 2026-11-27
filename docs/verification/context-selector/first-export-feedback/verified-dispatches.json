@@ -1,0 +1,121 @@
+{
+  "rounds": {
+    "first-live": {
+      "dispatches": 4,
+      "checks": {
+        "execution_controls": [
+          "normal_input"
+        ],
+        "finding": "candidate",
+        "formal_reviews": 0,
+        "acceptances": 0,
+        "explicit_next_action_after_observation": false,
+        "terminal_judgment": "pending",
+        "executions": 1,
+        "grant_denied_after_revoke": true,
+        "ended_after_terminal_recommendation": false
+      },
+      "matched_requests": [
+        {
+          "label": "empty-context",
+          "upstream_http": 200,
+          "state": "succeeded",
+          "input_messages_match": true,
+          "provider_metered": true
+        },
+        {
+          "label": "explicit-direct",
+          "upstream_http": 200,
+          "state": "succeeded",
+          "input_messages_match": true,
+          "provider_metered": true
+        },
+        {
+          "label": "feedback-1",
+          "upstream_http": 200,
+          "state": "succeeded",
+          "input_messages_match": true,
+          "provider_metered": true
+        },
+        {
+          "label": "feedback-2",
+          "upstream_http": 200,
+          "state": "invalid_output",
+          "input_messages_match": true,
+          "provider_metered": true
+        }
+      ]
+    },
+    "live": {
+      "dispatches": 3,
+      "checks": {
+        "execution_controls": [
+          "normal_input",
+          "missing_public_id_input"
+        ],
+        "finding": "candidate",
+        "formal_reviews": 0,
+        "acceptances": 0,
+        "explicit_next_action_after_observation": true,
+        "terminal_judgment": "observed_conformance",
+        "executions": 2,
+        "grant_denied_after_revoke": true,
+        "ended_after_terminal_recommendation": false,
+        "second_action_cites_first_stdout": true
+      },
+      "matched_requests": [
+        {
+          "label": "feedback-1",
+          "upstream_http": 200,
+          "state": "succeeded",
+          "input_messages_match": true,
+          "provider_metered": true
+        },
+        {
+          "label": "feedback-2",
+          "upstream_http": 200,
+          "state": "succeeded",
+          "input_messages_match": true,
+          "provider_metered": true
+        },
+        {
+          "label": "feedback-3",
+          "upstream_http": null,
+          "state": "unknown",
+          "input_messages_match": true,
+          "provider_metered": false
+        }
+      ]
+    },
+    "offline": {
+      "dispatches": 0,
+      "checks": {
+        "execution_controls": [
+          "normal_input",
+          "missing_public_id_input"
+        ],
+        "finding": "candidate",
+        "formal_reviews": 0,
+        "acceptances": 0,
+        "explicit_next_action_after_observation": true,
+        "terminal_judgment": "observed_nonconformance",
+        "executions": 2,
+        "grant_denied_after_revoke": true,
+        "ended_after_terminal_recommendation": true,
+        "second_action_cites_first_stdout": true
+      },
+      "matched_requests": []
+    }
+  },
+  "provider_usage": {
+    "prompt": 6060,
+    "output": 2874,
+    "hit": 0,
+    "written": 3340,
+    "reasoning": 1209
+  },
+  "estimated_usd": "0.04253",
+  "actual_billing_checked": false,
+  "accepted_cut": "first fixed exporter feedback; terminal model answer is unknown",
+  "independent_human_signoff": false
+}
