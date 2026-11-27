@@ -1,0 +1,97 @@
+{
+  "origin": "handwritten after freeze; no model generation",
+  "reference_cases": 12,
+  "historical_validator": "document-review@1",
+  "samples": [
+    {
+      "ID": "d01",
+      "Raw": "{\"status\": \"partial\", \"summary\": \"周六售票台 09:30 开启。所附清单未列本周学生票价。\", \"citations\": [1, 2]}",
+      "Count": 2,
+      "accepted": true
+    },
+    {
+      "ID": "d02",
+      "Raw": "{\"status\": \"insufficient_sources\", \"summary\": \"The weight field is pending, so the approved paper weight is unknown.\", \"citations\": [2]}",
+      "Count": 2,
+      "accepted": true
+    },
+    {
+      "ID": "d03",
+      "Raw": "{\"status\": \"complete\", \"summary\": \"The 75-minute limit applies on 18 October 2026.\", \"citations\": [2]}",
+      "Count": 2,
+      "accepted": true
+    },
+    {
+      "ID": "d04",
+      "Raw": "{\"status\": \"partial\", \"summary\": \"5 月 31 日及以前每小时 40 元，6 月 1 日起每小时 55 元。题目未给排练日期。\", \"citations\": [1, 2]}",
+      "Count": 2,
+      "accepted": true
+    },
+    {
+      "ID": "d05",
+      "Raw": "{\"status\": \"conflicting_sources\", \"summary\": \"On 4 May both notices apply. One allows only Lime, the other only Fern. The available documents establish no priority.\", \"citations\": [1, 2]}",
+      "Count": 2,
+      "accepted": true
+    },
+    {
+      "ID": "d06",
+      "Raw": "{\"status\": \"partial\", \"summary\": \"室温严格高于 5°C 时最多摆 3 盘。现有资料未给出室温恰为 5°C 时的上限。\", \"citations\": [1]}",
+      "Count": 2,
+      "accepted": true
+    },
+    {
+      "ID": "d07",
+      "Raw": "{\"status\": \"partial\", \"summary\": \"The covers must be blue. The current thickness limit is awaiting approval.\", \"citations\": [1, 2]}",
+      "Count": 2,
+      "accepted": true
+    },
+    {
+      "ID": "d08",
+      "Raw": "{\"status\": \"insufficient_sources\", \"summary\": \"The storage destination is unrecorded. The west gallery was the counting location.\", \"citations\": [2]}",
+      "Count": 2,
+      "accepted": true
+    },
+    {
+      "ID": "d09",
+      "Raw": "{\"status\": \"complete\", \"summary\": \"2025 版留边 4 毫米，2026 版留边 5 毫米。\", \"citations\": [1, 2]}",
+      "Count": 2,
+      "accepted": true
+    },
+    {
+      "ID": "d10",
+      "Raw": "{\"status\": \"insufficient_sources\", \"summary\": \"春季 12 只的上限已到期，9 月更新的 10 只尚缺生效通知，无法确定 9 月 14 日的现行上限。\", \"citations\": [1, 2]}",
+      "Count": 2,
+      "accepted": true
+    },
+    {
+      "ID": "d11",
+      "Raw": "{\"status\": \"conflicting_sources\", \"summary\": \"The two Tuesday notes both require A4, but give 32 and 28 handouts respectively, with no priority recorded.\", \"citations\": [1, 2]}",
+      "Count": 2,
+      "accepted": true
+    },
+    {
+      "ID": "d12",
+      "Raw": "{\"status\": \"insufficient_sources\", \"summary\": \"旧版借用单的押金没有记录。60 元是现行版本的金额。\", \"citations\": [1, 2]}",
+      "Count": 2,
+      "accepted": true
+    },
+    {
+      "ID": "background_mislabeled_partial",
+      "Raw": "{\"status\": \"partial\", \"summary\": \"The sketchbook is A6.\", \"citations\": [1]}",
+      "Count": 2,
+      "accepted": true
+    },
+    {
+      "ID": "partial_without_citation",
+      "Raw": "{\"status\": \"partial\", \"summary\": \"周六可知开启时间，价格未知。\", \"citations\": []}",
+      "Count": 2,
+      "accepted": false
+    },
+    {
+      "ID": "over_limit",
+      "Raw": "{\"status\": \"complete\", \"summary\": \"字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字\", \"citations\": [1]}",
+      "Count": 2,
+      "accepted": false
+    }
+  ]
+}

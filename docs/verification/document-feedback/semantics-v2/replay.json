@@ -1,0 +1,121 @@
+{
+  "version": "document-judgment@2",
+  "historical_release": "unchanged",
+  "scope": "Six historical failure cases reviewed; five status annotations amended only in this overlay.",
+  "before": {
+    "answerable_observed": 45,
+    "insufficient_observed": 15,
+    "valid": 60,
+    "eligible_facts": 49,
+    "correct_facts": 46,
+    "supported_citations": 46,
+    "raw_correct": 43,
+    "complete": 39,
+    "qualified_abstentions": 15,
+    "unsupported": 1
+  },
+  "after": {
+    "answerable_observed": 41,
+    "insufficient_observed": 19,
+    "valid": 60,
+    "eligible_facts": 49,
+    "correct_facts": 48,
+    "supported_citations": 48,
+    "raw_correct": 39,
+    "complete": 39,
+    "qualified_abstentions": 19,
+    "unsupported": 1
+  },
+  "case_changes": {
+    "h04": {
+      "expected_before": "conflicting_sources",
+      "expected_after": "conflicting_sources",
+      "actual": "conflicting_sources",
+      "before_fact_matches": [
+        false,
+        false
+      ],
+      "after_fact_matches": [
+        true,
+        true
+      ],
+      "before_citation_matches": [
+        false,
+        false
+      ],
+      "after_citation_matches": [
+        true,
+        true
+      ],
+      "qualified_abstention_after": false,
+      "preserves_unknown": null
+    },
+    "h08": {
+      "expected_before": "partial",
+      "expected_after": "insufficient_sources",
+      "actual": "insufficient_sources",
+      "before_fact_matches": [],
+      "after_fact_matches": [],
+      "before_citation_matches": [],
+      "after_citation_matches": [],
+      "qualified_abstention_after": true,
+      "preserves_unknown": true
+    },
+    "h24": {
+      "expected_before": "partial",
+      "expected_after": "insufficient_sources",
+      "actual": "insufficient_sources",
+      "before_fact_matches": [],
+      "after_fact_matches": [],
+      "before_citation_matches": [],
+      "after_citation_matches": [],
+      "qualified_abstention_after": true,
+      "preserves_unknown": true
+    },
+    "h26": {
+      "expected_before": "conflicting_sources",
+      "expected_after": "partial",
+      "actual": "complete",
+      "before_fact_matches": [
+        true,
+        true
+      ],
+      "after_fact_matches": [
+        true,
+        true
+      ],
+      "before_citation_matches": [
+        true,
+        true
+      ],
+      "after_citation_matches": [
+        true,
+        true
+      ],
+      "qualified_abstention_after": false,
+      "preserves_unknown": null
+    },
+    "h45": {
+      "expected_before": "partial",
+      "expected_after": "insufficient_sources",
+      "actual": "insufficient_sources",
+      "before_fact_matches": [],
+      "after_fact_matches": [],
+      "before_citation_matches": [],
+      "after_citation_matches": [],
+      "qualified_abstention_after": true,
+      "preserves_unknown": true
+    },
+    "h57": {
+      "expected_before": "partial",
+      "expected_after": "insufficient_sources",
+      "actual": "insufficient_sources",
+      "before_fact_matches": [],
+      "after_fact_matches": [],
+      "before_citation_matches": [],
+      "after_citation_matches": [],
+      "qualified_abstention_after": true,
+      "preserves_unknown": true
+    }
+  }
+}
