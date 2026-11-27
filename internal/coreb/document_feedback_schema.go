@@ -40,7 +40,7 @@ func CheckDocumentFeedback(ctx context.Context, db *sql.DB) error {
 
 func checkFeedback(ctx context.Context, q bindingsQueryer) error {
 	var ready bool
-	if err := q.QueryRowContext(ctx, `SELECT (SELECT count(*)=1 AND min(version) IN (5,6,7) FROM fixed_context_schema)
+	if err := q.QueryRowContext(ctx, `SELECT (SELECT count(*)=1 AND min(version) IN (5,6,7,8) FROM fixed_context_schema)
 		AND EXISTS(SELECT FROM pg_trigger WHERE tgrelid=to_regclass('coreb_document_feedback')
 		AND tgname='retain_document_feedback' AND tgenabled IN ('O','A'))`).Scan(&ready); err != nil {
 		return err

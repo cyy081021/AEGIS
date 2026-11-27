@@ -25,7 +25,14 @@ type SelectionProtocolChange struct {
 // result validation rejects the converted body. Publication must still check
 // candidate membership, mandatory sources, authorization and final capacity.
 func AdaptSelectionJSONObject(pin ContractPin, protocol string, raw json.RawMessage, count int) (json.RawMessage, *SelectionProtocolChange, error) {
-	expected, _, _ := ResultContract(ContextSelection)
+	if !IsContextSelection(pin.Key) {
+		return nil, nil, errOutput
+	}
+	expected, _, _ := ResultContract(pin.Key)
+	contract := "context-selection@1"
+	if pin.Key == ContextSelectionV2 {
+		contract = "context-selection@2"
+	}
 	if protocol != SelectionChatJSONObjectV1 || pin != expected || !validSourceCount(pin, count) ||
 		len(raw) > 20000 || !utf8.Valid(raw) || uniqueKeys(raw) != nil {
 		return nil, nil, errOutput
@@ -39,7 +46,7 @@ func AdaptSelectionJSONObject(pin ContractPin, protocol string, raw json.RawMess
 	if err := json.Unmarshal(raw, &fields); err != nil {
 		return nil, nil, errOutput
 	}
-	if string(fields["type"]) != `"json_object"` || string(fields["contract"]) != `"context-selection@1"` {
+	if string(fields["type"]) != `"json_object"` || string(fields["contract"]) != `"`+contract+`"` {
 		return nil, nil, errOutput
 	}
 	delete(fields, "type")

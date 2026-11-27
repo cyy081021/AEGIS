@@ -337,18 +337,18 @@ func (s Store) Selection(ctx context.Context, p, conv int64, publish bool) (Sele
 		return SelectionReceipt{}, err
 	}
 	res := SelectionReceipt{Strategy: SelectionStrategy, ConversationID: conv}
-	var closed, capability string
+	var closed, capability, resultProfile string
 	var input, draft []byte
-	err = tx.QueryRowContext(ctx, `SELECT c.state,m.snapshot->>'capability',i.id,i.state,coalesce(i.capacity_status,''),
+	err = tx.QueryRowContext(ctx, `SELECT c.state,m.snapshot->>'capability',m.result_profile,i.id,i.state,coalesce(i.capacity_status,''),
 	    b.snapshot_id,u.content,coalesce(a.content,'')
 	  FROM coreb_conversations c JOIN coreb_manifests m ON (c.project_id,c.manifest_id)=(m.project_id,m.id)
 	  JOIN coreb_invocations i ON (i.project_id,i.conversation_id)=(c.project_id,c.id) AND i.user_seq=1
 	  JOIN fixed_context_invocations b ON (b.project_id,b.invocation_id)=(i.project_id,i.id)
 	  JOIN coreb_messages u ON (u.project_id,u.conversation_id,u.seq)=(c.project_id,c.id,1)
 	  LEFT JOIN coreb_messages a ON (a.project_id,a.conversation_id,a.seq)=(c.project_id,c.id,2)
-	  WHERE c.project_id=$1 AND c.id=$2 AND c.actor=$3 AND m.result_profile=$4 FOR UPDATE OF c`,
-		p, conv, platform.Actor(ctx), agentruntime.ContextSelection).Scan(&closed, &capability, &res.InvocationID,
-		&res.InvocationState, &res.CapacityStatus, &res.CandidateSnapshotID, &input, &draft)
+	  WHERE c.project_id=$1 AND c.id=$2 AND c.actor=$3 AND m.result_profile IN ($4,$5) FOR UPDATE OF c`,
+		p, conv, platform.Actor(ctx), agentruntime.ContextSelection, agentruntime.ContextSelectionV2).Scan(&closed, &capability, &resultProfile,
+		&res.InvocationID, &res.InvocationState, &res.CapacityStatus, &res.CandidateSnapshotID, &input, &draft)
 	if err != nil {
 		return res, err
 	}
@@ -392,7 +392,12 @@ func (s Store) Selection(ctx context.Context, p, conv int64, publish bool) (Sele
 	if res.Status != "succeeded" {
 		return res, tx.Commit()
 	}
-	plan, err := agentruntime.DecodeSelection(draft)
+	var plan agentruntime.SelectionPlan
+	if resultProfile == agentruntime.ContextSelectionV2 {
+		plan, err = agentruntime.DecodeSelectionV2(draft)
+	} else {
+		plan, err = agentruntime.DecodeSelection(draft)
+	}
 	if err != nil {
 		return res, err
 	}

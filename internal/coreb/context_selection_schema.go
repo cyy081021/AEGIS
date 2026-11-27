@@ -13,6 +13,9 @@ var contextSelectionSQL string
 //go:embed context_selection_protocol.sql
 var contextSelectionProtocolSQL string
 
+//go:embed feedback_contracts_v8.sql
+var feedbackContractsSQL string
+
 func EnsureContextSelectionTx(ctx context.Context, tx *sql.Tx) error {
 	if err := EnsureDocumentFeedbackTx(ctx, tx); err != nil {
 		return err
@@ -40,6 +43,15 @@ func EnsureContextSelectionTx(ctx context.Context, tx *sql.Tx) error {
 		if _, err := tx.ExecContext(ctx, contextSelectionProtocolSQL); err != nil {
 			return err
 		}
+		version = 7
+	}
+	if version == 7 {
+		if busy && !fresh {
+			return errors.New("feedback contracts offline upgrade requires other clients to disconnect")
+		}
+		if _, err := tx.ExecContext(ctx, feedbackContractsSQL); err != nil {
+			return err
+		}
 	}
 	return checkContextSelection(ctx, tx)
 }
@@ -51,7 +63,11 @@ func CheckContextSelection(ctx context.Context, db *sql.DB) error {
 }
 func checkContextSelection(ctx context.Context, q bindingsQueryer) error {
 	var ready bool
-	if err := q.QueryRowContext(ctx, `SELECT (SELECT count(*)=1 AND min(version)=7 FROM fixed_context_schema)
+	if err := q.QueryRowContext(ctx, `SELECT (SELECT count(*)=1 AND min(version)=8 FROM fixed_context_schema)
+	  AND EXISTS (SELECT FROM pg_constraint WHERE conrelid='coreb_manifests'::regclass
+	    AND conname='coreb_manifest_contract_shape' AND convalidated
+	    AND strpos(pg_get_constraintdef(oid),'context-selection-v2')>0
+	    AND strpos(pg_get_constraintdef(oid),'export-field-check')>0)
 	  AND NOT EXISTS (SELECT FROM unnest(ARRAY['coreb_selector_wire_request_shape','coreb_selector_wire_result_shape']) n
 	    WHERE NOT EXISTS (SELECT FROM pg_constraint WHERE conrelid=to_regclass('coreb_invocations')
 	      AND conname=n AND convalidated))

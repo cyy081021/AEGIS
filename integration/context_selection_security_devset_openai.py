@@ -11,7 +11,7 @@ from tempfile import TemporaryDirectory
 import time
 
 import context_selection_security_devset as base
-from context_selection_openai_transport import ENDPOINT
+from context_selection_openai_transport import ENDPOINT, worker_result
 from core_c3_flash import encode, persist
 
 MODEL = "gpt-6.2-sol"
@@ -35,6 +35,10 @@ def batch_spec():
 
 
 def classify(result):
+    if result.get("outcome") == "input_rejected":
+        return "input_rejected"
+    if result.get("outcome") == "transport_unknown":
+        return "transport_unknown"
     if result["http"] != 200:
         return "transport_unknown" if result["http"] is None else "provider_error"
     response = result["response"]
@@ -101,17 +105,23 @@ class OpenAIReplies(base.Replies):
         try:
             exchange = subprocess.run(command, input=self.key.encode()+b"\n"+encode(upstream)+b"\n",
                                       stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=93, env=env)
-            result = json.loads(exchange.stdout) if exchange.returncode == 0 else None
-        except (subprocess.TimeoutExpired, OSError, ValueError):
-            result = None
-        if result is None:
-            result = dict(http=None, response={"error": {"type": "host_transport_unconfirmed"}})
+            result = worker_result(exchange.stdout, exchange.returncode)
+        except OSError:
+            result = dict(outcome="input_rejected", http=None,
+                          response={"error":{"type":"host_worker_not_started"}})
+        except subprocess.TimeoutExpired as exc:
+            result = worker_result(exc.stdout, -1)
         state = classify(result)
         persist(remote/f"{ident}.receipt.json", dict(id=ident, state=state, response=result))
         if state == "transport_unknown":
             # The provider may already have received this request. Keep its
-            # receipt unknown, and allow later independent cases to proceed.
-            return encode({"error": {"type": "openai_transport_unknown"}})
+            # receipt unknown, and let the local runtime record unknown rather
+            # than accepting an HTTP 200 JSON body as invalid model output.
+            return (502, encode({"error": {"type": "openai_transport_unknown"}}),
+                    {"X-AEGIS-Provider-Outcome": "transport_unknown"})
+        if state == "input_rejected":
+            return (400, encode({"error": {"type": "openai_worker_not_started"}}),
+                    {"X-AEGIS-Provider-Outcome": "input_rejected"})
         if state not in ("model_response", "refused", "length"):
             problem = result["response"].get("error", {})
             code = problem.get("code") or problem.get("type")

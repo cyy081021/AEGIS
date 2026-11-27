@@ -261,7 +261,7 @@ func (s Store) Create(ctx context.Context, p int64, q CreateRequest) (CreateResu
 		return CreateResult{}, e
 	}
 	isFeedback := manifest.Contracts != nil && manifest.Contracts.Result.Key == agentruntime.DocumentFeedback
-	isSelection := manifest.Contracts != nil && manifest.Contracts.Result.Key == agentruntime.ContextSelection
+	isSelection := manifest.Contracts != nil && agentruntime.IsContextSelection(manifest.Contracts.Result.Key)
 	if isFeedback != (q.Feedback != nil) || isSelection != (q.Selection != nil) {
 		return CreateResult{}, platform.ErrInvalid
 	}
@@ -518,7 +518,7 @@ func (s Store) Append(ctx context.Context, p, id int64, q AppendRequest) (Append
 		return AppendResult{}, e
 	}
 	isFeedback := manifest.Contracts != nil && manifest.Contracts.Result.Key == agentruntime.DocumentFeedback
-	if isFeedback != q.AdvanceFeedback || (manifest.Contracts != nil && manifest.Contracts.Result.Key == agentruntime.ContextSelection) {
+	if isFeedback != q.AdvanceFeedback || (manifest.Contracts != nil && agentruntime.IsContextSelection(manifest.Contracts.Result.Key)) {
 		return AppendResult{}, platform.ErrInvalid
 	}
 	var remaining int

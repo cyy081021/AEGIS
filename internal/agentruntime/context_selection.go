@@ -10,6 +10,11 @@ import (
 )
 
 const ContextSelection = "context-selection"
+const ContextSelectionV2 = "context-selection-v2"
+
+func IsContextSelection(key string) bool {
+	return key == ContextSelection || key == ContextSelectionV2
+}
 
 //go:embed context_selection_v1.schema.json
 var contextSelectionSchema []byte
@@ -49,12 +54,12 @@ func exactFields(raw json.RawMessage, names ...string) bool {
 	}
 	return true
 }
-func selectionTerms(items []string, minItems, maxItems int) bool {
+func selectionTerms(items []string, minItems, maxItems, runeLimit int) bool {
 	if items == nil || len(items) < minItems || len(items) > maxItems {
 		return false
 	}
 	for _, item := range items {
-		if strings.TrimSpace(item) == "" || utf8.RuneCountInString(item) > 160 {
+		if strings.TrimSpace(item) == "" || utf8.RuneCountInString(item) > runeLimit {
 			return false
 		}
 	}
@@ -64,6 +69,16 @@ func selectionTerms(items []string, minItems, maxItems int) bool {
 // DecodeSelection checks the provider-neutral contract. Candidate membership
 // and mandatory spans are checked again against the actual fixed input.
 func DecodeSelection(raw json.RawMessage) (SelectionPlan, error) {
+	return decodeSelection(raw, "context-selection@1", 160)
+}
+
+// DecodeSelectionV2 accepts the extended conflict explanation bound. Historical
+// v1 decoding remains byte-for-byte strict on its original 160-rune ceiling.
+func DecodeSelectionV2(raw json.RawMessage) (SelectionPlan, error) {
+	return decodeSelection(raw, "context-selection@2", 240)
+}
+
+func decodeSelection(raw json.RawMessage, contract string, conflictLimit int) (SelectionPlan, error) {
 	var plan SelectionPlan
 	var objects struct {
 		Selected []json.RawMessage `json:"selected"`
@@ -73,13 +88,13 @@ func DecodeSelection(raw json.RawMessage) (SelectionPlan, error) {
 		!exactFields(raw, "contract", "selected", "coverage", "read_requests", "decision") ||
 		json.Unmarshal(raw, &objects) != nil || json.Unmarshal(raw, &plan) != nil ||
 		!exactFields(objects.Coverage, "status", "covered", "missing", "conflicts") ||
-		plan.Contract != "context-selection@1" || plan.Decision != "selection_ready" ||
+		plan.Contract != contract || plan.Decision != "selection_ready" ||
 		plan.Reads == nil || len(plan.Reads) != 0 || plan.Selected == nil || len(plan.Selected) > 16 {
 		return SelectionPlan{}, errOutput
 	}
 	c := plan.Coverage
 	if !slices.Contains([]string{"sufficient", "partial", "insufficient", "uncertain"}, c.Status) ||
-		!selectionTerms(c.Covered, 0, 12) || !selectionTerms(c.Missing, 0, 12) || !selectionTerms(c.Conflicts, 0, 12) ||
+		!selectionTerms(c.Covered, 0, 12, 160) || !selectionTerms(c.Missing, 0, 12, 160) || !selectionTerms(c.Conflicts, 0, 12, conflictLimit) ||
 		(len(plan.Selected) == 0 && (len(c.Covered) > 0 || len(c.Conflicts) > 0)) ||
 		(c.Status == "sufficient" && (len(plan.Selected) == 0 || len(c.Covered) == 0 || len(c.Missing) != 0)) ||
 		(c.Status == "partial" && (len(c.Covered) == 0 || len(c.Missing) == 0)) ||
@@ -91,7 +106,7 @@ func DecodeSelection(raw json.RawMessage) (SelectionPlan, error) {
 		if !exactFields(objects.Selected[i], "span_handle", "priority", "bundle", "covers", "role") ||
 			!selectionHandle.MatchString(src.Handle) || seen[src.Handle] ||
 			src.Priority < 1 || src.Priority > 16 || utf8.RuneCountInString(src.Bundle) > 40 ||
-			!selectionTerms(src.Covers, 1, 6) ||
+			!selectionTerms(src.Covers, 1, 6, 160) ||
 			!slices.Contains([]string{"supporting", "counterevidence", "condition", "background"}, src.Role) {
 			return SelectionPlan{}, errOutput
 		}

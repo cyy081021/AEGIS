@@ -18,7 +18,7 @@ from research_acceptance import check, environment
 
 
 @contextmanager
-def local_server(server,model):
+def local_server(server,model,context_window=4096):
     with socket.socket() as sock:
         sock.bind(("127.0.0.1",0))
         port=sock.getsockname()[1]
@@ -26,7 +26,7 @@ def local_server(server,model):
     opener=urllib.request.build_opener(urllib.request.ProxyHandler({}))
     with tempfile.TemporaryFile(mode="w+b") as logfile:
         cmd=[server,"--model",model,"--alias","aegis-synthetic","--host","127.0.0.1","--port",str(port),
-             "--ctx-size","4096","--parallel","1","--threads","4","--no-webui"]
+             "--ctx-size",str(context_window),"--parallel","1","--threads","4","--no-webui"]
         proc=subprocess.Popen(cmd,stdout=logfile,stderr=logfile,stdin=subprocess.DEVNULL)
         try:
             deadline=time.monotonic()+60

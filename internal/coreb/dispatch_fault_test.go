@@ -16,7 +16,7 @@ import (
 // The same text provider is used on every case. All three fixtures actually
 // receive the request; only the HTTP error case has a service response.
 func TestMeteredTransportFailureClassification(t *testing.T) {
-	for _, tc := range []struct{ mode, state string }{{"http", "provider_error"}, {"lost", "unknown"}, {"timeout", "timed_out"}} {
+	for _, tc := range []struct{ mode, state string }{{"http", "provider_error"}, {"typed-unknown", "unknown"}, {"lost", "unknown"}, {"timeout", "timed_out"}} {
 		t.Run(tc.mode, func(t *testing.T) {
 			var calls atomic.Int32
 			entered := make(chan struct{})
@@ -27,6 +27,9 @@ func TestMeteredTransportFailureClassification(t *testing.T) {
 				switch tc.mode {
 				case "http":
 					http.Error(w, "offline fixture", 503)
+				case "typed-unknown":
+					w.Header().Set(agentruntime.ProviderOutcomeHeader, "transport_unknown")
+					http.Error(w, `{"error":{"type":"transport_unknown"}}`, http.StatusBadGateway)
 				case "lost":
 					conn, _, e := w.(http.Hijacker).Hijack()
 					if e != nil {

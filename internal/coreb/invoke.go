@@ -299,6 +299,12 @@ func (s Store) invoke(ctx context.Context, p pending) {
 func failedInvocationState(err error, metered, providerUnavailable bool) string {
 	var timeout net.Error
 	switch {
+	case agentruntime.IsTransportUnknown(err):
+		// The bridge explicitly reports that upstream acceptance cannot be
+		// determined. This is terminal and must never be replayed automatically.
+		return "unknown"
+	case agentruntime.IsProviderInputRejected(err):
+		return "input_rejected"
 	case metered && (errors.Is(err, context.DeadlineExceeded) || errors.As(err, &timeout) && timeout.Timeout()):
 		return "timed_out"
 	case agentruntime.IsRefused(err):

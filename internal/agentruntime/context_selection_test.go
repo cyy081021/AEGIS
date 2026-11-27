@@ -3,9 +3,11 @@ package agentruntime
 import (
 	"encoding/json"
 	"fmt"
+	"os"
 	"reflect"
 	"strings"
 	"testing"
+	"unicode/utf8"
 )
 
 const bundledSelection = `{
@@ -173,6 +175,110 @@ func TestDecodeSelectionNaturalLanguageCodePointLimits(t *testing.T) {
 				}
 			})
 		}
+	}
+}
+
+func TestVersionedConflictExplanationLengthKeepsV1Frozen(t *testing.T) {
+	conflict := "v1 access-cross-return returns B-1 protected content; v2 access-v2-retest denies B-1 under same dataset/identity/item — differing outcomes across builds, cause not asserted"
+	if got := utf8.RuneCountInString(conflict); got != 172 {
+		t.Fatalf("frozen SEC-08 conflict length = %d, want 172", got)
+	}
+	plan, err := DecodeSelection(json.RawMessage(bundledSelection))
+	if err != nil {
+		t.Fatal(err)
+	}
+	plan.Coverage.Conflicts = []string{conflict}
+	v1, err := json.Marshal(plan)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err = DecodeSelection(v1); err == nil {
+		t.Fatal("frozen 172-rune SEC-08 conflict passed historical v1")
+	}
+	plan.Contract = "context-selection@2"
+	v2, err := json.Marshal(plan)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err = DecodeSelectionV2(v2); err != nil {
+		t.Fatalf("v2 rejected frozen SEC-08 conflict: %v", err)
+	}
+	plan.Coverage.Conflicts = []string{strings.Repeat("界", 241)}
+	v2, err = json.Marshal(plan)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err = DecodeSelectionV2(v2); err == nil {
+		t.Fatal("v2 accepted conflict explanation above 240 runes")
+	}
+}
+
+func TestFrozenSEC08RawReplayWithVersionOnlyDiagnosticCopy(t *testing.T) {
+	path := "../../docs/verification/context-selector/security-devset/live/remote/SEC-08-selector.receipt.json"
+	receipt, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var frozen struct {
+		Response struct {
+			Response struct {
+				Choices []struct {
+					Message struct {
+						Content string `json:"content"`
+					} `json:"message"`
+				} `json:"choices"`
+			} `json:"response"`
+		} `json:"response"`
+	}
+	if err := json.Unmarshal(receipt, &frozen); err != nil || len(frozen.Response.Response.Choices) != 1 {
+		t.Fatalf("decode frozen SEC-08 receipt: choices=%d err=%v", len(frozen.Response.Response.Choices), err)
+	}
+	raw := frozen.Response.Response.Choices[0].Message.Content
+	if !strings.Contains(raw, `"contract":"context-selection@1"`) {
+		t.Fatal("frozen SEC-08 response lost its original v1 tag")
+	}
+	if _, err := DecodeSelection(json.RawMessage(raw)); err == nil {
+		t.Fatal("frozen SEC-08 172-rune conflict no longer fails historical v1")
+	}
+	diagnostic := strings.Replace(raw, `"contract":"context-selection@1"`, `"contract":"context-selection@2"`, 1)
+	if diagnostic == raw {
+		t.Fatal("diagnostic copy did not replace exactly the Selector version tag")
+	}
+	if _, err := DecodeSelectionV2(json.RawMessage(diagnostic)); err != nil {
+		t.Fatalf("v2 did not accept otherwise unchanged frozen SEC-08 response: %v", err)
+	}
+}
+
+func TestContextSelectionV2PinAndExplicitJSONObjectBridge(t *testing.T) {
+	legacyPin, legacySchema, ok := ResultContract(ContextSelection)
+	if !ok || legacyPin.Key != ContextSelection || legacyPin.Version != 1 ||
+		legacyPin.SHA256 != "a2da79f547ddc3b1b00a7075532f68debd0e5aaaf200c89aaff2ca91180b942c" || legacyPin.SHA256 != hash(legacySchema) {
+		t.Fatalf("historical v1 pin changed: %#v", legacyPin)
+	}
+	newPin, newSchema, ok := ResultContract(ContextSelectionV2)
+	if !ok || newPin.Key != ContextSelectionV2 || newPin.Version != 1 || newPin.SHA256 != hash(newSchema) || newPin.SHA256 == legacyPin.SHA256 {
+		t.Fatalf("unexpected v2 pin: %#v", newPin)
+	}
+	v2 := strings.Replace(bundledSelection, "context-selection@1", "context-selection@2", 1)
+	if _, err := validateContractResult(newPin, v2, 2); err != nil {
+		t.Fatalf("v2 result contract rejected its body: %v", err)
+	}
+	bridge := strings.Replace(v2, "{", `{"type":"json_object",`, 1)
+	normalized, change, err := AdaptSelectionJSONObject(newPin, SelectionChatJSONObjectV1, json.RawMessage(bridge), 2)
+	if err != nil || change == nil {
+		t.Fatalf("v2 explicit JSON Object bridge rejected: change=%#v err=%v", change, err)
+	}
+	var fields map[string]json.RawMessage
+	if err := json.Unmarshal([]byte(bridge), &fields); err != nil {
+		t.Fatal(err)
+	}
+	delete(fields, "type")
+	want, err := json.Marshal(fields)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if string(normalized) != string(want) || change.Rule != selectionJSONObjectRule || change.RemovedPath != "/type" {
+		t.Fatalf("unexpected v2 normalization: %s, %#v", normalized, change)
 	}
 }
 

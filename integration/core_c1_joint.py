@@ -48,10 +48,22 @@ def recording_relay(native, fixture_reply=None):
             if mode in ("pause","pause_fixture"):
                 gate["entered"].set()
                 assert gate["release"].wait(35)
+            response_headers = {}
             try:
                 if mode in ("fixture", "pause_fixture") and fixture_reply is not None:
-                    body = fixture_reply(json.loads(payload))
-                    status = 200
+                    result = fixture_reply(json.loads(payload))
+                    if isinstance(result, tuple):
+                        if len(result) != 3:
+                            raise ValueError("typed fixture reply must be (status, body, headers)")
+                        status, body, response_headers = result
+                        if not isinstance(status, int) or not 100 <= status <= 599 or not isinstance(body, bytes) or not isinstance(response_headers, dict):
+                            raise ValueError("invalid typed fixture reply")
+                        outcome = next((v for k, v in response_headers.items() if k.lower() == "x-aegis-provider-outcome"), None)
+                        valid_status={"transport_unknown":502,"input_rejected":400}
+                        if outcome is not None and valid_status.get(outcome)!=status:
+                            raise ValueError("typed provider outcome has an invalid HTTP status")
+                    else:
+                        body, status, response_headers = result, 200, {}
                 elif mode in ("refusal","invalid"):
                     message = {"refusal":"Fixture refusal."} if mode=="refusal" else {"content":'{"summary":"wrong schema","citations":[99]}'}
                     body=json.dumps({"model":"aegis-synthetic","choices":[{"finish_reason":"stop","message":message}]}).encode()
@@ -68,6 +80,9 @@ def recording_relay(native, fixture_reply=None):
             self.send_response(status)
             self.send_header("Content-Type","application/json")
             self.send_header("Content-Length",str(len(body)))
+            for name, value in response_headers.items():
+                if name.lower() == "x-aegis-provider-outcome" and value in ("transport_unknown","input_rejected"):
+                    self.send_header(name, value)
             self.end_headers()
             try: self.wfile.write(body)
             except (BrokenPipeError,ConnectionResetError): pass

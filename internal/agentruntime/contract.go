@@ -22,6 +22,9 @@ var archiveSchema []byte
 //go:embed experiment_draft_v1.schema.json
 var experimentSchema []byte
 
+//go:embed context_selection_v2.schema.json
+var contextSelectionV2Schema []byte
+
 const ProtocolV2 = "Numerical-loopback chat completions; exact UTF-8 messages; temperature=0; strict JSON Schema; bounded non-streaming response; one-based source indices."
 
 type ContractPin struct {
@@ -39,10 +42,14 @@ func ResultContract(key string) (ContractPin, json.RawMessage, bool) {
 		src = experimentSchema
 	case DocumentReview:
 		src = documentReviewSchema
+	case ExportFieldCheck:
+		src = exportFieldCheckSchema
 	case DocumentFeedback:
 		src, _ = json.Marshal(feedbackSchema(documentReviewSchema, 16, nil))
 	case ContextSelection:
 		src = contextSelectionSchema
+	case ContextSelectionV2:
+		src = contextSelectionV2Schema
 	default:
 		return ContractPin{}, nil, false
 	}
@@ -98,7 +105,9 @@ func (p *localModel) PrepareContract(messages json.RawMessage, pin ContractPin, 
 		wire = feedbackSchema(documentReviewSchema, count, feedbackAllowed(messages))
 	} else if pin.Key == DocumentReview {
 		documentWireSchema(wire, count)
-	} else if pin.Key != ContextSelection {
+	} else if pin.Key == ExportFieldCheck {
+		exportFieldWireSchema(wire, count)
+	} else if pin.Key != ContextSelection && pin.Key != ContextSelectionV2 {
 		props := wire["properties"].(map[string]any)
 		indices := map[string]any{"type": "array", "minItems": 1, "maxItems": count, "items": map[string]any{"type": "integer", "minimum": 1, "maximum": count}}
 		if pin.Key == "archive-draft" {
@@ -113,8 +122,8 @@ func (p *localModel) PrepareContract(messages json.RawMessage, pin ContractPin, 
 		"response_format": map[string]any{"type": "json_schema", "json_schema": map[string]any{"name": strings.ReplaceAll(pin.Key, "-", "_"), "strict": true, "schema": wire}}})
 }
 func (p *localModel) PrepareSelectionJSONObject(messages json.RawMessage, pin ContractPin, reserve int, invocation int64, count int) ([]byte, error) {
-	expected, _, _ := ResultContract(ContextSelection)
-	if !p.selectorJSONObject || pin != expected || reserve <= 0 || !json.Valid(messages) || invocation <= 0 || !validSourceCount(pin, count) {
+	expected, _, ok := ResultContract(pin.Key)
+	if !p.selectorJSONObject || !IsContextSelection(pin.Key) || !ok || pin != expected || reserve <= 0 || !json.Valid(messages) || invocation <= 0 || !validSourceCount(pin, count) {
 		return nil, errOutput
 	}
 	return json.Marshal(map[string]any{"model": p.model, "messages": messages, "stream": false,
@@ -126,13 +135,13 @@ func (p *localModel) Exchange(ctx context.Context, invocation int64, payload []b
 }
 
 func (p *localModel) ExchangeSelectionJSONObject(ctx context.Context, invocation int64, payload []byte, pin ContractPin, n int, configured ...int64) (ContractReply, error) {
-	expected, _, _ := ResultContract(ContextSelection)
 	var wire struct {
 		Model          string
 		Stream         bool
 		ResponseFormat map[string]string `json:"response_format"`
 	}
-	if !p.selectorJSONObject || pin != expected || !validSourceCount(pin, n) || uniqueKeys(payload) != nil || json.Unmarshal(payload, &wire) != nil ||
+	expected, _, ok := ResultContract(pin.Key)
+	if !p.selectorJSONObject || !IsContextSelection(pin.Key) || !ok || pin != expected || !validSourceCount(pin, n) || uniqueKeys(payload) != nil || json.Unmarshal(payload, &wire) != nil ||
 		wire.Model != p.model || wire.Stream || len(wire.ResponseFormat) != 1 || wire.ResponseFormat["type"] != "json_object" {
 		return ContractReply{}, errOutput
 	}
@@ -154,6 +163,16 @@ func (p *localModel) exchange(ctx context.Context, invocation int64, payload []b
 		return r, err
 	}
 	defer resp.Body.Close()
+	if outcome := providerOutcome(resp.StatusCode, resp.Header); outcome != "" {
+		if r.SelectionValidation != nil {
+			r.SelectionValidation.HTTPStatus = resp.StatusCode
+		}
+		r.Receipt = outcome
+		if outcome == "transport_unknown" {
+			return r, errTransportUnknown
+		}
+		return r, errProviderInputRejected
+	}
 	if r.SelectionValidation != nil {
 		r.SelectionValidation.HTTPStatus = resp.StatusCode
 	}
@@ -256,8 +275,14 @@ func validateContractResult(pin ContractPin, raw string, count int) (json.RawMes
 	if err := uniqueKeys([]byte(raw)); err != nil {
 		return nil, errOutput
 	}
-	if pin.Key == ContextSelection {
-		if _, err := DecodeSelection(json.RawMessage(raw)); err != nil {
+	if pin.Key == ContextSelection || pin.Key == ContextSelectionV2 {
+		var err error
+		if pin.Key == ContextSelectionV2 {
+			_, err = DecodeSelectionV2(json.RawMessage(raw))
+		} else {
+			_, err = DecodeSelection(json.RawMessage(raw))
+		}
+		if err != nil {
 			return nil, err
 		}
 		return json.RawMessage(raw), nil
@@ -270,6 +295,12 @@ func validateContractResult(pin ContractPin, raw string, count int) (json.RawMes
 	}
 	if pin.Key == DocumentReview {
 		if !validDocument(raw, count) {
+			return nil, errOutput
+		}
+		return json.RawMessage(raw), nil
+	}
+	if pin.Key == ExportFieldCheck {
+		if !validExportFieldCheck(json.RawMessage(raw), count) {
 			return nil, errOutput
 		}
 		return json.RawMessage(raw), nil

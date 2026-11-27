@@ -7,7 +7,7 @@ type ID=number|string;
 type Profile={profile:string;version:number};
 type Material={id:ID;name:string};
 type Manifest={id:ID;version:number;digest:string;profile:string};
-type InvocationDetail=CapacityDetail & {input_sha256:string;context_snapshot_id?:ID;context_snapshot_digest?:string;input_evidence:string;effective_messages:{role:string;content:string}[]|null;source_refs:unknown[]};
+type InvocationDetail=CapacityDetail & {input_sha256:string;context_snapshot_id?:ID;context_snapshot_digest?:string;input_evidence:string;effective_messages:{role:string;content:string}[]|null;source_refs?:{citation_index?:number;role?:string;version?:ID;output?:{execution_id:ID;role:string;ordinal:number}}[]};
 
 const documentStatuses:Record<string,string>={complete:"完整回答",partial:"部分回答",insufficient_sources:"资料不足",conflicting_sources:"资料冲突"};
 
@@ -15,6 +15,21 @@ export function DocumentDraft({content}:{content:string}) {
  try {
   const message=JSON.parse(content);
   const draft=message?.action==="finish"?message.result:message;
+  if(draft?.schema_version===1 && typeof draft.hypothesis==="string" &&
+     Array.isArray(draft.observations) && Array.isArray(draft.conditions) &&
+     Array.isArray(draft.unresolved) && typeof draft.recommendation?.action==="string"){
+   const refs=(values:unknown)=>Array.isArray(values)?values.filter(Number.isInteger).join("、"):"";
+   return <div className="stack">
+    <small>研究草稿 · {String(draft.judgment)}</small><p>{draft.hypothesis}</p>
+    {draft.observations.length>0 && <ul>{draft.observations.map((observation:{text?:unknown;source_indices?:unknown},i:number)=><li key={i}>
+      {typeof observation?.text==="string"?observation.text:""} <small>引用 {refs(observation?.source_indices)}</small>
+    </li>)}</ul>}
+    {draft.conditions.length>0 && <p>适用条件 · {draft.conditions.filter((v:unknown)=>typeof v==="string").join("；")}</p>}
+    {draft.unresolved.length>0 && <p>未决事项 · {draft.unresolved.filter((v:unknown)=>typeof v==="string").join("；")}</p>}
+    <p>下一步建议 · <code>{draft.recommendation.action}</code></p>
+    {typeof draft.recommendation.rationale==="string" && <p>{draft.recommendation.rationale} <small>{refs(draft.recommendation.source_indices)}</small></p>}
+   </div>;
+  }
   if(typeof draft?.summary==="string" && Array.isArray(draft.citations)){
    const status=typeof draft.status==="string" && Object.hasOwn(documentStatuses,draft.status)?documentStatuses[draft.status]:null;
    return <>{status && <small>{status}</small>}<p className="document-summary">{draft.summary}</p>
@@ -33,6 +48,9 @@ function InputRecord({url}:{url:string}){
   <p>调用证据 · {({"prepared":"已准备","dispatch_checkpoint":"已登记派发","response_recorded":"已记录模型响应"} as Record<string,string>)[read.data.input_evidence]??read.data.input_evidence}</p>
   {read.data.context_snapshot_id && <p>固定来源快照 #{read.data.context_snapshot_id} · <code>{read.data.context_snapshot_digest}</code></p>}
   {read.data.capacity_status && <><CapacityView record={read.data}/><button type="button" onClick={()=>navigate("context",{invocation:url.split("/").at(-1)??""})}>在上下文检查器中查看</button></>}
+  {read.data.source_refs?.filter(ref=>ref.output).map(ref=><p key={ref.citation_index}>
+    引用 {ref.citation_index} · 执行 #{ref.output?.execution_id} · {ref.output?.role}[{ref.output?.ordinal}] · 制品版本 {ref.version}
+  </p>)}
   {read.data.effective_messages===null && <p role="alert">调用记录中的消息未能解析。</p>}
   {read.data.effective_messages?.map((m,i)=><details key={i}><summary>{m.role}</summary><pre>{m.content}</pre></details>)}</>}
   {open && read.error && <p role="alert">{read.error}</p>}</div>;

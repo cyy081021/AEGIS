@@ -105,6 +105,17 @@ class MeasuredReplies:
             os.fsync(f.fileno())
         self.sent+=1
         response=call(self.key,"/chat/completions",body)
+        if response.get("outcome") == "transport_unknown":
+            receipt=dict(intent=intent,response=response,state="transport_unknown")
+            persist(path.with_suffix(".receipt.json"),receipt)
+            self.failure="transport_unknown"
+            return (502, encode({"error":{"code":"transport_unknown"}}),
+                    {"X-AEGIS-Provider-Outcome":"transport_unknown"})
+        if response.get("outcome") == "input_rejected":
+            receipt=dict(intent=intent,response=response,state="input_rejected")
+            persist(path.with_suffix(".receipt.json"),receipt)
+            self.failure="input_rejected"
+            return (400, encode({"error":{"code":"input_rejected"}}), {})
         state,_=classify(response)
         receipt=dict(intent=intent,response=response,state=state)
         persist(path.with_suffix(".receipt.json"),receipt)

@@ -1,5 +1,10 @@
 package coreb
 
+import (
+	"github.com/cyy081021/AEGIS/internal/agentruntime"
+	"strings"
+)
+
 const selectionJSONObjectGuidanceV1 = `
 
 JSON Object output guidance (context-selection-guidance@1).
@@ -12,6 +17,23 @@ Set coverage.status to "partial" only when the current question has both support
 // Its caller includes the guidance before fixing the snapshot and input budget.
 func selectionJSONObjectPrompt() string {
 	return selectionPrompt + selectionJSONObjectGuidanceV1
+}
+
+const selectionExplanationV2 = `
+
+Extended conflict explanation (context-selection-explanation@2).
+This Selector uses contract "context-selection@2". Keep covers, covered and missing entries within 160 Unicode code points. A conflicts entry may use up to 240 Unicode code points when needed to state the compared conditions and why the clauses conflict. Keep it concise and grounded in the supplied passages.
+`
+
+func selectionPromptV2(protocol agentruntime.ContractPin) string {
+	prompt := selectionPrompt
+	if protocol == selectorJSONObjectProtocol() {
+		prompt = selectionJSONObjectPrompt()
+	}
+	prompt = strings.ReplaceAll(prompt, "context-selection@1", "context-selection@2")
+	prompt = strings.ReplaceAll(prompt, "Use a short, nonblank phrase of at most 160 Unicode code points per entry.",
+		"Use short, nonblank terms. Covers, covered and missing allow 160 Unicode code points per term; conflicts allows 240.")
+	return prompt + selectionExplanationV2
 }
 
 const selectionSufficiencyGuidanceV2 = `

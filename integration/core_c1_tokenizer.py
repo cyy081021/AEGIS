@@ -39,7 +39,7 @@ def native(endpoint, route, body=None):
         return json.load(resp)
 
 
-def write_contract(destination, chat_endpoint, server_path, model_path, reserve=768, margin=64):
+def write_contract(destination, chat_endpoint, server_path, model_path, reserve=768, margin=64, context_window=4096):
     """Create a deployment fixture only after verifying the historical binary and GGUF."""
     historic = json.loads((ROOT / "docs/benchmarks/v0.4.0/local-model.json").read_bytes())
     assert file_hash(server_path) == historic["server_sha256"]
@@ -47,10 +47,10 @@ def write_contract(destination, chat_endpoint, server_path, model_path, reserve=
     props = native(chat_endpoint, "/props")
     assert props["model_alias"] == ALIAS and props["build_info"] == BUILD
     assert Path(props["model_path"]).resolve() == Path(model_path).resolve()
-    assert props["default_generation_settings"]["n_ctx"] == 4096
+    assert props["default_generation_settings"]["n_ctx"] == context_window
     contract = dict(version="llama.cpp-text-chat@1", model=ALIAS, model_path=str(Path(model_path).resolve()),
                     model_sha256=historic["model_sha256"], template_sha256=sha(props["chat_template"].encode()),
-                    build_info=BUILD, context_window=4096, output_reserve=reserve, safety_margin=margin)
+                    build_info=BUILD, context_window=context_window, output_reserve=reserve, safety_margin=margin)
     destination = Path(destination)
     destination.write_text(json.dumps(contract, indent=2) + "\n", encoding="utf-8")
     return destination

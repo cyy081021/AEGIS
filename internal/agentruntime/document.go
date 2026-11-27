@@ -22,7 +22,7 @@ func noEvidenceSummary(s string) bool {
 }
 
 func validSourceCount(pin ContractPin, n int) bool {
-	return n >= 0 && n <= 16 && (n > 0 || (pin.Key == DocumentReview || pin.Key == DocumentFeedback || pin.Key == ContextSelection))
+	return n >= 0 && n <= 16 && (n > 0 || (pin.Key == DocumentReview || pin.Key == ExportFieldCheck || pin.Key == DocumentFeedback || IsContextSelection(pin.Key)))
 }
 
 func documentWireSchema(schema map[string]any, count int) {

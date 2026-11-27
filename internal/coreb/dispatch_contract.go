@@ -75,13 +75,13 @@ func (s Store) preflight(ctx context.Context, tx *sql.Tx, p pending, input []byt
 			return d, "unsupported_result_contract", nil
 		}
 		if contracts.Protocol != strictProtocol() {
-			if contracts.Protocol != selectorJSONObjectProtocol() || registered.Key != agentruntime.ContextSelection || !prov.SelectionJSONObjectEnabled() {
+			if contracts.Protocol != selectorJSONObjectProtocol() || !agentruntime.IsContextSelection(registered.Key) || !prov.SelectionJSONObjectEnabled() {
 				return d, "unsupported_result_contract", nil
 			}
 			d.selectionJSONObject = true
 		}
 	}
-	if registered.Key == agentruntime.ContextSelection {
+	if agentruntime.IsContextSelection(registered.Key) || registered.Key == agentruntime.ExportFieldCheck {
 		var messages []agentruntime.Message
 		if json.Unmarshal(input, &messages) != nil {
 			return d, "input_changed", nil
