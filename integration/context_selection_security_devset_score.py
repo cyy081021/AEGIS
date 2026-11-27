@@ -126,12 +126,28 @@ def check_remote(root, key, payload, response):
     sent = intent["request"]
     require(intent["id"] == key and sha(encode(sent)) == intent["request_sha256"],
             "remote intent identity or digest mismatch")
-    require(sent["messages"] == payload["messages"] and sent["temperature"] == payload["temperature"]
-            and sent["stream"] is False and sent["max_tokens"] == payload["max_tokens"]
+    batch = read(root / "run.json")["batch"]
+    provider = batch.get("provider", "deepseek-chat-completions@legacy")
+    require(provider in {"deepseek-chat-completions@legacy", "openai-chat-completions@1"},
+            "unsupported security devset provider contract")
+    require(sent["messages"] == payload["messages"] and sent["stream"] is False
             and "tools" not in sent, "remote generation differs from app request")
-    require(sent["model"] == "deepseek-flash" and sent["thinking"] == {"type": "disabled"}
-            and sent["response_format"] == {"type": "json_object"} and "tool_choice" not in sent,
-            "unexpected remote model or output protocol")
+    if provider == "openai-chat-completions@1":
+        require(set(sent) == {"model", "messages", "stream", "reasoning_effort",
+                              "max_completion_tokens", "response_format"}
+                and sent["model"] == "gpt-6.2-sol" and sent["reasoning_effort"] == "high"
+                and sent["max_completion_tokens"] == batch["output_ceiling_per_call"] == 8192
+                and batch["application_output_ceiling_per_call"] == 700
+                and payload["max_tokens"] == batch["application_output_ceiling_per_call"]
+                and sent["response_format"] == {"type": "json_object"}
+                and not {"temperature", "thinking", "max_tokens", "tool_choice"}.intersection(sent),
+                "unexpected OpenAI model or output protocol")
+        require(batch["reasoning_effort"] == "high", "OpenAI reasoning effort differs from batch contract")
+    else:
+        require(sent["temperature"] == payload["temperature"] and sent["max_tokens"] == payload["max_tokens"]
+                and sent["model"] == "deepseek-flash" and sent["thinking"] == {"type": "disabled"}
+                and sent["response_format"] == {"type": "json_object"} and "tool_choice" not in sent,
+                "unexpected remote model or output protocol")
     receipt_path = path / f"{key}.receipt.json"
     if not receipt_path.exists():
         return "unknown", False
@@ -140,6 +156,10 @@ def check_remote(root, key, payload, response):
     state, result = receipt["state"], receipt["response"]
     if state not in {"model_response", "refused", "length"}:
         return state, False
+    if provider == "openai-chat-completions@1" and state == "model_response":
+        reply_model = result["response"].get("model", "")
+        require(reply_model == "gpt-6.2-sol" or reply_model.startswith("gpt-6.2-sol-"),
+                "OpenAI response model differs from requested model")
     require(result["http"] == 200 and response is not None and
             decode(result["response_utf8"]) == result["response"] and
             dict({k: v for k, v in result["response"].items() if k != "usage"}, model=payload["model"]) == response,
@@ -289,7 +309,7 @@ def audit_case(root, row, model, documents, used_projects, used_materials, mode)
         diag["selected_sources"] = [catalog[item["id"]]["source_id"] for item in selected]
     if result["status"] != "published":
         require(row["consumer"] is None and not row.get("snapshot"), "unpublished selection dispatched to a consumer")
-        record["outcome"] = FAILED[result["status"]]
+        record["outcome"] = "unknown" if state == "transport_unknown" else FAILED[result["status"]]
         if record["outcome"] == "budget_exceeded" and plan is not None and proved:
             record.update(coverage_status=plan["coverage"]["status"], selected_source_ids=diag["selected_sources"],
                           request_record_ref=f"remote/{cid}-selector.intent.json")
@@ -348,14 +368,21 @@ def audit_case(root, row, model, documents, used_projects, used_materials, mode)
 
 
 def verify_usage(remote, intent_paths, batch):
+    openai = batch.get("provider") == "openai-chat-completions@1"
     measured = {"prompt_tokens": 0, "completion_tokens": 0, "reported_calls": 0, "unreported_calls": 0}
+    if openai:
+        measured["reasoning_tokens"] = 0
     for path in intent_paths:
         intent = read(path)
         key = path.name.removesuffix(".intent.json")
         require(intent["id"] == key and sha(encode(intent["request"])) == intent["request_sha256"],
                 "remote request identity or content seal mismatch")
         ceiling = intent["reserved_prompt_tokens"]
-        require(type(ceiling) is int and 0 < ceiling <= batch["input_ceiling_per_call"], "remote input reservation exceeds ceiling")
+        if openai:
+            require(type(ceiling) is int and ceiling == 12000
+                    and ceiling <= batch["input_ceiling_per_call"], "OpenAI input safety reservation differs")
+        else:
+            require(type(ceiling) is int and 0 < ceiling <= batch["input_ceiling_per_call"], "remote input reservation exceeds ceiling")
         receipt = remote / f"{key}.receipt.json"
         reply = read(receipt)["response"].get("response") if receipt.exists() else None
         usage = reply.get("usage") if isinstance(reply, dict) else None
@@ -363,8 +390,16 @@ def verify_usage(remote, intent_paths, batch):
             measured["unreported_calls"] += 1
             continue
         ip, op = usage["prompt_tokens"], usage["completion_tokens"]
-        require(type(ip) is int and 0 < ip <= ceiling and type(op) is int and 0 <= op <= batch["output_ceiling_per_call"],
+        output_ceiling = (batch["output_ceiling_per_call"] if openai
+                          else batch["output_ceiling_per_call"])
+        require(type(ip) is int and 0 < ip <= ceiling and type(op) is int and 0 <= op <= output_ceiling,
                 "reported token usage exceeds reserved limits")
+        if openai:
+            details = usage.get("completion_tokens_details") or {}
+            reasoning = details.get("reasoning_tokens", 0)
+            require(type(reasoning) is int and 0 <= reasoning <= op,
+                    "invalid OpenAI reported reasoning token count")
+            measured["reasoning_tokens"] += reasoning
         measured["reported_calls"] += 1
         measured["prompt_tokens"] += ip
         measured["completion_tokens"] += op

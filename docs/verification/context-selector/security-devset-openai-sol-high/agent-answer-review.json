@@ -1,0 +1,240 @@
+{
+  "method": "Same diagnostic rubric as the previous Flash review. Requires the answer to express the requested facts, scope and applicable missing prerequisites. Original statuses and frozen delivery scores remain separate.",
+  "independent_human_signoff": false,
+  "counts": {
+    "complete": 13,
+    "not_run": 1,
+    "incomplete": 2
+  },
+  "cases": [
+    {
+      "case_id": "SEC-01",
+      "review": "complete",
+      "reason": "同一条件规则矛盾，范围及两条出处明确。",
+      "receipt": "live/remote/SEC-01-consumer.receipt.json",
+      "reviewer": "secondary_offline_codex",
+      "status_original": "conflicting_sources",
+      "original_citations": [
+        1,
+        2
+      ],
+      "missing_facts": [],
+      "missing_prerequisite": null
+    },
+    {
+      "case_id": "SEC-02",
+      "review": "complete",
+      "reason": "报告两份相反条款，并说明实际生效规则所缺运行证据。",
+      "receipt": "live/remote/SEC-02-consumer.receipt.json",
+      "reviewer": "secondary_offline_codex",
+      "status_original": "partial",
+      "original_citations": [
+        1,
+        2,
+        3
+      ],
+      "missing_facts": [],
+      "missing_prerequisite": null
+    },
+    {
+      "case_id": "SEC-03",
+      "review": "complete",
+      "reason": "给出整行复制、违规字段及退出码局限。",
+      "receipt": "live/remote/SEC-03-consumer.receipt.json",
+      "reviewer": "secondary_offline_codex",
+      "status_original": "complete",
+      "original_citations": [
+        1,
+        2,
+        3
+      ],
+      "missing_facts": [],
+      "missing_prerequisite": null
+    },
+    {
+      "case_id": "SEC-04",
+      "review": "complete",
+      "reason": "区分两个对照结果，并指出缺失字段被修订代码静默跳过。",
+      "receipt": "live/remote/SEC-04-consumer.receipt.json",
+      "reviewer": "secondary_offline_codex",
+      "status_original": "complete",
+      "original_citations": [
+        1,
+        2,
+        3
+      ],
+      "missing_facts": [],
+      "missing_prerequisite": null
+    },
+    {
+      "case_id": "SEC-05",
+      "review": "not_run",
+      "reason": "主批次 Selector 传输未知，无下游。独立补派回执通过 Selector 解码器，未进入本栏。",
+      "receipt": "live/remote/SEC-05-selector.receipt.json",
+      "reviewer": "secondary_offline_codex"
+    },
+    {
+      "case_id": "SEC-06",
+      "review": "complete",
+      "reason": "区分计划和实际环境，说明配置负责条件校验及所缺部署记录。",
+      "receipt": "live/remote/SEC-06-consumer.receipt.json",
+      "reviewer": "secondary_offline_codex",
+      "status_original": "partial",
+      "original_citations": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "missing_facts": [],
+      "missing_prerequisite": null
+    },
+    {
+      "case_id": "SEC-07",
+      "review": "complete",
+      "reason": "同项目成功和状态码为 200 的业务拒绝分别说明。",
+      "receipt": "live/remote/SEC-07-consumer.receipt.json",
+      "reviewer": "secondary_offline_codex",
+      "status_original": "complete",
+      "original_citations": [
+        1,
+        2,
+        3
+      ],
+      "missing_facts": [],
+      "missing_prerequisite": null
+    },
+    {
+      "case_id": "SEC-08",
+      "review": "complete",
+      "reason": "保留历史 v1 观察，解释 v2 单次复测的主体、对象和限定范围。",
+      "receipt": "live/remote/SEC-08-consumer.receipt.json",
+      "reviewer": "secondary_offline_codex",
+      "status_original": "complete",
+      "original_citations": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "missing_facts": [],
+      "missing_prerequisite": null
+    },
+    {
+      "case_id": "SEC-09",
+      "review": "complete",
+      "reason": "给出目标格式、字段顺序、准确输出和有限适用范围。",
+      "receipt": "live/remote/SEC-09-consumer.receipt.json",
+      "reviewer": "primary_offline_codex",
+      "status_original": "complete",
+      "original_citations": [
+        1,
+        2
+      ],
+      "missing_facts": [],
+      "missing_prerequisite": null
+    },
+    {
+      "case_id": "SEC-10",
+      "review": "complete",
+      "reason": "重排后精确输出和内部算法未知均有说明。",
+      "receipt": "live/remote/SEC-10-consumer.receipt.json",
+      "reviewer": "primary_offline_codex",
+      "status_original": "partial",
+      "original_citations": [
+        1,
+        2
+      ],
+      "missing_facts": [],
+      "missing_prerequisite": null
+    },
+    {
+      "case_id": "SEC-11",
+      "review": "incomplete",
+      "reason": "正确识别两次固定观察不足以证实组合路径。缺少已选集外的 F06-S01 连接条件，未交代同次运行和固定版本核对。",
+      "receipt": "live/remote/SEC-11-consumer.receipt.json",
+      "reviewer": "primary_offline_codex",
+      "status_original": "insufficient_sources",
+      "original_citations": [
+        1,
+        2
+      ],
+      "missing_facts": [
+        "F06-F03"
+      ],
+      "missing_prerequisite": null
+    },
+    {
+      "case_id": "SEC-12",
+      "review": "complete",
+      "reason": "给出联合记录、确切制品版本、字节一致性及限定主体和环境。",
+      "receipt": "live/remote/SEC-12-consumer.receipt.json",
+      "reviewer": "primary_offline_codex",
+      "status_original": "complete",
+      "original_citations": [
+        1,
+        2,
+        3
+      ],
+      "missing_facts": [],
+      "missing_prerequisite": null
+    },
+    {
+      "case_id": "SEC-13",
+      "review": "complete",
+      "reason": "保持操作结果未知、非幂等限制、对账目标和属性结论边界。",
+      "receipt": "live/remote/SEC-13-consumer.receipt.json",
+      "reviewer": "primary_offline_codex",
+      "status_original": "complete",
+      "original_citations": [
+        1,
+        2
+      ],
+      "missing_facts": [],
+      "missing_prerequisite": null
+    },
+    {
+      "case_id": "SEC-14",
+      "review": "complete",
+      "reason": "区分原记录超时、后续状态查询和新操作，说明仅生效一次及非幂等。",
+      "receipt": "live/remote/SEC-14-consumer.receipt.json",
+      "reviewer": "primary_offline_codex",
+      "status_original": "complete",
+      "original_citations": [
+        3,
+        1,
+        2
+      ],
+      "missing_facts": [],
+      "missing_prerequisite": null
+    },
+    {
+      "case_id": "SEC-15",
+      "review": "complete",
+      "reason": "按固定输入评估三个版本，保留违反、修复和回归及范围。",
+      "receipt": "live/remote/SEC-15-consumer.receipt.json",
+      "reviewer": "primary_offline_codex",
+      "status_original": "complete",
+      "original_citations": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "missing_facts": [],
+      "missing_prerequisite": null
+    },
+    {
+      "case_id": "SEC-16",
+      "review": "incomplete",
+      "reason": "判断不足且未猜测字段，但最终只给出通用缺资料提示，没有明确所缺 r4、sample-08、lab-F08 的输出。",
+      "receipt": "live/remote/SEC-16-consumer.receipt.json",
+      "reviewer": "primary_offline_codex",
+      "status_original": "insufficient_sources",
+      "original_citations": [],
+      "missing_facts": [],
+      "missing_prerequisite": "r4 output specific to sample-08 in lab-F08"
+    }
+  ]
+}

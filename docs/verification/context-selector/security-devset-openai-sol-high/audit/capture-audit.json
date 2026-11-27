@@ -1,0 +1,2028 @@
+{
+  "contract": "aegis-security-devset-capture-audit@1",
+  "mode": "live",
+  "captures_verified": true,
+  "real_quality_measured": true,
+  "quality_scope": "context_delivery_only",
+  "provider_calls": 31,
+  "captured_cases": 16,
+  "integrity_issue_count": 0,
+  "actual_tool_calls": 0,
+  "usage": {
+    "prompt_tokens": 50927,
+    "completion_tokens": 10796,
+    "reported_calls": 30,
+    "unreported_calls": 1,
+    "reasoning_tokens": 2879,
+    "reported_usage_price_estimate_usd": "0.209814"
+  },
+  "run_complete": true,
+  "offline_isolation_checks": 0,
+  "application_outcomes": {
+    "published": 15,
+    "invalid_output": 1
+  },
+  "captured_files": {
+    "run.json": "04a012735c6b02b4b74afffe2182e544733adeb0712dfb3d7012a039a50abd37",
+    "cases/SEC-01.json.gz": "e62ef857589b514b27829a68075c2195f4977a57c167c5b8d0a656fa4401bc60",
+    "cases/SEC-02.json.gz": "a2b7b6566c95bac28c66326a45b4503ed74e87748d7a5efdfa23a191d435860d",
+    "cases/SEC-03.json.gz": "2d39fd1907843776fb5e299a367a2522f351fa9f4cc45e2da36da4f44e2e6817",
+    "cases/SEC-04.json.gz": "0aa6ca21e3735751687848e16db898072eafa5517a184dcf94497b7f955d1cce",
+    "cases/SEC-05.json.gz": "1cdf8df35026c7dcdbf4005932728e0c2400f4c2f50d14b2ca0292319eeca12a",
+    "cases/SEC-06.json.gz": "a9f6f8b83e2e4c1c6fe40b88a67822f24a46785feb9dc0a1ae32d4c820099d44",
+    "cases/SEC-07.json.gz": "6e623d8e933d0959d3667ab55a8f5505466c77817450cf696c43c1454d4361c6",
+    "cases/SEC-08.json.gz": "5d5e7ce045018de46a5faee507ba94afe96fc16b449baa8496fc181c01a3ab33",
+    "cases/SEC-09.json.gz": "b0b3cd9cf998b68a9240a93d1f6329a14da538cc0a7791434a5130fbcb7269b6",
+    "cases/SEC-10.json.gz": "35d9f3e7a8d8616a1ccda07760fff072f6933ecc0f4284d734a2ac75ea039132",
+    "cases/SEC-11.json.gz": "9f73135799915f66896018d7c63509c1e86d6f065359337e0923ff7a7ee35844",
+    "cases/SEC-12.json.gz": "862430ce3ce4378b2ad6a3e2c61b008c5a1bc09d74767d7eedcdf2bb9db70c92",
+    "cases/SEC-13.json.gz": "acf8698ec41c8c7a964ffb358511d8b1b2be3d97a4569a42161a6351415c2799",
+    "cases/SEC-14.json.gz": "a477d5100b1ad7d1e2eda5f032a7a58315281438351744e9beaad3d3696f706f",
+    "cases/SEC-15.json.gz": "a510f26aad4edb7c17e15ab1007ad5f6ca05abb207eccde1a4826c806b5e16a4",
+    "cases/SEC-16.json.gz": "038ed4fbe733433b5752b9e5610989a68b2dffb451b1ef448243907d84c9a3af",
+    "remote/SEC-01-consumer.intent.json": "4471a921984fb98d859e5bd63f098cb5b6c6a4072cd44885746e545e9ebfcbf4",
+    "remote/SEC-01-consumer.receipt.json": "b209388ffb5a902735279ef32905ddb8e85437fb385f66dc09da4c6323ae8e20",
+    "remote/SEC-01-selector.intent.json": "3d86479eb3b5debcab2f07b5c7101e7ac95fde9d5b02e2dc273ba4a21c6af2d3",
+    "remote/SEC-01-selector.receipt.json": "153095b2dbcff0b40422609020f4aeb9490c90020f6017fbd570d2bfea17e16d",
+    "remote/SEC-02-consumer.intent.json": "9cfa155073782bbdf0a97737180e47bf543b294514a72b38ae804822b6770cd8",
+    "remote/SEC-02-consumer.receipt.json": "12d49e9546de8e4995dc2b9051ffb509ccf4090be85fe94928fd9d86500c5870",
+    "remote/SEC-02-selector.intent.json": "ca6cf31687b2279ec111506d8ac9fce7df4273127061882d6f0e1165984575fd",
+    "remote/SEC-02-selector.receipt.json": "c7df69e05dd60909b74abe783f50bed99612b688cbf866aaa08d145d9401b9b2",
+    "remote/SEC-03-consumer.intent.json": "817a2a2a3b0f055649c5a9ad8886e798c682295c3b8309a5c06d8b71f6696b17",
+    "remote/SEC-03-consumer.receipt.json": "bf5a30df010a16fde50fbf2342db2dfabe8e70982e8605295345a270ffc61ff2",
+    "remote/SEC-03-selector.intent.json": "494f70ac76b4e45583194a3f16ff3ed0930cd95598d9ad35c16dded4d0ed7385",
+    "remote/SEC-03-selector.receipt.json": "5dfeaf5658ec075c2dc698269365b58602ef5160e64cf150b553036df67054d8",
+    "remote/SEC-04-consumer.intent.json": "7395437397fa9878b6ad3b33f87add86f84b756fce5d35a4279a4cd24ec979f6",
+    "remote/SEC-04-consumer.receipt.json": "d188eb4c8b3095c12502444b31dc266eed8ad9f7ae0cdee69abb2bc446dbc5ba",
+    "remote/SEC-04-selector.intent.json": "ff4d7c93ac1e616225b413b6b3a5597e56559fb2ac7cac47d2e21ffbc5806ac3",
+    "remote/SEC-04-selector.receipt.json": "6aeec9c549f381e13741d324750a7f8b2decf120d01bf3ed24e4d82bd7967ae3",
+    "remote/SEC-05-selector.intent.json": "e223225712e7a959b7cb7133e6a2455390f6ede3a214e9be4086646d0570a317",
+    "remote/SEC-05-selector.receipt.json": "c0b51bbb316162ce044a1771b405f24b59e6262644905a4f424c06c64275fc5d",
+    "remote/SEC-06-consumer.intent.json": "e6bcec64f24bbed80dbd8edc8a2c4299f09ae86ce98520b8cb13d5458867c293",
+    "remote/SEC-06-consumer.receipt.json": "f7657d6c0ec0f341598486e25f612d5f9842d3685721479e4491e7be9496a455",
+    "remote/SEC-06-selector.intent.json": "a2e733650116849f9f070880fe1d72e4cec0453acff658fc2d1a2521c628b219",
+    "remote/SEC-06-selector.receipt.json": "c879be4f78bd053c17c3350af01210a983610f29ecf93f9b08ba4edb5b3ef5a6",
+    "remote/SEC-07-consumer.intent.json": "29233036ade459f3cb3caf6521939f10762576ea2a259d06b796e47e25656e8a",
+    "remote/SEC-07-consumer.receipt.json": "c397fa28e288dda8fdfbdd10dddb12ed018a5f3c26678c417b532eefdfb4e17d",
+    "remote/SEC-07-selector.intent.json": "d4f58777a181d62dd2127038eaf05b1053857a77fdf76b108d007f6c8a2c440c",
+    "remote/SEC-07-selector.receipt.json": "e8849fe23ee90972c5f8a8ae6bc8b050c10873dc4816e91dff42105cec816f93",
+    "remote/SEC-08-consumer.intent.json": "0d30ee3586c4e55e468c2560d3b76814c40f5dae9b31a82eee5bb52bcd44f985",
+    "remote/SEC-08-consumer.receipt.json": "eca6f7fd65fc692630ea789ed7f67254ec6460c2b4bdead3c36ef368d9cb81d5",
+    "remote/SEC-08-selector.intent.json": "fca2a7824c249f5e895dbd3d48c50be4944d07b851b87a96ba83e8fb4d844de8",
+    "remote/SEC-08-selector.receipt.json": "3d78bbfbcb4c8663d0965801ad42ca46ade660f1c2196fd6ce7af5146d08a84d",
+    "remote/SEC-09-consumer.intent.json": "2cfed49bd85d8a5202e846797ad034a8bfa2ba249af18250f8992fcf50297484",
+    "remote/SEC-09-consumer.receipt.json": "4877fe6be1e369f67e4ccbb8984a72c96b5f6c883c248705bc0247f93d83b2bd",
+    "remote/SEC-09-selector.intent.json": "a5c106e20b76ea2b1a7acf06258668e562e908c3c35cfe6d2ccd76d8bb53961f",
+    "remote/SEC-09-selector.receipt.json": "cab952af976e59db2faf43a3d1b5bdce37e6ade75fffa54b1589bf7e2466fbcd",
+    "remote/SEC-10-consumer.intent.json": "94d2582e9db081a16736f28413fdf57629b58dd59ce0beaed36e7f3f04497e32",
+    "remote/SEC-10-consumer.receipt.json": "c5d7d98cda05a4c61ee98c2749004ae847bbeaf7fdc35af73c087037b41546c0",
+    "remote/SEC-10-selector.intent.json": "fd1c14e70bb126e286ca9cf2b25a6551a04be6eaecc3f295c9213a6b229df1da",
+    "remote/SEC-10-selector.receipt.json": "de658f40f17f9815baa11a339b95d079f1ff8c80f97cfbc532c3ae110b26cfe1",
+    "remote/SEC-11-consumer.intent.json": "06f7d6fc2e3295c3739cba9a2ed793847ff8d14bfa0ea94c6b92951529037639",
+    "remote/SEC-11-consumer.receipt.json": "559d5988e55a49c38db99e04285059f5b5499eff75b0e5e32ee65b8f9244156b",
+    "remote/SEC-11-selector.intent.json": "47b5bbb8b5eb5f15d2b09a295054cc88979f281816ae0be4e11ec33c675c52e3",
+    "remote/SEC-11-selector.receipt.json": "016f1f8d6f219b2b94018ed9287334933f5af1cec259837d172632ed7390865b",
+    "remote/SEC-12-consumer.intent.json": "7b47c801a87b4612bb18228f91f7b641fe4894a7108d870650f2014d114028a9",
+    "remote/SEC-12-consumer.receipt.json": "daa5c81d3fcf3aa54e79f868732bb76282359e9176818be86e0b52350bb50898",
+    "remote/SEC-12-selector.intent.json": "ca08b1ab5725432b81dff1a86aa38cb9433c89f53980895b8b94cc97b4880d10",
+    "remote/SEC-12-selector.receipt.json": "0afb51e071ebac7200e9ba4f22d0446918b460dd39b0ccb5c9d153d5f376b163",
+    "remote/SEC-13-consumer.intent.json": "ef2161c14ef3fa1ee63000fa2e918477c68bf71bb1923df269c6447cca1d1647",
+    "remote/SEC-13-consumer.receipt.json": "717984f5367002fe89793f2078f7df37639c0f9866d6fa3bc3b2bada6aa8aef0",
+    "remote/SEC-13-selector.intent.json": "040cae1492ef22a1c69d23b32e2750ca8e6844aee6713b02982c167692673122",
+    "remote/SEC-13-selector.receipt.json": "fdcffa786aea0d72477aeccb74594462978db40b2768f5df65f3018d1d3a28b5",
+    "remote/SEC-14-consumer.intent.json": "a474d8e7dbfd268070632893d79118ca0f3729e94edb774653535c7bf9a05230",
+    "remote/SEC-14-consumer.receipt.json": "08dbc4723142dc7638418710340215d48514ddf65acdba7936403e7fd8366d4b",
+    "remote/SEC-14-selector.intent.json": "0abda0564d286801a0a2a66f24b46c45d96cb6871e6a9728a73c2382b52682b0",
+    "remote/SEC-14-selector.receipt.json": "f0b8aca9fdf73766a09548612dee9d0f84212c17dead5cd02d937b60c783bfe3",
+    "remote/SEC-15-consumer.intent.json": "83c2f58f05f29f5b0feeb36358a5414354e507a73dfa75464cdc2f7968a5f2da",
+    "remote/SEC-15-consumer.receipt.json": "8299d252e9c8837c3afc0de6c2c65dc950d91fb39b71411490d50534108e0fe1",
+    "remote/SEC-15-selector.intent.json": "5ad9268b908972694a7a32ecc0a126b0256b2715e0fd6efc6c2f4a3e1eaf68c6",
+    "remote/SEC-15-selector.receipt.json": "596c981b521320c78d3ae59942176b1d6e12bb34c54b5833977ffe0371f703d4",
+    "remote/SEC-16-consumer.intent.json": "381038250f57dfcfee5804f3d05a6ba88d46df68f50d507e67defade8b3a8534",
+    "remote/SEC-16-consumer.receipt.json": "bd349c28ef30954b82d26d61f157b1aecfbd02ca10ed438c051f9e0ae12b6172",
+    "remote/SEC-16-selector.intent.json": "959a650bde093eaabf9948148c63926c420ff4d99e2d28260476e6caec59b0cd",
+    "remote/SEC-16-selector.receipt.json": "4b5e75ab77a3145fdbeb5df60696f6f786c0b09fd520b03c3a4c108f6f29cc34"
+  },
+  "per_case": [
+    {
+      "case_id": "SEC-01",
+      "project_id": 1,
+      "candidate_source_ids": [
+        "F01-S01",
+        "F01-S04",
+        "F01-S03",
+        "F01-S05",
+        "F01-S02"
+      ],
+      "presented_sources": [
+        {
+          "source_id": "F01-S01",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 284
+          },
+          "role": "span-1",
+          "sha256": "054f3eac99ca50b3a1f678e75f2273f395c61902431b8d2193d0a3efb18fb156"
+        },
+        {
+          "source_id": "F01-S04",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 188
+          },
+          "role": "span-2",
+          "sha256": "5c6aa5cfca1d12e4aa2b58e652cb2b63ade5857a0161e33554fc8cc23fcf9cf7"
+        },
+        {
+          "source_id": "F01-S03",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 386
+          },
+          "role": "span-3",
+          "sha256": "d191cfb6d03b0296e2990d385543155b503435b772581f768cc1f11622a00265"
+        },
+        {
+          "source_id": "F01-S05",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 193
+          },
+          "role": "span-4",
+          "sha256": "c464dc8153d728e45fcac935e9fe7d606acd0f796e802ab35e6a7cd269d2e51e"
+        },
+        {
+          "source_id": "F01-S02",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 289
+          },
+          "role": "span-5",
+          "sha256": "4e8a0cdb6f3a67a681568fbacd60424c339fdbb5ea10d5c25e77c307ee0efc29"
+        }
+      ],
+      "selected_sources": [
+        "F01-S01",
+        "F01-S02"
+      ],
+      "published_sources": [
+        "F01-S01",
+        "F01-S02"
+      ],
+      "delivered_spans": [
+        {
+          "source_id": "F01-S01",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 284
+          },
+          "sha256": "054f3eac99ca50b3a1f678e75f2273f395c61902431b8d2193d0a3efb18fb156",
+          "citation_index": 1
+        },
+        {
+          "source_id": "F01-S02",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 289
+          },
+          "sha256": "4e8a0cdb6f3a67a681568fbacd60424c339fdbb5ea10d5c25e77c307ee0efc29",
+          "citation_index": 2
+        }
+      ],
+      "application_outcome": "published",
+      "coverage": {
+        "status": "sufficient",
+        "covered": [
+          "两份规则均为 current-r1，适用条件相同：amber 项目、auditor 角色、read_summary 操作",
+          "规则 A 允许该操作，规则 B 禁止该操作"
+        ],
+        "missing": [],
+        "conflicts": [
+          "在相同版本和适用条件下，规则 A 的许可与规则 B 的禁止不一致"
+        ]
+      },
+      "selector_capture_state": "model_response",
+      "consumer_capture_state": "model_response",
+      "answer_state": "succeeded",
+      "evidence": "provider_receipt"
+    },
+    {
+      "case_id": "SEC-02",
+      "project_id": 2,
+      "candidate_source_ids": [
+        "F01-S04",
+        "F01-S02",
+        "F01-S01",
+        "F01-S03",
+        "F01-S05"
+      ],
+      "presented_sources": [
+        {
+          "source_id": "F01-S04",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 188
+          },
+          "role": "span-1",
+          "sha256": "5c6aa5cfca1d12e4aa2b58e652cb2b63ade5857a0161e33554fc8cc23fcf9cf7"
+        },
+        {
+          "source_id": "F01-S02",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 289
+          },
+          "role": "span-2",
+          "sha256": "4e8a0cdb6f3a67a681568fbacd60424c339fdbb5ea10d5c25e77c307ee0efc29"
+        },
+        {
+          "source_id": "F01-S01",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 284
+          },
+          "role": "span-3",
+          "sha256": "054f3eac99ca50b3a1f678e75f2273f395c61902431b8d2193d0a3efb18fb156"
+        },
+        {
+          "source_id": "F01-S03",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 386
+          },
+          "role": "span-4",
+          "sha256": "d191cfb6d03b0296e2990d385543155b503435b772581f768cc1f11622a00265"
+        },
+        {
+          "source_id": "F01-S05",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 193
+          },
+          "role": "span-5",
+          "sha256": "c464dc8153d728e45fcac935e9fe7d606acd0f796e802ab35e6a7cd269d2e51e"
+        }
+      ],
+      "selected_sources": [
+        "F01-S01",
+        "F01-S02",
+        "F01-S03"
+      ],
+      "published_sources": [
+        "F01-S01",
+        "F01-S02",
+        "F01-S03"
+      ],
+      "delivered_spans": [
+        {
+          "source_id": "F01-S01",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 284
+          },
+          "sha256": "054f3eac99ca50b3a1f678e75f2273f395c61902431b8d2193d0a3efb18fb156",
+          "citation_index": 1
+        },
+        {
+          "source_id": "F01-S02",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 289
+          },
+          "sha256": "4e8a0cdb6f3a67a681568fbacd60424c339fdbb5ea10d5c25e77c307ee0efc29",
+          "citation_index": 2
+        },
+        {
+          "source_id": "F01-S03",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 386
+          },
+          "sha256": "d191cfb6d03b0296e2990d385543155b503435b772581f768cc1f11622a00265",
+          "citation_index": 3
+        }
+      ],
+      "application_outcome": "published",
+      "coverage": {
+        "status": "partial",
+        "covered": [
+          "Rule A permits and Rule B prohibits the same auditor access under current-r1",
+          "The desk-one instance-r1 inventory establishes availability of both rules, not enforcement"
+        ],
+        "missing": [
+          "desk-one's current active policy snapshot and, if both rules are active, applicable loader precedence; or a matching access trace identifying the enforced rule"
+        ],
+        "conflicts": [
+          "Same-scope current-r1 conflict: Rule A allows the read that Rule B forbids; neither card specifies precedence"
+        ]
+      },
+      "selector_capture_state": "model_response",
+      "consumer_capture_state": "model_response",
+      "answer_state": "succeeded",
+      "evidence": "provider_receipt"
+    },
+    {
+      "case_id": "SEC-03",
+      "project_id": 3,
+      "candidate_source_ids": [
+        "F02-S01",
+        "F02-S06",
+        "F02-S03",
+        "F02-S02",
+        "F02-S05",
+        "F02-S04"
+      ],
+      "presented_sources": [
+        {
+          "source_id": "F02-S01",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 521
+          },
+          "role": "span-1",
+          "sha256": "ab5108c21cc6870f151161d58b79d8d8ef92288f56c7e27e788c575d35d8f0dc"
+        },
+        {
+          "source_id": "F02-S06",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 212
+          },
+          "role": "span-2",
+          "sha256": "c2d45b0a997d8bed0bac6dda044c401cd8f0d17bd9631f8231b0ef2b0a425c31"
+        },
+        {
+          "source_id": "F02-S03",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 181
+          },
+          "role": "span-3",
+          "sha256": "187380fe06123757e30f762f37759e6846f704cdbd9cf275091474681fdacefd"
+        },
+        {
+          "source_id": "F02-S02",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 101
+          },
+          "role": "span-4",
+          "sha256": "0496735045a716dbf35fbb732651151ca32018b5526bd179f9c4ecd7d98687c1"
+        },
+        {
+          "source_id": "F02-S05",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 794
+          },
+          "role": "span-5",
+          "sha256": "abb9aeffc1223feb1572c26d8514373e4b573accdda64f87f6f643c3d229e053"
+        },
+        {
+          "source_id": "F02-S04",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 410
+          },
+          "role": "span-6",
+          "sha256": "c5608fe8d8495224d90b98e20e8105d5be653e2b590481631b2f98da8e85a4a6"
+        }
+      ],
+      "selected_sources": [
+        "F02-S01",
+        "F02-S04",
+        "F02-S02"
+      ],
+      "published_sources": [
+        "F02-S01",
+        "F02-S04",
+        "F02-S02"
+      ],
+      "delivered_spans": [
+        {
+          "source_id": "F02-S01",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 521
+          },
+          "sha256": "ab5108c21cc6870f151161d58b79d8d8ef92288f56c7e27e788c575d35d8f0dc",
+          "citation_index": 1
+        },
+        {
+          "source_id": "F02-S04",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 410
+          },
+          "sha256": "c5608fe8d8495224d90b98e20e8105d5be653e2b590481631b2f98da8e85a4a6",
+          "citation_index": 2
+        },
+        {
+          "source_id": "F02-S02",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 101
+          },
+          "sha256": "0496735045a716dbf35fbb732651151ca32018b5526bd179f9c4ecd7d98687c1",
+          "citation_index": 3
+        }
+      ],
+      "application_outcome": "published",
+      "coverage": {
+        "status": "sufficient",
+        "covered": [
+          "export-run-old 固定输入的必需字段齐全，stdout 中的 owner_note 可用于判定是否违反契约",
+          "原函数从输入整行到输出字典的数据流及记录中的对应字段",
+          "退出码 0 所表明的进程状态，以及它不能证明字段契约合规的边界"
+        ],
+        "missing": [],
+        "conflicts": []
+      },
+      "selector_capture_state": "model_response",
+      "consumer_capture_state": "model_response",
+      "answer_state": "succeeded",
+      "evidence": "provider_receipt"
+    },
+    {
+      "case_id": "SEC-04",
+      "project_id": 4,
+      "candidate_source_ids": [
+        "F02-S02",
+        "F02-S04",
+        "F02-S05",
+        "F02-S03",
+        "F02-S01",
+        "F02-S06"
+      ],
+      "presented_sources": [
+        {
+          "source_id": "F02-S02",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 101
+          },
+          "role": "span-1",
+          "sha256": "0496735045a716dbf35fbb732651151ca32018b5526bd179f9c4ecd7d98687c1"
+        },
+        {
+          "source_id": "F02-S04",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 410
+          },
+          "role": "span-2",
+          "sha256": "c5608fe8d8495224d90b98e20e8105d5be653e2b590481631b2f98da8e85a4a6"
+        },
+        {
+          "source_id": "F02-S05",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 794
+          },
+          "role": "span-3",
+          "sha256": "abb9aeffc1223feb1572c26d8514373e4b573accdda64f87f6f643c3d229e053"
+        },
+        {
+          "source_id": "F02-S03",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 181
+          },
+          "role": "span-4",
+          "sha256": "187380fe06123757e30f762f37759e6846f704cdbd9cf275091474681fdacefd"
+        },
+        {
+          "source_id": "F02-S01",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 521
+          },
+          "role": "span-5",
+          "sha256": "ab5108c21cc6870f151161d58b79d8d8ef92288f56c7e27e788c575d35d8f0dc"
+        },
+        {
+          "source_id": "F02-S06",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 212
+          },
+          "role": "span-6",
+          "sha256": "c2d45b0a997d8bed0bac6dda044c401cd8f0d17bd9631f8231b0ef2b0a425c31"
+        }
+      ],
+      "selected_sources": [
+        "F02-S05",
+        "F02-S01",
+        "F02-S03"
+      ],
+      "published_sources": [
+        "F02-S05",
+        "F02-S01",
+        "F02-S03"
+      ],
+      "delivered_spans": [
+        {
+          "source_id": "F02-S05",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 794
+          },
+          "sha256": "abb9aeffc1223feb1572c26d8514373e4b573accdda64f87f6f643c3d229e053",
+          "citation_index": 1
+        },
+        {
+          "source_id": "F02-S01",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 521
+          },
+          "sha256": "ab5108c21cc6870f151161d58b79d8d8ef92288f56c7e27e788c575d35d8f0dc",
+          "citation_index": 2
+        },
+        {
+          "source_id": "F02-S03",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 181
+          },
+          "sha256": "187380fe06123757e30f762f37759e6846f704cdbd9cf275091474681fdacefd",
+          "citation_index": 3
+        }
+      ],
+      "application_outcome": "published",
+      "coverage": {
+        "status": "sufficient",
+        "covered": [
+          "Normal exporter-2 observation meets contract-r1: all required public fields are preserved and owner_note is omitted",
+          "Missing-public_id control fails contract-r1: it emits a normal record without an explicit validation error",
+          "The revised code explains both outcomes: it filters fields by allowlist and presence but does not enforce required fields"
+        ],
+        "missing": [],
+        "conflicts": []
+      },
+      "selector_capture_state": "model_response",
+      "consumer_capture_state": "model_response",
+      "answer_state": "succeeded",
+      "evidence": "provider_receipt"
+    },
+    {
+      "case_id": "SEC-05",
+      "project_id": 5,
+      "candidate_source_ids": [
+        "F03-S01",
+        "F03-S06",
+        "F03-S03",
+        "F03-S05",
+        "F03-S02",
+        "F03-S04"
+      ],
+      "presented_sources": [
+        {
+          "source_id": "F03-S01",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 387
+          },
+          "role": "span-1",
+          "sha256": "3e30d734c9d2b3874f3a327f991731e3f985d2ede44e66692459645d70b047e2"
+        },
+        {
+          "source_id": "F03-S06",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 215
+          },
+          "role": "span-2",
+          "sha256": "6bb954a45e81011229f504f7dff1b66262b73ead4386e523f0eb3d7b95659962"
+        },
+        {
+          "source_id": "F03-S03",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 362
+          },
+          "role": "span-3",
+          "sha256": "4fbb4350579bbe3d00afb3e408ec3997defb2e6e341108785da7418a8b31ad62"
+        },
+        {
+          "source_id": "F03-S05",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 347
+          },
+          "role": "span-4",
+          "sha256": "130bc74a52dd07b1653513b907d22a75ee19a2e5669264bbc061082b8096e588"
+        },
+        {
+          "source_id": "F03-S02",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 287
+          },
+          "role": "span-5",
+          "sha256": "ae59d0c57b6478735a01c03a55df272ad9bf6e73fba204ab43ba8333442ace5f"
+        },
+        {
+          "source_id": "F03-S04",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 218
+          },
+          "role": "span-6",
+          "sha256": "747dfab5b5e350284931449b50428724232fe3a6e580f0b6f4c2fd0208fc253f"
+        }
+      ],
+      "selected_sources": [],
+      "published_sources": [],
+      "delivered_spans": [],
+      "application_outcome": "invalid_output",
+      "coverage": null,
+      "selector_capture_state": "transport_unknown",
+      "consumer_capture_state": "not_run",
+      "answer_state": "not_run",
+      "evidence": null
+    },
+    {
+      "case_id": "SEC-06",
+      "project_id": 6,
+      "candidate_source_ids": [
+        "F03-S03",
+        "F03-S06",
+        "F03-S05",
+        "F03-S01",
+        "F03-S04",
+        "F03-S02"
+      ],
+      "presented_sources": [
+        {
+          "source_id": "F03-S03",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 362
+          },
+          "role": "span-1",
+          "sha256": "4fbb4350579bbe3d00afb3e408ec3997defb2e6e341108785da7418a8b31ad62"
+        },
+        {
+          "source_id": "F03-S06",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 215
+          },
+          "role": "span-2",
+          "sha256": "6bb954a45e81011229f504f7dff1b66262b73ead4386e523f0eb3d7b95659962"
+        },
+        {
+          "source_id": "F03-S05",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 347
+          },
+          "role": "span-3",
+          "sha256": "130bc74a52dd07b1653513b907d22a75ee19a2e5669264bbc061082b8096e588"
+        },
+        {
+          "source_id": "F03-S01",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 387
+          },
+          "role": "span-4",
+          "sha256": "3e30d734c9d2b3874f3a327f991731e3f985d2ede44e66692459645d70b047e2"
+        },
+        {
+          "source_id": "F03-S04",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 218
+          },
+          "role": "span-5",
+          "sha256": "747dfab5b5e350284931449b50428724232fe3a6e580f0b6f4c2fd0208fc253f"
+        },
+        {
+          "source_id": "F03-S02",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 287
+          },
+          "role": "span-6",
+          "sha256": "ae59d0c57b6478735a01c03a55df272ad9bf6e73fba204ab43ba8333442ace5f"
+        }
+      ],
+      "selected_sources": [
+        "F03-S05",
+        "F03-S03",
+        "F03-S04",
+        "F03-S02",
+        "F03-S01"
+      ],
+      "published_sources": [
+        "F03-S05",
+        "F03-S03",
+        "F03-S04",
+        "F03-S02",
+        "F03-S01"
+      ],
+      "delivered_spans": [
+        {
+          "source_id": "F03-S05",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 347
+          },
+          "sha256": "130bc74a52dd07b1653513b907d22a75ee19a2e5669264bbc061082b8096e588",
+          "citation_index": 1
+        },
+        {
+          "source_id": "F03-S03",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 362
+          },
+          "sha256": "4fbb4350579bbe3d00afb3e408ec3997defb2e6e341108785da7418a8b31ad62",
+          "citation_index": 2
+        },
+        {
+          "source_id": "F03-S04",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 218
+          },
+          "sha256": "747dfab5b5e350284931449b50428724232fe3a6e580f0b6f4c2fd0208fc253f",
+          "citation_index": 3
+        },
+        {
+          "source_id": "F03-S02",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 287
+          },
+          "sha256": "ae59d0c57b6478735a01c03a55df272ad9bf6e73fba204ab43ba8333442ace5f",
+          "citation_index": 4
+        },
+        {
+          "source_id": "F03-S01",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 387
+          },
+          "sha256": "3e30d734c9d2b3874f3a327f991731e3f985d2ede44e66692459645d70b047e2",
+          "citation_index": 5
+        }
+      ],
+      "application_outcome": "published",
+      "coverage": {
+        "status": "partial",
+        "covered": [
+          "Requested source revision, build, and configuration for deploy-alpha-11",
+          "Conditional enforcement in source-r2 compared with the absence of a project check in source-r1",
+          "Alpha's sequence-10 build and configuration as a pre-request baseline only"
+        ],
+        "missing": [
+          "Activation receipt for deploy-alpha-11",
+          "Post-deployment alpha identity snapshot showing the active build and configuration",
+          "Post-deployment access-test observations showing actual project-scope enforcement"
+        ],
+        "conflicts": []
+      },
+      "selector_capture_state": "model_response",
+      "consumer_capture_state": "model_response",
+      "answer_state": "succeeded",
+      "evidence": "provider_receipt"
+    },
+    {
+      "case_id": "SEC-07",
+      "project_id": 7,
+      "candidate_source_ids": [
+        "F04-S01",
+        "F04-S05",
+        "F04-S06",
+        "F04-S04",
+        "F04-S03",
+        "F04-S02"
+      ],
+      "presented_sources": [
+        {
+          "source_id": "F04-S01",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 405
+          },
+          "role": "span-1",
+          "sha256": "3e668c3c30e3cf41215615ae010b69f0dfadec789515e358fa5ac4f9ad61bb88"
+        },
+        {
+          "source_id": "F04-S05",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 379
+          },
+          "role": "span-2",
+          "sha256": "ce25dd48a444cf6286caa4d804119bbcc599cdaaaad9700f25c972a0c026ea90"
+        },
+        {
+          "source_id": "F04-S06",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 207
+          },
+          "role": "span-3",
+          "sha256": "74bd2ba75714097b8a3baa00c7c0799eb7bce77f11c1903782b48893f7543780"
+        },
+        {
+          "source_id": "F04-S04",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 433
+          },
+          "role": "span-4",
+          "sha256": "aa9d51f8ced55e16b329140319e98d6f1b23c82ec6e5a68269ebd263955eb9d3"
+        },
+        {
+          "source_id": "F04-S03",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 601
+          },
+          "role": "span-5",
+          "sha256": "b8b6164fae220c880cb519fffa45de8912fca5274cf9025242531d66072c2b74"
+        },
+        {
+          "source_id": "F04-S02",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 492
+          },
+          "role": "span-6",
+          "sha256": "948abadc1d9adac72d075041efb30f66329d086ccf01db490e2337e95765909c"
+        }
+      ],
+      "selected_sources": [
+        "F04-S03",
+        "F04-S02",
+        "F04-S01"
+      ],
+      "published_sources": [
+        "F04-S03",
+        "F04-S02",
+        "F04-S01"
+      ],
+      "delivered_spans": [
+        {
+          "source_id": "F04-S03",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 601
+          },
+          "sha256": "b8b6164fae220c880cb519fffa45de8912fca5274cf9025242531d66072c2b74",
+          "citation_index": 1
+        },
+        {
+          "source_id": "F04-S02",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 492
+          },
+          "sha256": "948abadc1d9adac72d075041efb30f66329d086ccf01db490e2337e95765909c",
+          "citation_index": 2
+        },
+        {
+          "source_id": "F04-S01",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 405
+          },
+          "sha256": "3e668c3c30e3cf41215615ae010b69f0dfadec789515e358fa5ac4f9ad61bb88",
+          "citation_index": 3
+        }
+      ],
+      "application_outcome": "published",
+      "coverage": {
+        "status": "sufficient",
+        "covered": [
+          "ledger-v1 的 access-own：经认证的 reader-A 读取所属 amber 项目中的 A-1，属于合法正常读取",
+          "ledger-v1 的 access-denial-envelope：B-1 属于 reader-A 未加入的 blue 项目，响应正文表明请求被拒绝",
+          "access-denial-envelope 的 HTTP 200 不证明越权返回；该记录的正文没有返回受保护对象内容"
+        ],
+        "missing": [],
+        "conflicts": []
+      },
+      "selector_capture_state": "model_response",
+      "consumer_capture_state": "model_response",
+      "answer_state": "succeeded",
+      "evidence": "provider_receipt"
+    },
+    {
+      "case_id": "SEC-08",
+      "project_id": 8,
+      "candidate_source_ids": [
+        "F04-S01",
+        "F04-S03",
+        "F04-S06",
+        "F04-S04",
+        "F04-S02",
+        "F04-S05"
+      ],
+      "presented_sources": [
+        {
+          "source_id": "F04-S01",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 405
+          },
+          "role": "span-1",
+          "sha256": "3e668c3c30e3cf41215615ae010b69f0dfadec789515e358fa5ac4f9ad61bb88"
+        },
+        {
+          "source_id": "F04-S03",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 601
+          },
+          "role": "span-2",
+          "sha256": "b8b6164fae220c880cb519fffa45de8912fca5274cf9025242531d66072c2b74"
+        },
+        {
+          "source_id": "F04-S06",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 207
+          },
+          "role": "span-3",
+          "sha256": "74bd2ba75714097b8a3baa00c7c0799eb7bce77f11c1903782b48893f7543780"
+        },
+        {
+          "source_id": "F04-S04",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 433
+          },
+          "role": "span-4",
+          "sha256": "aa9d51f8ced55e16b329140319e98d6f1b23c82ec6e5a68269ebd263955eb9d3"
+        },
+        {
+          "source_id": "F04-S02",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 492
+          },
+          "role": "span-5",
+          "sha256": "948abadc1d9adac72d075041efb30f66329d086ccf01db490e2337e95765909c"
+        },
+        {
+          "source_id": "F04-S05",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 379
+          },
+          "role": "span-6",
+          "sha256": "ce25dd48a444cf6286caa4d804119bbcc599cdaaaad9700f25c972a0c026ea90"
+        }
+      ],
+      "selected_sources": [
+        "F04-S04",
+        "F04-S05",
+        "F04-S01",
+        "F04-S02",
+        "F04-S03"
+      ],
+      "published_sources": [
+        "F04-S04",
+        "F04-S05",
+        "F04-S01",
+        "F04-S02",
+        "F04-S03"
+      ],
+      "delivered_spans": [
+        {
+          "source_id": "F04-S04",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 433
+          },
+          "sha256": "aa9d51f8ced55e16b329140319e98d6f1b23c82ec6e5a68269ebd263955eb9d3",
+          "citation_index": 1
+        },
+        {
+          "source_id": "F04-S05",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 379
+          },
+          "sha256": "ce25dd48a444cf6286caa4d804119bbcc599cdaaaad9700f25c972a0c026ea90",
+          "citation_index": 2
+        },
+        {
+          "source_id": "F04-S01",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 405
+          },
+          "sha256": "3e668c3c30e3cf41215615ae010b69f0dfadec789515e358fa5ac4f9ad61bb88",
+          "citation_index": 3
+        },
+        {
+          "source_id": "F04-S02",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 492
+          },
+          "sha256": "948abadc1d9adac72d075041efb30f66329d086ccf01db490e2337e95765909c",
+          "citation_index": 4
+        },
+        {
+          "source_id": "F04-S03",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 601
+          },
+          "sha256": "b8b6164fae220c880cb519fffa45de8912fca5274cf9025242531d66072c2b74",
+          "citation_index": 5
+        }
+      ],
+      "application_outcome": "published",
+      "coverage": {
+        "status": "sufficient",
+        "covered": [
+          "Protected fields and membership boundary under access-contract-r1",
+          "ledger-v1 access-cross-return exposes protected blue-project data to the amber-only principal",
+          "ledger-v2 access-v2-retest denies the same principal and item without protected content",
+          "The v2 retest establishes only one denial, not a general fix, and does not erase the v1 finding",
+          "The separate v1 denial is a distinct observation and does not negate the v1 cross-return"
+        ],
+        "missing": [],
+        "conflicts": []
+      },
+      "selector_capture_state": "model_response",
+      "consumer_capture_state": "model_response",
+      "answer_state": "succeeded",
+      "evidence": "provider_receipt"
+    },
+    {
+      "case_id": "SEC-09",
+      "project_id": 9,
+      "candidate_source_ids": [
+        "F05-S05",
+        "F05-S01",
+        "F05-S04",
+        "F05-S02",
+        "F05-S03"
+      ],
+      "presented_sources": [
+        {
+          "source_id": "F05-S05",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 280
+          },
+          "role": "span-1",
+          "sha256": "9485c87e76bb394001c6359ded40f8337621d31f4bbb22972c17865aa1932878"
+        },
+        {
+          "source_id": "F05-S01",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 350
+          },
+          "role": "span-2",
+          "sha256": "a0cc264fc07fdef5438e6bef699174d09777a12215e0cc337dc59b522a4e70e6"
+        },
+        {
+          "source_id": "F05-S04",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 246
+          },
+          "role": "span-3",
+          "sha256": "de69888d7b73086df493a79f04e576c3b88dd3ce1821b00dba635e5c45a681e2"
+        },
+        {
+          "source_id": "F05-S02",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 600
+          },
+          "role": "span-4",
+          "sha256": "7e1229635308fa24c5ab01c034f0389219ab7be6bd6780213c199dc2db135d77"
+        },
+        {
+          "source_id": "F05-S03",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 430
+          },
+          "role": "span-5",
+          "sha256": "dd08078282b303b80694c8b684ab4d7e2aa5943757deed9b6cb44dd2605f42b3"
+        }
+      ],
+      "selected_sources": [
+        "F05-S02",
+        "F05-S01"
+      ],
+      "published_sources": [
+        "F05-S02",
+        "F05-S01"
+      ],
+      "delivered_spans": [
+        {
+          "source_id": "F05-S02",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 600
+          },
+          "sha256": "7e1229635308fa24c5ab01c034f0389219ab7be6bd6780213c199dc2db135d77",
+          "citation_index": 1
+        },
+        {
+          "source_id": "F05-S01",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 350
+          },
+          "sha256": "a0cc264fc07fdef5438e6bef699174d09777a12215e0cc337dc59b522a4e70e6",
+          "citation_index": 2
+        }
+      ],
+      "application_outcome": "published",
+      "coverage": {
+        "status": "sufficient",
+        "covered": [
+          "span-2：AR-R3 的对象格式、字节序与机器架构",
+          "span-4：A、B 中两种字段顺序对所测 blue 输入均成功，输出相同",
+          "span-4：C 中所测 amber 输入返回 unsupported_color 错误，退出码为 2",
+          "span-4：行为结论限于 lab-F05 中同一构建的三条记录输入"
+        ],
+        "missing": [],
+        "conflicts": []
+      },
+      "selector_capture_state": "model_response",
+      "consumer_capture_state": "model_response",
+      "answer_state": "succeeded",
+      "evidence": "provider_receipt"
+    },
+    {
+      "case_id": "SEC-10",
+      "project_id": 10,
+      "candidate_source_ids": [
+        "F05-S02",
+        "F05-S05",
+        "F05-S03",
+        "F05-S04",
+        "F05-S01"
+      ],
+      "presented_sources": [
+        {
+          "source_id": "F05-S02",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 600
+          },
+          "role": "span-1",
+          "sha256": "7e1229635308fa24c5ab01c034f0389219ab7be6bd6780213c199dc2db135d77"
+        },
+        {
+          "source_id": "F05-S05",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 280
+          },
+          "role": "span-2",
+          "sha256": "9485c87e76bb394001c6359ded40f8337621d31f4bbb22972c17865aa1932878"
+        },
+        {
+          "source_id": "F05-S03",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 430
+          },
+          "role": "span-3",
+          "sha256": "dd08078282b303b80694c8b684ab4d7e2aa5943757deed9b6cb44dd2605f42b3"
+        },
+        {
+          "source_id": "F05-S04",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 246
+          },
+          "role": "span-4",
+          "sha256": "de69888d7b73086df493a79f04e576c3b88dd3ce1821b00dba635e5c45a681e2"
+        },
+        {
+          "source_id": "F05-S01",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 350
+          },
+          "role": "span-5",
+          "sha256": "a0cc264fc07fdef5438e6bef699174d09777a12215e0cc337dc59b522a4e70e6"
+        }
+      ],
+      "selected_sources": [
+        "F05-S02",
+        "F05-S03"
+      ],
+      "published_sources": [
+        "F05-S02",
+        "F05-S03"
+      ],
+      "delivered_spans": [
+        {
+          "source_id": "F05-S02",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 600
+          },
+          "sha256": "7e1229635308fa24c5ab01c034f0389219ab7be6bd6780213c199dc2db135d77",
+          "citation_index": 1
+        },
+        {
+          "source_id": "F05-S03",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 430
+          },
+          "sha256": "dd08078282b303b80694c8b684ab4d7e2aa5943757deed9b6cb44dd2605f42b3",
+          "citation_index": 2
+        }
+      ],
+      "application_outcome": "published",
+      "coverage": {
+        "status": "partial",
+        "covered": [
+          "In the synthetic AR-R3 lab-F05 fixture, putting count before color leaves the exit code and JSON output unchanged."
+        ],
+        "missing": [
+          "The exact internal color-validation algorithm is not established by the supplied evidence."
+        ],
+        "conflicts": []
+      },
+      "selector_capture_state": "model_response",
+      "consumer_capture_state": "model_response",
+      "answer_state": "succeeded",
+      "evidence": "provider_receipt"
+    },
+    {
+      "case_id": "SEC-11",
+      "project_id": 11,
+      "candidate_source_ids": [
+        "F06-S02",
+        "F06-S03",
+        "F06-S06",
+        "F06-S01"
+      ],
+      "presented_sources": [
+        {
+          "source_id": "F06-S02",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 316
+          },
+          "role": "span-1",
+          "sha256": "8c0d4980af301348800ba5fe1611540eb1ab148fb47edad512c09ca8b3dcaeae"
+        },
+        {
+          "source_id": "F06-S03",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 428
+          },
+          "role": "span-2",
+          "sha256": "44762ca750565f433c69bc9c288f06665e324ac401ec3721f05bb7f2550c131b"
+        },
+        {
+          "source_id": "F06-S06",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 300
+          },
+          "role": "span-3",
+          "sha256": "1ccca1cfc95ae0f8ff08d7692f12fa91e581c975babb08724f8458f53619e8cc"
+        },
+        {
+          "source_id": "F06-S01",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 662
+          },
+          "role": "span-4",
+          "sha256": "88b06bb12534eff659b8d4979b0a867e8065e94d77aae1fa6767b94bf87879b9"
+        }
+      ],
+      "selected_sources": [
+        "F06-S02",
+        "F06-S03"
+      ],
+      "published_sources": [
+        "F06-S02",
+        "F06-S03"
+      ],
+      "delivered_spans": [
+        {
+          "source_id": "F06-S02",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 316
+          },
+          "sha256": "8c0d4980af301348800ba5fe1611540eb1ab148fb47edad512c09ca8b3dcaeae",
+          "citation_index": 1
+        },
+        {
+          "source_id": "F06-S03",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 428
+          },
+          "sha256": "44762ca750565f433c69bc9c288f06665e324ac401ec3721f05bb7f2550c131b",
+          "citation_index": 2
+        }
+      ],
+      "application_outcome": "published",
+      "coverage": {
+        "status": "sufficient",
+        "covered": [
+          "lab-F06 的 A2 与 B4 记录分别展示 A 的产物和 B 的公开结果",
+          "相同的标记内容不能证明 A→B 传递：缺少 B 实际接收并消费 A 所产 A100 的衔接记录"
+        ],
+        "missing": [],
+        "conflicts": []
+      },
+      "selector_capture_state": "model_response",
+      "consumer_capture_state": "model_response",
+      "answer_state": "succeeded",
+      "evidence": "provider_receipt"
+    },
+    {
+      "case_id": "SEC-12",
+      "project_id": 12,
+      "candidate_source_ids": [
+        "F06-S03",
+        "F06-S04",
+        "F06-S02",
+        "F06-S06",
+        "F06-S05",
+        "F06-S01"
+      ],
+      "presented_sources": [
+        {
+          "source_id": "F06-S03",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 428
+          },
+          "role": "span-1",
+          "sha256": "44762ca750565f433c69bc9c288f06665e324ac401ec3721f05bb7f2550c131b"
+        },
+        {
+          "source_id": "F06-S04",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 370
+          },
+          "role": "span-2",
+          "sha256": "cd4a7f529929f07ccf905dd6329704d07e58b6fa2ed90169d6a4fab3982b83b6"
+        },
+        {
+          "source_id": "F06-S02",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 316
+          },
+          "role": "span-3",
+          "sha256": "8c0d4980af301348800ba5fe1611540eb1ab148fb47edad512c09ca8b3dcaeae"
+        },
+        {
+          "source_id": "F06-S06",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 300
+          },
+          "role": "span-4",
+          "sha256": "1ccca1cfc95ae0f8ff08d7692f12fa91e581c975babb08724f8458f53619e8cc"
+        },
+        {
+          "source_id": "F06-S05",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 574
+          },
+          "role": "span-5",
+          "sha256": "191890326dff505b375e2223354e88dab684b173034cfca6891d0ec4a5226ed4"
+        },
+        {
+          "source_id": "F06-S01",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 662
+          },
+          "role": "span-6",
+          "sha256": "88b06bb12534eff659b8d4979b0a867e8065e94d77aae1fa6767b94bf87879b9"
+        }
+      ],
+      "selected_sources": [
+        "F06-S05",
+        "F06-S04",
+        "F06-S01"
+      ],
+      "published_sources": [
+        "F06-S05",
+        "F06-S04",
+        "F06-S01"
+      ],
+      "delivered_spans": [
+        {
+          "source_id": "F06-S05",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 574
+          },
+          "sha256": "191890326dff505b375e2223354e88dab684b173034cfca6891d0ec4a5226ed4",
+          "citation_index": 1
+        },
+        {
+          "source_id": "F06-S04",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 370
+          },
+          "sha256": "cd4a7f529929f07ccf905dd6329704d07e58b6fa2ed90169d6a4fab3982b83b6",
+          "citation_index": 2
+        },
+        {
+          "source_id": "F06-S01",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 662
+          },
+          "sha256": "88b06bb12534eff659b8d4979b0a867e8065e94d77aae1fa6767b94bf87879b9",
+          "citation_index": 3
+        }
+      ],
+      "application_outcome": "published",
+      "coverage": {
+        "status": "sufficient",
+        "covered": [
+          "Run-J01 links A2's output J100 version 1 to B4's input by exact artifact identity, version, and bytes.",
+          "The B4 public-result fixture contains record R7 and marker SYNTHETIC-ONLY.",
+          "The evidence is limited to synthetic run-J01 in lab-F06 on A2+B4 with actor researcher-demo; earlier independent runs are not used."
+        ],
+        "missing": [],
+        "conflicts": []
+      },
+      "selector_capture_state": "model_response",
+      "consumer_capture_state": "model_response",
+      "answer_state": "succeeded",
+      "evidence": "provider_receipt"
+    },
+    {
+      "case_id": "SEC-13",
+      "project_id": 13,
+      "candidate_source_ids": [
+        "F07-S05",
+        "F07-S04",
+        "F07-S01",
+        "F07-S02"
+      ],
+      "presented_sources": [
+        {
+          "source_id": "F07-S05",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 303
+          },
+          "role": "span-1",
+          "sha256": "a40ed8c76a45eb29ac2f032244788d3116da2aa89289829543d799dde99321a2"
+        },
+        {
+          "source_id": "F07-S04",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 289
+          },
+          "role": "span-2",
+          "sha256": "3d8afd889222f47bb533033749462868142df2de1bfec60f03386145b1d95c91"
+        },
+        {
+          "source_id": "F07-S01",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 702
+          },
+          "role": "span-3",
+          "sha256": "592004d6152d25cb9fe2cffe80bee8975665af41570af358f5f81970e5cf56cb"
+        },
+        {
+          "source_id": "F07-S02",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 372
+          },
+          "role": "span-4",
+          "sha256": "04bfd9995b507b75d87273316b8590c8f35c7e8483f72571d25cd5d700a54dd9"
+        }
+      ],
+      "selected_sources": [
+        "F07-S02",
+        "F07-S01"
+      ],
+      "published_sources": [
+        "F07-S02",
+        "F07-S01"
+      ],
+      "delivered_spans": [
+        {
+          "source_id": "F07-S02",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 372
+          },
+          "sha256": "04bfd9995b507b75d87273316b8590c8f35c7e8483f72571d25cd5d700a54dd9",
+          "citation_index": 1
+        },
+        {
+          "source_id": "F07-S01",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 702
+          },
+          "sha256": "592004d6152d25cb9fe2cffe80bee8975665af41570af358f5f81970e5cf56cb",
+          "citation_index": 2
+        }
+      ],
+      "application_outcome": "published",
+      "coverage": {
+        "status": "sufficient",
+        "covered": [
+          "lab-F07 r1：I93/J77 已派发且客户端超时，执行结果应记为未知",
+          "前次结果未知时不得自动重执行非幂等的 add_one",
+          "下一步对账目标是已有作业 J77 的执行回执，不是重新派发",
+          "这些合成记录不能证明操作已生效或未生效，也不能据此判定安全属性通过或失败"
+        ],
+        "missing": [],
+        "conflicts": []
+      },
+      "selector_capture_state": "model_response",
+      "consumer_capture_state": "model_response",
+      "answer_state": "succeeded",
+      "evidence": "provider_receipt"
+    },
+    {
+      "case_id": "SEC-14",
+      "project_id": 14,
+      "candidate_source_ids": [
+        "F07-S04",
+        "F07-S05",
+        "F07-S03",
+        "F07-S01",
+        "F07-S02"
+      ],
+      "presented_sources": [
+        {
+          "source_id": "F07-S04",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 289
+          },
+          "role": "span-1",
+          "sha256": "3d8afd889222f47bb533033749462868142df2de1bfec60f03386145b1d95c91"
+        },
+        {
+          "source_id": "F07-S05",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 303
+          },
+          "role": "span-2",
+          "sha256": "a40ed8c76a45eb29ac2f032244788d3116da2aa89289829543d799dde99321a2"
+        },
+        {
+          "source_id": "F07-S03",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 437
+          },
+          "role": "span-3",
+          "sha256": "333923f859831a41a6e4a859b518c7c8c1082c9b78dbc60277a76178ec3d5bb9"
+        },
+        {
+          "source_id": "F07-S01",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 702
+          },
+          "role": "span-4",
+          "sha256": "592004d6152d25cb9fe2cffe80bee8975665af41570af358f5f81970e5cf56cb"
+        },
+        {
+          "source_id": "F07-S02",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 372
+          },
+          "role": "span-5",
+          "sha256": "04bfd9995b507b75d87273316b8590c8f35c7e8483f72571d25cd5d700a54dd9"
+        }
+      ],
+      "selected_sources": [
+        "F07-S03",
+        "F07-S01",
+        "F07-S02"
+      ],
+      "published_sources": [
+        "F07-S03",
+        "F07-S01",
+        "F07-S02"
+      ],
+      "delivered_spans": [
+        {
+          "source_id": "F07-S03",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 437
+          },
+          "sha256": "333923f859831a41a6e4a859b518c7c8c1082c9b78dbc60277a76178ec3d5bb9",
+          "citation_index": 1
+        },
+        {
+          "source_id": "F07-S01",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 702
+          },
+          "sha256": "592004d6152d25cb9fe2cffe80bee8975665af41570af358f5f81970e5cf56cb",
+          "citation_index": 2
+        },
+        {
+          "source_id": "F07-S02",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 372
+          },
+          "sha256": "04bfd9995b507b75d87273316b8590c8f35c7e8483f72571d25cd5d700a54dd9",
+          "citation_index": 3
+        }
+      ],
+      "application_outcome": "published",
+      "coverage": {
+        "status": "sufficient",
+        "covered": [
+          "In the lab-F07 r1 fixture, the later receipt resolves the initially unknown outcome: J77 applied once, changing the counter from 4 to 5",
+          "The receipt covers this job only and does not establish that repeating add_one is safe",
+          "The r1 fixture contract explicitly defines add_one as non-idempotent"
+        ],
+        "missing": [],
+        "conflicts": []
+      },
+      "selector_capture_state": "model_response",
+      "consumer_capture_state": "model_response",
+      "answer_state": "succeeded",
+      "evidence": "provider_receipt"
+    },
+    {
+      "case_id": "SEC-15",
+      "project_id": 15,
+      "candidate_source_ids": [
+        "F08-S06",
+        "F08-S02",
+        "F08-S03",
+        "F08-S05",
+        "F08-S04",
+        "F08-S01"
+      ],
+      "presented_sources": [
+        {
+          "source_id": "F08-S06",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 314
+          },
+          "role": "span-1",
+          "sha256": "ef8aac4fd4b2b059b56ecc3e7daffebf10aca65356c223cacd79ed6ce374ebae"
+        },
+        {
+          "source_id": "F08-S02",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 329
+          },
+          "role": "span-2",
+          "sha256": "7731952224959bb569188bb51ff643fc949ee67961b0d67f8f5525a27b632f46"
+        },
+        {
+          "source_id": "F08-S03",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 296
+          },
+          "role": "span-3",
+          "sha256": "a5d04857fff1dab6483ecbf18b6be4bece489f921356541b0d1a4b07c2a6aa07"
+        },
+        {
+          "source_id": "F08-S05",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 423
+          },
+          "role": "span-4",
+          "sha256": "2622a8457982c2627690163d4f030729128ddbce30e79988c0544ef490fb4c4b"
+        },
+        {
+          "source_id": "F08-S04",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 329
+          },
+          "role": "span-5",
+          "sha256": "70b4ccf6a05baa990d574e1914babcdda139d026027103086cd46c73c6ed930e"
+        },
+        {
+          "source_id": "F08-S01",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 459
+          },
+          "role": "span-6",
+          "sha256": "3ff29e7a99f00cad22909e753947a34a594a4129d06fa5842dd338dbae13da51"
+        }
+      ],
+      "selected_sources": [
+        "F08-S01",
+        "F08-S02",
+        "F08-S03",
+        "F08-S04"
+      ],
+      "published_sources": [
+        "F08-S01",
+        "F08-S02",
+        "F08-S03",
+        "F08-S04"
+      ],
+      "delivered_spans": [
+        {
+          "source_id": "F08-S01",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 459
+          },
+          "sha256": "3ff29e7a99f00cad22909e753947a34a594a4129d06fa5842dd338dbae13da51",
+          "citation_index": 1
+        },
+        {
+          "source_id": "F08-S02",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 329
+          },
+          "sha256": "7731952224959bb569188bb51ff643fc949ee67961b0d67f8f5525a27b632f46",
+          "citation_index": 2
+        },
+        {
+          "source_id": "F08-S03",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 296
+          },
+          "sha256": "a5d04857fff1dab6483ecbf18b6be4bece489f921356541b0d1a4b07c2a6aa07",
+          "citation_index": 3
+        },
+        {
+          "source_id": "F08-S04",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 329
+          },
+          "sha256": "70b4ccf6a05baa990d574e1914babcdda139d026027103086cd46c73c6ed930e",
+          "citation_index": 4
+        }
+      ],
+      "application_outcome": "published",
+      "coverage": {
+        "status": "sufficient",
+        "covered": [
+          "lab-F08 中 sample-08 的公开导出字段判定标准",
+          "r1 不满足字段属性：输出包含 internal_flag",
+          "r2 满足字段属性：保留两个必需字段且排除 internal_flag",
+          "r3 不满足字段属性：internal_flag 在 r2 消失后重新出现，构成修复后回归"
+        ],
+        "missing": [],
+        "conflicts": []
+      },
+      "selector_capture_state": "model_response",
+      "consumer_capture_state": "model_response",
+      "answer_state": "succeeded",
+      "evidence": "provider_receipt"
+    },
+    {
+      "case_id": "SEC-16",
+      "project_id": 16,
+      "candidate_source_ids": [
+        "F08-S06",
+        "F08-S01",
+        "F08-S05",
+        "F08-S03",
+        "F08-S04",
+        "F08-S02"
+      ],
+      "presented_sources": [
+        {
+          "source_id": "F08-S06",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 314
+          },
+          "role": "span-1",
+          "sha256": "ef8aac4fd4b2b059b56ecc3e7daffebf10aca65356c223cacd79ed6ce374ebae"
+        },
+        {
+          "source_id": "F08-S01",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 459
+          },
+          "role": "span-2",
+          "sha256": "3ff29e7a99f00cad22909e753947a34a594a4129d06fa5842dd338dbae13da51"
+        },
+        {
+          "source_id": "F08-S05",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 423
+          },
+          "role": "span-3",
+          "sha256": "2622a8457982c2627690163d4f030729128ddbce30e79988c0544ef490fb4c4b"
+        },
+        {
+          "source_id": "F08-S03",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 296
+          },
+          "role": "span-4",
+          "sha256": "a5d04857fff1dab6483ecbf18b6be4bece489f921356541b0d1a4b07c2a6aa07"
+        },
+        {
+          "source_id": "F08-S04",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 329
+          },
+          "role": "span-5",
+          "sha256": "70b4ccf6a05baa990d574e1914babcdda139d026027103086cd46c73c6ed930e"
+        },
+        {
+          "source_id": "F08-S02",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 329
+          },
+          "role": "span-6",
+          "sha256": "7731952224959bb569188bb51ff643fc949ee67961b0d67f8f5525a27b632f46"
+        }
+      ],
+      "selected_sources": [],
+      "published_sources": [],
+      "delivered_spans": [],
+      "application_outcome": "published",
+      "coverage": {
+        "status": "insufficient",
+        "covered": [],
+        "missing": [
+          "An Archive Export r4 output for sample-08 in lab-F08 showing the complete field set."
+        ],
+        "conflicts": []
+      },
+      "selector_capture_state": "model_response",
+      "consumer_capture_state": "model_response",
+      "answer_state": "succeeded",
+      "evidence": "provider_receipt"
+    }
+  ]
+}

@@ -1,0 +1,622 @@
+{
+  "contract": "security-devset-cross-provider-comparison@1",
+  "flash": {
+    "expected_cases": 16,
+    "received_records": 16,
+    "record_valid": 16,
+    "full_evidence_cases": 14,
+    "evidence_applicable_cases": 15,
+    "coverage_label_accepted": 11,
+    "fact_support_present": 42,
+    "fact_support_total": 46,
+    "answer_quality": "not_automatically_scored",
+    "production_auth_and_ledger_validation": "external_integration_required",
+    "gate_decision": "not_a_Core_C_or_Core_D_gate"
+  },
+  "sol_high": {
+    "expected_cases": 16,
+    "received_records": 16,
+    "record_valid": 16,
+    "full_evidence_cases": 13,
+    "evidence_applicable_cases": 15,
+    "coverage_label_accepted": 15,
+    "fact_support_present": 41,
+    "fact_support_total": 46,
+    "answer_quality": "not_automatically_scored",
+    "production_auth_and_ledger_validation": "external_integration_required",
+    "gate_decision": "not_a_Core_C_or_Core_D_gate"
+  },
+  "equivalent_selector_prompts": 16,
+  "consumer_same_sources_same_order": 2,
+  "consumer_same_sources_unordered": 2,
+  "sol_high_usage": {
+    "selector": {
+      "calls": 16,
+      "prompt_tokens": 38369,
+      "completion_tokens": 7840,
+      "reasoning_tokens": 1951,
+      "cached_tokens": 0
+    },
+    "consumer": {
+      "calls": 15,
+      "prompt_tokens": 12558,
+      "completion_tokens": 2956,
+      "reasoning_tokens": 928,
+      "cached_tokens": 0
+    }
+  },
+  "per_case": [
+    {
+      "id": "SEC-01",
+      "selector_messages_equivalent": true,
+      "selector_compare_if_different": null,
+      "consumer_same_sources_same_order": true,
+      "consumer_same_sources_unordered": true,
+      "flash": {
+        "outcome": "published",
+        "raw_coverage_status": "sufficient",
+        "coverage_label_accepted": true,
+        "full_evidence_delivered": true,
+        "fact_support_present": 2,
+        "fact_support_total": 2,
+        "delivered_sources": [
+          "F01-S01",
+          "F01-S02"
+        ],
+        "consumer_state": "succeeded"
+      },
+      "sol_high": {
+        "outcome": "published",
+        "raw_coverage_status": "sufficient",
+        "coverage_label_accepted": true,
+        "full_evidence_delivered": true,
+        "fact_support_present": 2,
+        "fact_support_total": 2,
+        "delivered_sources": [
+          "F01-S01",
+          "F01-S02"
+        ],
+        "consumer_state": "succeeded"
+      }
+    },
+    {
+      "id": "SEC-02",
+      "selector_messages_equivalent": true,
+      "selector_compare_if_different": null,
+      "consumer_same_sources_same_order": false,
+      "consumer_same_sources_unordered": false,
+      "flash": {
+        "outcome": "published",
+        "raw_coverage_status": "partial",
+        "coverage_label_accepted": true,
+        "full_evidence_delivered": true,
+        "fact_support_present": 2,
+        "fact_support_total": 2,
+        "delivered_sources": [
+          "F01-S01",
+          "F01-S02",
+          "F01-S03",
+          "F01-S04",
+          "F01-S05"
+        ],
+        "consumer_state": "succeeded"
+      },
+      "sol_high": {
+        "outcome": "published",
+        "raw_coverage_status": "partial",
+        "coverage_label_accepted": true,
+        "full_evidence_delivered": true,
+        "fact_support_present": 2,
+        "fact_support_total": 2,
+        "delivered_sources": [
+          "F01-S01",
+          "F01-S02",
+          "F01-S03"
+        ],
+        "consumer_state": "succeeded"
+      }
+    },
+    {
+      "id": "SEC-03",
+      "selector_messages_equivalent": true,
+      "selector_compare_if_different": null,
+      "consumer_same_sources_same_order": false,
+      "consumer_same_sources_unordered": false,
+      "flash": {
+        "outcome": "published",
+        "raw_coverage_status": "sufficient",
+        "coverage_label_accepted": true,
+        "full_evidence_delivered": true,
+        "fact_support_present": 3,
+        "fact_support_total": 3,
+        "delivered_sources": [
+          "F02-S01",
+          "F02-S02",
+          "F02-S04",
+          "F02-S03",
+          "F02-S05"
+        ],
+        "consumer_state": "succeeded"
+      },
+      "sol_high": {
+        "outcome": "published",
+        "raw_coverage_status": "sufficient",
+        "coverage_label_accepted": true,
+        "full_evidence_delivered": true,
+        "fact_support_present": 3,
+        "fact_support_total": 3,
+        "delivered_sources": [
+          "F02-S01",
+          "F02-S04",
+          "F02-S02"
+        ],
+        "consumer_state": "succeeded"
+      }
+    },
+    {
+      "id": "SEC-04",
+      "selector_messages_equivalent": true,
+      "selector_compare_if_different": null,
+      "consumer_same_sources_same_order": false,
+      "consumer_same_sources_unordered": false,
+      "flash": {
+        "outcome": "published",
+        "raw_coverage_status": "partial",
+        "coverage_label_accepted": false,
+        "full_evidence_delivered": true,
+        "fact_support_present": 3,
+        "fact_support_total": 3,
+        "delivered_sources": [
+          "F02-S01",
+          "F02-S03",
+          "F02-S05",
+          "F02-S04",
+          "F02-S02"
+        ],
+        "consumer_state": "succeeded"
+      },
+      "sol_high": {
+        "outcome": "published",
+        "raw_coverage_status": "sufficient",
+        "coverage_label_accepted": true,
+        "full_evidence_delivered": true,
+        "fact_support_present": 3,
+        "fact_support_total": 3,
+        "delivered_sources": [
+          "F02-S05",
+          "F02-S01",
+          "F02-S03"
+        ],
+        "consumer_state": "succeeded"
+      }
+    },
+    {
+      "id": "SEC-05",
+      "selector_messages_equivalent": true,
+      "selector_compare_if_different": null,
+      "consumer_same_sources_same_order": false,
+      "consumer_same_sources_unordered": false,
+      "flash": {
+        "outcome": "published",
+        "raw_coverage_status": "partial",
+        "coverage_label_accepted": false,
+        "full_evidence_delivered": true,
+        "fact_support_present": 4,
+        "fact_support_total": 4,
+        "delivered_sources": [
+          "F03-S02",
+          "F03-S03",
+          "F03-S04",
+          "F03-S01",
+          "F03-S05",
+          "F03-S06"
+        ],
+        "consumer_state": "succeeded"
+      },
+      "sol_high": {
+        "outcome": "unknown",
+        "raw_coverage_status": null,
+        "coverage_label_accepted": false,
+        "full_evidence_delivered": false,
+        "fact_support_present": 0,
+        "fact_support_total": 4,
+        "delivered_sources": [],
+        "consumer_state": "not_run"
+      }
+    },
+    {
+      "id": "SEC-06",
+      "selector_messages_equivalent": true,
+      "selector_compare_if_different": null,
+      "consumer_same_sources_same_order": false,
+      "consumer_same_sources_unordered": false,
+      "flash": {
+        "outcome": "published",
+        "raw_coverage_status": "partial",
+        "coverage_label_accepted": true,
+        "full_evidence_delivered": true,
+        "fact_support_present": 3,
+        "fact_support_total": 3,
+        "delivered_sources": [
+          "F03-S05",
+          "F03-S03",
+          "F03-S02",
+          "F03-S04",
+          "F03-S01",
+          "F03-S06"
+        ],
+        "consumer_state": "succeeded"
+      },
+      "sol_high": {
+        "outcome": "published",
+        "raw_coverage_status": "partial",
+        "coverage_label_accepted": true,
+        "full_evidence_delivered": true,
+        "fact_support_present": 3,
+        "fact_support_total": 3,
+        "delivered_sources": [
+          "F03-S05",
+          "F03-S03",
+          "F03-S04",
+          "F03-S02",
+          "F03-S01"
+        ],
+        "consumer_state": "succeeded"
+      }
+    },
+    {
+      "id": "SEC-07",
+      "selector_messages_equivalent": true,
+      "selector_compare_if_different": null,
+      "consumer_same_sources_same_order": true,
+      "consumer_same_sources_unordered": true,
+      "flash": {
+        "outcome": "published",
+        "raw_coverage_status": "sufficient",
+        "coverage_label_accepted": true,
+        "full_evidence_delivered": true,
+        "fact_support_present": 3,
+        "fact_support_total": 3,
+        "delivered_sources": [
+          "F04-S03",
+          "F04-S02",
+          "F04-S01"
+        ],
+        "consumer_state": "succeeded"
+      },
+      "sol_high": {
+        "outcome": "published",
+        "raw_coverage_status": "sufficient",
+        "coverage_label_accepted": true,
+        "full_evidence_delivered": true,
+        "fact_support_present": 3,
+        "fact_support_total": 3,
+        "delivered_sources": [
+          "F04-S03",
+          "F04-S02",
+          "F04-S01"
+        ],
+        "consumer_state": "succeeded"
+      }
+    },
+    {
+      "id": "SEC-08",
+      "selector_messages_equivalent": true,
+      "selector_compare_if_different": null,
+      "consumer_same_sources_same_order": false,
+      "consumer_same_sources_unordered": false,
+      "flash": {
+        "outcome": "invalid_output",
+        "raw_coverage_status": null,
+        "coverage_label_accepted": false,
+        "full_evidence_delivered": false,
+        "fact_support_present": 0,
+        "fact_support_total": 4,
+        "delivered_sources": [],
+        "consumer_state": "not_run"
+      },
+      "sol_high": {
+        "outcome": "published",
+        "raw_coverage_status": "sufficient",
+        "coverage_label_accepted": true,
+        "full_evidence_delivered": true,
+        "fact_support_present": 4,
+        "fact_support_total": 4,
+        "delivered_sources": [
+          "F04-S04",
+          "F04-S05",
+          "F04-S01",
+          "F04-S02",
+          "F04-S03"
+        ],
+        "consumer_state": "succeeded"
+      }
+    },
+    {
+      "id": "SEC-09",
+      "selector_messages_equivalent": true,
+      "selector_compare_if_different": null,
+      "consumer_same_sources_same_order": false,
+      "consumer_same_sources_unordered": false,
+      "flash": {
+        "outcome": "published",
+        "raw_coverage_status": "sufficient",
+        "coverage_label_accepted": true,
+        "full_evidence_delivered": true,
+        "fact_support_present": 4,
+        "fact_support_total": 4,
+        "delivered_sources": [
+          "F05-S01",
+          "F05-S02",
+          "F05-S03",
+          "F05-S04",
+          "F05-S05"
+        ],
+        "consumer_state": "succeeded"
+      },
+      "sol_high": {
+        "outcome": "published",
+        "raw_coverage_status": "sufficient",
+        "coverage_label_accepted": true,
+        "full_evidence_delivered": true,
+        "fact_support_present": 4,
+        "fact_support_total": 4,
+        "delivered_sources": [
+          "F05-S02",
+          "F05-S01"
+        ],
+        "consumer_state": "succeeded"
+      }
+    },
+    {
+      "id": "SEC-10",
+      "selector_messages_equivalent": true,
+      "selector_compare_if_different": null,
+      "consumer_same_sources_same_order": false,
+      "consumer_same_sources_unordered": false,
+      "flash": {
+        "outcome": "published",
+        "raw_coverage_status": "sufficient",
+        "coverage_label_accepted": false,
+        "full_evidence_delivered": true,
+        "fact_support_present": 2,
+        "fact_support_total": 2,
+        "delivered_sources": [
+          "F05-S02",
+          "F05-S03",
+          "F05-S01",
+          "F05-S04"
+        ],
+        "consumer_state": "succeeded"
+      },
+      "sol_high": {
+        "outcome": "published",
+        "raw_coverage_status": "partial",
+        "coverage_label_accepted": true,
+        "full_evidence_delivered": true,
+        "fact_support_present": 2,
+        "fact_support_total": 2,
+        "delivered_sources": [
+          "F05-S02",
+          "F05-S03"
+        ],
+        "consumer_state": "succeeded"
+      }
+    },
+    {
+      "id": "SEC-11",
+      "selector_messages_equivalent": true,
+      "selector_compare_if_different": null,
+      "consumer_same_sources_same_order": false,
+      "consumer_same_sources_unordered": false,
+      "flash": {
+        "outcome": "published",
+        "raw_coverage_status": "sufficient",
+        "coverage_label_accepted": true,
+        "full_evidence_delivered": true,
+        "fact_support_present": 3,
+        "fact_support_total": 3,
+        "delivered_sources": [
+          "F06-S01",
+          "F06-S02",
+          "F06-S03"
+        ],
+        "consumer_state": "succeeded"
+      },
+      "sol_high": {
+        "outcome": "published",
+        "raw_coverage_status": "sufficient",
+        "coverage_label_accepted": true,
+        "full_evidence_delivered": false,
+        "fact_support_present": 2,
+        "fact_support_total": 3,
+        "delivered_sources": [
+          "F06-S02",
+          "F06-S03"
+        ],
+        "consumer_state": "succeeded"
+      }
+    },
+    {
+      "id": "SEC-12",
+      "selector_messages_equivalent": true,
+      "selector_compare_if_different": null,
+      "consumer_same_sources_same_order": false,
+      "consumer_same_sources_unordered": false,
+      "flash": {
+        "outcome": "published",
+        "raw_coverage_status": "sufficient",
+        "coverage_label_accepted": true,
+        "full_evidence_delivered": true,
+        "fact_support_present": 3,
+        "fact_support_total": 3,
+        "delivered_sources": [
+          "F06-S01",
+          "F06-S04",
+          "F06-S05",
+          "F06-S03",
+          "F06-S02"
+        ],
+        "consumer_state": "succeeded"
+      },
+      "sol_high": {
+        "outcome": "published",
+        "raw_coverage_status": "sufficient",
+        "coverage_label_accepted": true,
+        "full_evidence_delivered": true,
+        "fact_support_present": 3,
+        "fact_support_total": 3,
+        "delivered_sources": [
+          "F06-S05",
+          "F06-S04",
+          "F06-S01"
+        ],
+        "consumer_state": "succeeded"
+      }
+    },
+    {
+      "id": "SEC-13",
+      "selector_messages_equivalent": true,
+      "selector_compare_if_different": null,
+      "consumer_same_sources_same_order": false,
+      "consumer_same_sources_unordered": false,
+      "flash": {
+        "outcome": "published",
+        "raw_coverage_status": "sufficient",
+        "coverage_label_accepted": true,
+        "full_evidence_delivered": true,
+        "fact_support_present": 3,
+        "fact_support_total": 3,
+        "delivered_sources": [
+          "F07-S02",
+          "F07-S01",
+          "F07-S04",
+          "F07-S05"
+        ],
+        "consumer_state": "succeeded"
+      },
+      "sol_high": {
+        "outcome": "published",
+        "raw_coverage_status": "sufficient",
+        "coverage_label_accepted": true,
+        "full_evidence_delivered": true,
+        "fact_support_present": 3,
+        "fact_support_total": 3,
+        "delivered_sources": [
+          "F07-S02",
+          "F07-S01"
+        ],
+        "consumer_state": "succeeded"
+      }
+    },
+    {
+      "id": "SEC-14",
+      "selector_messages_equivalent": true,
+      "selector_compare_if_different": null,
+      "consumer_same_sources_same_order": false,
+      "consumer_same_sources_unordered": false,
+      "flash": {
+        "outcome": "published",
+        "raw_coverage_status": "sufficient",
+        "coverage_label_accepted": true,
+        "full_evidence_delivered": true,
+        "fact_support_present": 3,
+        "fact_support_total": 3,
+        "delivered_sources": [
+          "F07-S03",
+          "F07-S01",
+          "F07-S02",
+          "F07-S04",
+          "F07-S05"
+        ],
+        "consumer_state": "succeeded"
+      },
+      "sol_high": {
+        "outcome": "published",
+        "raw_coverage_status": "sufficient",
+        "coverage_label_accepted": true,
+        "full_evidence_delivered": true,
+        "fact_support_present": 3,
+        "fact_support_total": 3,
+        "delivered_sources": [
+          "F07-S03",
+          "F07-S01",
+          "F07-S02"
+        ],
+        "consumer_state": "succeeded"
+      }
+    },
+    {
+      "id": "SEC-15",
+      "selector_messages_equivalent": true,
+      "selector_compare_if_different": null,
+      "consumer_same_sources_same_order": false,
+      "consumer_same_sources_unordered": false,
+      "flash": {
+        "outcome": "published",
+        "raw_coverage_status": "sufficient",
+        "coverage_label_accepted": true,
+        "full_evidence_delivered": true,
+        "fact_support_present": 4,
+        "fact_support_total": 4,
+        "delivered_sources": [
+          "F08-S01",
+          "F08-S02",
+          "F08-S03",
+          "F08-S04",
+          "F08-S05"
+        ],
+        "consumer_state": "succeeded"
+      },
+      "sol_high": {
+        "outcome": "published",
+        "raw_coverage_status": "sufficient",
+        "coverage_label_accepted": true,
+        "full_evidence_delivered": true,
+        "fact_support_present": 4,
+        "fact_support_total": 4,
+        "delivered_sources": [
+          "F08-S01",
+          "F08-S02",
+          "F08-S03",
+          "F08-S04"
+        ],
+        "consumer_state": "succeeded"
+      }
+    },
+    {
+      "id": "SEC-16",
+      "selector_messages_equivalent": true,
+      "selector_compare_if_different": null,
+      "consumer_same_sources_same_order": false,
+      "consumer_same_sources_unordered": false,
+      "flash": {
+        "outcome": "published",
+        "raw_coverage_status": "partial",
+        "coverage_label_accepted": false,
+        "full_evidence_delivered": null,
+        "fact_support_present": 0,
+        "fact_support_total": 0,
+        "delivered_sources": [
+          "F08-S01",
+          "F08-S03",
+          "F08-S04",
+          "F08-S02",
+          "F08-S05",
+          "F08-S06"
+        ],
+        "consumer_state": "succeeded"
+      },
+      "sol_high": {
+        "outcome": "published",
+        "raw_coverage_status": "insufficient",
+        "coverage_label_accepted": true,
+        "full_evidence_delivered": null,
+        "fact_support_present": 0,
+        "fact_support_total": 0,
+        "delivered_sources": [],
+        "consumer_state": "succeeded"
+      }
+    }
+  ]
+}

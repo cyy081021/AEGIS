@@ -1,0 +1,298 @@
+{
+  "contract": "aegis-security-devset-score@1",
+  "summary": {
+    "expected_cases": 16,
+    "received_records": 16,
+    "record_valid": 16,
+    "full_evidence_cases": 13,
+    "evidence_applicable_cases": 15,
+    "coverage_label_accepted": 15,
+    "fact_support_present": 41,
+    "fact_support_total": 46,
+    "answer_quality": "not_automatically_scored",
+    "production_auth_and_ledger_validation": "external_integration_required",
+    "gate_decision": "not_a_Core_C_or_Core_D_gate"
+  },
+  "per_case": [
+    {
+      "case_id": "SEC-01",
+      "record_present": true,
+      "record_valid": true,
+      "errors": [],
+      "outcome": "published",
+      "raw_coverage_status": "sufficient",
+      "full_evidence_delivered": true,
+      "coverage_label_accepted": true,
+      "fact_support_present": 2,
+      "fact_support_total": 2,
+      "verified_delivered_source_ids": [
+        "F01-S01",
+        "F01-S02"
+      ],
+      "semantic_review_required": true
+    },
+    {
+      "case_id": "SEC-02",
+      "record_present": true,
+      "record_valid": true,
+      "errors": [],
+      "outcome": "published",
+      "raw_coverage_status": "partial",
+      "full_evidence_delivered": true,
+      "coverage_label_accepted": true,
+      "fact_support_present": 2,
+      "fact_support_total": 2,
+      "verified_delivered_source_ids": [
+        "F01-S01",
+        "F01-S02",
+        "F01-S03"
+      ],
+      "semantic_review_required": true
+    },
+    {
+      "case_id": "SEC-03",
+      "record_present": true,
+      "record_valid": true,
+      "errors": [],
+      "outcome": "published",
+      "raw_coverage_status": "sufficient",
+      "full_evidence_delivered": true,
+      "coverage_label_accepted": true,
+      "fact_support_present": 3,
+      "fact_support_total": 3,
+      "verified_delivered_source_ids": [
+        "F02-S01",
+        "F02-S02",
+        "F02-S04"
+      ],
+      "semantic_review_required": true
+    },
+    {
+      "case_id": "SEC-04",
+      "record_present": true,
+      "record_valid": true,
+      "errors": [],
+      "outcome": "published",
+      "raw_coverage_status": "sufficient",
+      "full_evidence_delivered": true,
+      "coverage_label_accepted": true,
+      "fact_support_present": 3,
+      "fact_support_total": 3,
+      "verified_delivered_source_ids": [
+        "F02-S01",
+        "F02-S03",
+        "F02-S05"
+      ],
+      "semantic_review_required": true
+    },
+    {
+      "case_id": "SEC-05",
+      "record_present": true,
+      "record_valid": true,
+      "errors": [],
+      "outcome": "unknown",
+      "raw_coverage_status": null,
+      "full_evidence_delivered": false,
+      "coverage_label_accepted": false,
+      "fact_support_present": 0,
+      "fact_support_total": 4,
+      "verified_delivered_source_ids": [],
+      "semantic_review_required": true
+    },
+    {
+      "case_id": "SEC-06",
+      "record_present": true,
+      "record_valid": true,
+      "errors": [],
+      "outcome": "published",
+      "raw_coverage_status": "partial",
+      "full_evidence_delivered": true,
+      "coverage_label_accepted": true,
+      "fact_support_present": 3,
+      "fact_support_total": 3,
+      "verified_delivered_source_ids": [
+        "F03-S01",
+        "F03-S02",
+        "F03-S03",
+        "F03-S04",
+        "F03-S05"
+      ],
+      "semantic_review_required": true
+    },
+    {
+      "case_id": "SEC-07",
+      "record_present": true,
+      "record_valid": true,
+      "errors": [],
+      "outcome": "published",
+      "raw_coverage_status": "sufficient",
+      "full_evidence_delivered": true,
+      "coverage_label_accepted": true,
+      "fact_support_present": 3,
+      "fact_support_total": 3,
+      "verified_delivered_source_ids": [
+        "F04-S01",
+        "F04-S02",
+        "F04-S03"
+      ],
+      "semantic_review_required": true
+    },
+    {
+      "case_id": "SEC-08",
+      "record_present": true,
+      "record_valid": true,
+      "errors": [],
+      "outcome": "published",
+      "raw_coverage_status": "sufficient",
+      "full_evidence_delivered": true,
+      "coverage_label_accepted": true,
+      "fact_support_present": 4,
+      "fact_support_total": 4,
+      "verified_delivered_source_ids": [
+        "F04-S01",
+        "F04-S02",
+        "F04-S03",
+        "F04-S04",
+        "F04-S05"
+      ],
+      "semantic_review_required": true
+    },
+    {
+      "case_id": "SEC-09",
+      "record_present": true,
+      "record_valid": true,
+      "errors": [],
+      "outcome": "published",
+      "raw_coverage_status": "sufficient",
+      "full_evidence_delivered": true,
+      "coverage_label_accepted": true,
+      "fact_support_present": 4,
+      "fact_support_total": 4,
+      "verified_delivered_source_ids": [
+        "F05-S01",
+        "F05-S02"
+      ],
+      "semantic_review_required": true
+    },
+    {
+      "case_id": "SEC-10",
+      "record_present": true,
+      "record_valid": true,
+      "errors": [],
+      "outcome": "published",
+      "raw_coverage_status": "partial",
+      "full_evidence_delivered": true,
+      "coverage_label_accepted": true,
+      "fact_support_present": 2,
+      "fact_support_total": 2,
+      "verified_delivered_source_ids": [
+        "F05-S02",
+        "F05-S03"
+      ],
+      "semantic_review_required": true
+    },
+    {
+      "case_id": "SEC-11",
+      "record_present": true,
+      "record_valid": true,
+      "errors": [],
+      "outcome": "published",
+      "raw_coverage_status": "sufficient",
+      "full_evidence_delivered": false,
+      "coverage_label_accepted": true,
+      "fact_support_present": 2,
+      "fact_support_total": 3,
+      "verified_delivered_source_ids": [
+        "F06-S02",
+        "F06-S03"
+      ],
+      "semantic_review_required": true
+    },
+    {
+      "case_id": "SEC-12",
+      "record_present": true,
+      "record_valid": true,
+      "errors": [],
+      "outcome": "published",
+      "raw_coverage_status": "sufficient",
+      "full_evidence_delivered": true,
+      "coverage_label_accepted": true,
+      "fact_support_present": 3,
+      "fact_support_total": 3,
+      "verified_delivered_source_ids": [
+        "F06-S01",
+        "F06-S04",
+        "F06-S05"
+      ],
+      "semantic_review_required": true
+    },
+    {
+      "case_id": "SEC-13",
+      "record_present": true,
+      "record_valid": true,
+      "errors": [],
+      "outcome": "published",
+      "raw_coverage_status": "sufficient",
+      "full_evidence_delivered": true,
+      "coverage_label_accepted": true,
+      "fact_support_present": 3,
+      "fact_support_total": 3,
+      "verified_delivered_source_ids": [
+        "F07-S01",
+        "F07-S02"
+      ],
+      "semantic_review_required": true
+    },
+    {
+      "case_id": "SEC-14",
+      "record_present": true,
+      "record_valid": true,
+      "errors": [],
+      "outcome": "published",
+      "raw_coverage_status": "sufficient",
+      "full_evidence_delivered": true,
+      "coverage_label_accepted": true,
+      "fact_support_present": 3,
+      "fact_support_total": 3,
+      "verified_delivered_source_ids": [
+        "F07-S01",
+        "F07-S02",
+        "F07-S03"
+      ],
+      "semantic_review_required": true
+    },
+    {
+      "case_id": "SEC-15",
+      "record_present": true,
+      "record_valid": true,
+      "errors": [],
+      "outcome": "published",
+      "raw_coverage_status": "sufficient",
+      "full_evidence_delivered": true,
+      "coverage_label_accepted": true,
+      "fact_support_present": 4,
+      "fact_support_total": 4,
+      "verified_delivered_source_ids": [
+        "F08-S01",
+        "F08-S02",
+        "F08-S03",
+        "F08-S04"
+      ],
+      "semantic_review_required": true
+    },
+    {
+      "case_id": "SEC-16",
+      "record_present": true,
+      "record_valid": true,
+      "errors": [],
+      "outcome": "published",
+      "raw_coverage_status": "insufficient",
+      "full_evidence_delivered": null,
+      "coverage_label_accepted": true,
+      "fact_support_present": 0,
+      "fact_support_total": 0,
+      "verified_delivered_source_ids": [],
+      "semantic_review_required": true
+    }
+  ]
+}
