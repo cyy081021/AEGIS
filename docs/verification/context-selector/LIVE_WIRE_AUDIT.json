@@ -1,0 +1,1508 @@
+{
+  "cases_verified": 160,
+  "cohorts": {
+    "history/en": {
+      "canonical_sources_expected": 57,
+      "canonical_sources_present": 57,
+      "cases": 60,
+      "facts_expected": 56,
+      "facts_present": 56,
+      "passages": 474
+    },
+    "history/overall": {
+      "canonical_sources_expected": 110,
+      "canonical_sources_present": 110,
+      "cases": 120,
+      "facts_expected": 125,
+      "facts_present": 125,
+      "passages": 935
+    },
+    "history/zh": {
+      "canonical_sources_expected": 53,
+      "canonical_sources_present": 53,
+      "cases": 60,
+      "facts_expected": 69,
+      "facts_present": 69,
+      "passages": 461
+    },
+    "holdout/en": {
+      "canonical_sources_expected": 25,
+      "canonical_sources_present": 25,
+      "cases": 20,
+      "facts_expected": 24,
+      "facts_present": 24,
+      "passages": 59
+    },
+    "holdout/overall": {
+      "canonical_sources_expected": 51,
+      "canonical_sources_present": 51,
+      "cases": 40,
+      "facts_expected": 49,
+      "facts_present": 49,
+      "passages": 118
+    },
+    "holdout/zh": {
+      "canonical_sources_expected": 26,
+      "canonical_sources_present": 26,
+      "cases": 20,
+      "facts_expected": 25,
+      "facts_present": 25,
+      "passages": 59
+    }
+  },
+  "history_fact_basis": "whole source document proxy",
+  "holdout_fact_basis": "sealed half-open UTF-8 spans",
+  "metered_tokens": {
+    "completion_tokens": 38889,
+    "prompt_cache_hit_tokens": 40960,
+    "prompt_cache_miss_tokens": 293756,
+    "prompt_tokens": 334716,
+    "total_tokens": 373605
+  },
+  "protocol": "context-selector-eval@1",
+  "protocol_seal_sha256": "6abf38b25669e9a9506c2f3bccc3ad6e45c3296e5a26297c0a581c5c16459f75",
+  "questions": {
+    "history-en01": {
+      "canonical_sources_expected": 1,
+      "canonical_sources_present": 1,
+      "cases": 1,
+      "facts_expected": 1,
+      "facts_present": 1,
+      "passages": 9,
+      "selection_state": "published"
+    },
+    "history-en02": {
+      "canonical_sources_expected": 1,
+      "canonical_sources_present": 1,
+      "cases": 1,
+      "facts_expected": 1,
+      "facts_present": 1,
+      "passages": 9,
+      "selection_state": "published"
+    },
+    "history-en03": {
+      "canonical_sources_expected": 1,
+      "canonical_sources_present": 1,
+      "cases": 1,
+      "facts_expected": 1,
+      "facts_present": 1,
+      "passages": 2,
+      "selection_state": "published"
+    },
+    "history-en04": {
+      "canonical_sources_expected": 2,
+      "canonical_sources_present": 2,
+      "cases": 1,
+      "facts_expected": 2,
+      "facts_present": 2,
+      "passages": 3,
+      "selection_state": "invalid_output"
+    },
+    "history-en05": {
+      "canonical_sources_expected": 2,
+      "canonical_sources_present": 2,
+      "cases": 1,
+      "facts_expected": 2,
+      "facts_present": 2,
+      "passages": 9,
+      "selection_state": "invalid_output"
+    },
+    "history-en06": {
+      "canonical_sources_expected": 2,
+      "canonical_sources_present": 2,
+      "cases": 1,
+      "facts_expected": 2,
+      "facts_present": 2,
+      "passages": 9,
+      "selection_state": "invalid_output"
+    },
+    "history-en07": {
+      "canonical_sources_expected": 1,
+      "canonical_sources_present": 1,
+      "cases": 1,
+      "facts_expected": 1,
+      "facts_present": 1,
+      "passages": 9,
+      "selection_state": "published"
+    },
+    "history-en08": {
+      "canonical_sources_expected": 0,
+      "canonical_sources_present": 0,
+      "cases": 1,
+      "facts_expected": 0,
+      "facts_present": 0,
+      "passages": 9,
+      "selection_state": "published"
+    },
+    "history-en09": {
+      "canonical_sources_expected": 0,
+      "canonical_sources_present": 0,
+      "cases": 1,
+      "facts_expected": 0,
+      "facts_present": 0,
+      "passages": 9,
+      "selection_state": "invalid_output"
+    },
+    "history-en10": {
+      "canonical_sources_expected": 0,
+      "canonical_sources_present": 0,
+      "cases": 1,
+      "facts_expected": 0,
+      "facts_present": 0,
+      "passages": 10,
+      "selection_state": "invalid_output"
+    },
+    "history-en11": {
+      "canonical_sources_expected": 1,
+      "canonical_sources_present": 1,
+      "cases": 1,
+      "facts_expected": 1,
+      "facts_present": 1,
+      "passages": 5,
+      "selection_state": "invalid_output"
+    },
+    "history-en12": {
+      "canonical_sources_expected": 1,
+      "canonical_sources_present": 1,
+      "cases": 1,
+      "facts_expected": 1,
+      "facts_present": 1,
+      "passages": 9,
+      "selection_state": "published"
+    },
+    "history-en13": {
+      "canonical_sources_expected": 1,
+      "canonical_sources_present": 1,
+      "cases": 1,
+      "facts_expected": 1,
+      "facts_present": 1,
+      "passages": 9,
+      "selection_state": "invalid_output"
+    },
+    "history-en14": {
+      "canonical_sources_expected": 2,
+      "canonical_sources_present": 2,
+      "cases": 1,
+      "facts_expected": 2,
+      "facts_present": 2,
+      "passages": 9,
+      "selection_state": "invalid_output"
+    },
+    "history-en15": {
+      "canonical_sources_expected": 2,
+      "canonical_sources_present": 2,
+      "cases": 1,
+      "facts_expected": 2,
+      "facts_present": 2,
+      "passages": 3,
+      "selection_state": "published"
+    },
+    "history-en16": {
+      "canonical_sources_expected": 1,
+      "canonical_sources_present": 1,
+      "cases": 1,
+      "facts_expected": 1,
+      "facts_present": 1,
+      "passages": 9,
+      "selection_state": "published"
+    },
+    "history-en17": {
+      "canonical_sources_expected": 1,
+      "canonical_sources_present": 1,
+      "cases": 1,
+      "facts_expected": 1,
+      "facts_present": 1,
+      "passages": 9,
+      "selection_state": "invalid_output"
+    },
+    "history-en18": {
+      "canonical_sources_expected": 0,
+      "canonical_sources_present": 0,
+      "cases": 1,
+      "facts_expected": 0,
+      "facts_present": 0,
+      "passages": 9,
+      "selection_state": "published"
+    },
+    "history-en19": {
+      "canonical_sources_expected": 0,
+      "canonical_sources_present": 0,
+      "cases": 1,
+      "facts_expected": 0,
+      "facts_present": 0,
+      "passages": 9,
+      "selection_state": "invalid_output"
+    },
+    "history-en20": {
+      "canonical_sources_expected": 0,
+      "canonical_sources_present": 0,
+      "cases": 1,
+      "facts_expected": 0,
+      "facts_present": 0,
+      "passages": 9,
+      "selection_state": "invalid_output"
+    },
+    "history-en21": {
+      "canonical_sources_expected": 1,
+      "canonical_sources_present": 1,
+      "cases": 1,
+      "facts_expected": 1,
+      "facts_present": 1,
+      "passages": 2,
+      "selection_state": "published"
+    },
+    "history-en22": {
+      "canonical_sources_expected": 2,
+      "canonical_sources_present": 2,
+      "cases": 1,
+      "facts_expected": 2,
+      "facts_present": 2,
+      "passages": 9,
+      "selection_state": "invalid_output"
+    },
+    "history-en23": {
+      "canonical_sources_expected": 1,
+      "canonical_sources_present": 1,
+      "cases": 1,
+      "facts_expected": 1,
+      "facts_present": 1,
+      "passages": 9,
+      "selection_state": "invalid_output"
+    },
+    "history-en24": {
+      "canonical_sources_expected": 2,
+      "canonical_sources_present": 2,
+      "cases": 1,
+      "facts_expected": 2,
+      "facts_present": 2,
+      "passages": 3,
+      "selection_state": "published"
+    },
+    "history-en25": {
+      "canonical_sources_expected": 2,
+      "canonical_sources_present": 2,
+      "cases": 1,
+      "facts_expected": 2,
+      "facts_present": 2,
+      "passages": 10,
+      "selection_state": "invalid_output"
+    },
+    "history-en26": {
+      "canonical_sources_expected": 1,
+      "canonical_sources_present": 1,
+      "cases": 1,
+      "facts_expected": 1,
+      "facts_present": 1,
+      "passages": 9,
+      "selection_state": "invalid_output"
+    },
+    "history-en27": {
+      "canonical_sources_expected": 1,
+      "canonical_sources_present": 1,
+      "cases": 1,
+      "facts_expected": 1,
+      "facts_present": 1,
+      "passages": 9,
+      "selection_state": "published"
+    },
+    "history-en28": {
+      "canonical_sources_expected": 0,
+      "canonical_sources_present": 0,
+      "cases": 1,
+      "facts_expected": 0,
+      "facts_present": 0,
+      "passages": 10,
+      "selection_state": "published"
+    },
+    "history-en29": {
+      "canonical_sources_expected": 0,
+      "canonical_sources_present": 0,
+      "cases": 1,
+      "facts_expected": 0,
+      "facts_present": 0,
+      "passages": 9,
+      "selection_state": "published"
+    },
+    "history-en30": {
+      "canonical_sources_expected": 0,
+      "canonical_sources_present": 0,
+      "cases": 1,
+      "facts_expected": 0,
+      "facts_present": 0,
+      "passages": 5,
+      "selection_state": "published"
+    },
+    "history-en31": {
+      "canonical_sources_expected": 1,
+      "canonical_sources_present": 1,
+      "cases": 1,
+      "facts_expected": 1,
+      "facts_present": 1,
+      "passages": 2,
+      "selection_state": "published"
+    },
+    "history-en32": {
+      "canonical_sources_expected": 2,
+      "canonical_sources_present": 2,
+      "cases": 1,
+      "facts_expected": 2,
+      "facts_present": 2,
+      "passages": 9,
+      "selection_state": "published"
+    },
+    "history-en33": {
+      "canonical_sources_expected": 1,
+      "canonical_sources_present": 1,
+      "cases": 1,
+      "facts_expected": 1,
+      "facts_present": 1,
+      "passages": 9,
+      "selection_state": "published"
+    },
+    "history-en34": {
+      "canonical_sources_expected": 1,
+      "canonical_sources_present": 1,
+      "cases": 1,
+      "facts_expected": 1,
+      "facts_present": 1,
+      "passages": 9,
+      "selection_state": "published"
+    },
+    "history-en35": {
+      "canonical_sources_expected": 2,
+      "canonical_sources_present": 2,
+      "cases": 1,
+      "facts_expected": 2,
+      "facts_present": 2,
+      "passages": 9,
+      "selection_state": "invalid_output"
+    },
+    "history-en36": {
+      "canonical_sources_expected": 1,
+      "canonical_sources_present": 1,
+      "cases": 1,
+      "facts_expected": 1,
+      "facts_present": 1,
+      "passages": 9,
+      "selection_state": "invalid_output"
+    },
+    "history-en37": {
+      "canonical_sources_expected": 2,
+      "canonical_sources_present": 2,
+      "cases": 1,
+      "facts_expected": 2,
+      "facts_present": 2,
+      "passages": 3,
+      "selection_state": "published"
+    },
+    "history-en38": {
+      "canonical_sources_expected": 0,
+      "canonical_sources_present": 0,
+      "cases": 1,
+      "facts_expected": 0,
+      "facts_present": 0,
+      "passages": 9,
+      "selection_state": "published"
+    },
+    "history-en39": {
+      "canonical_sources_expected": 0,
+      "canonical_sources_present": 0,
+      "cases": 1,
+      "facts_expected": 0,
+      "facts_present": 0,
+      "passages": 10,
+      "selection_state": "invalid_output"
+    },
+    "history-en40": {
+      "canonical_sources_expected": 0,
+      "canonical_sources_present": 0,
+      "cases": 1,
+      "facts_expected": 0,
+      "facts_present": 0,
+      "passages": 10,
+      "selection_state": "invalid_output"
+    },
+    "history-en41": {
+      "canonical_sources_expected": 1,
+      "canonical_sources_present": 1,
+      "cases": 1,
+      "facts_expected": 1,
+      "facts_present": 1,
+      "passages": 9,
+      "selection_state": "invalid_output"
+    },
+    "history-en42": {
+      "canonical_sources_expected": 1,
+      "canonical_sources_present": 1,
+      "cases": 1,
+      "facts_expected": 1,
+      "facts_present": 1,
+      "passages": 4,
+      "selection_state": "published"
+    },
+    "history-en43": {
+      "canonical_sources_expected": 2,
+      "canonical_sources_present": 2,
+      "cases": 1,
+      "facts_expected": 2,
+      "facts_present": 2,
+      "passages": 9,
+      "selection_state": "invalid_output"
+    },
+    "history-en44": {
+      "canonical_sources_expected": 2,
+      "canonical_sources_present": 2,
+      "cases": 1,
+      "facts_expected": 2,
+      "facts_present": 2,
+      "passages": 9,
+      "selection_state": "published"
+    },
+    "history-en45": {
+      "canonical_sources_expected": 1,
+      "canonical_sources_present": 1,
+      "cases": 1,
+      "facts_expected": 1,
+      "facts_present": 1,
+      "passages": 9,
+      "selection_state": "invalid_output"
+    },
+    "history-en46": {
+      "canonical_sources_expected": 2,
+      "canonical_sources_present": 2,
+      "cases": 1,
+      "facts_expected": 2,
+      "facts_present": 2,
+      "passages": 4,
+      "selection_state": "invalid_output"
+    },
+    "history-en47": {
+      "canonical_sources_expected": 0,
+      "canonical_sources_present": 0,
+      "cases": 1,
+      "facts_expected": 0,
+      "facts_present": 0,
+      "passages": 9,
+      "selection_state": "invalid_output"
+    },
+    "history-en48": {
+      "canonical_sources_expected": 0,
+      "canonical_sources_present": 0,
+      "cases": 1,
+      "facts_expected": 0,
+      "facts_present": 0,
+      "passages": 9,
+      "selection_state": "invalid_output"
+    },
+    "history-en49": {
+      "canonical_sources_expected": 0,
+      "canonical_sources_present": 0,
+      "cases": 1,
+      "facts_expected": 0,
+      "facts_present": 0,
+      "passages": 9,
+      "selection_state": "published"
+    },
+    "history-en50": {
+      "canonical_sources_expected": 0,
+      "canonical_sources_present": 0,
+      "cases": 1,
+      "facts_expected": 0,
+      "facts_present": 0,
+      "passages": 9,
+      "selection_state": "published"
+    },
+    "history-en51": {
+      "canonical_sources_expected": 1,
+      "canonical_sources_present": 1,
+      "cases": 1,
+      "facts_expected": 1,
+      "facts_present": 1,
+      "passages": 7,
+      "selection_state": "invalid_output"
+    },
+    "history-en52": {
+      "canonical_sources_expected": 2,
+      "canonical_sources_present": 2,
+      "cases": 1,
+      "facts_expected": 2,
+      "facts_present": 2,
+      "passages": 3,
+      "selection_state": "published"
+    },
+    "history-en53": {
+      "canonical_sources_expected": 2,
+      "canonical_sources_present": 2,
+      "cases": 1,
+      "facts_expected": 1,
+      "facts_present": 1,
+      "passages": 9,
+      "selection_state": "published"
+    },
+    "history-en54": {
+      "canonical_sources_expected": 1,
+      "canonical_sources_present": 1,
+      "cases": 1,
+      "facts_expected": 1,
+      "facts_present": 1,
+      "passages": 9,
+      "selection_state": "published"
+    },
+    "history-en55": {
+      "canonical_sources_expected": 2,
+      "canonical_sources_present": 2,
+      "cases": 1,
+      "facts_expected": 2,
+      "facts_present": 2,
+      "passages": 9,
+      "selection_state": "invalid_output"
+    },
+    "history-en56": {
+      "canonical_sources_expected": 1,
+      "canonical_sources_present": 1,
+      "cases": 1,
+      "facts_expected": 1,
+      "facts_present": 1,
+      "passages": 9,
+      "selection_state": "invalid_output"
+    },
+    "history-en57": {
+      "canonical_sources_expected": 0,
+      "canonical_sources_present": 0,
+      "cases": 1,
+      "facts_expected": 0,
+      "facts_present": 0,
+      "passages": 10,
+      "selection_state": "invalid_output"
+    },
+    "history-en58": {
+      "canonical_sources_expected": 0,
+      "canonical_sources_present": 0,
+      "cases": 1,
+      "facts_expected": 0,
+      "facts_present": 0,
+      "passages": 10,
+      "selection_state": "invalid_output"
+    },
+    "history-en59": {
+      "canonical_sources_expected": 0,
+      "canonical_sources_present": 0,
+      "cases": 1,
+      "facts_expected": 0,
+      "facts_present": 0,
+      "passages": 7,
+      "selection_state": "invalid_output"
+    },
+    "history-en60": {
+      "canonical_sources_expected": 0,
+      "canonical_sources_present": 0,
+      "cases": 1,
+      "facts_expected": 0,
+      "facts_present": 0,
+      "passages": 9,
+      "selection_state": "published"
+    },
+    "history-zh01": {
+      "canonical_sources_expected": 2,
+      "canonical_sources_present": 2,
+      "cases": 1,
+      "facts_expected": 2,
+      "facts_present": 2,
+      "passages": 9,
+      "selection_state": "invalid_output"
+    },
+    "history-zh02": {
+      "canonical_sources_expected": 0,
+      "canonical_sources_present": 0,
+      "cases": 1,
+      "facts_expected": 0,
+      "facts_present": 0,
+      "passages": 1,
+      "selection_state": "invalid_output"
+    },
+    "history-zh03": {
+      "canonical_sources_expected": 1,
+      "canonical_sources_present": 1,
+      "cases": 1,
+      "facts_expected": 1,
+      "facts_present": 1,
+      "passages": 9,
+      "selection_state": "published"
+    },
+    "history-zh04": {
+      "canonical_sources_expected": 1,
+      "canonical_sources_present": 1,
+      "cases": 1,
+      "facts_expected": 1,
+      "facts_present": 1,
+      "passages": 9,
+      "selection_state": "invalid_output"
+    },
+    "history-zh05": {
+      "canonical_sources_expected": 1,
+      "canonical_sources_present": 1,
+      "cases": 1,
+      "facts_expected": 1,
+      "facts_present": 1,
+      "passages": 9,
+      "selection_state": "published"
+    },
+    "history-zh06": {
+      "canonical_sources_expected": 0,
+      "canonical_sources_present": 0,
+      "cases": 1,
+      "facts_expected": 0,
+      "facts_present": 0,
+      "passages": 9,
+      "selection_state": "invalid_output"
+    },
+    "history-zh07": {
+      "canonical_sources_expected": 2,
+      "canonical_sources_present": 2,
+      "cases": 1,
+      "facts_expected": 3,
+      "facts_present": 3,
+      "passages": 8,
+      "selection_state": "published"
+    },
+    "history-zh08": {
+      "canonical_sources_expected": 1,
+      "canonical_sources_present": 1,
+      "cases": 1,
+      "facts_expected": 1,
+      "facts_present": 1,
+      "passages": 9,
+      "selection_state": "invalid_output"
+    },
+    "history-zh09": {
+      "canonical_sources_expected": 0,
+      "canonical_sources_present": 0,
+      "cases": 1,
+      "facts_expected": 0,
+      "facts_present": 0,
+      "passages": 9,
+      "selection_state": "invalid_output"
+    },
+    "history-zh10": {
+      "canonical_sources_expected": 1,
+      "canonical_sources_present": 1,
+      "cases": 1,
+      "facts_expected": 1,
+      "facts_present": 1,
+      "passages": 2,
+      "selection_state": "invalid_output"
+    },
+    "history-zh11": {
+      "canonical_sources_expected": 1,
+      "canonical_sources_present": 1,
+      "cases": 1,
+      "facts_expected": 1,
+      "facts_present": 1,
+      "passages": 4,
+      "selection_state": "invalid_output"
+    },
+    "history-zh12": {
+      "canonical_sources_expected": 2,
+      "canonical_sources_present": 2,
+      "cases": 1,
+      "facts_expected": 3,
+      "facts_present": 3,
+      "passages": 6,
+      "selection_state": "published"
+    },
+    "history-zh13": {
+      "canonical_sources_expected": 0,
+      "canonical_sources_present": 0,
+      "cases": 1,
+      "facts_expected": 0,
+      "facts_present": 0,
+      "passages": 9,
+      "selection_state": "invalid_output"
+    },
+    "history-zh14": {
+      "canonical_sources_expected": 2,
+      "canonical_sources_present": 2,
+      "cases": 1,
+      "facts_expected": 2,
+      "facts_present": 2,
+      "passages": 9,
+      "selection_state": "published"
+    },
+    "history-zh15": {
+      "canonical_sources_expected": 0,
+      "canonical_sources_present": 0,
+      "cases": 1,
+      "facts_expected": 0,
+      "facts_present": 0,
+      "passages": 6,
+      "selection_state": "published"
+    },
+    "history-zh16": {
+      "canonical_sources_expected": 1,
+      "canonical_sources_present": 1,
+      "cases": 1,
+      "facts_expected": 1,
+      "facts_present": 1,
+      "passages": 9,
+      "selection_state": "invalid_output"
+    },
+    "history-zh17": {
+      "canonical_sources_expected": 1,
+      "canonical_sources_present": 1,
+      "cases": 1,
+      "facts_expected": 2,
+      "facts_present": 2,
+      "passages": 9,
+      "selection_state": "invalid_output"
+    },
+    "history-zh18": {
+      "canonical_sources_expected": 1,
+      "canonical_sources_present": 1,
+      "cases": 1,
+      "facts_expected": 2,
+      "facts_present": 2,
+      "passages": 9,
+      "selection_state": "invalid_output"
+    },
+    "history-zh19": {
+      "canonical_sources_expected": 2,
+      "canonical_sources_present": 2,
+      "cases": 1,
+      "facts_expected": 2,
+      "facts_present": 2,
+      "passages": 9,
+      "selection_state": "invalid_output"
+    },
+    "history-zh20": {
+      "canonical_sources_expected": 0,
+      "canonical_sources_present": 0,
+      "cases": 1,
+      "facts_expected": 0,
+      "facts_present": 0,
+      "passages": 9,
+      "selection_state": "invalid_output"
+    },
+    "history-zh21": {
+      "canonical_sources_expected": 1,
+      "canonical_sources_present": 1,
+      "cases": 1,
+      "facts_expected": 1,
+      "facts_present": 1,
+      "passages": 9,
+      "selection_state": "invalid_output"
+    },
+    "history-zh22": {
+      "canonical_sources_expected": 0,
+      "canonical_sources_present": 0,
+      "cases": 1,
+      "facts_expected": 0,
+      "facts_present": 0,
+      "passages": 9,
+      "selection_state": "invalid_output"
+    },
+    "history-zh23": {
+      "canonical_sources_expected": 0,
+      "canonical_sources_present": 0,
+      "cases": 1,
+      "facts_expected": 0,
+      "facts_present": 0,
+      "passages": 9,
+      "selection_state": "invalid_output"
+    },
+    "history-zh24": {
+      "canonical_sources_expected": 1,
+      "canonical_sources_present": 1,
+      "cases": 1,
+      "facts_expected": 2,
+      "facts_present": 2,
+      "passages": 2,
+      "selection_state": "invalid_output"
+    },
+    "history-zh25": {
+      "canonical_sources_expected": 1,
+      "canonical_sources_present": 1,
+      "cases": 1,
+      "facts_expected": 2,
+      "facts_present": 2,
+      "passages": 9,
+      "selection_state": "invalid_output"
+    },
+    "history-zh26": {
+      "canonical_sources_expected": 1,
+      "canonical_sources_present": 1,
+      "cases": 1,
+      "facts_expected": 1,
+      "facts_present": 1,
+      "passages": 9,
+      "selection_state": "invalid_output"
+    },
+    "history-zh27": {
+      "canonical_sources_expected": 1,
+      "canonical_sources_present": 1,
+      "cases": 1,
+      "facts_expected": 2,
+      "facts_present": 2,
+      "passages": 7,
+      "selection_state": "published"
+    },
+    "history-zh28": {
+      "canonical_sources_expected": 0,
+      "canonical_sources_present": 0,
+      "cases": 1,
+      "facts_expected": 0,
+      "facts_present": 0,
+      "passages": 7,
+      "selection_state": "invalid_output"
+    },
+    "history-zh29": {
+      "canonical_sources_expected": 1,
+      "canonical_sources_present": 1,
+      "cases": 1,
+      "facts_expected": 1,
+      "facts_present": 1,
+      "passages": 9,
+      "selection_state": "published"
+    },
+    "history-zh30": {
+      "canonical_sources_expected": 2,
+      "canonical_sources_present": 2,
+      "cases": 1,
+      "facts_expected": 2,
+      "facts_present": 2,
+      "passages": 9,
+      "selection_state": "published"
+    },
+    "history-zh31": {
+      "canonical_sources_expected": 0,
+      "canonical_sources_present": 0,
+      "cases": 1,
+      "facts_expected": 0,
+      "facts_present": 0,
+      "passages": 9,
+      "selection_state": "published"
+    },
+    "history-zh32": {
+      "canonical_sources_expected": 2,
+      "canonical_sources_present": 2,
+      "cases": 1,
+      "facts_expected": 3,
+      "facts_present": 3,
+      "passages": 3,
+      "selection_state": "published"
+    },
+    "history-zh33": {
+      "canonical_sources_expected": 1,
+      "canonical_sources_present": 1,
+      "cases": 1,
+      "facts_expected": 1,
+      "facts_present": 1,
+      "passages": 6,
+      "selection_state": "invalid_output"
+    },
+    "history-zh34": {
+      "canonical_sources_expected": 2,
+      "canonical_sources_present": 2,
+      "cases": 1,
+      "facts_expected": 2,
+      "facts_present": 2,
+      "passages": 9,
+      "selection_state": "invalid_output"
+    },
+    "history-zh35": {
+      "canonical_sources_expected": 0,
+      "canonical_sources_present": 0,
+      "cases": 1,
+      "facts_expected": 0,
+      "facts_present": 0,
+      "passages": 9,
+      "selection_state": "invalid_output"
+    },
+    "history-zh36": {
+      "canonical_sources_expected": 1,
+      "canonical_sources_present": 1,
+      "cases": 1,
+      "facts_expected": 2,
+      "facts_present": 2,
+      "passages": 9,
+      "selection_state": "invalid_output"
+    },
+    "history-zh37": {
+      "canonical_sources_expected": 0,
+      "canonical_sources_present": 0,
+      "cases": 1,
+      "facts_expected": 0,
+      "facts_present": 0,
+      "passages": 1,
+      "selection_state": "invalid_output"
+    },
+    "history-zh38": {
+      "canonical_sources_expected": 1,
+      "canonical_sources_present": 1,
+      "cases": 1,
+      "facts_expected": 2,
+      "facts_present": 2,
+      "passages": 9,
+      "selection_state": "published"
+    },
+    "history-zh39": {
+      "canonical_sources_expected": 2,
+      "canonical_sources_present": 2,
+      "cases": 1,
+      "facts_expected": 2,
+      "facts_present": 2,
+      "passages": 9,
+      "selection_state": "published"
+    },
+    "history-zh40": {
+      "canonical_sources_expected": 1,
+      "canonical_sources_present": 1,
+      "cases": 1,
+      "facts_expected": 2,
+      "facts_present": 2,
+      "passages": 9,
+      "selection_state": "invalid_output"
+    },
+    "history-zh41": {
+      "canonical_sources_expected": 0,
+      "canonical_sources_present": 0,
+      "cases": 1,
+      "facts_expected": 0,
+      "facts_present": 0,
+      "passages": 4,
+      "selection_state": "published"
+    },
+    "history-zh42": {
+      "canonical_sources_expected": 1,
+      "canonical_sources_present": 1,
+      "cases": 1,
+      "facts_expected": 1,
+      "facts_present": 1,
+      "passages": 2,
+      "selection_state": "invalid_output"
+    },
+    "history-zh43": {
+      "canonical_sources_expected": 0,
+      "canonical_sources_present": 0,
+      "cases": 1,
+      "facts_expected": 0,
+      "facts_present": 0,
+      "passages": 9,
+      "selection_state": "published"
+    },
+    "history-zh44": {
+      "canonical_sources_expected": 1,
+      "canonical_sources_present": 1,
+      "cases": 1,
+      "facts_expected": 2,
+      "facts_present": 2,
+      "passages": 9,
+      "selection_state": "invalid_output"
+    },
+    "history-zh45": {
+      "canonical_sources_expected": 1,
+      "canonical_sources_present": 1,
+      "cases": 1,
+      "facts_expected": 2,
+      "facts_present": 2,
+      "passages": 9,
+      "selection_state": "invalid_output"
+    },
+    "history-zh46": {
+      "canonical_sources_expected": 0,
+      "canonical_sources_present": 0,
+      "cases": 1,
+      "facts_expected": 0,
+      "facts_present": 0,
+      "passages": 9,
+      "selection_state": "published"
+    },
+    "history-zh47": {
+      "canonical_sources_expected": 0,
+      "canonical_sources_present": 0,
+      "cases": 1,
+      "facts_expected": 0,
+      "facts_present": 0,
+      "passages": 9,
+      "selection_state": "invalid_output"
+    },
+    "history-zh48": {
+      "canonical_sources_expected": 2,
+      "canonical_sources_present": 2,
+      "cases": 1,
+      "facts_expected": 2,
+      "facts_present": 2,
+      "passages": 9,
+      "selection_state": "invalid_output"
+    },
+    "history-zh49": {
+      "canonical_sources_expected": 1,
+      "canonical_sources_present": 1,
+      "cases": 1,
+      "facts_expected": 2,
+      "facts_present": 2,
+      "passages": 9,
+      "selection_state": "invalid_output"
+    },
+    "history-zh50": {
+      "canonical_sources_expected": 2,
+      "canonical_sources_present": 2,
+      "cases": 1,
+      "facts_expected": 2,
+      "facts_present": 2,
+      "passages": 9,
+      "selection_state": "published"
+    },
+    "history-zh51": {
+      "canonical_sources_expected": 1,
+      "canonical_sources_present": 1,
+      "cases": 1,
+      "facts_expected": 2,
+      "facts_present": 2,
+      "passages": 9,
+      "selection_state": "published"
+    },
+    "history-zh52": {
+      "canonical_sources_expected": 0,
+      "canonical_sources_present": 0,
+      "cases": 1,
+      "facts_expected": 0,
+      "facts_present": 0,
+      "passages": 9,
+      "selection_state": "published"
+    },
+    "history-zh53": {
+      "canonical_sources_expected": 1,
+      "canonical_sources_present": 1,
+      "cases": 1,
+      "facts_expected": 1,
+      "facts_present": 1,
+      "passages": 9,
+      "selection_state": "invalid_output"
+    },
+    "history-zh54": {
+      "canonical_sources_expected": 0,
+      "canonical_sources_present": 0,
+      "cases": 1,
+      "facts_expected": 0,
+      "facts_present": 0,
+      "passages": 9,
+      "selection_state": "invalid_output"
+    },
+    "history-zh55": {
+      "canonical_sources_expected": 1,
+      "canonical_sources_present": 1,
+      "cases": 1,
+      "facts_expected": 1,
+      "facts_present": 1,
+      "passages": 9,
+      "selection_state": "invalid_output"
+    },
+    "history-zh56": {
+      "canonical_sources_expected": 2,
+      "canonical_sources_present": 2,
+      "cases": 1,
+      "facts_expected": 2,
+      "facts_present": 2,
+      "passages": 9,
+      "selection_state": "published"
+    },
+    "history-zh57": {
+      "canonical_sources_expected": 0,
+      "canonical_sources_present": 0,
+      "cases": 1,
+      "facts_expected": 0,
+      "facts_present": 0,
+      "passages": 9,
+      "selection_state": "invalid_output"
+    },
+    "history-zh58": {
+      "canonical_sources_expected": 1,
+      "canonical_sources_present": 1,
+      "cases": 1,
+      "facts_expected": 1,
+      "facts_present": 1,
+      "passages": 6,
+      "selection_state": "published"
+    },
+    "history-zh59": {
+      "canonical_sources_expected": 2,
+      "canonical_sources_present": 2,
+      "cases": 1,
+      "facts_expected": 3,
+      "facts_present": 3,
+      "passages": 3,
+      "selection_state": "published"
+    },
+    "history-zh60": {
+      "canonical_sources_expected": 0,
+      "canonical_sources_present": 0,
+      "cases": 1,
+      "facts_expected": 0,
+      "facts_present": 0,
+      "passages": 6,
+      "selection_state": "published"
+    },
+    "holdout-selector-en01": {
+      "canonical_sources_expected": 2,
+      "canonical_sources_present": 2,
+      "cases": 1,
+      "facts_expected": 2,
+      "facts_present": 2,
+      "passages": 3,
+      "selection_state": "published"
+    },
+    "holdout-selector-en02": {
+      "canonical_sources_expected": 2,
+      "canonical_sources_present": 2,
+      "cases": 1,
+      "facts_expected": 2,
+      "facts_present": 2,
+      "passages": 3,
+      "selection_state": "published"
+    },
+    "holdout-selector-en03": {
+      "canonical_sources_expected": 2,
+      "canonical_sources_present": 2,
+      "cases": 1,
+      "facts_expected": 2,
+      "facts_present": 2,
+      "passages": 3,
+      "selection_state": "invalid_output"
+    },
+    "holdout-selector-en04": {
+      "canonical_sources_expected": 1,
+      "canonical_sources_present": 1,
+      "cases": 1,
+      "facts_expected": 1,
+      "facts_present": 1,
+      "passages": 2,
+      "selection_state": "published"
+    },
+    "holdout-selector-en05": {
+      "canonical_sources_expected": 2,
+      "canonical_sources_present": 2,
+      "cases": 1,
+      "facts_expected": 1,
+      "facts_present": 1,
+      "passages": 3,
+      "selection_state": "published"
+    },
+    "holdout-selector-en06": {
+      "canonical_sources_expected": 2,
+      "canonical_sources_present": 2,
+      "cases": 1,
+      "facts_expected": 2,
+      "facts_present": 2,
+      "passages": 3,
+      "selection_state": "published"
+    },
+    "holdout-selector-en07": {
+      "canonical_sources_expected": 1,
+      "canonical_sources_present": 1,
+      "cases": 1,
+      "facts_expected": 1,
+      "facts_present": 1,
+      "passages": 3,
+      "selection_state": "published"
+    },
+    "holdout-selector-en08": {
+      "canonical_sources_expected": 1,
+      "canonical_sources_present": 1,
+      "cases": 1,
+      "facts_expected": 1,
+      "facts_present": 1,
+      "passages": 3,
+      "selection_state": "invalid_output"
+    },
+    "holdout-selector-en09": {
+      "canonical_sources_expected": 2,
+      "canonical_sources_present": 2,
+      "cases": 1,
+      "facts_expected": 2,
+      "facts_present": 2,
+      "passages": 3,
+      "selection_state": "published"
+    },
+    "holdout-selector-en10": {
+      "canonical_sources_expected": 1,
+      "canonical_sources_present": 1,
+      "cases": 1,
+      "facts_expected": 1,
+      "facts_present": 1,
+      "passages": 2,
+      "selection_state": "published"
+    },
+    "holdout-selector-en11": {
+      "canonical_sources_expected": 2,
+      "canonical_sources_present": 2,
+      "cases": 1,
+      "facts_expected": 2,
+      "facts_present": 2,
+      "passages": 3,
+      "selection_state": "published"
+    },
+    "holdout-selector-en12": {
+      "canonical_sources_expected": 2,
+      "canonical_sources_present": 2,
+      "cases": 1,
+      "facts_expected": 2,
+      "facts_present": 2,
+      "passages": 3,
+      "selection_state": "published"
+    },
+    "holdout-selector-en13": {
+      "canonical_sources_expected": 3,
+      "canonical_sources_present": 3,
+      "cases": 1,
+      "facts_expected": 3,
+      "facts_present": 3,
+      "passages": 4,
+      "selection_state": "invalid_output"
+    },
+    "holdout-selector-en14": {
+      "canonical_sources_expected": 2,
+      "canonical_sources_present": 2,
+      "cases": 1,
+      "facts_expected": 2,
+      "facts_present": 2,
+      "passages": 4,
+      "selection_state": "budget_exceeded"
+    },
+    "holdout-selector-en15": {
+      "canonical_sources_expected": 0,
+      "canonical_sources_present": 0,
+      "cases": 1,
+      "facts_expected": 0,
+      "facts_present": 0,
+      "passages": 3,
+      "selection_state": "published"
+    },
+    "holdout-selector-en16": {
+      "canonical_sources_expected": 0,
+      "canonical_sources_present": 0,
+      "cases": 1,
+      "facts_expected": 0,
+      "facts_present": 0,
+      "passages": 3,
+      "selection_state": "published"
+    },
+    "holdout-selector-en17": {
+      "canonical_sources_expected": 0,
+      "canonical_sources_present": 0,
+      "cases": 1,
+      "facts_expected": 0,
+      "facts_present": 0,
+      "passages": 2,
+      "selection_state": "invalid_output"
+    },
+    "holdout-selector-en18": {
+      "canonical_sources_expected": 0,
+      "canonical_sources_present": 0,
+      "cases": 1,
+      "facts_expected": 0,
+      "facts_present": 0,
+      "passages": 3,
+      "selection_state": "invalid_output"
+    },
+    "holdout-selector-en19": {
+      "canonical_sources_expected": 0,
+      "canonical_sources_present": 0,
+      "cases": 1,
+      "facts_expected": 0,
+      "facts_present": 0,
+      "passages": 3,
+      "selection_state": "published"
+    },
+    "holdout-selector-en20": {
+      "canonical_sources_expected": 0,
+      "canonical_sources_present": 0,
+      "cases": 1,
+      "facts_expected": 0,
+      "facts_present": 0,
+      "passages": 3,
+      "selection_state": "published"
+    },
+    "holdout-selector-zh01": {
+      "canonical_sources_expected": 2,
+      "canonical_sources_present": 2,
+      "cases": 1,
+      "facts_expected": 2,
+      "facts_present": 2,
+      "passages": 3,
+      "selection_state": "published"
+    },
+    "holdout-selector-zh02": {
+      "canonical_sources_expected": 2,
+      "canonical_sources_present": 2,
+      "cases": 1,
+      "facts_expected": 1,
+      "facts_present": 1,
+      "passages": 3,
+      "selection_state": "published"
+    },
+    "holdout-selector-zh03": {
+      "canonical_sources_expected": 2,
+      "canonical_sources_present": 2,
+      "cases": 1,
+      "facts_expected": 2,
+      "facts_present": 2,
+      "passages": 3,
+      "selection_state": "published"
+    },
+    "holdout-selector-zh04": {
+      "canonical_sources_expected": 1,
+      "canonical_sources_present": 1,
+      "cases": 1,
+      "facts_expected": 1,
+      "facts_present": 1,
+      "passages": 2,
+      "selection_state": "published"
+    },
+    "holdout-selector-zh05": {
+      "canonical_sources_expected": 2,
+      "canonical_sources_present": 2,
+      "cases": 1,
+      "facts_expected": 2,
+      "facts_present": 2,
+      "passages": 3,
+      "selection_state": "published"
+    },
+    "holdout-selector-zh06": {
+      "canonical_sources_expected": 2,
+      "canonical_sources_present": 2,
+      "cases": 1,
+      "facts_expected": 2,
+      "facts_present": 2,
+      "passages": 3,
+      "selection_state": "invalid_output"
+    },
+    "holdout-selector-zh07": {
+      "canonical_sources_expected": 2,
+      "canonical_sources_present": 2,
+      "cases": 1,
+      "facts_expected": 2,
+      "facts_present": 2,
+      "passages": 3,
+      "selection_state": "published"
+    },
+    "holdout-selector-zh08": {
+      "canonical_sources_expected": 1,
+      "canonical_sources_present": 1,
+      "cases": 1,
+      "facts_expected": 1,
+      "facts_present": 1,
+      "passages": 3,
+      "selection_state": "published"
+    },
+    "holdout-selector-zh09": {
+      "canonical_sources_expected": 2,
+      "canonical_sources_present": 2,
+      "cases": 1,
+      "facts_expected": 2,
+      "facts_present": 2,
+      "passages": 3,
+      "selection_state": "published"
+    },
+    "holdout-selector-zh10": {
+      "canonical_sources_expected": 1,
+      "canonical_sources_present": 1,
+      "cases": 1,
+      "facts_expected": 1,
+      "facts_present": 1,
+      "passages": 2,
+      "selection_state": "invalid_output"
+    },
+    "holdout-selector-zh11": {
+      "canonical_sources_expected": 2,
+      "canonical_sources_present": 2,
+      "cases": 1,
+      "facts_expected": 2,
+      "facts_present": 2,
+      "passages": 3,
+      "selection_state": "published"
+    },
+    "holdout-selector-zh12": {
+      "canonical_sources_expected": 2,
+      "canonical_sources_present": 2,
+      "cases": 1,
+      "facts_expected": 2,
+      "facts_present": 2,
+      "passages": 3,
+      "selection_state": "published"
+    },
+    "holdout-selector-zh13": {
+      "canonical_sources_expected": 3,
+      "canonical_sources_present": 3,
+      "cases": 1,
+      "facts_expected": 3,
+      "facts_present": 3,
+      "passages": 4,
+      "selection_state": "invalid_output"
+    },
+    "holdout-selector-zh14": {
+      "canonical_sources_expected": 2,
+      "canonical_sources_present": 2,
+      "cases": 1,
+      "facts_expected": 2,
+      "facts_present": 2,
+      "passages": 4,
+      "selection_state": "budget_exceeded"
+    },
+    "holdout-selector-zh15": {
+      "canonical_sources_expected": 0,
+      "canonical_sources_present": 0,
+      "cases": 1,
+      "facts_expected": 0,
+      "facts_present": 0,
+      "passages": 3,
+      "selection_state": "published"
+    },
+    "holdout-selector-zh16": {
+      "canonical_sources_expected": 0,
+      "canonical_sources_present": 0,
+      "cases": 1,
+      "facts_expected": 0,
+      "facts_present": 0,
+      "passages": 3,
+      "selection_state": "invalid_output"
+    },
+    "holdout-selector-zh17": {
+      "canonical_sources_expected": 0,
+      "canonical_sources_present": 0,
+      "cases": 1,
+      "facts_expected": 0,
+      "facts_present": 0,
+      "passages": 2,
+      "selection_state": "published"
+    },
+    "holdout-selector-zh18": {
+      "canonical_sources_expected": 0,
+      "canonical_sources_present": 0,
+      "cases": 1,
+      "facts_expected": 0,
+      "facts_present": 0,
+      "passages": 3,
+      "selection_state": "published"
+    },
+    "holdout-selector-zh19": {
+      "canonical_sources_expected": 0,
+      "canonical_sources_present": 0,
+      "cases": 1,
+      "facts_expected": 0,
+      "facts_present": 0,
+      "passages": 3,
+      "selection_state": "invalid_output"
+    },
+    "holdout-selector-zh20": {
+      "canonical_sources_expected": 0,
+      "canonical_sources_present": 0,
+      "cases": 1,
+      "facts_expected": 0,
+      "facts_present": 0,
+      "passages": 3,
+      "selection_state": "invalid_output"
+    }
+  },
+  "scope": "Official sent Selector messages only. Presence does not establish model comprehension or target-context publication.",
+  "uncached_estimate_usd": "0.1470816"
+}

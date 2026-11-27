@@ -1,0 +1,1626 @@
+{
+  "scope": "offline decoder counterfactual only; no accepted or published result changed",
+  "by_phase": {
+    "history": {
+      "terminal_states": {
+        "published": 52,
+        "invalid_output": 68
+      },
+      "extra_type_in_invalid_output": 67,
+      "decoder_accepts_without_type": 62,
+      "raw_decoder_accepted_terminal_invalid": []
+    },
+    "holdout": {
+      "terminal_states": {
+        "published": 27,
+        "invalid_output": 11,
+        "budget_exceeded": 2
+      },
+      "extra_type_in_invalid_output": 10,
+      "decoder_accepts_without_type": 9,
+      "raw_decoder_accepted_terminal_invalid": []
+    }
+  },
+  "cases": {
+    "history-en01": {
+      "state": "published",
+      "phase": "history",
+      "root_extra": [],
+      "root_missing": [],
+      "coverage_status": "sufficient",
+      "raw_accepted": true,
+      "without_type_accepted": false
+    },
+    "history-en02": {
+      "state": "published",
+      "phase": "history",
+      "root_extra": [],
+      "root_missing": [],
+      "coverage_status": "sufficient",
+      "raw_accepted": true,
+      "without_type_accepted": false
+    },
+    "history-en03": {
+      "state": "published",
+      "phase": "history",
+      "root_extra": [],
+      "root_missing": [],
+      "coverage_status": "sufficient",
+      "raw_accepted": true,
+      "without_type_accepted": false
+    },
+    "history-en04": {
+      "state": "invalid_output",
+      "phase": "history",
+      "root_extra": [
+        "type"
+      ],
+      "root_missing": [],
+      "coverage_status": "sufficient",
+      "raw_accepted": false,
+      "without_type_accepted": true
+    },
+    "history-en05": {
+      "state": "invalid_output",
+      "phase": "history",
+      "root_extra": [
+        "type"
+      ],
+      "root_missing": [],
+      "coverage_status": "sufficient",
+      "raw_accepted": false,
+      "without_type_accepted": true
+    },
+    "history-en06": {
+      "state": "invalid_output",
+      "phase": "history",
+      "root_extra": [
+        "type"
+      ],
+      "root_missing": [],
+      "coverage_status": "partial",
+      "raw_accepted": false,
+      "without_type_accepted": true
+    },
+    "history-en07": {
+      "state": "published",
+      "phase": "history",
+      "root_extra": [],
+      "root_missing": [],
+      "coverage_status": "sufficient",
+      "raw_accepted": true,
+      "without_type_accepted": false
+    },
+    "history-en08": {
+      "state": "published",
+      "phase": "history",
+      "root_extra": [],
+      "root_missing": [],
+      "coverage_status": "partial",
+      "raw_accepted": true,
+      "without_type_accepted": false
+    },
+    "history-en09": {
+      "state": "invalid_output",
+      "phase": "history",
+      "root_extra": [
+        "type"
+      ],
+      "root_missing": [],
+      "coverage_status": "partial",
+      "raw_accepted": false,
+      "without_type_accepted": true
+    },
+    "history-en10": {
+      "state": "invalid_output",
+      "phase": "history",
+      "root_extra": [
+        "type"
+      ],
+      "root_missing": [],
+      "coverage_status": "partial",
+      "raw_accepted": false,
+      "without_type_accepted": true
+    },
+    "history-en11": {
+      "state": "invalid_output",
+      "phase": "history",
+      "root_extra": [
+        "type"
+      ],
+      "root_missing": [],
+      "coverage_status": "sufficient",
+      "raw_accepted": false,
+      "without_type_accepted": true
+    },
+    "history-en12": {
+      "state": "published",
+      "phase": "history",
+      "root_extra": [],
+      "root_missing": [],
+      "coverage_status": "sufficient",
+      "raw_accepted": true,
+      "without_type_accepted": false
+    },
+    "history-en13": {
+      "state": "invalid_output",
+      "phase": "history",
+      "root_extra": [
+        "type"
+      ],
+      "root_missing": [],
+      "coverage_status": "partial",
+      "raw_accepted": false,
+      "without_type_accepted": true
+    },
+    "history-en14": {
+      "state": "invalid_output",
+      "phase": "history",
+      "root_extra": [
+        "type"
+      ],
+      "root_missing": [],
+      "coverage_status": "sufficient",
+      "raw_accepted": false,
+      "without_type_accepted": true
+    },
+    "history-en15": {
+      "state": "published",
+      "phase": "history",
+      "root_extra": [],
+      "root_missing": [],
+      "coverage_status": "sufficient",
+      "raw_accepted": true,
+      "without_type_accepted": false
+    },
+    "history-en16": {
+      "state": "published",
+      "phase": "history",
+      "root_extra": [],
+      "root_missing": [],
+      "coverage_status": "sufficient",
+      "raw_accepted": true,
+      "without_type_accepted": false
+    },
+    "history-en17": {
+      "state": "invalid_output",
+      "phase": "history",
+      "root_extra": [
+        "type"
+      ],
+      "root_missing": [],
+      "coverage_status": "sufficient",
+      "raw_accepted": false,
+      "without_type_accepted": true
+    },
+    "history-en18": {
+      "state": "published",
+      "phase": "history",
+      "root_extra": [],
+      "root_missing": [],
+      "coverage_status": "partial",
+      "raw_accepted": true,
+      "without_type_accepted": false
+    },
+    "history-en19": {
+      "state": "invalid_output",
+      "phase": "history",
+      "root_extra": [
+        "type"
+      ],
+      "root_missing": [],
+      "coverage_status": "insufficient",
+      "raw_accepted": false,
+      "without_type_accepted": true
+    },
+    "history-en20": {
+      "state": "invalid_output",
+      "phase": "history",
+      "root_extra": [
+        "type"
+      ],
+      "root_missing": [],
+      "coverage_status": "partial",
+      "raw_accepted": false,
+      "without_type_accepted": true
+    },
+    "history-en21": {
+      "state": "published",
+      "phase": "history",
+      "root_extra": [],
+      "root_missing": [],
+      "coverage_status": "sufficient",
+      "raw_accepted": true,
+      "without_type_accepted": false
+    },
+    "history-en22": {
+      "state": "invalid_output",
+      "phase": "history",
+      "root_extra": [
+        "type"
+      ],
+      "root_missing": [],
+      "coverage_status": "sufficient",
+      "raw_accepted": false,
+      "without_type_accepted": true
+    },
+    "history-en23": {
+      "state": "invalid_output",
+      "phase": "history",
+      "root_extra": [
+        "type"
+      ],
+      "root_missing": [],
+      "coverage_status": "sufficient",
+      "raw_accepted": false,
+      "without_type_accepted": true
+    },
+    "history-en24": {
+      "state": "published",
+      "phase": "history",
+      "root_extra": [],
+      "root_missing": [],
+      "coverage_status": "sufficient",
+      "raw_accepted": true,
+      "without_type_accepted": false
+    },
+    "history-en25": {
+      "state": "invalid_output",
+      "phase": "history",
+      "root_extra": [
+        "type"
+      ],
+      "root_missing": [],
+      "coverage_status": "sufficient",
+      "raw_accepted": false,
+      "without_type_accepted": false
+    },
+    "history-en26": {
+      "state": "invalid_output",
+      "phase": "history",
+      "root_extra": [
+        "type"
+      ],
+      "root_missing": [],
+      "coverage_status": "sufficient",
+      "raw_accepted": false,
+      "without_type_accepted": true
+    },
+    "history-en27": {
+      "state": "published",
+      "phase": "history",
+      "root_extra": [],
+      "root_missing": [],
+      "coverage_status": "sufficient",
+      "raw_accepted": true,
+      "without_type_accepted": false
+    },
+    "history-en28": {
+      "state": "published",
+      "phase": "history",
+      "root_extra": [],
+      "root_missing": [],
+      "coverage_status": "partial",
+      "raw_accepted": true,
+      "without_type_accepted": false
+    },
+    "history-en29": {
+      "state": "published",
+      "phase": "history",
+      "root_extra": [],
+      "root_missing": [],
+      "coverage_status": "partial",
+      "raw_accepted": true,
+      "without_type_accepted": false
+    },
+    "history-en30": {
+      "state": "published",
+      "phase": "history",
+      "root_extra": [],
+      "root_missing": [],
+      "coverage_status": "partial",
+      "raw_accepted": true,
+      "without_type_accepted": false
+    },
+    "history-en31": {
+      "state": "published",
+      "phase": "history",
+      "root_extra": [],
+      "root_missing": [],
+      "coverage_status": "sufficient",
+      "raw_accepted": true,
+      "without_type_accepted": false
+    },
+    "history-en32": {
+      "state": "published",
+      "phase": "history",
+      "root_extra": [],
+      "root_missing": [],
+      "coverage_status": "sufficient",
+      "raw_accepted": true,
+      "without_type_accepted": false
+    },
+    "history-en33": {
+      "state": "published",
+      "phase": "history",
+      "root_extra": [],
+      "root_missing": [],
+      "coverage_status": "sufficient",
+      "raw_accepted": true,
+      "without_type_accepted": false
+    },
+    "history-en34": {
+      "state": "published",
+      "phase": "history",
+      "root_extra": [],
+      "root_missing": [],
+      "coverage_status": "sufficient",
+      "raw_accepted": true,
+      "without_type_accepted": false
+    },
+    "history-en35": {
+      "state": "invalid_output",
+      "phase": "history",
+      "root_extra": [
+        "type"
+      ],
+      "root_missing": [],
+      "coverage_status": "sufficient",
+      "raw_accepted": false,
+      "without_type_accepted": true
+    },
+    "history-en36": {
+      "state": "invalid_output",
+      "phase": "history",
+      "root_extra": [
+        "type"
+      ],
+      "root_missing": [],
+      "coverage_status": "sufficient",
+      "raw_accepted": false,
+      "without_type_accepted": true
+    },
+    "history-en37": {
+      "state": "published",
+      "phase": "history",
+      "root_extra": [],
+      "root_missing": [],
+      "coverage_status": "sufficient",
+      "raw_accepted": true,
+      "without_type_accepted": false
+    },
+    "history-en38": {
+      "state": "published",
+      "phase": "history",
+      "root_extra": [],
+      "root_missing": [],
+      "coverage_status": "insufficient",
+      "raw_accepted": true,
+      "without_type_accepted": false
+    },
+    "history-en39": {
+      "state": "invalid_output",
+      "phase": "history",
+      "root_extra": [
+        "type"
+      ],
+      "root_missing": [],
+      "coverage_status": "partial",
+      "raw_accepted": false,
+      "without_type_accepted": true
+    },
+    "history-en40": {
+      "state": "invalid_output",
+      "phase": "history",
+      "root_extra": [
+        "type"
+      ],
+      "root_missing": [],
+      "coverage_status": "partial",
+      "raw_accepted": false,
+      "without_type_accepted": true
+    },
+    "history-en41": {
+      "state": "invalid_output",
+      "phase": "history",
+      "root_extra": [
+        "type"
+      ],
+      "root_missing": [],
+      "coverage_status": "sufficient",
+      "raw_accepted": false,
+      "without_type_accepted": true
+    },
+    "history-en42": {
+      "state": "published",
+      "phase": "history",
+      "root_extra": [],
+      "root_missing": [],
+      "coverage_status": "sufficient",
+      "raw_accepted": true,
+      "without_type_accepted": false
+    },
+    "history-en43": {
+      "state": "invalid_output",
+      "phase": "history",
+      "root_extra": [
+        "type"
+      ],
+      "root_missing": [],
+      "coverage_status": "sufficient",
+      "raw_accepted": false,
+      "without_type_accepted": true
+    },
+    "history-en44": {
+      "state": "published",
+      "phase": "history",
+      "root_extra": [],
+      "root_missing": [],
+      "coverage_status": "partial",
+      "raw_accepted": true,
+      "without_type_accepted": false
+    },
+    "history-en45": {
+      "state": "invalid_output",
+      "phase": "history",
+      "root_extra": [
+        "type"
+      ],
+      "root_missing": [],
+      "coverage_status": "sufficient",
+      "raw_accepted": false,
+      "without_type_accepted": true
+    },
+    "history-en46": {
+      "state": "invalid_output",
+      "phase": "history",
+      "root_extra": [
+        "type"
+      ],
+      "root_missing": [],
+      "coverage_status": "sufficient",
+      "raw_accepted": false,
+      "without_type_accepted": true
+    },
+    "history-en47": {
+      "state": "invalid_output",
+      "phase": "history",
+      "root_extra": [
+        "type"
+      ],
+      "root_missing": [],
+      "coverage_status": "partial",
+      "raw_accepted": false,
+      "without_type_accepted": true
+    },
+    "history-en48": {
+      "state": "invalid_output",
+      "phase": "history",
+      "root_extra": [
+        "type"
+      ],
+      "root_missing": [],
+      "coverage_status": "partial",
+      "raw_accepted": false,
+      "without_type_accepted": true
+    },
+    "history-en49": {
+      "state": "published",
+      "phase": "history",
+      "root_extra": [],
+      "root_missing": [],
+      "coverage_status": "insufficient",
+      "raw_accepted": true,
+      "without_type_accepted": false
+    },
+    "history-en50": {
+      "state": "published",
+      "phase": "history",
+      "root_extra": [],
+      "root_missing": [],
+      "coverage_status": "partial",
+      "raw_accepted": true,
+      "without_type_accepted": false
+    },
+    "history-en51": {
+      "state": "invalid_output",
+      "phase": "history",
+      "root_extra": [
+        "type"
+      ],
+      "root_missing": [],
+      "coverage_status": "sufficient",
+      "raw_accepted": false,
+      "without_type_accepted": true
+    },
+    "history-en52": {
+      "state": "published",
+      "phase": "history",
+      "root_extra": [],
+      "root_missing": [],
+      "coverage_status": "sufficient",
+      "raw_accepted": true,
+      "without_type_accepted": false
+    },
+    "history-en53": {
+      "state": "published",
+      "phase": "history",
+      "root_extra": [],
+      "root_missing": [],
+      "coverage_status": "sufficient",
+      "raw_accepted": true,
+      "without_type_accepted": false
+    },
+    "history-en54": {
+      "state": "published",
+      "phase": "history",
+      "root_extra": [],
+      "root_missing": [],
+      "coverage_status": "sufficient",
+      "raw_accepted": true,
+      "without_type_accepted": false
+    },
+    "history-en55": {
+      "state": "invalid_output",
+      "phase": "history",
+      "root_extra": [
+        "type"
+      ],
+      "root_missing": [],
+      "coverage_status": "sufficient",
+      "raw_accepted": false,
+      "without_type_accepted": true
+    },
+    "history-en56": {
+      "state": "invalid_output",
+      "phase": "history",
+      "root_extra": [
+        "type"
+      ],
+      "root_missing": [],
+      "coverage_status": "sufficient",
+      "raw_accepted": false,
+      "without_type_accepted": true
+    },
+    "history-en57": {
+      "state": "invalid_output",
+      "phase": "history",
+      "root_extra": [
+        "type"
+      ],
+      "root_missing": [],
+      "coverage_status": "partial",
+      "raw_accepted": false,
+      "without_type_accepted": true
+    },
+    "history-en58": {
+      "state": "invalid_output",
+      "phase": "history",
+      "root_extra": [
+        "type"
+      ],
+      "root_missing": [],
+      "coverage_status": "partial",
+      "raw_accepted": false,
+      "without_type_accepted": false
+    },
+    "history-en59": {
+      "state": "invalid_output",
+      "phase": "history",
+      "root_extra": [
+        "type"
+      ],
+      "root_missing": [],
+      "coverage_status": "partial",
+      "raw_accepted": false,
+      "without_type_accepted": true
+    },
+    "history-en60": {
+      "state": "published",
+      "phase": "history",
+      "root_extra": [],
+      "root_missing": [],
+      "coverage_status": "partial",
+      "raw_accepted": true,
+      "without_type_accepted": false
+    },
+    "history-zh01": {
+      "state": "invalid_output",
+      "phase": "history",
+      "root_extra": [
+        "type"
+      ],
+      "root_missing": [],
+      "coverage_status": "sufficient",
+      "raw_accepted": false,
+      "without_type_accepted": true
+    },
+    "history-zh02": {
+      "state": "invalid_output",
+      "phase": "history",
+      "root_extra": [
+        "type"
+      ],
+      "root_missing": [],
+      "coverage_status": "insufficient",
+      "raw_accepted": false,
+      "without_type_accepted": true
+    },
+    "history-zh03": {
+      "state": "published",
+      "phase": "history",
+      "root_extra": [],
+      "root_missing": [],
+      "coverage_status": "sufficient",
+      "raw_accepted": true,
+      "without_type_accepted": false
+    },
+    "history-zh04": {
+      "state": "invalid_output",
+      "phase": "history",
+      "root_extra": [
+        "type"
+      ],
+      "root_missing": [],
+      "coverage_status": "sufficient",
+      "raw_accepted": false,
+      "without_type_accepted": true
+    },
+    "history-zh05": {
+      "state": "published",
+      "phase": "history",
+      "root_extra": [],
+      "root_missing": [],
+      "coverage_status": "sufficient",
+      "raw_accepted": true,
+      "without_type_accepted": false
+    },
+    "history-zh06": {
+      "state": "invalid_output",
+      "phase": "history",
+      "root_extra": [
+        "type"
+      ],
+      "root_missing": [],
+      "coverage_status": "partial",
+      "raw_accepted": false,
+      "without_type_accepted": true
+    },
+    "history-zh07": {
+      "state": "published",
+      "phase": "history",
+      "root_extra": [],
+      "root_missing": [],
+      "coverage_status": "sufficient",
+      "raw_accepted": true,
+      "without_type_accepted": false
+    },
+    "history-zh08": {
+      "state": "invalid_output",
+      "phase": "history",
+      "root_extra": [
+        "type"
+      ],
+      "root_missing": [],
+      "coverage_status": "sufficient",
+      "raw_accepted": false,
+      "without_type_accepted": true
+    },
+    "history-zh09": {
+      "state": "invalid_output",
+      "phase": "history",
+      "root_extra": [
+        "type"
+      ],
+      "root_missing": [],
+      "coverage_status": "partial",
+      "raw_accepted": false,
+      "without_type_accepted": true
+    },
+    "history-zh10": {
+      "state": "invalid_output",
+      "phase": "history",
+      "root_extra": [
+        "type"
+      ],
+      "root_missing": [],
+      "coverage_status": "sufficient",
+      "raw_accepted": false,
+      "without_type_accepted": true
+    },
+    "history-zh11": {
+      "state": "invalid_output",
+      "phase": "history",
+      "root_extra": [
+        "type"
+      ],
+      "root_missing": [],
+      "coverage_status": "sufficient",
+      "raw_accepted": false,
+      "without_type_accepted": true
+    },
+    "history-zh12": {
+      "state": "published",
+      "phase": "history",
+      "root_extra": [],
+      "root_missing": [],
+      "coverage_status": "sufficient",
+      "raw_accepted": true,
+      "without_type_accepted": false
+    },
+    "history-zh13": {
+      "state": "invalid_output",
+      "phase": "history",
+      "root_extra": [
+        "type"
+      ],
+      "root_missing": [],
+      "coverage_status": "partial",
+      "raw_accepted": false,
+      "without_type_accepted": true
+    },
+    "history-zh14": {
+      "state": "published",
+      "phase": "history",
+      "root_extra": [],
+      "root_missing": [],
+      "coverage_status": "sufficient",
+      "raw_accepted": true,
+      "without_type_accepted": false
+    },
+    "history-zh15": {
+      "state": "published",
+      "phase": "history",
+      "root_extra": [],
+      "root_missing": [],
+      "coverage_status": "partial",
+      "raw_accepted": true,
+      "without_type_accepted": false
+    },
+    "history-zh16": {
+      "state": "invalid_output",
+      "phase": "history",
+      "root_extra": [
+        "type"
+      ],
+      "root_missing": [],
+      "coverage_status": "sufficient",
+      "raw_accepted": false,
+      "without_type_accepted": true
+    },
+    "history-zh17": {
+      "state": "invalid_output",
+      "phase": "history",
+      "root_extra": [
+        "type"
+      ],
+      "root_missing": [],
+      "coverage_status": "sufficient",
+      "raw_accepted": false,
+      "without_type_accepted": true
+    },
+    "history-zh18": {
+      "state": "invalid_output",
+      "phase": "history",
+      "root_extra": [
+        "type"
+      ],
+      "root_missing": [],
+      "coverage_status": "partial",
+      "raw_accepted": false,
+      "without_type_accepted": false
+    },
+    "history-zh19": {
+      "state": "invalid_output",
+      "phase": "history",
+      "root_extra": [
+        "type"
+      ],
+      "root_missing": [],
+      "coverage_status": "partial",
+      "raw_accepted": false,
+      "without_type_accepted": true
+    },
+    "history-zh20": {
+      "state": "invalid_output",
+      "phase": "history",
+      "root_extra": [
+        "type"
+      ],
+      "root_missing": [],
+      "coverage_status": "partial",
+      "raw_accepted": false,
+      "without_type_accepted": true
+    },
+    "history-zh21": {
+      "state": "invalid_output",
+      "phase": "history",
+      "root_extra": [
+        "type"
+      ],
+      "root_missing": [],
+      "coverage_status": "sufficient",
+      "raw_accepted": false,
+      "without_type_accepted": true
+    },
+    "history-zh22": {
+      "state": "invalid_output",
+      "phase": "history",
+      "root_extra": [
+        "type"
+      ],
+      "root_missing": [],
+      "coverage_status": "partial",
+      "raw_accepted": false,
+      "without_type_accepted": true
+    },
+    "history-zh23": {
+      "state": "invalid_output",
+      "phase": "history",
+      "root_extra": [
+        "type"
+      ],
+      "root_missing": [],
+      "coverage_status": "partial",
+      "raw_accepted": false,
+      "without_type_accepted": true
+    },
+    "history-zh24": {
+      "state": "invalid_output",
+      "phase": "history",
+      "root_extra": [
+        "type"
+      ],
+      "root_missing": [],
+      "coverage_status": "sufficient",
+      "raw_accepted": false,
+      "without_type_accepted": true
+    },
+    "history-zh25": {
+      "state": "invalid_output",
+      "phase": "history",
+      "root_extra": [
+        "type"
+      ],
+      "root_missing": [],
+      "coverage_status": "sufficient",
+      "raw_accepted": false,
+      "without_type_accepted": true
+    },
+    "history-zh26": {
+      "state": "invalid_output",
+      "phase": "history",
+      "root_extra": [
+        "type"
+      ],
+      "root_missing": [
+        "contract"
+      ],
+      "coverage_status": "partial",
+      "raw_accepted": false,
+      "without_type_accepted": false
+    },
+    "history-zh27": {
+      "state": "published",
+      "phase": "history",
+      "root_extra": [],
+      "root_missing": [],
+      "coverage_status": "sufficient",
+      "raw_accepted": true,
+      "without_type_accepted": false
+    },
+    "history-zh28": {
+      "state": "invalid_output",
+      "phase": "history",
+      "root_extra": [
+        "type"
+      ],
+      "root_missing": [],
+      "coverage_status": "partial",
+      "raw_accepted": false,
+      "without_type_accepted": true
+    },
+    "history-zh29": {
+      "state": "published",
+      "phase": "history",
+      "root_extra": [],
+      "root_missing": [],
+      "coverage_status": "sufficient",
+      "raw_accepted": true,
+      "without_type_accepted": false
+    },
+    "history-zh30": {
+      "state": "published",
+      "phase": "history",
+      "root_extra": [],
+      "root_missing": [],
+      "coverage_status": "sufficient",
+      "raw_accepted": true,
+      "without_type_accepted": false
+    },
+    "history-zh31": {
+      "state": "published",
+      "phase": "history",
+      "root_extra": [],
+      "root_missing": [],
+      "coverage_status": "partial",
+      "raw_accepted": true,
+      "without_type_accepted": false
+    },
+    "history-zh32": {
+      "state": "published",
+      "phase": "history",
+      "root_extra": [],
+      "root_missing": [],
+      "coverage_status": "sufficient",
+      "raw_accepted": true,
+      "without_type_accepted": false
+    },
+    "history-zh33": {
+      "state": "invalid_output",
+      "phase": "history",
+      "root_extra": [
+        "type"
+      ],
+      "root_missing": [],
+      "coverage_status": "sufficient",
+      "raw_accepted": false,
+      "without_type_accepted": true
+    },
+    "history-zh34": {
+      "state": "invalid_output",
+      "phase": "history",
+      "root_extra": [],
+      "root_missing": [],
+      "coverage_status": "sufficient",
+      "raw_accepted": false,
+      "without_type_accepted": false
+    },
+    "history-zh35": {
+      "state": "invalid_output",
+      "phase": "history",
+      "root_extra": [
+        "type"
+      ],
+      "root_missing": [],
+      "coverage_status": "partial",
+      "raw_accepted": false,
+      "without_type_accepted": true
+    },
+    "history-zh36": {
+      "state": "invalid_output",
+      "phase": "history",
+      "root_extra": [
+        "type"
+      ],
+      "root_missing": [],
+      "coverage_status": "sufficient",
+      "raw_accepted": false,
+      "without_type_accepted": true
+    },
+    "history-zh37": {
+      "state": "invalid_output",
+      "phase": "history",
+      "root_extra": [
+        "type"
+      ],
+      "root_missing": [],
+      "coverage_status": "insufficient",
+      "raw_accepted": false,
+      "without_type_accepted": true
+    },
+    "history-zh38": {
+      "state": "published",
+      "phase": "history",
+      "root_extra": [],
+      "root_missing": [],
+      "coverage_status": "sufficient",
+      "raw_accepted": true,
+      "without_type_accepted": false
+    },
+    "history-zh39": {
+      "state": "published",
+      "phase": "history",
+      "root_extra": [],
+      "root_missing": [],
+      "coverage_status": "partial",
+      "raw_accepted": true,
+      "without_type_accepted": false
+    },
+    "history-zh40": {
+      "state": "invalid_output",
+      "phase": "history",
+      "root_extra": [
+        "type"
+      ],
+      "root_missing": [],
+      "coverage_status": "sufficient",
+      "raw_accepted": false,
+      "without_type_accepted": true
+    },
+    "history-zh41": {
+      "state": "published",
+      "phase": "history",
+      "root_extra": [],
+      "root_missing": [],
+      "coverage_status": "partial",
+      "raw_accepted": true,
+      "without_type_accepted": false
+    },
+    "history-zh42": {
+      "state": "invalid_output",
+      "phase": "history",
+      "root_extra": [
+        "type"
+      ],
+      "root_missing": [],
+      "coverage_status": "sufficient",
+      "raw_accepted": false,
+      "without_type_accepted": true
+    },
+    "history-zh43": {
+      "state": "published",
+      "phase": "history",
+      "root_extra": [],
+      "root_missing": [],
+      "coverage_status": "partial",
+      "raw_accepted": true,
+      "without_type_accepted": false
+    },
+    "history-zh44": {
+      "state": "invalid_output",
+      "phase": "history",
+      "root_extra": [
+        "type"
+      ],
+      "root_missing": [
+        "contract"
+      ],
+      "coverage_status": "sufficient",
+      "raw_accepted": false,
+      "without_type_accepted": false
+    },
+    "history-zh45": {
+      "state": "invalid_output",
+      "phase": "history",
+      "root_extra": [
+        "type"
+      ],
+      "root_missing": [],
+      "coverage_status": "sufficient",
+      "raw_accepted": false,
+      "without_type_accepted": true
+    },
+    "history-zh46": {
+      "state": "published",
+      "phase": "history",
+      "root_extra": [],
+      "root_missing": [],
+      "coverage_status": "partial",
+      "raw_accepted": true,
+      "without_type_accepted": false
+    },
+    "history-zh47": {
+      "state": "invalid_output",
+      "phase": "history",
+      "root_extra": [
+        "type"
+      ],
+      "root_missing": [],
+      "coverage_status": "partial",
+      "raw_accepted": false,
+      "without_type_accepted": true
+    },
+    "history-zh48": {
+      "state": "invalid_output",
+      "phase": "history",
+      "root_extra": [
+        "type"
+      ],
+      "root_missing": [],
+      "coverage_status": "sufficient",
+      "raw_accepted": false,
+      "without_type_accepted": true
+    },
+    "history-zh49": {
+      "state": "invalid_output",
+      "phase": "history",
+      "root_extra": [
+        "type"
+      ],
+      "root_missing": [],
+      "coverage_status": "sufficient",
+      "raw_accepted": false,
+      "without_type_accepted": true
+    },
+    "history-zh50": {
+      "state": "published",
+      "phase": "history",
+      "root_extra": [],
+      "root_missing": [],
+      "coverage_status": "sufficient",
+      "raw_accepted": true,
+      "without_type_accepted": false
+    },
+    "history-zh51": {
+      "state": "published",
+      "phase": "history",
+      "root_extra": [],
+      "root_missing": [],
+      "coverage_status": "partial",
+      "raw_accepted": true,
+      "without_type_accepted": false
+    },
+    "history-zh52": {
+      "state": "published",
+      "phase": "history",
+      "root_extra": [],
+      "root_missing": [],
+      "coverage_status": "partial",
+      "raw_accepted": true,
+      "without_type_accepted": false
+    },
+    "history-zh53": {
+      "state": "invalid_output",
+      "phase": "history",
+      "root_extra": [
+        "type"
+      ],
+      "root_missing": [],
+      "coverage_status": "sufficient",
+      "raw_accepted": false,
+      "without_type_accepted": true
+    },
+    "history-zh54": {
+      "state": "invalid_output",
+      "phase": "history",
+      "root_extra": [
+        "type"
+      ],
+      "root_missing": [],
+      "coverage_status": "partial",
+      "raw_accepted": false,
+      "without_type_accepted": true
+    },
+    "history-zh55": {
+      "state": "invalid_output",
+      "phase": "history",
+      "root_extra": [
+        "type"
+      ],
+      "root_missing": [],
+      "coverage_status": "sufficient",
+      "raw_accepted": false,
+      "without_type_accepted": true
+    },
+    "history-zh56": {
+      "state": "published",
+      "phase": "history",
+      "root_extra": [],
+      "root_missing": [],
+      "coverage_status": "sufficient",
+      "raw_accepted": true,
+      "without_type_accepted": false
+    },
+    "history-zh57": {
+      "state": "invalid_output",
+      "phase": "history",
+      "root_extra": [
+        "type"
+      ],
+      "root_missing": [],
+      "coverage_status": "partial",
+      "raw_accepted": false,
+      "without_type_accepted": true
+    },
+    "history-zh58": {
+      "state": "published",
+      "phase": "history",
+      "root_extra": [],
+      "root_missing": [],
+      "coverage_status": "sufficient",
+      "raw_accepted": true,
+      "without_type_accepted": false
+    },
+    "history-zh59": {
+      "state": "published",
+      "phase": "history",
+      "root_extra": [],
+      "root_missing": [],
+      "coverage_status": "sufficient",
+      "raw_accepted": true,
+      "without_type_accepted": false
+    },
+    "history-zh60": {
+      "state": "published",
+      "phase": "history",
+      "root_extra": [],
+      "root_missing": [],
+      "coverage_status": "partial",
+      "raw_accepted": true,
+      "without_type_accepted": false
+    },
+    "holdout-selector-en01": {
+      "state": "published",
+      "phase": "holdout",
+      "root_extra": [],
+      "root_missing": [],
+      "coverage_status": "sufficient",
+      "raw_accepted": true,
+      "without_type_accepted": false
+    },
+    "holdout-selector-en02": {
+      "state": "published",
+      "phase": "holdout",
+      "root_extra": [],
+      "root_missing": [],
+      "coverage_status": "sufficient",
+      "raw_accepted": true,
+      "without_type_accepted": false
+    },
+    "holdout-selector-en03": {
+      "state": "invalid_output",
+      "phase": "holdout",
+      "root_extra": [],
+      "root_missing": [],
+      "coverage_status": "sufficient",
+      "raw_accepted": false,
+      "without_type_accepted": false
+    },
+    "holdout-selector-en04": {
+      "state": "published",
+      "phase": "holdout",
+      "root_extra": [],
+      "root_missing": [],
+      "coverage_status": "sufficient",
+      "raw_accepted": true,
+      "without_type_accepted": false
+    },
+    "holdout-selector-en05": {
+      "state": "published",
+      "phase": "holdout",
+      "root_extra": [],
+      "root_missing": [],
+      "coverage_status": "sufficient",
+      "raw_accepted": true,
+      "without_type_accepted": false
+    },
+    "holdout-selector-en06": {
+      "state": "published",
+      "phase": "holdout",
+      "root_extra": [],
+      "root_missing": [],
+      "coverage_status": "sufficient",
+      "raw_accepted": true,
+      "without_type_accepted": false
+    },
+    "holdout-selector-en07": {
+      "state": "published",
+      "phase": "holdout",
+      "root_extra": [],
+      "root_missing": [],
+      "coverage_status": "sufficient",
+      "raw_accepted": true,
+      "without_type_accepted": false
+    },
+    "holdout-selector-en08": {
+      "state": "invalid_output",
+      "phase": "holdout",
+      "root_extra": [
+        "type"
+      ],
+      "root_missing": [],
+      "coverage_status": "sufficient",
+      "raw_accepted": false,
+      "without_type_accepted": true
+    },
+    "holdout-selector-en09": {
+      "state": "published",
+      "phase": "holdout",
+      "root_extra": [],
+      "root_missing": [],
+      "coverage_status": "sufficient",
+      "raw_accepted": true,
+      "without_type_accepted": false
+    },
+    "holdout-selector-en10": {
+      "state": "published",
+      "phase": "holdout",
+      "root_extra": [],
+      "root_missing": [],
+      "coverage_status": "sufficient",
+      "raw_accepted": true,
+      "without_type_accepted": false
+    },
+    "holdout-selector-en11": {
+      "state": "published",
+      "phase": "holdout",
+      "root_extra": [],
+      "root_missing": [],
+      "coverage_status": "sufficient",
+      "raw_accepted": true,
+      "without_type_accepted": false
+    },
+    "holdout-selector-en12": {
+      "state": "published",
+      "phase": "holdout",
+      "root_extra": [],
+      "root_missing": [],
+      "coverage_status": "sufficient",
+      "raw_accepted": true,
+      "without_type_accepted": false
+    },
+    "holdout-selector-en13": {
+      "state": "invalid_output",
+      "phase": "holdout",
+      "root_extra": [
+        "type"
+      ],
+      "root_missing": [],
+      "coverage_status": "sufficient",
+      "raw_accepted": false,
+      "without_type_accepted": true
+    },
+    "holdout-selector-en14": {
+      "state": "budget_exceeded",
+      "phase": "holdout",
+      "root_extra": [],
+      "root_missing": [],
+      "coverage_status": "sufficient",
+      "raw_accepted": true,
+      "without_type_accepted": false
+    },
+    "holdout-selector-en15": {
+      "state": "published",
+      "phase": "holdout",
+      "root_extra": [],
+      "root_missing": [],
+      "coverage_status": "partial",
+      "raw_accepted": true,
+      "without_type_accepted": false
+    },
+    "holdout-selector-en16": {
+      "state": "published",
+      "phase": "holdout",
+      "root_extra": [],
+      "root_missing": [],
+      "coverage_status": "partial",
+      "raw_accepted": true,
+      "without_type_accepted": false
+    },
+    "holdout-selector-en17": {
+      "state": "invalid_output",
+      "phase": "holdout",
+      "root_extra": [
+        "type"
+      ],
+      "root_missing": [],
+      "coverage_status": "partial",
+      "raw_accepted": false,
+      "without_type_accepted": true
+    },
+    "holdout-selector-en18": {
+      "state": "invalid_output",
+      "phase": "holdout",
+      "root_extra": [
+        "type"
+      ],
+      "root_missing": [],
+      "coverage_status": "partial",
+      "raw_accepted": false,
+      "without_type_accepted": true
+    },
+    "holdout-selector-en19": {
+      "state": "published",
+      "phase": "holdout",
+      "root_extra": [],
+      "root_missing": [],
+      "coverage_status": "partial",
+      "raw_accepted": true,
+      "without_type_accepted": false
+    },
+    "holdout-selector-en20": {
+      "state": "published",
+      "phase": "holdout",
+      "root_extra": [],
+      "root_missing": [],
+      "coverage_status": "partial",
+      "raw_accepted": true,
+      "without_type_accepted": false
+    },
+    "holdout-selector-zh01": {
+      "state": "published",
+      "phase": "holdout",
+      "root_extra": [],
+      "root_missing": [],
+      "coverage_status": "sufficient",
+      "raw_accepted": true,
+      "without_type_accepted": false
+    },
+    "holdout-selector-zh02": {
+      "state": "published",
+      "phase": "holdout",
+      "root_extra": [],
+      "root_missing": [],
+      "coverage_status": "sufficient",
+      "raw_accepted": true,
+      "without_type_accepted": false
+    },
+    "holdout-selector-zh03": {
+      "state": "published",
+      "phase": "holdout",
+      "root_extra": [],
+      "root_missing": [],
+      "coverage_status": "sufficient",
+      "raw_accepted": true,
+      "without_type_accepted": false
+    },
+    "holdout-selector-zh04": {
+      "state": "published",
+      "phase": "holdout",
+      "root_extra": [],
+      "root_missing": [],
+      "coverage_status": "sufficient",
+      "raw_accepted": true,
+      "without_type_accepted": false
+    },
+    "holdout-selector-zh05": {
+      "state": "published",
+      "phase": "holdout",
+      "root_extra": [],
+      "root_missing": [],
+      "coverage_status": "sufficient",
+      "raw_accepted": true,
+      "without_type_accepted": false
+    },
+    "holdout-selector-zh06": {
+      "state": "invalid_output",
+      "phase": "holdout",
+      "root_extra": [
+        "type"
+      ],
+      "root_missing": [],
+      "coverage_status": "sufficient",
+      "raw_accepted": false,
+      "without_type_accepted": true
+    },
+    "holdout-selector-zh07": {
+      "state": "published",
+      "phase": "holdout",
+      "root_extra": [],
+      "root_missing": [],
+      "coverage_status": "sufficient",
+      "raw_accepted": true,
+      "without_type_accepted": false
+    },
+    "holdout-selector-zh08": {
+      "state": "published",
+      "phase": "holdout",
+      "root_extra": [],
+      "root_missing": [],
+      "coverage_status": "sufficient",
+      "raw_accepted": true,
+      "without_type_accepted": false
+    },
+    "holdout-selector-zh09": {
+      "state": "published",
+      "phase": "holdout",
+      "root_extra": [],
+      "root_missing": [],
+      "coverage_status": "sufficient",
+      "raw_accepted": true,
+      "without_type_accepted": false
+    },
+    "holdout-selector-zh10": {
+      "state": "invalid_output",
+      "phase": "holdout",
+      "root_extra": [
+        "type"
+      ],
+      "root_missing": [],
+      "coverage_status": "sufficient",
+      "raw_accepted": false,
+      "without_type_accepted": true
+    },
+    "holdout-selector-zh11": {
+      "state": "published",
+      "phase": "holdout",
+      "root_extra": [],
+      "root_missing": [],
+      "coverage_status": "sufficient",
+      "raw_accepted": true,
+      "without_type_accepted": false
+    },
+    "holdout-selector-zh12": {
+      "state": "published",
+      "phase": "holdout",
+      "root_extra": [],
+      "root_missing": [],
+      "coverage_status": "sufficient",
+      "raw_accepted": true,
+      "without_type_accepted": false
+    },
+    "holdout-selector-zh13": {
+      "state": "invalid_output",
+      "phase": "holdout",
+      "root_extra": [
+        "type"
+      ],
+      "root_missing": [
+        "contract"
+      ],
+      "coverage_status": "sufficient",
+      "raw_accepted": false,
+      "without_type_accepted": false
+    },
+    "holdout-selector-zh14": {
+      "state": "budget_exceeded",
+      "phase": "holdout",
+      "root_extra": [],
+      "root_missing": [],
+      "coverage_status": "sufficient",
+      "raw_accepted": true,
+      "without_type_accepted": false
+    },
+    "holdout-selector-zh15": {
+      "state": "published",
+      "phase": "holdout",
+      "root_extra": [],
+      "root_missing": [],
+      "coverage_status": "partial",
+      "raw_accepted": true,
+      "without_type_accepted": false
+    },
+    "holdout-selector-zh16": {
+      "state": "invalid_output",
+      "phase": "holdout",
+      "root_extra": [
+        "type"
+      ],
+      "root_missing": [],
+      "coverage_status": "partial",
+      "raw_accepted": false,
+      "without_type_accepted": true
+    },
+    "holdout-selector-zh17": {
+      "state": "published",
+      "phase": "holdout",
+      "root_extra": [],
+      "root_missing": [],
+      "coverage_status": "partial",
+      "raw_accepted": true,
+      "without_type_accepted": false
+    },
+    "holdout-selector-zh18": {
+      "state": "published",
+      "phase": "holdout",
+      "root_extra": [],
+      "root_missing": [],
+      "coverage_status": "partial",
+      "raw_accepted": true,
+      "without_type_accepted": false
+    },
+    "holdout-selector-zh19": {
+      "state": "invalid_output",
+      "phase": "holdout",
+      "root_extra": [
+        "type"
+      ],
+      "root_missing": [],
+      "coverage_status": "partial",
+      "raw_accepted": false,
+      "without_type_accepted": true
+    },
+    "holdout-selector-zh20": {
+      "state": "invalid_output",
+      "phase": "holdout",
+      "root_extra": [
+        "type"
+      ],
+      "root_missing": [],
+      "coverage_status": "partial",
+      "raw_accepted": false,
+      "without_type_accepted": true
+    }
+  }
+}

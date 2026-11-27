@@ -1,5 +1,7 @@
 # Context Selector 工程验收与评测准备
 
+> 本文保留付费调用前的工程和预飞结论。160 次正式评测已完成，最终结果见 [正式质量验收](VERIFICATION-CONTEXT-SELECTOR-LIVE.md)。
+
 **工程链路通过，整批语义质量待测。** `llm_semantic_v1` 已通过 Core-B 的独立 `context-selection@1` Profile 在真实 PostgreSQL 上发布固定上下文。新策略由调用方显式采用。旧 G8 和已发布的历史快照保持原协议。当前不建议把 Selector 设为默认策略。
 
 业已保存原始基线 `41dcf6132bad0a6d192f14dfb05735446feba135`。工程首提 `261732e5b68823ca11e1165ab620279c0cdf6829`，容量装配修复 `61c62ba3527ac37db38f4ce508ebe68733253eb8`，均位于独立分支 `dev/context-llm-selector`。云端质量批次在下述批准前状态尚未调用。 [接口契约](core/CONTEXT_SELECTOR.md) · [冻结评测协议](core/CONTEXT_SELECTOR_EVALUATION_PROTOCOL.md)
