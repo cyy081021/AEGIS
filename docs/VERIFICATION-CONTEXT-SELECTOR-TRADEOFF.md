@@ -1,5 +1,7 @@
 # Context Selector 独立取舍验收准备
 
+> 本文保留正式调用前的预检结论。实际回执、费用及质量判定见 [独立取舍真实评测](VERIFICATION-CONTEXT-SELECTOR-TRADEOFF-LIVE.md)。
+
 **显式接入与验证准备完成。Selector 新任务族质量尚待实测。** 工程基线为 `dev/context-llm-selector` 的 `27dbbdd134eda13e6e353d7b881c287c41e2fd8f`。本轮完成普通资料独立批次、离线金标、评分、协议、应用路径预检和成本计划。上一批 160 道题的正式结论保持原样。[Provider 工程检查点](VERIFICATION-CONTEXT-SELECTOR-EXPLICIT-PROVIDER.md) · [冻结协议](core/CONTEXT_SELECTOR_TRADEOFF_PROTOCOL.md)
 
 ## 已验证

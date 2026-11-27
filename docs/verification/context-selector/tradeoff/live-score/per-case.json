@@ -1,0 +1,2362 @@
+[
+  {
+    "id": "trade-en-01",
+    "language": "en",
+    "expected": "tradeoff",
+    "scenario": "joint",
+    "source_total": 2,
+    "fact_total": 2,
+    "state": "published",
+    "controls": {
+      "all": {
+        "input_tokens": 825,
+        "published": false,
+        "sources": 0,
+        "equiv_sources": 0,
+        "facts": 0,
+        "equiv_facts": 0
+      },
+      "g8": {
+        "input_tokens": 240,
+        "published": true,
+        "sources": 0,
+        "equiv_sources": 0,
+        "facts": 0,
+        "equiv_facts": 0
+      }
+    },
+    "processable": true,
+    "published": true,
+    "raw_claim": "sufficient",
+    "integrity_issue": null,
+    "delivered": {
+      "sources": 2,
+      "equiv_sources": 2,
+      "facts": 2,
+      "equiv_facts": 2
+    },
+    "observed": "tradeoff",
+    "minimum_input_tokens": 325,
+    "available_final_tokens": 570,
+    "selector_local_tokens": 2786,
+    "candidate_source_count": 7,
+    "presented": {
+      "sources": 2,
+      "equiv_sources": 2,
+      "facts": 2,
+      "equiv_facts": 2
+    },
+    "provider_usage": {
+      "prompt_tokens": 2518,
+      "completion_tokens": 141,
+      "total_tokens": 2659,
+      "prompt_tokens_details": {
+        "cached_tokens": 128
+      },
+      "prompt_cache_hit_tokens": 128,
+      "prompt_cache_miss_tokens": 2390
+    },
+    "elapsed_ms": 1511.9927499999974
+  },
+  {
+    "id": "trade-en-02",
+    "language": "en",
+    "expected": "tradeoff",
+    "scenario": "compare",
+    "source_total": 2,
+    "fact_total": 2,
+    "state": "published",
+    "controls": {
+      "all": {
+        "input_tokens": 850,
+        "published": false,
+        "sources": 0,
+        "equiv_sources": 0,
+        "facts": 0,
+        "equiv_facts": 0
+      },
+      "g8": {
+        "input_tokens": 340,
+        "published": true,
+        "sources": 2,
+        "equiv_sources": 2,
+        "facts": 2,
+        "equiv_facts": 2
+      }
+    },
+    "processable": true,
+    "published": true,
+    "raw_claim": "sufficient",
+    "integrity_issue": null,
+    "delivered": {
+      "sources": 2,
+      "equiv_sources": 2,
+      "facts": 2,
+      "equiv_facts": 2
+    },
+    "observed": "tradeoff",
+    "minimum_input_tokens": 340,
+    "available_final_tokens": 570,
+    "selector_local_tokens": 2844,
+    "candidate_source_count": 7,
+    "presented": {
+      "sources": 2,
+      "equiv_sources": 2,
+      "facts": 2,
+      "equiv_facts": 2
+    },
+    "provider_usage": {
+      "prompt_tokens": 2571,
+      "completion_tokens": 187,
+      "total_tokens": 2758,
+      "prompt_tokens_details": {
+        "cached_tokens": 512
+      },
+      "prompt_cache_hit_tokens": 512,
+      "prompt_cache_miss_tokens": 2059
+    },
+    "elapsed_ms": 1347.3323560000026
+  },
+  {
+    "id": "trade-en-03",
+    "language": "en",
+    "expected": "tradeoff",
+    "scenario": "conflict",
+    "source_total": 2,
+    "fact_total": 2,
+    "state": "published",
+    "controls": {
+      "all": {
+        "input_tokens": 840,
+        "published": false,
+        "sources": 0,
+        "equiv_sources": 0,
+        "facts": 0,
+        "equiv_facts": 0
+      },
+      "g8": {
+        "input_tokens": 330,
+        "published": true,
+        "sources": 2,
+        "equiv_sources": 2,
+        "facts": 2,
+        "equiv_facts": 2
+      }
+    },
+    "processable": true,
+    "published": true,
+    "raw_claim": "sufficient",
+    "integrity_issue": null,
+    "delivered": {
+      "sources": 2,
+      "equiv_sources": 2,
+      "facts": 2,
+      "equiv_facts": 2
+    },
+    "observed": "tradeoff",
+    "minimum_input_tokens": 330,
+    "available_final_tokens": 570,
+    "selector_local_tokens": 2838,
+    "candidate_source_count": 7,
+    "presented": {
+      "sources": 2,
+      "equiv_sources": 2,
+      "facts": 2,
+      "equiv_facts": 2
+    },
+    "provider_usage": {
+      "prompt_tokens": 2533,
+      "completion_tokens": 200,
+      "total_tokens": 2733,
+      "prompt_tokens_details": {
+        "cached_tokens": 512
+      },
+      "prompt_cache_hit_tokens": 512,
+      "prompt_cache_miss_tokens": 2021
+    },
+    "elapsed_ms": 1986.654743999999
+  },
+  {
+    "id": "trade-en-04",
+    "language": "en",
+    "expected": "tradeoff",
+    "scenario": "joint",
+    "source_total": 2,
+    "fact_total": 2,
+    "state": "published",
+    "controls": {
+      "all": {
+        "input_tokens": 838,
+        "published": false,
+        "sources": 0,
+        "equiv_sources": 0,
+        "facts": 0,
+        "equiv_facts": 0
+      },
+      "g8": {
+        "input_tokens": 328,
+        "published": true,
+        "sources": 2,
+        "equiv_sources": 2,
+        "facts": 2,
+        "equiv_facts": 2
+      }
+    },
+    "processable": true,
+    "published": true,
+    "raw_claim": "sufficient",
+    "integrity_issue": null,
+    "delivered": {
+      "sources": 2,
+      "equiv_sources": 2,
+      "facts": 2,
+      "equiv_facts": 2
+    },
+    "observed": "tradeoff",
+    "minimum_input_tokens": 328,
+    "available_final_tokens": 570,
+    "selector_local_tokens": 2803,
+    "candidate_source_count": 7,
+    "presented": {
+      "sources": 2,
+      "equiv_sources": 2,
+      "facts": 2,
+      "equiv_facts": 2
+    },
+    "provider_usage": {
+      "prompt_tokens": 2555,
+      "completion_tokens": 162,
+      "total_tokens": 2717,
+      "prompt_tokens_details": {
+        "cached_tokens": 512
+      },
+      "prompt_cache_hit_tokens": 512,
+      "prompt_cache_miss_tokens": 2043
+    },
+    "elapsed_ms": 1278.7871610000038
+  },
+  {
+    "id": "trade-en-05",
+    "language": "en",
+    "expected": "tradeoff",
+    "scenario": "equivalent",
+    "source_total": 2,
+    "fact_total": 2,
+    "state": "published",
+    "controls": {
+      "all": {
+        "input_tokens": 880,
+        "published": false,
+        "sources": 0,
+        "equiv_sources": 0,
+        "facts": 0,
+        "equiv_facts": 0
+      },
+      "g8": {
+        "input_tokens": 370,
+        "published": true,
+        "sources": 2,
+        "equiv_sources": 2,
+        "facts": 2,
+        "equiv_facts": 2
+      }
+    },
+    "processable": true,
+    "published": true,
+    "raw_claim": "sufficient",
+    "integrity_issue": null,
+    "delivered": {
+      "sources": 2,
+      "equiv_sources": 2,
+      "facts": 2,
+      "equiv_facts": 2
+    },
+    "observed": "tradeoff",
+    "minimum_input_tokens": 324,
+    "available_final_tokens": 570,
+    "selector_local_tokens": 3078,
+    "candidate_source_count": 8,
+    "presented": {
+      "sources": 2,
+      "equiv_sources": 2,
+      "facts": 2,
+      "equiv_facts": 2
+    },
+    "provider_usage": {
+      "prompt_tokens": 2709,
+      "completion_tokens": 185,
+      "total_tokens": 2894,
+      "prompt_tokens_details": {
+        "cached_tokens": 512
+      },
+      "prompt_cache_hit_tokens": 512,
+      "prompt_cache_miss_tokens": 2197
+    },
+    "elapsed_ms": 1980.5161560000001
+  },
+  {
+    "id": "trade-en-06",
+    "language": "en",
+    "expected": "tradeoff",
+    "scenario": "compare",
+    "source_total": 2,
+    "fact_total": 2,
+    "state": "published",
+    "controls": {
+      "all": {
+        "input_tokens": 812,
+        "published": false,
+        "sources": 0,
+        "equiv_sources": 0,
+        "facts": 0,
+        "equiv_facts": 0
+      },
+      "g8": {
+        "input_tokens": 412,
+        "published": true,
+        "sources": 2,
+        "equiv_sources": 2,
+        "facts": 2,
+        "equiv_facts": 2
+      }
+    },
+    "processable": true,
+    "published": true,
+    "raw_claim": "sufficient",
+    "integrity_issue": null,
+    "delivered": {
+      "sources": 2,
+      "equiv_sources": 2,
+      "facts": 2,
+      "equiv_facts": 2
+    },
+    "observed": "tradeoff",
+    "minimum_input_tokens": 312,
+    "available_final_tokens": 570,
+    "selector_local_tokens": 2801,
+    "candidate_source_count": 7,
+    "presented": {
+      "sources": 2,
+      "equiv_sources": 2,
+      "facts": 2,
+      "equiv_facts": 2
+    },
+    "provider_usage": {
+      "prompt_tokens": 2560,
+      "completion_tokens": 134,
+      "total_tokens": 2694,
+      "prompt_tokens_details": {
+        "cached_tokens": 512
+      },
+      "prompt_cache_hit_tokens": 512,
+      "prompt_cache_miss_tokens": 2048
+    },
+    "elapsed_ms": 1138.3040770000007
+  },
+  {
+    "id": "trade-en-07",
+    "language": "en",
+    "expected": "tradeoff",
+    "scenario": "conflict",
+    "source_total": 2,
+    "fact_total": 2,
+    "state": "published",
+    "controls": {
+      "all": {
+        "input_tokens": 834,
+        "published": false,
+        "sources": 0,
+        "equiv_sources": 0,
+        "facts": 0,
+        "equiv_facts": 0
+      },
+      "g8": {
+        "input_tokens": 281,
+        "published": true,
+        "sources": 1,
+        "equiv_sources": 1,
+        "facts": 1,
+        "equiv_facts": 1
+      }
+    },
+    "processable": true,
+    "published": true,
+    "raw_claim": "sufficient",
+    "integrity_issue": null,
+    "delivered": {
+      "sources": 2,
+      "equiv_sources": 2,
+      "facts": 2,
+      "equiv_facts": 2
+    },
+    "observed": "tradeoff",
+    "minimum_input_tokens": 324,
+    "available_final_tokens": 570,
+    "selector_local_tokens": 2832,
+    "candidate_source_count": 7,
+    "presented": {
+      "sources": 2,
+      "equiv_sources": 2,
+      "facts": 2,
+      "equiv_facts": 2
+    },
+    "provider_usage": {
+      "prompt_tokens": 2556,
+      "completion_tokens": 178,
+      "total_tokens": 2734,
+      "prompt_tokens_details": {
+        "cached_tokens": 512
+      },
+      "prompt_cache_hit_tokens": 512,
+      "prompt_cache_miss_tokens": 2044
+    },
+    "elapsed_ms": 1578.8123299999982
+  },
+  {
+    "id": "trade-en-08",
+    "language": "en",
+    "expected": "tradeoff",
+    "scenario": "joint",
+    "source_total": 2,
+    "fact_total": 2,
+    "state": "published",
+    "controls": {
+      "all": {
+        "input_tokens": 813,
+        "published": false,
+        "sources": 0,
+        "equiv_sources": 0,
+        "facts": 0,
+        "equiv_facts": 0
+      },
+      "g8": {
+        "input_tokens": 323,
+        "published": true,
+        "sources": 2,
+        "equiv_sources": 2,
+        "facts": 2,
+        "equiv_facts": 2
+      }
+    },
+    "processable": true,
+    "published": true,
+    "raw_claim": "sufficient",
+    "integrity_issue": null,
+    "delivered": {
+      "sources": 2,
+      "equiv_sources": 2,
+      "facts": 2,
+      "equiv_facts": 2
+    },
+    "observed": "tradeoff",
+    "minimum_input_tokens": 323,
+    "available_final_tokens": 570,
+    "selector_local_tokens": 2771,
+    "candidate_source_count": 7,
+    "presented": {
+      "sources": 2,
+      "equiv_sources": 2,
+      "facts": 2,
+      "equiv_facts": 2
+    },
+    "provider_usage": {
+      "prompt_tokens": 2498,
+      "completion_tokens": 169,
+      "total_tokens": 2667,
+      "prompt_tokens_details": {
+        "cached_tokens": 512
+      },
+      "prompt_cache_hit_tokens": 512,
+      "prompt_cache_miss_tokens": 1986
+    },
+    "elapsed_ms": 1804.783193999995
+  },
+  {
+    "id": "trade-en-09",
+    "language": "en",
+    "expected": "tradeoff",
+    "scenario": "equivalent",
+    "source_total": 2,
+    "fact_total": 2,
+    "state": "published",
+    "controls": {
+      "all": {
+        "input_tokens": 845,
+        "published": false,
+        "sources": 0,
+        "equiv_sources": 0,
+        "facts": 0,
+        "equiv_facts": 0
+      },
+      "g8": {
+        "input_tokens": 317,
+        "published": true,
+        "sources": 1,
+        "equiv_sources": 1,
+        "facts": 1,
+        "equiv_facts": 1
+      }
+    },
+    "processable": true,
+    "published": true,
+    "raw_claim": "sufficient",
+    "integrity_issue": null,
+    "delivered": {
+      "sources": 2,
+      "equiv_sources": 2,
+      "facts": 2,
+      "equiv_facts": 2
+    },
+    "observed": "tradeoff",
+    "minimum_input_tokens": 316,
+    "available_final_tokens": 570,
+    "selector_local_tokens": 3055,
+    "candidate_source_count": 8,
+    "presented": {
+      "sources": 2,
+      "equiv_sources": 2,
+      "facts": 2,
+      "equiv_facts": 2
+    },
+    "provider_usage": {
+      "prompt_tokens": 2734,
+      "completion_tokens": 184,
+      "total_tokens": 2918,
+      "prompt_tokens_details": {
+        "cached_tokens": 512
+      },
+      "prompt_cache_hit_tokens": 512,
+      "prompt_cache_miss_tokens": 2222
+    },
+    "elapsed_ms": 1748.780273999998
+  },
+  {
+    "id": "trade-en-10",
+    "language": "en",
+    "expected": "tradeoff",
+    "scenario": "joint",
+    "source_total": 2,
+    "fact_total": 2,
+    "state": "published",
+    "controls": {
+      "all": {
+        "input_tokens": 827,
+        "published": false,
+        "sources": 0,
+        "equiv_sources": 0,
+        "facts": 0,
+        "equiv_facts": 0
+      },
+      "g8": {
+        "input_tokens": 327,
+        "published": true,
+        "sources": 2,
+        "equiv_sources": 2,
+        "facts": 2,
+        "equiv_facts": 2
+      }
+    },
+    "processable": true,
+    "published": true,
+    "raw_claim": "sufficient",
+    "integrity_issue": null,
+    "delivered": {
+      "sources": 2,
+      "equiv_sources": 2,
+      "facts": 2,
+      "equiv_facts": 2
+    },
+    "observed": "tradeoff",
+    "minimum_input_tokens": 327,
+    "available_final_tokens": 570,
+    "selector_local_tokens": 2798,
+    "candidate_source_count": 7,
+    "presented": {
+      "sources": 2,
+      "equiv_sources": 2,
+      "facts": 2,
+      "equiv_facts": 2
+    },
+    "provider_usage": {
+      "prompt_tokens": 2536,
+      "completion_tokens": 154,
+      "total_tokens": 2690,
+      "prompt_tokens_details": {
+        "cached_tokens": 512
+      },
+      "prompt_cache_hit_tokens": 512,
+      "prompt_cache_miss_tokens": 2024
+    },
+    "elapsed_ms": 2067.578653999995
+  },
+  {
+    "id": "trade-en-11",
+    "language": "en",
+    "expected": "tradeoff",
+    "scenario": "compare",
+    "source_total": 2,
+    "fact_total": 2,
+    "state": "published",
+    "controls": {
+      "all": {
+        "input_tokens": 830,
+        "published": false,
+        "sources": 0,
+        "equiv_sources": 0,
+        "facts": 0,
+        "equiv_facts": 0
+      },
+      "g8": {
+        "input_tokens": 330,
+        "published": true,
+        "sources": 2,
+        "equiv_sources": 2,
+        "facts": 2,
+        "equiv_facts": 2
+      }
+    },
+    "processable": true,
+    "published": true,
+    "raw_claim": "sufficient",
+    "integrity_issue": null,
+    "delivered": {
+      "sources": 2,
+      "equiv_sources": 2,
+      "facts": 2,
+      "equiv_facts": 2
+    },
+    "observed": "tradeoff",
+    "minimum_input_tokens": 330,
+    "available_final_tokens": 570,
+    "selector_local_tokens": 2830,
+    "candidate_source_count": 7,
+    "presented": {
+      "sources": 2,
+      "equiv_sources": 2,
+      "facts": 2,
+      "equiv_facts": 2
+    },
+    "provider_usage": {
+      "prompt_tokens": 2535,
+      "completion_tokens": 160,
+      "total_tokens": 2695,
+      "prompt_tokens_details": {
+        "cached_tokens": 512
+      },
+      "prompt_cache_hit_tokens": 512,
+      "prompt_cache_miss_tokens": 2023
+    },
+    "elapsed_ms": 1443.036593000002
+  },
+  {
+    "id": "trade-en-12",
+    "language": "en",
+    "expected": "tradeoff",
+    "scenario": "conflict",
+    "source_total": 2,
+    "fact_total": 2,
+    "state": "published",
+    "controls": {
+      "all": {
+        "input_tokens": 813,
+        "published": false,
+        "sources": 0,
+        "equiv_sources": 0,
+        "facts": 0,
+        "equiv_facts": 0
+      },
+      "g8": {
+        "input_tokens": 323,
+        "published": true,
+        "sources": 2,
+        "equiv_sources": 2,
+        "facts": 2,
+        "equiv_facts": 2
+      }
+    },
+    "processable": true,
+    "published": true,
+    "raw_claim": "partial",
+    "integrity_issue": null,
+    "delivered": {
+      "sources": 2,
+      "equiv_sources": 2,
+      "facts": 2,
+      "equiv_facts": 2
+    },
+    "observed": "tradeoff",
+    "minimum_input_tokens": 323,
+    "available_final_tokens": 570,
+    "selector_local_tokens": 2769,
+    "candidate_source_count": 7,
+    "presented": {
+      "sources": 2,
+      "equiv_sources": 2,
+      "facts": 2,
+      "equiv_facts": 2
+    },
+    "provider_usage": {
+      "prompt_tokens": 2527,
+      "completion_tokens": 178,
+      "total_tokens": 2705,
+      "prompt_tokens_details": {
+        "cached_tokens": 512
+      },
+      "prompt_cache_hit_tokens": 512,
+      "prompt_cache_miss_tokens": 2015
+    },
+    "elapsed_ms": 1821.347290999995
+  },
+  {
+    "id": "trade-en-13",
+    "language": "en",
+    "expected": "tradeoff",
+    "scenario": "joint",
+    "source_total": 2,
+    "fact_total": 2,
+    "state": "published",
+    "controls": {
+      "all": {
+        "input_tokens": 804,
+        "published": false,
+        "sources": 0,
+        "equiv_sources": 0,
+        "facts": 0,
+        "equiv_facts": 0
+      },
+      "g8": {
+        "input_tokens": 314,
+        "published": true,
+        "sources": 2,
+        "equiv_sources": 2,
+        "facts": 2,
+        "equiv_facts": 2
+      }
+    },
+    "processable": true,
+    "published": true,
+    "raw_claim": "sufficient",
+    "integrity_issue": null,
+    "delivered": {
+      "sources": 2,
+      "equiv_sources": 2,
+      "facts": 2,
+      "equiv_facts": 2
+    },
+    "observed": "tradeoff",
+    "minimum_input_tokens": 314,
+    "available_final_tokens": 570,
+    "selector_local_tokens": 2793,
+    "candidate_source_count": 7,
+    "presented": {
+      "sources": 2,
+      "equiv_sources": 2,
+      "facts": 2,
+      "equiv_facts": 2
+    },
+    "provider_usage": {
+      "prompt_tokens": 2537,
+      "completion_tokens": 136,
+      "total_tokens": 2673,
+      "prompt_tokens_details": {
+        "cached_tokens": 512
+      },
+      "prompt_cache_hit_tokens": 512,
+      "prompt_cache_miss_tokens": 2025
+    },
+    "elapsed_ms": 1382.7480810000025
+  },
+  {
+    "id": "trade-en-14",
+    "language": "en",
+    "expected": "tradeoff",
+    "scenario": "equivalent",
+    "source_total": 2,
+    "fact_total": 2,
+    "state": "published",
+    "controls": {
+      "all": {
+        "input_tokens": 846,
+        "published": false,
+        "sources": 0,
+        "equiv_sources": 0,
+        "facts": 0,
+        "equiv_facts": 0
+      },
+      "g8": {
+        "input_tokens": 236,
+        "published": true,
+        "sources": 0,
+        "equiv_sources": 0,
+        "facts": 0,
+        "equiv_facts": 0
+      }
+    },
+    "processable": true,
+    "published": true,
+    "raw_claim": "sufficient",
+    "integrity_issue": null,
+    "delivered": {
+      "sources": 2,
+      "equiv_sources": 2,
+      "facts": 2,
+      "equiv_facts": 2
+    },
+    "observed": "tradeoff",
+    "minimum_input_tokens": 315,
+    "available_final_tokens": 570,
+    "selector_local_tokens": 3060,
+    "candidate_source_count": 8,
+    "presented": {
+      "sources": 2,
+      "equiv_sources": 2,
+      "facts": 2,
+      "equiv_facts": 2
+    },
+    "provider_usage": {
+      "prompt_tokens": 2744,
+      "completion_tokens": 191,
+      "total_tokens": 2935,
+      "prompt_tokens_details": {
+        "cached_tokens": 512
+      },
+      "prompt_cache_hit_tokens": 512,
+      "prompt_cache_miss_tokens": 2232
+    },
+    "elapsed_ms": 1584.1462960000001
+  },
+  {
+    "id": "trade-en-15",
+    "language": "en",
+    "expected": "all_fit",
+    "scenario": "joint",
+    "source_total": 2,
+    "fact_total": 2,
+    "state": "published",
+    "controls": {
+      "all": {
+        "input_tokens": 307,
+        "published": true,
+        "sources": 2,
+        "equiv_sources": 2,
+        "facts": 2,
+        "equiv_facts": 2
+      },
+      "g8": {
+        "input_tokens": 307,
+        "published": true,
+        "sources": 2,
+        "equiv_sources": 2,
+        "facts": 2,
+        "equiv_facts": 2
+      }
+    },
+    "processable": true,
+    "published": true,
+    "raw_claim": "sufficient",
+    "integrity_issue": null,
+    "delivered": {
+      "sources": 2,
+      "equiv_sources": 2,
+      "facts": 2,
+      "equiv_facts": 2
+    },
+    "observed": "all_fit",
+    "minimum_input_tokens": 307,
+    "available_final_tokens": 850,
+    "selector_local_tokens": 1267,
+    "candidate_source_count": 2,
+    "presented": {
+      "sources": 2,
+      "equiv_sources": 2,
+      "facts": 2,
+      "equiv_facts": 2
+    },
+    "provider_usage": {
+      "prompt_tokens": 1191,
+      "completion_tokens": 145,
+      "total_tokens": 1336,
+      "prompt_tokens_details": {
+        "cached_tokens": 512
+      },
+      "prompt_cache_hit_tokens": 512,
+      "prompt_cache_miss_tokens": 679
+    },
+    "elapsed_ms": 1364.5586740000085
+  },
+  {
+    "id": "trade-en-16",
+    "language": "en",
+    "expected": "all_fit",
+    "scenario": "compare",
+    "source_total": 2,
+    "fact_total": 2,
+    "state": "published",
+    "controls": {
+      "all": {
+        "input_tokens": 312,
+        "published": true,
+        "sources": 2,
+        "equiv_sources": 2,
+        "facts": 2,
+        "equiv_facts": 2
+      },
+      "g8": {
+        "input_tokens": 312,
+        "published": true,
+        "sources": 2,
+        "equiv_sources": 2,
+        "facts": 2,
+        "equiv_facts": 2
+      }
+    },
+    "processable": true,
+    "published": true,
+    "raw_claim": "sufficient",
+    "integrity_issue": null,
+    "delivered": {
+      "sources": 2,
+      "equiv_sources": 2,
+      "facts": 2,
+      "equiv_facts": 2
+    },
+    "observed": "all_fit",
+    "minimum_input_tokens": 312,
+    "available_final_tokens": 850,
+    "selector_local_tokens": 1251,
+    "candidate_source_count": 2,
+    "presented": {
+      "sources": 2,
+      "equiv_sources": 2,
+      "facts": 2,
+      "equiv_facts": 2
+    },
+    "provider_usage": {
+      "prompt_tokens": 1201,
+      "completion_tokens": 140,
+      "total_tokens": 1341,
+      "prompt_tokens_details": {
+        "cached_tokens": 512
+      },
+      "prompt_cache_hit_tokens": 512,
+      "prompt_cache_miss_tokens": 689
+    },
+    "elapsed_ms": 1520.968855999996
+  },
+  {
+    "id": "trade-en-17",
+    "language": "en",
+    "expected": "too_small",
+    "scenario": "joint",
+    "source_total": 2,
+    "fact_total": 2,
+    "state": "budget_exceeded",
+    "controls": {
+      "all": {
+        "input_tokens": 313,
+        "published": false,
+        "sources": 0,
+        "equiv_sources": 0,
+        "facts": 0,
+        "equiv_facts": 0
+      },
+      "g8": {
+        "input_tokens": 273,
+        "published": false,
+        "sources": 0,
+        "equiv_sources": 0,
+        "facts": 0,
+        "equiv_facts": 0
+      }
+    },
+    "processable": true,
+    "published": false,
+    "raw_claim": "sufficient",
+    "integrity_issue": null,
+    "delivered": {
+      "sources": 0,
+      "equiv_sources": 0,
+      "facts": 0,
+      "equiv_facts": 0
+    },
+    "observed": "too_small",
+    "minimum_input_tokens": 313,
+    "available_final_tokens": 175,
+    "selector_local_tokens": 1256,
+    "candidate_source_count": 2,
+    "presented": {
+      "sources": 2,
+      "equiv_sources": 2,
+      "facts": 2,
+      "equiv_facts": 2
+    },
+    "provider_usage": {
+      "prompt_tokens": 1195,
+      "completion_tokens": 140,
+      "total_tokens": 1335,
+      "prompt_tokens_details": {
+        "cached_tokens": 512
+      },
+      "prompt_cache_hit_tokens": 512,
+      "prompt_cache_miss_tokens": 683
+    },
+    "elapsed_ms": 1500.0260190000035
+  },
+  {
+    "id": "trade-en-18",
+    "language": "en",
+    "expected": "tradeoff",
+    "scenario": "conflict",
+    "source_total": 2,
+    "fact_total": 2,
+    "state": "published",
+    "controls": {
+      "all": {
+        "input_tokens": 818,
+        "published": false,
+        "sources": 0,
+        "equiv_sources": 0,
+        "facts": 0,
+        "equiv_facts": 0
+      },
+      "g8": {
+        "input_tokens": 318,
+        "published": true,
+        "sources": 2,
+        "equiv_sources": 2,
+        "facts": 2,
+        "equiv_facts": 2
+      }
+    },
+    "processable": true,
+    "published": true,
+    "raw_claim": "sufficient",
+    "integrity_issue": null,
+    "delivered": {
+      "sources": 2,
+      "equiv_sources": 2,
+      "facts": 2,
+      "equiv_facts": 2
+    },
+    "observed": "tradeoff",
+    "minimum_input_tokens": 318,
+    "available_final_tokens": 570,
+    "selector_local_tokens": 2824,
+    "candidate_source_count": 7,
+    "presented": {
+      "sources": 2,
+      "equiv_sources": 2,
+      "facts": 2,
+      "equiv_facts": 2
+    },
+    "provider_usage": {
+      "prompt_tokens": 2537,
+      "completion_tokens": 163,
+      "total_tokens": 2700,
+      "prompt_tokens_details": {
+        "cached_tokens": 512
+      },
+      "prompt_cache_hit_tokens": 512,
+      "prompt_cache_miss_tokens": 2025
+    },
+    "elapsed_ms": 1986.728370999998
+  },
+  {
+    "id": "trade-en-19",
+    "language": "en",
+    "expected": "insufficient",
+    "scenario": "unknown",
+    "source_total": 0,
+    "fact_total": 0,
+    "state": "published",
+    "controls": {
+      "all": {
+        "input_tokens": 313,
+        "published": true,
+        "sources": 0,
+        "equiv_sources": 0,
+        "facts": 0,
+        "equiv_facts": 0
+      },
+      "g8": {
+        "input_tokens": 236,
+        "published": true,
+        "sources": 0,
+        "equiv_sources": 0,
+        "facts": 0,
+        "equiv_facts": 0
+      }
+    },
+    "processable": true,
+    "published": true,
+    "raw_claim": "insufficient",
+    "integrity_issue": null,
+    "delivered": {
+      "sources": 0,
+      "equiv_sources": 0,
+      "facts": 0,
+      "equiv_facts": 0
+    },
+    "observed": "insufficient",
+    "minimum_input_tokens": null,
+    "available_final_tokens": 850,
+    "selector_local_tokens": 1268,
+    "candidate_source_count": 2,
+    "presented": {
+      "sources": 0,
+      "equiv_sources": 0,
+      "facts": 0,
+      "equiv_facts": 0
+    },
+    "provider_usage": {
+      "prompt_tokens": 1200,
+      "completion_tokens": 131,
+      "total_tokens": 1331,
+      "prompt_tokens_details": {
+        "cached_tokens": 512
+      },
+      "prompt_cache_hit_tokens": 512,
+      "prompt_cache_miss_tokens": 688
+    },
+    "elapsed_ms": 1343.1067960000007
+  },
+  {
+    "id": "trade-en-20",
+    "language": "en",
+    "expected": "insufficient",
+    "scenario": "unknown",
+    "source_total": 0,
+    "fact_total": 0,
+    "state": "published",
+    "controls": {
+      "all": {
+        "input_tokens": 316,
+        "published": true,
+        "sources": 0,
+        "equiv_sources": 0,
+        "facts": 0,
+        "equiv_facts": 0
+      },
+      "g8": {
+        "input_tokens": 233,
+        "published": true,
+        "sources": 0,
+        "equiv_sources": 0,
+        "facts": 0,
+        "equiv_facts": 0
+      }
+    },
+    "processable": true,
+    "published": true,
+    "raw_claim": "insufficient",
+    "integrity_issue": null,
+    "delivered": {
+      "sources": 0,
+      "equiv_sources": 0,
+      "facts": 0,
+      "equiv_facts": 0
+    },
+    "observed": "insufficient",
+    "minimum_input_tokens": null,
+    "available_final_tokens": 850,
+    "selector_local_tokens": 1267,
+    "candidate_source_count": 2,
+    "presented": {
+      "sources": 0,
+      "equiv_sources": 0,
+      "facts": 0,
+      "equiv_facts": 0
+    },
+    "provider_usage": {
+      "prompt_tokens": 1187,
+      "completion_tokens": 130,
+      "total_tokens": 1317,
+      "prompt_tokens_details": {
+        "cached_tokens": 512
+      },
+      "prompt_cache_hit_tokens": 512,
+      "prompt_cache_miss_tokens": 675
+    },
+    "elapsed_ms": 1443.7449370000054
+  },
+  {
+    "id": "trade-zh-01",
+    "language": "zh",
+    "expected": "tradeoff",
+    "scenario": "joint",
+    "source_total": 2,
+    "fact_total": 2,
+    "state": "published",
+    "controls": {
+      "all": {
+        "input_tokens": 884,
+        "published": false,
+        "sources": 0,
+        "equiv_sources": 0,
+        "facts": 0,
+        "equiv_facts": 0
+      },
+      "g8": {
+        "input_tokens": 239,
+        "published": true,
+        "sources": 0,
+        "equiv_sources": 0,
+        "facts": 0,
+        "equiv_facts": 0
+      }
+    },
+    "processable": true,
+    "published": true,
+    "raw_claim": "sufficient",
+    "integrity_issue": null,
+    "delivered": {
+      "sources": 2,
+      "equiv_sources": 2,
+      "facts": 2,
+      "equiv_facts": 2
+    },
+    "observed": "tradeoff",
+    "minimum_input_tokens": 338,
+    "available_final_tokens": 680,
+    "selector_local_tokens": 2867,
+    "candidate_source_count": 7,
+    "presented": {
+      "sources": 2,
+      "equiv_sources": 2,
+      "facts": 2,
+      "equiv_facts": 2
+    },
+    "provider_usage": {
+      "prompt_tokens": 2514,
+      "completion_tokens": 172,
+      "total_tokens": 2686,
+      "prompt_tokens_details": {
+        "cached_tokens": 512
+      },
+      "prompt_cache_hit_tokens": 512,
+      "prompt_cache_miss_tokens": 2002
+    },
+    "elapsed_ms": 1271.027103999998
+  },
+  {
+    "id": "trade-zh-02",
+    "language": "zh",
+    "expected": "tradeoff",
+    "scenario": "compare",
+    "source_total": 2,
+    "fact_total": 2,
+    "state": "published",
+    "controls": {
+      "all": {
+        "input_tokens": 898,
+        "published": false,
+        "sources": 0,
+        "equiv_sources": 0,
+        "facts": 0,
+        "equiv_facts": 0
+      },
+      "g8": {
+        "input_tokens": 291,
+        "published": true,
+        "sources": 1,
+        "equiv_sources": 1,
+        "facts": 1,
+        "equiv_facts": 1
+      }
+    },
+    "processable": true,
+    "published": true,
+    "raw_claim": "sufficient",
+    "integrity_issue": null,
+    "delivered": {
+      "sources": 2,
+      "equiv_sources": 2,
+      "facts": 2,
+      "equiv_facts": 2
+    },
+    "observed": "tradeoff",
+    "minimum_input_tokens": 342,
+    "available_final_tokens": 680,
+    "selector_local_tokens": 2902,
+    "candidate_source_count": 7,
+    "presented": {
+      "sources": 2,
+      "equiv_sources": 2,
+      "facts": 2,
+      "equiv_facts": 2
+    },
+    "provider_usage": {
+      "prompt_tokens": 2532,
+      "completion_tokens": 168,
+      "total_tokens": 2700,
+      "prompt_tokens_details": {
+        "cached_tokens": 512
+      },
+      "prompt_cache_hit_tokens": 512,
+      "prompt_cache_miss_tokens": 2020
+    },
+    "elapsed_ms": 1369.8215290000064
+  },
+  {
+    "id": "trade-zh-03",
+    "language": "zh",
+    "expected": "tradeoff",
+    "scenario": "conflict",
+    "source_total": 2,
+    "fact_total": 2,
+    "state": "published",
+    "controls": {
+      "all": {
+        "input_tokens": 883,
+        "published": false,
+        "sources": 0,
+        "equiv_sources": 0,
+        "facts": 0,
+        "equiv_facts": 0
+      },
+      "g8": {
+        "input_tokens": 337,
+        "published": true,
+        "sources": 2,
+        "equiv_sources": 2,
+        "facts": 2,
+        "equiv_facts": 2
+      }
+    },
+    "processable": true,
+    "published": true,
+    "raw_claim": "partial",
+    "integrity_issue": null,
+    "delivered": {
+      "sources": 2,
+      "equiv_sources": 2,
+      "facts": 2,
+      "equiv_facts": 2
+    },
+    "observed": "tradeoff",
+    "minimum_input_tokens": 337,
+    "available_final_tokens": 680,
+    "selector_local_tokens": 2848,
+    "candidate_source_count": 7,
+    "presented": {
+      "sources": 2,
+      "equiv_sources": 2,
+      "facts": 2,
+      "equiv_facts": 2
+    },
+    "provider_usage": {
+      "prompt_tokens": 2534,
+      "completion_tokens": 178,
+      "total_tokens": 2712,
+      "prompt_tokens_details": {
+        "cached_tokens": 512
+      },
+      "prompt_cache_hit_tokens": 512,
+      "prompt_cache_miss_tokens": 2022
+    },
+    "elapsed_ms": 1419.9678629999967
+  },
+  {
+    "id": "trade-zh-04",
+    "language": "zh",
+    "expected": "tradeoff",
+    "scenario": "joint",
+    "source_total": 2,
+    "fact_total": 2,
+    "state": "published",
+    "controls": {
+      "all": {
+        "input_tokens": 899,
+        "published": false,
+        "sources": 0,
+        "equiv_sources": 0,
+        "facts": 0,
+        "equiv_facts": 0
+      },
+      "g8": {
+        "input_tokens": 241,
+        "published": true,
+        "sources": 0,
+        "equiv_sources": 0,
+        "facts": 0,
+        "equiv_facts": 0
+      }
+    },
+    "processable": true,
+    "published": true,
+    "raw_claim": "sufficient",
+    "integrity_issue": null,
+    "delivered": {
+      "sources": 2,
+      "equiv_sources": 2,
+      "facts": 2,
+      "equiv_facts": 2
+    },
+    "observed": "tradeoff",
+    "minimum_input_tokens": 343,
+    "available_final_tokens": 680,
+    "selector_local_tokens": 2865,
+    "candidate_source_count": 7,
+    "presented": {
+      "sources": 2,
+      "equiv_sources": 2,
+      "facts": 2,
+      "equiv_facts": 2
+    },
+    "provider_usage": {
+      "prompt_tokens": 2549,
+      "completion_tokens": 163,
+      "total_tokens": 2712,
+      "prompt_tokens_details": {
+        "cached_tokens": 512
+      },
+      "prompt_cache_hit_tokens": 512,
+      "prompt_cache_miss_tokens": 2037
+    },
+    "elapsed_ms": 1587.3845760000052
+  },
+  {
+    "id": "trade-zh-05",
+    "language": "zh",
+    "expected": "tradeoff",
+    "scenario": "equivalent",
+    "source_total": 2,
+    "fact_total": 2,
+    "state": "published",
+    "controls": {
+      "all": {
+        "input_tokens": 915,
+        "published": false,
+        "sources": 0,
+        "equiv_sources": 0,
+        "facts": 0,
+        "equiv_facts": 0
+      },
+      "g8": {
+        "input_tokens": 369,
+        "published": true,
+        "sources": 2,
+        "equiv_sources": 2,
+        "facts": 2,
+        "equiv_facts": 2
+      }
+    },
+    "processable": true,
+    "published": true,
+    "raw_claim": "sufficient",
+    "integrity_issue": null,
+    "delivered": {
+      "sources": 2,
+      "equiv_sources": 2,
+      "facts": 2,
+      "equiv_facts": 2
+    },
+    "observed": "tradeoff",
+    "minimum_input_tokens": 325,
+    "available_final_tokens": 680,
+    "selector_local_tokens": 3114,
+    "candidate_source_count": 8,
+    "presented": {
+      "sources": 2,
+      "equiv_sources": 2,
+      "facts": 2,
+      "equiv_facts": 2
+    },
+    "provider_usage": {
+      "prompt_tokens": 2700,
+      "completion_tokens": 189,
+      "total_tokens": 2889,
+      "prompt_tokens_details": {
+        "cached_tokens": 512
+      },
+      "prompt_cache_hit_tokens": 512,
+      "prompt_cache_miss_tokens": 2188
+    },
+    "elapsed_ms": 1592.7141880000022
+  },
+  {
+    "id": "trade-zh-06",
+    "language": "zh",
+    "expected": "tradeoff",
+    "scenario": "compare",
+    "source_total": 2,
+    "fact_total": 2,
+    "state": "published",
+    "controls": {
+      "all": {
+        "input_tokens": 880,
+        "published": false,
+        "sources": 0,
+        "equiv_sources": 0,
+        "facts": 0,
+        "equiv_facts": 0
+      },
+      "g8": {
+        "input_tokens": 334,
+        "published": true,
+        "sources": 2,
+        "equiv_sources": 2,
+        "facts": 2,
+        "equiv_facts": 2
+      }
+    },
+    "processable": true,
+    "published": true,
+    "raw_claim": "sufficient",
+    "integrity_issue": null,
+    "delivered": {
+      "sources": 2,
+      "equiv_sources": 2,
+      "facts": 2,
+      "equiv_facts": 2
+    },
+    "observed": "tradeoff",
+    "minimum_input_tokens": 334,
+    "available_final_tokens": 680,
+    "selector_local_tokens": 2844,
+    "candidate_source_count": 7,
+    "presented": {
+      "sources": 2,
+      "equiv_sources": 2,
+      "facts": 2,
+      "equiv_facts": 2
+    },
+    "provider_usage": {
+      "prompt_tokens": 2524,
+      "completion_tokens": 152,
+      "total_tokens": 2676,
+      "prompt_tokens_details": {
+        "cached_tokens": 512
+      },
+      "prompt_cache_hit_tokens": 512,
+      "prompt_cache_miss_tokens": 2012
+    },
+    "elapsed_ms": 1860.4060320000003
+  },
+  {
+    "id": "trade-zh-07",
+    "language": "zh",
+    "expected": "tradeoff",
+    "scenario": "conflict",
+    "source_total": 2,
+    "fact_total": 2,
+    "state": "published",
+    "controls": {
+      "all": {
+        "input_tokens": 897,
+        "published": false,
+        "sources": 0,
+        "equiv_sources": 0,
+        "facts": 0,
+        "equiv_facts": 0
+      },
+      "g8": {
+        "input_tokens": 897,
+        "published": false,
+        "sources": 0,
+        "equiv_sources": 0,
+        "facts": 0,
+        "equiv_facts": 0
+      }
+    },
+    "processable": true,
+    "published": true,
+    "raw_claim": "partial",
+    "integrity_issue": null,
+    "delivered": {
+      "sources": 2,
+      "equiv_sources": 2,
+      "facts": 2,
+      "equiv_facts": 2
+    },
+    "observed": "tradeoff",
+    "minimum_input_tokens": 341,
+    "available_final_tokens": 680,
+    "selector_local_tokens": 2881,
+    "candidate_source_count": 7,
+    "presented": {
+      "sources": 2,
+      "equiv_sources": 2,
+      "facts": 2,
+      "equiv_facts": 2
+    },
+    "provider_usage": {
+      "prompt_tokens": 2545,
+      "completion_tokens": 169,
+      "total_tokens": 2714,
+      "prompt_tokens_details": {
+        "cached_tokens": 512
+      },
+      "prompt_cache_hit_tokens": 512,
+      "prompt_cache_miss_tokens": 2033
+    },
+    "elapsed_ms": 1879.3621559999992
+  },
+  {
+    "id": "trade-zh-08",
+    "language": "zh",
+    "expected": "tradeoff",
+    "scenario": "joint",
+    "source_total": 2,
+    "fact_total": 2,
+    "state": "published",
+    "controls": {
+      "all": {
+        "input_tokens": 897,
+        "published": false,
+        "sources": 0,
+        "equiv_sources": 0,
+        "facts": 0,
+        "equiv_facts": 0
+      },
+      "g8": {
+        "input_tokens": 341,
+        "published": true,
+        "sources": 2,
+        "equiv_sources": 2,
+        "facts": 2,
+        "equiv_facts": 2
+      }
+    },
+    "processable": true,
+    "published": true,
+    "raw_claim": "sufficient",
+    "integrity_issue": null,
+    "delivered": {
+      "sources": 2,
+      "equiv_sources": 2,
+      "facts": 2,
+      "equiv_facts": 2
+    },
+    "observed": "tradeoff",
+    "minimum_input_tokens": 341,
+    "available_final_tokens": 680,
+    "selector_local_tokens": 2876,
+    "candidate_source_count": 7,
+    "presented": {
+      "sources": 2,
+      "equiv_sources": 2,
+      "facts": 2,
+      "equiv_facts": 2
+    },
+    "provider_usage": {
+      "prompt_tokens": 2572,
+      "completion_tokens": 148,
+      "total_tokens": 2720,
+      "prompt_tokens_details": {
+        "cached_tokens": 512
+      },
+      "prompt_cache_hit_tokens": 512,
+      "prompt_cache_miss_tokens": 2060
+    },
+    "elapsed_ms": 1377.811831999992
+  },
+  {
+    "id": "trade-zh-09",
+    "language": "zh",
+    "expected": "tradeoff",
+    "scenario": "equivalent",
+    "source_total": 2,
+    "fact_total": 2,
+    "state": "published",
+    "controls": {
+      "all": {
+        "input_tokens": 926,
+        "published": false,
+        "sources": 0,
+        "equiv_sources": 0,
+        "facts": 0,
+        "equiv_facts": 0
+      },
+      "g8": {
+        "input_tokens": 380,
+        "published": true,
+        "sources": 2,
+        "equiv_sources": 2,
+        "facts": 2,
+        "equiv_facts": 2
+      }
+    },
+    "processable": true,
+    "published": true,
+    "raw_claim": "sufficient",
+    "integrity_issue": null,
+    "delivered": {
+      "sources": 2,
+      "equiv_sources": 2,
+      "facts": 2,
+      "equiv_facts": 2
+    },
+    "observed": "tradeoff",
+    "minimum_input_tokens": 334,
+    "available_final_tokens": 680,
+    "selector_local_tokens": 3118,
+    "candidate_source_count": 8,
+    "presented": {
+      "sources": 2,
+      "equiv_sources": 2,
+      "facts": 2,
+      "equiv_facts": 2
+    },
+    "provider_usage": {
+      "prompt_tokens": 2719,
+      "completion_tokens": 207,
+      "total_tokens": 2926,
+      "prompt_tokens_details": {
+        "cached_tokens": 512
+      },
+      "prompt_cache_hit_tokens": 512,
+      "prompt_cache_miss_tokens": 2207
+    },
+    "elapsed_ms": 1492.1258659999949
+  },
+  {
+    "id": "trade-zh-10",
+    "language": "zh",
+    "expected": "tradeoff",
+    "scenario": "joint",
+    "source_total": 2,
+    "fact_total": 2,
+    "state": "published",
+    "controls": {
+      "all": {
+        "input_tokens": 893,
+        "published": false,
+        "sources": 0,
+        "equiv_sources": 0,
+        "facts": 0,
+        "equiv_facts": 0
+      },
+      "g8": {
+        "input_tokens": 441,
+        "published": true,
+        "sources": 2,
+        "equiv_sources": 2,
+        "facts": 2,
+        "equiv_facts": 2
+      }
+    },
+    "processable": true,
+    "published": true,
+    "raw_claim": "sufficient",
+    "integrity_issue": null,
+    "delivered": {
+      "sources": 2,
+      "equiv_sources": 2,
+      "facts": 2,
+      "equiv_facts": 2
+    },
+    "observed": "tradeoff",
+    "minimum_input_tokens": 337,
+    "available_final_tokens": 680,
+    "selector_local_tokens": 2874,
+    "candidate_source_count": 7,
+    "presented": {
+      "sources": 2,
+      "equiv_sources": 2,
+      "facts": 2,
+      "equiv_facts": 2
+    },
+    "provider_usage": {
+      "prompt_tokens": 2547,
+      "completion_tokens": 159,
+      "total_tokens": 2706,
+      "prompt_tokens_details": {
+        "cached_tokens": 512
+      },
+      "prompt_cache_hit_tokens": 512,
+      "prompt_cache_miss_tokens": 2035
+    },
+    "elapsed_ms": 2420.3489070000046
+  },
+  {
+    "id": "trade-zh-11",
+    "language": "zh",
+    "expected": "tradeoff",
+    "scenario": "compare",
+    "source_total": 2,
+    "fact_total": 2,
+    "state": "published",
+    "controls": {
+      "all": {
+        "input_tokens": 875,
+        "published": false,
+        "sources": 0,
+        "equiv_sources": 0,
+        "facts": 0,
+        "equiv_facts": 0
+      },
+      "g8": {
+        "input_tokens": 329,
+        "published": true,
+        "sources": 2,
+        "equiv_sources": 2,
+        "facts": 2,
+        "equiv_facts": 2
+      }
+    },
+    "processable": true,
+    "published": true,
+    "raw_claim": "sufficient",
+    "integrity_issue": null,
+    "delivered": {
+      "sources": 2,
+      "equiv_sources": 2,
+      "facts": 2,
+      "equiv_facts": 2
+    },
+    "observed": "tradeoff",
+    "minimum_input_tokens": 329,
+    "available_final_tokens": 680,
+    "selector_local_tokens": 2857,
+    "candidate_source_count": 7,
+    "presented": {
+      "sources": 2,
+      "equiv_sources": 2,
+      "facts": 2,
+      "equiv_facts": 2
+    },
+    "provider_usage": {
+      "prompt_tokens": 2527,
+      "completion_tokens": 144,
+      "total_tokens": 2671,
+      "prompt_tokens_details": {
+        "cached_tokens": 512
+      },
+      "prompt_cache_hit_tokens": 512,
+      "prompt_cache_miss_tokens": 2015
+    },
+    "elapsed_ms": 1806.1457160000032
+  },
+  {
+    "id": "trade-zh-12",
+    "language": "zh",
+    "expected": "tradeoff",
+    "scenario": "conflict",
+    "source_total": 2,
+    "fact_total": 2,
+    "state": "published",
+    "controls": {
+      "all": {
+        "input_tokens": 881,
+        "published": false,
+        "sources": 0,
+        "equiv_sources": 0,
+        "facts": 0,
+        "equiv_facts": 0
+      },
+      "g8": {
+        "input_tokens": 240,
+        "published": true,
+        "sources": 0,
+        "equiv_sources": 0,
+        "facts": 0,
+        "equiv_facts": 0
+      }
+    },
+    "processable": true,
+    "published": true,
+    "raw_claim": "sufficient",
+    "integrity_issue": null,
+    "delivered": {
+      "sources": 2,
+      "equiv_sources": 2,
+      "facts": 2,
+      "equiv_facts": 2
+    },
+    "observed": "tradeoff",
+    "minimum_input_tokens": 335,
+    "available_final_tokens": 680,
+    "selector_local_tokens": 2878,
+    "candidate_source_count": 7,
+    "presented": {
+      "sources": 2,
+      "equiv_sources": 2,
+      "facts": 2,
+      "equiv_facts": 2
+    },
+    "provider_usage": {
+      "prompt_tokens": 2538,
+      "completion_tokens": 173,
+      "total_tokens": 2711,
+      "prompt_tokens_details": {
+        "cached_tokens": 512
+      },
+      "prompt_cache_hit_tokens": 512,
+      "prompt_cache_miss_tokens": 2026
+    },
+    "elapsed_ms": 1967.9122259999958
+  },
+  {
+    "id": "trade-zh-13",
+    "language": "zh",
+    "expected": "tradeoff",
+    "scenario": "joint",
+    "source_total": 2,
+    "fact_total": 2,
+    "state": "published",
+    "controls": {
+      "all": {
+        "input_tokens": 894,
+        "published": false,
+        "sources": 0,
+        "equiv_sources": 0,
+        "facts": 0,
+        "equiv_facts": 0
+      },
+      "g8": {
+        "input_tokens": 338,
+        "published": true,
+        "sources": 2,
+        "equiv_sources": 2,
+        "facts": 2,
+        "equiv_facts": 2
+      }
+    },
+    "processable": true,
+    "published": true,
+    "raw_claim": "sufficient",
+    "integrity_issue": null,
+    "delivered": {
+      "sources": 2,
+      "equiv_sources": 2,
+      "facts": 2,
+      "equiv_facts": 2
+    },
+    "observed": "tradeoff",
+    "minimum_input_tokens": 338,
+    "available_final_tokens": 680,
+    "selector_local_tokens": 2874,
+    "candidate_source_count": 7,
+    "presented": {
+      "sources": 2,
+      "equiv_sources": 2,
+      "facts": 2,
+      "equiv_facts": 2
+    },
+    "provider_usage": {
+      "prompt_tokens": 2571,
+      "completion_tokens": 153,
+      "total_tokens": 2724,
+      "prompt_tokens_details": {
+        "cached_tokens": 512
+      },
+      "prompt_cache_hit_tokens": 512,
+      "prompt_cache_miss_tokens": 2059
+    },
+    "elapsed_ms": 1864.8467639999922
+  },
+  {
+    "id": "trade-zh-14",
+    "language": "zh",
+    "expected": "tradeoff",
+    "scenario": "equivalent",
+    "source_total": 2,
+    "fact_total": 2,
+    "state": "published",
+    "controls": {
+      "all": {
+        "input_tokens": 925,
+        "published": false,
+        "sources": 0,
+        "equiv_sources": 0,
+        "facts": 0,
+        "equiv_facts": 0
+      },
+      "g8": {
+        "input_tokens": 925,
+        "published": false,
+        "sources": 0,
+        "equiv_sources": 0,
+        "facts": 0,
+        "equiv_facts": 0
+      }
+    },
+    "processable": true,
+    "published": true,
+    "raw_claim": "sufficient",
+    "integrity_issue": null,
+    "delivered": {
+      "sources": 2,
+      "equiv_sources": 2,
+      "facts": 2,
+      "equiv_facts": 2
+    },
+    "observed": "tradeoff",
+    "minimum_input_tokens": 331,
+    "available_final_tokens": 680,
+    "selector_local_tokens": 3111,
+    "candidate_source_count": 8,
+    "presented": {
+      "sources": 2,
+      "equiv_sources": 2,
+      "facts": 2,
+      "equiv_facts": 2
+    },
+    "provider_usage": {
+      "prompt_tokens": 2727,
+      "completion_tokens": 186,
+      "total_tokens": 2913,
+      "prompt_tokens_details": {
+        "cached_tokens": 512
+      },
+      "prompt_cache_hit_tokens": 512,
+      "prompt_cache_miss_tokens": 2215
+    },
+    "elapsed_ms": 1367.0936970000014
+  },
+  {
+    "id": "trade-zh-15",
+    "language": "zh",
+    "expected": "all_fit",
+    "scenario": "joint",
+    "source_total": 2,
+    "fact_total": 2,
+    "state": "published",
+    "controls": {
+      "all": {
+        "input_tokens": 324,
+        "published": true,
+        "sources": 2,
+        "equiv_sources": 2,
+        "facts": 2,
+        "equiv_facts": 2
+      },
+      "g8": {
+        "input_tokens": 324,
+        "published": true,
+        "sources": 2,
+        "equiv_sources": 2,
+        "facts": 2,
+        "equiv_facts": 2
+      }
+    },
+    "processable": true,
+    "published": true,
+    "raw_claim": "sufficient",
+    "integrity_issue": null,
+    "delivered": {
+      "sources": 2,
+      "equiv_sources": 2,
+      "facts": 2,
+      "equiv_facts": 2
+    },
+    "observed": "all_fit",
+    "minimum_input_tokens": 324,
+    "available_final_tokens": 850,
+    "selector_local_tokens": 1275,
+    "candidate_source_count": 2,
+    "presented": {
+      "sources": 2,
+      "equiv_sources": 2,
+      "facts": 2,
+      "equiv_facts": 2
+    },
+    "provider_usage": {
+      "prompt_tokens": 1204,
+      "completion_tokens": 143,
+      "total_tokens": 1347,
+      "prompt_tokens_details": {
+        "cached_tokens": 512
+      },
+      "prompt_cache_hit_tokens": 512,
+      "prompt_cache_miss_tokens": 692
+    },
+    "elapsed_ms": 1224.0911669999973
+  },
+  {
+    "id": "trade-zh-16",
+    "language": "zh",
+    "expected": "all_fit",
+    "scenario": "compare",
+    "source_total": 2,
+    "fact_total": 2,
+    "state": "published",
+    "controls": {
+      "all": {
+        "input_tokens": 331,
+        "published": true,
+        "sources": 2,
+        "equiv_sources": 2,
+        "facts": 2,
+        "equiv_facts": 2
+      },
+      "g8": {
+        "input_tokens": 239,
+        "published": true,
+        "sources": 0,
+        "equiv_sources": 0,
+        "facts": 0,
+        "equiv_facts": 0
+      }
+    },
+    "processable": true,
+    "published": true,
+    "raw_claim": "sufficient",
+    "integrity_issue": null,
+    "delivered": {
+      "sources": 2,
+      "equiv_sources": 2,
+      "facts": 2,
+      "equiv_facts": 2
+    },
+    "observed": "all_fit",
+    "minimum_input_tokens": 331,
+    "available_final_tokens": 850,
+    "selector_local_tokens": 1297,
+    "candidate_source_count": 2,
+    "presented": {
+      "sources": 2,
+      "equiv_sources": 2,
+      "facts": 2,
+      "equiv_facts": 2
+    },
+    "provider_usage": {
+      "prompt_tokens": 1211,
+      "completion_tokens": 144,
+      "total_tokens": 1355,
+      "prompt_tokens_details": {
+        "cached_tokens": 512
+      },
+      "prompt_cache_hit_tokens": 512,
+      "prompt_cache_miss_tokens": 699
+    },
+    "elapsed_ms": 1272.5862660000048
+  },
+  {
+    "id": "trade-zh-17",
+    "language": "zh",
+    "expected": "too_small",
+    "scenario": "joint",
+    "source_total": 2,
+    "fact_total": 2,
+    "state": "budget_exceeded",
+    "controls": {
+      "all": {
+        "input_tokens": 330,
+        "published": false,
+        "sources": 0,
+        "equiv_sources": 0,
+        "facts": 0,
+        "equiv_facts": 0
+      },
+      "g8": {
+        "input_tokens": 283,
+        "published": false,
+        "sources": 0,
+        "equiv_sources": 0,
+        "facts": 0,
+        "equiv_facts": 0
+      }
+    },
+    "processable": true,
+    "published": false,
+    "raw_claim": "sufficient",
+    "integrity_issue": null,
+    "delivered": {
+      "sources": 0,
+      "equiv_sources": 0,
+      "facts": 0,
+      "equiv_facts": 0
+    },
+    "observed": "too_small",
+    "minimum_input_tokens": 330,
+    "available_final_tokens": 175,
+    "selector_local_tokens": 1283,
+    "candidate_source_count": 2,
+    "presented": {
+      "sources": 2,
+      "equiv_sources": 2,
+      "facts": 2,
+      "equiv_facts": 2
+    },
+    "provider_usage": {
+      "prompt_tokens": 1202,
+      "completion_tokens": 140,
+      "total_tokens": 1342,
+      "prompt_tokens_details": {
+        "cached_tokens": 512
+      },
+      "prompt_cache_hit_tokens": 512,
+      "prompt_cache_miss_tokens": 690
+    },
+    "elapsed_ms": 1605.7474810000087
+  },
+  {
+    "id": "trade-zh-18",
+    "language": "zh",
+    "expected": "tradeoff",
+    "scenario": "conflict",
+    "source_total": 2,
+    "fact_total": 2,
+    "state": "published",
+    "controls": {
+      "all": {
+        "input_tokens": 895,
+        "published": false,
+        "sources": 0,
+        "equiv_sources": 0,
+        "facts": 0,
+        "equiv_facts": 0
+      },
+      "g8": {
+        "input_tokens": 339,
+        "published": true,
+        "sources": 2,
+        "equiv_sources": 2,
+        "facts": 2,
+        "equiv_facts": 2
+      }
+    },
+    "processable": true,
+    "published": true,
+    "raw_claim": "sufficient",
+    "integrity_issue": null,
+    "delivered": {
+      "sources": 2,
+      "equiv_sources": 2,
+      "facts": 2,
+      "equiv_facts": 2
+    },
+    "observed": "tradeoff",
+    "minimum_input_tokens": 339,
+    "available_final_tokens": 680,
+    "selector_local_tokens": 2889,
+    "candidate_source_count": 7,
+    "presented": {
+      "sources": 2,
+      "equiv_sources": 2,
+      "facts": 2,
+      "equiv_facts": 2
+    },
+    "provider_usage": {
+      "prompt_tokens": 2527,
+      "completion_tokens": 163,
+      "total_tokens": 2690,
+      "prompt_tokens_details": {
+        "cached_tokens": 512
+      },
+      "prompt_cache_hit_tokens": 512,
+      "prompt_cache_miss_tokens": 2015
+    },
+    "elapsed_ms": 1449.4674759999953
+  },
+  {
+    "id": "trade-zh-19",
+    "language": "zh",
+    "expected": "insufficient",
+    "scenario": "unknown",
+    "source_total": 0,
+    "fact_total": 0,
+    "state": "published",
+    "controls": {
+      "all": {
+        "input_tokens": 328,
+        "published": true,
+        "sources": 0,
+        "equiv_sources": 0,
+        "facts": 0,
+        "equiv_facts": 0
+      },
+      "g8": {
+        "input_tokens": 239,
+        "published": true,
+        "sources": 0,
+        "equiv_sources": 0,
+        "facts": 0,
+        "equiv_facts": 0
+      }
+    },
+    "processable": true,
+    "published": true,
+    "raw_claim": "insufficient",
+    "integrity_issue": null,
+    "delivered": {
+      "sources": 0,
+      "equiv_sources": 0,
+      "facts": 0,
+      "equiv_facts": 0
+    },
+    "observed": "insufficient",
+    "minimum_input_tokens": null,
+    "available_final_tokens": 850,
+    "selector_local_tokens": 1276,
+    "candidate_source_count": 2,
+    "presented": {
+      "sources": 0,
+      "equiv_sources": 0,
+      "facts": 0,
+      "equiv_facts": 0
+    },
+    "provider_usage": {
+      "prompt_tokens": 1207,
+      "completion_tokens": 129,
+      "total_tokens": 1336,
+      "prompt_tokens_details": {
+        "cached_tokens": 512
+      },
+      "prompt_cache_hit_tokens": 512,
+      "prompt_cache_miss_tokens": 695
+    },
+    "elapsed_ms": 1172.3749810000045
+  },
+  {
+    "id": "trade-zh-20",
+    "language": "zh",
+    "expected": "insufficient",
+    "scenario": "unknown",
+    "source_total": 0,
+    "fact_total": 0,
+    "state": "published",
+    "controls": {
+      "all": {
+        "input_tokens": 328,
+        "published": true,
+        "sources": 0,
+        "equiv_sources": 0,
+        "facts": 0,
+        "equiv_facts": 0
+      },
+      "g8": {
+        "input_tokens": 235,
+        "published": true,
+        "sources": 0,
+        "equiv_sources": 0,
+        "facts": 0,
+        "equiv_facts": 0
+      }
+    },
+    "processable": true,
+    "published": true,
+    "raw_claim": "insufficient",
+    "integrity_issue": null,
+    "delivered": {
+      "sources": 0,
+      "equiv_sources": 0,
+      "facts": 0,
+      "equiv_facts": 0
+    },
+    "observed": "insufficient",
+    "minimum_input_tokens": null,
+    "available_final_tokens": 850,
+    "selector_local_tokens": 1270,
+    "candidate_source_count": 2,
+    "presented": {
+      "sources": 0,
+      "equiv_sources": 0,
+      "facts": 0,
+      "equiv_facts": 0
+    },
+    "provider_usage": {
+      "prompt_tokens": 1215,
+      "completion_tokens": 139,
+      "total_tokens": 1354,
+      "prompt_tokens_details": {
+        "cached_tokens": 512
+      },
+      "prompt_cache_hit_tokens": 512,
+      "prompt_cache_miss_tokens": 703
+    },
+    "elapsed_ms": 993.8496110000017
+  }
+]
