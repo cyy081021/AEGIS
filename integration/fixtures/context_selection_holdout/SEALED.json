@@ -1,0 +1,32 @@
+{
+  "protocol": "context-selection-holdout@1",
+  "files": {
+    "public.json": "965ddf34ba6b72b90e3dc781a7781d4f8dac1f3d7f93d8d04bf1a29a03470e73",
+    "gold.json": "4ced5c6db7a99b892f05a75155d002db71132e58f337bd00ae6df5f2fbbefa2c",
+    "equivalent-spans.json": "5194c0927a8e18ea6603057db12d045c355b90a2d3d5ddd80d03c768c2937958",
+    "build.py": "d414efae4745a87cf5459be1fdb5de13ee9aa025761105a517255d94075f8d16"
+  },
+  "counts": {
+    "questions": 40,
+    "families": 40,
+    "documents": 122,
+    "en": {
+      "sufficient": 14,
+      "insufficient": 6
+    },
+    "zh": {
+      "sufficient": 14,
+      "insufficient": 6
+    },
+    "facts": 49,
+    "span_bindings": 51,
+    "equivalent_documents": 2
+  },
+  "archived_strings_checked": {
+    "family": 260,
+    "query": 476,
+    "body": 1034
+  },
+  "offsets": "zero-based UTF-8 start inclusive, end exclusive",
+  "validation": "authored quotes uniquely matched to in-scope body bytes; only independent new synthetic document families; no model run"
+}

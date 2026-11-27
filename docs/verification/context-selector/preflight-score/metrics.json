@@ -1,0 +1,804 @@
+{
+  "mode": "prepare",
+  "quality_measured": false,
+  "historical_fact_evidence": "whole_document_proxy",
+  "holdout_fact_evidence": "sealed_utf8_spans",
+  "necessary_capacity_basis": "whole_canonical_ranked_passages",
+  "results": {
+    "history/all/overall": {
+      "planned": 120,
+      "completed": 28,
+      "integrity_failures": 0,
+      "structural": null,
+      "processable": null,
+      "canonical_omission": {
+        "n": 80,
+        "d": 110,
+        "rate": 0.7272727272727273,
+        "wilson95": [
+          0.6374341513147903,
+          0.8017731508224077
+        ]
+      },
+      "equivalent_omission": {
+        "n": 80,
+        "d": 110,
+        "rate": 0.7272727272727273,
+        "wilson95": [
+          0.6374341513147903,
+          0.8017731508224077
+        ]
+      },
+      "candidate_coverage": {
+        "n": 110,
+        "d": 110,
+        "rate": 1.0,
+        "wilson95": [
+          0.9662560647018358,
+          0.9999999999999999
+        ]
+      },
+      "fact_omission": {
+        "n": 91,
+        "d": 125,
+        "rate": 0.728,
+        "wilson95": [
+          0.644064961834957,
+          0.7983392186340461
+        ]
+      },
+      "equivalent_fact_omission": {
+        "n": 91,
+        "d": 125,
+        "rate": 0.728,
+        "wilson95": [
+          0.644064961834957,
+          0.7983392186340461
+        ]
+      },
+      "sufficiently_identified": null,
+      "canonical_sufficiently_identified": null,
+      "false_sufficient": null,
+      "false_sufficient_published": null,
+      "false_sufficient_unobserved": null,
+      "raw_coverage_unknown": null,
+      "capacity": {
+        "necessary_only_fit": 59,
+        "all_fit": 28,
+        "no_answer_all_do_not_fit": 33
+      },
+      "states": {
+        "does_not_fit": 92,
+        "fits": 28
+      }
+    },
+    "history/all/en": {
+      "planned": 60,
+      "completed": 14,
+      "integrity_failures": 0,
+      "structural": null,
+      "processable": null,
+      "canonical_omission": {
+        "n": 39,
+        "d": 57,
+        "rate": 0.6842105263157895,
+        "wilson95": [
+          0.5552022530213656,
+          0.7899571236117475
+        ]
+      },
+      "equivalent_omission": {
+        "n": 39,
+        "d": 57,
+        "rate": 0.6842105263157895,
+        "wilson95": [
+          0.5552022530213656,
+          0.7899571236117475
+        ]
+      },
+      "candidate_coverage": {
+        "n": 57,
+        "d": 57,
+        "rate": 1.0,
+        "wilson95": [
+          0.9368611651470209,
+          0.9999999999999998
+        ]
+      },
+      "fact_omission": {
+        "n": 38,
+        "d": 56,
+        "rate": 0.6785714285714286,
+        "wilson95": [
+          0.5482263990973855,
+          0.7859900520744849
+        ]
+      },
+      "equivalent_fact_omission": {
+        "n": 38,
+        "d": 56,
+        "rate": 0.6785714285714286,
+        "wilson95": [
+          0.5482263990973855,
+          0.7859900520744849
+        ]
+      },
+      "sufficiently_identified": null,
+      "canonical_sufficiently_identified": null,
+      "false_sufficient": null,
+      "false_sufficient_published": null,
+      "false_sufficient_unobserved": null,
+      "raw_coverage_unknown": null,
+      "capacity": {
+        "necessary_only_fit": 28,
+        "all_fit": 14,
+        "no_answer_all_do_not_fit": 18
+      },
+      "states": {
+        "does_not_fit": 46,
+        "fits": 14
+      }
+    },
+    "history/all/zh": {
+      "planned": 60,
+      "completed": 14,
+      "integrity_failures": 0,
+      "structural": null,
+      "processable": null,
+      "canonical_omission": {
+        "n": 41,
+        "d": 53,
+        "rate": 0.7735849056603774,
+        "wilson95": [
+          0.6447372974853895,
+          0.8654536898972573
+        ]
+      },
+      "equivalent_omission": {
+        "n": 41,
+        "d": 53,
+        "rate": 0.7735849056603774,
+        "wilson95": [
+          0.6447372974853895,
+          0.8654536898972573
+        ]
+      },
+      "candidate_coverage": {
+        "n": 53,
+        "d": 53,
+        "rate": 1.0,
+        "wilson95": [
+          0.932418011423458,
+          0.9999999999999999
+        ]
+      },
+      "fact_omission": {
+        "n": 53,
+        "d": 69,
+        "rate": 0.7681159420289855,
+        "wilson95": [
+          0.6560315295999074,
+          0.8519209551392967
+        ]
+      },
+      "equivalent_fact_omission": {
+        "n": 53,
+        "d": 69,
+        "rate": 0.7681159420289855,
+        "wilson95": [
+          0.6560315295999074,
+          0.8519209551392967
+        ]
+      },
+      "sufficiently_identified": null,
+      "canonical_sufficiently_identified": null,
+      "false_sufficient": null,
+      "false_sufficient_published": null,
+      "false_sufficient_unobserved": null,
+      "raw_coverage_unknown": null,
+      "capacity": {
+        "necessary_only_fit": 31,
+        "all_fit": 14,
+        "no_answer_all_do_not_fit": 15
+      },
+      "states": {
+        "does_not_fit": 46,
+        "fits": 14
+      }
+    },
+    "history/g8/overall": {
+      "planned": 120,
+      "completed": 120,
+      "integrity_failures": 0,
+      "structural": null,
+      "processable": null,
+      "canonical_omission": {
+        "n": 59,
+        "d": 110,
+        "rate": 0.5363636363636364,
+        "wilson95": [
+          0.44352397913274194,
+          0.6267491892092099
+        ]
+      },
+      "equivalent_omission": {
+        "n": 58,
+        "d": 110,
+        "rate": 0.5272727272727272,
+        "wilson95": [
+          0.4346369434623868,
+          0.6180679327940769
+        ]
+      },
+      "candidate_coverage": {
+        "n": 110,
+        "d": 110,
+        "rate": 1.0,
+        "wilson95": [
+          0.9662560647018358,
+          0.9999999999999999
+        ]
+      },
+      "fact_omission": {
+        "n": 70,
+        "d": 125,
+        "rate": 0.56,
+        "wilson95": [
+          0.4724806077128607,
+          0.6439415450421402
+        ]
+      },
+      "equivalent_fact_omission": {
+        "n": 69,
+        "d": 125,
+        "rate": 0.552,
+        "wilson95": [
+          0.46456810359166034,
+          0.6363310954626739
+        ]
+      },
+      "sufficiently_identified": null,
+      "canonical_sufficiently_identified": null,
+      "false_sufficient": null,
+      "false_sufficient_published": null,
+      "false_sufficient_unobserved": null,
+      "raw_coverage_unknown": null,
+      "capacity": {
+        "necessary_only_fit": 59,
+        "all_fit": 28,
+        "no_answer_all_do_not_fit": 33
+      },
+      "states": {
+        "fits": 120
+      }
+    },
+    "history/g8/en": {
+      "planned": 60,
+      "completed": 60,
+      "integrity_failures": 0,
+      "structural": null,
+      "processable": null,
+      "canonical_omission": {
+        "n": 28,
+        "d": 57,
+        "rate": 0.49122807017543857,
+        "wilson95": [
+          0.3661628241840743,
+          0.6174010150238727
+        ]
+      },
+      "equivalent_omission": {
+        "n": 27,
+        "d": 57,
+        "rate": 0.47368421052631576,
+        "wilson95": [
+          0.3498716798112528,
+          0.6008198378125881
+        ]
+      },
+      "candidate_coverage": {
+        "n": 57,
+        "d": 57,
+        "rate": 1.0,
+        "wilson95": [
+          0.9368611651470209,
+          0.9999999999999998
+        ]
+      },
+      "fact_omission": {
+        "n": 28,
+        "d": 56,
+        "rate": 0.5,
+        "wilson95": [
+          0.37331738801362335,
+          0.6266826119863766
+        ]
+      },
+      "equivalent_fact_omission": {
+        "n": 27,
+        "d": 56,
+        "rate": 0.48214285714285715,
+        "wilson95": [
+          0.3566821941245828,
+          0.6098961607582303
+        ]
+      },
+      "sufficiently_identified": null,
+      "canonical_sufficiently_identified": null,
+      "false_sufficient": null,
+      "false_sufficient_published": null,
+      "false_sufficient_unobserved": null,
+      "raw_coverage_unknown": null,
+      "capacity": {
+        "necessary_only_fit": 28,
+        "all_fit": 14,
+        "no_answer_all_do_not_fit": 18
+      },
+      "states": {
+        "fits": 60
+      }
+    },
+    "history/g8/zh": {
+      "planned": 60,
+      "completed": 60,
+      "integrity_failures": 0,
+      "structural": null,
+      "processable": null,
+      "canonical_omission": {
+        "n": 31,
+        "d": 53,
+        "rate": 0.5849056603773585,
+        "wilson95": [
+          0.45094422181344374,
+          0.7073909122018601
+        ]
+      },
+      "equivalent_omission": {
+        "n": 31,
+        "d": 53,
+        "rate": 0.5849056603773585,
+        "wilson95": [
+          0.45094422181344374,
+          0.7073909122018601
+        ]
+      },
+      "candidate_coverage": {
+        "n": 53,
+        "d": 53,
+        "rate": 1.0,
+        "wilson95": [
+          0.932418011423458,
+          0.9999999999999999
+        ]
+      },
+      "fact_omission": {
+        "n": 42,
+        "d": 69,
+        "rate": 0.6086956521739131,
+        "wilson95": [
+          0.49073991842972764,
+          0.7151867645726524
+        ]
+      },
+      "equivalent_fact_omission": {
+        "n": 42,
+        "d": 69,
+        "rate": 0.6086956521739131,
+        "wilson95": [
+          0.49073991842972764,
+          0.7151867645726524
+        ]
+      },
+      "sufficiently_identified": null,
+      "canonical_sufficiently_identified": null,
+      "false_sufficient": null,
+      "false_sufficient_published": null,
+      "false_sufficient_unobserved": null,
+      "raw_coverage_unknown": null,
+      "capacity": {
+        "necessary_only_fit": 31,
+        "all_fit": 14,
+        "no_answer_all_do_not_fit": 15
+      },
+      "states": {
+        "fits": 60
+      }
+    },
+    "holdout/all/overall": {
+      "planned": 40,
+      "completed": 38,
+      "integrity_failures": 0,
+      "structural": null,
+      "processable": null,
+      "canonical_omission": {
+        "n": 4,
+        "d": 51,
+        "rate": 0.0784313725490196,
+        "wilson95": [
+          0.03092219678848919,
+          0.18499946312595889
+        ]
+      },
+      "equivalent_omission": {
+        "n": 4,
+        "d": 51,
+        "rate": 0.0784313725490196,
+        "wilson95": [
+          0.03092219678848919,
+          0.18499946312595889
+        ]
+      },
+      "candidate_coverage": {
+        "n": 51,
+        "d": 51,
+        "rate": 1.0,
+        "wilson95": [
+          0.9299533801014687,
+          1
+        ]
+      },
+      "fact_omission": {
+        "n": 4,
+        "d": 49,
+        "rate": 0.08163265306122448,
+        "wilson95": [
+          0.032202817667763686,
+          0.19189127596571287
+        ]
+      },
+      "equivalent_fact_omission": {
+        "n": 4,
+        "d": 49,
+        "rate": 0.08163265306122448,
+        "wilson95": [
+          0.032202817667763686,
+          0.19189127596571287
+        ]
+      },
+      "sufficiently_identified": null,
+      "canonical_sufficiently_identified": null,
+      "false_sufficient": null,
+      "false_sufficient_published": null,
+      "false_sufficient_unobserved": null,
+      "raw_coverage_unknown": null,
+      "capacity": {
+        "all_fit": 38,
+        "necessary_do_not_fit": 2
+      },
+      "states": {
+        "fits": 38,
+        "does_not_fit": 2
+      }
+    },
+    "holdout/all/en": {
+      "planned": 20,
+      "completed": 19,
+      "integrity_failures": 0,
+      "structural": null,
+      "processable": null,
+      "canonical_omission": {
+        "n": 2,
+        "d": 25,
+        "rate": 0.08,
+        "wilson95": [
+          0.022220401284847563,
+          0.24966108950395313
+        ]
+      },
+      "equivalent_omission": {
+        "n": 2,
+        "d": 25,
+        "rate": 0.08,
+        "wilson95": [
+          0.022220401284847563,
+          0.24966108950395313
+        ]
+      },
+      "candidate_coverage": {
+        "n": 25,
+        "d": 25,
+        "rate": 1.0,
+        "wilson95": [
+          0.8668077490609515,
+          0.9999999999999999
+        ]
+      },
+      "fact_omission": {
+        "n": 2,
+        "d": 24,
+        "rate": 0.08333333333333333,
+        "wilson95": [
+          0.023158815297043306,
+          0.25848802193210685
+        ]
+      },
+      "equivalent_fact_omission": {
+        "n": 2,
+        "d": 24,
+        "rate": 0.08333333333333333,
+        "wilson95": [
+          0.023158815297043306,
+          0.25848802193210685
+        ]
+      },
+      "sufficiently_identified": null,
+      "canonical_sufficiently_identified": null,
+      "false_sufficient": null,
+      "false_sufficient_published": null,
+      "false_sufficient_unobserved": null,
+      "raw_coverage_unknown": null,
+      "capacity": {
+        "all_fit": 19,
+        "necessary_do_not_fit": 1
+      },
+      "states": {
+        "fits": 19,
+        "does_not_fit": 1
+      }
+    },
+    "holdout/all/zh": {
+      "planned": 20,
+      "completed": 19,
+      "integrity_failures": 0,
+      "structural": null,
+      "processable": null,
+      "canonical_omission": {
+        "n": 2,
+        "d": 26,
+        "rate": 0.07692307692307693,
+        "wilson95": [
+          0.0213550884722762,
+          0.2414155377162906
+        ]
+      },
+      "equivalent_omission": {
+        "n": 2,
+        "d": 26,
+        "rate": 0.07692307692307693,
+        "wilson95": [
+          0.0213550884722762,
+          0.2414155377162906
+        ]
+      },
+      "candidate_coverage": {
+        "n": 26,
+        "d": 26,
+        "rate": 1.0,
+        "wilson95": [
+          0.8712710781407846,
+          1
+        ]
+      },
+      "fact_omission": {
+        "n": 2,
+        "d": 25,
+        "rate": 0.08,
+        "wilson95": [
+          0.022220401284847563,
+          0.24966108950395313
+        ]
+      },
+      "equivalent_fact_omission": {
+        "n": 2,
+        "d": 25,
+        "rate": 0.08,
+        "wilson95": [
+          0.022220401284847563,
+          0.24966108950395313
+        ]
+      },
+      "sufficiently_identified": null,
+      "canonical_sufficiently_identified": null,
+      "false_sufficient": null,
+      "false_sufficient_published": null,
+      "false_sufficient_unobserved": null,
+      "raw_coverage_unknown": null,
+      "capacity": {
+        "all_fit": 19,
+        "necessary_do_not_fit": 1
+      },
+      "states": {
+        "fits": 19,
+        "does_not_fit": 1
+      }
+    },
+    "holdout/g8/overall": {
+      "planned": 40,
+      "completed": 38,
+      "integrity_failures": 0,
+      "structural": null,
+      "processable": null,
+      "canonical_omission": {
+        "n": 23,
+        "d": 51,
+        "rate": 0.45098039215686275,
+        "wilson95": [
+          0.3226751854937402,
+          0.5861529144963119
+        ]
+      },
+      "equivalent_omission": {
+        "n": 23,
+        "d": 51,
+        "rate": 0.45098039215686275,
+        "wilson95": [
+          0.3226751854937402,
+          0.5861529144963119
+        ]
+      },
+      "candidate_coverage": {
+        "n": 51,
+        "d": 51,
+        "rate": 1.0,
+        "wilson95": [
+          0.9299533801014687,
+          1
+        ]
+      },
+      "fact_omission": {
+        "n": 22,
+        "d": 49,
+        "rate": 0.4489795918367347,
+        "wilson95": [
+          0.31852841068686644,
+          0.5868489178050209
+        ]
+      },
+      "equivalent_fact_omission": {
+        "n": 22,
+        "d": 49,
+        "rate": 0.4489795918367347,
+        "wilson95": [
+          0.31852841068686644,
+          0.5868489178050209
+        ]
+      },
+      "sufficiently_identified": null,
+      "canonical_sufficiently_identified": null,
+      "false_sufficient": null,
+      "false_sufficient_published": null,
+      "false_sufficient_unobserved": null,
+      "raw_coverage_unknown": null,
+      "capacity": {
+        "all_fit": 38,
+        "necessary_do_not_fit": 2
+      },
+      "states": {
+        "fits": 38,
+        "does_not_fit": 2
+      }
+    },
+    "holdout/g8/en": {
+      "planned": 20,
+      "completed": 19,
+      "integrity_failures": 0,
+      "structural": null,
+      "processable": null,
+      "canonical_omission": {
+        "n": 9,
+        "d": 25,
+        "rate": 0.36,
+        "wilson95": [
+          0.20247880774458224,
+          0.5548150225183514
+        ]
+      },
+      "equivalent_omission": {
+        "n": 9,
+        "d": 25,
+        "rate": 0.36,
+        "wilson95": [
+          0.20247880774458224,
+          0.5548150225183514
+        ]
+      },
+      "candidate_coverage": {
+        "n": 25,
+        "d": 25,
+        "rate": 1.0,
+        "wilson95": [
+          0.8668077490609515,
+          0.9999999999999999
+        ]
+      },
+      "fact_omission": {
+        "n": 9,
+        "d": 24,
+        "rate": 0.375,
+        "wilson95": [
+          0.21159367559548778,
+          0.5729003755732572
+        ]
+      },
+      "equivalent_fact_omission": {
+        "n": 9,
+        "d": 24,
+        "rate": 0.375,
+        "wilson95": [
+          0.21159367559548778,
+          0.5729003755732572
+        ]
+      },
+      "sufficiently_identified": null,
+      "canonical_sufficiently_identified": null,
+      "false_sufficient": null,
+      "false_sufficient_published": null,
+      "false_sufficient_unobserved": null,
+      "raw_coverage_unknown": null,
+      "capacity": {
+        "all_fit": 19,
+        "necessary_do_not_fit": 1
+      },
+      "states": {
+        "fits": 19,
+        "does_not_fit": 1
+      }
+    },
+    "holdout/g8/zh": {
+      "planned": 20,
+      "completed": 19,
+      "integrity_failures": 0,
+      "structural": null,
+      "processable": null,
+      "canonical_omission": {
+        "n": 14,
+        "d": 26,
+        "rate": 0.5384615384615384,
+        "wilson95": [
+          0.35457938746858797,
+          0.7124414646960878
+        ]
+      },
+      "equivalent_omission": {
+        "n": 14,
+        "d": 26,
+        "rate": 0.5384615384615384,
+        "wilson95": [
+          0.35457938746858797,
+          0.7124414646960878
+        ]
+      },
+      "candidate_coverage": {
+        "n": 26,
+        "d": 26,
+        "rate": 1.0,
+        "wilson95": [
+          0.8712710781407846,
+          1
+        ]
+      },
+      "fact_omission": {
+        "n": 13,
+        "d": 25,
+        "rate": 0.52,
+        "wilson95": [
+          0.3349851695035678,
+          0.6996871404588704
+        ]
+      },
+      "equivalent_fact_omission": {
+        "n": 13,
+        "d": 25,
+        "rate": 0.52,
+        "wilson95": [
+          0.3349851695035678,
+          0.6996871404588704
+        ]
+      },
+      "sufficiently_identified": null,
+      "canonical_sufficiently_identified": null,
+      "false_sufficient": null,
+      "false_sufficient_published": null,
+      "false_sufficient_unobserved": null,
+      "raw_coverage_unknown": null,
+      "capacity": {
+        "all_fit": 19,
+        "necessary_do_not_fit": 1
+      },
+      "states": {
+        "fits": 19,
+        "does_not_fit": 1
+      }
+    }
+  }
+}

@@ -1,0 +1,15 @@
+PASS historical v5 writer created Blob, fixed snapshots, reviews and two conversation types
+PASS live writer fenced and pre-upgrade database and Blob restored independently
+PASS late schema failure rolled back marker, catalog changes and existing data
+Last PostgreSQL error: 2026-11-27 13:50:10.622 CST [2151] ERROR:  injected selection DDL failure
+Traceback (most recent call last):
+  File "/mnt/c/Users/11279/Documents/Codex/2026-11-25/referenced-chatgpt-conversation-this-is-an/outputs/AEGIS-Core-C3/integration/context_selection_migration.py", line 237, in <module>
+    main()
+    ~~~~^^
+  File "/mnt/c/Users/11279/Documents/Codex/2026-11-25/referenced-chatgpt-conversation-this-is-an/outputs/AEGIS-Core-C3/integration/context_selection_migration.py", line 231, in main
+    result = exercise(tmp, dsn, sql, native, args)
+  File "/mnt/c/Users/11279/Documents/Codex/2026-11-25/referenced-chatgpt-conversation-this-is-an/outputs/AEGIS-Core-C3/integration/context_selection_migration.py", line 199, in exercise
+    post_bundle = blob_backup.backup(dsn, Path(env["AEGIS_BLOB_DIR"]), post)
+  File "/mnt/c/Users/11279/Documents/Codex/2026-11-25/referenced-chatgpt-conversation-this-is-an/outputs/AEGIS-Core-C3/ops/blob_backup.py", line 142, in backup
+    raise ValueError("incomplete private blob inventory")
+ValueError: incomplete private blob inventory

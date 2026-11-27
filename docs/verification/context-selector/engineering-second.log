@@ -1,0 +1,20 @@
+pair published
+foreign-handle invalid_reference
+omit-mandatory mandatory_source_omitted
+insufficient-with-body published
+final-budget budget_exceeded
+bad-output invalid_output
+refusal refused
+Traceback (most recent call last):
+  File "/mnt/c/Users/11279/Documents/Codex/2026-11-25/referenced-chatgpt-conversation-this-is-an/outputs/AEGIS-Core-C3/integration/context_selection.py", line 188, in <module>
+    main(parser.parse_args())
+    ~~~~^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/c/Users/11279/Documents/Codex/2026-11-25/referenced-chatgpt-conversation-this-is-an/outputs/AEGIS-Core-C3/integration/context_selection.py", line 180, in main
+    exercise(args,origin,env,tokens,sql,relay,options)
+    ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/c/Users/11279/Documents/Codex/2026-11-25/referenced-chatgpt-conversation-this-is-an/outputs/AEGIS-Core-C3/integration/context_selection.py", line 142, in exercise
+    must(api,"owner","DELETE",p+"/members/editor",None,204)
+    ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/c/Users/11279/Documents/Codex/2026-11-25/referenced-chatgpt-conversation-this-is-an/outputs/AEGIS-Core-C3/integration/http_fixture.py", line 31, in must
+    raise RuntimeError(f"{method} {path}: got HTTP {status}, expected {expected}: {body}")
+RuntimeError: DELETE /1/members/editor: got HTTP 404, expected 204: {'error': 'Not Found', 'code': 'not_found'}

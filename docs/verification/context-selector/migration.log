@@ -1,0 +1,4 @@
+PASS historical v5 writer created Blob, fixed snapshots, G8 receipt, reviews and two conversation types
+PASS live writer fenced and pre-upgrade database and Blob restored independently
+PASS late schema failure rolled back marker, catalog changes and existing data
+PASS v5→v6 upgrade, idempotent migration, old binary rejection and independent v6 DB/Blob restore

@@ -1,0 +1,116 @@
+{
+  "historical_revision": "41dcf6132bad0a6d192f14dfb05735446feba135",
+  "fixed_context_schema": [
+    5,
+    6
+  ],
+  "aegis_schema": [
+    9,
+    9
+  ],
+  "postgres": "18.6 (Ubuntu 18.6-0ubuntu0.26.04.1)",
+  "live_old_writer_rejected": "2026/11/27 13:52:52 context selection offline upgrade requires other clients to disconnect",
+  "late_ddl_rollback": "2026/11/27 13:53:03 pq: injected selection DDL failure",
+  "old_binary_fenced": {
+    "serve": "2026/11/27 13:53:14 check conversation extension schema (run migrate): fixed context schema v1 is incomplete",
+    "migrate": "2026/11/27 13:53:14 fixed context schema v1 is incomplete"
+  },
+  "preserved_rows": {
+    "materials": {
+      "rows": 5,
+      "sha256": "8969e6b0952c5799b61f123f4a07d1e286b9151353dc9689adae2baa0418289a"
+    },
+    "artifact_versions": {
+      "rows": 2,
+      "sha256": "0f6a0266b8f85d5118744a3d10b03efd44c21b1f4cc039b140fbef9c64b150a3"
+    },
+    "fixed_context_snapshots": {
+      "rows": 5,
+      "sha256": "e7660e9f440f0e619983ab5ef6b2595d869a35dacb155075dffa91b7a2eb0f42"
+    },
+    "fixed_context_source_members": {
+      "rows": 12,
+      "sha256": "1190a8156eb940629c03d41ac4991fdb40bf33c12c27e9b827fc24c0a63a8724"
+    },
+    "fixed_context_invocations": {
+      "rows": 3,
+      "sha256": "44b53564dc93ecfa625d69fd7516b221405ac8620709cbbfa5ff92527400fa27"
+    },
+    "coreb_manifests": {
+      "rows": 2,
+      "sha256": "6520b74f54f9ee8b014833f418bfc92fafa4994da8d50cc0041c7ac6494d286b"
+    },
+    "coreb_conversations": {
+      "rows": 2,
+      "sha256": "94f4773b66acb8edc99b9bf4479228f23381d25fd0be6cb49ffd8b6a71be12ed"
+    },
+    "coreb_messages": {
+      "rows": 8,
+      "sha256": "4d0fa678cd79ff9a9ca2bcf8290e56fd377d21f4d5d17965f3f007fb5331c3ac"
+    },
+    "coreb_invocations": {
+      "rows": 4,
+      "sha256": "607405d81332df37fd999305bb2aebcff5e785ff8965c9660c48f511baf0d10b"
+    },
+    "coreb_document_feedback": {
+      "rows": 1,
+      "sha256": "4217c13d9edf26d8acb56abe335ab4bb4dfc46b83c29b0c652e7e46070b8927e"
+    },
+    "corec2_invocation_outputs": {
+      "rows": 3,
+      "sha256": "ca4a69ba5085d3b5018fff3e9fd7557f0c5e0d996a08db31ba54c1712a529c45"
+    },
+    "semantic_searches": {
+      "rows": 1,
+      "sha256": "ada227b37d9d977fa4f5f30ac93fc5a69ff3acfb82af40c60c8f813442d7b636"
+    },
+    "finding_reviews": {
+      "rows": 1,
+      "sha256": "3a2dde1197a19597d5d1c733f36ff4e815537f9329545e30dbdf3c8b320d143f"
+    },
+    "goal_acceptances": {
+      "rows": 1,
+      "sha256": "052f6aa9f41b31ae40031566741e94c297dc1e73d0772217d4d9c9a6b4fb5e85"
+    },
+    "audit_events": {
+      "rows": 49,
+      "sha256": "89a7672cb330453df18d7934f680a461a2c92867604326f63232f9f2d08edcbe"
+    }
+  },
+  "invented_publications": 0,
+  "historical_feedback_invocations": 3,
+  "historical_http_receipt_sha256": {
+    "/1/conversations/1": "12f536ba126a13b67675234de48a0adf67d81de57b593122db98d468046da9ea",
+    "/1/invocations/1": "28ed3e78ee37da8834217192f32933c73193fdb6c20f156821fcc51965ace61e",
+    "/1/conversations/2": "89d2d4a2c34da3af7a7eb6224bc9cc3fafef2d3f0d183daca47085493f586358",
+    "/1": "8733fccd204a620d17d1b4192b94628348277a0b30038148df27722f4da39170",
+    "/1/artifacts/1/versions/1": "28c229d04fc07454b6a4048b56cf8d2a7660d8fe1ee4f6f5dc1a59bff2356fd6",
+    "/1/findings/1": "7786199c52427ecaaf5ba50d85f6d3d272325c7808ae5ec07cf8af8792cfc9cb",
+    "/1/findings/1/reviews": "53eba4420cd4f90c70dea715af9672da44e167b0e675e8610c8d5c7281636537",
+    "/1/findings/1/acceptances": "14d5cb880c1d6db0dc7b43cc3233fcc97e3ce0868f1f9234ab33f8705785ce18",
+    "/1/jobs/1": "1298020a00c70dae6b327f06c1cb4166e73785463dccdfef548440a23448b5ad",
+    "/1/audit": "53b3ebee9b38c7ebf355fc43fec7db43bb3c6152448ef25fcac808d0d5217930",
+    "/1/invocations/2": "d8d204903cd418647ac102e6f6efdd63914395a86838fad115ff413043f76d89",
+    "/1/invocations/3": "f39354ab552e95173bc850fe648df8a96f7cafd0bdfceaf35b09849f6f7c668e",
+    "/1/invocations/4": "36bfbeb07c9b5a2301fb54199c3eb7cf8fee86a00baa282843c1c085219e30da",
+    "/1/fixed-context-snapshots/1": "7bb61e3d0540e8b8223cbb7d80430ca452f103f0f3a589213f198378889fc964",
+    "/1/fixed-context-snapshots/2": "d5cdd2e0639d41fa11fb7331da07988fa48ed30fd349d755e274cc46c505f889",
+    "/1/fixed-context-snapshots/3": "6f5f887f1c4e028f8a66ce2741d39fedcc8e85a1cfb699fead8529dc08ec2187",
+    "/1/semantic-searches/1": "bd36546dd8927bd54197c4df8cbd90e0c1d293a59c874332242e7ab682428a97"
+  },
+  "preserved_blob_sha256": {
+    "/1/artifacts/2/versions/1/content": "32d2f07e56bd5b9428c040acbfc5ec26dd7a7b497dce7b0ada4ee284368623ca"
+  },
+  "paired_backup_restore": [
+    {
+      "version": 5,
+      "object_count": 1,
+      "db_sha256": "88597005cc4a7b99459484d834428f49ff1700490cdde326fe52d486faf50caf"
+    },
+    {
+      "version": 6,
+      "object_count": 1,
+      "db_sha256": "3b552ba3f15bcd8f3ce51a0f729581e1c11c3b36007b515ceedb8479501bf915"
+    }
+  ]
+}

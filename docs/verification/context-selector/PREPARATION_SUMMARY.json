@@ -1,0 +1,43 @@
+{
+  "mode": "offline dry-run",
+  "qualified_model_quality": false,
+  "upstream_calls": 0,
+  "spent_usd": "0.00",
+  "approval_at_preparation": false,
+  "rejected_before_packing_fix": 89,
+  "rejected_after_packing_fix": 0,
+  "total_reserved_inputs": 413116,
+  "max_reserved_input": 3357,
+  "output_cap": 700,
+  "estimated_peak_uncached_measured_input_ceiling_usd": "0.2583348",
+  "paid_batch_contract_cap_usd": "0.34",
+  "qualified_cases": {
+    "history": {
+      "cases": 120,
+      "metered_within_cap": 120,
+      "canonical_required": 110,
+      "canonical_presented": 110,
+      "gold_facts": 125,
+      "facts_presented": 125,
+      "total_sources_presented": 935,
+      "total_sources_unread": 1005,
+      "control_states": {
+        "published": 120
+      }
+    },
+    "holdout": {
+      "cases": 40,
+      "metered_within_cap": 40,
+      "canonical_required": 51,
+      "canonical_presented": 51,
+      "gold_facts": 49,
+      "facts_presented": 49,
+      "total_sources_presented": 118,
+      "total_sources_unread": 0,
+      "control_states": {
+        "published": 38,
+        "budget_exceeded": 2
+      }
+    }
+  }
+}

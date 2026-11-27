@@ -1,0 +1,41 @@
+{
+  "version": "context-selector-eval@1",
+  "strategy": "llm_semantic_v1",
+  "packing": "g8-ranked-passages@1",
+  "engineering_commit": "261732e5b68823ca11e1165ab620279c0cdf6829",
+  "datasets": {
+    "history": 120,
+    "holdout": 40
+  },
+  "model": {
+    "name": "deepseek-flash",
+    "temperature": 0,
+    "thinking": "disabled",
+    "response_format": "json_object",
+    "provider_route": "isolated evaluation bridge",
+    "input_limit": 3648,
+    "retained_input_allowance": 512,
+    "output_limit": 700,
+    "generation_limit": 160,
+    "price_usd_cap": "0.34",
+    "peak_usd_uncached_limit": "0.309504"
+  },
+  "final_target_input": {
+    "default": 720,
+    "bounded_passage_probe": 216
+  },
+  "files": {
+    "integration/fixtures/context_selection_holdout/SEALED.json": "039f4ab49d3a9acafd97831d9f4edd8b0497f47139e1d5f9d0d562cffa376de1",
+    "integration/fixtures/context_selection_holdout/public.json": "965ddf34ba6b72b90e3dc781a7781d4f8dac1f3d7f93d8d04bf1a29a03470e73",
+    "integration/fixtures/context_selection_holdout/gold.json": "4ced5c6db7a99b892f05a75155d002db71132e58f337bd00ae6df5f2fbbefa2c",
+    "integration/fixtures/context_selection_holdout/equivalent-spans.json": "5194c0927a8e18ea6603057db12d045c355b90a2d3d5ddd80d03c768c2937958",
+    "integration/fixtures/context_selection_holdout/build.py": "d414efae4745a87cf5459be1fdb5de13ee9aa025761105a517255d94075f8d16",
+    "integration/fixtures/core_c_final_holdout/PUBLIC_SEAL.json": "e457a60d93806916b1614059c35e1346f3f63733dede4b089040d0b0db91f01d",
+    "integration/fixtures/core_c_final_holdout/gold.json": "e7c71b12925ffb22cc1979ed58e7f90986741ee20ada2815f3d12ee6571f05b4",
+    "internal/agentruntime/context_selection_v1.schema.json": "08b3f28ad8025fbc4169d895a0591f2bfeae5746c1a99d1684761d6bfe0d1c1c",
+    "internal/coreb/context_selection_v1.prompt.txt": "c13f45cbaa34bae138f79d7ed66d092ab97467bfc1fde44a4a7426f34341b094",
+    "docs/core/CONTEXT_SELECTOR_EVALUATION_PROTOCOL.md": "40932e4359321ab52e44336abee0dbaa92b34730594e0586f54c1f2ac4183a3e",
+    "integration/context_selection_eval.py": "e50540a818a9108be419d233d1d2eb33b26cfaa928796c06707522ec5af213c1",
+    "integration/context_selection_score.py": "25a43a11cdb462c03805e41925e777d5f5214e0074d20f19259be6a0f00c8624"
+  }
+}
