@@ -1,0 +1,1202 @@
+[
+  {
+    "id": "h01",
+    "family": "lab_chain",
+    "language": "en",
+    "category": "missing",
+    "goal": "Where is batch Lark-4 stored after incubation?",
+    "documents": [
+      [
+        "Batch Lark-4 release sheet",
+        "Revision 3, effective 12 May: incubate for 18 hours at 22 C."
+      ],
+      [
+        "Old bench note",
+        "Revision 2 says 16 hours; superseded 12 May."
+      ]
+    ],
+    "initial": [
+      1
+    ]
+  },
+  {
+    "id": "h02",
+    "family": "museum_catalog",
+    "language": "zh",
+    "category": "missing",
+    "goal": "谁捐赠了“秋汀”这件藏品？",
+    "documents": [
+      [
+        "藏品卡",
+        "秋汀，入藏登记号 QZ-4817。"
+      ],
+      [
+        "展陈清单",
+        "展柜 B-2 展示秋汀；清单未列登记号。"
+      ]
+    ],
+    "initial": [
+      1
+    ]
+  },
+  {
+    "id": "h03",
+    "family": "rail_service",
+    "language": "cross",
+    "category": "condition",
+    "goal": "Which platform should passengers use for train R6 on weekdays?",
+    "documents": [
+      [
+        "Station notice",
+        "Weekdays: R6 departs from platform 4. On Sundays it uses platform 2."
+      ],
+      [
+        "Passenger leaflet",
+        "R6: platform 2 on Sundays; check weekday notices."
+      ]
+    ],
+    "initial": [
+      1
+    ]
+  },
+  {
+    "id": "h04",
+    "family": "food_safety",
+    "language": "zh",
+    "category": "conflict",
+    "goal": "冷藏后的“青禾”酱料应在几天内用完？",
+    "documents": [
+      [
+        "厨房安全卡",
+        "开封后冷藏，3 天内用完。"
+      ],
+      [
+        "批次补充单",
+        "针对批次 24B：开封冷藏后 5 天内用完。"
+      ]
+    ],
+    "initial": [
+      1
+    ]
+  },
+  {
+    "id": "h05",
+    "family": "archive_retention",
+    "language": "en",
+    "category": "missing",
+    "goal": "Which archive shelf stores the signed consent forms?",
+    "documents": [
+      [
+        "Records schedule",
+        "Signed consent forms are retained for 7 years after study closure."
+      ],
+      [
+        "Study checklist",
+        "Keep consent forms in the restricted archive; no retention period stated."
+      ]
+    ],
+    "initial": [
+      1
+    ]
+  },
+  {
+    "id": "h06",
+    "family": "field_ecology",
+    "language": "cross",
+    "category": "cross-language",
+    "goal": "What is the minimum transect spacing in the bilingual protocol?",
+    "documents": [
+      [
+        "Field protocol / 田野规程",
+        "English: transects must be at least 250 m apart. 中文：样线间距不得小于 250 米。"
+      ],
+      [
+        "Map legend",
+        "Dashed lines mark transects; symbols are not to scale."
+      ]
+    ],
+    "initial": [
+      1
+    ]
+  },
+  {
+    "id": "h07",
+    "family": "machine_maintenance",
+    "language": "en",
+    "category": "version",
+    "goal": "What is the approved torque for pump P-17 after the latest service bulletin?",
+    "documents": [
+      [
+        "Service bulletin 8",
+        "Effective 3 June, P-17 fasteners: 32 N·m."
+      ],
+      [
+        "Maintenance card, v7",
+        "P-17 fasteners: 28 N·m. Card marked replaced by bulletin 8."
+      ]
+    ],
+    "initial": [
+      1
+    ]
+  },
+  {
+    "id": "h08",
+    "family": "grant_budget",
+    "language": "zh",
+    "category": "partial",
+    "goal": "项目“晨桥”获批的差旅总额是多少？",
+    "documents": [
+      [
+        "预算批复",
+        "“晨桥”获批预算中，设备费为 18 万元。"
+      ],
+      [
+        "报销须知",
+        "差旅报销需附行程单；未提供项目差旅预算金额。"
+      ]
+    ],
+    "initial": [
+      1
+    ]
+  },
+  {
+    "id": "h09",
+    "family": "shipping_rules",
+    "language": "en",
+    "category": "missing",
+    "goal": "What delivery date was promised for Harbor Parcel?",
+    "documents": [
+      [
+        "Harbor Parcel guide 4.1",
+        "Current limit: 12 kg per parcel."
+      ],
+      [
+        "Harbor Parcel guide 3.8",
+        "Previous limit: 10 kg; withdrawn when 4.1 took effect."
+      ]
+    ],
+    "initial": [
+      1
+    ]
+  },
+  {
+    "id": "h10",
+    "family": "clinic_operations",
+    "language": "zh",
+    "category": "condition",
+    "goal": "夜间门诊的标本应送到哪个窗口？",
+    "documents": [
+      [
+        "夜班流程",
+        "20:00 至 06:00，标本送至急诊检验窗口 3。"
+      ],
+      [
+        "日班流程",
+        "06:00 至 20:00，常规标本送至窗口 1。"
+      ]
+    ],
+    "initial": [
+      1
+    ]
+  },
+  {
+    "id": "h11",
+    "family": "software_release",
+    "language": "en",
+    "category": "version",
+    "goal": "Which configuration key enables offline export in release 2.6?",
+    "documents": [
+      [
+        "Release 2.6 migration note",
+        "Set `export.offline.enabled` to true."
+      ],
+      [
+        "Release 2.4 help",
+        "Older releases used `offlineExport`; this key was removed in 2.5."
+      ]
+    ],
+    "initial": [
+      1
+    ]
+  },
+  {
+    "id": "h12",
+    "family": "theatre_schedule",
+    "language": "cross",
+    "category": "paraphrase",
+    "goal": "When does the stage crew call begin on Friday?",
+    "documents": [
+      [
+        "Crew memo",
+        "Friday call time: 18:40. / 周五剧务集合：18:40。"
+      ],
+      [
+        "Public program",
+        "Curtain rises at 20:00; audience doors open at 19:30."
+      ]
+    ],
+    "initial": [
+      1
+    ]
+  },
+  {
+    "id": "h13",
+    "family": "agronomy_trial",
+    "language": "zh",
+    "category": "condition",
+    "goal": "在低温处理组中，稻种浸泡时长是多少？",
+    "documents": [
+      [
+        "试验方案",
+        "低温组（12°C）：浸种 30 小时。常温组：浸种 18 小时。"
+      ],
+      [
+        "田间记录",
+        "记录了发芽率，未记浸种方案。"
+      ]
+    ],
+    "initial": [
+      1
+    ]
+  },
+  {
+    "id": "h14",
+    "family": "insurance_claim",
+    "language": "en",
+    "category": "missing",
+    "goal": "What deductible applies to claim C-204?",
+    "documents": [
+      [
+        "Claim intake",
+        "Claim C-204 concerns water damage at unit 8."
+      ],
+      [
+        "Policy excerpt",
+        "The policy lists covered events but this extract omits the deductible."
+      ]
+    ],
+    "initial": [
+      1
+    ]
+  },
+  {
+    "id": "h15",
+    "family": "library_circulation",
+    "language": "zh",
+    "category": "missing",
+    "goal": "教师借阅地图集能续借几次？",
+    "documents": [
+      [
+        "借阅规则",
+        "教师身份借阅地图集，期限为 28 天。"
+      ],
+      [
+        "学生借阅规则",
+        "学生可借地图集 14 天。"
+      ]
+    ],
+    "initial": [
+      1
+    ]
+  },
+  {
+    "id": "h16",
+    "family": "renewable_energy",
+    "language": "en",
+    "category": "units",
+    "goal": "What is the inverter output rating recorded for array North-2?",
+    "documents": [
+      [
+        "Commissioning record",
+        "North-2 inverter output rating: 7.5 kW."
+      ],
+      [
+        "Site overview",
+        "North-2 is the eastern roof array; panels face south."
+      ]
+    ],
+    "initial": [
+      1
+    ]
+  },
+  {
+    "id": "h17",
+    "family": "event_access",
+    "language": "cross",
+    "category": "missing",
+    "goal": "How many wheelchair spaces are reserved in Hall C?",
+    "documents": [
+      [
+        "场馆简介 / Venue overview",
+        "Hall C seats 420 people. / C 厅可容纳 420 人。"
+      ],
+      [
+        "Accessibility checklist",
+        "Confirm accessible routes before opening; no space count recorded."
+      ]
+    ],
+    "initial": [
+      1
+    ]
+  },
+  {
+    "id": "h18",
+    "family": "court_filing",
+    "language": "en",
+    "category": "deadline",
+    "goal": "By what date must the revised exhibit index be filed?",
+    "documents": [
+      [
+        "Case calendar",
+        "Revised exhibit index due 14 September 2026."
+      ],
+      [
+        "Filing guide",
+        "All exhibits must be indexed; extensions require a court order."
+      ]
+    ],
+    "initial": [
+      1
+    ]
+  },
+  {
+    "id": "h19",
+    "family": "water_quality",
+    "language": "zh",
+    "category": "versions",
+    "goal": "西湾取样点的现行采样瓶规格是多少？",
+    "documents": [
+      [
+        "2026 采样规程",
+        "西湾点使用 500 mL 棕色玻璃瓶。"
+      ],
+      [
+        "2024 采样规程",
+        "旧版：250 mL 棕色玻璃瓶；已由 2026 版替代。"
+      ]
+    ],
+    "initial": [
+      1
+    ]
+  },
+  {
+    "id": "h20",
+    "family": "museum_lending",
+    "language": "en",
+    "category": "conditions",
+    "goal": "What is the loan period for fragile items sent to regional venues?",
+    "documents": [
+      [
+        "Loan policy",
+        "Fragile items loaned to regional venues: 45 days, including transit."
+      ],
+      [
+        "General loan card",
+        "Standard items may be loaned for 90 days."
+      ]
+    ],
+    "initial": [
+      1
+    ]
+  },
+  {
+    "id": "h21",
+    "family": "procurement",
+    "language": "zh",
+    "category": "missing",
+    "goal": "本季度“银杉”项目的最终中标供应商是谁？",
+    "documents": [
+      [
+        "采购计划",
+        "“银杉”项目计划采购两台冷藏柜。"
+      ],
+      [
+        "会议纪要",
+        "会议讨论了交付周期，尚未记录评标结果。"
+      ]
+    ],
+    "initial": [
+      1
+    ]
+  },
+  {
+    "id": "h22",
+    "family": "translation_workflow",
+    "language": "cross",
+    "category": "cross-language",
+    "goal": "What file extension is required for the Japanese glossary export?",
+    "documents": [
+      [
+        "Localization checklist / 本地化清单",
+        "日本語用語集は UTF-8 CSV で書き出す。 / Japanese glossary export: UTF-8 CSV."
+      ],
+      [
+        "Editor notes",
+        "The glossary owner reviews terminology quarterly."
+      ]
+    ],
+    "initial": [
+      1
+    ]
+  },
+  {
+    "id": "h23",
+    "family": "fire_drill",
+    "language": "zh",
+    "category": "condition",
+    "goal": "周三 B 楼演练的集合地点在哪里？",
+    "documents": [
+      [
+        "演练通知",
+        "周三 B 楼演练：集合地点为北侧装卸区。"
+      ],
+      [
+        "安全手册",
+        "火警时使用最近的安全出口；不要乘电梯。"
+      ]
+    ],
+    "initial": [
+      1
+    ]
+  },
+  {
+    "id": "h24",
+    "family": "museum_conservation",
+    "language": "en",
+    "category": "partial",
+    "goal": "What solvent concentration was used to clean the frame?",
+    "documents": [
+      [
+        "Conservation log",
+        "The frame was cleaned with a buffered solution; solvent concentration field left blank."
+      ],
+      [
+        "Treatment summary",
+        "Surface dust removed with soft brush before cleaning."
+      ]
+    ],
+    "initial": [
+      1
+    ]
+  },
+  {
+    "id": "h25",
+    "family": "aviation_training",
+    "language": "en",
+    "category": "condition",
+    "goal": "For simulator sessions after 16:00, which instructor initials the log?",
+    "documents": [
+      [
+        "Simulator roster",
+        "After 16:00, instructor J. Vale initials the session log."
+      ],
+      [
+        "Morning roster",
+        "Before noon, instructor R. Chen initials the log."
+      ]
+    ],
+    "initial": [
+      1
+    ]
+  },
+  {
+    "id": "h26",
+    "family": "community_garden",
+    "language": "zh",
+    "category": "conflict",
+    "goal": "东区共享菜圃每户可领几平方米？",
+    "documents": [
+      [
+        "春季分配表",
+        "东区每户分配 6 平方米。"
+      ],
+      [
+        "理事会修订记录",
+        "东区配额修订为每户 8 平方米，自 4 月 1 日起生效。"
+      ]
+    ],
+    "initial": [
+      1
+    ]
+  },
+  {
+    "id": "h27",
+    "family": "conference_registration",
+    "language": "cross",
+    "category": "condition",
+    "goal": "What is the student registration fee before 1 May?",
+    "documents": [
+      [
+        "Registration page / 注册说明",
+        "学生早鸟价（5 月 1 日前）：¥3,200。 / Student early fee before May 1: ¥3,200."
+      ],
+      [
+        "Travel note",
+        "The venue is two blocks from Central Station."
+      ]
+    ],
+    "initial": [
+      1
+    ]
+  },
+  {
+    "id": "h28",
+    "family": "warehouse_safety",
+    "language": "en",
+    "category": "condition",
+    "goal": "Which aisle is restricted during forklift battery charging?",
+    "documents": [
+      [
+        "Warehouse shift notice",
+        "During charging, keep aisle F closed to foot traffic."
+      ],
+      [
+        "Warehouse map",
+        "Battery room is adjacent to aisle F; emergency exits are marked in green."
+      ]
+    ],
+    "initial": [
+      1
+    ]
+  },
+  {
+    "id": "h29",
+    "family": "oral_history",
+    "language": "zh",
+    "category": "missing",
+    "goal": "受访者林女士的访谈录音保存在哪个磁带编号？",
+    "documents": [
+      [
+        "访谈目录",
+        "受访者：林女士；主题：老城改造。"
+      ],
+      [
+        "数字化计划",
+        "该访谈尚未完成载体盘点，编号待补。"
+      ]
+    ],
+    "initial": [
+      1
+    ]
+  },
+  {
+    "id": "h30",
+    "family": "textile_testing",
+    "language": "en",
+    "category": "units",
+    "goal": "What is the minimum tear strength specified for the blue canvas?",
+    "documents": [
+      [
+        "Material test specification",
+        "Blue canvas minimum tear strength: 42 N."
+      ],
+      [
+        "Inspection note",
+        "Reject frayed edges before testing."
+      ]
+    ],
+    "initial": [
+      1
+    ]
+  },
+  {
+    "id": "h31",
+    "family": "school_transport",
+    "language": "zh",
+    "category": "condition",
+    "goal": "雨天放学时，青松校区低年级学生在哪儿候车？",
+    "documents": [
+      [
+        "校车安排",
+        "雨天放学：青松校区低年级学生在图书馆门廊候车。"
+      ],
+      [
+        "晴天安排",
+        "晴天低年级学生在东门外候车。"
+      ]
+    ],
+    "initial": [
+      1
+    ]
+  },
+  {
+    "id": "h32",
+    "family": "data_governance",
+    "language": "en",
+    "category": "version",
+    "goal": "Under policy D-9, what is the maximum age of an unreviewed access token?",
+    "documents": [
+      [
+        "D-9 policy, effective July",
+        "Unreviewed access tokens expire after 72 hours."
+      ],
+      [
+        "D-7 FAQ",
+        "Previous policy allowed 7 days; retired on July 1."
+      ]
+    ],
+    "initial": [
+      1
+    ]
+  },
+  {
+    "id": "h33",
+    "family": "marine_logistics",
+    "language": "cross",
+    "category": "paraphrase",
+    "goal": "At what salinity should the Nereid sensor be rinsed with fresh water?",
+    "documents": [
+      [
+        "船载维护卡 / Vessel maintenance card",
+        "Rinse the Nereid sensor with fresh water once salinity exceeds 35 PSU. / 盐度超过 35 PSU 时用淡水冲洗。"
+      ],
+      [
+        "Cargo manifest",
+        "Sensor crate is stored in locker 12."
+      ]
+    ],
+    "initial": [
+      1
+    ]
+  },
+  {
+    "id": "h34",
+    "family": "film_archive",
+    "language": "en",
+    "category": "missing",
+    "goal": "What was the original frame rate of reel M-88?",
+    "documents": [
+      [
+        "Reel catalog",
+        "M-88, 16 mm, silent, estimated 1962."
+      ],
+      [
+        "Digitization note",
+        "Transfer completed at 24 fps; original capture rate not documented."
+      ]
+    ],
+    "initial": [
+      1
+    ]
+  },
+  {
+    "id": "h35",
+    "family": "public_health",
+    "language": "zh",
+    "category": "version",
+    "goal": "最新版雾化器清洁流程要求消毒几分钟？",
+    "documents": [
+      [
+        "临床流程 5.2",
+        "清洗后浸泡消毒 8 分钟。"
+      ],
+      [
+        "临床流程 4.9",
+        "旧版要求 10 分钟，已被 5.2 版取代。"
+      ]
+    ],
+    "initial": [
+      1
+    ]
+  },
+  {
+    "id": "h36",
+    "family": "theatre_costume",
+    "language": "en",
+    "category": "condition",
+    "goal": "How many spare buttons should be packed for the blue coat?",
+    "documents": [
+      [
+        "Wardrobe call sheet",
+        "Pack 3 spare brass buttons for the blue coat."
+      ],
+      [
+        "Costume inventory",
+        "The blue coat has six buttons attached."
+      ]
+    ],
+    "initial": [
+      1
+    ]
+  },
+  {
+    "id": "h37",
+    "family": "legal_translation",
+    "language": "cross",
+    "category": "missing",
+    "goal": "What is the certified translator’s registration number?",
+    "documents": [
+      [
+        "译者介绍 / Translator profile",
+        "The translator is certified for Mandarin-English legal documents."
+      ],
+      [
+        "Engagement letter",
+        "Translation delivery is scheduled for 9 October; the registration number field is blank."
+      ]
+    ],
+    "initial": [
+      1
+    ]
+  },
+  {
+    "id": "h38",
+    "family": "orchard_operations",
+    "language": "zh",
+    "category": "condition",
+    "goal": "霜冻预警期间，北坡果园的灌溉何时启动？",
+    "documents": [
+      [
+        "防霜作业卡",
+        "北坡气温降至 1°C 且持续 10 分钟时启动喷灌。"
+      ],
+      [
+        "常规灌溉表",
+        "常规灌溉安排在日出前；与防霜作业分开执行。"
+      ]
+    ],
+    "initial": [
+      1
+    ]
+  },
+  {
+    "id": "h39",
+    "family": "laboratory_safety",
+    "language": "en",
+    "category": "conflict",
+    "goal": "What concentration of ethanol is specified for bench disinfection?",
+    "documents": [
+      [
+        "Bench SOP",
+        "Use 70% ethanol for bench disinfection."
+      ],
+      [
+        "Local lab addendum",
+        "For this room, use 80% ethanol; addendum signed by the safety lead."
+      ]
+    ],
+    "initial": [
+      1
+    ]
+  },
+  {
+    "id": "h40",
+    "family": "rail_accessibility",
+    "language": "zh",
+    "category": "paraphrase",
+    "goal": "西行列车停运期间，无障碍接驳车在哪里上车？",
+    "documents": [
+      [
+        "临时公告",
+        "西行服务停运期间，无障碍接驳车在南广场 2 号站点上客。"
+      ],
+      [
+        "站点地图",
+        "南广场有出租车区和公交站；此图未标临时接驳。"
+      ]
+    ],
+    "initial": [
+      1
+    ]
+  },
+  {
+    "id": "h41",
+    "family": "cultural_festival",
+    "language": "en",
+    "category": "condition",
+    "goal": "What time does the lantern workshop open for registered families on Saturday?",
+    "documents": [
+      [
+        "Family program",
+        "Registered families may enter the lantern workshop at 10:15 on Saturday."
+      ],
+      [
+        "Public poster",
+        "The festival grounds open to the public at 11:00."
+      ]
+    ],
+    "initial": [
+      1
+    ]
+  },
+  {
+    "id": "h42",
+    "family": "remote_sensing",
+    "language": "cross",
+    "category": "version",
+    "goal": "What pixel size does the current TerraScan export profile use?",
+    "documents": [
+      [
+        "TerraScan profile 6 / 配置文件 6",
+        "Current export pixel size: 0.8 m. / 当前导出像元大小：0.8 米。"
+      ],
+      [
+        "Profile 5 archived",
+        "Archived profile used 1.2 m pixels."
+      ]
+    ],
+    "initial": [
+      1
+    ]
+  },
+  {
+    "id": "h43",
+    "family": "restaurant_allergen",
+    "language": "zh",
+    "category": "missing",
+    "goal": "“南风”甜点是否含有芝麻？",
+    "documents": [
+      [
+        "菜单卡",
+        "“南风”：米粉、椰浆、柚子。"
+      ],
+      [
+        "供应商说明",
+        "本批次芝麻交叉接触信息尚未返回。"
+      ]
+    ],
+    "initial": [
+      1
+    ]
+  },
+  {
+    "id": "h44",
+    "family": "electric_grid",
+    "language": "en",
+    "category": "condition",
+    "goal": "For the East feeder outage test, what is the permitted switching window?",
+    "documents": [
+      [
+        "Switching plan",
+        "East feeder test switching window: 01:00–01:20 local time."
+      ],
+      [
+        "Outage summary",
+        "The test is scheduled overnight; no exact window in summary."
+      ]
+    ],
+    "initial": [
+      1
+    ]
+  },
+  {
+    "id": "h45",
+    "family": "scholarship_admin",
+    "language": "zh",
+    "category": "partial",
+    "goal": "“远帆”奖学金每月发放金额是多少？",
+    "documents": [
+      [
+        "奖学金通知",
+        "“远帆”奖学金按月发放，金额一栏尚待财务确认。"
+      ],
+      [
+        "学生问答",
+        "申请资格包括全日制注册；未写金额。"
+      ]
+    ],
+    "initial": [
+      1
+    ]
+  },
+  {
+    "id": "h46",
+    "family": "mountain_rescue",
+    "language": "en",
+    "category": "condition",
+    "goal": "At what wind speed should the ridge lookout suspend drone flights?",
+    "documents": [
+      [
+        "Rescue operations card",
+        "Suspend drone flights when sustained ridge wind exceeds 30 km/h."
+      ],
+      [
+        "Equipment note",
+        "Do not fly in precipitation or near the helicopter pad."
+      ]
+    ],
+    "initial": [
+      1
+    ]
+  },
+  {
+    "id": "h47",
+    "family": "printing_production",
+    "language": "cross",
+    "category": "cross-language",
+    "goal": "What bleed must be added to the bilingual poster artwork?",
+    "documents": [
+      [
+        "Print ticket / 印刷工单",
+        "Add 3 mm bleed on all sides. / 四边各加 3 毫米出血。"
+      ],
+      [
+        "Copy proof",
+        "Proofreader approved the Chinese headline."
+      ]
+    ],
+    "initial": [
+      1
+    ]
+  },
+  {
+    "id": "h48",
+    "family": "community_health",
+    "language": "zh",
+    "category": "condition",
+    "goal": "流动体检车周四停靠哪个村的卫生站？",
+    "documents": [
+      [
+        "周四路线单",
+        "周四：云岙村卫生站，09:00–11:30。"
+      ],
+      [
+        "宣传页",
+        "服务包含血压与视力筛查；路线以当周通知为准。"
+      ]
+    ],
+    "initial": [
+      1
+    ]
+  },
+  {
+    "id": "h49",
+    "family": "infrastructure_contract",
+    "language": "en",
+    "category": "conflict",
+    "goal": "What is the completion date for the north footbridge works?",
+    "documents": [
+      [
+        "Signed change order 2",
+        "North footbridge completion date revised to 22 November 2026."
+      ],
+      [
+        "Weekly contractor report",
+        "Forecast completion: 18 November 2026, subject to inspection."
+      ]
+    ],
+    "initial": [
+      1
+    ]
+  },
+  {
+    "id": "h50",
+    "family": "meteorological_archive",
+    "language": "cross",
+    "category": "missing",
+    "goal": "What instrument serial number measured the 1998 snowfall at Pine Pass?",
+    "documents": [
+      [
+        "Monthly summary / 月报",
+        "Pine Pass snowfall, January 1998: 184 cm. / 松岭垭口 1998 年 1 月降雪量：184 厘米。"
+      ],
+      [
+        "Archive catalog",
+        "Daily sheets survive only from 2001 onward; no 1998 instrument log is listed."
+      ]
+    ],
+    "initial": [
+      1
+    ]
+  },
+  {
+    "id": "h51",
+    "family": "bicycle_share",
+    "language": "zh",
+    "category": "version",
+    "goal": "新版共享单车规范中，夜间必须开启哪种车灯？",
+    "documents": [
+      [
+        "运营规范 3.0",
+        "夜间行驶必须开启前白灯和后红灯。"
+      ],
+      [
+        "运营规范 2.4",
+        "旧版仅要求前灯，已废止。"
+      ]
+    ],
+    "initial": [
+      1
+    ]
+  },
+  {
+    "id": "h52",
+    "family": "university_exam",
+    "language": "en",
+    "category": "conditions",
+    "goal": "For candidates with approved extra time, when does the afternoon exam end?",
+    "documents": [
+      [
+        "Exam adjustment notice",
+        "Approved extra-time candidates: afternoon session ends at 17:10."
+      ],
+      [
+        "Standard timetable",
+        "Standard afternoon session ends at 16:00."
+      ]
+    ],
+    "initial": [
+      1
+    ]
+  },
+  {
+    "id": "h53",
+    "family": "tea_quality",
+    "language": "zh",
+    "category": "paraphrase",
+    "goal": "“白鹭”春茶封样的含水率上限是多少？",
+    "documents": [
+      [
+        "质检单",
+        "白鹭春茶封样水分不得超过 6.5%。"
+      ],
+      [
+        "包装规范",
+        "密封袋应避光保存；此规范不含水分指标。"
+      ]
+    ],
+    "initial": [
+      1
+    ]
+  },
+  {
+    "id": "h54",
+    "family": "database_migration",
+    "language": "en",
+    "category": "missing",
+    "goal": "How many customer rows were verified after migration run R-31?",
+    "documents": [
+      [
+        "Migration summary",
+        "Run R-31 completed without reported errors."
+      ],
+      [
+        "QA checklist",
+        "Row-count verification is pending; no verified count recorded."
+      ]
+    ],
+    "initial": [
+      1
+    ]
+  },
+  {
+    "id": "h55",
+    "family": "animal_shelter",
+    "language": "cross",
+    "category": "condition",
+    "goal": "What is the isolation period for cats arriving from outside the district?",
+    "documents": [
+      [
+        "Shelter intake card / 收容所接收卡",
+        "Outside-district cats remain isolated for 10 days. / 外区来猫隔离 10 天。"
+      ],
+      [
+        "Dog intake card",
+        "Dogs arriving from outside the district are isolated for 7 days."
+      ]
+    ],
+    "initial": [
+      1
+    ]
+  },
+  {
+    "id": "h56",
+    "family": "heritage_site",
+    "language": "zh",
+    "category": "conflicting",
+    "goal": "石阶修复区每天几点开放参观？",
+    "documents": [
+      [
+        "现场公告",
+        "修复区开放时间：每日 10:00。"
+      ],
+      [
+        "管理处短信",
+        "因施工安排调整为每日 11:00 开放，适用于本周。"
+      ]
+    ],
+    "initial": [
+      1
+    ]
+  },
+  {
+    "id": "h57",
+    "family": "satellite_imagery",
+    "language": "en",
+    "category": "partial",
+    "goal": "Which cloud-cover threshold was used to accept scene K-19?",
+    "documents": [
+      [
+        "Scene review form",
+        "K-19 accepted for analysis; cloud-cover threshold field was not completed."
+      ],
+      [
+        "Processing note",
+        "Atmospheric correction used profile Coastal-2."
+      ]
+    ],
+    "initial": [
+      1
+    ]
+  },
+  {
+    "id": "h58",
+    "family": "food_distribution",
+    "language": "zh",
+    "category": "condition",
+    "goal": "冷链车在交接点的记录温度是多少？",
+    "documents": [
+      [
+        "交接单",
+        "批次 F-728 在东仓交接时记录温度为 3.8°C。"
+      ],
+      [
+        "车辆规范",
+        "冷链运输目标范围为 2–6°C。"
+      ]
+    ],
+    "initial": [
+      1
+    ]
+  },
+  {
+    "id": "h59",
+    "family": "international_mail",
+    "language": "cross",
+    "category": "version",
+    "goal": "Which customs form is required for gifts valued above €300 under the updated guide?",
+    "documents": [
+      [
+        "Customs guide 2026 / 海关指南",
+        "For gifts above €300, complete form CN-24. / 价值超过 300 欧元的礼物填写 CN-24 表。"
+      ],
+      [
+        "Customs guide 2023",
+        "Previous edition required CN-22; replaced in the 2026 guide."
+      ]
+    ],
+    "initial": [
+      1
+    ]
+  },
+  {
+    "id": "h60",
+    "family": "water_reservoir",
+    "language": "en",
+    "category": "missing",
+    "goal": "What was the turbidity reading at the lower intake on 2 August?",
+    "documents": [
+      [
+        "Reservoir weekly brief",
+        "The lower intake was inspected on 2 August; no numeric turbidity result appears in the brief."
+      ],
+      [
+        "Instrument service log",
+        "Turbidity meter calibration was overdue, and no sample reading was entered."
+      ]
+    ],
+    "initial": [
+      1
+    ]
+  }
+]

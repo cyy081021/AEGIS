@@ -9,11 +9,12 @@ type Material={id:ID;name:string};
 type Manifest={id:ID;version:number;digest:string;profile:string};
 type InvocationDetail=CapacityDetail & {input_sha256:string;context_snapshot_id?:ID;context_snapshot_digest?:string;input_evidence:string;effective_messages:{role:string;content:string}[]|null;source_refs:unknown[]};
 
-function Draft({content}:{content:string}) {
+export function DocumentDraft({content}:{content:string}) {
  try {
-  const draft=JSON.parse(content);
-  if(typeof draft.summary==="string" && Array.isArray(draft.citations)){
-   return <><p>{draft.summary}</p><small>引用序号 {draft.citations.join("、")}</small></>;
+  const message=JSON.parse(content);
+  const draft=message?.action==="finish"?message.result:message;
+  if(typeof draft?.summary==="string" && Array.isArray(draft.citations)){
+   return <><p className="document-summary">{draft.summary}</p>{draft.citations.length>0 && <small>引用序号 {draft.citations.join("、")}</small>}</>;
   }
  } catch { /* Older records can contain plain text. */ }
  return <pre>{content}</pre>;
@@ -89,7 +90,7 @@ export function DocumentConversation({profiles,materials}:{profiles:Profile[];ma
    {notice && <p>清单摘要 <code>{notice}</code></p>}
   </div>}
   {data && <div className="stack"><p>会话 #{data.id} · {data.state} · 清单 #{data.manifest_id} v{data.manifest_version}</p>
-   <ol>{data.messages?.map(m=><li key={String(m.seq)}><strong>{m.role==="user"?"提问":"模型草稿"}</strong>{m.role==="assistant"?<Draft content={m.content}/>:<pre>{m.content}</pre>}</li>)}</ol>
+   <ol>{data.messages?.map(m=><li key={String(m.seq)}><strong>{m.role==="user"?"提问":"模型草稿"}</strong>{m.role==="assistant"?<DocumentDraft content={m.content}/>:<pre>{m.content}</pre>}</li>)}</ol>
    {data.invocations?.map(i=><details key={String(i.id)}><summary>模型调用 #{i.id} · {i.state}</summary><p>{i.provider} / {i.model}</p><code>{i.context_digest}</code><InputRecord url={root+"/invocations/"+i.id}/></details>)}
   </div>}
   <form className="stack" onSubmit={e=>{e.preventDefault();void perform(send);}}>

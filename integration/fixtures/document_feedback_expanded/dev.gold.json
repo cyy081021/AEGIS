@@ -1,0 +1,131 @@
+{
+  "dev-ceramic": {
+    "status": "conflicting_sources",
+    "facts": [
+      {
+        "pattern": "63\\s*(minutes|min)",
+        "docs": [
+          1
+        ]
+      },
+      {
+        "pattern": "82\\s*(minutes|min)",
+        "docs": [
+          2
+        ]
+      },
+      {
+        "pattern": "(preliminary|unapproved|neither|not.*approved|no.*approved|unresolved)",
+        "docs": [
+          1,
+          2
+        ]
+      }
+    ]
+  },
+  "dev-binding": {
+    "status": "complete",
+    "facts": [
+      {
+        "pattern": "60\\s*sheets?",
+        "docs": [
+          1
+        ]
+      },
+      {
+        "pattern": "8\\s*(mm|millimet(?:re|er)s?)",
+        "docs": [
+          1
+        ]
+      },
+      {
+        "pattern": "cotton",
+        "docs": [
+          1
+        ]
+      },
+      {
+        "pattern": "72\\s*sheets?",
+        "docs": [
+          2
+        ]
+      },
+      {
+        "pattern": "10\\s*(mm|millimet(?:re|er)s?)",
+        "docs": [
+          2
+        ]
+      },
+      {
+        "pattern": "linen",
+        "docs": [
+          2
+        ]
+      }
+    ]
+  },
+  "dev-garden": {
+    "status": "complete",
+    "facts": [
+      {
+        "pattern": "(低于|＜|<)\\s*12",
+        "docs": [
+          1
+        ]
+      },
+      {
+        "pattern": "北侧温室",
+        "docs": [
+          1
+        ]
+      },
+      {
+        "pattern": "55\\s*%?\\s*(至|到|[-–—~～])\\s*65\\s*%",
+        "docs": [
+          2
+        ]
+      }
+    ]
+  },
+  "dev-carton": {
+    "status": "complete",
+    "facts": [
+      {
+        "pattern": "(14\\s*(毫米|mm)|14\\s*毫米以上)",
+        "docs": [
+          1
+        ]
+      },
+      {
+        "pattern": "(19\\s*(平方厘米|cm²|cm2))",
+        "docs": [
+          1,
+          2
+        ]
+      },
+      {
+        "pattern": "(卡扣|锁舌|锁片|locking tab).{0,8}(脱落|分离|detached)",
+        "docs": [
+          2
+        ]
+      },
+      {
+        "pattern": "(达到|不少于|至少|等于|包含|at least).{0,12}19|19.{0,10}(含|边界)",
+        "docs": [
+          1,
+          2
+        ]
+      }
+    ]
+  },
+  "dev-glaze": {
+    "status": "insufficient_sources",
+    "abstain": true,
+    "facts": []
+  },
+  "dev-minutes": {
+    "status": "insufficient_sources",
+    "abstain": true,
+    "facts": []
+  }
+}

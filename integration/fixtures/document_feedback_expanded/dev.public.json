@@ -1,0 +1,122 @@
+[
+  {
+    "id": "dev-ceramic",
+    "family": "dev-ceramic-drying",
+    "language": "en",
+    "category": "conflict",
+    "goal": "Compare the two reports on the drying time of the large ceramic tray, including whether either figure is approved.",
+    "documents": [
+      [
+        "Trial note",
+        "The large ceramic tray took 63 minutes in the first drying trial; the value is preliminary. The starting humidity was kept at 45 percent."
+      ],
+      [
+        "Independent trial",
+        "The large ceramic tray took 82 minutes with the same starting humidity. Neither result has been approved as a standard."
+      ]
+    ],
+    "initial": [
+      1
+    ]
+  },
+  {
+    "id": "dev-binding",
+    "family": "dev-book-binding",
+    "language": "en",
+    "category": "versions",
+    "goal": "For large bindings, list the 1.1 and 2.0 limits for sheet count and spine thickness, and state when each applies.",
+    "documents": [
+      [
+        "Binder 1.1",
+        "For revision 1.1, the large binding limit is 60 sheets and a spine of at most 8 millimetres. Use this only for cotton stock."
+      ],
+      [
+        "Binder 2.0",
+        "For revision 2.0, the large binding limit is 72 sheets and a spine of at most 10 millimetres. Use this only for linen stock."
+      ]
+    ],
+    "initial": [
+      1
+    ]
+  },
+  {
+    "id": "dev-garden",
+    "family": "dev-display-garden",
+    "language": "zh",
+    "category": "conditional",
+    "goal": "室内展示苗在温度低于多少时需要换位置？搬到哪里？湿度要求是怎样的？",
+    "documents": [
+      [
+        "室内苗布置",
+        "温度低于 12 摄氏度时，将展示苗搬到北侧温室。南侧苗床仅存放浇灌记录。"
+      ],
+      [
+        "展苗维护附录",
+        "北侧温室保持湿度 55% 至 65%，盆底不可积水。"
+      ]
+    ],
+    "initial": [
+      1
+    ]
+  },
+  {
+    "id": "dev-carton",
+    "family": "dev-folded-carton",
+    "language": "cross",
+    "category": "long",
+    "goal": "根据英文装盒规程，给出触发更换的三个条件，并说明哪个条件的阈值包含边界。",
+    "documents": [
+      [
+        "Carton repair conditions",
+        "Replace a carton if the split is longer than 14 mm, or the exposed panel area is at least 19 square centimetres."
+      ],
+      [
+        "Handling supplement",
+        "Always replace a carton if its locking tab is detached. Do not retape a detached tab. The area trigger includes an area of exactly 19 square centimetres."
+      ]
+    ],
+    "initial": [
+      1
+    ]
+  },
+  {
+    "id": "dev-glaze",
+    "family": "dev-glaze-samples",
+    "language": "zh",
+    "category": "missing",
+    "goal": "釉料样品在什么日期通过最终验收？",
+    "documents": [
+      [
+        "釉料样品编号",
+        "釉料样品登记为青灰色，使用耐热样盘。"
+      ],
+      [
+        "待验收记录",
+        "最终验收负责人尚未填写验收日期。"
+      ]
+    ],
+    "initial": [
+      1
+    ]
+  },
+  {
+    "id": "dev-minutes",
+    "family": "dev-reading-room-minutes",
+    "language": "en",
+    "category": "missing",
+    "goal": "Who approved the reading-room desk position in the final decision?",
+    "documents": [
+      [
+        "Draft minutes",
+        "The reading-room desk was proposed near a west window. Approval requires the final decision."
+      ],
+      [
+        "Decision register",
+        "The final decision has not been recorded, and the approver is unknown."
+      ]
+    ],
+    "initial": [
+      1
+    ]
+  }
+]

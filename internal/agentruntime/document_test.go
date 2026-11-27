@@ -2,8 +2,38 @@ package agentruntime
 
 import (
 	"encoding/json"
+	"strings"
 	"testing"
 )
+
+func TestDocumentSummaryUnicodeBoundary(t *testing.T) {
+	model := localModel{model: "fixture"}
+	for _, key := range []string{DocumentReview, DocumentFeedback} {
+		pin, _, _ := ResultContract(key)
+		wire, err := model.PrepareContract(json.RawMessage("[]"), pin, 384, 1, 2)
+		if err != nil || !strings.Contains(string(wire), `"maxLength":500`) || !strings.Contains(string(wire), `"max_tokens":384`) {
+			t.Fatalf("%s calculation units: %s, %v", key, wire, err)
+		}
+		for _, text := range []string{"a", "文", "🙂", "e\u0301"} {
+			summary := strings.Repeat(text, DocumentSummaryLimit/len([]rune(text)))
+			for _, extra := range []string{"", "a"} {
+				body, _ := json.Marshal(map[string]any{
+					"status": "conflicting_sources", "summary": summary + extra, "citations": []int{1, 2},
+				})
+				if key == DocumentFeedback {
+					body, _ = json.Marshal(DocumentStep{Action: "finish", Result: body})
+				}
+				result, err := validateContractResult(pin, string(body), 2)
+				if extra == "" && (err != nil || string(result) != string(body)) {
+					t.Fatalf("%s %q at boundary: %v", key, text, err)
+				}
+				if extra != "" && err == nil {
+					t.Fatalf("%s %q passed beyond boundary", key, text)
+				}
+			}
+		}
+	}
+}
 
 func TestDocumentReviewWireAndResultAgreement(t *testing.T) {
 	doc, _, _ := ResultContract(DocumentReview)

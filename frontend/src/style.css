@@ -175,6 +175,10 @@ pre {
   max-height: 350px;
   overflow: auto;
 }
+.document-summary {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
 details {
   margin: 10px 0;
 }
