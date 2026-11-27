@@ -20,6 +20,7 @@ type dispatchContract struct {
 	pin                 agentruntime.ContractPin
 	payload             []byte
 	expectedTokens      int
+	cloud               *agentruntime.CloudDeployment
 }
 
 // Revalidate both identities and the exact template-rendered tokens after an accepted
@@ -55,10 +56,11 @@ func (s Store) preflight(ctx context.Context, tx *sql.Tx, p pending, input []byt
 	if json.Unmarshal(r, &prior) != nil {
 		return d, "input_changed", nil
 	}
-	if s.Capacity == nil {
+	counter := s.capacityFor(provider)
+	if counter == nil {
 		return d, "counter_unavailable", nil
 	}
-	if s.Capacity.Digest() != prior.ContractSHA256 || (version == 2 && pinned.String != prior.ContractSHA256) {
+	if counter.Digest() != prior.ContractSHA256 || (version == 2 && pinned.String != prior.ContractSHA256) {
 		return d, "deployment_changed", nil
 	}
 	prov, ok := s.Providers[provider].(agentruntime.ContractProvider)
@@ -74,7 +76,13 @@ func (s Store) preflight(ctx context.Context, tx *sql.Tx, p pending, input []byt
 		if !ok || registered != contracts.Result {
 			return d, "unsupported_result_contract", nil
 		}
-		if contracts.Protocol != strictProtocol() {
+		if cloud, ok := agentruntime.CloudInfo(s.Providers[provider]); ok {
+			if contracts.Protocol != cloudProtocol(cloud.Protocol) || !agentruntime.CloudResult(registered.Key) ||
+				prior.CountMode != "cloud_message_bytes@1" {
+				return d, "unsupported_result_contract", nil
+			}
+			d.cloud = &cloud
+		} else if contracts.Protocol != strictProtocol() {
 			if contracts.Protocol != selectorJSONObjectProtocol() || !agentruntime.IsContextSelection(registered.Key) || !prov.SelectionJSONObjectEnabled() {
 				return d, "unsupported_result_contract", nil
 			}
@@ -90,7 +98,7 @@ func (s Store) preflight(ctx context.Context, tx *sql.Tx, p pending, input []byt
 			return d, reason, err
 		}
 	}
-	counted, err := s.Capacity.Check(ctx, input)
+	counted, err := counter.Check(ctx, input)
 	if errors.Is(err, modelcapacity.ErrBudgetExceeded) {
 		return d, "budget_exceeded", nil
 	}
@@ -98,7 +106,8 @@ func (s Store) preflight(ctx context.Context, tx *sql.Tx, p pending, input []byt
 		return d, "counter_unavailable", nil
 	}
 	if counted.MessagesSHA256 != prior.MessagesSHA256 || counted.RenderedSHA256 != prior.RenderedSHA256 ||
-		counted.TokenIDsSHA256 != prior.TokenIDsSHA256 || counted.InputTokens != prior.InputTokens {
+		counted.TokenIDsSHA256 != prior.TokenIDsSHA256 || counted.InputTokens != prior.InputTokens ||
+		counted.InputBytes != prior.InputBytes {
 		return d, "input_changed", nil
 	}
 	var payload []byte

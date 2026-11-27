@@ -1,15 +1,17 @@
 import {useEffect,useState} from "react";
 import {Panel,useRead,useWorkbench} from "./shared";
 
-import {CapacityView, type CapacityDetail} from "./InvocationCapacity";
+import {CapacityView, ProviderDispatchView, type CapacityDetail, type ProviderDispatch} from "./InvocationCapacity";
 
 type ID=number|string;
 type Profile={profile:string;version:number};
 type Material={id:ID;name:string};
 type Manifest={id:ID;version:number;digest:string;profile:string};
-type InvocationDetail=CapacityDetail & {input_sha256:string;context_snapshot_id?:ID;context_snapshot_digest?:string;input_evidence:string;effective_messages:{role:string;content:string}[]|null;source_refs?:{citation_index?:number;role?:string;version?:ID;output?:{execution_id:ID;role:string;ordinal:number}}[]};
+type InvocationDetail=CapacityDetail & {input_sha256:string;context_snapshot_id?:ID;context_snapshot_digest?:string;input_evidence:string;effective_messages:{role:string;content:string}[]|null;provider_dispatch?:ProviderDispatch;source_refs?:{citation_index?:number;role?:string;version?:ID;output?:{execution_id:ID;role:string;ordinal:number}}[]};
 
 const documentStatuses:Record<string,string>={complete:"完整回答",partial:"部分回答",insufficient_sources:"资料不足",conflicting_sources:"资料冲突"};
+const invocationStates:Record<string,string>={running:"运行中",accepted:"已接收",sending:"派发中",pending:"等待中",completed:"已完成",failed:"失败",cancelled:"已取消",expired:"已过期",unknown:"未知"};
+const stateLabel=(state?:string)=>state?invocationStates[state]??state:"未知";
 
 export function DocumentDraft({content}:{content:string}) {
  try {
@@ -45,13 +47,14 @@ function InputRecord({url}:{url:string}){
  const read=useRead<InvocationDetail>(open?url:null,"private");
  return <div><button type="button" onClick={()=>setOpen(!open)}>{open?"收起实际输入":"查看调用输入"}</button>
   {open && read.data && <><p>输入 SHA-256 <code>{read.data.input_sha256}</code></p>
-  <p>调用证据 · {({"prepared":"已准备","dispatch_checkpoint":"已登记派发","response_recorded":"已记录模型响应"} as Record<string,string>)[read.data.input_evidence]??read.data.input_evidence}</p>
+  <p>调用证据 · {({"prepared":"已准备","dispatch_checkpoint":"已登记派发","response_recorded":"已记录模型响应","expired":"已过期","unknown":"未知"} as Record<string,string>)[read.data.input_evidence]??read.data.input_evidence??"未知"}</p>
   {read.data.context_snapshot_id && <p>固定来源快照 #{read.data.context_snapshot_id} · <code>{read.data.context_snapshot_digest}</code></p>}
   {read.data.capacity_status && <><CapacityView record={read.data}/><button type="button" onClick={()=>navigate("context",{invocation:url.split("/").at(-1)??""})}>在上下文检查器中查看</button></>}
   {read.data.source_refs?.filter(ref=>ref.output).map(ref=><p key={ref.citation_index}>
     引用 {ref.citation_index} · 执行 #{ref.output?.execution_id} · {ref.output?.role}[{ref.output?.ordinal}] · 制品版本 {ref.version}
   </p>)}
   {read.data.effective_messages===null && <p role="alert">调用记录中的消息未能解析。</p>}
+  <ProviderDispatchView dispatch={read.data.provider_dispatch}/>
   {read.data.effective_messages?.map((m,i)=><details key={i}><summary>{m.role}</summary><pre>{m.content}</pre></details>)}</>}
   {open && read.error && <p role="alert">{read.error}</p>}</div>;
 }
@@ -99,7 +102,7 @@ export function DocumentConversation({profiles,materials}:{profiles:Profile[];ma
  }
  return <Panel title="固定来源文档会话">
   {!id && <div className="stack">
-   {!!recent.data?.items.length && <details><summary>我的会话</summary><ul>{recent.data.items.map(c=><li key={String(c.id)}><button onClick={()=>navigate(page,{conversation:String(c.id)})}>会话 #{c.id} · {c.state}</button></li>)}</ul></details>}
+   {!!recent.data?.items.length && <details><summary>我的会话</summary><ul>{recent.data.items.map(c=><li key={String(c.id)}><button onClick={()=>navigate(page,{conversation:String(c.id)})}>会话 #{c.id} · {stateLabel(c.state)}</button></li>)}</ul></details>}
    {!!catalog.data?.items.length && <label>使用已发布清单<select value={catalog.data.items.some(m=>String(m.id)===manifest)?manifest:""} onChange={e=>{const m=catalog.data?.items.find(x=>String(x.id)===e.target.value);if(m){setManifest(String(m.id));setVersion(String(m.version));}}}><option value="">选择实例</option>{catalog.data.items.map(m=><option key={String(m.id)} value={String(m.id)}>{m.profile} v{m.version} · #{m.id}</option>)}</select></label>}
    {role==="owner" && <div className="grid2"><label>实例配置<select value={profile} onChange={e=>setProfile(e.target.value)}>{profiles.map(p=><option key={p.profile} value={p.profile}>{p.profile} v{p.version}</option>)}</select></label>
    <button disabled={busy||!profiles.length} onClick={()=>perform(async()=>{
@@ -111,9 +114,9 @@ export function DocumentConversation({profiles,materials}:{profiles:Profile[];ma
     <label>清单版本<input type="number" min={1} value={version} onChange={e=>setVersion(e.target.value)}/></label></div>
    {notice && <p>清单摘要 <code>{notice}</code></p>}
   </div>}
-  {data && <div className="stack"><p>会话 #{data.id} · {data.state} · 清单 #{data.manifest_id} v{data.manifest_version}</p>
+  {data && <div className="stack"><p>会话 #{data.id} · {stateLabel(data.state)} · 清单 #{data.manifest_id} v{data.manifest_version}</p>
    <ol>{data.messages?.map(m=><li key={String(m.seq)}><strong>{m.role==="user"?"提问":"模型草稿"}</strong>{m.role==="assistant"?<DocumentDraft content={m.content}/>:<pre>{m.content}</pre>}</li>)}</ol>
-   {data.invocations?.map(i=><details key={String(i.id)}><summary>模型调用 #{i.id} · {i.state}</summary><p>{i.provider} / {i.model}</p><code>{i.context_digest}</code><InputRecord url={root+"/invocations/"+i.id}/></details>)}
+   {data.invocations?.map(i=><details key={String(i.id)}><summary>模型调用 #{i.id} · {stateLabel(i.state)}</summary><p>{i.provider} / {i.model}</p><code>{i.context_digest}</code><InputRecord url={root+"/invocations/"+i.id}/></details>)}
   </div>}
   <form className="stack" onSubmit={e=>{e.preventDefault();void perform(send);}}>
    <label>来源方式<select value={sourceMode} onChange={e=>setSourceMode(e.target.value)}><option value="material">固定材料全文</option><option value="snapshot">固定摘录快照</option></select></label>

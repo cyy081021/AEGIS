@@ -7,15 +7,17 @@ import (
 	"net/http"
 	"slices"
 
+	"github.com/cyy081021/AEGIS/internal/agentruntime"
 	"github.com/cyy081021/AEGIS/internal/bootstrap"
 	"github.com/cyy081021/AEGIS/internal/platform"
 )
 
 // Deployment contains public switches captured after startup validation. It carries no credentials or locations.
 type Deployment struct {
-	AutomaticJobs bool
-	LocalModel    bool
-	LocalVerifier bool
+	AutomaticJobs  bool
+	LocalModel     bool
+	LocalVerifier  bool
+	CloudProviders []agentruntime.ProviderStatus
 }
 
 func noQuery(r *http.Request) error {

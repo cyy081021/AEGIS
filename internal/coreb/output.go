@@ -15,6 +15,9 @@ import (
 // recordResponse is called only after the post-dispatch actor, grant and
 // imported-history checks. Manifest, draft, terminal state and audit commit together.
 func (s Store) recordResponse(ctx context.Context, tx *sql.Tx, p pending, reply agentruntime.ContractReply) (bool, error) {
+	if err := recordCloudResponse(ctx, tx, p, reply.Cloud); err != nil {
+		return false, err
+	}
 	var inline any
 	var digest []byte
 	var key *string

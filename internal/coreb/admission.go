@@ -7,6 +7,7 @@ import (
 	"errors"
 	"unicode/utf8"
 
+	"github.com/cyy081021/AEGIS/internal/agentruntime"
 	"github.com/cyy081021/AEGIS/internal/contextmanager"
 	"github.com/cyy081021/AEGIS/internal/modelcapacity"
 	"github.com/cyy081021/AEGIS/internal/platform"
@@ -138,6 +139,7 @@ func (s Store) prepareTurn(ctx context.Context, tx *sql.Tx, p, conv, seq int64, 
 		}
 		return result, nil
 	}
+	counter := s.capacityFor(b.Provider)
 	h, err := s.selectHistory(ctx, tx, p, conv, seq, b)
 	if err != nil {
 		return result, err
@@ -176,12 +178,12 @@ func (s Store) prepareTurn(ctx context.Context, tx *sql.Tx, p, conv, seq int64, 
 			return result, nil
 		}
 		result.status = "prepared"
-		if s.Capacity == nil {
+		if counter == nil {
 			result.status = "counter_unavailable"
-		} else if s.Capacity.Digest() != m.CapacitySHA {
+		} else if counter.Digest() != m.CapacitySHA {
 			result.status = "deployment_changed"
 		} else {
-			r, err := s.Capacity.Check(ctx, result.messages)
+			r, err := counter.Check(ctx, result.messages)
 			if ctx.Err() != nil {
 				return result, ctx.Err()
 			}
@@ -212,7 +214,13 @@ func (s Store) prepareTurn(ctx context.Context, tx *sql.Tx, p, conv, seq int64, 
 	if err != nil {
 		return v, err
 	}
-	v.history, err = s.compareHistory(ctx, tx, p, conv, seq, b, h, v)
+	historyInput := v
+	if agentruntime.IsCloudProvider(b.Provider) {
+		// The existing comparison reports native token counts only.
+		s.Capacity = nil
+		historyInput.capacity = nil
+	}
+	v.history, err = s.compareHistory(ctx, tx, p, conv, seq, b, h, historyInput)
 	return v, err
 }
 

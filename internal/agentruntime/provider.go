@@ -100,6 +100,7 @@ type localModel struct {
 	endpoint, model    string
 	client             *http.Client
 	capacity           *modelcapacity.Counter
+	cloud              *cloudConnection
 	selectorJSONObject bool
 }
 
@@ -134,6 +135,9 @@ func (p *localModel) PrepareArchive(messages json.RawMessage, count, reserve int
 		"response_format": map[string]any{"type": "json_schema", "json_schema": map[string]any{"name": "archive_draft", "strict": true, "schema": schema}}})
 }
 func (p *localModel) Invoke(ctx context.Context, messages []Message, count int) (Draft, error) {
+	if p.cloud != nil {
+		return Draft{}, errProviderInputRejected
+	}
 	raw, err := json.Marshal(messages)
 	if err != nil {
 		return Draft{}, err

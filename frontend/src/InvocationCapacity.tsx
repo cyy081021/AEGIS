@@ -8,16 +8,22 @@ type Choice = {
   representation: string; original_range?: Span; retained_range?: Span; status: string;
 };
 type Report = {
-  count_mode: string; context_window: number; available_input_tokens: number; input_tokens: number;
-  output_reserve: number; safety_margin: number; remaining_tokens: number; template_boundary_tokens: number;
+  count_mode: string; context_window?: number; available_input_tokens?: number; input_tokens?: number;
+  output_reserve?: number; safety_margin?: number; remaining_tokens?: number; template_boundary_tokens?: number;
   model: string; tokenizer_ref: string; template_sha256: string;
-  segments: {index: number; role: string; bytes: number; standalone_content_tokens: number}[];
+  input_bytes?: number; max_input_bytes?: number;
+  segments?: {index: number; role: string; bytes: number; standalone_content_tokens: number}[];
 };
 export type CapacityDetail = LifecycleDetail & {
   capacity?: Report; capacity_status?: string; provider_prompt_tokens?: number | null; budget_plan?: Choice[];
 };
+type ProviderUsage = {input_tokens?:number|null;output_tokens?:number|null;reasoning_tokens?:number|null;cache_hit_input_tokens?:number|null;cache_write_input_tokens?:number|null;uncached_input_tokens?:number|null}|null;
+type ProviderReceipt = {stage:string;http_status?:number;request_id?:string;response_model?:string;usage_status:string;usage:ProviderUsage;credential_redacted?:boolean};
+export type ProviderDispatch = {deployment:{provider:string;model:string;protocol:string;reasoning_effort?:string;max_input_bytes:number;provider_max_generation_tokens:number;timeout_seconds:number};request_sha256:string;receipt?:ProviderReceipt|null;request_body_utf8:string};
+const tokenValue=(n?:number|null)=>n==null||n===0?"未报告":`${n} tokens`;
+const usageValue=(n?:number|null)=>n==null?"未报告":`${n} tokens`;
 const span = (s?: Span) => s ? `[${s.start}, ${s.end})` : "—";
-const statusNames: Record<string,string> = {prepared:"已计数",verified:"派发前已核对",budget_exceeded:"必要资料超出预算",
+const statusNames: Record<string,string> = {prepared:"已计数",verified:"派发前已核对",budget_exceeded:"必要资料超出预算",expired:"已过期",
   profile_byte_limit:"已超出 Profile 字节限额",counter_unavailable:"计数器不可用",deployment_changed:"部署已变更",input_changed:"输入已变更",unsupported_result_contract:"部署不支持结果契约"};
 
 export function CapacityView({record}:{record:CapacityDetail}) {
@@ -25,19 +31,24 @@ export function CapacityView({record}:{record:CapacityDetail}) {
   if (!record.capacity_status && !c) return <p>这次调用没有保存 Token 容量记录。</p>;
   return <section aria-label="调用预算">
     <h3>调用预算</h3>
-    <p>{statusNames[record.capacity_status??""]??record.capacity_status}</p>
+    <p>{statusNames[record.capacity_status??""]??record.capacity_status??"状态未知"}</p>
     {c && <>
-      <dl><dt>部署模型</dt><dd>{c.model}</dd>
-        <dt>部署窗口</dt><dd>{c.context_window} tokens</dd>
-        <dt>可用输入</dt><dd>{c.available_input_tokens} tokens</dd>
-        <dt>{c.count_mode==="exact"?"实际输入精确计数":"输入估算"}</dt><dd>{c.input_tokens} tokens</dd>
-        <dt>模板和词元边界开销</dt><dd>{c.template_boundary_tokens} tokens</dd>
-        <dt>输出预留 / 安全余量</dt><dd>{c.output_reserve} / {c.safety_margin} tokens</dd>
-        <dt>余下输入空间</dt><dd>{c.remaining_tokens} tokens</dd>
-        <dt>Provider 报告输入</dt><dd>{record.provider_prompt_tokens==null?"未报告":`${record.provider_prompt_tokens} tokens`}</dd>
-      </dl>
-      <details><summary>分词器、模板及分段计数</summary><p><code>{c.tokenizer_ref}</code></p><p>模板 SHA-256 <code>{c.template_sha256}</code></p>
-        <ol>{c.segments.map(s=><li key={s.index}>{s.role} · {s.bytes} 字节 · 单独计数 {s.standalone_content_tokens} tokens</li>)}</ol></details>
+      {c.count_mode==="cloud_message_bytes@1" ? <dl>
+        <dt>部署模型</dt><dd>{c.model}</dd>
+        <dt>输入字节核算</dt><dd>{c.input_bytes==null?"未报告":`${c.input_bytes} 字节`}</dd>
+        <dt>最大输入字节</dt><dd>{c.max_input_bytes==null?"未报告":`${c.max_input_bytes} 字节`}</dd>
+      </dl> : <dl><dt>部署模型</dt><dd>{c.model}</dd>
+        <dt>部署窗口</dt><dd>{tokenValue(c.context_window)}</dd>
+        <dt>可用输入</dt><dd>{tokenValue(c.available_input_tokens)}</dd>
+        <dt>{c.count_mode==="exact"?"实际输入精确计数":"输入估算"}</dt><dd>{tokenValue(c.input_tokens)}</dd>
+        <dt>模板和词元边界开销</dt><dd>{tokenValue(c.template_boundary_tokens)}</dd>
+        <dt>输出预留 / 安全余量</dt><dd>{tokenValue(c.output_reserve)} / {tokenValue(c.safety_margin)}</dd>
+        <dt>余下输入空间</dt><dd>{tokenValue(c.remaining_tokens)}</dd>
+        <dt>Provider 报告输入</dt><dd>{usageValue(record.provider_prompt_tokens)}</dd>
+      </dl>}
+      {c.count_mode!=="cloud_message_bytes@1" && <details><summary>分词器、模板及分段计数</summary><p><code>{c.tokenizer_ref}</code></p><p>模板 SHA-256 <code>{c.template_sha256}</code></p>
+        <ol>{c.segments?.map(s=><li key={s.index}>{s.role} · {s.bytes} 字节 · 单独计数 {tokenValue(s.standalone_content_tokens)}</li>)}</ol></details>
+      }
     </>}
     {record.budget_plan?.length ? <details open><summary>来源预算明细</summary>
       <ul>{record.budget_plan.map(s=><li key={s.snapshot_ordinal}>
@@ -48,17 +59,40 @@ export function CapacityView({record}:{record:CapacityDetail}) {
   </section>;
 }
 
+export function ProviderDispatchView({dispatch}:{dispatch?:ProviderDispatch}) {
+  if(!dispatch)return null;
+  const d=dispatch.deployment,r=dispatch.receipt;
+  return <section aria-label="Provider 派发记录">
+    <h4>Provider 派发记录</h4>
+    <dl><dt>部署</dt><dd>{d.provider} / {d.model} · {d.protocol}</dd>
+      {d.reasoning_effort && <><dt>推理强度</dt><dd>{d.reasoning_effort}</dd></>}
+      <dt>输入上限</dt><dd>{d.max_input_bytes} 字节</dd><dt>最大生成</dt><dd>{d.provider_max_generation_tokens} tokens</dd>
+      <dt>超时</dt><dd>{d.timeout_seconds} 秒</dd><dt>请求 SHA-256</dt><dd><code>{dispatch.request_sha256}</code></dd>
+    </dl>
+    {r ? <><p>响应阶段：{r.stage||"未知"} · 用量状态：{r.usage_status||"未知"}{r.credential_redacted?" · 凭证字段已脱敏":""}</p>
+      <dl>{r.http_status!=null&&<><dt>HTTP 状态</dt><dd>{r.http_status}</dd></>}
+        {r.request_id&&<><dt>请求编号</dt><dd><code>{r.request_id}</code></dd></>}
+        {r.response_model&&<><dt>响应模型</dt><dd>{r.response_model}</dd></>}
+      </dl>
+      {r.usage && <dl><dt>输入</dt><dd>{usageValue(r.usage.input_tokens)}</dd><dt>输出</dt><dd>{usageValue(r.usage.output_tokens)}</dd>
+        <dt>推理</dt><dd>{usageValue(r.usage.reasoning_tokens)}</dd><dt>缓存命中输入</dt><dd>{usageValue(r.usage.cache_hit_input_tokens)}</dd>
+        <dt>缓存写入输入</dt><dd>{usageValue(r.usage.cache_write_input_tokens)}</dd><dt>未缓存输入</dt><dd>{usageValue(r.usage.uncached_input_tokens)}</dd></dl>}
+    </> : <p>尚无 Provider 响应回执。</p>}
+    <details><summary>查看派发请求体</summary><pre>{dispatch.request_body_utf8}</pre></details>
+  </section>;
+}
+
 export function InvocationInspector() {
   const {project,params,navigate}=useWorkbench();
   const id=params.get("invocation")??"";
   const [input,setInput]=useState(id);
-  const record=useRead<CapacityDetail & {input_sha256:string;input_evidence:string}>(/^\d+$/.test(id)&&project?`/projects/${project}/invocations/${id}`:null,"private");
+  const record=useRead<CapacityDetail & {input_sha256:string;input_evidence:string;provider_dispatch?:ProviderDispatch}>(/^\d+$/.test(id)&&project?`/projects/${project}/invocations/${id}`:null,"private");
   return <Panel title="模型调用输入">
     <form className="row" onSubmit={e=>{e.preventDefault();if (/^\d+$/.test(input)) navigate("context",{invocation:input});}}>
       <label>模型调用编号<input inputMode="numeric" required pattern="[0-9]+" value={input} onChange={e=>setInput(e.target.value)}/></label>
       <button>查看输入预算</button>
     </form>
     {record.error && <p role="alert">{record.error}</p>}
-    {record.data && <><p>调用 #{id} · 输入 SHA-256 <code>{record.data.input_sha256}</code></p><CapacityView record={record.data}/></>}
+    {record.data && <><p>调用 #{id} · 输入 SHA-256 <code>{record.data.input_sha256}</code></p><CapacityView record={record.data}/><ProviderDispatchView dispatch={record.data.provider_dispatch}/></>}
   </Panel>;
 }

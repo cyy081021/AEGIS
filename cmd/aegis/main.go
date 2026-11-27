@@ -64,13 +64,23 @@ func run() error {
 	ctx, cancel := context.WithTimeout(context.Background(), startupLimit)
 	defer cancel()
 	if os.Args[1] == "init" || os.Args[1] == "migrate" {
-		return bootstrap.InitWith(ctx, db, coreb.EnsureContextSelectionTx)
+		return bootstrap.InitWith(ctx, db, func(ctx context.Context, tx *sql.Tx) error {
+			if err := coreb.EnsureContextSelectionTx(ctx, tx); err != nil {
+				return err
+			}
+			return coreb.EnsureProviderLedgerTx(ctx, tx)
+		})
 	}
 	if err = bootstrap.Check(ctx, db); err != nil {
 		return fmt.Errorf("check schema (run migrate): %w", err)
 	}
 	if err = coreb.CheckContextSelection(ctx, db); err != nil {
 		return fmt.Errorf("check conversation extension schema (run migrate): %w", err)
+	}
+	if os.Args[1] == "serve" && os.Getenv("AEGIS_CLOUD_PROVIDER_FILE") != "" {
+		if err = coreb.CheckProviderLedger(ctx, db); err != nil {
+			return err
+		}
 	}
 	maxBlob, err := quota("AEGIS_BLOB_MAX_BYTES", 128<<20, 1)
 	if err != nil {
@@ -152,6 +162,9 @@ func run() error {
 	if err != nil {
 		return err
 	}
+	if err = agentruntime.ConfigureCloud(providers, os.Getenv("AEGIS_CLOUD_PROVIDER_FILE"), os.Getenv); err != nil {
+		return err
+	}
 	if selectionProtocol := os.Getenv("AEGIS_SELECTOR_PROVIDER_PROTOCOL"); selectionProtocol != "" {
 		if os.Getenv("AEGIS_MODEL_CAPACITY_FILE") == "" {
 			return fmt.Errorf("AEGIS_SELECTOR_PROVIDER_PROTOCOL requires AEGIS_MODEL_CAPACITY_FILE")
@@ -177,7 +190,7 @@ func run() error {
 		return err
 	}
 	defer archive.Close()
-	options := server.Deployment{AutomaticJobs: workers > 0, LocalModel: providers["local"] != nil, LocalVerifier: runner != nil}
+	options := server.Deployment{AutomaticJobs: workers > 0, LocalModel: providers["local"] != nil, LocalVerifier: runner != nil, CloudProviders: agentruntime.CloudStatuses(providers)}
 	api := server.New(catalog.Store{DB: db}, workflow.Store{DB: db}, func(ctx context.Context, p, a int64) ([]platform.Event, error) { return platform.Events(ctx, db, p, a) }, ids, db, manager, blobs, archive, options, coreBStore)
 	srv := http.Server{Addr: addr, Handler: api, ReadHeaderTimeout: 5 * time.Second, ReadTimeout: 15 * time.Second, WriteTimeout: 25 * time.Second, IdleTimeout: 30 * time.Second, MaxHeaderBytes: 32 << 10}
 	listener, err := net.Listen("tcp", addr)

@@ -249,6 +249,18 @@ func registerConversationLedger(add routeAdder, db *sql.DB) {
 				out["provider_outcome"] = outcome
 			}
 		}
+		if provider == "openai" || provider == "deepseek" {
+			var deployment, requestBody, receipt []byte
+			var digest string
+			err := tx.QueryRowContext(ctx, `SELECT deployment,request_body,request_sha256,receipt FROM coreb_provider_dispatches
+				WHERE project_id=$1 AND invocation_id=$2`, p, id).Scan(&deployment, &requestBody, &digest, &receipt)
+			if err == nil {
+				out["provider_dispatch"] = map[string]any{"contract_version": 1, "deployment": json.RawMessage(deployment),
+					"request_sha256": digest, "request_body_utf8": string(requestBody), "receipt": json.RawMessage(receipt)}
+			} else if !errors.Is(err, sql.ErrNoRows) {
+				return nil, err
+			}
+		}
 		if err = describeLifecycleOutput(ctx, tx, p, id, out); err != nil {
 			return nil, err
 		}

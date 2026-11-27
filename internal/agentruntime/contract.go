@@ -9,7 +9,9 @@ import (
 	"fmt"
 	"io"
 	"net/http"
+	"net/http/httptrace"
 	"strings"
+	"sync/atomic"
 	"unicode/utf8"
 )
 
@@ -69,6 +71,7 @@ type ContractReply struct {
 	Draft               json.RawMessage
 	PromptTokens        *int
 	SelectionValidation *SelectionProtocolValidation
+	Cloud               *CloudReceipt
 }
 
 type SelectionProtocolValidation struct {
@@ -92,8 +95,14 @@ type ContractProvider interface {
 
 func (p *localModel) PrepareContract(messages json.RawMessage, pin ContractPin, reserve int, invocation int64, count int) ([]byte, error) {
 	expected, schema, ok := ResultContract(pin.Key)
-	if !ok || expected != pin || reserve <= 0 || !json.Valid(messages) || invocation <= 0 || !validSourceCount(pin, count) {
+	if !ok || expected != pin || (reserve <= 0 && p.cloud == nil) || !json.Valid(messages) || invocation <= 0 || !validSourceCount(pin, count) {
 		return nil, errOutput
+	}
+	if p.cloud != nil {
+		if p.cloud.key == "" || bytes.Contains(messages, []byte(p.cloud.key)) {
+			return nil, errProviderInputRejected
+		}
+		return p.cloud.payload(messages, pin)
 	}
 	// Tighten the grammar for this turn. The pinned business schema remains immutable;
 	// decoding and the independent post-receipt validator both enforce citation bounds.
@@ -152,18 +161,49 @@ func (p *localModel) exchange(ctx context.Context, invocation int64, payload []b
 	if jsonObject {
 		r.SelectionValidation = &SelectionProtocolValidation{Status: "not_checked"}
 	}
+	var connection atomic.Bool
+	if p.cloud != nil {
+		r.Cloud = &CloudReceipt{Stage: "before_send", UsageState: "missing"}
+		ctx = httptrace.WithClientTrace(ctx, &httptrace.ClientTrace{GotConn: func(httptrace.GotConnInfo) { connection.Store(true) }})
+	}
 	req, err := http.NewRequestWithContext(ctx, http.MethodPost, p.endpoint, bytes.NewReader(payload))
 	if err != nil {
 		return r, err
 	}
 	req.Header.Set("Content-Type", "application/json")
-	req.Header.Set("X-AEGIS-Invocation-ID", fmt.Sprint(invocation))
+	if p.cloud == nil {
+		req.Header.Set("X-AEGIS-Invocation-ID", fmt.Sprint(invocation))
+	} else {
+		// A generation body is single-use, including HTTP/2 transport retries.
+		req.GetBody = nil
+		req.Header.Set("Authorization", "Bearer "+p.cloud.key)
+	}
 	resp, err := p.client.Do(req)
 	if err != nil {
+		if r.Cloud != nil {
+			if !connection.Load() {
+				r.Receipt = "input_rejected"
+				return r, errProviderInputRejected
+			}
+			r.Cloud.Stage, r.Receipt = "receipt_unknown", "transport_unknown"
+			var timeout interface{ Timeout() bool }
+			if !errors.Is(err, context.DeadlineExceeded) && (!errors.As(err, &timeout) || !timeout.Timeout()) {
+				return r, errTransportUnknown
+			}
+		}
 		return r, err
 	}
 	defer resp.Body.Close()
-	if outcome := providerOutcome(resp.StatusCode, resp.Header); outcome != "" {
+	if r.Cloud != nil {
+		r.Cloud.Stage, r.Cloud.HTTPStatus = "response_headers", resp.StatusCode
+		for _, name := range []string{"x-request-id", "x-ds-trace-id"} {
+			if value := resp.Header.Get(name); safeReceiptID.MatchString(value) && !strings.Contains(value, p.cloud.key) {
+				r.Cloud.RequestID = value
+				break
+			}
+		}
+	}
+	if outcome := providerOutcome(resp.StatusCode, resp.Header); r.Cloud == nil && outcome != "" {
 		if r.SelectionValidation != nil {
 			r.SelectionValidation.HTTPStatus = resp.StatusCode
 		}
@@ -176,7 +216,7 @@ func (p *localModel) exchange(ctx context.Context, invocation int64, payload []b
 	if r.SelectionValidation != nil {
 		r.SelectionValidation.HTTPStatus = resp.StatusCode
 	}
-	if resp.StatusCode != http.StatusOK && !jsonObject {
+	if resp.StatusCode != http.StatusOK && !jsonObject && p.cloud == nil {
 		return r, fmt.Errorf("%w: provider HTTP status %d", errService, resp.StatusCode)
 	}
 	limit := int64(InlineResponseBytes)
@@ -184,6 +224,14 @@ func (p *localModel) exchange(ctx context.Context, invocation int64, payload []b
 		limit = min(MaxResponseBytes, max(limit, configured[0]))
 	}
 	body, err := io.ReadAll(io.LimitReader(resp.Body, limit+1))
+	if r.Cloud != nil && err == nil && int64(len(body)) <= limit {
+		// Preserve the provider body except for any credential reflected by the upstream.
+		if bytes.Contains(body, []byte(p.cloud.key)) {
+			r.Cloud.CredentialRedacted = true
+			body = bytes.ReplaceAll(body, []byte(p.cloud.key), []byte("[redacted]"))
+		}
+		r.Cloud.Stage = "response_received"
+	}
 	r.BytesSeen = int64(len(body))
 	if resp.StatusCode != http.StatusOK {
 		switch {
@@ -198,6 +246,13 @@ func (p *localModel) exchange(ctx context.Context, invocation int64, payload []b
 	}
 	if err != nil {
 		r.Receipt = "transport_incomplete"
+		if r.Cloud != nil {
+			r.Cloud.Stage = "receipt_unknown"
+			var timeout interface{ Timeout() bool }
+			if !errors.Is(err, context.DeadlineExceeded) && (!errors.As(err, &timeout) || !timeout.Timeout()) {
+				return r, errTransportUnknown
+			}
+		}
 		return r, err
 	}
 	if r.BytesSeen > limit {
@@ -206,7 +261,7 @@ func (p *localModel) exchange(ctx context.Context, invocation int64, payload []b
 	}
 	r.Receipt = "complete"
 	r.Envelope = body
-	if !utf8.Valid(body) || (jsonObject && uniqueKeys(body) != nil) {
+	if !utf8.Valid(body) || ((jsonObject || p.cloud != nil) && uniqueKeys(body) != nil) {
 		return r, errOutput
 	}
 	var envelope struct {
@@ -219,15 +274,32 @@ func (p *localModel) exchange(ctx context.Context, invocation int64, payload []b
 				ToolCalls []json.RawMessage `json:"tool_calls"`
 			}
 		}
-		Usage struct {
-			PromptTokens *int `json:"prompt_tokens"`
-		}
+		Usage json.RawMessage
 	}
-	if json.Unmarshal(body, &envelope) != nil || len(envelope.Choices) != 1 {
+	if json.Unmarshal(body, &envelope) != nil {
 		return r, errOutput
 	}
-	if n := envelope.Usage.PromptTokens; n != nil && *n >= 0 {
-		r.PromptTokens = n
+	if r.Cloud != nil {
+		if safeReceiptID.MatchString(envelope.Model) {
+			r.Cloud.Model = envelope.Model
+		}
+		r.Cloud.measure(p.cloud.Provider, envelope.Usage)
+	} else {
+		if len(envelope.Choices) != 1 {
+			return r, errOutput
+		}
+		var usage struct {
+			PromptTokens *int `json:"prompt_tokens"`
+		}
+		if len(envelope.Usage) > 0 && json.Unmarshal(envelope.Usage, &usage) != nil {
+			return r, errOutput
+		}
+		if usage.PromptTokens != nil && *usage.PromptTokens >= 0 {
+			r.PromptTokens = usage.PromptTokens
+		}
+	}
+	if len(envelope.Choices) != 1 {
+		return r, errOutput
 	}
 	choice := envelope.Choices[0]
 	if validation := r.SelectionValidation; validation != nil {
@@ -242,7 +314,11 @@ func (p *localModel) exchange(ctx context.Context, invocation int64, payload []b
 	if choice.Message.Refusal != "" || choice.Finish == "content_filter" {
 		return r, errRefused
 	}
-	if envelope.Model != p.model || choice.Finish != "stop" || len(choice.Message.ToolCalls) != 0 {
+	matches := envelope.Model == p.model
+	if p.cloud != nil {
+		matches = p.cloud.responseModel(envelope.Model)
+	}
+	if !matches || choice.Finish != "stop" || len(choice.Message.ToolCalls) != 0 {
 		return r, errOutput
 	}
 	if validation := r.SelectionValidation; validation != nil {

@@ -2,6 +2,7 @@ import {createElement} from "react";
 import {renderToStaticMarkup} from "react-dom/server";
 import {describe,expect,it} from "vitest";
 import {DocumentDraft} from "./DocumentConversation";
+import {ProviderDispatchView} from "./InvocationCapacity";
 
 describe("document result display",()=>{
  const summary="证据🙂e\u0301".repeat(110)+"\n保留最后的限定条件。";
@@ -27,5 +28,18 @@ describe("document result display",()=>{
   const html=renderToStaticMarkup(createElement(DocumentDraft,{content}));
   expect(html).toContain("<small>资料不足</small>");
   expect(html).not.toContain("引用序号");
+ });
+
+ it("shows provider-reported zero usage and keeps the request body collapsed by default",()=>{
+  const html=renderToStaticMarkup(createElement(ProviderDispatchView,{dispatch:{
+   deployment:{provider:"openai",model:"gpt-6.2-sol",protocol:"openai-chat-completions-json-object@1",reasoning_effort:"low",max_input_bytes:4096,provider_max_generation_tokens:512,timeout_seconds:20},
+   request_sha256:"a".repeat(64),request_body_utf8:"{\"prompt\":\"private sample\"}",
+   receipt:{stage:"response_recorded",usage_status:"reported",credential_redacted:true,usage:{input_tokens:0,cache_hit_input_tokens:0,output_tokens:null}}
+  }}));
+  expect(html).toContain("缓存命中输入</dt><dd>0 tokens</dd>");
+  expect(html).toContain("输出</dt><dd>未报告</dd>");
+  expect(html).toContain("凭证字段已脱敏");
+  expect(html).toContain("<details><summary>查看派发请求体</summary>");
+  expect(html).not.toContain("<details open>");
  });
 });

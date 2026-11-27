@@ -77,7 +77,7 @@ func New(c Catalog, jobs Workflows, events EventReader, actors Identities, db *s
 	registerR1Executions(add, manager)
 	registerR1Research(add, research.Store{DB: db})
 	registerAgentConfigs(add, db)
-	registerAgentCaps(add, db)
+	registerAgentCaps(add, db, deployment.CloudProviders)
 	registerAgentSessions(add, archive)
 	registerPublicLists(add, db)
 	registerContextContract(add, db)

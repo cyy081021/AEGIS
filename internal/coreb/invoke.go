@@ -174,6 +174,11 @@ func (s Store) invoke(ctx context.Context, p pending) {
 		if dispatch.selectionJSONObject {
 			selectorWire = dispatch.payload
 		}
+		if dispatch.cloud != nil {
+			if err = recordCloudDispatch(ctx, tx, p, *dispatch.cloud, dispatch.payload); err != nil {
+				return
+			}
+		}
 		if _, err = tx.ExecContext(ctx, `UPDATE coreb_invocations SET capacity_status='verified',wire_request_sha256=$3,selector_wire_request=$4 WHERE project_id=$1 AND id=$2`, p.project, p.invocation, requestHash(dispatch.payload), selectorWire); err != nil {
 			return
 		}

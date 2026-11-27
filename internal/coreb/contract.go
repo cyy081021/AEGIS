@@ -8,6 +8,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"strings"
 
 	"github.com/cyy081021/AEGIS/internal/agentconfig"
 	"github.com/cyy081021/AEGIS/internal/agentruntime"
@@ -38,6 +39,14 @@ func selectorJSONObjectProtocol() agentruntime.ContractPin {
 	return pin("deepseek-chat-completions-json-object", 1, []byte(agentruntime.SelectionChatJSONObjectV1))
 }
 
+func cloudProtocol(key string) agentruntime.ContractPin {
+	return pin(strings.TrimSuffix(key, "@1"), 1, []byte(key))
+}
+
+func validCloudProtocol(p agentruntime.ContractPin) bool {
+	return p == cloudProtocol(agentruntime.OpenAIProtocol) || p == cloudProtocol(agentruntime.DeepSeekProtocol)
+}
+
 func v2Profile(snap agentconfig.Snapshot, key string) (Contracts, string, error) {
 	return v2ProfileForProtocol(snap, key, strictProtocol())
 }
@@ -58,7 +67,8 @@ func v2ProfileAtPolicy(snap agentconfig.Snapshot, key string, protocol agentrunt
 	default:
 		return Contracts{}, "", platform.ErrInvalid
 	}
-	if protocol != strictProtocol() && (protocol != selectorJSONObjectProtocol() || !agentruntime.IsContextSelection(key)) {
+	if protocol != strictProtocol() && (protocol != selectorJSONObjectProtocol() || !agentruntime.IsContextSelection(key)) &&
+		(!validCloudProtocol(protocol) || !agentruntime.CloudResult(key)) {
 		return Contracts{}, "", platform.ErrInvalid
 	}
 	result, _, ok := agentruntime.ResultContract(key)
@@ -143,10 +153,14 @@ func (s Store) createManifest(ctx context.Context, p int64, q ManifestRequest) (
 	}
 	protocol := strictProtocol()
 	if q.ProviderProtocol != "" {
-		if q.ProviderProtocol != agentruntime.SelectionChatJSONObjectV1 || !agentruntime.IsContextSelection(q.ResultProfile) {
+		switch {
+		case agentruntime.CloudProtocol(q.ProviderProtocol) && agentruntime.CloudResult(q.ResultProfile):
+			protocol = cloudProtocol(q.ProviderProtocol)
+		case q.ProviderProtocol == agentruntime.SelectionChatJSONObjectV1 && agentruntime.IsContextSelection(q.ResultProfile):
+			protocol = selectorJSONObjectProtocol()
+		default:
 			return Manifest{}, platform.ErrInvalid
 		}
-		protocol = selectorJSONObjectProtocol()
 	}
 	tx, err := s.DB.BeginTx(ctx, nil)
 	if err != nil {
@@ -214,9 +228,14 @@ func (s Store) createManifest(ctx context.Context, p int64, q ManifestRequest) (
 			return Manifest{}, err
 		}
 		var contracts, capacity any
+		if agentruntime.IsCloudProvider(snap.Provider) && q.ContractVersion != 2 {
+			return Manifest{}, platform.Reason(platform.ErrInvalid, "cloud_provider_requires_v2")
+		}
 		if q.ContractVersion == 2 {
-			if s.Capacity == nil || snap.Provider != "local" {
-				return Manifest{}, platform.ErrInvalid
+			counter := s.capacityFor(snap.Provider)
+			cloud, isCloud := agentruntime.CloudInfo(s.Providers[snap.Provider])
+			if counter == nil || (isCloud && protocol != cloudProtocol(cloud.Protocol)) || (!isCloud && validCloudProtocol(protocol)) {
+				return Manifest{}, platform.Reason(platform.ErrInvalid, "provider_protocol_unavailable")
 			}
 			prov, ok := s.Providers[snap.Provider].(agentruntime.ContractProvider)
 			if !ok || prov.Identity() != snap.Model {
@@ -234,7 +253,7 @@ func (s Store) createManifest(ctx context.Context, p int64, q ManifestRequest) (
 				return Manifest{}, err
 			}
 			contracts = string(bytes)
-			capacity = s.Capacity.Digest()
+			capacity = counter.Digest()
 			snap.System = system
 			snap.Digest, _, err = digest(struct {
 				System, Data string

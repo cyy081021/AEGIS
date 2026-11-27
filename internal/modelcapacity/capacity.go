@@ -67,6 +67,8 @@ type Segment struct {
 // describe each message. Cross-boundary merges and role markers are in TemplateBoundaryTokens.
 type Report struct {
 	CountMode              string    `json:"count_mode"`
+	InputBytes             int       `json:"input_bytes,omitempty"`
+	MaxInputBytes          int       `json:"max_input_bytes,omitempty"`
 	Model                  string    `json:"model"`
 	ModelSHA256            string    `json:"model_sha256"`
 	TokenizerRef           string    `json:"tokenizer_ref"`
@@ -84,6 +86,23 @@ type Report struct {
 	RemainingTokens        int       `json:"remaining_tokens"`
 	TemplateBoundaryTokens int       `json:"template_boundary_tokens"`
 	Segments               []Segment `json:"segments"`
+}
+
+// MarshalJSON leaves native reports untouched and emits no fabricated token
+// counts for deployments with a serialized-message byte admission policy.
+func (r Report) MarshalJSON() ([]byte, error) {
+	type native Report
+	if r.CountMode != "cloud_message_bytes@1" {
+		return json.Marshal(native(r))
+	}
+	return json.Marshal(struct {
+		CountMode      string `json:"count_mode"`
+		Model          string `json:"model"`
+		ContractSHA256 string `json:"contract_sha256"`
+		MessagesSHA256 string `json:"messages_sha256"`
+		InputBytes     int    `json:"input_bytes"`
+		MaxInputBytes  int    `json:"max_input_bytes"`
+	}{r.CountMode, r.Model, r.ContractSHA256, r.MessagesSHA256, r.InputBytes, r.MaxInputBytes})
 }
 
 func hash(data []byte) string {

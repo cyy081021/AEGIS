@@ -5,6 +5,7 @@ import (
 	"time"
 
 	"github.com/cyy081021/AEGIS/internal/agentcap"
+	"github.com/cyy081021/AEGIS/internal/agentruntime"
 	"github.com/cyy081021/AEGIS/internal/platform"
 	"net/http"
 )
@@ -20,7 +21,7 @@ type capabilityGrant struct {
 
 // registerAgentCaps exposes declarative registry readback and a separate
 // owner-only authorization operation. It never accepts code or commands.
-func registerAgentCaps(add routeAdder, db *sql.DB) {
+func registerAgentCaps(add routeAdder, db *sql.DB, cloud []agentruntime.ProviderStatus) {
 	const root = "/v1/projects/{project}"
 	add("GET "+root+"/agent-capabilities", 200, func(r *http.Request) (any, error) {
 		tx, err := db.BeginTx(r.Context(), nil)
@@ -75,7 +76,11 @@ func registerAgentCaps(add routeAdder, db *sql.DB) {
 			}
 			out = append(out, map[string]any{"key": c.Key, "state": state, "checked_at": checked})
 		}
-		return map[string]any{"capabilities": out}, nil
+		result := map[string]any{"capabilities": out}
+		if len(cloud) > 0 {
+			result["deployment_providers"] = cloud
+		}
+		return result, nil
 	})
 	add("GET "+root+"/agent-capability-grants", 200, func(r *http.Request) (any, error) {
 		tx, err := db.BeginTx(r.Context(), nil)

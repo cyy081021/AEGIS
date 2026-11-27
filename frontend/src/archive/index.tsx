@@ -187,6 +187,7 @@ type Health = {
   local_provider?: string;
   checked_at: string;
 };
+type DeploymentProvider = {provider:string;model:string;protocol:string;status:string};
 type Workflow = {
   id: ID;
   key: string;
@@ -1450,7 +1451,7 @@ function CapabilityPage() {
   const grants = useRead<{ grants: Grant[] }>(
     projectPath(project, "agent-capability-grants"),
   );
-  const health = useRead<{ capabilities: Health[] }>(
+  const health = useRead<{ capabilities: Health[]; deployment_providers?:DeploymentProvider[] }>(
     projectPath(project, "agent-capabilities/health"),
   );
   const rows = (catalog.data?.capabilities ?? []).filter((item) =>
@@ -1519,6 +1520,13 @@ function CapabilityPage() {
             );
           }}
         />
+      </Panel>
+      <Panel title="部署 Provider">
+        {health.data?.deployment_providers?.length ? (
+          <CardList items={health.data.deployment_providers} keyOf={(item)=>item.provider} render={(item)=>(
+            <><div className="toolbar"><b>{item.provider} / {item.model}</b><Badge>{item.status||"状态未知"}</Badge></div><p className="muted">协议：{item.protocol||"未知"}</p></>
+          )}/>
+        ) : <p className="muted">部署 Provider 状态未知或未提供。</p>}
       </Panel>
     </main>
   );
