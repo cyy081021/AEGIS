@@ -1,0 +1,10 @@
+=== RUN   TestWithMCPAbruptDisconnectWaitsForChild
+--- PASS: TestWithMCPAbruptDisconnectWaitsForChild (1.01s)
+=== RUN   TestWithMCPContextCancellationKillsAndReapsChild
+--- PASS: TestWithMCPContextCancellationKillsAndReapsChild (0.02s)
+=== RUN   TestWithMCPDeadlineKillsAndReapsChild
+--- PASS: TestWithMCPDeadlineKillsAndReapsChild (0.50s)
+=== RUN   TestWithMCPRejectsChangedSkillContents
+--- PASS: TestWithMCPRejectsChangedSkillContents (1.01s)
+PASS
+ok  	github.com/cyy081021/AEGIS/internal/agentcap	3.574s

@@ -1,0 +1,29 @@
+
+> aegis-research-workbench@0.6.0-preview.1 lint
+> eslint src
+
+
+> aegis-research-workbench@0.6.0-preview.1 test
+> vitest run && node --test gateway.test.mjs
+
+
+ RUN  v3.2.7 /mnt/c/Users/11279/Documents/Codex/2026-11-25/referenced-chatgpt-conversation-this-is-an/outputs/AEGIS-Capability-B02/frontend
+
+ ✓ src/core.test.ts (3 tests) 4ms
+ ✓ src/DocumentConversation.test.ts (4 tests) 12ms
+
+ Test Files  2 passed (2)
+      Tests  7 passed (7)
+   Start at  00:22:37
+   Duration  7.48s (transform 1.21s, setup 0ms, collect 3.64s, tests 16ms, environment 0ms, prepare 4.94s)
+
+✔ only a loopback Go origin may receive the platform credential (0.865016ms)
+✔ validates identity, protects writes, rotates the cookie and invalidates logout (53.620853ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 196.689618
