@@ -14,7 +14,7 @@ from core_c3_packets import read, write
 from core_c_final_holdout_collect import public_input
 from core_c_final_holdout_freeze import usable
 from core_c_final_holdout_t0 import ALLOWANCE, INPUT_LIMIT, OLD, OUTPUT_LIMIT, SYSTEM_SHA, compact
-from document_feedback_flash_a import classify, load_tokenizer, production_validate, sha
+from document_feedback_flash_a import classify, load_tokenizer, sha
 from document_feedback_flash_bc import LOCAL_ALIAS, Relay, counting, read_steps, run_turn, wire_request
 from document_feedback_model_baseline import price, within_limits
 
@@ -141,7 +141,7 @@ def control_reply(cloud, tokens):
         action = dict(action="read", handles=unread[:2])
     else:
         action = dict(action="finish", result=dict(status="insufficient_sources",
-                      summary="Offline control receipt.", citations=[]))
+                      summary="The supplied sources do not establish an answer.", citations=[]))
     body = dict(model=MODEL, choices=[dict(finish_reason="stop", message=dict(content=compact(action)))],
                 usage=dict(prompt_tokens=tokens+22, completion_tokens=22))
     return dict(http=200, response=body, response_utf8=compact(body), elapsed_ms=0)
@@ -233,6 +233,7 @@ def b1(args, bundle, key):
                 with service(binary,env) as origin:
                     api = Client(origin,tokens)
                     typed = Client(origin.replace("/v1/projects","/v2/projects"),tokens)
+                    previous_catalog = None
                     for item in cases:
                         p = project(api, "AB1 authorized public document family")
                         cfg = must(api,"owner","GET",p+"/agent-configs/document-review")["config"]
@@ -245,6 +246,16 @@ def b1(args, bundle, key):
                             mapping[str(mid)] = dict(source, handle=f"h{i}")
                         catalog = freeze(typed,p,pins)
                         initial = freeze(typed,p,[])
+                        if args.mode == "smoke" and previous_catalog is not None:
+                            request = dict(request_key="foreign-catalog", message=item["goal"],
+                                           manifest={"id":manifest["id"], "version":manifest["version"]},
+                                           context_snapshot_id=initial["id"],
+                                           document_feedback={"catalog_snapshot_id":previous_catalog, "mode":"feedback"})
+                            status, _ = api.request("editor","POST",p+"/conversations",request)
+                            assert status in (403,404), status
+                            if item is cases[1]:
+                                print("Cross-project catalog denied", status, flush=True)
+                        previous_catalog = catalog["id"]
                         with relay.bound("B1",item):
                             before = len(relay.calls)
                             turn = begin(api,p,manifest,initial,catalog,"b1","feedback",task=item["goal"])
@@ -260,11 +271,11 @@ def b1(args, bundle, key):
                             assert len(trace["records"]) <= 3 and sum(t["tool_calls"] for t in trace["tool_receipts"]) <= 4
                             trace["stop"] = ("finished" if trace["actions"][-1]=="finish"
                                              else trace["records"][-1]["ledger"]["state"])
+                            persist(args.out/"cases"/f'{item["id"]}.json.gz',trace)
                             if args.mode == "smoke":
                                 assert not trace["delivered_by_turn"][0]
                                 assert {x["key"] for x in trace["delivered_by_turn"][-1].values()} == set(item["b1_catalog"])
                                 assert trace["stop"] == "finished"
-                            persist(args.out/"cases"/f'{item["id"]}.json.gz',trace)
                             print("B1",item["id"],len(trace["records"]),trace["stop"],flush=True)
                 assert not relay.fault
     write(args.out/"COMPLETE.json",dict(arm="B1",attempts=len(relay.calls),offline_control=args.mode=="smoke",
