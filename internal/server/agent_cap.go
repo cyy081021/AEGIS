@@ -1,13 +1,14 @@
 package server
 
 import (
+	"context"
 	"database/sql"
+	"net/http"
 	"time"
 
 	"github.com/cyy081021/AEGIS/internal/agentcap"
 	"github.com/cyy081021/AEGIS/internal/agentruntime"
 	"github.com/cyy081021/AEGIS/internal/platform"
-	"net/http"
 )
 
 type capabilityGrant struct {
@@ -57,24 +58,40 @@ func registerAgentCaps(add routeAdder, db *sql.DB, cloud []agentruntime.Provider
 		if err = tx.Commit(); err != nil {
 			return nil, err
 		}
-		checked := time.Now().UTC()
+		check, cancel := context.WithTimeout(r.Context(), 15*time.Second)
+		defer cancel()
 		out := make([]map[string]any, 0, len(caps))
 		for _, c := range caps {
-			state := "ready"
+			row := map[string]any{"key": c.Key, "installation_status": "embedded", "configuration_status": "enabled",
+				"connection_status": "not_probed", "resource_status": "not_applicable",
+				"verification_scope": "deterministic_fixture", "probe_stage": "not_probed"}
+			state := "unavailable"
 			switch {
 			case !c.Enabled:
 				state = "disabled"
+				row["configuration_status"] = "disabled"
 			case c.Key == agentcap.ModelInvokeKey:
-				local := agentcap.ProbeModel(r.Context())
+				local := agentcap.ProbeModel(check)
 				state = "ready" // the built-in deterministic mock provider is available
-				out = append(out, map[string]any{"key": c.Key, "state": state, "default_mock": "ready", "local_provider": local, "checked_at": checked})
-				continue
+				row["default_mock"], row["local_provider"], row["verification_scope"] = "ready", local, "mock_only"
+				row["probe_stage"] = "configured_model_health"
+				switch local {
+				case "ready":
+					row["connection_status"] = "verified"
+				case "disabled":
+					row["connection_status"] = "not_applicable"
+				default:
+					row["connection_status"] = "not_verified"
+				}
 			default:
-				if !agentcap.ProbeMCPKey(r.Context(), c.Key) {
-					state = "unavailable"
+				probe := agentcap.InspectMCP(check, c.Key)
+				row["connection_status"], row["probe_stage"], row["resource_status"] = probe.Connection, probe.Stage, probe.Resource
+				if probe.Healthy {
+					state = "ready"
 				}
 			}
-			out = append(out, map[string]any{"key": c.Key, "state": state, "checked_at": checked})
+			row["state"], row["health_status"], row["checked_at"] = state, state, time.Now().UTC()
+			out = append(out, row)
 		}
 		result := map[string]any{"capabilities": out}
 		if len(cloud) > 0 {
@@ -158,4 +175,5 @@ func registerAgentCaps(add routeAdder, db *sql.DB, cloud []agentruntime.Provider
 		}
 		return nil, tx.Commit()
 	})
+	registerCapabilityManagement(add, db)
 }

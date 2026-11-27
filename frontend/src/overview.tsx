@@ -29,6 +29,7 @@ import {
   type RowPage,
 } from "./shared";
 import type { AuditEvent } from "./events";
+import { CapabilityStatus } from "./CapabilityManagement";
 
 const roleName: Record<string, string> = {
   owner: "负责人",
@@ -492,6 +493,7 @@ type Feature = {
   availability: string;
 };
 export function System({ actor }: { actor: string }) {
+  const { project } = useWorkbench();
   const s = useRead<{
     service_version: string;
     api_version: string;
@@ -555,6 +557,7 @@ export function System({ actor }: { actor: string }) {
           </table>
         </div>
       </Panel>
+      {project && <CapabilityStatus compact />}
     </>
   );
 }

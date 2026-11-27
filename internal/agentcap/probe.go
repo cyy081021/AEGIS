@@ -2,7 +2,7 @@ package agentcap
 
 import (
 	"context"
-	"encoding/json"
+	"errors"
 	"net"
 	"net/http"
 	"net/url"
@@ -23,39 +23,123 @@ func ProbeMCP(ctx context.Context) bool {
 	return true
 }
 
-// ProbeMCPKey runs a deterministic operation-specific fixture through the
-// real stdio MCP client and verifies its result before reporting readiness.
+// MCPCheck reports an observed stage of a short-lived process. A verified
+// handshake does not by itself make a capability healthy.
+type MCPCheck struct {
+	Connection string
+	Stage      string
+	Resource   string
+	Healthy    bool
+}
+
 func ProbeMCPKey(ctx context.Context, key string) bool {
+	return InspectMCP(ctx, key).Healthy
+}
+
+// InspectMCP uses the production transport and validates a fixed no-side-effect
+// result. It sends neither project data nor a caller-supplied tool argument.
+func InspectMCP(ctx context.Context, key string) MCPCheck {
+	check := MCPCheck{Connection: "not_probed", Stage: "admission", Resource: "not_applicable"}
+	if _, ok := toolForKey(key); !ok {
+		return check
+	}
+	if key == DigestKey {
+		check.Resource = "unchecked"
+	}
+	if err := takeProbeSlot(ctx); err != nil {
+		check.Connection = connectionFailure(err, check.Connection)
+		return check
+	}
+	defer func() { <-mcpProbeSlots }()
+	check.Stage = "handshake"
+	err := localMCP(ctx, func(session *mcpSession) error {
+		check.Connection, check.Stage = "verified", "tool_catalog"
+		tool, err := session.selectTool(key)
+		if err != nil {
+			return err
+		}
+		if key == DigestKey {
+			check.Stage = "resource"
+			if _, err := session.readDigestSkill(); err != nil {
+				check.Resource = "unavailable"
+				if errors.Is(err, errSkillIntegrity) {
+					check.Resource = "integrity_failed"
+				}
+				return err
+			}
+			check.Resource = "verified"
+		}
+		check.Stage = "fixture"
+		const fixture = "alpha beta"
+		data, err := session.invoke(tool, key, fixture)
+		if err != nil {
+			return err
+		}
+		expected := map[string]string{
+			WordsKey:  `{"words":2}`,
+			LinesKey:  `{"lines":1}`,
+			DigestKey: `{"sha256":"1a989ea86150171c687b0727f218eedbb94c4665a7da9b0add1bf5de607f2bf1","bytes":10}`,
+		}
+		if string(data) != expected[key] {
+			return ErrUnavailable
+		}
+		check.Stage = "cleanup"
+		return nil
+	})
+	if err != nil {
+		check.Connection = connectionFailure(err, check.Connection)
+		return check
+	}
+	check.Stage, check.Healthy = "complete", true
+	return check
+}
+
+// ReadDigestSkill admits exactly one embedded, hash-pinned resource. No
+// tools/call request is generated on this path.
+func ReadDigestSkill(ctx context.Context) (SkillResource, error) {
+	if err := takeProbeSlot(ctx); err != nil {
+		return SkillResource{}, err
+	}
+	defer func() { <-mcpProbeSlots }()
+	var resource SkillResource
+	err := localMCP(ctx, func(session *mcpSession) error {
+		if _, err := session.selectTool(DigestKey); err != nil {
+			return err
+		}
+		var err error
+		resource, err = session.readDigestSkill()
+		return err
+	})
+	if err != nil {
+		return SkillResource{}, err
+	}
+	return resource, nil
+}
+
+func takeProbeSlot(ctx context.Context) error {
+	if err := ctx.Err(); err != nil {
+		return err
+	}
 	select {
 	case mcpProbeSlots <- struct{}{}:
-		defer func() { <-mcpProbeSlots }()
+		return nil
 	case <-ctx.Done():
-		return false
+		return ctx.Err()
 	}
-	fixture := "alpha beta"
-	data, err := Run(ctx, key, fixture)
-	if err != nil {
-		return false
-	}
-	switch key {
-	case WordsKey:
-		var result struct {
-			Words int `json:"words"`
-		}
-		return json.Unmarshal(data, &result) == nil && result.Words == 2
-	case LinesKey:
-		var result struct {
-			Lines int `json:"lines"`
-		}
-		return json.Unmarshal(data, &result) == nil && result.Lines == 1
-	case DigestKey:
-		var result struct {
-			SHA256 string `json:"sha256"`
-			Bytes  int    `json:"bytes"`
-		}
-		return json.Unmarshal(data, &result) == nil && result.SHA256 == digestText(fixture) && result.Bytes == len(fixture)
+}
+
+func connectionFailure(err error, prior string) string {
+	switch {
+	case errors.Is(err, context.Canceled):
+		return "cancelled"
+	case errors.Is(err, context.DeadlineExceeded):
+		return "timeout"
+	case errors.Is(err, errMCPDisconnected):
+		return "disconnected"
+	case errors.Is(err, errMCPHandshake):
+		return "handshake_failed"
 	default:
-		return false
+		return prior
 	}
 }
 

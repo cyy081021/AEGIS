@@ -3,6 +3,10 @@ import { SemanticInspector } from "../SemanticInspector";
 import { DocumentConversation } from "../DocumentConversation";
 import { InvocationInspector } from "../InvocationCapacity";
 import {
+  CapabilityStatus,
+  type HealthResponse,
+} from "../CapabilityManagement";
+import {
   useEffect,
   useMemo,
   useState,
@@ -179,13 +183,6 @@ type Grant = {
   generation: number;
   changed_by: string;
   changed_at: string;
-};
-type Health = {
-  key: string;
-  state: string;
-  default_mock?: string;
-  local_provider?: string;
-  checked_at: string;
 };
 type DeploymentProvider = {provider:string;model:string;protocol:string;status:string};
 type Workflow = {
@@ -1451,7 +1448,7 @@ function CapabilityPage() {
   const grants = useRead<{ grants: Grant[] }>(
     projectPath(project, "agent-capability-grants"),
   );
-  const health = useRead<{ capabilities: Health[]; deployment_providers?:DeploymentProvider[] }>(
+  const health = useRead<HealthResponse & { deployment_providers?:DeploymentProvider[] }>(
     projectPath(project, "agent-capabilities/health"),
   );
   const rows = (catalog.data?.capabilities ?? []).filter((item) =>
@@ -1468,6 +1465,7 @@ function CapabilityPage() {
         title="能力中心"
         subtitle="注册信息、运行健康和项目成员授权是不同信息。此目录不授予权限；owner 使用既有管理界面维护授权。"
       />
+      <CapabilityStatus suppliedHealth={health} />
       <Panel title="注册能力">
         <Field label="查找能力">
           <input

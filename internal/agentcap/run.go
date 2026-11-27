@@ -35,93 +35,96 @@ type rpcError struct {
 	Message string `json:"message"`
 }
 
-// Run executes a fixed capability by starting the trusted archive-mcp
-// subcommand and speaking MCP 2025-06-18 over its stdio. The child receives
-// only the selected tool and plain text; it inherits no environment or secrets.
+// Run executes a fixed capability over the same trusted local session used for
+// management checks. Only the selected tool and plain text reach the child.
 func Run(ctx context.Context, key, data string) (json.RawMessage, error) {
 	if err := validateText(data); err != nil {
 		return nil, err
 	}
-	tool, ok := toolForKey(key)
-	if !ok {
+	if _, ok := toolForKey(key); !ok {
 		return nil, ErrUnknown
 	}
-	path, err := executablePath()
-	ownDigest := selfExecutableSHA256()
-	if err != nil || ownDigest == "" {
-		return nil, ErrUnavailable
-	}
-	bounded, cancel := context.WithTimeout(ctx, 15*time.Second)
-	defer cancel()
-	cmd := exec.CommandContext(bounded, path, "archive-mcp")
-	cmd.Env = []string{}
-	cmd.Stderr = io.Discard
-	stdin, err := cmd.StdinPipe()
-	if err != nil {
-		return nil, ErrUnavailable
-	}
-	stdout, err := cmd.StdoutPipe()
-	if err != nil {
-		_ = stdin.Close()
-		return nil, ErrUnavailable
-	}
-	if err = cmd.Start(); err != nil {
-		_ = stdin.Close()
-		return nil, ErrUnavailable
-	}
-	reader := bufio.NewReaderSize(stdout, 32<<10)
-	encoder := json.NewEncoder(stdin)
-	finished := false
-	finish := func() error {
-		_ = stdin.Close()
-		wait := make(chan error, 1)
-		go func() { wait <- cmd.Wait() }()
-		select {
-		case waitErr := <-wait:
-			return waitErr
-		case <-bounded.Done():
-			_ = cmd.Process.Kill()
-			<-wait
-			return bounded.Err()
-		case <-time.After(2 * time.Second):
-			_ = cmd.Process.Kill()
-			<-wait
-			return ErrUnavailable
+	var output json.RawMessage
+	err := localMCP(ctx, func(session *mcpSession) error {
+		tool, err := session.selectTool(key)
+		if err != nil {
+			return err
 		}
-	}
-	defer func() {
-		if !finished {
-			_ = finish()
-		}
-	}()
-	call := func(id int, method string, params any, dst any) error {
-		if err := encoder.Encode(rpcRequest{JSONRPC: "2.0", ID: id, Method: method, Params: marshalParams(params)}); err != nil {
-			return ErrUnavailable
-		}
-		var response rpcResponse
-		if err := readResponseFrame(reader, &response); err != nil || response.JSONRPC != "2.0" || string(response.ID) != fmt.Sprint(id) || response.Error != nil {
-			return ErrUnavailable
-		}
-		if dst != nil {
-			if err := json.Unmarshal(response.Result, dst); err != nil {
-				return ErrUnavailable
+		if key == DigestKey {
+			if _, err := session.readDigestSkill(); err != nil {
+				return err
 			}
 		}
-		return nil
+		output, err = session.invoke(tool, key, data)
+		return err
+	})
+	if err != nil {
+		return nil, ErrUnavailable
 	}
-	var initialized struct {
+	return output, nil
+}
+
+var errMCPDisconnected = errors.New("archive MCP disconnected")
+var errMCPHandshake = errors.New("archive MCP identity not verified")
+var errSkillIntegrity = errors.New("archive digest skill integrity mismatch")
+
+type mcpSession struct {
+	reader *bufio.Reader
+	writer *json.Encoder
+	nextID int
+}
+
+func (s *mcpSession) call(method string, params, dst any) error {
+	s.nextID++
+	if err := s.writer.Encode(rpcRequest{JSONRPC: "2.0", ID: s.nextID, Method: method, Params: marshalParams(params)}); err != nil {
+		return errMCPDisconnected
+	}
+	var response rpcResponse
+	if err := readResponseFrame(s.reader, &response); err != nil {
+		if errors.Is(err, io.EOF) || errors.Is(err, io.ErrUnexpectedEOF) || errors.Is(err, os.ErrClosed) {
+			return errMCPDisconnected
+		}
+		return ErrUnavailable
+	}
+	if response.JSONRPC != "2.0" || string(response.ID) != fmt.Sprint(s.nextID) || response.Error != nil {
+		return ErrUnavailable
+	}
+	if dst != nil && json.Unmarshal(response.Result, dst) != nil {
+		return ErrUnavailable
+	}
+	return nil
+}
+
+func (s *mcpSession) initialize(ownDigest string) error {
+	var reply struct {
 		ProtocolVersion string `json:"protocolVersion"`
 		ServerInfo      struct {
 			Name         string `json:"name"`
-			Version      string `json:"version"`
 			BinarySHA256 string `json:"binary_sha256"`
 		} `json:"serverInfo"`
 	}
-	if err = call(1, "initialize", map[string]any{"protocolVersion": ProtocolVersion, "capabilities": map[string]any{}, "clientInfo": map[string]string{"name": "aegis-agentcap", "version": "0.4.0"}}, &initialized); err != nil || initialized.ProtocolVersion != ProtocolVersion || initialized.ServerInfo.Name != "aegis-archive-mcp" || initialized.ServerInfo.BinarySHA256 != ownDigest {
-		return nil, ErrUnavailable
+	params := map[string]any{"protocolVersion": ProtocolVersion, "capabilities": map[string]any{},
+		"clientInfo": map[string]string{"name": "aegis-agentcap", "version": "0.4.0"}}
+	if err := s.call("initialize", params, &reply); err != nil {
+		if errors.Is(err, errMCPDisconnected) {
+			return err
+		}
+		return errMCPHandshake
 	}
-	if err = encoder.Encode(rpcRequest{JSONRPC: "2.0", Method: "notifications/initialized"}); err != nil {
-		return nil, ErrUnavailable
+	if reply.ProtocolVersion != ProtocolVersion || reply.ServerInfo.Name != "aegis-archive-mcp" ||
+		reply.ServerInfo.BinarySHA256 != ownDigest {
+		return errMCPHandshake
+	}
+	if err := s.writer.Encode(rpcRequest{JSONRPC: "2.0", Method: "notifications/initialized"}); err != nil {
+		return errMCPDisconnected
+	}
+	return nil
+}
+
+func (s *mcpSession) selectTool(key string) (string, error) {
+	tool, ok := toolForKey(key)
+	if !ok {
+		return "", ErrUnknown
 	}
 	var listed struct {
 		Tools []struct {
@@ -131,25 +134,47 @@ func Run(ctx context.Context, key, data string) (json.RawMessage, error) {
 			SkillSHA256 string          `json:"skill_sha256"`
 		} `json:"tools"`
 	}
-	if err = call(2, "tools/list", map[string]any{}, &listed); err != nil || !listedTool(listed.Tools, tool, key) {
-		return nil, ErrUnavailable
+	if err := s.call("tools/list", map[string]any{}, &listed); err != nil {
+		return "", err
 	}
-	if key == DigestKey {
-		var skill struct {
-			Contents []struct {
-				URI    string `json:"uri"`
-				Text   string `json:"text"`
-				SHA256 string `json:"sha256"`
-			} `json:"contents"`
-		}
-		if err = call(3, "resources/read", map[string]any{"uri": DigestSkillURI}, &skill); err != nil || len(skill.Contents) != 1 || skill.Contents[0].URI != DigestSkillURI || skill.Contents[0].SHA256 != DigestSkillSHA256 || skillHash(skill.Contents[0].Text) != DigestSkillSHA256 {
-			return nil, ErrUnavailable
-		}
+	if !listedTool(listed.Tools, tool, key) {
+		return "", ErrUnavailable
 	}
-	callID := 3
-	if key == DigestKey {
-		callID = 4
+	return tool, nil
+}
+
+type SkillResource struct {
+	URI      string `json:"uri"`
+	MIMEType string `json:"mime_type"`
+	Text     string `json:"text"`
+	SHA256   string `json:"sha256"`
+	Protocol string `json:"protocol"`
+}
+
+func (s *mcpSession) readDigestSkill() (SkillResource, error) {
+	var result struct {
+		Contents []struct {
+			URI      string `json:"uri"`
+			MIMEType string `json:"mimeType"`
+			Text     string `json:"text"`
+			SHA256   string `json:"sha256"`
+		} `json:"contents"`
 	}
+	if err := s.call("resources/read", map[string]any{"uri": DigestSkillURI}, &result); err != nil {
+		return SkillResource{}, err
+	}
+	if len(result.Contents) != 1 {
+		return SkillResource{}, errSkillIntegrity
+	}
+	entry := result.Contents[0]
+	if entry.URI != DigestSkillURI || entry.MIMEType != "text/markdown" ||
+		entry.SHA256 != DigestSkillSHA256 || skillHash(entry.Text) != DigestSkillSHA256 {
+		return SkillResource{}, errSkillIntegrity
+	}
+	return SkillResource{entry.URI, entry.MIMEType, entry.Text, entry.SHA256, ProtocolVersion}, nil
+}
+
+func (s *mcpSession) invoke(tool, key, text string) (json.RawMessage, error) {
 	var result struct {
 		IsError bool `json:"isError"`
 		Content []struct {
@@ -157,21 +182,85 @@ func Run(ctx context.Context, key, data string) (json.RawMessage, error) {
 			Text string `json:"text"`
 		} `json:"content"`
 	}
-	if err = call(callID, "tools/call", map[string]any{"name": tool, "arguments": map[string]string{"text": data}}, &result); err != nil || result.IsError || len(result.Content) != 1 || result.Content[0].Type != "text" {
+	args := map[string]any{"name": tool, "arguments": map[string]string{"text": text}}
+	if err := s.call("tools/call", args, &result); err != nil {
+		return nil, err
+	}
+	if result.IsError || len(result.Content) != 1 || result.Content[0].Type != "text" {
 		return nil, ErrUnavailable
 	}
-	out := json.RawMessage(result.Content[0].Text)
-	if !json.Valid(out) || len(out) > 256 {
+	raw := json.RawMessage(result.Content[0].Text)
+	if !json.Valid(raw) || len(raw) > 256 || validateOutput(key, raw) != nil {
 		return nil, ErrUnavailable
 	}
-	if err = validateOutput(key, out); err != nil {
-		return nil, ErrUnavailable
+	return raw, nil
+}
+
+func localMCP(ctx context.Context, visit func(*mcpSession) error) error {
+	if err := ctx.Err(); err != nil {
+		return err
 	}
-	finished = true
-	if err = finish(); err != nil {
-		return nil, ErrUnavailable
+	path, err := executablePath()
+	digest := selfExecutableSHA256()
+	if err != nil || digest == "" {
+		return errMCPHandshake
 	}
-	return out, nil
+	return withMCP(ctx, func(c context.Context) *exec.Cmd {
+		return exec.CommandContext(c, path, "archive-mcp")
+	}, digest, visit)
+}
+
+// withMCP owns the pipes and always waits for the child. The command factory
+// is private so production callers can only start the fixed local adapter.
+func withMCP(ctx context.Context, command func(context.Context) *exec.Cmd, digest string, visit func(*mcpSession) error) error {
+	bounded, cancel := context.WithTimeout(ctx, 15*time.Second)
+	defer cancel()
+	cmd := command(bounded)
+	cmd.Env = []string{}
+	cmd.Stderr = io.Discard
+	stdin, err := cmd.StdinPipe()
+	if err != nil {
+		return errMCPDisconnected
+	}
+	defer stdin.Close()
+	stdout, err := cmd.StdoutPipe()
+	if err != nil {
+		return errMCPDisconnected
+	}
+	defer stdout.Close()
+	if err = cmd.Start(); err != nil {
+		if bounded.Err() != nil {
+			return bounded.Err()
+		}
+		return errMCPDisconnected
+	}
+	session := &mcpSession{reader: bufio.NewReaderSize(stdout, 32<<10), writer: json.NewEncoder(stdin)}
+	err = session.initialize(digest)
+	if err == nil {
+		err = visit(session)
+	}
+	_ = stdin.Close()
+	wait := make(chan error, 1)
+	go func() { wait <- cmd.Wait() }()
+	select {
+	case waitErr := <-wait:
+		if waitErr != nil && err == nil {
+			err = errMCPDisconnected
+		}
+	case <-bounded.Done():
+		_ = cmd.Process.Kill()
+		<-wait
+	case <-time.After(2 * time.Second):
+		_ = cmd.Process.Kill()
+		<-wait
+		if err == nil {
+			err = errMCPDisconnected
+		}
+	}
+	if bounded.Err() != nil {
+		return bounded.Err()
+	}
+	return err
 }
 
 func executablePath() (string, error) {
@@ -264,7 +353,7 @@ func listedTool(tools []struct {
 func readResponseFrame(r *bufio.Reader, dst *rpcResponse) error {
 	frame, err := r.ReadSlice('\n')
 	if err != nil {
-		return ErrUnavailable
+		return fmt.Errorf("%w: %w", ErrUnavailable, err)
 	}
 	return json.Unmarshal(frame, dst)
 }
