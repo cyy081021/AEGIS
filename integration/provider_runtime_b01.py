@@ -91,7 +91,7 @@ def check_wire(ledger, deployment):
 
 
 @contextmanager
-def cloud_fixture(tmp):
+def cloud_fixture(tmp, respond=None):
     cert=tmp/"fixture.pem"
     key=tmp/"fixture-key.pem"
     host="api.openai.com"
@@ -126,12 +126,15 @@ def cloud_fixture(tmp):
                 records.append(dict(mode=mode,sha256=sha(payload)))
                 if mode=="unknown":
                     return
-                if mode in {"cancel","timeout","restart"}:
+                if mode in {"cancel","timeout","restart","revoke"}:
                     release.wait(10)
                 status=200
                 response=dict(model="gpt-6.2-sol", choices=[dict(finish_reason="stop",
                     message=dict(content='{"status":"complete","summary":"The synthetic record says blue.","citations":[1]}'))])
-                if mode=="invalid":
+                override = respond(payload, wire, mode) if respond is not None else None
+                if override is not None:
+                    response = override
+                elif mode=="invalid":
                     response["choices"][0]["message"]["content"]='{"citations":[99]}'
                 elif mode=="refused":
                     response["choices"][0]=dict(finish_reason="content_filter",message=dict(refusal="Synthetic refusal"))
@@ -262,6 +265,28 @@ def offline(tmp,dsn,sql):
                 assert sum(x["mode"]==mode for x in frames)==1
                 records[mode]=ledger
 
+            # Re-granting membership does not make a prior-generation receipt readable.
+            p_revoked,m_revoked,s_revoked=seed(api,"openai","Synthetic revocation fixture says blue.")
+            release.clear()
+            call,_=start(api,p_revoked,m_revoked,s_revoked,"revoke")
+            received(frames,"revoke")
+            ident=int(call["invocation_id"])
+            path=p_revoked+f"/invocations/{ident}"
+            must(api,"owner","PUT",p_revoked+"/members",{"member":"editor","role":"viewer"},204)
+            release.set()
+            deadline=time.monotonic()+12
+            query=f"SELECT state FROM coreb_invocations WHERE id={ident}"
+            while sql(query)=="running" and time.monotonic()<deadline:
+                time.sleep(.03)
+            assert sql(query)=="revoked"
+            assert sql(f"SELECT receipt IS NULL FROM coreb_provider_dispatches WHERE invocation_id={ident}")=="t"
+            must(api,"editor","GET",path,expected=404)
+            must(api,"owner","PUT",p_revoked+"/members",{"member":"editor","role":"editor"},204)
+            must(api,"editor","GET",path,expected=404)
+            assert sum(x["mode"]=="revoke" for x in frames)==1
+            records["revoke"] = dict(state="revoked", dispatch_retained=True, late_receipt_archived=False,
+                                     old_generation_readback="404 before and after regrant")
+
             large="x"*9000
             material=must(api,"editor","POST",p+"/materials",dict(name="Oversized control",body=large),201)
             typed=Client(api.base.replace("/v1/projects","/v2/projects"),tokens)
@@ -283,7 +308,7 @@ def offline(tmp,dsn,sql):
             assert ledger["state"]=="input_rejected"
             assert ledger["provider_dispatch"]["receipt"]["stage"]=="before_send"
             records["pre_send"]=ledger
-            assert len(frames)==9 and sql("SELECT count(*) FROM executions")=="0"
+            assert len(frames)==10 and sql("SELECT count(*) FROM executions")=="0"
             return dict(mode="local_tls_fixture",health=health,records=records,transport_requests=frames)
         finally:
             app.kill()

@@ -1,6 +1,7 @@
 package coreb
 
 import (
+	"bytes"
 	"context"
 	"crypto/sha256"
 	"database/sql"
@@ -23,8 +24,8 @@ type dispatchContract struct {
 	cloud               *agentruntime.CloudDeployment
 }
 
-// Revalidate both identities and the exact template-rendered tokens after an accepted
-// call (including one recovered from disk) has acquired its invocation owner lock.
+// Revalidate identities and the capacity measurement for the saved effective
+// messages after an accepted call acquires its invocation owner lock.
 func (s Store) preflight(ctx context.Context, tx *sql.Tx, p pending, input []byte, provider, model string, count int) (dispatchContract, string, error) {
 	var d dispatchContract
 	if reason, err := s.verifyWireImport(ctx, tx, p, input, count); err != nil || reason != "" {
@@ -105,9 +106,9 @@ func (s Store) preflight(ctx context.Context, tx *sql.Tx, p pending, input []byt
 	if err != nil {
 		return d, "counter_unavailable", nil
 	}
-	if counted.MessagesSHA256 != prior.MessagesSHA256 || counted.RenderedSHA256 != prior.RenderedSHA256 ||
+	if counted.CountMode != prior.CountMode || counted.MessagesSHA256 != prior.MessagesSHA256 || counted.RenderedSHA256 != prior.RenderedSHA256 ||
 		counted.TokenIDsSHA256 != prior.TokenIDsSHA256 || counted.InputTokens != prior.InputTokens ||
-		counted.InputBytes != prior.InputBytes {
+		counted.InputBytes != prior.InputBytes || counted.MaxInputBytes != prior.MaxInputBytes {
 		return d, "input_changed", nil
 	}
 	var payload []byte
@@ -120,6 +121,14 @@ func (s Store) preflight(ctx context.Context, tx *sql.Tx, p pending, input []byt
 	}
 	if err != nil {
 		return d, "unsupported_result_contract", nil
+	}
+	if d.cloud != nil {
+		var wire struct {
+			Messages json.RawMessage `json:"messages"`
+		}
+		if json.Unmarshal(payload, &wire) != nil || !bytes.Equal(wire.Messages, input) {
+			return d, "input_changed", nil
+		}
 	}
 	d.provider = prov
 	d.pin = registered

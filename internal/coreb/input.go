@@ -15,6 +15,7 @@ func prepareMessages(ctx context.Context, tx *sql.Tx, p, conversation, userSeq i
 	document := len(doc) > 0 && doc[0]
 	msgs := []agentruntime.Message{{Role: "system", Content: system}}
 	var through int64
+	var blocks []historySourceBlock
 	if h.local != nil {
 		through = h.local.ThroughSeq
 		msgs = append(msgs, agentruntime.Message{Role: "user", Content: h.local.Content})
@@ -34,10 +35,14 @@ func prepareMessages(ctx context.Context, tx *sql.Tx, p, conversation, userSeq i
 		}
 		if sourceData != "" {
 			// Historical citation numbers resolve against that turn's fixed source list.
+			start := len(msgs)
 			msgs, err = appendTurnSources(msgs, sourceData, v2, document, "historical")
 			if err != nil {
 				rows.Close()
 				return nil, "", err
+			}
+			if h.projectWorking && len(msgs) > start {
+				blocks = append(blocks, historySourceBlock{start, len(msgs)})
 			}
 		}
 		msgs = append(msgs, m)
@@ -50,6 +55,7 @@ func prepareMessages(ctx context.Context, tx *sql.Tx, p, conversation, userSeq i
 	if h.imported != nil {
 		msgs = append(msgs, *h.imported)
 	}
+	currentStart := len(msgs)
 	if userData != "" {
 		msgs, err = appendTurnSources(msgs, userData, v2, document, "current")
 		if err != nil {
@@ -61,6 +67,9 @@ func prepareMessages(ctx context.Context, tx *sql.Tx, p, conversation, userSeq i
 		return nil, "", err
 	}
 	msgs = append(msgs, agentruntime.Message{Role: "user", Content: question})
+	if h.projectWorking {
+		msgs = projectWorkingHistory(msgs, blocks, currentStart)
+	}
 	raw, err := json.Marshal(msgs)
 	if err != nil {
 		return nil, "", err

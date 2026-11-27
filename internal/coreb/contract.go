@@ -154,7 +154,10 @@ func (s Store) createManifest(ctx context.Context, p int64, q ManifestRequest) (
 	protocol := strictProtocol()
 	if q.ProviderProtocol != "" {
 		switch {
-		case agentruntime.CloudProtocol(q.ProviderProtocol) && agentruntime.CloudResult(q.ResultProfile):
+		case agentruntime.CloudProtocol(q.ProviderProtocol):
+			if !agentruntime.CloudResult(q.ResultProfile) {
+				return Manifest{}, platform.Reason(platform.ErrInvalid, "unsupported_result_contract")
+			}
 			protocol = cloudProtocol(q.ProviderProtocol)
 		case q.ProviderProtocol == agentruntime.SelectionChatJSONObjectV1 && agentruntime.IsContextSelection(q.ResultProfile):
 			protocol = selectorJSONObjectProtocol()
