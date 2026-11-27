@@ -9,22 +9,38 @@ import (
 	"github.com/cyy081021/AEGIS/internal/agentruntime"
 )
 
-// historySourceBlock is emitted only for stored fixed-source records, never for
-// JSON that happens to be present in a user message or an assistant draft.
-type historySourceBlock struct{ start, end int }
+// historySourceBlock is emitted only from stored fixed-source records, never
+// from JSON in a user message, an assistant draft, or the profile's rendering.
+type historySourceBlock struct {
+	start   int
+	sources []citation
+}
+
+type workingHistoryStyle uint8
+
+const (
+	noWorkingHistory workingHistoryStyle = iota
+	exactSourceAliases
+	exporterTaskAndDraftAliases
+)
+
+type workingHistoryAlias struct {
+	HistoryToCurrent map[string]int `json:"history_to_current_citations"`
+	SameSuffixBytes  int            `json:"same_suffix_as_current_question_bytes,omitempty"`
+}
 
 // projectWorkingHistory replaces historical copies with aliases to this turn's
 // complete citations. Each block ends immediately before its original question,
 // so its aliases remain scoped to that historical turn. The current tail and
 // the authoritative historical values are outside this transformation.
-func projectWorkingHistory(messages []agentruntime.Message, blocks []historySourceBlock, currentStart int) []agentruntime.Message {
-	if len(blocks) == 0 || currentStart >= len(messages)-1 {
+func projectWorkingHistory(messages []agentruntime.Message, blocks []historySourceBlock, tail historySourceBlock, style workingHistoryStyle) []agentruntime.Message {
+	if len(blocks) == 0 || len(tail.sources) == 0 {
 		return messages
 	}
 	current := make(map[string]citation)
 	ambiguous := make(map[string]bool)
-	for _, message := range messages[currentStart : len(messages)-1] {
-		source, key, ok := workingSource(message)
+	for _, source := range tail.sources {
+		key, ok := workingSourceKey(source)
 		if !ok {
 			return messages
 		}
@@ -38,25 +54,26 @@ func projectWorkingHistory(messages []agentruntime.Message, blocks []historySour
 	compactDraft := make(map[int]bool)
 	for _, block := range blocks {
 		mapping := make(map[string]int)
-		for i := block.start; i < block.end; i++ {
-			old, key, ok := workingSource(messages[i])
+		for offset, old := range block.sources {
+			key, ok := workingSourceKey(old)
 			newSource, exists := current[key]
 			if ok && exists && !ambiguous[key] && reflect.DeepEqual(old.ResolvedFixedSource, newSource.ResolvedFixedSource) {
 				mapping[strconv.Itoa(old.Citation)] = newSource.Citation
-				omit[i] = true
+				omit[block.start+offset] = true
 			}
 		}
 		if len(mapping) == 0 {
 			continue
 		}
-		question := messages[block.end].Content
-		keep, shared := sharedTaskEnding(question, messages[len(messages)-1].Content)
-		data, _ := json.Marshal(struct {
-			HistoryToCurrent map[string]int `json:"history_to_current_citations"`
-			SameSuffixBytes  int            `json:"same_suffix_as_current_question_bytes,omitempty"`
-		}{mapping, shared})
-		aliases[block.end] = string(data) + "\n" + keep
-		compactDraft[block.end+1] = true
+		end := block.start + len(block.sources)
+		question := messages[end].Content
+		alias := workingHistoryAlias{HistoryToCurrent: mapping}
+		if style == exporterTaskAndDraftAliases {
+			question, alias.SameSuffixBytes = sharedTaskEnding(question, messages[len(messages)-1].Content)
+			compactDraft[end+1] = true
+		}
+		data, _ := json.Marshal(alias)
+		aliases[end] = string(data) + "\n" + question
 	}
 	if len(omit) == 0 {
 		return messages
@@ -66,7 +83,7 @@ func projectWorkingHistory(messages []agentruntime.Message, blocks []historySour
 		if omit[i] {
 			continue
 		}
-		if i < currentStart && compactDraft[i] && m.Role == "assistant" {
+		if i < tail.start && compactDraft[i] && m.Role == "assistant" {
 			// Keep JSON members, lexical values and string contents verbatim.
 			// Keep the prefix before the affected turn identical.
 			var compact bytes.Buffer
@@ -82,18 +99,16 @@ func projectWorkingHistory(messages []agentruntime.Message, blocks []historySour
 	return out
 }
 
-func workingSource(message agentruntime.Message) (citation, string, bool) {
-	var v citation
-	if message.Role != "user" || json.Unmarshal([]byte(message.Content), &v) != nil ||
-		v.Citation < 1 || v.Ordinal < 1 || v.Content == "" || v.Range == nil ||
+func workingSourceKey(v citation) (string, bool) {
+	if v.Citation < 1 || v.Ordinal < 1 || v.Content == "" || v.Range == nil ||
 		v.ExcerptSHA256 != requestHash([]byte(v.Content)) {
-		return v, "", false
+		return "", false
 	}
 	// The complete canonical resolved source includes project-local identity,
 	// pinned version/range, review, output execution and lineage. IDs alone or
 	// matching body hashes cannot establish equivalence. Ordinals are remapped.
 	data, err := json.Marshal(v.ResolvedFixedSource)
-	return v, string(data), err == nil
+	return string(data), err == nil
 }
 
 // Keep the old turn's distinct state and alias only a complete, byte-identical

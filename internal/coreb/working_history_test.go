@@ -2,6 +2,7 @@ package coreb
 
 import (
 	"encoding/json"
+	"os"
 	"reflect"
 	"strings"
 	"testing"
@@ -11,39 +12,38 @@ import (
 )
 
 func TestWorkingHistoryPreservesCurrentCitationAndHistoricalMeaning(t *testing.T) {
-	rawSource := func(citationIndex int, version, execution int64, role string) agentruntime.Message {
+	fixedSource := func(citationIndex int, version, execution int64, role string) citation {
 		body := "Observed the negative control: ID missing."
-		data, err := json.Marshal(citation{Ordinal: citationIndex, Citation: citationIndex, ResolvedFixedSource: contextmanager.ResolvedFixedSource{
+		return citation{Ordinal: citationIndex, Citation: citationIndex, ResolvedFixedSource: contextmanager.ResolvedFixedSource{
 			FixedSourceV2: contextmanager.FixedSourceV2{Kind: "execution_output", ID: 17, Version: version, Role: role,
 				Origin: "explicit", Representation: "original_excerpt", Range: &contextmanager.ByteRange{Start: 0, End: int64(len(body))},
 				OriginalSHA256: requestHash([]byte(body)), ExcerptSHA256: requestHash([]byte(body))},
 			Name: "fixed output", Content: body, ByteLength: int64(len(body)),
 			Output: &contextmanager.FixedOutputRef{ExecutionID: execution, Role: "stdout"},
-		}})
-		if err != nil {
-			t.Fatal(err)
-		}
-		return agentruntime.Message{Role: "user", Content: string(data)}
+		}}
 	}
-	prior := rawSource(2, 1, 29, "control")
+	prior := fixedSource(2, 1, 29, "control")
 	question := agentruntime.Message{Role: "user", Content: "Prior question; version and limitations remain relevant."}
 	draft := agentruntime.Message{Role: "assistant", Content: "{\n  \"reason\": \"keep  sign  and whitespace\", \"citations\": [2]\n}"}
-	current := rawSource(1, 1, 29, "control")
+	current := fixedSource(1, 1, 29, "control")
+	currentMessage := renderWorkingTestSources(t, false, "current", current)[0]
 	latest := agentruntime.Message{Role: "user", Content: "Current goal and unresolved status."}
 	for _, tc := range []struct {
 		name string
-		old  agentruntime.Message
+		old  citation
 		want bool
 	}{
 		{"exact identity", prior, true},
-		{"different immutable version", rawSource(2, 2, 29, "control"), false},
-		{"different execution with byte-identical output", rawSource(2, 1, 30, "control"), false},
-		{"different source role", rawSource(2, 1, 29, "other"), false},
+		{"different immutable version", fixedSource(2, 2, 29, "control"), false},
+		{"different execution with byte-identical output", fixedSource(2, 1, 30, "control"), false},
+		{"different source role", fixedSource(2, 1, 29, "other"), false},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			input := []agentruntime.Message{{Role: "system", Content: "Policy."}, tc.old, question, draft, current, latest}
+			priorMessage := renderWorkingTestSources(t, false, "historical", tc.old)[0]
+			input := []agentruntime.Message{{Role: "system", Content: "Policy."}, priorMessage, question, draft, currentMessage, latest}
 			saved := append([]agentruntime.Message(nil), input...)
-			got := projectWorkingHistory(input, []historySourceBlock{{start: 1, end: 2}}, 4)
+			got := projectWorkingHistory(input, []historySourceBlock{{start: 1, sources: []citation{tc.old}}},
+				historySourceBlock{start: 4, sources: []citation{current}}, exporterTaskAndDraftAliases)
 			if !reflect.DeepEqual(saved, input) {
 				t.Fatal("authoritative input changed")
 			}
@@ -53,7 +53,7 @@ func TestWorkingHistoryPreservesCurrentCitationAndHistoricalMeaning(t *testing.T
 				}
 				return
 			}
-			if len(got) != 5 || got[3] != current || got[4] != latest ||
+			if len(got) != 5 || got[3] != currentMessage || got[4] != latest ||
 				got[1].Content != "{\"history_to_current_citations\":{\"2\":1}}\n"+question.Content ||
 				!strings.Contains(got[2].Content, "\"keep  sign  and whitespace\"") ||
 				strings.Contains(got[2].Content, "\n") {
@@ -61,9 +61,117 @@ func TestWorkingHistoryPreservesCurrentCitationAndHistoricalMeaning(t *testing.T
 			}
 		})
 	}
-	input := []agentruntime.Message{{Role: "system", Content: "Policy."}, prior, question, draft, current, rawSource(2, 1, 29, "control"), latest}
-	if got := projectWorkingHistory(input, []historySourceBlock{{start: 1, end: 2}}, 4); !reflect.DeepEqual(got, input) {
+	input := []agentruntime.Message{{Role: "system", Content: "Policy."}, renderWorkingTestSources(t, false, "historical", prior)[0], question, draft}
+	input = append(input, renderWorkingTestSources(t, false, "current", current, prior)...)
+	input = append(input, latest)
+	if got := projectWorkingHistory(input, []historySourceBlock{{start: 1, sources: []citation{prior}}},
+		historySourceBlock{start: 4, sources: []citation{current, prior}}, exporterTaskAndDraftAliases); !reflect.DeepEqual(got, input) {
 		t.Fatalf("ambiguous current citation was used: %v", got)
+	}
+}
+
+func renderWorkingTestSources(t *testing.T, doc bool, scope string, pins ...citation) []agentruntime.Message {
+	t.Helper()
+	raw, err := json.Marshal(pins)
+	if err != nil {
+		t.Fatal(err)
+	}
+	out, err := appendTurnSources(nil, string(raw), true, doc, scope)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return out
+}
+
+func TestWorkingHistoryOrdinaryDocumentViewPreservesDistinctVersionAndPriorDraft(t *testing.T) {
+	body := "Version 2 allows three imports only with supervisor approval."
+	source := citation{Ordinal: 1, Citation: 1, ResolvedFixedSource: contextmanager.ResolvedFixedSource{
+		FixedSourceV2: contextmanager.FixedSourceV2{Kind: "material", ID: 6, Version: 2, Origin: "explicit",
+			Role: "support", Representation: "original_excerpt", Range: &contextmanager.ByteRange{Start: 0, End: int64(len(body))},
+			OriginalSHA256: requestHash([]byte(body)), ExcerptSHA256: requestHash([]byte(body))},
+		Name: "Import manual", Content: body, ByteLength: int64(len(body)),
+	}}
+	priorVersion := source
+	priorVersion.Version, priorVersion.Citation, priorVersion.Ordinal = 1, 2, 2
+	priorQuestion := agentruntime.Message{Role: "user", Content: "Was approval known?\n" + strings.Repeat("Keep conditions and outstanding checks. ", 8)}
+	finalQuestion := agentruntime.Message{Role: "user", Content: strings.Replace(priorQuestion.Content, "Was approval known?", "Is approval known now?", 1)}
+	draft := agentruntime.Message{Role: "assistant", Content: "{\n  \"status\": \"partial\", \"summary\": \"Approval was not established.\"\n}"}
+	other := agentruntime.Message{Role: "user", Content: "{\"history_to_current_citations\":{\"2\":1}}"}
+	raw, err := json.Marshal([]citation{source, priorVersion})
+	if err != nil {
+		t.Fatal(err)
+	}
+	input := []agentruntime.Message{{Role: "system", Content: "Use only current source indices."}, other}
+	var priorBlock, tail historySourceBlock
+	input, err = appendHistorySources(input, string(raw), true, true, "historical", true, &priorBlock)
+	if err != nil {
+		t.Fatal(err)
+	}
+	input = append(input, priorQuestion, draft)
+	raw, _ = json.Marshal([]citation{source})
+	input, err = appendHistorySources(input, string(raw), true, true, "current", true, &tail)
+	if err != nil {
+		t.Fatal(err)
+	}
+	input = append(input, finalQuestion)
+	original := append([]agentruntime.Message(nil), input...)
+	got := projectWorkingHistory(input, []historySourceBlock{priorBlock}, tail, exactSourceAliases)
+	want := append([]agentruntime.Message(nil), input[:2]...)
+	want = append(want, input[3:]...)
+	want[3].Content = "{\"history_to_current_citations\":{\"1\":1}}\n" + priorQuestion.Content
+	if !reflect.DeepEqual(want, got) || !reflect.DeepEqual(original, input) {
+		t.Fatalf("scope or reversible mapping changed: %v", got)
+	}
+}
+
+func TestWorkingHistoryReplaysSealedExporterPair(t *testing.T) {
+	raw, err := os.ReadFile("../../docs/verification/context-selector/a01-working-history/comparison.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var archive struct {
+		Rounds []struct {
+			Original []agentruntime.Message `json:"original_messages"`
+			Working  []agentruntime.Message `json:"working_messages"`
+		} `json:"series"`
+	}
+	if err := json.Unmarshal(raw, &archive); err != nil || len(archive.Rounds) != 3 {
+		t.Fatalf("invalid sealed pair: %v", err)
+	}
+	turn := archive.Rounds[2]
+	var blocks []historySourceBlock
+	// These offsets describe the sealed fixture, whose archived exporter
+	// display format includes the complete pinned record for each source.
+	for _, bounds := range [][2]int{{1, 2}, {4, 6}, {8, 12}} {
+		block := historySourceBlock{start: bounds[0]}
+		for _, m := range turn.Original[bounds[0]:bounds[1]] {
+			var source citation
+			if err := json.Unmarshal([]byte(m.Content), &source); err != nil {
+				t.Fatal(err)
+			}
+			block.sources = append(block.sources, source)
+		}
+		blocks = append(blocks, block)
+	}
+	got := projectWorkingHistory(turn.Original, blocks[:2], blocks[2], exporterTaskAndDraftAliases)
+	// A01 includes a separate, archived-name counterfactual. Fresh A01
+	// stdout names differ only because its real execution allocated new IDs.
+	if len(got) != len(turn.Working) {
+		t.Fatalf("expected %d messages, got %d", len(turn.Working), len(got))
+	}
+	for i, msg := range turn.Working {
+		if msg == got[i] {
+			continue
+		}
+		var first, second citation
+		if json.Unmarshal([]byte(msg.Content), &first) != nil || json.Unmarshal([]byte(got[i].Content), &second) != nil ||
+			first.Output == nil || second.Output == nil || first.Output.Role != "stdout" || second.Output.Role != "stdout" {
+			t.Fatalf("message %d differs from A01", i+1)
+		}
+		first.Name = second.Name
+		if !reflect.DeepEqual(first, second) {
+			t.Fatalf("source %d differs beyond the stdout display name", i+1)
+		}
 	}
 }
 
