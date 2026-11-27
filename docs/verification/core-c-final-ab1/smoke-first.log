@@ -1,0 +1,11 @@
+Traceback (most recent call last):
+  File "/mnt/c/Users/11279/Documents/Codex/2026-11-25/referenced-chatgpt-conversation-this-is-an/outputs/AEGIS-Core-C3/integration/core_c_final_ab1.py", line 309, in <module>
+    main()
+    ~~~~^^
+  File "/mnt/c/Users/11279/Documents/Codex/2026-11-25/referenced-chatgpt-conversation-this-is-an/outputs/AEGIS-Core-C3/integration/core_c_final_ab1.py", line 305, in main
+    b1(a,bundle,key)
+    ~~^^^^^^^^^^^^^^
+  File "/mnt/c/Users/11279/Documents/Codex/2026-11-25/referenced-chatgpt-conversation-this-is-an/outputs/AEGIS-Core-C3/integration/core_c_final_ab1.py", line 266, in b1
+    assert trace["stop"] == "finished"
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError

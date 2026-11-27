@@ -56,9 +56,12 @@ def pack(a, b, out):
             if arm == "A":
                 row = a_items.get(qid)
                 if row:
-                    received = {str(i): k for i, k in enumerate(item["a_sources"],1)}
                     attempts = [row]
                     state = row["cloud_state"]
+                    if state == "transport_unknown":
+                        state = "unknown"
+                    if row["usage_within_limits"] and state in ("model_response","length","refused"):
+                        received = {str(i): k for i, k in enumerate(item["a_sources"],1)}
                     valid = qid in accepted
                 elif (a/"calls"/(qid+".intent.json")).is_file():
                     state = "unknown"
@@ -74,6 +77,8 @@ def pack(a, b, out):
                     received = {i: x["key"] for i,x in trace["delivered_by_turn"][-1].items()}
                     valid = trace["stop"]=="finished" and current["ledger"]["state"]=="succeeded"
                     state = trace["stop"]
+                    if row and row["cloud_state"] != "model_response":
+                        state = row["cloud_state"]
                 elif attempts or list(intents.glob("*.intent.json")):
                     state = ("unknown" if len(attempts) < len(list(intents.glob("*.intent.json")))
                              else "incomplete_trace")
