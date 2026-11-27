@@ -2,6 +2,8 @@
 
 2026-11-27 补测。DeepSeek Flash 的完整资料校准、真实补读及同检查点恢复已完成。两条配对任务都观察到正确的分支行动。B1 的完整正确率为 5/6，未达到冻结质量门槛。[A 组实测](verification/document-feedback/FLASH_A_RESULT.md) · [B/C 实测](verification/document-feedback/FLASH_BC_RESULT.md)
 
+2026-11-27 扩样。已完成结果契约复审及 60 道新留出题的三组本机实测。B1 原版完整可交付 13/45，显式约束组为 8/45，普通文档质量门槛仍未达到。[扩样验收](VERIFICATION-DOCUMENT-FEEDBACK-EXPANDED.md)
+
 以下内容为当时的本地工程验收和试验计划。
 
 **有界只读反馈、重启与历史压缩的工程路径已验证。真实 Qwen 会提出补读请求，但本次未证明它能根据后续观察可靠修订判断。较强模型与新版结果契约的质量验证仍待本批次付费授权。**

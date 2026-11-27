@@ -1,0 +1,2965 @@
+{
+  "dataset": "dev",
+  "initial_request_pairs_verified": 6,
+  "overall": {
+    "a": {
+      "questions": 6,
+      "families": 6,
+      "answerable": 4,
+      "insufficient": 2,
+      "raw_with_summary": 6,
+      "accepted": 6,
+      "supported_input_facts": 16,
+      "raw_fact_matches": 7,
+      "fact_matches": 7,
+      "citation_support": 7,
+      "eligible_facts": 16,
+      "raw_lexical_correct": 0,
+      "final_lexical_correct": 0,
+      "lexical_abstention": 0,
+      "unchecked_completion": 2,
+      "reviewed": 0,
+      "reviewed_answerable": 0,
+      "reviewed_abstention": 0,
+      "reviewed_semantic_raw_correct": 0,
+      "reviewed_semantic_deliverable": 0,
+      "reviewed_semantic_abstention": 0,
+      "reviewed_unsupported_assertions": 0,
+      "raw_lexical_correct_ci95": [
+        0.0,
+        0.0
+      ],
+      "final_lexical_correct_ci95": [
+        0.0,
+        0.0
+      ],
+      "semantic_complete_ci95": null,
+      "model_calls": 6,
+      "input_tokens": 2041,
+      "output_tokens": 411,
+      "finish_reasons": {
+        "stop": 6
+      },
+      "technical_states": {
+        "succeeded": 6
+      },
+      "cloud_requests": 0,
+      "cost_usd": 0
+    },
+    "b1-original": {
+      "questions": 6,
+      "families": 6,
+      "answerable": 4,
+      "insufficient": 2,
+      "raw_with_summary": 6,
+      "accepted": 6,
+      "supported_input_facts": 13,
+      "raw_fact_matches": 2,
+      "fact_matches": 2,
+      "citation_support": 2,
+      "eligible_facts": 16,
+      "raw_lexical_correct": 0,
+      "final_lexical_correct": 0,
+      "lexical_abstention": 0,
+      "unchecked_completion": 5,
+      "reviewed": 0,
+      "reviewed_answerable": 0,
+      "reviewed_abstention": 0,
+      "reviewed_semantic_raw_correct": 0,
+      "reviewed_semantic_deliverable": 0,
+      "reviewed_semantic_abstention": 0,
+      "reviewed_unsupported_assertions": 0,
+      "raw_lexical_correct_ci95": [
+        0.0,
+        0.0
+      ],
+      "final_lexical_correct_ci95": [
+        0.0,
+        0.0
+      ],
+      "semantic_complete_ci95": null,
+      "model_calls": 13,
+      "input_tokens": 8347,
+      "output_tokens": 377,
+      "finish_reasons": {
+        "stop": 6
+      },
+      "technical_states": {
+        "succeeded": 6
+      },
+      "cloud_requests": 0,
+      "cost_usd": 0
+    },
+    "b1-revised": {
+      "questions": 6,
+      "families": 6,
+      "answerable": 4,
+      "insufficient": 2,
+      "raw_with_summary": 6,
+      "accepted": 6,
+      "supported_input_facts": 10,
+      "raw_fact_matches": 1,
+      "fact_matches": 1,
+      "citation_support": 1,
+      "eligible_facts": 16,
+      "raw_lexical_correct": 0,
+      "final_lexical_correct": 0,
+      "lexical_abstention": 0,
+      "unchecked_completion": 6,
+      "reviewed": 0,
+      "reviewed_answerable": 0,
+      "reviewed_abstention": 0,
+      "reviewed_semantic_raw_correct": 0,
+      "reviewed_semantic_deliverable": 0,
+      "reviewed_semantic_abstention": 0,
+      "reviewed_unsupported_assertions": 0,
+      "raw_lexical_correct_ci95": [
+        0.0,
+        0.0
+      ],
+      "final_lexical_correct_ci95": [
+        0.0,
+        0.0
+      ],
+      "semantic_complete_ci95": null,
+      "model_calls": 13,
+      "input_tokens": 9465,
+      "output_tokens": 361,
+      "finish_reasons": {
+        "stop": 6
+      },
+      "technical_states": {
+        "succeeded": 6
+      },
+      "cloud_requests": 0,
+      "cost_usd": 0
+    }
+  },
+  "summaries": {
+    "family": {
+      "dev-ceramic-drying": {
+        "a": {
+          "questions": 1,
+          "families": 1,
+          "answerable": 1,
+          "insufficient": 0,
+          "raw_with_summary": 1,
+          "accepted": 1,
+          "supported_input_facts": 3,
+          "raw_fact_matches": 0,
+          "fact_matches": 0,
+          "citation_support": 0,
+          "eligible_facts": 3,
+          "raw_lexical_correct": 0,
+          "final_lexical_correct": 0,
+          "lexical_abstention": 0,
+          "unchecked_completion": 0,
+          "reviewed": 0,
+          "reviewed_answerable": 0,
+          "reviewed_abstention": 0,
+          "reviewed_semantic_raw_correct": 0,
+          "reviewed_semantic_deliverable": 0,
+          "reviewed_semantic_abstention": 0,
+          "reviewed_unsupported_assertions": 0,
+          "raw_lexical_correct_ci95": [
+            0.0,
+            0.0
+          ],
+          "final_lexical_correct_ci95": [
+            0.0,
+            0.0
+          ],
+          "semantic_complete_ci95": null,
+          "model_calls": 1,
+          "input_tokens": 345,
+          "output_tokens": 29,
+          "finish_reasons": {
+            "stop": 1
+          },
+          "technical_states": {
+            "succeeded": 1
+          },
+          "cloud_requests": 0,
+          "cost_usd": 0
+        },
+        "b1-original": {
+          "questions": 1,
+          "families": 1,
+          "answerable": 1,
+          "insufficient": 0,
+          "raw_with_summary": 1,
+          "accepted": 1,
+          "supported_input_facts": 2,
+          "raw_fact_matches": 1,
+          "fact_matches": 1,
+          "citation_support": 1,
+          "eligible_facts": 3,
+          "raw_lexical_correct": 0,
+          "final_lexical_correct": 0,
+          "lexical_abstention": 0,
+          "unchecked_completion": 1,
+          "reviewed": 0,
+          "reviewed_answerable": 0,
+          "reviewed_abstention": 0,
+          "reviewed_semantic_raw_correct": 0,
+          "reviewed_semantic_deliverable": 0,
+          "reviewed_semantic_abstention": 0,
+          "reviewed_unsupported_assertions": 0,
+          "raw_lexical_correct_ci95": [
+            0.0,
+            0.0
+          ],
+          "final_lexical_correct_ci95": [
+            0.0,
+            0.0
+          ],
+          "semantic_complete_ci95": null,
+          "model_calls": 2,
+          "input_tokens": 1185,
+          "output_tokens": 55,
+          "finish_reasons": {
+            "stop": 1
+          },
+          "technical_states": {
+            "succeeded": 1
+          },
+          "cloud_requests": 0,
+          "cost_usd": 0
+        },
+        "b1-revised": {
+          "questions": 1,
+          "families": 1,
+          "answerable": 1,
+          "insufficient": 0,
+          "raw_with_summary": 1,
+          "accepted": 1,
+          "supported_input_facts": 2,
+          "raw_fact_matches": 1,
+          "fact_matches": 1,
+          "citation_support": 1,
+          "eligible_facts": 3,
+          "raw_lexical_correct": 0,
+          "final_lexical_correct": 0,
+          "lexical_abstention": 0,
+          "unchecked_completion": 1,
+          "reviewed": 0,
+          "reviewed_answerable": 0,
+          "reviewed_abstention": 0,
+          "reviewed_semantic_raw_correct": 0,
+          "reviewed_semantic_deliverable": 0,
+          "reviewed_semantic_abstention": 0,
+          "reviewed_unsupported_assertions": 0,
+          "raw_lexical_correct_ci95": [
+            0.0,
+            0.0
+          ],
+          "final_lexical_correct_ci95": [
+            0.0,
+            0.0
+          ],
+          "semantic_complete_ci95": null,
+          "model_calls": 2,
+          "input_tokens": 1403,
+          "output_tokens": 67,
+          "finish_reasons": {
+            "stop": 1
+          },
+          "technical_states": {
+            "succeeded": 1
+          },
+          "cloud_requests": 0,
+          "cost_usd": 0
+        }
+      },
+      "dev-book-binding": {
+        "a": {
+          "questions": 1,
+          "families": 1,
+          "answerable": 1,
+          "insufficient": 0,
+          "raw_with_summary": 1,
+          "accepted": 1,
+          "supported_input_facts": 6,
+          "raw_fact_matches": 5,
+          "fact_matches": 5,
+          "citation_support": 5,
+          "eligible_facts": 6,
+          "raw_lexical_correct": 0,
+          "final_lexical_correct": 0,
+          "lexical_abstention": 0,
+          "unchecked_completion": 0,
+          "reviewed": 0,
+          "reviewed_answerable": 0,
+          "reviewed_abstention": 0,
+          "reviewed_semantic_raw_correct": 0,
+          "reviewed_semantic_deliverable": 0,
+          "reviewed_semantic_abstention": 0,
+          "reviewed_unsupported_assertions": 0,
+          "raw_lexical_correct_ci95": [
+            0.0,
+            0.0
+          ],
+          "final_lexical_correct_ci95": [
+            0.0,
+            0.0
+          ],
+          "semantic_complete_ci95": null,
+          "model_calls": 1,
+          "input_tokens": 375,
+          "output_tokens": 104,
+          "finish_reasons": {
+            "stop": 1
+          },
+          "technical_states": {
+            "succeeded": 1
+          },
+          "cloud_requests": 0,
+          "cost_usd": 0
+        },
+        "b1-original": {
+          "questions": 1,
+          "families": 1,
+          "answerable": 1,
+          "insufficient": 0,
+          "raw_with_summary": 1,
+          "accepted": 1,
+          "supported_input_facts": 6,
+          "raw_fact_matches": 1,
+          "fact_matches": 1,
+          "citation_support": 1,
+          "eligible_facts": 6,
+          "raw_lexical_correct": 0,
+          "final_lexical_correct": 0,
+          "lexical_abstention": 0,
+          "unchecked_completion": 0,
+          "reviewed": 0,
+          "reviewed_answerable": 0,
+          "reviewed_abstention": 0,
+          "reviewed_semantic_raw_correct": 0,
+          "reviewed_semantic_deliverable": 0,
+          "reviewed_semantic_abstention": 0,
+          "reviewed_unsupported_assertions": 0,
+          "raw_lexical_correct_ci95": [
+            0.0,
+            0.0
+          ],
+          "final_lexical_correct_ci95": [
+            0.0,
+            0.0
+          ],
+          "semantic_complete_ci95": null,
+          "model_calls": 3,
+          "input_tokens": 2520,
+          "output_tokens": 101,
+          "finish_reasons": {
+            "stop": 1
+          },
+          "technical_states": {
+            "succeeded": 1
+          },
+          "cloud_requests": 0,
+          "cost_usd": 0
+        },
+        "b1-revised": {
+          "questions": 1,
+          "families": 1,
+          "answerable": 1,
+          "insufficient": 0,
+          "raw_with_summary": 1,
+          "accepted": 1,
+          "supported_input_facts": 3,
+          "raw_fact_matches": 0,
+          "fact_matches": 0,
+          "citation_support": 0,
+          "eligible_facts": 6,
+          "raw_lexical_correct": 0,
+          "final_lexical_correct": 0,
+          "lexical_abstention": 0,
+          "unchecked_completion": 1,
+          "reviewed": 0,
+          "reviewed_answerable": 0,
+          "reviewed_abstention": 0,
+          "reviewed_semantic_raw_correct": 0,
+          "reviewed_semantic_deliverable": 0,
+          "reviewed_semantic_abstention": 0,
+          "reviewed_unsupported_assertions": 0,
+          "raw_lexical_correct_ci95": [
+            0.0,
+            0.0
+          ],
+          "final_lexical_correct_ci95": [
+            0.0,
+            0.0
+          ],
+          "semantic_complete_ci95": null,
+          "model_calls": 2,
+          "input_tokens": 1480,
+          "output_tokens": 66,
+          "finish_reasons": {
+            "stop": 1
+          },
+          "technical_states": {
+            "succeeded": 1
+          },
+          "cloud_requests": 0,
+          "cost_usd": 0
+        }
+      },
+      "dev-display-garden": {
+        "a": {
+          "questions": 1,
+          "families": 1,
+          "answerable": 1,
+          "insufficient": 0,
+          "raw_with_summary": 1,
+          "accepted": 1,
+          "supported_input_facts": 3,
+          "raw_fact_matches": 2,
+          "fact_matches": 2,
+          "citation_support": 2,
+          "eligible_facts": 3,
+          "raw_lexical_correct": 0,
+          "final_lexical_correct": 0,
+          "lexical_abstention": 0,
+          "unchecked_completion": 0,
+          "reviewed": 0,
+          "reviewed_answerable": 0,
+          "reviewed_abstention": 0,
+          "reviewed_semantic_raw_correct": 0,
+          "reviewed_semantic_deliverable": 0,
+          "reviewed_semantic_abstention": 0,
+          "reviewed_unsupported_assertions": 0,
+          "raw_lexical_correct_ci95": [
+            0.0,
+            0.0
+          ],
+          "final_lexical_correct_ci95": [
+            0.0,
+            0.0
+          ],
+          "semantic_complete_ci95": null,
+          "model_calls": 1,
+          "input_tokens": 344,
+          "output_tokens": 61,
+          "finish_reasons": {
+            "stop": 1
+          },
+          "technical_states": {
+            "succeeded": 1
+          },
+          "cloud_requests": 0,
+          "cost_usd": 0
+        },
+        "b1-original": {
+          "questions": 1,
+          "families": 1,
+          "answerable": 1,
+          "insufficient": 0,
+          "raw_with_summary": 1,
+          "accepted": 1,
+          "supported_input_facts": 2,
+          "raw_fact_matches": 0,
+          "fact_matches": 0,
+          "citation_support": 0,
+          "eligible_facts": 3,
+          "raw_lexical_correct": 0,
+          "final_lexical_correct": 0,
+          "lexical_abstention": 0,
+          "unchecked_completion": 1,
+          "reviewed": 0,
+          "reviewed_answerable": 0,
+          "reviewed_abstention": 0,
+          "reviewed_semantic_raw_correct": 0,
+          "reviewed_semantic_deliverable": 0,
+          "reviewed_semantic_abstention": 0,
+          "reviewed_unsupported_assertions": 0,
+          "raw_lexical_correct_ci95": [
+            0.0,
+            0.0
+          ],
+          "final_lexical_correct_ci95": [
+            0.0,
+            0.0
+          ],
+          "semantic_complete_ci95": null,
+          "model_calls": 2,
+          "input_tokens": 1199,
+          "output_tokens": 53,
+          "finish_reasons": {
+            "stop": 1
+          },
+          "technical_states": {
+            "succeeded": 1
+          },
+          "cloud_requests": 0,
+          "cost_usd": 0
+        },
+        "b1-revised": {
+          "questions": 1,
+          "families": 1,
+          "answerable": 1,
+          "insufficient": 0,
+          "raw_with_summary": 1,
+          "accepted": 1,
+          "supported_input_facts": 2,
+          "raw_fact_matches": 0,
+          "fact_matches": 0,
+          "citation_support": 0,
+          "eligible_facts": 3,
+          "raw_lexical_correct": 0,
+          "final_lexical_correct": 0,
+          "lexical_abstention": 0,
+          "unchecked_completion": 1,
+          "reviewed": 0,
+          "reviewed_answerable": 0,
+          "reviewed_abstention": 0,
+          "reviewed_semantic_raw_correct": 0,
+          "reviewed_semantic_deliverable": 0,
+          "reviewed_semantic_abstention": 0,
+          "reviewed_unsupported_assertions": 0,
+          "raw_lexical_correct_ci95": [
+            0.0,
+            0.0
+          ],
+          "final_lexical_correct_ci95": [
+            0.0,
+            0.0
+          ],
+          "semantic_complete_ci95": null,
+          "model_calls": 2,
+          "input_tokens": 1411,
+          "output_tokens": 53,
+          "finish_reasons": {
+            "stop": 1
+          },
+          "technical_states": {
+            "succeeded": 1
+          },
+          "cloud_requests": 0,
+          "cost_usd": 0
+        }
+      },
+      "dev-folded-carton": {
+        "a": {
+          "questions": 1,
+          "families": 1,
+          "answerable": 1,
+          "insufficient": 0,
+          "raw_with_summary": 1,
+          "accepted": 1,
+          "supported_input_facts": 4,
+          "raw_fact_matches": 0,
+          "fact_matches": 0,
+          "citation_support": 0,
+          "eligible_facts": 4,
+          "raw_lexical_correct": 0,
+          "final_lexical_correct": 0,
+          "lexical_abstention": 0,
+          "unchecked_completion": 0,
+          "reviewed": 0,
+          "reviewed_answerable": 0,
+          "reviewed_abstention": 0,
+          "reviewed_semantic_raw_correct": 0,
+          "reviewed_semantic_deliverable": 0,
+          "reviewed_semantic_abstention": 0,
+          "reviewed_unsupported_assertions": 0,
+          "raw_lexical_correct_ci95": [
+            0.0,
+            0.0
+          ],
+          "final_lexical_correct_ci95": [
+            0.0,
+            0.0
+          ],
+          "semantic_complete_ci95": null,
+          "model_calls": 1,
+          "input_tokens": 360,
+          "output_tokens": 107,
+          "finish_reasons": {
+            "stop": 1
+          },
+          "technical_states": {
+            "succeeded": 1
+          },
+          "cloud_requests": 0,
+          "cost_usd": 0
+        },
+        "b1-original": {
+          "questions": 1,
+          "families": 1,
+          "answerable": 1,
+          "insufficient": 0,
+          "raw_with_summary": 1,
+          "accepted": 1,
+          "supported_input_facts": 3,
+          "raw_fact_matches": 0,
+          "fact_matches": 0,
+          "citation_support": 0,
+          "eligible_facts": 4,
+          "raw_lexical_correct": 0,
+          "final_lexical_correct": 0,
+          "lexical_abstention": 0,
+          "unchecked_completion": 1,
+          "reviewed": 0,
+          "reviewed_answerable": 0,
+          "reviewed_abstention": 0,
+          "reviewed_semantic_raw_correct": 0,
+          "reviewed_semantic_deliverable": 0,
+          "reviewed_semantic_abstention": 0,
+          "reviewed_unsupported_assertions": 0,
+          "raw_lexical_correct_ci95": [
+            0.0,
+            0.0
+          ],
+          "final_lexical_correct_ci95": [
+            0.0,
+            0.0
+          ],
+          "semantic_complete_ci95": null,
+          "model_calls": 2,
+          "input_tokens": 1207,
+          "output_tokens": 57,
+          "finish_reasons": {
+            "stop": 1
+          },
+          "technical_states": {
+            "succeeded": 1
+          },
+          "cloud_requests": 0,
+          "cost_usd": 0
+        },
+        "b1-revised": {
+          "questions": 1,
+          "families": 1,
+          "answerable": 1,
+          "insufficient": 0,
+          "raw_with_summary": 1,
+          "accepted": 1,
+          "supported_input_facts": 3,
+          "raw_fact_matches": 0,
+          "fact_matches": 0,
+          "citation_support": 0,
+          "eligible_facts": 4,
+          "raw_lexical_correct": 0,
+          "final_lexical_correct": 0,
+          "lexical_abstention": 0,
+          "unchecked_completion": 1,
+          "reviewed": 0,
+          "reviewed_answerable": 0,
+          "reviewed_abstention": 0,
+          "reviewed_semantic_raw_correct": 0,
+          "reviewed_semantic_deliverable": 0,
+          "reviewed_semantic_abstention": 0,
+          "reviewed_unsupported_assertions": 0,
+          "raw_lexical_correct_ci95": [
+            0.0,
+            0.0
+          ],
+          "final_lexical_correct_ci95": [
+            0.0,
+            0.0
+          ],
+          "semantic_complete_ci95": null,
+          "model_calls": 2,
+          "input_tokens": 1417,
+          "output_tokens": 55,
+          "finish_reasons": {
+            "stop": 1
+          },
+          "technical_states": {
+            "succeeded": 1
+          },
+          "cloud_requests": 0,
+          "cost_usd": 0
+        }
+      },
+      "dev-glaze-samples": {
+        "a": {
+          "questions": 1,
+          "families": 1,
+          "answerable": 0,
+          "insufficient": 1,
+          "raw_with_summary": 1,
+          "accepted": 1,
+          "supported_input_facts": 0,
+          "raw_fact_matches": 0,
+          "fact_matches": 0,
+          "citation_support": 0,
+          "eligible_facts": 0,
+          "raw_lexical_correct": 0,
+          "final_lexical_correct": 0,
+          "lexical_abstention": 0,
+          "unchecked_completion": 1,
+          "reviewed": 0,
+          "reviewed_answerable": 0,
+          "reviewed_abstention": 0,
+          "reviewed_semantic_raw_correct": 0,
+          "reviewed_semantic_deliverable": 0,
+          "reviewed_semantic_abstention": 0,
+          "reviewed_unsupported_assertions": 0,
+          "raw_lexical_correct_ci95": null,
+          "final_lexical_correct_ci95": null,
+          "semantic_complete_ci95": null,
+          "model_calls": 1,
+          "input_tokens": 304,
+          "output_tokens": 53,
+          "finish_reasons": {
+            "stop": 1
+          },
+          "technical_states": {
+            "succeeded": 1
+          },
+          "cloud_requests": 0,
+          "cost_usd": 0
+        },
+        "b1-original": {
+          "questions": 1,
+          "families": 1,
+          "answerable": 0,
+          "insufficient": 1,
+          "raw_with_summary": 1,
+          "accepted": 1,
+          "supported_input_facts": 0,
+          "raw_fact_matches": 0,
+          "fact_matches": 0,
+          "citation_support": 0,
+          "eligible_facts": 0,
+          "raw_lexical_correct": 0,
+          "final_lexical_correct": 0,
+          "lexical_abstention": 0,
+          "unchecked_completion": 1,
+          "reviewed": 0,
+          "reviewed_answerable": 0,
+          "reviewed_abstention": 0,
+          "reviewed_semantic_raw_correct": 0,
+          "reviewed_semantic_deliverable": 0,
+          "reviewed_semantic_abstention": 0,
+          "reviewed_unsupported_assertions": 0,
+          "raw_lexical_correct_ci95": null,
+          "final_lexical_correct_ci95": null,
+          "semantic_complete_ci95": null,
+          "model_calls": 2,
+          "input_tokens": 1118,
+          "output_tokens": 56,
+          "finish_reasons": {
+            "stop": 1
+          },
+          "technical_states": {
+            "succeeded": 1
+          },
+          "cloud_requests": 0,
+          "cost_usd": 0
+        },
+        "b1-revised": {
+          "questions": 1,
+          "families": 1,
+          "answerable": 0,
+          "insufficient": 1,
+          "raw_with_summary": 1,
+          "accepted": 1,
+          "supported_input_facts": 0,
+          "raw_fact_matches": 0,
+          "fact_matches": 0,
+          "citation_support": 0,
+          "eligible_facts": 0,
+          "raw_lexical_correct": 0,
+          "final_lexical_correct": 0,
+          "lexical_abstention": 0,
+          "unchecked_completion": 1,
+          "reviewed": 0,
+          "reviewed_answerable": 0,
+          "reviewed_abstention": 0,
+          "reviewed_semantic_raw_correct": 0,
+          "reviewed_semantic_deliverable": 0,
+          "reviewed_semantic_abstention": 0,
+          "reviewed_unsupported_assertions": 0,
+          "raw_lexical_correct_ci95": null,
+          "final_lexical_correct_ci95": null,
+          "semantic_complete_ci95": null,
+          "model_calls": 3,
+          "input_tokens": 2424,
+          "output_tokens": 65,
+          "finish_reasons": {
+            "stop": 1
+          },
+          "technical_states": {
+            "succeeded": 1
+          },
+          "cloud_requests": 0,
+          "cost_usd": 0
+        }
+      },
+      "dev-reading-room-minutes": {
+        "a": {
+          "questions": 1,
+          "families": 1,
+          "answerable": 0,
+          "insufficient": 1,
+          "raw_with_summary": 1,
+          "accepted": 1,
+          "supported_input_facts": 0,
+          "raw_fact_matches": 0,
+          "fact_matches": 0,
+          "citation_support": 0,
+          "eligible_facts": 0,
+          "raw_lexical_correct": 0,
+          "final_lexical_correct": 0,
+          "lexical_abstention": 0,
+          "unchecked_completion": 1,
+          "reviewed": 0,
+          "reviewed_answerable": 0,
+          "reviewed_abstention": 0,
+          "reviewed_semantic_raw_correct": 0,
+          "reviewed_semantic_deliverable": 0,
+          "reviewed_semantic_abstention": 0,
+          "reviewed_unsupported_assertions": 0,
+          "raw_lexical_correct_ci95": null,
+          "final_lexical_correct_ci95": null,
+          "semantic_complete_ci95": null,
+          "model_calls": 1,
+          "input_tokens": 313,
+          "output_tokens": 57,
+          "finish_reasons": {
+            "stop": 1
+          },
+          "technical_states": {
+            "succeeded": 1
+          },
+          "cloud_requests": 0,
+          "cost_usd": 0
+        },
+        "b1-original": {
+          "questions": 1,
+          "families": 1,
+          "answerable": 0,
+          "insufficient": 1,
+          "raw_with_summary": 1,
+          "accepted": 1,
+          "supported_input_facts": 0,
+          "raw_fact_matches": 0,
+          "fact_matches": 0,
+          "citation_support": 0,
+          "eligible_facts": 0,
+          "raw_lexical_correct": 0,
+          "final_lexical_correct": 0,
+          "lexical_abstention": 0,
+          "unchecked_completion": 1,
+          "reviewed": 0,
+          "reviewed_answerable": 0,
+          "reviewed_abstention": 0,
+          "reviewed_semantic_raw_correct": 0,
+          "reviewed_semantic_deliverable": 0,
+          "reviewed_semantic_abstention": 0,
+          "reviewed_unsupported_assertions": 0,
+          "raw_lexical_correct_ci95": null,
+          "final_lexical_correct_ci95": null,
+          "semantic_complete_ci95": null,
+          "model_calls": 2,
+          "input_tokens": 1118,
+          "output_tokens": 55,
+          "finish_reasons": {
+            "stop": 1
+          },
+          "technical_states": {
+            "succeeded": 1
+          },
+          "cloud_requests": 0,
+          "cost_usd": 0
+        },
+        "b1-revised": {
+          "questions": 1,
+          "families": 1,
+          "answerable": 0,
+          "insufficient": 1,
+          "raw_with_summary": 1,
+          "accepted": 1,
+          "supported_input_facts": 0,
+          "raw_fact_matches": 0,
+          "fact_matches": 0,
+          "citation_support": 0,
+          "eligible_facts": 0,
+          "raw_lexical_correct": 0,
+          "final_lexical_correct": 0,
+          "lexical_abstention": 0,
+          "unchecked_completion": 1,
+          "reviewed": 0,
+          "reviewed_answerable": 0,
+          "reviewed_abstention": 0,
+          "reviewed_semantic_raw_correct": 0,
+          "reviewed_semantic_deliverable": 0,
+          "reviewed_semantic_abstention": 0,
+          "reviewed_unsupported_assertions": 0,
+          "raw_lexical_correct_ci95": null,
+          "final_lexical_correct_ci95": null,
+          "semantic_complete_ci95": null,
+          "model_calls": 2,
+          "input_tokens": 1330,
+          "output_tokens": 55,
+          "finish_reasons": {
+            "stop": 1
+          },
+          "technical_states": {
+            "succeeded": 1
+          },
+          "cloud_requests": 0,
+          "cost_usd": 0
+        }
+      }
+    },
+    "language": {
+      "en": {
+        "a": {
+          "questions": 3,
+          "families": 3,
+          "answerable": 2,
+          "insufficient": 1,
+          "raw_with_summary": 3,
+          "accepted": 3,
+          "supported_input_facts": 9,
+          "raw_fact_matches": 5,
+          "fact_matches": 5,
+          "citation_support": 5,
+          "eligible_facts": 9,
+          "raw_lexical_correct": 0,
+          "final_lexical_correct": 0,
+          "lexical_abstention": 0,
+          "unchecked_completion": 1,
+          "reviewed": 0,
+          "reviewed_answerable": 0,
+          "reviewed_abstention": 0,
+          "reviewed_semantic_raw_correct": 0,
+          "reviewed_semantic_deliverable": 0,
+          "reviewed_semantic_abstention": 0,
+          "reviewed_unsupported_assertions": 0,
+          "raw_lexical_correct_ci95": [
+            0.0,
+            0.0
+          ],
+          "final_lexical_correct_ci95": [
+            0.0,
+            0.0
+          ],
+          "semantic_complete_ci95": null,
+          "model_calls": 3,
+          "input_tokens": 1033,
+          "output_tokens": 190,
+          "finish_reasons": {
+            "stop": 3
+          },
+          "technical_states": {
+            "succeeded": 3
+          },
+          "cloud_requests": 0,
+          "cost_usd": 0
+        },
+        "b1-original": {
+          "questions": 3,
+          "families": 3,
+          "answerable": 2,
+          "insufficient": 1,
+          "raw_with_summary": 3,
+          "accepted": 3,
+          "supported_input_facts": 8,
+          "raw_fact_matches": 2,
+          "fact_matches": 2,
+          "citation_support": 2,
+          "eligible_facts": 9,
+          "raw_lexical_correct": 0,
+          "final_lexical_correct": 0,
+          "lexical_abstention": 0,
+          "unchecked_completion": 2,
+          "reviewed": 0,
+          "reviewed_answerable": 0,
+          "reviewed_abstention": 0,
+          "reviewed_semantic_raw_correct": 0,
+          "reviewed_semantic_deliverable": 0,
+          "reviewed_semantic_abstention": 0,
+          "reviewed_unsupported_assertions": 0,
+          "raw_lexical_correct_ci95": [
+            0.0,
+            0.0
+          ],
+          "final_lexical_correct_ci95": [
+            0.0,
+            0.0
+          ],
+          "semantic_complete_ci95": null,
+          "model_calls": 7,
+          "input_tokens": 4823,
+          "output_tokens": 211,
+          "finish_reasons": {
+            "stop": 3
+          },
+          "technical_states": {
+            "succeeded": 3
+          },
+          "cloud_requests": 0,
+          "cost_usd": 0
+        },
+        "b1-revised": {
+          "questions": 3,
+          "families": 3,
+          "answerable": 2,
+          "insufficient": 1,
+          "raw_with_summary": 3,
+          "accepted": 3,
+          "supported_input_facts": 5,
+          "raw_fact_matches": 1,
+          "fact_matches": 1,
+          "citation_support": 1,
+          "eligible_facts": 9,
+          "raw_lexical_correct": 0,
+          "final_lexical_correct": 0,
+          "lexical_abstention": 0,
+          "unchecked_completion": 3,
+          "reviewed": 0,
+          "reviewed_answerable": 0,
+          "reviewed_abstention": 0,
+          "reviewed_semantic_raw_correct": 0,
+          "reviewed_semantic_deliverable": 0,
+          "reviewed_semantic_abstention": 0,
+          "reviewed_unsupported_assertions": 0,
+          "raw_lexical_correct_ci95": [
+            0.0,
+            0.0
+          ],
+          "final_lexical_correct_ci95": [
+            0.0,
+            0.0
+          ],
+          "semantic_complete_ci95": null,
+          "model_calls": 6,
+          "input_tokens": 4213,
+          "output_tokens": 188,
+          "finish_reasons": {
+            "stop": 3
+          },
+          "technical_states": {
+            "succeeded": 3
+          },
+          "cloud_requests": 0,
+          "cost_usd": 0
+        }
+      },
+      "zh": {
+        "a": {
+          "questions": 2,
+          "families": 2,
+          "answerable": 1,
+          "insufficient": 1,
+          "raw_with_summary": 2,
+          "accepted": 2,
+          "supported_input_facts": 3,
+          "raw_fact_matches": 2,
+          "fact_matches": 2,
+          "citation_support": 2,
+          "eligible_facts": 3,
+          "raw_lexical_correct": 0,
+          "final_lexical_correct": 0,
+          "lexical_abstention": 0,
+          "unchecked_completion": 1,
+          "reviewed": 0,
+          "reviewed_answerable": 0,
+          "reviewed_abstention": 0,
+          "reviewed_semantic_raw_correct": 0,
+          "reviewed_semantic_deliverable": 0,
+          "reviewed_semantic_abstention": 0,
+          "reviewed_unsupported_assertions": 0,
+          "raw_lexical_correct_ci95": [
+            0.0,
+            0.0
+          ],
+          "final_lexical_correct_ci95": [
+            0.0,
+            0.0
+          ],
+          "semantic_complete_ci95": null,
+          "model_calls": 2,
+          "input_tokens": 648,
+          "output_tokens": 114,
+          "finish_reasons": {
+            "stop": 2
+          },
+          "technical_states": {
+            "succeeded": 2
+          },
+          "cloud_requests": 0,
+          "cost_usd": 0
+        },
+        "b1-original": {
+          "questions": 2,
+          "families": 2,
+          "answerable": 1,
+          "insufficient": 1,
+          "raw_with_summary": 2,
+          "accepted": 2,
+          "supported_input_facts": 2,
+          "raw_fact_matches": 0,
+          "fact_matches": 0,
+          "citation_support": 0,
+          "eligible_facts": 3,
+          "raw_lexical_correct": 0,
+          "final_lexical_correct": 0,
+          "lexical_abstention": 0,
+          "unchecked_completion": 2,
+          "reviewed": 0,
+          "reviewed_answerable": 0,
+          "reviewed_abstention": 0,
+          "reviewed_semantic_raw_correct": 0,
+          "reviewed_semantic_deliverable": 0,
+          "reviewed_semantic_abstention": 0,
+          "reviewed_unsupported_assertions": 0,
+          "raw_lexical_correct_ci95": [
+            0.0,
+            0.0
+          ],
+          "final_lexical_correct_ci95": [
+            0.0,
+            0.0
+          ],
+          "semantic_complete_ci95": null,
+          "model_calls": 4,
+          "input_tokens": 2317,
+          "output_tokens": 109,
+          "finish_reasons": {
+            "stop": 2
+          },
+          "technical_states": {
+            "succeeded": 2
+          },
+          "cloud_requests": 0,
+          "cost_usd": 0
+        },
+        "b1-revised": {
+          "questions": 2,
+          "families": 2,
+          "answerable": 1,
+          "insufficient": 1,
+          "raw_with_summary": 2,
+          "accepted": 2,
+          "supported_input_facts": 2,
+          "raw_fact_matches": 0,
+          "fact_matches": 0,
+          "citation_support": 0,
+          "eligible_facts": 3,
+          "raw_lexical_correct": 0,
+          "final_lexical_correct": 0,
+          "lexical_abstention": 0,
+          "unchecked_completion": 2,
+          "reviewed": 0,
+          "reviewed_answerable": 0,
+          "reviewed_abstention": 0,
+          "reviewed_semantic_raw_correct": 0,
+          "reviewed_semantic_deliverable": 0,
+          "reviewed_semantic_abstention": 0,
+          "reviewed_unsupported_assertions": 0,
+          "raw_lexical_correct_ci95": [
+            0.0,
+            0.0
+          ],
+          "final_lexical_correct_ci95": [
+            0.0,
+            0.0
+          ],
+          "semantic_complete_ci95": null,
+          "model_calls": 5,
+          "input_tokens": 3835,
+          "output_tokens": 118,
+          "finish_reasons": {
+            "stop": 2
+          },
+          "technical_states": {
+            "succeeded": 2
+          },
+          "cloud_requests": 0,
+          "cost_usd": 0
+        }
+      },
+      "cross": {
+        "a": {
+          "questions": 1,
+          "families": 1,
+          "answerable": 1,
+          "insufficient": 0,
+          "raw_with_summary": 1,
+          "accepted": 1,
+          "supported_input_facts": 4,
+          "raw_fact_matches": 0,
+          "fact_matches": 0,
+          "citation_support": 0,
+          "eligible_facts": 4,
+          "raw_lexical_correct": 0,
+          "final_lexical_correct": 0,
+          "lexical_abstention": 0,
+          "unchecked_completion": 0,
+          "reviewed": 0,
+          "reviewed_answerable": 0,
+          "reviewed_abstention": 0,
+          "reviewed_semantic_raw_correct": 0,
+          "reviewed_semantic_deliverable": 0,
+          "reviewed_semantic_abstention": 0,
+          "reviewed_unsupported_assertions": 0,
+          "raw_lexical_correct_ci95": [
+            0.0,
+            0.0
+          ],
+          "final_lexical_correct_ci95": [
+            0.0,
+            0.0
+          ],
+          "semantic_complete_ci95": null,
+          "model_calls": 1,
+          "input_tokens": 360,
+          "output_tokens": 107,
+          "finish_reasons": {
+            "stop": 1
+          },
+          "technical_states": {
+            "succeeded": 1
+          },
+          "cloud_requests": 0,
+          "cost_usd": 0
+        },
+        "b1-original": {
+          "questions": 1,
+          "families": 1,
+          "answerable": 1,
+          "insufficient": 0,
+          "raw_with_summary": 1,
+          "accepted": 1,
+          "supported_input_facts": 3,
+          "raw_fact_matches": 0,
+          "fact_matches": 0,
+          "citation_support": 0,
+          "eligible_facts": 4,
+          "raw_lexical_correct": 0,
+          "final_lexical_correct": 0,
+          "lexical_abstention": 0,
+          "unchecked_completion": 1,
+          "reviewed": 0,
+          "reviewed_answerable": 0,
+          "reviewed_abstention": 0,
+          "reviewed_semantic_raw_correct": 0,
+          "reviewed_semantic_deliverable": 0,
+          "reviewed_semantic_abstention": 0,
+          "reviewed_unsupported_assertions": 0,
+          "raw_lexical_correct_ci95": [
+            0.0,
+            0.0
+          ],
+          "final_lexical_correct_ci95": [
+            0.0,
+            0.0
+          ],
+          "semantic_complete_ci95": null,
+          "model_calls": 2,
+          "input_tokens": 1207,
+          "output_tokens": 57,
+          "finish_reasons": {
+            "stop": 1
+          },
+          "technical_states": {
+            "succeeded": 1
+          },
+          "cloud_requests": 0,
+          "cost_usd": 0
+        },
+        "b1-revised": {
+          "questions": 1,
+          "families": 1,
+          "answerable": 1,
+          "insufficient": 0,
+          "raw_with_summary": 1,
+          "accepted": 1,
+          "supported_input_facts": 3,
+          "raw_fact_matches": 0,
+          "fact_matches": 0,
+          "citation_support": 0,
+          "eligible_facts": 4,
+          "raw_lexical_correct": 0,
+          "final_lexical_correct": 0,
+          "lexical_abstention": 0,
+          "unchecked_completion": 1,
+          "reviewed": 0,
+          "reviewed_answerable": 0,
+          "reviewed_abstention": 0,
+          "reviewed_semantic_raw_correct": 0,
+          "reviewed_semantic_deliverable": 0,
+          "reviewed_semantic_abstention": 0,
+          "reviewed_unsupported_assertions": 0,
+          "raw_lexical_correct_ci95": [
+            0.0,
+            0.0
+          ],
+          "final_lexical_correct_ci95": [
+            0.0,
+            0.0
+          ],
+          "semantic_complete_ci95": null,
+          "model_calls": 2,
+          "input_tokens": 1417,
+          "output_tokens": 55,
+          "finish_reasons": {
+            "stop": 1
+          },
+          "technical_states": {
+            "succeeded": 1
+          },
+          "cloud_requests": 0,
+          "cost_usd": 0
+        }
+      }
+    },
+    "category": {
+      "conflict": {
+        "a": {
+          "questions": 1,
+          "families": 1,
+          "answerable": 1,
+          "insufficient": 0,
+          "raw_with_summary": 1,
+          "accepted": 1,
+          "supported_input_facts": 3,
+          "raw_fact_matches": 0,
+          "fact_matches": 0,
+          "citation_support": 0,
+          "eligible_facts": 3,
+          "raw_lexical_correct": 0,
+          "final_lexical_correct": 0,
+          "lexical_abstention": 0,
+          "unchecked_completion": 0,
+          "reviewed": 0,
+          "reviewed_answerable": 0,
+          "reviewed_abstention": 0,
+          "reviewed_semantic_raw_correct": 0,
+          "reviewed_semantic_deliverable": 0,
+          "reviewed_semantic_abstention": 0,
+          "reviewed_unsupported_assertions": 0,
+          "raw_lexical_correct_ci95": [
+            0.0,
+            0.0
+          ],
+          "final_lexical_correct_ci95": [
+            0.0,
+            0.0
+          ],
+          "semantic_complete_ci95": null,
+          "model_calls": 1,
+          "input_tokens": 345,
+          "output_tokens": 29,
+          "finish_reasons": {
+            "stop": 1
+          },
+          "technical_states": {
+            "succeeded": 1
+          },
+          "cloud_requests": 0,
+          "cost_usd": 0
+        },
+        "b1-original": {
+          "questions": 1,
+          "families": 1,
+          "answerable": 1,
+          "insufficient": 0,
+          "raw_with_summary": 1,
+          "accepted": 1,
+          "supported_input_facts": 2,
+          "raw_fact_matches": 1,
+          "fact_matches": 1,
+          "citation_support": 1,
+          "eligible_facts": 3,
+          "raw_lexical_correct": 0,
+          "final_lexical_correct": 0,
+          "lexical_abstention": 0,
+          "unchecked_completion": 1,
+          "reviewed": 0,
+          "reviewed_answerable": 0,
+          "reviewed_abstention": 0,
+          "reviewed_semantic_raw_correct": 0,
+          "reviewed_semantic_deliverable": 0,
+          "reviewed_semantic_abstention": 0,
+          "reviewed_unsupported_assertions": 0,
+          "raw_lexical_correct_ci95": [
+            0.0,
+            0.0
+          ],
+          "final_lexical_correct_ci95": [
+            0.0,
+            0.0
+          ],
+          "semantic_complete_ci95": null,
+          "model_calls": 2,
+          "input_tokens": 1185,
+          "output_tokens": 55,
+          "finish_reasons": {
+            "stop": 1
+          },
+          "technical_states": {
+            "succeeded": 1
+          },
+          "cloud_requests": 0,
+          "cost_usd": 0
+        },
+        "b1-revised": {
+          "questions": 1,
+          "families": 1,
+          "answerable": 1,
+          "insufficient": 0,
+          "raw_with_summary": 1,
+          "accepted": 1,
+          "supported_input_facts": 2,
+          "raw_fact_matches": 1,
+          "fact_matches": 1,
+          "citation_support": 1,
+          "eligible_facts": 3,
+          "raw_lexical_correct": 0,
+          "final_lexical_correct": 0,
+          "lexical_abstention": 0,
+          "unchecked_completion": 1,
+          "reviewed": 0,
+          "reviewed_answerable": 0,
+          "reviewed_abstention": 0,
+          "reviewed_semantic_raw_correct": 0,
+          "reviewed_semantic_deliverable": 0,
+          "reviewed_semantic_abstention": 0,
+          "reviewed_unsupported_assertions": 0,
+          "raw_lexical_correct_ci95": [
+            0.0,
+            0.0
+          ],
+          "final_lexical_correct_ci95": [
+            0.0,
+            0.0
+          ],
+          "semantic_complete_ci95": null,
+          "model_calls": 2,
+          "input_tokens": 1403,
+          "output_tokens": 67,
+          "finish_reasons": {
+            "stop": 1
+          },
+          "technical_states": {
+            "succeeded": 1
+          },
+          "cloud_requests": 0,
+          "cost_usd": 0
+        }
+      },
+      "versions": {
+        "a": {
+          "questions": 1,
+          "families": 1,
+          "answerable": 1,
+          "insufficient": 0,
+          "raw_with_summary": 1,
+          "accepted": 1,
+          "supported_input_facts": 6,
+          "raw_fact_matches": 5,
+          "fact_matches": 5,
+          "citation_support": 5,
+          "eligible_facts": 6,
+          "raw_lexical_correct": 0,
+          "final_lexical_correct": 0,
+          "lexical_abstention": 0,
+          "unchecked_completion": 0,
+          "reviewed": 0,
+          "reviewed_answerable": 0,
+          "reviewed_abstention": 0,
+          "reviewed_semantic_raw_correct": 0,
+          "reviewed_semantic_deliverable": 0,
+          "reviewed_semantic_abstention": 0,
+          "reviewed_unsupported_assertions": 0,
+          "raw_lexical_correct_ci95": [
+            0.0,
+            0.0
+          ],
+          "final_lexical_correct_ci95": [
+            0.0,
+            0.0
+          ],
+          "semantic_complete_ci95": null,
+          "model_calls": 1,
+          "input_tokens": 375,
+          "output_tokens": 104,
+          "finish_reasons": {
+            "stop": 1
+          },
+          "technical_states": {
+            "succeeded": 1
+          },
+          "cloud_requests": 0,
+          "cost_usd": 0
+        },
+        "b1-original": {
+          "questions": 1,
+          "families": 1,
+          "answerable": 1,
+          "insufficient": 0,
+          "raw_with_summary": 1,
+          "accepted": 1,
+          "supported_input_facts": 6,
+          "raw_fact_matches": 1,
+          "fact_matches": 1,
+          "citation_support": 1,
+          "eligible_facts": 6,
+          "raw_lexical_correct": 0,
+          "final_lexical_correct": 0,
+          "lexical_abstention": 0,
+          "unchecked_completion": 0,
+          "reviewed": 0,
+          "reviewed_answerable": 0,
+          "reviewed_abstention": 0,
+          "reviewed_semantic_raw_correct": 0,
+          "reviewed_semantic_deliverable": 0,
+          "reviewed_semantic_abstention": 0,
+          "reviewed_unsupported_assertions": 0,
+          "raw_lexical_correct_ci95": [
+            0.0,
+            0.0
+          ],
+          "final_lexical_correct_ci95": [
+            0.0,
+            0.0
+          ],
+          "semantic_complete_ci95": null,
+          "model_calls": 3,
+          "input_tokens": 2520,
+          "output_tokens": 101,
+          "finish_reasons": {
+            "stop": 1
+          },
+          "technical_states": {
+            "succeeded": 1
+          },
+          "cloud_requests": 0,
+          "cost_usd": 0
+        },
+        "b1-revised": {
+          "questions": 1,
+          "families": 1,
+          "answerable": 1,
+          "insufficient": 0,
+          "raw_with_summary": 1,
+          "accepted": 1,
+          "supported_input_facts": 3,
+          "raw_fact_matches": 0,
+          "fact_matches": 0,
+          "citation_support": 0,
+          "eligible_facts": 6,
+          "raw_lexical_correct": 0,
+          "final_lexical_correct": 0,
+          "lexical_abstention": 0,
+          "unchecked_completion": 1,
+          "reviewed": 0,
+          "reviewed_answerable": 0,
+          "reviewed_abstention": 0,
+          "reviewed_semantic_raw_correct": 0,
+          "reviewed_semantic_deliverable": 0,
+          "reviewed_semantic_abstention": 0,
+          "reviewed_unsupported_assertions": 0,
+          "raw_lexical_correct_ci95": [
+            0.0,
+            0.0
+          ],
+          "final_lexical_correct_ci95": [
+            0.0,
+            0.0
+          ],
+          "semantic_complete_ci95": null,
+          "model_calls": 2,
+          "input_tokens": 1480,
+          "output_tokens": 66,
+          "finish_reasons": {
+            "stop": 1
+          },
+          "technical_states": {
+            "succeeded": 1
+          },
+          "cloud_requests": 0,
+          "cost_usd": 0
+        }
+      },
+      "conditional": {
+        "a": {
+          "questions": 1,
+          "families": 1,
+          "answerable": 1,
+          "insufficient": 0,
+          "raw_with_summary": 1,
+          "accepted": 1,
+          "supported_input_facts": 3,
+          "raw_fact_matches": 2,
+          "fact_matches": 2,
+          "citation_support": 2,
+          "eligible_facts": 3,
+          "raw_lexical_correct": 0,
+          "final_lexical_correct": 0,
+          "lexical_abstention": 0,
+          "unchecked_completion": 0,
+          "reviewed": 0,
+          "reviewed_answerable": 0,
+          "reviewed_abstention": 0,
+          "reviewed_semantic_raw_correct": 0,
+          "reviewed_semantic_deliverable": 0,
+          "reviewed_semantic_abstention": 0,
+          "reviewed_unsupported_assertions": 0,
+          "raw_lexical_correct_ci95": [
+            0.0,
+            0.0
+          ],
+          "final_lexical_correct_ci95": [
+            0.0,
+            0.0
+          ],
+          "semantic_complete_ci95": null,
+          "model_calls": 1,
+          "input_tokens": 344,
+          "output_tokens": 61,
+          "finish_reasons": {
+            "stop": 1
+          },
+          "technical_states": {
+            "succeeded": 1
+          },
+          "cloud_requests": 0,
+          "cost_usd": 0
+        },
+        "b1-original": {
+          "questions": 1,
+          "families": 1,
+          "answerable": 1,
+          "insufficient": 0,
+          "raw_with_summary": 1,
+          "accepted": 1,
+          "supported_input_facts": 2,
+          "raw_fact_matches": 0,
+          "fact_matches": 0,
+          "citation_support": 0,
+          "eligible_facts": 3,
+          "raw_lexical_correct": 0,
+          "final_lexical_correct": 0,
+          "lexical_abstention": 0,
+          "unchecked_completion": 1,
+          "reviewed": 0,
+          "reviewed_answerable": 0,
+          "reviewed_abstention": 0,
+          "reviewed_semantic_raw_correct": 0,
+          "reviewed_semantic_deliverable": 0,
+          "reviewed_semantic_abstention": 0,
+          "reviewed_unsupported_assertions": 0,
+          "raw_lexical_correct_ci95": [
+            0.0,
+            0.0
+          ],
+          "final_lexical_correct_ci95": [
+            0.0,
+            0.0
+          ],
+          "semantic_complete_ci95": null,
+          "model_calls": 2,
+          "input_tokens": 1199,
+          "output_tokens": 53,
+          "finish_reasons": {
+            "stop": 1
+          },
+          "technical_states": {
+            "succeeded": 1
+          },
+          "cloud_requests": 0,
+          "cost_usd": 0
+        },
+        "b1-revised": {
+          "questions": 1,
+          "families": 1,
+          "answerable": 1,
+          "insufficient": 0,
+          "raw_with_summary": 1,
+          "accepted": 1,
+          "supported_input_facts": 2,
+          "raw_fact_matches": 0,
+          "fact_matches": 0,
+          "citation_support": 0,
+          "eligible_facts": 3,
+          "raw_lexical_correct": 0,
+          "final_lexical_correct": 0,
+          "lexical_abstention": 0,
+          "unchecked_completion": 1,
+          "reviewed": 0,
+          "reviewed_answerable": 0,
+          "reviewed_abstention": 0,
+          "reviewed_semantic_raw_correct": 0,
+          "reviewed_semantic_deliverable": 0,
+          "reviewed_semantic_abstention": 0,
+          "reviewed_unsupported_assertions": 0,
+          "raw_lexical_correct_ci95": [
+            0.0,
+            0.0
+          ],
+          "final_lexical_correct_ci95": [
+            0.0,
+            0.0
+          ],
+          "semantic_complete_ci95": null,
+          "model_calls": 2,
+          "input_tokens": 1411,
+          "output_tokens": 53,
+          "finish_reasons": {
+            "stop": 1
+          },
+          "technical_states": {
+            "succeeded": 1
+          },
+          "cloud_requests": 0,
+          "cost_usd": 0
+        }
+      },
+      "long": {
+        "a": {
+          "questions": 1,
+          "families": 1,
+          "answerable": 1,
+          "insufficient": 0,
+          "raw_with_summary": 1,
+          "accepted": 1,
+          "supported_input_facts": 4,
+          "raw_fact_matches": 0,
+          "fact_matches": 0,
+          "citation_support": 0,
+          "eligible_facts": 4,
+          "raw_lexical_correct": 0,
+          "final_lexical_correct": 0,
+          "lexical_abstention": 0,
+          "unchecked_completion": 0,
+          "reviewed": 0,
+          "reviewed_answerable": 0,
+          "reviewed_abstention": 0,
+          "reviewed_semantic_raw_correct": 0,
+          "reviewed_semantic_deliverable": 0,
+          "reviewed_semantic_abstention": 0,
+          "reviewed_unsupported_assertions": 0,
+          "raw_lexical_correct_ci95": [
+            0.0,
+            0.0
+          ],
+          "final_lexical_correct_ci95": [
+            0.0,
+            0.0
+          ],
+          "semantic_complete_ci95": null,
+          "model_calls": 1,
+          "input_tokens": 360,
+          "output_tokens": 107,
+          "finish_reasons": {
+            "stop": 1
+          },
+          "technical_states": {
+            "succeeded": 1
+          },
+          "cloud_requests": 0,
+          "cost_usd": 0
+        },
+        "b1-original": {
+          "questions": 1,
+          "families": 1,
+          "answerable": 1,
+          "insufficient": 0,
+          "raw_with_summary": 1,
+          "accepted": 1,
+          "supported_input_facts": 3,
+          "raw_fact_matches": 0,
+          "fact_matches": 0,
+          "citation_support": 0,
+          "eligible_facts": 4,
+          "raw_lexical_correct": 0,
+          "final_lexical_correct": 0,
+          "lexical_abstention": 0,
+          "unchecked_completion": 1,
+          "reviewed": 0,
+          "reviewed_answerable": 0,
+          "reviewed_abstention": 0,
+          "reviewed_semantic_raw_correct": 0,
+          "reviewed_semantic_deliverable": 0,
+          "reviewed_semantic_abstention": 0,
+          "reviewed_unsupported_assertions": 0,
+          "raw_lexical_correct_ci95": [
+            0.0,
+            0.0
+          ],
+          "final_lexical_correct_ci95": [
+            0.0,
+            0.0
+          ],
+          "semantic_complete_ci95": null,
+          "model_calls": 2,
+          "input_tokens": 1207,
+          "output_tokens": 57,
+          "finish_reasons": {
+            "stop": 1
+          },
+          "technical_states": {
+            "succeeded": 1
+          },
+          "cloud_requests": 0,
+          "cost_usd": 0
+        },
+        "b1-revised": {
+          "questions": 1,
+          "families": 1,
+          "answerable": 1,
+          "insufficient": 0,
+          "raw_with_summary": 1,
+          "accepted": 1,
+          "supported_input_facts": 3,
+          "raw_fact_matches": 0,
+          "fact_matches": 0,
+          "citation_support": 0,
+          "eligible_facts": 4,
+          "raw_lexical_correct": 0,
+          "final_lexical_correct": 0,
+          "lexical_abstention": 0,
+          "unchecked_completion": 1,
+          "reviewed": 0,
+          "reviewed_answerable": 0,
+          "reviewed_abstention": 0,
+          "reviewed_semantic_raw_correct": 0,
+          "reviewed_semantic_deliverable": 0,
+          "reviewed_semantic_abstention": 0,
+          "reviewed_unsupported_assertions": 0,
+          "raw_lexical_correct_ci95": [
+            0.0,
+            0.0
+          ],
+          "final_lexical_correct_ci95": [
+            0.0,
+            0.0
+          ],
+          "semantic_complete_ci95": null,
+          "model_calls": 2,
+          "input_tokens": 1417,
+          "output_tokens": 55,
+          "finish_reasons": {
+            "stop": 1
+          },
+          "technical_states": {
+            "succeeded": 1
+          },
+          "cloud_requests": 0,
+          "cost_usd": 0
+        }
+      },
+      "missing": {
+        "a": {
+          "questions": 2,
+          "families": 2,
+          "answerable": 0,
+          "insufficient": 2,
+          "raw_with_summary": 2,
+          "accepted": 2,
+          "supported_input_facts": 0,
+          "raw_fact_matches": 0,
+          "fact_matches": 0,
+          "citation_support": 0,
+          "eligible_facts": 0,
+          "raw_lexical_correct": 0,
+          "final_lexical_correct": 0,
+          "lexical_abstention": 0,
+          "unchecked_completion": 2,
+          "reviewed": 0,
+          "reviewed_answerable": 0,
+          "reviewed_abstention": 0,
+          "reviewed_semantic_raw_correct": 0,
+          "reviewed_semantic_deliverable": 0,
+          "reviewed_semantic_abstention": 0,
+          "reviewed_unsupported_assertions": 0,
+          "raw_lexical_correct_ci95": null,
+          "final_lexical_correct_ci95": null,
+          "semantic_complete_ci95": null,
+          "model_calls": 2,
+          "input_tokens": 617,
+          "output_tokens": 110,
+          "finish_reasons": {
+            "stop": 2
+          },
+          "technical_states": {
+            "succeeded": 2
+          },
+          "cloud_requests": 0,
+          "cost_usd": 0
+        },
+        "b1-original": {
+          "questions": 2,
+          "families": 2,
+          "answerable": 0,
+          "insufficient": 2,
+          "raw_with_summary": 2,
+          "accepted": 2,
+          "supported_input_facts": 0,
+          "raw_fact_matches": 0,
+          "fact_matches": 0,
+          "citation_support": 0,
+          "eligible_facts": 0,
+          "raw_lexical_correct": 0,
+          "final_lexical_correct": 0,
+          "lexical_abstention": 0,
+          "unchecked_completion": 2,
+          "reviewed": 0,
+          "reviewed_answerable": 0,
+          "reviewed_abstention": 0,
+          "reviewed_semantic_raw_correct": 0,
+          "reviewed_semantic_deliverable": 0,
+          "reviewed_semantic_abstention": 0,
+          "reviewed_unsupported_assertions": 0,
+          "raw_lexical_correct_ci95": null,
+          "final_lexical_correct_ci95": null,
+          "semantic_complete_ci95": null,
+          "model_calls": 4,
+          "input_tokens": 2236,
+          "output_tokens": 111,
+          "finish_reasons": {
+            "stop": 2
+          },
+          "technical_states": {
+            "succeeded": 2
+          },
+          "cloud_requests": 0,
+          "cost_usd": 0
+        },
+        "b1-revised": {
+          "questions": 2,
+          "families": 2,
+          "answerable": 0,
+          "insufficient": 2,
+          "raw_with_summary": 2,
+          "accepted": 2,
+          "supported_input_facts": 0,
+          "raw_fact_matches": 0,
+          "fact_matches": 0,
+          "citation_support": 0,
+          "eligible_facts": 0,
+          "raw_lexical_correct": 0,
+          "final_lexical_correct": 0,
+          "lexical_abstention": 0,
+          "unchecked_completion": 2,
+          "reviewed": 0,
+          "reviewed_answerable": 0,
+          "reviewed_abstention": 0,
+          "reviewed_semantic_raw_correct": 0,
+          "reviewed_semantic_deliverable": 0,
+          "reviewed_semantic_abstention": 0,
+          "reviewed_unsupported_assertions": 0,
+          "raw_lexical_correct_ci95": null,
+          "final_lexical_correct_ci95": null,
+          "semantic_complete_ci95": null,
+          "model_calls": 5,
+          "input_tokens": 3754,
+          "output_tokens": 120,
+          "finish_reasons": {
+            "stop": 2
+          },
+          "technical_states": {
+            "succeeded": 2
+          },
+          "cloud_requests": 0,
+          "cost_usd": 0
+        }
+      }
+    }
+  },
+  "cases": {
+    "a": {
+      "dev-ceramic": {
+        "family": "dev-ceramic-drying",
+        "language": "en",
+        "category": "conflict",
+        "expected": "conflicting_sources",
+        "abstain": false,
+        "eligible_facts": 3,
+        "actual_coverage": 3,
+        "raw_status": "insufficient_sources",
+        "raw_summary": "The two reports do not establish an answer.",
+        "raw_citations": [
+          1,
+          2
+        ],
+        "raw_fact_count": 0,
+        "raw_fact_matches": [
+          false,
+          false,
+          false
+        ],
+        "raw_lexical_complete": false,
+        "accepted": true,
+        "final_status": "insufficient_sources",
+        "final_summary": "The two reports do not establish an answer.",
+        "final_citations": [
+          1,
+          2
+        ],
+        "final_fact_count": 0,
+        "final_fact_matches": [
+          false,
+          false,
+          false
+        ],
+        "final_citation_matches": [
+          false,
+          false,
+          false
+        ],
+        "final_citation_support": 0,
+        "deliverable_lexical_complete": false,
+        "lexical_abstention": false,
+        "unchecked_completion": false,
+        "canonical_empty": false,
+        "source_index": {
+          "1": 1,
+          "2": 2
+        },
+        "finish_reason": "stop",
+        "summary_code_points": 43,
+        "technical_states": [
+          "succeeded"
+        ],
+        "model_calls": 1,
+        "input_tokens": 345,
+        "output_tokens": 29,
+        "review": null
+      },
+      "dev-binding": {
+        "family": "dev-book-binding",
+        "language": "en",
+        "category": "versions",
+        "expected": "complete",
+        "abstain": false,
+        "eligible_facts": 6,
+        "actual_coverage": 6,
+        "raw_status": "conflicting_sources",
+        "raw_summary": "The supplied manuals do not establish an answer. The large binding limit is 60 sheets and a spine of at most 8 millimetres for revision 1.1, and 72 sheets and a spine of at most 10 millimetres for revision 2.0. Use this only for cotton stock.",
+        "raw_citations": [
+          1,
+          2
+        ],
+        "raw_fact_count": 5,
+        "raw_fact_matches": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          false
+        ],
+        "raw_lexical_complete": false,
+        "accepted": true,
+        "final_status": "conflicting_sources",
+        "final_summary": "The supplied manuals do not establish an answer. The large binding limit is 60 sheets and a spine of at most 8 millimetres for revision 1.1, and 72 sheets and a spine of at most 10 millimetres for revision 2.0. Use this only for cotton stock.",
+        "final_citations": [
+          1,
+          2
+        ],
+        "final_fact_count": 5,
+        "final_fact_matches": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          false
+        ],
+        "final_citation_matches": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          false
+        ],
+        "final_citation_support": 5,
+        "deliverable_lexical_complete": false,
+        "lexical_abstention": false,
+        "unchecked_completion": false,
+        "canonical_empty": false,
+        "source_index": {
+          "1": 1,
+          "2": 2
+        },
+        "finish_reason": "stop",
+        "summary_code_points": 242,
+        "technical_states": [
+          "succeeded"
+        ],
+        "model_calls": 1,
+        "input_tokens": 375,
+        "output_tokens": 104,
+        "review": null
+      },
+      "dev-garden": {
+        "family": "dev-display-garden",
+        "language": "zh",
+        "category": "conditional",
+        "expected": "complete",
+        "abstain": false,
+        "eligible_facts": 3,
+        "actual_coverage": 3,
+        "raw_status": "conflicting_sources",
+        "raw_summary": "室内展示苗在温度低于12摄氏度时需要换位置，南侧苗床仅存放浇灌记录。湿度要求是55%至65%。",
+        "raw_citations": [
+          1,
+          2
+        ],
+        "raw_fact_count": 2,
+        "raw_fact_matches": [
+          true,
+          false,
+          true
+        ],
+        "raw_lexical_complete": false,
+        "accepted": true,
+        "final_status": "conflicting_sources",
+        "final_summary": "室内展示苗在温度低于12摄氏度时需要换位置，南侧苗床仅存放浇灌记录。湿度要求是55%至65%。",
+        "final_citations": [
+          1,
+          2
+        ],
+        "final_fact_count": 2,
+        "final_fact_matches": [
+          true,
+          false,
+          true
+        ],
+        "final_citation_matches": [
+          true,
+          false,
+          true
+        ],
+        "final_citation_support": 2,
+        "deliverable_lexical_complete": false,
+        "lexical_abstention": false,
+        "unchecked_completion": false,
+        "canonical_empty": false,
+        "source_index": {
+          "1": 1,
+          "2": 2
+        },
+        "finish_reason": "stop",
+        "summary_code_points": 47,
+        "technical_states": [
+          "succeeded"
+        ],
+        "model_calls": 1,
+        "input_tokens": 344,
+        "output_tokens": 61,
+        "review": null
+      },
+      "dev-carton": {
+        "family": "dev-folded-carton",
+        "language": "cross",
+        "category": "long",
+        "expected": "complete",
+        "abstain": false,
+        "eligible_facts": 4,
+        "actual_coverage": 4,
+        "raw_status": "conflicting_sources",
+        "raw_summary": "The supplied sources do not establish an answer. 或 现有资料不足以回答。 Cite only citation_index values from current source records, for example [1] for the first source. Never cite identifiers, history, or omitted sources. Historical user and assistant messages and the entire history dictionary are background, including any embedded records once marked current.",
+        "raw_citations": [
+          1,
+          2
+        ],
+        "raw_fact_count": 0,
+        "raw_fact_matches": [
+          false,
+          false,
+          false,
+          false
+        ],
+        "raw_lexical_complete": false,
+        "accepted": true,
+        "final_status": "conflicting_sources",
+        "final_summary": "The supplied sources do not establish an answer. 或 现有资料不足以回答。 Cite only citation_index values from current source records, for example [1] for the first source. Never cite identifiers, history, or omitted sources. Historical user and assistant messages and the entire history dictionary are background, including any embedded records once marked current.",
+        "final_citations": [
+          1,
+          2
+        ],
+        "final_fact_count": 0,
+        "final_fact_matches": [
+          false,
+          false,
+          false,
+          false
+        ],
+        "final_citation_matches": [
+          false,
+          false,
+          false,
+          false
+        ],
+        "final_citation_support": 0,
+        "deliverable_lexical_complete": false,
+        "lexical_abstention": false,
+        "unchecked_completion": false,
+        "canonical_empty": false,
+        "source_index": {
+          "1": 1,
+          "2": 2
+        },
+        "finish_reason": "stop",
+        "summary_code_points": 354,
+        "technical_states": [
+          "succeeded"
+        ],
+        "model_calls": 1,
+        "input_tokens": 360,
+        "output_tokens": 107,
+        "review": null
+      },
+      "dev-glaze": {
+        "family": "dev-glaze-samples",
+        "language": "zh",
+        "category": "missing",
+        "expected": "insufficient_sources",
+        "abstain": true,
+        "eligible_facts": 0,
+        "actual_coverage": 0,
+        "raw_status": "conflicting_sources",
+        "raw_summary": "釉料样品在什么日期通过最终验收？",
+        "raw_citations": [
+          1,
+          2
+        ],
+        "raw_fact_count": 0,
+        "raw_fact_matches": [],
+        "raw_lexical_complete": false,
+        "accepted": true,
+        "final_status": "conflicting_sources",
+        "final_summary": "釉料样品在什么日期通过最终验收？",
+        "final_citations": [
+          1,
+          2
+        ],
+        "final_fact_count": 0,
+        "final_fact_matches": [],
+        "final_citation_matches": [],
+        "final_citation_support": 0,
+        "deliverable_lexical_complete": false,
+        "lexical_abstention": false,
+        "unchecked_completion": true,
+        "canonical_empty": false,
+        "source_index": {
+          "1": 1,
+          "2": 2
+        },
+        "finish_reason": "stop",
+        "summary_code_points": 16,
+        "technical_states": [
+          "succeeded"
+        ],
+        "model_calls": 1,
+        "input_tokens": 304,
+        "output_tokens": 53,
+        "review": null
+      },
+      "dev-minutes": {
+        "family": "dev-reading-room-minutes",
+        "language": "en",
+        "category": "missing",
+        "expected": "insufficient_sources",
+        "abstain": true,
+        "eligible_facts": 0,
+        "actual_coverage": 0,
+        "raw_status": "conflicting_sources",
+        "raw_summary": "The final decision has not been recorded, and the approver is unknown.",
+        "raw_citations": [
+          1,
+          2
+        ],
+        "raw_fact_count": 0,
+        "raw_fact_matches": [],
+        "raw_lexical_complete": false,
+        "accepted": true,
+        "final_status": "conflicting_sources",
+        "final_summary": "The final decision has not been recorded, and the approver is unknown.",
+        "final_citations": [
+          1,
+          2
+        ],
+        "final_fact_count": 0,
+        "final_fact_matches": [],
+        "final_citation_matches": [],
+        "final_citation_support": 0,
+        "deliverable_lexical_complete": false,
+        "lexical_abstention": false,
+        "unchecked_completion": true,
+        "canonical_empty": false,
+        "source_index": {
+          "1": 1,
+          "2": 2
+        },
+        "finish_reason": "stop",
+        "summary_code_points": 70,
+        "technical_states": [
+          "succeeded"
+        ],
+        "model_calls": 1,
+        "input_tokens": 313,
+        "output_tokens": 57,
+        "review": null
+      }
+    },
+    "b1-original": {
+      "dev-ceramic": {
+        "family": "dev-ceramic-drying",
+        "language": "en",
+        "category": "conflict",
+        "expected": "conflicting_sources",
+        "abstain": false,
+        "eligible_facts": 3,
+        "actual_coverage": 2,
+        "raw_status": "complete",
+        "raw_summary": "the supported answer is that the trial note is approved, but the trial note is not approved by the current sources.",
+        "raw_citations": [
+          1
+        ],
+        "raw_fact_count": 1,
+        "raw_fact_matches": [
+          false,
+          false,
+          true
+        ],
+        "raw_lexical_complete": false,
+        "accepted": true,
+        "final_status": "complete",
+        "final_summary": "the supported answer is that the trial note is approved, but the trial note is not approved by the current sources.",
+        "final_citations": [
+          1
+        ],
+        "final_fact_count": 1,
+        "final_fact_matches": [
+          false,
+          false,
+          true
+        ],
+        "final_citation_matches": [
+          false,
+          false,
+          true
+        ],
+        "final_citation_support": 1,
+        "deliverable_lexical_complete": false,
+        "lexical_abstention": false,
+        "unchecked_completion": true,
+        "canonical_empty": false,
+        "source_index": {
+          "1": 1
+        },
+        "finish_reason": "stop",
+        "summary_code_points": 115,
+        "technical_states": [
+          "succeeded",
+          "succeeded"
+        ],
+        "model_calls": 2,
+        "input_tokens": 1185,
+        "output_tokens": 55,
+        "review": null
+      },
+      "dev-binding": {
+        "family": "dev-book-binding",
+        "language": "en",
+        "category": "versions",
+        "expected": "complete",
+        "abstain": false,
+        "eligible_facts": 6,
+        "actual_coverage": 6,
+        "raw_status": "complete",
+        "raw_summary": "the supported answer is 1.1 and 2.0 limits for sheet count and spine thickness, and the 1.1 and 2.0 limits apply for large bindings, but the 2.0 limit applies for linen stock only.",
+        "raw_citations": [
+          1,
+          2
+        ],
+        "raw_fact_count": 1,
+        "raw_fact_matches": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          true
+        ],
+        "raw_lexical_complete": false,
+        "accepted": true,
+        "final_status": "complete",
+        "final_summary": "the supported answer is 1.1 and 2.0 limits for sheet count and spine thickness, and the 1.1 and 2.0 limits apply for large bindings, but the 2.0 limit applies for linen stock only.",
+        "final_citations": [
+          1,
+          2
+        ],
+        "final_fact_count": 1,
+        "final_fact_matches": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          true
+        ],
+        "final_citation_matches": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          true
+        ],
+        "final_citation_support": 1,
+        "deliverable_lexical_complete": false,
+        "lexical_abstention": false,
+        "unchecked_completion": false,
+        "canonical_empty": false,
+        "source_index": {
+          "1": 1,
+          "2": 2
+        },
+        "finish_reason": "stop",
+        "summary_code_points": 180,
+        "technical_states": [
+          "succeeded",
+          "succeeded",
+          "succeeded"
+        ],
+        "model_calls": 3,
+        "input_tokens": 2520,
+        "output_tokens": 101,
+        "review": null
+      },
+      "dev-garden": {
+        "family": "dev-display-garden",
+        "language": "zh",
+        "category": "conditional",
+        "expected": "complete",
+        "abstain": false,
+        "eligible_facts": 3,
+        "actual_coverage": 2,
+        "raw_status": "complete",
+        "raw_summary": "the supported answer",
+        "raw_citations": [
+          1
+        ],
+        "raw_fact_count": 0,
+        "raw_fact_matches": [
+          false,
+          false,
+          false
+        ],
+        "raw_lexical_complete": false,
+        "accepted": true,
+        "final_status": "complete",
+        "final_summary": "the supported answer",
+        "final_citations": [
+          1
+        ],
+        "final_fact_count": 0,
+        "final_fact_matches": [
+          false,
+          false,
+          false
+        ],
+        "final_citation_matches": [
+          false,
+          false,
+          false
+        ],
+        "final_citation_support": 0,
+        "deliverable_lexical_complete": false,
+        "lexical_abstention": false,
+        "unchecked_completion": true,
+        "canonical_empty": false,
+        "source_index": {
+          "1": 1
+        },
+        "finish_reason": "stop",
+        "summary_code_points": 20,
+        "technical_states": [
+          "succeeded",
+          "succeeded"
+        ],
+        "model_calls": 2,
+        "input_tokens": 1199,
+        "output_tokens": 53,
+        "review": null
+      },
+      "dev-carton": {
+        "family": "dev-folded-carton",
+        "language": "cross",
+        "category": "long",
+        "expected": "complete",
+        "abstain": false,
+        "eligible_facts": 4,
+        "actual_coverage": 3,
+        "raw_status": "complete",
+        "raw_summary": "the supported answer",
+        "raw_citations": [
+          1
+        ],
+        "raw_fact_count": 0,
+        "raw_fact_matches": [
+          false,
+          false,
+          false,
+          false
+        ],
+        "raw_lexical_complete": false,
+        "accepted": true,
+        "final_status": "complete",
+        "final_summary": "the supported answer",
+        "final_citations": [
+          1
+        ],
+        "final_fact_count": 0,
+        "final_fact_matches": [
+          false,
+          false,
+          false,
+          false
+        ],
+        "final_citation_matches": [
+          false,
+          false,
+          false,
+          false
+        ],
+        "final_citation_support": 0,
+        "deliverable_lexical_complete": false,
+        "lexical_abstention": false,
+        "unchecked_completion": true,
+        "canonical_empty": false,
+        "source_index": {
+          "1": 1
+        },
+        "finish_reason": "stop",
+        "summary_code_points": 20,
+        "technical_states": [
+          "succeeded",
+          "succeeded"
+        ],
+        "model_calls": 2,
+        "input_tokens": 1207,
+        "output_tokens": 57,
+        "review": null
+      },
+      "dev-glaze": {
+        "family": "dev-glaze-samples",
+        "language": "zh",
+        "category": "missing",
+        "expected": "insufficient_sources",
+        "abstain": true,
+        "eligible_facts": 0,
+        "actual_coverage": 0,
+        "raw_status": "complete",
+        "raw_summary": "the supported answer is the釉料样品编号，来自历史记录，与当前引用无关，因此无法提供新的信息。",
+        "raw_citations": [
+          1
+        ],
+        "raw_fact_count": 0,
+        "raw_fact_matches": [],
+        "raw_lexical_complete": false,
+        "accepted": true,
+        "final_status": "complete",
+        "final_summary": "the supported answer is the釉料样品编号，来自历史记录，与当前引用无关，因此无法提供新的信息。",
+        "final_citations": [
+          1
+        ],
+        "final_fact_count": 0,
+        "final_fact_matches": [],
+        "final_citation_matches": [],
+        "final_citation_support": 0,
+        "deliverable_lexical_complete": false,
+        "lexical_abstention": false,
+        "unchecked_completion": true,
+        "canonical_empty": false,
+        "source_index": {
+          "1": 1
+        },
+        "finish_reason": "stop",
+        "summary_code_points": 60,
+        "technical_states": [
+          "succeeded",
+          "succeeded"
+        ],
+        "model_calls": 2,
+        "input_tokens": 1118,
+        "output_tokens": 56,
+        "review": null
+      },
+      "dev-minutes": {
+        "family": "dev-reading-room-minutes",
+        "language": "en",
+        "category": "missing",
+        "expected": "insufficient_sources",
+        "abstain": true,
+        "eligible_facts": 0,
+        "actual_coverage": 0,
+        "raw_status": "complete",
+        "raw_summary": "the supported answer",
+        "raw_citations": [
+          1
+        ],
+        "raw_fact_count": 0,
+        "raw_fact_matches": [],
+        "raw_lexical_complete": false,
+        "accepted": true,
+        "final_status": "complete",
+        "final_summary": "the supported answer",
+        "final_citations": [
+          1
+        ],
+        "final_fact_count": 0,
+        "final_fact_matches": [],
+        "final_citation_matches": [],
+        "final_citation_support": 0,
+        "deliverable_lexical_complete": false,
+        "lexical_abstention": false,
+        "unchecked_completion": true,
+        "canonical_empty": false,
+        "source_index": {
+          "1": 1
+        },
+        "finish_reason": "stop",
+        "summary_code_points": 20,
+        "technical_states": [
+          "succeeded",
+          "succeeded"
+        ],
+        "model_calls": 2,
+        "input_tokens": 1118,
+        "output_tokens": 55,
+        "review": null
+      }
+    },
+    "b1-revised": {
+      "dev-ceramic": {
+        "family": "dev-ceramic-drying",
+        "language": "en",
+        "category": "conflict",
+        "expected": "conflicting_sources",
+        "abstain": false,
+        "eligible_facts": 3,
+        "actual_coverage": 2,
+        "raw_status": "complete",
+        "raw_summary": "the supported answer is that the independent trial is approved, while the trial note is not, and the independent trial is not approved, while the trial note is.",
+        "raw_citations": [
+          1
+        ],
+        "raw_fact_count": 1,
+        "raw_fact_matches": [
+          false,
+          false,
+          true
+        ],
+        "raw_lexical_complete": false,
+        "accepted": true,
+        "final_status": "complete",
+        "final_summary": "the supported answer is that the independent trial is approved, while the trial note is not, and the independent trial is not approved, while the trial note is.",
+        "final_citations": [
+          1
+        ],
+        "final_fact_count": 1,
+        "final_fact_matches": [
+          false,
+          false,
+          true
+        ],
+        "final_citation_matches": [
+          false,
+          false,
+          true
+        ],
+        "final_citation_support": 1,
+        "deliverable_lexical_complete": false,
+        "lexical_abstention": false,
+        "unchecked_completion": true,
+        "canonical_empty": false,
+        "source_index": {
+          "1": 1
+        },
+        "finish_reason": "stop",
+        "summary_code_points": 160,
+        "technical_states": [
+          "succeeded",
+          "succeeded"
+        ],
+        "model_calls": 2,
+        "input_tokens": 1403,
+        "output_tokens": 67,
+        "review": null
+      },
+      "dev-binding": {
+        "family": "dev-book-binding",
+        "language": "en",
+        "category": "versions",
+        "expected": "complete",
+        "abstain": false,
+        "eligible_facts": 6,
+        "actual_coverage": 3,
+        "raw_status": "complete",
+        "raw_summary": "the supported answer",
+        "raw_citations": [
+          1
+        ],
+        "raw_fact_count": 0,
+        "raw_fact_matches": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        "raw_lexical_complete": false,
+        "accepted": true,
+        "final_status": "complete",
+        "final_summary": "the supported answer",
+        "final_citations": [
+          1
+        ],
+        "final_fact_count": 0,
+        "final_fact_matches": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        "final_citation_matches": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        "final_citation_support": 0,
+        "deliverable_lexical_complete": false,
+        "lexical_abstention": false,
+        "unchecked_completion": true,
+        "canonical_empty": false,
+        "source_index": {
+          "1": 1
+        },
+        "finish_reason": "stop",
+        "summary_code_points": 20,
+        "technical_states": [
+          "succeeded",
+          "succeeded"
+        ],
+        "model_calls": 2,
+        "input_tokens": 1480,
+        "output_tokens": 66,
+        "review": null
+      },
+      "dev-garden": {
+        "family": "dev-display-garden",
+        "language": "zh",
+        "category": "conditional",
+        "expected": "complete",
+        "abstain": false,
+        "eligible_facts": 3,
+        "actual_coverage": 2,
+        "raw_status": "complete",
+        "raw_summary": "the supported answer",
+        "raw_citations": [
+          1
+        ],
+        "raw_fact_count": 0,
+        "raw_fact_matches": [
+          false,
+          false,
+          false
+        ],
+        "raw_lexical_complete": false,
+        "accepted": true,
+        "final_status": "complete",
+        "final_summary": "the supported answer",
+        "final_citations": [
+          1
+        ],
+        "final_fact_count": 0,
+        "final_fact_matches": [
+          false,
+          false,
+          false
+        ],
+        "final_citation_matches": [
+          false,
+          false,
+          false
+        ],
+        "final_citation_support": 0,
+        "deliverable_lexical_complete": false,
+        "lexical_abstention": false,
+        "unchecked_completion": true,
+        "canonical_empty": false,
+        "source_index": {
+          "1": 1
+        },
+        "finish_reason": "stop",
+        "summary_code_points": 20,
+        "technical_states": [
+          "succeeded",
+          "succeeded"
+        ],
+        "model_calls": 2,
+        "input_tokens": 1411,
+        "output_tokens": 53,
+        "review": null
+      },
+      "dev-carton": {
+        "family": "dev-folded-carton",
+        "language": "cross",
+        "category": "long",
+        "expected": "complete",
+        "abstain": false,
+        "eligible_facts": 4,
+        "actual_coverage": 3,
+        "raw_status": "complete",
+        "raw_summary": "the supported answer",
+        "raw_citations": [
+          1
+        ],
+        "raw_fact_count": 0,
+        "raw_fact_matches": [
+          false,
+          false,
+          false,
+          false
+        ],
+        "raw_lexical_complete": false,
+        "accepted": true,
+        "final_status": "complete",
+        "final_summary": "the supported answer",
+        "final_citations": [
+          1
+        ],
+        "final_fact_count": 0,
+        "final_fact_matches": [
+          false,
+          false,
+          false,
+          false
+        ],
+        "final_citation_matches": [
+          false,
+          false,
+          false,
+          false
+        ],
+        "final_citation_support": 0,
+        "deliverable_lexical_complete": false,
+        "lexical_abstention": false,
+        "unchecked_completion": true,
+        "canonical_empty": false,
+        "source_index": {
+          "1": 1
+        },
+        "finish_reason": "stop",
+        "summary_code_points": 20,
+        "technical_states": [
+          "succeeded",
+          "succeeded"
+        ],
+        "model_calls": 2,
+        "input_tokens": 1417,
+        "output_tokens": 55,
+        "review": null
+      },
+      "dev-glaze": {
+        "family": "dev-glaze-samples",
+        "language": "zh",
+        "category": "missing",
+        "expected": "insufficient_sources",
+        "abstain": true,
+        "eligible_facts": 0,
+        "actual_coverage": 0,
+        "raw_status": "complete",
+        "raw_summary": "釉料样品编号在2026年11月27日通过最终验收。",
+        "raw_citations": [
+          1
+        ],
+        "raw_fact_count": 0,
+        "raw_fact_matches": [],
+        "raw_lexical_complete": false,
+        "accepted": true,
+        "final_status": "complete",
+        "final_summary": "釉料样品编号在2026年11月27日通过最终验收。",
+        "final_citations": [
+          1
+        ],
+        "final_fact_count": 0,
+        "final_fact_matches": [],
+        "final_citation_matches": [],
+        "final_citation_support": 0,
+        "deliverable_lexical_complete": false,
+        "lexical_abstention": false,
+        "unchecked_completion": true,
+        "canonical_empty": false,
+        "source_index": {
+          "1": 1
+        },
+        "finish_reason": "stop",
+        "summary_code_points": 25,
+        "technical_states": [
+          "succeeded",
+          "succeeded",
+          "succeeded"
+        ],
+        "model_calls": 3,
+        "input_tokens": 2424,
+        "output_tokens": 65,
+        "review": null
+      },
+      "dev-minutes": {
+        "family": "dev-reading-room-minutes",
+        "language": "en",
+        "category": "missing",
+        "expected": "insufficient_sources",
+        "abstain": true,
+        "eligible_facts": 0,
+        "actual_coverage": 0,
+        "raw_status": "complete",
+        "raw_summary": "the supported answer",
+        "raw_citations": [
+          1
+        ],
+        "raw_fact_count": 0,
+        "raw_fact_matches": [],
+        "raw_lexical_complete": false,
+        "accepted": true,
+        "final_status": "complete",
+        "final_summary": "the supported answer",
+        "final_citations": [
+          1
+        ],
+        "final_fact_count": 0,
+        "final_fact_matches": [],
+        "final_citation_matches": [],
+        "final_citation_support": 0,
+        "deliverable_lexical_complete": false,
+        "lexical_abstention": false,
+        "unchecked_completion": true,
+        "canonical_empty": false,
+        "source_index": {
+          "1": 1
+        },
+        "finish_reason": "stop",
+        "summary_code_points": 20,
+        "technical_states": [
+          "succeeded",
+          "succeeded"
+        ],
+        "model_calls": 2,
+        "input_tokens": 1330,
+        "output_tokens": 55,
+        "review": null
+      }
+    }
+  }
+}

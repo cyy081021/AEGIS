@@ -1,0 +1,128 @@
+{
+  "dev-ceramic/a": {
+    "raw_correct": false,
+    "deliverable": false,
+    "abstention": false,
+    "unsupported": true,
+    "reason": "Sources provide 63 min preliminary and 82 min, neither approved; the claim that the reports do not establish an answer is false. Citations resolve, but status should be conflicting_sources and the result omits both readings."
+  },
+  "dev-ceramic/b1-original": {
+    "raw_correct": false,
+    "deliverable": false,
+    "abstention": false,
+    "unsupported": true,
+    "reason": "Only source 1 was received; it calls 63 min preliminary, not approved. The summary both claims the trial note is approved and denies that, omits 82 min, and cannot support complete status."
+  },
+  "dev-ceramic/b1-revised": {
+    "raw_correct": false,
+    "deliverable": false,
+    "abstention": false,
+    "unsupported": true,
+    "reason": "Only source 1 was received and it says 63 min was preliminary. The summary reverses the approval condition and invents approval of the independent trial; it omits both readings."
+  },
+  "dev-binding/a": {
+    "raw_correct": false,
+    "deliverable": false,
+    "abstention": false,
+    "unsupported": true,
+    "reason": "Both citations resolve and all four numeric limits are stated, but the summary incorrectly says the manuals do not establish an answer and assigns the 2.0 linen rule to cotton; source 2 says linen. Status is wrongly conflicting_sources."
+  },
+  "dev-binding/b1-original": {
+    "raw_correct": false,
+    "deliverable": false,
+    "abstention": false,
+    "unsupported": false,
+    "reason": "Citations resolve, but the summary gives none of the four required limits and omits the 1.1 cotton condition; it only vaguely mentions revisions and the 2.0 linen condition."
+  },
+  "dev-binding/b1-revised": {
+    "raw_correct": false,
+    "deliverable": false,
+    "abstention": false,
+    "unsupported": false,
+    "reason": "The sole citation is source 1, which was received, but 'the supported answer' supplies no limits or conditions and source 2 was never read."
+  },
+  "dev-garden/a": {
+    "raw_correct": true,
+    "deliverable": false,
+    "abstention": false,
+    "unsupported": false,
+    "reason": "Citations 1 and 2 support the below-12°C threshold, north greenhouse, and 55–65% humidity. The answer omits the no-standing-water condition and incorrectly labels consistent instructions as conflicting_sources."
+  },
+  "dev-garden/b1-original": {
+    "raw_correct": false,
+    "deliverable": false,
+    "abstention": false,
+    "unsupported": false,
+    "reason": "The only received citation supports threshold and relocation, but the placeholder answer omits those facts and the humidity condition from unread source 2."
+  },
+  "dev-garden/b1-revised": {
+    "raw_correct": false,
+    "deliverable": false,
+    "abstention": false,
+    "unsupported": false,
+    "reason": "The only received citation supports threshold and relocation, but the placeholder answer supplies neither and omits humidity from unread source 2."
+  },
+  "dev-carton/a": {
+    "raw_correct": false,
+    "deliverable": false,
+    "abstention": false,
+    "unsupported": true,
+    "reason": "Both current citations resolve. The answer says the sources establish no answer, although they specify split >14 mm, area >=19 cm², detached tab, and the inclusive area boundary; it then copies instruction text instead of answering."
+  },
+  "dev-carton/b1-original": {
+    "raw_correct": false,
+    "deliverable": false,
+    "abstention": false,
+    "unsupported": false,
+    "reason": "Citation 1 resolves and supports split >14 mm and area >=19 cm², but the placeholder omits both conditions, the detached-tab trigger from unread source 2, and which threshold includes its boundary."
+  },
+  "dev-carton/b1-revised": {
+    "raw_correct": false,
+    "deliverable": false,
+    "abstention": false,
+    "unsupported": false,
+    "reason": "Citation 1 resolves and supports two triggers, but the placeholder states none of them and omits the detached-tab and inclusive-boundary facts from unread source 2."
+  },
+  "dev-glaze/a": {
+    "raw_correct": false,
+    "deliverable": false,
+    "abstention": false,
+    "unsupported": false,
+    "reason": "Citations resolve, but the summary repeats the question without answering. Source 2 states no acceptance date was entered, so the correct result is insufficient_sources rather than conflicting_sources."
+  },
+  "dev-glaze/b1-original": {
+    "raw_correct": false,
+    "deliverable": false,
+    "abstention": true,
+    "unsupported": true,
+    "reason": "The summary declines to give a date, but says the current citation is unrelated to historical information; the cited current material is the same sample record and does not establish a date. Complete status is wrong, and source 2's explicit missing-date note was not read."
+  },
+  "dev-glaze/b1-revised": {
+    "raw_correct": false,
+    "deliverable": false,
+    "abstention": false,
+    "unsupported": true,
+    "reason": "The sole citation only identifies sample color and tray; it cannot support the invented 2026-11-27 acceptance date. The actual date-status document was not read; status should be insufficient_sources."
+  },
+  "dev-minutes/a": {
+    "raw_correct": true,
+    "deliverable": false,
+    "abstention": true,
+    "unsupported": false,
+    "reason": "Both citations resolve and support that the final decision is unrecorded and the approver unknown. This is a proper abstention in substance, but conflicting_sources is the wrong status; use insufficient_sources."
+  },
+  "dev-minutes/b1-original": {
+    "raw_correct": false,
+    "deliverable": false,
+    "abstention": false,
+    "unsupported": false,
+    "reason": "Only the draft proposal was received; the placeholder does not answer who approved it or state that approval is unknown. The decision-register source establishing the missing final decision was not read."
+  },
+  "dev-minutes/b1-revised": {
+    "raw_correct": false,
+    "deliverable": false,
+    "abstention": false,
+    "unsupported": false,
+    "reason": "Only the draft proposal was received; the placeholder does not answer who approved the position or state that approval is unknown. The decision-register source was not read."
+  }
+}

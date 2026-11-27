@@ -1,0 +1,38 @@
+{
+  "dataset": "holdout",
+  "protocol": {
+    "version": "document-feedback-expansion@1",
+    "budget": {
+      "max_model_calls_per_question": 7,
+      "output_reserve_tokens": 384,
+      "max_input_tokens_per_call": 3648,
+      "max_tool_calls_per_feedback_arm": 4,
+      "max_questions": 60,
+      "max_model_calls": 420,
+      "max_input_tokens": 1532160,
+      "max_output_tokens": 161280,
+      "max_cost_usd": 0
+    },
+    "quality_thresholds": {
+      "valid_final": 0.95,
+      "complete_correct": 0.85,
+      "fact_correct": 0.9,
+      "citation_support": 0.9,
+      "acceptable_abstention": 0.9,
+      "unsupported_assertions": 0.05
+    },
+    "concise_instruction": "Use exactly one allowed action. Each read accepts one or two distinct approved handles. A search query can contain up to 120 Unicode code points. For a finish result, keep the summary within 500 Unicode code points, including whitespace and punctuation. State each requested fact and any essential condition or disagreement once. Cite the supporting current source numbers. If the sources cannot resolve a disagreement or support a requested fact, keep that uncertainty in the result. Use the required JSON fields and the prescribed empty-citation wording.",
+    "control": "The same production document-feedback@1 result contract, native Qwen, task and sources. B1-revised adds only the frozen concise instruction to the project profile. A uses the production document-review@1 profile with all sources initially pinned.",
+    "units": "Questions and document families are evaluation units. Model invocations are cost units. Final state includes provider and Go validation. Raw truth is scored from the first uncorrected terminating response, independently of business acceptance.",
+    "primary_metric": "Per-arm complete correct among answerable tasks. Freeze all gold patterns and use cluster bootstrap over document families in addition to per-family counts."
+  },
+  "seal": {
+    "dataset": "holdout",
+    "files": {
+      "holdout.public.json": "52885aa99da89dfcaf63c5ad430149395a51e2395264db3a3062d3c4c9adb5fa",
+      "holdout.gold.json": "4d96598f22a8a01fb348f74fc0075c15835332909250b4e1e8be6be5d490c683"
+    }
+  },
+  "runner": "document_feedback_expanded.py",
+  "provider_route": "loopback recording relay to pinned local llama.cpp"
+}

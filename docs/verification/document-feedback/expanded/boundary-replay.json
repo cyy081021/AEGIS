@@ -1,0 +1,54 @@
+{
+  "historical": {
+    "path": "docs/verification/document-feedback/flash-bc-live/calls/B1/contradiction/2.receipt.json",
+    "summary_code_points": 508,
+    "completion_tokens": 120,
+    "finish_reason": "stop"
+  },
+  "cases": [
+    {
+      "ID": "historical-oversize",
+      "Raw": "{\"status\": \"conflicting_sources\", \"summary\": \"The two inspection notes do not agree on the Batch U slot width. The First inspection reports a measured slot width of 14 mm and notes it was pending independent check [1]. The Independent inspection reports a measured slot width of 17 mm and states that neither measurement has been accepted [2]. No reason to prefer either reading is established by the sources: the first was pending verification, and the second explicitly says neither measurement has been accepted, so the discrepancy remains unresolved.\", \"citations\": [1, 2]}",
+      "Count": 2
+    },
+    {
+      "ID": "dev-ceramic",
+      "Raw": "{\"status\": \"conflicting_sources\", \"summary\": \"The first trial measured 63 minutes; the independent trial measured 82 minutes. Neither is approved, so no standard can be inferred.\", \"citations\": [1, 2]}",
+      "Count": 2
+    },
+    {
+      "ID": "dev-binding",
+      "Raw": "{\"status\": \"complete\", \"summary\": \"For large cotton-stock bindings, revision 1.1 permits up to 60 sheets and an 8 mm spine. For large linen-stock bindings, revision 2.0 permits up to 72 sheets and a 10 mm spine.\", \"citations\": [1, 2]}",
+      "Count": 2
+    },
+    {
+      "ID": "dev-glaze",
+      "Raw": "{\"status\": \"insufficient_sources\", \"summary\": \"现有资料不足以回答。\", \"citations\": []}",
+      "Count": 0
+    }
+  ],
+  "valid": {
+    "dev-binding": {
+      "status": "complete",
+      "summary": "For large cotton-stock bindings, revision 1.1 permits up to 60 sheets and an 8 mm spine. For large linen-stock bindings, revision 2.0 permits up to 72 sheets and a 10 mm spine.",
+      "citations": [
+        1,
+        2
+      ]
+    },
+    "dev-ceramic": {
+      "status": "conflicting_sources",
+      "summary": "The first trial measured 63 minutes; the independent trial measured 82 minutes. Neither is approved, so no standard can be inferred.",
+      "citations": [
+        1,
+        2
+      ]
+    },
+    "dev-glaze": {
+      "status": "insufficient_sources",
+      "summary": "现有资料不足以回答。",
+      "citations": []
+    }
+  },
+  "method": "Production Go document-review validator via temporary overlay; feedback finish calls the same validator. No provider calls."
+}
