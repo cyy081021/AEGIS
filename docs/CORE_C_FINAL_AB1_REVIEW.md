@@ -1,5 +1,7 @@
 # AEGIS Core-C 完整资料 A 与按需补读 B1 对照进度
 
+本文归档付费前的准备状态。A 与 B1 随后均已执行，最终判定和实际费用见[实测报告](CORE_C_FINAL_AB1_LIVE.md)。
+
 **120 道题的 A/B1 协议和本地工程准备已完成，真实生成尚待本批费用批准和有效本机凭据。** 当前记录涵盖 A 的冻结请求和 B1 的确定性工程控制。模型回答能力、模型动作选择、可交付答案及独立签收在本批尚未取得结果。Core-C 综合质量继续未通过，Core-D 正式准入暂缓，R.1 联合切片暂缓准入。
 
 开始时工作区干净，分支为 `dev/core-c3-document-feedback`，HEAD 为上轮验收提交 `7a6b4687a56935aaa04ff8e94b0a8972b61acc76`。核对原语料冻结提交 `9fd24d7645ea47c49041bd72e2e168abc4e8c097`。原验收的 28 个证据哈希通过。G8、去整题门槛、字面支持的原始结果及所有历史失败保持原样。 [原验收](CORE_C_FINAL_HOLDOUT_REVIEW.md) · [本批协议](core/CORE_C_FINAL_AB1_PROTOCOL.md) · [本批封存](verification/core-c-final-ab1/FROZEN.json)
