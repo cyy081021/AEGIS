@@ -137,6 +137,45 @@ func TestDecodeSelectionHonorsDeclaredBounds(t *testing.T) {
 	}
 }
 
+func TestDecodeSelectionNaturalLanguageCodePointLimits(t *testing.T) {
+	for _, field := range []struct {
+		name string
+		set  func(*SelectionPlan, string)
+	}{
+		{"span covers", func(p *SelectionPlan, text string) { p.Selected[0].Covers = []string{text} }},
+		{"covered", func(p *SelectionPlan, text string) { p.Coverage.Covered = []string{text} }},
+		{"missing", func(p *SelectionPlan, text string) { p.Coverage.Missing = []string{text} }},
+		{"conflicts", func(p *SelectionPlan, text string) { p.Coverage.Conflicts = []string{text} }},
+	} {
+		for _, length := range []int{160, 161} {
+			t.Run(fmt.Sprintf("%s/%d", field.name, length), func(t *testing.T) {
+				plan, err := DecodeSelection(json.RawMessage(bundledSelection))
+				if err != nil {
+					t.Fatal(err)
+				}
+				plan.Coverage.Status = "partial"
+				plan.Coverage.Missing = []string{"Required hours are absent from the current edition."}
+				field.set(&plan, strings.Repeat("📖", length))
+				raw, err := json.Marshal(plan)
+				if err != nil {
+					t.Fatal(err)
+				}
+				pin, _, _ := ResultContract(ContextSelection)
+				valid, err := validateContractResult(pin, string(raw), len(plan.Selected))
+				if length == 161 {
+					if err == nil || valid != nil {
+						t.Fatalf("overlong term was accepted or rewritten: %s", valid)
+					}
+					return
+				}
+				if err != nil || string(valid) != string(raw) {
+					t.Fatalf("partial result must keep its full evidence references and exact content: %s, %v", valid, err)
+				}
+			})
+		}
+	}
+}
+
 func TestContextSelectionResultContract(t *testing.T) {
 	pin, schema, ok := ResultContract(ContextSelection)
 	if !ok || pin.Key != ContextSelection || pin.Version != 1 || pin.SHA256 != hash(schema) {

@@ -191,13 +191,13 @@ func registerConversationLedger(add routeAdder, db *sql.DB) {
 			out["context_snapshot_digest"] = snapshotDigest.String
 		}
 		var contractVersion int
-		var bindings, capacity, plan, raw []byte
+		var bindings, capacity, plan, raw, selectorRequest, selectorResult []byte
 		var capacityStatus, wireHash sql.NullString
 		var reported sql.NullInt64
-		if err = tx.QueryRowContext(ctx, `SELECT m.contract_version,m.contracts,i.capacity,i.capacity_status,i.budget_plan,i.wire_request_sha256,i.provider_prompt_tokens,i.raw_result
+		if err = tx.QueryRowContext(ctx, `SELECT m.contract_version,m.contracts,i.capacity,i.capacity_status,i.budget_plan,i.wire_request_sha256,i.provider_prompt_tokens,i.raw_result,i.selector_wire_request,i.selector_wire_result
             FROM coreb_invocations i JOIN coreb_conversations c ON(c.project_id,c.id)=(i.project_id,i.conversation_id)
             JOIN coreb_manifests m ON(m.project_id,m.id)=(c.project_id,c.manifest_id)
-            WHERE i.project_id=$1 AND i.id=$2 AND c.actor=$3`, p, id, platform.Actor(ctx)).Scan(&contractVersion, &bindings, &capacity, &capacityStatus, &plan, &wireHash, &reported, &raw); err != nil {
+            WHERE i.project_id=$1 AND i.id=$2 AND c.actor=$3`, p, id, platform.Actor(ctx)).Scan(&contractVersion, &bindings, &capacity, &capacityStatus, &plan, &wireHash, &reported, &raw, &selectorRequest, &selectorResult); err != nil {
 			return nil, err
 		}
 		if capacityStatus.Valid || contractVersion == 2 {
@@ -216,6 +216,12 @@ func registerConversationLedger(add routeAdder, db *sql.DB) {
 				out["raw_result_sha256"] = fmt.Sprintf("%x", sha256.Sum256(raw))
 				out["input_evidence"] = "response_recorded"
 			}
+		}
+		if selectorRequest != nil {
+			out["selector_wire_request"] = string(selectorRequest)
+		}
+		if selectorResult != nil {
+			out["selector_wire_result"] = json.RawMessage(selectorResult)
 		}
 		if contractVersion == 2 {
 			out["contract_version"] = 2

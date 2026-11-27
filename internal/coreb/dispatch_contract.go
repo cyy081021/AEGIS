@@ -14,11 +14,12 @@ import (
 )
 
 type dispatchContract struct {
-	metered        bool
-	provider       agentruntime.ContractProvider
-	pin            agentruntime.ContractPin
-	payload        []byte
-	expectedTokens int
+	metered             bool
+	selectionJSONObject bool
+	provider            agentruntime.ContractProvider
+	pin                 agentruntime.ContractPin
+	payload             []byte
+	expectedTokens      int
 }
 
 // Revalidate both identities and the exact template-rendered tokens after an accepted
@@ -70,8 +71,14 @@ func (s Store) preflight(ctx context.Context, tx *sql.Tx, p pending, input []byt
 			return d, "input_changed", nil
 		}
 		registered, _, ok = agentruntime.ResultContract(contracts.Result.Key)
-		if !ok || registered != contracts.Result || contracts.Protocol != pin("local-chat-json", 2, []byte(agentruntime.ProtocolV2)) {
+		if !ok || registered != contracts.Result {
 			return d, "unsupported_result_contract", nil
+		}
+		if contracts.Protocol != strictProtocol() {
+			if contracts.Protocol != selectorJSONObjectProtocol() || registered.Key != agentruntime.ContextSelection || !prov.SelectionJSONObjectEnabled() {
+				return d, "unsupported_result_contract", nil
+			}
+			d.selectionJSONObject = true
 		}
 	}
 	if registered.Key == agentruntime.ContextSelection {
@@ -95,7 +102,9 @@ func (s Store) preflight(ctx context.Context, tx *sql.Tx, p pending, input []byt
 		return d, "input_changed", nil
 	}
 	var payload []byte
-	if version == 2 {
+	if d.selectionJSONObject {
+		payload, err = prov.PrepareSelectionJSONObject(input, registered, counted.OutputReserve, p.invocation, count)
+	} else if version == 2 {
 		payload, err = prov.PrepareContract(input, registered, counted.OutputReserve, p.invocation, count)
 	} else {
 		payload, err = prov.PrepareArchive(input, count, counted.OutputReserve)

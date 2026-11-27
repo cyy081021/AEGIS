@@ -77,3 +77,7 @@ v0.8 负责定位出处审计导出的尾延迟。Core-A.2 的分开计时结果
 - **资料不足及回答**。4 道无答案题中有 1 道误选资料；五个组均无模型答复达到明确且有依据的拒答标准。提供全部资料时亦有遗漏、引用到相反记录和无据日期。需验证不足状态如何传递到模型、Profile 和结果协议。
 - **部署与预算**。近窗使用全部 128 个输出 Token 后截断的回执保留。单一 0.5B 部署和固定中性历史回复限定了可外推范围。短前缀摘要字典开销、跨模型比较及历史内容多样性继续独立评价。
 - **验收边界**。单机容量测试使用重复背景、固定问题及回读路径。v0.8 尾延迟优化、独立自然人签收及两项延期长稳仍开放。[质量归因](verification/core-c3/QUALITY_ATTRIBUTION.md) · [验收](VERIFICATION-CORE-C3.md)
+
+## Context Selector 显式 Provider 检查点
+
+严格默认路由延续。已登记的显式 JSON Object 路由仅覆盖受信回环端点、固化的 Selector Profile 和已知顶层协议标记。旧 Schema 的 Unicode 限制与必填契约保持原样。待验证项包括真实外部 Provider 的原生模板和计量、独立取舍任务族质量，以及受控本地观察的端到端成对证据。反馈设计阶段继续使用人工授权的固定实验及独立人工判断。阶段测试约束与授权、完整性、失败恢复约束分别维护。[接入检查点](VERIFICATION-CONTEXT-SELECTOR-EXPLICIT-PROVIDER.md) · [结果契约决定](core/CONTEXT_SELECTOR_RESULT_CONTRACT_REVIEW.md)

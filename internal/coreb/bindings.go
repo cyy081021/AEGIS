@@ -58,7 +58,7 @@ func (s Store) bindTurn(ctx context.Context, tx *sql.Tx, p int64, m Manifest, re
 		if fixed.ContractVersion != 2 || m.Contracts == nil {
 			return boundTurn{}, platform.ErrInvalid
 		}
-		pins, system, err := v2Profile(base, m.Contracts.Result.Key)
+		pins, system, err := v2ProfileForProtocol(base, m.Contracts.Result.Key, m.Contracts.Protocol)
 		if err != nil || pins != *m.Contracts || system != m.Snapshot.System {
 			return boundTurn{}, platform.ErrConflict
 		}

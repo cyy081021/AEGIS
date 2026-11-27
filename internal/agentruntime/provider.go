@@ -88,16 +88,35 @@ func NewProviders(endpoint, model string, fixtures bool) (Providers, error) {
 		u.Path != "/v1/chat/completions" || !net.ParseIP(u.Hostname()).IsLoopback() || u.Port() == "" || strings.TrimSpace(model) == "" || len(model) > 200 {
 		return nil, errors.New("local provider requires an explicit loopback chat-completions endpoint and model identity")
 	}
-	ps["local"] = &localModel{endpoint, model, &http.Client{Transport: &http.Transport{DisableKeepAlives: true, ResponseHeaderTimeout: 110 * time.Second},
-		CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}, nil}
+	ps["local"] = &localModel{
+		endpoint: endpoint, model: model,
+		client: &http.Client{Transport: &http.Transport{DisableKeepAlives: true, ResponseHeaderTimeout: 110 * time.Second},
+			CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }},
+	}
 	return ps, nil
 }
 
 type localModel struct {
-	endpoint, model string
-	client          *http.Client
-	capacity        *modelcapacity.Counter
+	endpoint, model    string
+	client             *http.Client
+	capacity           *modelcapacity.Counter
+	selectorJSONObject bool
 }
+
+// WithSelectionJSONObject enables only the explicitly bound Selector protocol
+// on a deployment-owned local endpoint. Default structured routes remain strict.
+func WithSelectionJSONObject(providers Providers, protocol string) error {
+	if protocol == "" {
+		return nil
+	}
+	if provider, ok := providers["local"].(*localModel); ok && protocol == SelectionChatJSONObjectV1 {
+		provider.selectorJSONObject = true
+		return nil
+	}
+	return errors.New("AEGIS_SELECTOR_PROVIDER_PROTOCOL requires the named Selector protocol and a configured local provider")
+}
+
+func (p *localModel) SelectionJSONObjectEnabled() bool { return p.selectorJSONObject }
 
 func (p *localModel) Identity() string { return p.model }
 

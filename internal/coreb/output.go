@@ -5,6 +5,7 @@ import (
 	"context"
 	"crypto/sha256"
 	"database/sql"
+	"encoding/json"
 	"errors"
 
 	"github.com/cyy081021/AEGIS/internal/agentruntime"
@@ -46,6 +47,15 @@ func (s Store) recordResponse(ctx context.Context, tx *sql.Tx, p pending, reply 
 			return false, err
 		}
 	}
-	_, err := tx.ExecContext(ctx, `UPDATE coreb_invocations SET raw_result=$3,provider_prompt_tokens=$4 WHERE project_id=$1 AND id=$2`, p.project, p.invocation, inline, reply.PromptTokens)
+	var selectionValidation any
+	if reply.SelectionValidation != nil {
+		data, err := json.Marshal(reply.SelectionValidation)
+		if err != nil {
+			return false, err
+		}
+		selectionValidation = string(data)
+	}
+	_, err := tx.ExecContext(ctx, `UPDATE coreb_invocations SET raw_result=$3,provider_prompt_tokens=$4,selector_wire_result=$5::jsonb WHERE project_id=$1 AND id=$2`,
+		p.project, p.invocation, inline, reply.PromptTokens, selectionValidation)
 	return reply.Receipt == "complete" && storage == "unavailable", err
 }

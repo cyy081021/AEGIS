@@ -1,0 +1,4 @@
+PASS strict v6 binary created historical Selector and archived Blob
+PASS fenced live v6 writer and restored paired v6 backup
+PASS late DDL failure rolled back columns, marker, and historical rows
+PASS idempotent 6→7, old binary fencing, exact historical GETs and paired v7 restore

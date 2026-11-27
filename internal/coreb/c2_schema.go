@@ -63,7 +63,7 @@ func CheckCoreC2(ctx context.Context, db *sql.DB) error {
 
 func checkC2(ctx context.Context, db bindingsQueryer) error {
 	var ok bool
-	err := db.QueryRowContext(ctx, `SELECT (SELECT count(*)=1 AND min(version) IN (3,4,5,6) FROM fixed_context_schema)
+	err := db.QueryRowContext(ctx, `SELECT (SELECT count(*)=1 AND min(version) IN (3,4,5,6,7) FROM fixed_context_schema)
        AND to_regclass('corec2_blob_inventory') IS NOT NULL
        AND to_regclass('coreb_history_grants') IS NOT NULL
        AND to_regclass('coreb_history_dependencies') IS NOT NULL

@@ -55,12 +55,20 @@ const MaxResponseBytes int64 = 4 << 20
 const InlineResponseBytes = 64 << 10
 
 type ContractReply struct {
-	Receipt      string
-	BytesSeen    int64
-	ModelFinish  string
-	Envelope     []byte
-	Draft        json.RawMessage
-	PromptTokens *int
+	Receipt             string
+	BytesSeen           int64
+	ModelFinish         string
+	Envelope            []byte
+	Draft               json.RawMessage
+	PromptTokens        *int
+	SelectionValidation *SelectionProtocolValidation
+}
+
+type SelectionProtocolValidation struct {
+	Status                 string                   `json:"status"`
+	HTTPStatus             int                      `json:"http_status,omitempty"`
+	AssistantContentSHA256 string                   `json:"assistant_content_sha256,omitempty"`
+	Change                 *SelectionProtocolChange `json:"change,omitempty"`
 }
 
 // ContractProvider reuses the existing local provider and its endpoint validation.
@@ -70,6 +78,9 @@ type ContractProvider interface {
 	PrepareArchive(json.RawMessage, int, int) ([]byte, error)
 	PrepareContract(json.RawMessage, ContractPin, int, int64, int) ([]byte, error)
 	Exchange(context.Context, int64, []byte, ContractPin, int, ...int64) (ContractReply, error)
+	SelectionJSONObjectEnabled() bool
+	PrepareSelectionJSONObject(json.RawMessage, ContractPin, int, int64, int) ([]byte, error)
+	ExchangeSelectionJSONObject(context.Context, int64, []byte, ContractPin, int, ...int64) (ContractReply, error)
 }
 
 func (p *localModel) PrepareContract(messages json.RawMessage, pin ContractPin, reserve int, invocation int64, count int) ([]byte, error) {
@@ -101,7 +112,37 @@ func (p *localModel) PrepareContract(messages json.RawMessage, pin ContractPin, 
 	return json.Marshal(map[string]any{"model": p.model, "messages": messages, "stream": false, "temperature": 0, "max_tokens": reserve,
 		"response_format": map[string]any{"type": "json_schema", "json_schema": map[string]any{"name": strings.ReplaceAll(pin.Key, "-", "_"), "strict": true, "schema": wire}}})
 }
-func (p *localModel) Exchange(ctx context.Context, invocation int64, payload []byte, pin ContractPin, n int, configured ...int64) (r ContractReply, err error) {
+func (p *localModel) PrepareSelectionJSONObject(messages json.RawMessage, pin ContractPin, reserve int, invocation int64, count int) ([]byte, error) {
+	expected, _, _ := ResultContract(ContextSelection)
+	if !p.selectorJSONObject || pin != expected || reserve <= 0 || !json.Valid(messages) || invocation <= 0 || !validSourceCount(pin, count) {
+		return nil, errOutput
+	}
+	return json.Marshal(map[string]any{"model": p.model, "messages": messages, "stream": false,
+		"temperature": 0, "max_tokens": reserve, "response_format": map[string]string{"type": "json_object"}})
+}
+
+func (p *localModel) Exchange(ctx context.Context, invocation int64, payload []byte, pin ContractPin, n int, configured ...int64) (ContractReply, error) {
+	return p.exchange(ctx, invocation, payload, pin, n, false, configured...)
+}
+
+func (p *localModel) ExchangeSelectionJSONObject(ctx context.Context, invocation int64, payload []byte, pin ContractPin, n int, configured ...int64) (ContractReply, error) {
+	expected, _, _ := ResultContract(ContextSelection)
+	var wire struct {
+		Model          string
+		Stream         bool
+		ResponseFormat map[string]string `json:"response_format"`
+	}
+	if !p.selectorJSONObject || pin != expected || !validSourceCount(pin, n) || uniqueKeys(payload) != nil || json.Unmarshal(payload, &wire) != nil ||
+		wire.Model != p.model || wire.Stream || len(wire.ResponseFormat) != 1 || wire.ResponseFormat["type"] != "json_object" {
+		return ContractReply{}, errOutput
+	}
+	return p.exchange(ctx, invocation, payload, pin, n, true, configured...)
+}
+
+func (p *localModel) exchange(ctx context.Context, invocation int64, payload []byte, pin ContractPin, n int, jsonObject bool, configured ...int64) (r ContractReply, err error) {
+	if jsonObject {
+		r.SelectionValidation = &SelectionProtocolValidation{Status: "not_checked"}
+	}
 	req, err := http.NewRequestWithContext(ctx, http.MethodPost, p.endpoint, bytes.NewReader(payload))
 	if err != nil {
 		return r, err
@@ -113,7 +154,10 @@ func (p *localModel) Exchange(ctx context.Context, invocation int64, payload []b
 		return r, err
 	}
 	defer resp.Body.Close()
-	if resp.StatusCode != http.StatusOK {
+	if r.SelectionValidation != nil {
+		r.SelectionValidation.HTTPStatus = resp.StatusCode
+	}
+	if resp.StatusCode != http.StatusOK && !jsonObject {
 		return r, fmt.Errorf("%w: provider HTTP status %d", errService, resp.StatusCode)
 	}
 	limit := int64(InlineResponseBytes)
@@ -122,6 +166,17 @@ func (p *localModel) Exchange(ctx context.Context, invocation int64, payload []b
 	}
 	body, err := io.ReadAll(io.LimitReader(resp.Body, limit+1))
 	r.BytesSeen = int64(len(body))
+	if resp.StatusCode != http.StatusOK {
+		switch {
+		case err != nil:
+			r.Receipt = "transport_incomplete"
+		case r.BytesSeen > limit:
+			r.Receipt = "receive_limit"
+		default:
+			r.Receipt, r.Envelope = "complete", body
+		}
+		return r, fmt.Errorf("%w: provider HTTP status %d", errService, resp.StatusCode)
+	}
 	if err != nil {
 		r.Receipt = "transport_incomplete"
 		return r, err
@@ -132,7 +187,7 @@ func (p *localModel) Exchange(ctx context.Context, invocation int64, payload []b
 	}
 	r.Receipt = "complete"
 	r.Envelope = body
-	if !utf8.Valid(body) {
+	if !utf8.Valid(body) || (jsonObject && uniqueKeys(body) != nil) {
 		return r, errOutput
 	}
 	var envelope struct {
@@ -156,6 +211,9 @@ func (p *localModel) Exchange(ctx context.Context, invocation int64, payload []b
 		r.PromptTokens = n
 	}
 	choice := envelope.Choices[0]
+	if validation := r.SelectionValidation; validation != nil {
+		validation.AssistantContentSHA256 = hash([]byte(choice.Message.Content))
+	}
 	switch choice.Finish {
 	case "stop", "length", "content_filter":
 		r.ModelFinish = choice.Finish
@@ -167,6 +225,14 @@ func (p *localModel) Exchange(ctx context.Context, invocation int64, payload []b
 	}
 	if envelope.Model != p.model || choice.Finish != "stop" || len(choice.Message.ToolCalls) != 0 {
 		return r, errOutput
+	}
+	if validation := r.SelectionValidation; validation != nil {
+		r.Draft, validation.Change, err = AdaptSelectionJSONObject(pin, SelectionChatJSONObjectV1, json.RawMessage(choice.Message.Content), n)
+		validation.Status = "valid"
+		if err != nil {
+			validation.Status = "invalid_output"
+		}
+		return r, err
 	}
 	r.Draft, err = validateContractResult(pin, choice.Message.Content, n)
 	if err == nil && pin.Key == DocumentFeedback {

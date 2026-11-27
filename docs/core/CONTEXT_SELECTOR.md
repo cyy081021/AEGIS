@@ -42,3 +42,7 @@
 | `cancelled` / `unknown` | 已取消或实际派发结果未知。未知回执不自动重放 |
 
 越权和撤权时拒绝访问或发布。发布、保留链接和审计在同一事务。模型请求在事务外按现有 Invocation 机制进行，调用前再次验证当前固定来源和实际消息对应。缺失、拒绝和失败状态各自保留。通过 `GET /v2/projects/{project}/fixed-context-snapshots/{id}` 可重读外层状态、快照摘要与完整选材字节。 [结果 Schema](../../internal/agentruntime/context_selection_v1.schema.json) · [版本化提示词](../../internal/coreb/context_selection_v1.prompt.txt) · [迁移记录](../CONTEXT_SELECTOR_SCHEMA_MIGRATION.md)
+
+## 显式 JSON Object Provider
+
+现有调用继续使用严格 Schema。部署者可开启独立的 Selector JSON Object 协议，再由项目所有者通过 v2 Manifest 选择，创建时锁定协议及新 Profile 版本。接入配置、原始请求和转换回执的读取方式，以及旧数据升级记录见[显式 Provider 检查点](../VERIFICATION-CONTEXT-SELECTOR-EXPLICIT-PROVIDER.md)。

@@ -35,11 +35,12 @@ func (s *Store) Init() {
 }
 
 type ManifestRequest struct {
-	ContractVersion int    `json:"contract_version,omitempty"`
-	ResultProfile   string `json:"result_profile,omitempty"`
-	RequestKey      string `json:"request_key"`
-	Profile         string `json:"profile"`
-	Version         int64  `json:"version"`
+	ContractVersion  int    `json:"contract_version,omitempty"`
+	ResultProfile    string `json:"result_profile,omitempty"`
+	ProviderProtocol string `json:"provider_protocol,omitempty"`
+	RequestKey       string `json:"request_key"`
+	Profile          string `json:"profile"`
+	Version          int64  `json:"version"`
 }
 type Manifest struct {
 	Contracts       *Contracts           `json:"contracts,omitempty"`

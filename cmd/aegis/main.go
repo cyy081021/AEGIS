@@ -152,6 +152,14 @@ func run() error {
 	if err != nil {
 		return err
 	}
+	if selectionProtocol := os.Getenv("AEGIS_SELECTOR_PROVIDER_PROTOCOL"); selectionProtocol != "" {
+		if os.Getenv("AEGIS_MODEL_CAPACITY_FILE") == "" {
+			return fmt.Errorf("AEGIS_SELECTOR_PROVIDER_PROTOCOL requires AEGIS_MODEL_CAPACITY_FILE")
+		}
+		if err = agentruntime.WithSelectionJSONObject(providers, selectionProtocol); err != nil {
+			return err
+		}
+	}
 	coreBStore := coreb.Store{DB: db, Providers: providers, Blobs: blobs}
 	if path := os.Getenv("AEGIS_MODEL_CAPACITY_FILE"); path != "" {
 		coreBStore.Capacity, err = modelcapacity.Load(path, os.Getenv("AEGIS_MODEL_ENDPOINT"), os.Getenv("AEGIS_MODEL_ID"))

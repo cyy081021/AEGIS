@@ -10,6 +10,9 @@ import (
 //go:embed context_selection.sql
 var contextSelectionSQL string
 
+//go:embed context_selection_protocol.sql
+var contextSelectionProtocolSQL string
+
 func EnsureContextSelectionTx(ctx context.Context, tx *sql.Tx) error {
 	if err := EnsureDocumentFeedbackTx(ctx, tx); err != nil {
 		return err
@@ -28,6 +31,15 @@ func EnsureContextSelectionTx(ctx context.Context, tx *sql.Tx) error {
 		if _, err := tx.ExecContext(ctx, contextSelectionSQL); err != nil {
 			return err
 		}
+		version = 6
+	}
+	if version == 6 {
+		if busy && !fresh {
+			return errors.New("context selection protocol offline upgrade requires other clients to disconnect")
+		}
+		if _, err := tx.ExecContext(ctx, contextSelectionProtocolSQL); err != nil {
+			return err
+		}
 	}
 	return checkContextSelection(ctx, tx)
 }
@@ -39,7 +51,15 @@ func CheckContextSelection(ctx context.Context, db *sql.DB) error {
 }
 func checkContextSelection(ctx context.Context, q bindingsQueryer) error {
 	var ready bool
-	if err := q.QueryRowContext(ctx, `SELECT (SELECT count(*)=1 AND min(version)=6 FROM fixed_context_schema)
+	if err := q.QueryRowContext(ctx, `SELECT (SELECT count(*)=1 AND min(version)=7 FROM fixed_context_schema)
+	  AND NOT EXISTS (SELECT FROM unnest(ARRAY['coreb_selector_wire_request_shape','coreb_selector_wire_result_shape']) n
+	    WHERE NOT EXISTS (SELECT FROM pg_constraint WHERE conrelid=to_regclass('coreb_invocations')
+	      AND conname=n AND convalidated))
+	  AND NOT EXISTS (SELECT FROM (VALUES ('selector_wire_request','bytea'::regtype),('selector_wire_result','jsonb'::regtype)) c(name, kind)
+	    WHERE NOT EXISTS (SELECT FROM pg_attribute WHERE attrelid=to_regclass('coreb_invocations')
+	      AND attname=c.name AND atttypid=c.kind AND NOT attisdropped))
+	  AND EXISTS (SELECT FROM pg_trigger WHERE tgrelid=to_regclass('coreb_invocations')
+	    AND tgname='retain_selector_wire_evidence' AND tgenabled IN ('O','A'))
 	  AND EXISTS (SELECT FROM pg_trigger WHERE tgrelid=to_regclass('coreb_context_selection_publications')
 	  AND tgname='retain_context_selection_publication' AND tgenabled IN ('O','A'))`).Scan(&ready); err != nil {
 		return err

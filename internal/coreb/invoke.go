@@ -170,7 +170,11 @@ func (s Store) invoke(ctx context.Context, p pending) {
 		return
 	}
 	if dispatch.metered {
-		if _, err = tx.ExecContext(ctx, `UPDATE coreb_invocations SET capacity_status='verified',wire_request_sha256=$3 WHERE project_id=$1 AND id=$2`, p.project, p.invocation, requestHash(dispatch.payload)); err != nil {
+		var selectorWire any
+		if dispatch.selectionJSONObject {
+			selectorWire = dispatch.payload
+		}
+		if _, err = tx.ExecContext(ctx, `UPDATE coreb_invocations SET capacity_status='verified',wire_request_sha256=$3,selector_wire_request=$4 WHERE project_id=$1 AND id=$2`, p.project, p.invocation, requestHash(dispatch.payload), selectorWire); err != nil {
 			return
 		}
 	}
@@ -193,7 +197,9 @@ func (s Store) invoke(ctx context.Context, p pending) {
 	var callErr error
 	var reply agentruntime.ContractReply
 	providerUnavailable := prov == nil || prov.Identity() != model
-	if dispatch.metered {
+	if dispatch.selectionJSONObject {
+		reply, callErr = dispatch.provider.ExchangeSelectionJSONObject(ctx, p.invocation, dispatch.payload, dispatch.pin, count, s.Blobs.MaxBlobBytes)
+	} else if dispatch.metered {
 		reply, callErr = dispatch.provider.Exchange(ctx, p.invocation, dispatch.payload, dispatch.pin, count, s.Blobs.MaxBlobBytes)
 	} else if providerUnavailable {
 		callErr = errors.New("pinned provider unavailable")
