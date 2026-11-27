@@ -9,12 +9,16 @@ type Material={id:ID;name:string};
 type Manifest={id:ID;version:number;digest:string;profile:string};
 type InvocationDetail=CapacityDetail & {input_sha256:string;context_snapshot_id?:ID;context_snapshot_digest?:string;input_evidence:string;effective_messages:{role:string;content:string}[]|null;source_refs:unknown[]};
 
+const documentStatuses:Record<string,string>={complete:"完整回答",partial:"部分回答",insufficient_sources:"资料不足",conflicting_sources:"资料冲突"};
+
 export function DocumentDraft({content}:{content:string}) {
  try {
   const message=JSON.parse(content);
   const draft=message?.action==="finish"?message.result:message;
   if(typeof draft?.summary==="string" && Array.isArray(draft.citations)){
-   return <><p className="document-summary">{draft.summary}</p>{draft.citations.length>0 && <small>引用序号 {draft.citations.join("、")}</small>}</>;
+   const status=typeof draft.status==="string" && Object.hasOwn(documentStatuses,draft.status)?documentStatuses[draft.status]:null;
+   return <>{status && <small>{status}</small>}<p className="document-summary">{draft.summary}</p>
+    {draft.citations.length>0 && <small>引用序号 {draft.citations.join("、")}</small>}</>;
   }
  } catch { /* Older records can contain plain text. */ }
  return <pre>{content}</pre>;

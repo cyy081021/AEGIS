@@ -103,6 +103,30 @@ def score_task(task, gold, records):
                 model_calls=calls["total"], input_tokens=costs["input_tokens"], output_tokens=costs["output_tokens"])
 
 
+def check_initial_requests(task, traces, protocol):
+    full, control, revised = [json.loads(trace[0]["wire"]["request_utf8"]) for trace in traces]
+
+    def sources(messages):
+        decoded = [json.loads(message["content"]) for message in messages[1:-1]]
+        assert all(source["source_scope"] == "current" and source["citation_index"] == i
+                   for i,source in enumerate(decoded, 1))
+        return [[source["title"],source["content"]] for source in decoded]
+
+    assert all(full[key] == control[key] == revised[key] for key in ("model","temperature","max_tokens","stream"))
+    assert sources(full["messages"]) == task["documents"]
+    assert full["messages"][-1]["content"] == task["goal"]
+    assert control["response_format"] == revised["response_format"]
+    assert revised["messages"][0]["content"] == control["messages"][0]["content"] + "\n\n" + protocol["concise_instruction"]
+    assert sources(control["messages"]) == sources(revised["messages"]) == [
+        task["documents"][index-1] for index in task["initial"]
+    ]
+    goals = [json.loads(r["messages"][-1]["content"]) for r in (control,revised)]
+    assert all(projection["goal"] == task["goal"] for projection in goals)
+    for projection in goals:
+        projection.pop("expires_at", None)
+    assert goals[0] == goals[1]
+
+
 def interval(rows, field, eligible):
     """Percentile cluster bootstrap, sampling whole document families."""
     groups = defaultdict(list)
@@ -139,12 +163,13 @@ def total(rows):
                 unchecked_completion=sum(r["unchecked_completion"] for r in rows),
                 reviewed=len(reviewed), reviewed_answerable=len(reviewed_answerable),
                 reviewed_abstention=len(reviewed_abstention),
-                reviewed_semantic_raw_correct=sum(r["review"]["raw_correct"] for r in reviewed_answerable),
-                reviewed_semantic_deliverable=sum(r["review"]["deliverable"] for r in reviewed_answerable),
-                reviewed_semantic_abstention=sum(r["review"]["abstention"] for r in reviewed_abstention),
+                reviewed_semantic_raw_correct=sum(r["semantic_raw_correct"] for r in reviewed_answerable),
+                reviewed_semantic_deliverable=sum(r["semantic_deliverable"] for r in reviewed_answerable),
+                reviewed_semantic_abstention=sum(r["semantic_abstention"] for r in reviewed_abstention),
                 reviewed_unsupported_assertions=sum(r["review"]["unsupported"] for r in reviewed),
                 raw_lexical_correct_ci95=interval(rows, "raw_lexical_complete", lambda r: not r["abstain"]),
                 final_lexical_correct_ci95=interval(rows, "deliverable_lexical_complete", lambda r: not r["abstain"]),
+                semantic_complete_ci95=interval(reviewed_answerable,"semantic_deliverable",lambda _: True),
                 model_calls=sum(r["model_calls"] for r in rows),
                 input_tokens=sum(r["input_tokens"] for r in rows), output_tokens=sum(r["output_tokens"] for r in rows),
                 finish_reasons=Counter(str(r["finish_reason"]) for r in rows),
@@ -157,18 +182,31 @@ def run(args):
     check_seal("DEV_SEALED.json" if args.dataset == "dev" else "SEALED.json")
     public = read(FIXTURES / f"{args.dataset}.public.json")
     gold = read(FIXTURES / f"{args.dataset}.gold.json")
+    protocol = read(FIXTURES / "protocol.json")
     reviews = read(args.review) if args.review else {}
     assert len(public) == (60 if args.dataset == "holdout" else 6)
     assert len({r["id"] for r in public}) == len(gold) == len(public)
+    if args.review:
+        assert set(reviews) == {f"{case}/{arm}" for case in gold for arm in ARMS}
+        assert all(type(review[key]) is bool for review in reviews.values()
+                   for key in ("raw_correct","deliverable","abstention","unsupported"))
     by_arm = {arm: {} for arm in ARMS}
     for task in public:
         ident = task["id"]
-        for arm in ARMS:
-            file = args.raw / f"{ident}-{arm}.json.gz"
-            row = score_task(task, gold[ident], read(file)["records"])
+        traces = [read(args.raw / f"{ident}-{arm}.json.gz")["records"] for arm in ARMS]
+        check_initial_requests(task, traces, protocol)
+        for arm, trace in zip(ARMS, traces):
+            row = score_task(task, gold[ident], trace)
             row["review"] = reviews.get(f"{ident}/{arm}")
+            if row["review"] is not None:
+                review = row["review"]
+                grounded = not review["unsupported"]
+                row["semantic_raw_correct"] = review["raw_correct"] and grounded
+                row["semantic_deliverable"] = (review["deliverable"] and grounded and row["accepted"]
+                                               and row["final_status"] == row["expected"])
+                row["semantic_abstention"] = review["abstention"] and grounded and row["lexical_abstention"]
             by_arm[arm][ident] = row
-    budget = read(FIXTURES / "protocol.json")["budget"]
+    budget = protocol["budget"]
     for case in gold:
         assert sum(by_arm[arm][case]["model_calls"] for arm in ARMS) <= budget["max_model_calls_per_question"]
     overall = {arm: total(list(rows.values())) for arm, rows in by_arm.items()}
@@ -183,7 +221,8 @@ def run(args):
                 subsets[row[field]].append(row)
             for kind, subset in subsets.items():
                 groups[field][kind][arm] = total(subset)
-    write(args.out, dict(dataset=args.dataset, overall=overall, summaries=groups, cases=by_arm))
+    write(args.out, dict(dataset=args.dataset, initial_request_pairs_verified=len(public),
+                         overall=overall, summaries=groups, cases=by_arm))
 
 
 if __name__ == "__main__":

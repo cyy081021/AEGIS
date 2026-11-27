@@ -74,3 +74,5 @@ Finding 的状态为 candidate、confirmed、refuted、insufficient。后面三�
 `POST /v1/projects/{project}/conversations/{conversation}/document-feedback/advance` 接收 `request_key`、`revision` 和可选 `history_summary_version`。客户端持当前 revision，服务器消费最新成功 Invocation 中的模型动作。有效搜索为短题目或标题词组。读取接受最多两个目录句柄。客户端无需在推进中交付下一工具、目标材料或结果。允许的动作随剩余步数及停止条件变化，供应商输出在结果校验时也受当前动作集合约束。每个工具结果含对应调用 ID、请求、状态、命中的句柄或实际读入的句柄。正文按新固定快照进入下一次 Invocation 的本次编号来源；详情仍从原会话及调用账本读取。拒权或无可推进记录沿用 403/404 或有理由的 409；已接纳的操作可用相同请求键幂等读回。
 
 `finish` 带嵌套的原文档结果。结果中的业务状态与 Invocation 的技术状态分别读取。旧客户端继续用原契约。初始目录的候选身份不计为实际发送的事实或引用。补读版本变更通过新句柄和固定摘录表达。压缩结果仍遵循 C.2 逐条保留模型动作、服务端结果和原文指针。普通消息路径对反馈会话关闭，以免客户端伪造工具结果。[ADR 0014](adr/0014-bounded-document-feedback.md)
+
+文档结果的 `summary` 上限为 500 个 Unicode 码点，计入空格和标点。模型生成 Token 上限按部署容量契约计算。超长结果由服务端标记为无效，原始回执继续归档。前端展示已接纳摘要的全文与实际引用，反馈动作记录保留原表示。[结果契约复审](core/DOCUMENT_RESULT_CONTRACT_REVIEW.md)
