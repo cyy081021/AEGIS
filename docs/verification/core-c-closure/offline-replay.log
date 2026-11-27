@@ -1,0 +1,10 @@
+PASS document-judgment@2: byte-identical
+PASS retrieval direct and paraphrased archive scores and sensitivity: byte-identical
+ok  	github.com/cyy081021/AEGIS/internal/agentruntime	0.010s
+PASS Flash 60-case scoring with Go production validator: byte-identical
+PASS two historical evidence manifests
+FAIL	./internal/agentruntime [setup failed]
+ok  	github.com/cyy081021/AEGIS/internal/contextmanager	0.015s
+ok  	github.com/cyy081021/AEGIS/internal/coreb	0.265s
+ok  	github.com/cyy081021/AEGIS/internal/modelcapacity	0.017s
+FAIL
