@@ -152,7 +152,7 @@ func (s Store) invoke(ctx context.Context, p pending) {
 		return
 	}
 	if !deadline.IsZero() {
-		reason, e := s.verifyFeedbackSources(ctx, tx, p, messages, count)
+		reason, e := s.verifyFixedTurnSources(ctx, tx, p, messages, count, true)
 		if e != nil {
 			return
 		}

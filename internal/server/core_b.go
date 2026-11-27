@@ -9,6 +9,23 @@ import (
 
 func registerCoreB(add routeAdder, store coreb.Store) {
 	const root = "/v1/projects/{project}"
+	const selection = "/v2/projects/{project}/context-selections"
+	add("POST "+selection, 201, func(r *http.Request) (any, error) {
+		var req coreb.CreateRequest
+		if err := decode(r, &req); err != nil {
+			return nil, err
+		}
+		if req.Selection == nil {
+			return nil, platform.ErrInvalid
+		}
+		return store.Create(r.Context(), pathID(r, "project"), req)
+	})
+	add("GET "+selection+"/{conversation}", 200, func(r *http.Request) (any, error) {
+		return store.Selection(r.Context(), pathID(r, "project"), pathID(r, "conversation"), false)
+	})
+	add("POST "+selection+"/{conversation}/publish", 200, func(r *http.Request) (any, error) {
+		return store.Selection(r.Context(), pathID(r, "project"), pathID(r, "conversation"), true)
+	})
 	add("POST "+root+"/agent-manifests", 201, func(r *http.Request) (any, error) {
 		var q coreb.ManifestRequest
 		if e := decode(r, &q); e != nil {
@@ -27,6 +44,9 @@ func registerCoreB(add routeAdder, store coreb.Store) {
 		var q coreb.CreateRequest
 		if e := decode(r, &q); e != nil {
 			return nil, e
+		}
+		if q.Selection != nil {
+			return nil, platform.ErrInvalid
 		}
 		return store.Create(r.Context(), pathID(r, "project"), q)
 	})

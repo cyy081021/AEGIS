@@ -63,7 +63,7 @@ func (s Store) bindTurn(ctx context.Context, tx *sql.Tx, p int64, m Manifest, re
 			return boundTurn{}, platform.ErrConflict
 		}
 		document := m.Contracts.Result.Key == agentruntime.DocumentReview || m.Contracts.Result.Key == agentruntime.DocumentFeedback
-		if !document && fixed.NoSources {
+		if !document && m.Contracts.Result.Key != agentruntime.ContextSelection && fixed.NoSources {
 			return boundTurn{}, platform.ErrInvalid
 		}
 		if document {

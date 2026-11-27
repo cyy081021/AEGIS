@@ -64,12 +64,12 @@ func run() error {
 	ctx, cancel := context.WithTimeout(context.Background(), startupLimit)
 	defer cancel()
 	if os.Args[1] == "init" || os.Args[1] == "migrate" {
-		return bootstrap.InitWith(ctx, db, coreb.EnsureDocumentFeedbackTx)
+		return bootstrap.InitWith(ctx, db, coreb.EnsureContextSelectionTx)
 	}
 	if err = bootstrap.Check(ctx, db); err != nil {
 		return fmt.Errorf("check schema (run migrate): %w", err)
 	}
-	if err = coreb.CheckDocumentFeedback(ctx, db); err != nil {
+	if err = coreb.CheckContextSelection(ctx, db); err != nil {
 		return fmt.Errorf("check conversation extension schema (run migrate): %w", err)
 	}
 	maxBlob, err := quota("AEGIS_BLOB_MAX_BYTES", 128<<20, 1)

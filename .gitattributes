@@ -123,3 +123,13 @@ integration/core_c_final_ab1*.py text eol=lf
 docs/core/CORE_C_FINAL_AB1_PROTOCOL.md text eol=lf
 docs/verification/core-c-final-ab1/** -text whitespace=trailing-space,cr-at-eol
 docs/verification/core-c-final-ab1/**/*.gz binary
+
+# Byte-exact Context Selector evaluation seals and receipts.
+integration/context_selection*.py text eol=lf
+integration/fixtures/context_selection_holdout/** -text whitespace=trailing-space,cr-at-eol
+internal/agentruntime/context_selection_v1.schema.json text eol=lf
+internal/coreb/context_selection_v1.prompt.txt text eol=lf
+docs/core/CONTEXT_SELECTOR_EVALUATION_PROTOCOL.md text eol=lf
+docs/verification/context-selector/** -text whitespace=trailing-space,cr-at-eol
+docs/verification/context-selector/**/*.gz binary
+docs/verification/context-selector/**/*.log -whitespace

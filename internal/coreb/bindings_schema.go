@@ -29,7 +29,7 @@ func ensureBindings(ctx context.Context, tx *sql.Tx) error {
 
 func checkBindings(ctx context.Context, db bindingsQueryer) error {
 	var ok bool
-	err := db.QueryRowContext(ctx, `SELECT (SELECT count(*)=1 AND min(version) IN (1,2,3,4,5) FROM fixed_context_schema)
+	err := db.QueryRowContext(ctx, `SELECT (SELECT count(*)=1 AND min(version) IN (1,2,3,4,5,6) FROM fixed_context_schema)
         AND to_regclass('semantic_searches_provenance_key') IS NOT NULL
         AND EXISTS (SELECT FROM pg_trigger WHERE tgrelid='fixed_context_snapshots'::regclass AND tgname='retain_fixed_context' AND tgenabled IN ('O','A'))
         AND EXISTS (SELECT FROM pg_trigger WHERE tgrelid='fixed_context_invocations'::regclass AND tgname='retain_fixed_invocation' AND tgenabled IN ('O','A'))

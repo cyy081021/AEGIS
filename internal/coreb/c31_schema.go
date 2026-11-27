@@ -46,7 +46,7 @@ func CheckCoreC31(ctx context.Context, db *sql.DB) error {
 
 func checkC31(ctx context.Context, q bindingsQueryer) error {
 	var ready bool
-	err := q.QueryRowContext(ctx, `SELECT (SELECT count(*)=1 AND min(version) IN (4,5) FROM fixed_context_schema)
+	err := q.QueryRowContext(ctx, `SELECT (SELECT count(*)=1 AND min(version) IN (4,5,6) FROM fixed_context_schema)
 	  AND NOT EXISTS (SELECT FROM (VALUES ('fixed_context_snapshots','c31_fixed_sources_shape'),
 	    ('coreb_invocations','c31_invocation_source_count')) c(rel,name) WHERE NOT EXISTS
 	    (SELECT FROM pg_constraint WHERE conrelid=to_regclass(c.rel) AND conname=c.name AND convalidated))

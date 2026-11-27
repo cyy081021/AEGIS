@@ -41,6 +41,8 @@ func ResultContract(key string) (ContractPin, json.RawMessage, bool) {
 		src = documentReviewSchema
 	case DocumentFeedback:
 		src, _ = json.Marshal(feedbackSchema(documentReviewSchema, 16, nil))
+	case ContextSelection:
+		src = contextSelectionSchema
 	default:
 		return ContractPin{}, nil, false
 	}
@@ -85,7 +87,7 @@ func (p *localModel) PrepareContract(messages json.RawMessage, pin ContractPin, 
 		wire = feedbackSchema(documentReviewSchema, count, feedbackAllowed(messages))
 	} else if pin.Key == DocumentReview {
 		documentWireSchema(wire, count)
-	} else {
+	} else if pin.Key != ContextSelection {
 		props := wire["properties"].(map[string]any)
 		indices := map[string]any{"type": "array", "minItems": 1, "maxItems": count, "items": map[string]any{"type": "integer", "minimum": 1, "maximum": count}}
 		if pin.Key == "archive-draft" {
@@ -187,6 +189,12 @@ func validateContractResult(pin ContractPin, raw string, count int) (json.RawMes
 	}
 	if err := uniqueKeys([]byte(raw)); err != nil {
 		return nil, errOutput
+	}
+	if pin.Key == ContextSelection {
+		if _, err := DecodeSelection(json.RawMessage(raw)); err != nil {
+			return nil, err
+		}
+		return json.RawMessage(raw), nil
 	}
 	if pin.Key == DocumentFeedback {
 		if _, err := DecodeDocumentStep(json.RawMessage(raw), count); err != nil {

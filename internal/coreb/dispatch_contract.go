@@ -74,6 +74,15 @@ func (s Store) preflight(ctx context.Context, tx *sql.Tx, p pending, input []byt
 			return d, "unsupported_result_contract", nil
 		}
 	}
+	if registered.Key == agentruntime.ContextSelection {
+		var messages []agentruntime.Message
+		if json.Unmarshal(input, &messages) != nil {
+			return d, "input_changed", nil
+		}
+		if reason, err := s.verifyFixedTurnSources(ctx, tx, p, messages, count, false); err != nil || reason != "" {
+			return d, reason, err
+		}
+	}
 	counted, err := s.Capacity.Check(ctx, input)
 	if errors.Is(err, modelcapacity.ErrBudgetExceeded) {
 		return d, "budget_exceeded", nil

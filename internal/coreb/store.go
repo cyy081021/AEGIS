@@ -58,6 +58,7 @@ type CreateRequest struct {
 		Version int64 `json:"version"`
 	} `json:"manifest"`
 	Message           string            `json:"message"`
+	Selection         *SelectionStart   `json:"context_selection,omitempty"`
 	Feedback          *FeedbackStart    `json:"document_feedback,omitempty"`
 	Refs              []agentconfig.Ref `json:"refs"`
 	ContextSnapshotID int64             `json:"context_snapshot_id,omitempty"`
@@ -206,7 +207,11 @@ func (s Store) ReadManifest(ctx context.Context, p, id int64) (Manifest, error) 
 }
 
 func (s Store) Create(ctx context.Context, p int64, q CreateRequest) (CreateResult, error) {
-	if p <= 0 || !validKey(q.RequestKey) || q.Manifest.ID <= 0 || q.Manifest.Version <= 0 || strings.TrimSpace(q.Message) == "" || len([]rune(q.Message)) > 20000 || !validSourceChoice(q.ContextSnapshotID, q.Refs) {
+	validSources := validSourceChoice(q.ContextSnapshotID, q.Refs)
+	if q.Selection != nil {
+		validSources = q.ContextSnapshotID == 0 && len(q.Refs) == 0 && q.Feedback == nil
+	}
+	if p <= 0 || !validKey(q.RequestKey) || q.Manifest.ID <= 0 || q.Manifest.Version <= 0 || strings.TrimSpace(q.Message) == "" || len([]rune(q.Message)) > 20000 || !validSources {
 		return CreateResult{}, platform.ErrInvalid
 	}
 	fp, _, e := digest(q)
@@ -255,12 +260,20 @@ func (s Store) Create(ctx context.Context, p int64, q CreateRequest) (CreateResu
 		return CreateResult{}, e
 	}
 	isFeedback := manifest.Contracts != nil && manifest.Contracts.Result.Key == agentruntime.DocumentFeedback
-	if isFeedback != (q.Feedback != nil) {
+	isSelection := manifest.Contracts != nil && manifest.Contracts.Result.Key == agentruntime.ContextSelection
+	if isFeedback != (q.Feedback != nil) || isSelection != (q.Selection != nil) {
 		return CreateResult{}, platform.ErrInvalid
 	}
 	ver := manifest.Version
 	if ver != q.Manifest.Version {
 		return CreateResult{}, platform.ErrConflict
+	}
+	content := q.Message
+	if isSelection {
+		q.ContextSnapshotID, content, e = s.prepareSelection(ctx, tx, p, q)
+		if e != nil {
+			return CreateResult{}, e
+		}
 	}
 	bound, e := s.bindTurn(ctx, tx, p, manifest, q.Refs, q.ContextSnapshotID)
 	if e != nil {
@@ -278,7 +291,6 @@ func (s Store) Create(ctx context.Context, p int64, q CreateRequest) (CreateResu
 	if e != nil {
 		return CreateResult{}, e
 	}
-	content := q.Message
 	if isFeedback {
 		content, e = s.beginFeedback(ctx, tx, p, id, q, bound)
 		if e != nil {
@@ -505,7 +517,7 @@ func (s Store) Append(ctx context.Context, p, id int64, q AppendRequest) (Append
 		return AppendResult{}, e
 	}
 	isFeedback := manifest.Contracts != nil && manifest.Contracts.Result.Key == agentruntime.DocumentFeedback
-	if isFeedback != q.AdvanceFeedback {
+	if isFeedback != q.AdvanceFeedback || (manifest.Contracts != nil && manifest.Contracts.Result.Key == agentruntime.ContextSelection) {
 		return AppendResult{}, platform.ErrInvalid
 	}
 	var remaining int

@@ -344,11 +344,11 @@ func feedbackExpiry(ctx context.Context, tx *sql.Tx, p, c int64) (time.Time, err
 	return deadline, err
 }
 
-func (s Store) verifyFeedbackSources(ctx context.Context, tx *sql.Tx, p pending, messages []agentruntime.Message, count int) (string, error) {
+func (s Store) verifyFixedTurnSources(ctx context.Context, tx *sql.Tx, p pending, messages []agentruntime.Message, count int, document bool) (string, error) {
 	if count < 0 || len(messages) < count+2 {
 		return "input_changed", nil
 	}
-	t := originalTurn{document: true, tail: messages[len(messages)-count-1:]}
+	t := originalTurn{document: document, tail: messages[len(messages)-count-1:]}
 	var snapshot int64
 	err := tx.QueryRowContext(ctx, `SELECT b.snapshot_id,i.context_digest,i.user_data,i.budget_plan,u.content
 		FROM coreb_invocations i JOIN fixed_context_invocations b ON (b.project_id,b.invocation_id)=(i.project_id,i.id)
