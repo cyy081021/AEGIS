@@ -17,7 +17,8 @@ import (
 )
 
 const SelectionStrategy = "llm_semantic_v1"
-const selectionPacking = "g8-ranked-passages@1"
+const selectionPacking = "g8-ranked-passages@2"
+const legacySelectionPacking = "g8-ranked-passages@1"
 
 const selectionMaxBytes = 4096
 const selectionMaxPresented = 12
@@ -81,7 +82,7 @@ type SelectionReceipt struct {
 
 // prepareSelection uses the same ranked union and version scope as G8. A rank
 // exists before relevance gates, so the old selected flag never enters this path.
-func (s Store) prepareSelection(ctx context.Context, tx *sql.Tx, p int64, q CreateRequest) (int64, string, error) {
+func (s Store) prepareSelection(ctx context.Context, tx *sql.Tx, p int64, q CreateRequest, selector Manifest) (int64, string, error) {
 	h := q.Selection
 	if h.SearchID <= 0 || h.TargetManifestID <= 0 || h.RequiredSnapshotID < 0 || h.FinalInputTokens <= 0 || len(h.Family) > 160 {
 		return 0, "", platform.ErrInvalid
@@ -112,7 +113,7 @@ func (s Store) prepareSelection(ctx context.Context, tx *sql.Tx, p int64, q Crea
 		search.Query != q.Message || len(search.Scope) == 0 || string(search.Scope) == "null" {
 		return 0, "", platform.Reason(platform.ErrInvalid, "selection_requires_scoped_g8_search")
 	}
-	required := map[int64]contextmanager.FixedSourceV2{}
+	required := map[int64]contextmanager.ResolvedFixedSource{}
 	if h.RequiredSnapshotID > 0 {
 		pinned, err := contextmanager.LoadFixed(ctx, tx, p, h.RequiredSnapshotID, s.Blobs)
 		if err != nil {
@@ -125,13 +126,13 @@ func (s Store) prepareSelection(ctx context.Context, tx *sql.Tx, p int64, q Crea
 			if source.Kind != "material" || source.Optional || source.Representation != "original_excerpt" || required[source.ID].ID != 0 {
 				return 0, "", platform.Reason(platform.ErrInvalid, "invalid_mandatory_span")
 			}
-			required[source.ID] = source.FixedSourceV2
+			required[source.ID] = source
 		}
 	}
 	projection := selectionInput{SelectionStart: *h, Strategy: SelectionStrategy, Packing: selectionPacking,
 		Question: q.Message, Scope: search.Scope, CandidatesSHA: requestHash(raw), Indexed: search.Indexed, Unindexed: search.Missing,
 		Spans: []presentedSpan{}, Unread: []string{}}
-	pins := []contextmanager.FixedSourceV2{}
+	candidates := []contextmanager.ResolvedFixedSource{}
 	byteCount := 0
 	addedRequired := 0
 	// Keep required fixed excerpts ahead of the optional candidate budget. Their
@@ -147,22 +148,26 @@ func (s Store) prepareSelection(ctx context.Context, tx *sql.Tx, p int64, q Crea
 			if needed {
 				length = source.Range.End - source.Range.Start
 			}
-			if !needed && (len(pins) >= selectionMaxPresented || length+int64(byteCount) > selectionMaxBytes) {
+			if !needed && (len(candidates) >= selectionMaxPresented || length+int64(byteCount) > selectionMaxBytes) {
 				projection.Unread = append(projection.Unread, handle)
 				continue
 			}
 			if !needed {
-				var body string
-				if err = tx.QueryRowContext(ctx, `SELECT body FROM materials WHERE project_id=$1 AND id=$2`, p, hit.Material).Scan(&body); err != nil {
+				var name, body string
+				if err = tx.QueryRowContext(ctx, `SELECT name,body FROM materials WHERE project_id=$1 AND id=$2`, p, hit.Material).Scan(&name, &body); err != nil {
 					return 0, "", err
 				}
 				if hit.Start < 0 || hit.End <= hit.Start || hit.End > int64(len(body)) ||
 					requestHash([]byte(body)) != hit.SHA || !utf8.ValidString(body[hit.Start:hit.End]) {
 					return 0, "", platform.Reason(platform.ErrConflict, "candidate_content_changed")
 				}
-				source = contextmanager.FixedSourceV2{Kind: "material", ID: hit.Material, Version: 1,
-					Representation: "original_excerpt", OriginalSHA256: hit.SHA,
-					Range: &contextmanager.ByteRange{Start: hit.Start, End: hit.End}, ExcerptSHA256: requestHash([]byte(body[hit.Start:hit.End]))}
+				content := body[hit.Start:hit.End]
+				source = contextmanager.ResolvedFixedSource{
+					Name: name, ByteLength: int64(len(body)), Content: content,
+					FixedSourceV2: contextmanager.FixedSourceV2{Kind: "material", ID: hit.Material, Version: 1,
+						Representation: "original_excerpt", OriginalSHA256: hit.SHA,
+						Range: &contextmanager.ByteRange{Start: hit.Start, End: hit.End}, ExcerptSHA256: requestHash([]byte(content))},
+				}
 			} else {
 				if source.OriginalSHA256 != hit.SHA {
 					return 0, "", platform.Reason(platform.ErrConflict, "candidate_content_changed")
@@ -171,12 +176,20 @@ func (s Store) prepareSelection(ctx context.Context, tx *sql.Tx, p int64, q Crea
 			}
 			byteCount += int(length)
 			source.Role, source.Origin = handle, "explicit"
-			pins = append(pins, source)
+			candidates = append(candidates, source)
 			projection.Spans = append(projection.Spans, presentedSpan{handle, hit.Edition, hit.Family, hit.Language, needed})
 		}
 	}
 	if addedRequired != len(required) {
 		return 0, "", platform.Reason(platform.ErrInvalid, "mandatory_source_not_in_scoped_candidates")
+	}
+	candidates, err = s.fitSelectionCandidates(ctx, selector, &projection, candidates)
+	if err != nil {
+		return 0, "", err
+	}
+	pins := make([]contextmanager.FixedSourceV2, len(candidates))
+	for i, source := range candidates {
+		pins[i] = source.FixedSourceV2
 	}
 	snapshot, err := contextmanager.FreezeV2(ctx, tx, p, contextmanager.PinRequestV2{
 		ContractVersion: 2, Sources: pins, NoSources: len(pins) == 0}, s.Blobs)
@@ -188,6 +201,61 @@ func (s Store) prepareSelection(ctx context.Context, tx *sql.Tx, p int64, q Crea
 	}
 	b, err := json.Marshal(projection)
 	return snapshot.ID, string(b), err
+}
+
+// fitSelectionCandidates trims only whole, lowest-ranked optional candidate
+// passages. The finalized projection and the admitted wire are counted anew.
+func (s Store) fitSelectionCandidates(ctx context.Context, m Manifest, input *selectionInput,
+	candidates []contextmanager.ResolvedFixedSource) ([]contextmanager.ResolvedFixedSource, error) {
+	if s.Capacity == nil || m.CapacitySHA != s.Capacity.Digest() {
+		return candidates, nil
+	}
+	for len(candidates) > 0 && !input.Spans[len(candidates)-1].Required {
+		selected, _ := selectFixed(candidates, nil)
+		data, err := json.Marshal(selected)
+		if err != nil {
+			return nil, err
+		}
+		content, err := json.Marshal(input)
+		if err != nil {
+			return nil, err
+		}
+		messages, err := appendTurnSources([]agentruntime.Message{{Role: "system", Content: m.Snapshot.System}},
+			string(data), true, false, "current")
+		if err != nil {
+			return nil, err
+		}
+		messages = append(messages, agentruntime.Message{Role: "user", Content: string(content)})
+		raw, err := json.Marshal(messages)
+		if err != nil {
+			return nil, err
+		}
+		reduceBy := 0
+		var report modelcapacity.Report
+		if len(raw) <= m.Snapshot.Budget {
+			report, err = s.Capacity.Check(ctx, raw)
+			if ctx.Err() != nil {
+				return nil, ctx.Err()
+			}
+			if !errors.Is(err, modelcapacity.ErrBudgetExceeded) {
+				return candidates, nil
+			}
+			reduceBy = -report.RemainingTokens
+		}
+		for {
+			idx := len(candidates) - 1
+			input.Unread = append(input.Unread, input.Spans[idx].Handle)
+			input.Spans = input.Spans[:idx]
+			candidates = candidates[:idx]
+			if idx+1 < len(report.Segments) {
+				reduceBy -= report.Segments[idx+1].ContentTokens
+			}
+			if reduceBy <= 0 || idx == 0 || input.Spans[idx-1].Required {
+				break
+			}
+		}
+	}
+	return candidates, nil
 }
 
 func (s Store) selectionTarget(m Manifest) bool {
@@ -239,7 +307,7 @@ func (s Store) Selection(ctx context.Context, p, conv int64, publish bool) (Sele
 		return res, err
 	}
 	var projection selectionInput
-	if json.Unmarshal(input, &projection) != nil || projection.Strategy != SelectionStrategy || projection.Packing != selectionPacking {
+	if json.Unmarshal(input, &projection) != nil || projection.Strategy != SelectionStrategy || (projection.Packing != selectionPacking && projection.Packing != legacySelectionPacking) {
 		return res, platform.ErrConflict
 	}
 	res.SearchID, res.CandidatesSHA, res.Unread = projection.SearchID, projection.CandidatesSHA, projection.Unread

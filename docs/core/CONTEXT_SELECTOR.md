@@ -21,7 +21,7 @@
 }
 ```
 
-`GET /v2/projects/{project}/context-selections/{conversation}` 返回 Invocation 和快照状态、固定候选集合摘要及未读句柄。调用通过原有 `GET /v1/projects/{project}/invocations/{invocation}` 复读实际发送消息、容量、响应或状态。每条候选消息包含真实正文、稳定句柄、来源 ID、固定版本、范围和两个内容摘要。最后一条消息包含原问题、显式范围、依赖的目标和必要句柄、未读名单以及最终输入上限。
+`GET /v2/projects/{project}/context-selections/{conversation}` 返回 Invocation 和快照状态、固定候选集合摘要及未读句柄。调用通过原有 `GET /v1/projects/{project}/invocations/{invocation}` 复读实际发送消息、容量、响应或状态。每条候选消息包含真实正文、稳定句柄、来源 ID、固定版本、范围和两个内容摘要。`g8-ranked-passages@2` 以真实模板容量核算普通候选，超限时从低排端整条移入未读名单，固定必要片段保留。最后一条消息包含原问题、显式范围、依赖的目标和必要句柄、未读名单以及最终输入上限。
 
 模型返回选材计划，包含 `selected`、`coverage`、`read_requests` 和决定状态。每个选中片段携带优先级、组合、用途及角色。当前 `read_requests` 为 []，一次模型调用后结束；新增补读和自动修订需要后续版本。覆盖充分和研究结论是独立信号。模型生成的作用和反证标签记录在选集收据，不写入研究图。
 

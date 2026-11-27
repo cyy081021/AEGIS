@@ -270,7 +270,7 @@ func (s Store) Create(ctx context.Context, p int64, q CreateRequest) (CreateResu
 	}
 	content := q.Message
 	if isSelection {
-		q.ContextSnapshotID, content, e = s.prepareSelection(ctx, tx, p, q)
+		q.ContextSnapshotID, content, e = s.prepareSelection(ctx, tx, p, q, manifest)
 		if e != nil {
 			return CreateResult{}, e
 		}
