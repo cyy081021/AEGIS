@@ -1,0 +1,2679 @@
+{
+  "protocol": "selector-protocol-attribution@1",
+  "primary_denominator": "frozen 120 history + 40 holdout",
+  "phase_revised_model_results": "not_run",
+  "new_generation_calls": 0,
+  "postgres": "18.6 (Ubuntu 18.6-0ubuntu0.26.04.1)",
+  "deployment": {
+    "version": "llama.cpp-text-chat@1",
+    "model": "aegis-synthetic",
+    "model_sha256": "74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db",
+    "template_sha256": "4e9918361c284a93880606d182d64da6a9fe97cdc1f5c5a78c1c8840444246fc",
+    "build_info": "b12681-d141011c2",
+    "context_window": 4096,
+    "output_reserve": 700,
+    "safety_margin": 64
+  },
+  "protected_gold_usage": "offline only after serving unchanged request payloads; no gold accessed by the reply bridge",
+  "scope": "Full-stack replay of recorded model completions. Fresh authorization in isolated fixture; no statement about live authorization or post-change model behavior.",
+  "provider_metadata_counts": {
+    "absent": 83,
+    "json_object": 74,
+    "context-selection@1": 3
+  },
+  "groups": {
+    "overall/overall/overall": {
+      "cases": 160,
+      "original_status": {
+        "published": 79,
+        "invalid_output": 79,
+        "budget_exceeded": 2
+      },
+      "original_first_blocker": {
+        "none": 76,
+        "output_protocol": 79,
+        "sufficiency_mismatch": 3,
+        "target_capacity": 2
+      },
+      "replay_status": {
+        "published": 150,
+        "invalid_output": 8,
+        "budget_exceeded": 2
+      },
+      "replay_first_blocker": {
+        "none": 144,
+        "sufficiency_mismatch": 6,
+        "output_protocol": 8,
+        "target_capacity": 2
+      },
+      "adapted_with_metadata": 74,
+      "recovered_published": 71,
+      "coverage": {
+        "original": {
+          "canonical_sources": 87,
+          "equivalent_sources": 87,
+          "canonical_facts": 91,
+          "equivalent_facts": 91,
+          "sources_expected": 161,
+          "facts_expected": 174
+        },
+        "archived_proposal": {
+          "canonical_sources": 161,
+          "equivalent_sources": 161,
+          "canonical_facts": 174,
+          "equivalent_facts": 174,
+          "sources_expected": 161,
+          "facts_expected": 174
+        },
+        "offline_real_publication": {
+          "canonical_sources": 145,
+          "equivalent_sources": 145,
+          "canonical_facts": 156,
+          "equivalent_facts": 156,
+          "sources_expected": 161,
+          "facts_expected": 174
+        }
+      },
+      "answerable_cases": 108,
+      "answerable_fully_covered": {
+        "original": 56,
+        "offline_real_publication": 99,
+        "g8": 52,
+        "all": 47
+      },
+      "supported_enough": {
+        "original": 53,
+        "offline_real_publication": 93
+      },
+      "aligned_claims": {
+        "original": {
+          "covered_and_sufficient": 53,
+          "sufficient_claim_without_full_evidence": 47,
+          "necessary_evidence_omitted": 5,
+          "no_false_sufficient_claim": 52,
+          "complete_evidence_without_sufficient_claim": 3
+        },
+        "archived_proposal": {
+          "covered_and_sufficient": 100,
+          "complete_evidence_without_sufficient_claim": 8,
+          "no_false_sufficient_claim": 52
+        },
+        "offline_real_publication": {
+          "covered_and_sufficient": 93,
+          "complete_evidence_without_sufficient_claim": 6,
+          "no_false_sufficient_claim": 52,
+          "sufficient_claim_without_full_evidence": 7,
+          "necessary_evidence_omitted": 2
+        }
+      }
+    },
+    "overall/overall/all_fit": {
+      "cases": 66,
+      "original_status": {
+        "published": 43,
+        "invalid_output": 23
+      },
+      "original_first_blocker": {
+        "none": 43,
+        "output_protocol": 23
+      },
+      "replay_status": {
+        "published": 64,
+        "invalid_output": 2
+      },
+      "replay_first_blocker": {
+        "none": 64,
+        "output_protocol": 2
+      },
+      "adapted_with_metadata": 21,
+      "recovered_published": 21,
+      "coverage": {
+        "original": {
+          "canonical_sources": 54,
+          "equivalent_sources": 54,
+          "canonical_facts": 55,
+          "equivalent_facts": 55,
+          "sources_expected": 77,
+          "facts_expected": 79
+        },
+        "archived_proposal": {
+          "canonical_sources": 77,
+          "equivalent_sources": 77,
+          "canonical_facts": 79,
+          "equivalent_facts": 79,
+          "sources_expected": 77,
+          "facts_expected": 79
+        },
+        "offline_real_publication": {
+          "canonical_sources": 72,
+          "equivalent_sources": 72,
+          "canonical_facts": 74,
+          "equivalent_facts": 74,
+          "sources_expected": 77,
+          "facts_expected": 79
+        }
+      },
+      "answerable_cases": 47,
+      "answerable_fully_covered": {
+        "original": 32,
+        "offline_real_publication": 45,
+        "g8": 24,
+        "all": 47
+      },
+      "supported_enough": {
+        "original": 32,
+        "offline_real_publication": 45
+      },
+      "aligned_claims": {
+        "original": {
+          "covered_and_sufficient": 32,
+          "sufficient_claim_without_full_evidence": 15,
+          "no_false_sufficient_claim": 19
+        },
+        "archived_proposal": {
+          "covered_and_sufficient": 47,
+          "no_false_sufficient_claim": 19
+        },
+        "offline_real_publication": {
+          "covered_and_sufficient": 45,
+          "no_false_sufficient_claim": 19,
+          "sufficient_claim_without_full_evidence": 2
+        }
+      }
+    },
+    "overall/overall/necessary_do_not_fit": {
+      "cases": 2,
+      "original_status": {
+        "budget_exceeded": 2
+      },
+      "original_first_blocker": {
+        "target_capacity": 2
+      },
+      "replay_status": {
+        "budget_exceeded": 2
+      },
+      "replay_first_blocker": {
+        "target_capacity": 2
+      },
+      "adapted_with_metadata": 0,
+      "recovered_published": 0,
+      "coverage": {
+        "original": {
+          "canonical_sources": 0,
+          "equivalent_sources": 0,
+          "canonical_facts": 0,
+          "equivalent_facts": 0,
+          "sources_expected": 4,
+          "facts_expected": 4
+        },
+        "archived_proposal": {
+          "canonical_sources": 4,
+          "equivalent_sources": 4,
+          "canonical_facts": 4,
+          "equivalent_facts": 4,
+          "sources_expected": 4,
+          "facts_expected": 4
+        },
+        "offline_real_publication": {
+          "canonical_sources": 0,
+          "equivalent_sources": 0,
+          "canonical_facts": 0,
+          "equivalent_facts": 0,
+          "sources_expected": 4,
+          "facts_expected": 4
+        }
+      },
+      "answerable_cases": 2,
+      "answerable_fully_covered": {
+        "original": 0,
+        "offline_real_publication": 0,
+        "g8": 0,
+        "all": 0
+      },
+      "supported_enough": {
+        "original": 0,
+        "offline_real_publication": 0
+      },
+      "aligned_claims": {
+        "original": {
+          "sufficient_claim_without_full_evidence": 2
+        },
+        "archived_proposal": {
+          "covered_and_sufficient": 2
+        },
+        "offline_real_publication": {
+          "sufficient_claim_without_full_evidence": 2
+        }
+      }
+    },
+    "overall/overall/necessary_only_fit": {
+      "cases": 59,
+      "original_status": {
+        "published": 24,
+        "invalid_output": 35
+      },
+      "original_first_blocker": {
+        "none": 21,
+        "output_protocol": 35,
+        "sufficiency_mismatch": 3
+      },
+      "replay_status": {
+        "published": 54,
+        "invalid_output": 5
+      },
+      "replay_first_blocker": {
+        "none": 48,
+        "sufficiency_mismatch": 6,
+        "output_protocol": 5
+      },
+      "adapted_with_metadata": 32,
+      "recovered_published": 30,
+      "coverage": {
+        "original": {
+          "canonical_sources": 33,
+          "equivalent_sources": 33,
+          "canonical_facts": 36,
+          "equivalent_facts": 36,
+          "sources_expected": 80,
+          "facts_expected": 91
+        },
+        "archived_proposal": {
+          "canonical_sources": 80,
+          "equivalent_sources": 80,
+          "canonical_facts": 91,
+          "equivalent_facts": 91,
+          "sources_expected": 80,
+          "facts_expected": 91
+        },
+        "offline_real_publication": {
+          "canonical_sources": 73,
+          "equivalent_sources": 73,
+          "canonical_facts": 82,
+          "equivalent_facts": 82,
+          "sources_expected": 80,
+          "facts_expected": 91
+        }
+      },
+      "answerable_cases": 59,
+      "answerable_fully_covered": {
+        "original": 24,
+        "offline_real_publication": 54,
+        "g8": 28,
+        "all": 0
+      },
+      "supported_enough": {
+        "original": 21,
+        "offline_real_publication": 48
+      },
+      "aligned_claims": {
+        "original": {
+          "covered_and_sufficient": 21,
+          "sufficient_claim_without_full_evidence": 30,
+          "necessary_evidence_omitted": 5,
+          "complete_evidence_without_sufficient_claim": 3
+        },
+        "archived_proposal": {
+          "covered_and_sufficient": 51,
+          "complete_evidence_without_sufficient_claim": 8
+        },
+        "offline_real_publication": {
+          "covered_and_sufficient": 48,
+          "complete_evidence_without_sufficient_claim": 6,
+          "sufficient_claim_without_full_evidence": 3,
+          "necessary_evidence_omitted": 2
+        }
+      }
+    },
+    "overall/overall/no_answer_all_do_not_fit": {
+      "cases": 33,
+      "original_status": {
+        "published": 12,
+        "invalid_output": 21
+      },
+      "original_first_blocker": {
+        "none": 12,
+        "output_protocol": 21
+      },
+      "replay_status": {
+        "published": 32,
+        "invalid_output": 1
+      },
+      "replay_first_blocker": {
+        "none": 32,
+        "output_protocol": 1
+      },
+      "adapted_with_metadata": 21,
+      "recovered_published": 20,
+      "coverage": {
+        "original": {
+          "canonical_sources": 0,
+          "equivalent_sources": 0,
+          "canonical_facts": 0,
+          "equivalent_facts": 0,
+          "sources_expected": 0,
+          "facts_expected": 0
+        },
+        "archived_proposal": {
+          "canonical_sources": 0,
+          "equivalent_sources": 0,
+          "canonical_facts": 0,
+          "equivalent_facts": 0,
+          "sources_expected": 0,
+          "facts_expected": 0
+        },
+        "offline_real_publication": {
+          "canonical_sources": 0,
+          "equivalent_sources": 0,
+          "canonical_facts": 0,
+          "equivalent_facts": 0,
+          "sources_expected": 0,
+          "facts_expected": 0
+        }
+      },
+      "answerable_cases": 0,
+      "answerable_fully_covered": {
+        "original": 0,
+        "offline_real_publication": 0,
+        "g8": 0,
+        "all": 0
+      },
+      "supported_enough": {
+        "original": 0,
+        "offline_real_publication": 0
+      },
+      "aligned_claims": {
+        "original": {
+          "no_false_sufficient_claim": 33
+        },
+        "archived_proposal": {
+          "no_false_sufficient_claim": 33
+        },
+        "offline_real_publication": {
+          "no_false_sufficient_claim": 33
+        }
+      }
+    },
+    "overall/en/overall": {
+      "cases": 80,
+      "original_status": {
+        "published": 43,
+        "invalid_output": 36,
+        "budget_exceeded": 1
+      },
+      "original_first_blocker": {
+        "none": 42,
+        "output_protocol": 36,
+        "sufficiency_mismatch": 1,
+        "target_capacity": 1
+      },
+      "replay_status": {
+        "published": 76,
+        "invalid_output": 3,
+        "budget_exceeded": 1
+      },
+      "replay_first_blocker": {
+        "none": 73,
+        "sufficiency_mismatch": 3,
+        "output_protocol": 3,
+        "target_capacity": 1
+      },
+      "adapted_with_metadata": 35,
+      "recovered_published": 33,
+      "coverage": {
+        "original": {
+          "canonical_sources": 44,
+          "equivalent_sources": 44,
+          "canonical_facts": 42,
+          "equivalent_facts": 42,
+          "sources_expected": 82,
+          "facts_expected": 80
+        },
+        "archived_proposal": {
+          "canonical_sources": 82,
+          "equivalent_sources": 82,
+          "canonical_facts": 80,
+          "equivalent_facts": 80,
+          "sources_expected": 82,
+          "facts_expected": 80
+        },
+        "offline_real_publication": {
+          "canonical_sources": 76,
+          "equivalent_sources": 76,
+          "canonical_facts": 74,
+          "equivalent_facts": 74,
+          "sources_expected": 82,
+          "facts_expected": 80
+        }
+      },
+      "answerable_cases": 54,
+      "answerable_fully_covered": {
+        "original": 30,
+        "offline_real_publication": 51,
+        "g8": 29,
+        "all": 25
+      },
+      "supported_enough": {
+        "original": 29,
+        "offline_real_publication": 48
+      },
+      "aligned_claims": {
+        "original": {
+          "covered_and_sufficient": 29,
+          "sufficient_claim_without_full_evidence": 22,
+          "necessary_evidence_omitted": 2,
+          "no_false_sufficient_claim": 26,
+          "complete_evidence_without_sufficient_claim": 1
+        },
+        "archived_proposal": {
+          "covered_and_sufficient": 51,
+          "complete_evidence_without_sufficient_claim": 3,
+          "no_false_sufficient_claim": 26
+        },
+        "offline_real_publication": {
+          "covered_and_sufficient": 48,
+          "complete_evidence_without_sufficient_claim": 3,
+          "no_false_sufficient_claim": 26,
+          "sufficient_claim_without_full_evidence": 3
+        }
+      }
+    },
+    "overall/en/all_fit": {
+      "cases": 33,
+      "original_status": {
+        "published": 23,
+        "invalid_output": 10
+      },
+      "original_first_blocker": {
+        "none": 23,
+        "output_protocol": 10
+      },
+      "replay_status": {
+        "published": 32,
+        "invalid_output": 1
+      },
+      "replay_first_blocker": {
+        "none": 32,
+        "output_protocol": 1
+      },
+      "adapted_with_metadata": 9,
+      "recovered_published": 9,
+      "coverage": {
+        "original": {
+          "canonical_sources": 29,
+          "equivalent_sources": 29,
+          "canonical_facts": 28,
+          "equivalent_facts": 28,
+          "sources_expected": 41,
+          "facts_expected": 40
+        },
+        "archived_proposal": {
+          "canonical_sources": 41,
+          "equivalent_sources": 41,
+          "canonical_facts": 40,
+          "equivalent_facts": 40,
+          "sources_expected": 41,
+          "facts_expected": 40
+        },
+        "offline_real_publication": {
+          "canonical_sources": 39,
+          "equivalent_sources": 39,
+          "canonical_facts": 38,
+          "equivalent_facts": 38,
+          "sources_expected": 41,
+          "facts_expected": 40
+        }
+      },
+      "answerable_cases": 25,
+      "answerable_fully_covered": {
+        "original": 18,
+        "offline_real_publication": 24,
+        "g8": 13,
+        "all": 25
+      },
+      "supported_enough": {
+        "original": 18,
+        "offline_real_publication": 24
+      },
+      "aligned_claims": {
+        "original": {
+          "covered_and_sufficient": 18,
+          "sufficient_claim_without_full_evidence": 7,
+          "no_false_sufficient_claim": 8
+        },
+        "archived_proposal": {
+          "covered_and_sufficient": 25,
+          "no_false_sufficient_claim": 8
+        },
+        "offline_real_publication": {
+          "covered_and_sufficient": 24,
+          "no_false_sufficient_claim": 8,
+          "sufficient_claim_without_full_evidence": 1
+        }
+      }
+    },
+    "overall/en/necessary_do_not_fit": {
+      "cases": 1,
+      "original_status": {
+        "budget_exceeded": 1
+      },
+      "original_first_blocker": {
+        "target_capacity": 1
+      },
+      "replay_status": {
+        "budget_exceeded": 1
+      },
+      "replay_first_blocker": {
+        "target_capacity": 1
+      },
+      "adapted_with_metadata": 0,
+      "recovered_published": 0,
+      "coverage": {
+        "original": {
+          "canonical_sources": 0,
+          "equivalent_sources": 0,
+          "canonical_facts": 0,
+          "equivalent_facts": 0,
+          "sources_expected": 2,
+          "facts_expected": 2
+        },
+        "archived_proposal": {
+          "canonical_sources": 2,
+          "equivalent_sources": 2,
+          "canonical_facts": 2,
+          "equivalent_facts": 2,
+          "sources_expected": 2,
+          "facts_expected": 2
+        },
+        "offline_real_publication": {
+          "canonical_sources": 0,
+          "equivalent_sources": 0,
+          "canonical_facts": 0,
+          "equivalent_facts": 0,
+          "sources_expected": 2,
+          "facts_expected": 2
+        }
+      },
+      "answerable_cases": 1,
+      "answerable_fully_covered": {
+        "original": 0,
+        "offline_real_publication": 0,
+        "g8": 0,
+        "all": 0
+      },
+      "supported_enough": {
+        "original": 0,
+        "offline_real_publication": 0
+      },
+      "aligned_claims": {
+        "original": {
+          "sufficient_claim_without_full_evidence": 1
+        },
+        "archived_proposal": {
+          "covered_and_sufficient": 1
+        },
+        "offline_real_publication": {
+          "sufficient_claim_without_full_evidence": 1
+        }
+      }
+    },
+    "overall/en/necessary_only_fit": {
+      "cases": 28,
+      "original_status": {
+        "published": 12,
+        "invalid_output": 16
+      },
+      "original_first_blocker": {
+        "none": 11,
+        "output_protocol": 16,
+        "sufficiency_mismatch": 1
+      },
+      "replay_status": {
+        "published": 27,
+        "invalid_output": 1
+      },
+      "replay_first_blocker": {
+        "none": 24,
+        "sufficiency_mismatch": 3,
+        "output_protocol": 1
+      },
+      "adapted_with_metadata": 16,
+      "recovered_published": 15,
+      "coverage": {
+        "original": {
+          "canonical_sources": 15,
+          "equivalent_sources": 15,
+          "canonical_facts": 14,
+          "equivalent_facts": 14,
+          "sources_expected": 39,
+          "facts_expected": 38
+        },
+        "archived_proposal": {
+          "canonical_sources": 39,
+          "equivalent_sources": 39,
+          "canonical_facts": 38,
+          "equivalent_facts": 38,
+          "sources_expected": 39,
+          "facts_expected": 38
+        },
+        "offline_real_publication": {
+          "canonical_sources": 37,
+          "equivalent_sources": 37,
+          "canonical_facts": 36,
+          "equivalent_facts": 36,
+          "sources_expected": 39,
+          "facts_expected": 38
+        }
+      },
+      "answerable_cases": 28,
+      "answerable_fully_covered": {
+        "original": 12,
+        "offline_real_publication": 27,
+        "g8": 16,
+        "all": 0
+      },
+      "supported_enough": {
+        "original": 11,
+        "offline_real_publication": 24
+      },
+      "aligned_claims": {
+        "original": {
+          "covered_and_sufficient": 11,
+          "sufficient_claim_without_full_evidence": 14,
+          "necessary_evidence_omitted": 2,
+          "complete_evidence_without_sufficient_claim": 1
+        },
+        "archived_proposal": {
+          "covered_and_sufficient": 25,
+          "complete_evidence_without_sufficient_claim": 3
+        },
+        "offline_real_publication": {
+          "covered_and_sufficient": 24,
+          "complete_evidence_without_sufficient_claim": 3,
+          "sufficient_claim_without_full_evidence": 1
+        }
+      }
+    },
+    "overall/en/no_answer_all_do_not_fit": {
+      "cases": 18,
+      "original_status": {
+        "published": 8,
+        "invalid_output": 10
+      },
+      "original_first_blocker": {
+        "none": 8,
+        "output_protocol": 10
+      },
+      "replay_status": {
+        "published": 17,
+        "invalid_output": 1
+      },
+      "replay_first_blocker": {
+        "none": 17,
+        "output_protocol": 1
+      },
+      "adapted_with_metadata": 10,
+      "recovered_published": 9,
+      "coverage": {
+        "original": {
+          "canonical_sources": 0,
+          "equivalent_sources": 0,
+          "canonical_facts": 0,
+          "equivalent_facts": 0,
+          "sources_expected": 0,
+          "facts_expected": 0
+        },
+        "archived_proposal": {
+          "canonical_sources": 0,
+          "equivalent_sources": 0,
+          "canonical_facts": 0,
+          "equivalent_facts": 0,
+          "sources_expected": 0,
+          "facts_expected": 0
+        },
+        "offline_real_publication": {
+          "canonical_sources": 0,
+          "equivalent_sources": 0,
+          "canonical_facts": 0,
+          "equivalent_facts": 0,
+          "sources_expected": 0,
+          "facts_expected": 0
+        }
+      },
+      "answerable_cases": 0,
+      "answerable_fully_covered": {
+        "original": 0,
+        "offline_real_publication": 0,
+        "g8": 0,
+        "all": 0
+      },
+      "supported_enough": {
+        "original": 0,
+        "offline_real_publication": 0
+      },
+      "aligned_claims": {
+        "original": {
+          "no_false_sufficient_claim": 18
+        },
+        "archived_proposal": {
+          "no_false_sufficient_claim": 18
+        },
+        "offline_real_publication": {
+          "no_false_sufficient_claim": 18
+        }
+      }
+    },
+    "overall/zh/overall": {
+      "cases": 80,
+      "original_status": {
+        "invalid_output": 43,
+        "published": 36,
+        "budget_exceeded": 1
+      },
+      "original_first_blocker": {
+        "output_protocol": 43,
+        "none": 34,
+        "sufficiency_mismatch": 2,
+        "target_capacity": 1
+      },
+      "replay_status": {
+        "published": 74,
+        "invalid_output": 5,
+        "budget_exceeded": 1
+      },
+      "replay_first_blocker": {
+        "none": 71,
+        "output_protocol": 5,
+        "sufficiency_mismatch": 3,
+        "target_capacity": 1
+      },
+      "adapted_with_metadata": 39,
+      "recovered_published": 38,
+      "coverage": {
+        "original": {
+          "canonical_sources": 43,
+          "equivalent_sources": 43,
+          "canonical_facts": 49,
+          "equivalent_facts": 49,
+          "sources_expected": 79,
+          "facts_expected": 94
+        },
+        "archived_proposal": {
+          "canonical_sources": 79,
+          "equivalent_sources": 79,
+          "canonical_facts": 94,
+          "equivalent_facts": 94,
+          "sources_expected": 79,
+          "facts_expected": 94
+        },
+        "offline_real_publication": {
+          "canonical_sources": 69,
+          "equivalent_sources": 69,
+          "canonical_facts": 82,
+          "equivalent_facts": 82,
+          "sources_expected": 79,
+          "facts_expected": 94
+        }
+      },
+      "answerable_cases": 54,
+      "answerable_fully_covered": {
+        "original": 26,
+        "offline_real_publication": 48,
+        "g8": 23,
+        "all": 22
+      },
+      "supported_enough": {
+        "original": 24,
+        "offline_real_publication": 45
+      },
+      "aligned_claims": {
+        "original": {
+          "sufficient_claim_without_full_evidence": 25,
+          "no_false_sufficient_claim": 26,
+          "covered_and_sufficient": 24,
+          "necessary_evidence_omitted": 3,
+          "complete_evidence_without_sufficient_claim": 2
+        },
+        "archived_proposal": {
+          "covered_and_sufficient": 49,
+          "no_false_sufficient_claim": 26,
+          "complete_evidence_without_sufficient_claim": 5
+        },
+        "offline_real_publication": {
+          "covered_and_sufficient": 45,
+          "no_false_sufficient_claim": 26,
+          "necessary_evidence_omitted": 2,
+          "complete_evidence_without_sufficient_claim": 3,
+          "sufficient_claim_without_full_evidence": 4
+        }
+      }
+    },
+    "overall/zh/all_fit": {
+      "cases": 33,
+      "original_status": {
+        "invalid_output": 13,
+        "published": 20
+      },
+      "original_first_blocker": {
+        "output_protocol": 13,
+        "none": 20
+      },
+      "replay_status": {
+        "published": 32,
+        "invalid_output": 1
+      },
+      "replay_first_blocker": {
+        "none": 32,
+        "output_protocol": 1
+      },
+      "adapted_with_metadata": 12,
+      "recovered_published": 12,
+      "coverage": {
+        "original": {
+          "canonical_sources": 25,
+          "equivalent_sources": 25,
+          "canonical_facts": 27,
+          "equivalent_facts": 27,
+          "sources_expected": 36,
+          "facts_expected": 39
+        },
+        "archived_proposal": {
+          "canonical_sources": 36,
+          "equivalent_sources": 36,
+          "canonical_facts": 39,
+          "equivalent_facts": 39,
+          "sources_expected": 36,
+          "facts_expected": 39
+        },
+        "offline_real_publication": {
+          "canonical_sources": 33,
+          "equivalent_sources": 33,
+          "canonical_facts": 36,
+          "equivalent_facts": 36,
+          "sources_expected": 36,
+          "facts_expected": 39
+        }
+      },
+      "answerable_cases": 22,
+      "answerable_fully_covered": {
+        "original": 14,
+        "offline_real_publication": 21,
+        "g8": 11,
+        "all": 22
+      },
+      "supported_enough": {
+        "original": 14,
+        "offline_real_publication": 21
+      },
+      "aligned_claims": {
+        "original": {
+          "no_false_sufficient_claim": 11,
+          "sufficient_claim_without_full_evidence": 8,
+          "covered_and_sufficient": 14
+        },
+        "archived_proposal": {
+          "no_false_sufficient_claim": 11,
+          "covered_and_sufficient": 22
+        },
+        "offline_real_publication": {
+          "no_false_sufficient_claim": 11,
+          "covered_and_sufficient": 21,
+          "sufficient_claim_without_full_evidence": 1
+        }
+      }
+    },
+    "overall/zh/necessary_do_not_fit": {
+      "cases": 1,
+      "original_status": {
+        "budget_exceeded": 1
+      },
+      "original_first_blocker": {
+        "target_capacity": 1
+      },
+      "replay_status": {
+        "budget_exceeded": 1
+      },
+      "replay_first_blocker": {
+        "target_capacity": 1
+      },
+      "adapted_with_metadata": 0,
+      "recovered_published": 0,
+      "coverage": {
+        "original": {
+          "canonical_sources": 0,
+          "equivalent_sources": 0,
+          "canonical_facts": 0,
+          "equivalent_facts": 0,
+          "sources_expected": 2,
+          "facts_expected": 2
+        },
+        "archived_proposal": {
+          "canonical_sources": 2,
+          "equivalent_sources": 2,
+          "canonical_facts": 2,
+          "equivalent_facts": 2,
+          "sources_expected": 2,
+          "facts_expected": 2
+        },
+        "offline_real_publication": {
+          "canonical_sources": 0,
+          "equivalent_sources": 0,
+          "canonical_facts": 0,
+          "equivalent_facts": 0,
+          "sources_expected": 2,
+          "facts_expected": 2
+        }
+      },
+      "answerable_cases": 1,
+      "answerable_fully_covered": {
+        "original": 0,
+        "offline_real_publication": 0,
+        "g8": 0,
+        "all": 0
+      },
+      "supported_enough": {
+        "original": 0,
+        "offline_real_publication": 0
+      },
+      "aligned_claims": {
+        "original": {
+          "sufficient_claim_without_full_evidence": 1
+        },
+        "archived_proposal": {
+          "covered_and_sufficient": 1
+        },
+        "offline_real_publication": {
+          "sufficient_claim_without_full_evidence": 1
+        }
+      }
+    },
+    "overall/zh/necessary_only_fit": {
+      "cases": 31,
+      "original_status": {
+        "invalid_output": 19,
+        "published": 12
+      },
+      "original_first_blocker": {
+        "output_protocol": 19,
+        "none": 10,
+        "sufficiency_mismatch": 2
+      },
+      "replay_status": {
+        "published": 27,
+        "invalid_output": 4
+      },
+      "replay_first_blocker": {
+        "none": 24,
+        "output_protocol": 4,
+        "sufficiency_mismatch": 3
+      },
+      "adapted_with_metadata": 16,
+      "recovered_published": 15,
+      "coverage": {
+        "original": {
+          "canonical_sources": 18,
+          "equivalent_sources": 18,
+          "canonical_facts": 22,
+          "equivalent_facts": 22,
+          "sources_expected": 41,
+          "facts_expected": 53
+        },
+        "archived_proposal": {
+          "canonical_sources": 41,
+          "equivalent_sources": 41,
+          "canonical_facts": 53,
+          "equivalent_facts": 53,
+          "sources_expected": 41,
+          "facts_expected": 53
+        },
+        "offline_real_publication": {
+          "canonical_sources": 36,
+          "equivalent_sources": 36,
+          "canonical_facts": 46,
+          "equivalent_facts": 46,
+          "sources_expected": 41,
+          "facts_expected": 53
+        }
+      },
+      "answerable_cases": 31,
+      "answerable_fully_covered": {
+        "original": 12,
+        "offline_real_publication": 27,
+        "g8": 12,
+        "all": 0
+      },
+      "supported_enough": {
+        "original": 10,
+        "offline_real_publication": 24
+      },
+      "aligned_claims": {
+        "original": {
+          "sufficient_claim_without_full_evidence": 16,
+          "covered_and_sufficient": 10,
+          "necessary_evidence_omitted": 3,
+          "complete_evidence_without_sufficient_claim": 2
+        },
+        "archived_proposal": {
+          "covered_and_sufficient": 26,
+          "complete_evidence_without_sufficient_claim": 5
+        },
+        "offline_real_publication": {
+          "covered_and_sufficient": 24,
+          "necessary_evidence_omitted": 2,
+          "complete_evidence_without_sufficient_claim": 3,
+          "sufficient_claim_without_full_evidence": 2
+        }
+      }
+    },
+    "overall/zh/no_answer_all_do_not_fit": {
+      "cases": 15,
+      "original_status": {
+        "invalid_output": 11,
+        "published": 4
+      },
+      "original_first_blocker": {
+        "output_protocol": 11,
+        "none": 4
+      },
+      "replay_status": {
+        "published": 15
+      },
+      "replay_first_blocker": {
+        "none": 15
+      },
+      "adapted_with_metadata": 11,
+      "recovered_published": 11,
+      "coverage": {
+        "original": {
+          "canonical_sources": 0,
+          "equivalent_sources": 0,
+          "canonical_facts": 0,
+          "equivalent_facts": 0,
+          "sources_expected": 0,
+          "facts_expected": 0
+        },
+        "archived_proposal": {
+          "canonical_sources": 0,
+          "equivalent_sources": 0,
+          "canonical_facts": 0,
+          "equivalent_facts": 0,
+          "sources_expected": 0,
+          "facts_expected": 0
+        },
+        "offline_real_publication": {
+          "canonical_sources": 0,
+          "equivalent_sources": 0,
+          "canonical_facts": 0,
+          "equivalent_facts": 0,
+          "sources_expected": 0,
+          "facts_expected": 0
+        }
+      },
+      "answerable_cases": 0,
+      "answerable_fully_covered": {
+        "original": 0,
+        "offline_real_publication": 0,
+        "g8": 0,
+        "all": 0
+      },
+      "supported_enough": {
+        "original": 0,
+        "offline_real_publication": 0
+      },
+      "aligned_claims": {
+        "original": {
+          "no_false_sufficient_claim": 15
+        },
+        "archived_proposal": {
+          "no_false_sufficient_claim": 15
+        },
+        "offline_real_publication": {
+          "no_false_sufficient_claim": 15
+        }
+      }
+    },
+    "history/overall/overall": {
+      "cases": 120,
+      "original_status": {
+        "published": 52,
+        "invalid_output": 68
+      },
+      "original_first_blocker": {
+        "none": 49,
+        "output_protocol": 68,
+        "sufficiency_mismatch": 3
+      },
+      "replay_status": {
+        "published": 114,
+        "invalid_output": 6
+      },
+      "replay_first_blocker": {
+        "none": 108,
+        "sufficiency_mismatch": 6,
+        "output_protocol": 6
+      },
+      "adapted_with_metadata": 65,
+      "recovered_published": 62,
+      "coverage": {
+        "original": {
+          "canonical_sources": 52,
+          "equivalent_sources": 52,
+          "canonical_facts": 58,
+          "equivalent_facts": 58,
+          "sources_expected": 110,
+          "facts_expected": 125
+        },
+        "archived_proposal": {
+          "canonical_sources": 110,
+          "equivalent_sources": 110,
+          "canonical_facts": 125,
+          "equivalent_facts": 125,
+          "sources_expected": 110,
+          "facts_expected": 125
+        },
+        "offline_real_publication": {
+          "canonical_sources": 103,
+          "equivalent_sources": 103,
+          "canonical_facts": 116,
+          "equivalent_facts": 116,
+          "sources_expected": 110,
+          "facts_expected": 125
+        }
+      },
+      "answerable_cases": 80,
+      "answerable_fully_covered": {
+        "original": 36,
+        "offline_real_publication": 75,
+        "g8": 38,
+        "all": 21
+      },
+      "supported_enough": {
+        "original": 33,
+        "offline_real_publication": 69
+      },
+      "aligned_claims": {
+        "original": {
+          "covered_and_sufficient": 33,
+          "sufficient_claim_without_full_evidence": 39,
+          "necessary_evidence_omitted": 5,
+          "no_false_sufficient_claim": 40,
+          "complete_evidence_without_sufficient_claim": 3
+        },
+        "archived_proposal": {
+          "covered_and_sufficient": 72,
+          "complete_evidence_without_sufficient_claim": 8,
+          "no_false_sufficient_claim": 40
+        },
+        "offline_real_publication": {
+          "covered_and_sufficient": 69,
+          "complete_evidence_without_sufficient_claim": 6,
+          "no_false_sufficient_claim": 40,
+          "sufficient_claim_without_full_evidence": 3,
+          "necessary_evidence_omitted": 2
+        }
+      }
+    },
+    "history/overall/all_fit": {
+      "cases": 28,
+      "original_status": {
+        "published": 16,
+        "invalid_output": 12
+      },
+      "original_first_blocker": {
+        "none": 16,
+        "output_protocol": 12
+      },
+      "replay_status": {
+        "published": 28
+      },
+      "replay_first_blocker": {
+        "none": 28
+      },
+      "adapted_with_metadata": 12,
+      "recovered_published": 12,
+      "coverage": {
+        "original": {
+          "canonical_sources": 19,
+          "equivalent_sources": 19,
+          "canonical_facts": 22,
+          "equivalent_facts": 22,
+          "sources_expected": 30,
+          "facts_expected": 34
+        },
+        "archived_proposal": {
+          "canonical_sources": 30,
+          "equivalent_sources": 30,
+          "canonical_facts": 34,
+          "equivalent_facts": 34,
+          "sources_expected": 30,
+          "facts_expected": 34
+        },
+        "offline_real_publication": {
+          "canonical_sources": 30,
+          "equivalent_sources": 30,
+          "canonical_facts": 34,
+          "equivalent_facts": 34,
+          "sources_expected": 30,
+          "facts_expected": 34
+        }
+      },
+      "answerable_cases": 21,
+      "answerable_fully_covered": {
+        "original": 12,
+        "offline_real_publication": 21,
+        "g8": 10,
+        "all": 21
+      },
+      "supported_enough": {
+        "original": 12,
+        "offline_real_publication": 21
+      },
+      "aligned_claims": {
+        "original": {
+          "covered_and_sufficient": 12,
+          "sufficient_claim_without_full_evidence": 9,
+          "no_false_sufficient_claim": 7
+        },
+        "archived_proposal": {
+          "covered_and_sufficient": 21,
+          "no_false_sufficient_claim": 7
+        },
+        "offline_real_publication": {
+          "covered_and_sufficient": 21,
+          "no_false_sufficient_claim": 7
+        }
+      }
+    },
+    "history/overall/necessary_only_fit": {
+      "cases": 59,
+      "original_status": {
+        "published": 24,
+        "invalid_output": 35
+      },
+      "original_first_blocker": {
+        "none": 21,
+        "output_protocol": 35,
+        "sufficiency_mismatch": 3
+      },
+      "replay_status": {
+        "published": 54,
+        "invalid_output": 5
+      },
+      "replay_first_blocker": {
+        "none": 48,
+        "sufficiency_mismatch": 6,
+        "output_protocol": 5
+      },
+      "adapted_with_metadata": 32,
+      "recovered_published": 30,
+      "coverage": {
+        "original": {
+          "canonical_sources": 33,
+          "equivalent_sources": 33,
+          "canonical_facts": 36,
+          "equivalent_facts": 36,
+          "sources_expected": 80,
+          "facts_expected": 91
+        },
+        "archived_proposal": {
+          "canonical_sources": 80,
+          "equivalent_sources": 80,
+          "canonical_facts": 91,
+          "equivalent_facts": 91,
+          "sources_expected": 80,
+          "facts_expected": 91
+        },
+        "offline_real_publication": {
+          "canonical_sources": 73,
+          "equivalent_sources": 73,
+          "canonical_facts": 82,
+          "equivalent_facts": 82,
+          "sources_expected": 80,
+          "facts_expected": 91
+        }
+      },
+      "answerable_cases": 59,
+      "answerable_fully_covered": {
+        "original": 24,
+        "offline_real_publication": 54,
+        "g8": 28,
+        "all": 0
+      },
+      "supported_enough": {
+        "original": 21,
+        "offline_real_publication": 48
+      },
+      "aligned_claims": {
+        "original": {
+          "covered_and_sufficient": 21,
+          "sufficient_claim_without_full_evidence": 30,
+          "necessary_evidence_omitted": 5,
+          "complete_evidence_without_sufficient_claim": 3
+        },
+        "archived_proposal": {
+          "covered_and_sufficient": 51,
+          "complete_evidence_without_sufficient_claim": 8
+        },
+        "offline_real_publication": {
+          "covered_and_sufficient": 48,
+          "complete_evidence_without_sufficient_claim": 6,
+          "sufficient_claim_without_full_evidence": 3,
+          "necessary_evidence_omitted": 2
+        }
+      }
+    },
+    "history/overall/no_answer_all_do_not_fit": {
+      "cases": 33,
+      "original_status": {
+        "published": 12,
+        "invalid_output": 21
+      },
+      "original_first_blocker": {
+        "none": 12,
+        "output_protocol": 21
+      },
+      "replay_status": {
+        "published": 32,
+        "invalid_output": 1
+      },
+      "replay_first_blocker": {
+        "none": 32,
+        "output_protocol": 1
+      },
+      "adapted_with_metadata": 21,
+      "recovered_published": 20,
+      "coverage": {
+        "original": {
+          "canonical_sources": 0,
+          "equivalent_sources": 0,
+          "canonical_facts": 0,
+          "equivalent_facts": 0,
+          "sources_expected": 0,
+          "facts_expected": 0
+        },
+        "archived_proposal": {
+          "canonical_sources": 0,
+          "equivalent_sources": 0,
+          "canonical_facts": 0,
+          "equivalent_facts": 0,
+          "sources_expected": 0,
+          "facts_expected": 0
+        },
+        "offline_real_publication": {
+          "canonical_sources": 0,
+          "equivalent_sources": 0,
+          "canonical_facts": 0,
+          "equivalent_facts": 0,
+          "sources_expected": 0,
+          "facts_expected": 0
+        }
+      },
+      "answerable_cases": 0,
+      "answerable_fully_covered": {
+        "original": 0,
+        "offline_real_publication": 0,
+        "g8": 0,
+        "all": 0
+      },
+      "supported_enough": {
+        "original": 0,
+        "offline_real_publication": 0
+      },
+      "aligned_claims": {
+        "original": {
+          "no_false_sufficient_claim": 33
+        },
+        "archived_proposal": {
+          "no_false_sufficient_claim": 33
+        },
+        "offline_real_publication": {
+          "no_false_sufficient_claim": 33
+        }
+      }
+    },
+    "history/en/overall": {
+      "cases": 60,
+      "original_status": {
+        "published": 29,
+        "invalid_output": 31
+      },
+      "original_first_blocker": {
+        "none": 28,
+        "output_protocol": 31,
+        "sufficiency_mismatch": 1
+      },
+      "replay_status": {
+        "published": 58,
+        "invalid_output": 2
+      },
+      "replay_first_blocker": {
+        "none": 55,
+        "sufficiency_mismatch": 3,
+        "output_protocol": 2
+      },
+      "adapted_with_metadata": 31,
+      "recovered_published": 29,
+      "coverage": {
+        "original": {
+          "canonical_sources": 27,
+          "equivalent_sources": 27,
+          "canonical_facts": 26,
+          "equivalent_facts": 26,
+          "sources_expected": 57,
+          "facts_expected": 56
+        },
+        "archived_proposal": {
+          "canonical_sources": 57,
+          "equivalent_sources": 57,
+          "canonical_facts": 56,
+          "equivalent_facts": 56,
+          "sources_expected": 57,
+          "facts_expected": 56
+        },
+        "offline_real_publication": {
+          "canonical_sources": 55,
+          "equivalent_sources": 55,
+          "canonical_facts": 54,
+          "equivalent_facts": 54,
+          "sources_expected": 57,
+          "facts_expected": 56
+        }
+      },
+      "answerable_cases": 40,
+      "answerable_fully_covered": {
+        "original": 20,
+        "offline_real_publication": 39,
+        "g8": 21,
+        "all": 12
+      },
+      "supported_enough": {
+        "original": 19,
+        "offline_real_publication": 36
+      },
+      "aligned_claims": {
+        "original": {
+          "covered_and_sufficient": 19,
+          "sufficient_claim_without_full_evidence": 18,
+          "necessary_evidence_omitted": 2,
+          "no_false_sufficient_claim": 20,
+          "complete_evidence_without_sufficient_claim": 1
+        },
+        "archived_proposal": {
+          "covered_and_sufficient": 37,
+          "complete_evidence_without_sufficient_claim": 3,
+          "no_false_sufficient_claim": 20
+        },
+        "offline_real_publication": {
+          "covered_and_sufficient": 36,
+          "complete_evidence_without_sufficient_claim": 3,
+          "no_false_sufficient_claim": 20,
+          "sufficient_claim_without_full_evidence": 1
+        }
+      }
+    },
+    "history/en/all_fit": {
+      "cases": 14,
+      "original_status": {
+        "published": 9,
+        "invalid_output": 5
+      },
+      "original_first_blocker": {
+        "none": 9,
+        "output_protocol": 5
+      },
+      "replay_status": {
+        "published": 14
+      },
+      "replay_first_blocker": {
+        "none": 14
+      },
+      "adapted_with_metadata": 5,
+      "recovered_published": 5,
+      "coverage": {
+        "original": {
+          "canonical_sources": 12,
+          "equivalent_sources": 12,
+          "canonical_facts": 12,
+          "equivalent_facts": 12,
+          "sources_expected": 18,
+          "facts_expected": 18
+        },
+        "archived_proposal": {
+          "canonical_sources": 18,
+          "equivalent_sources": 18,
+          "canonical_facts": 18,
+          "equivalent_facts": 18,
+          "sources_expected": 18,
+          "facts_expected": 18
+        },
+        "offline_real_publication": {
+          "canonical_sources": 18,
+          "equivalent_sources": 18,
+          "canonical_facts": 18,
+          "equivalent_facts": 18,
+          "sources_expected": 18,
+          "facts_expected": 18
+        }
+      },
+      "answerable_cases": 12,
+      "answerable_fully_covered": {
+        "original": 8,
+        "offline_real_publication": 12,
+        "g8": 5,
+        "all": 12
+      },
+      "supported_enough": {
+        "original": 8,
+        "offline_real_publication": 12
+      },
+      "aligned_claims": {
+        "original": {
+          "covered_and_sufficient": 8,
+          "sufficient_claim_without_full_evidence": 4,
+          "no_false_sufficient_claim": 2
+        },
+        "archived_proposal": {
+          "covered_and_sufficient": 12,
+          "no_false_sufficient_claim": 2
+        },
+        "offline_real_publication": {
+          "covered_and_sufficient": 12,
+          "no_false_sufficient_claim": 2
+        }
+      }
+    },
+    "history/en/necessary_only_fit": {
+      "cases": 28,
+      "original_status": {
+        "published": 12,
+        "invalid_output": 16
+      },
+      "original_first_blocker": {
+        "none": 11,
+        "output_protocol": 16,
+        "sufficiency_mismatch": 1
+      },
+      "replay_status": {
+        "published": 27,
+        "invalid_output": 1
+      },
+      "replay_first_blocker": {
+        "none": 24,
+        "sufficiency_mismatch": 3,
+        "output_protocol": 1
+      },
+      "adapted_with_metadata": 16,
+      "recovered_published": 15,
+      "coverage": {
+        "original": {
+          "canonical_sources": 15,
+          "equivalent_sources": 15,
+          "canonical_facts": 14,
+          "equivalent_facts": 14,
+          "sources_expected": 39,
+          "facts_expected": 38
+        },
+        "archived_proposal": {
+          "canonical_sources": 39,
+          "equivalent_sources": 39,
+          "canonical_facts": 38,
+          "equivalent_facts": 38,
+          "sources_expected": 39,
+          "facts_expected": 38
+        },
+        "offline_real_publication": {
+          "canonical_sources": 37,
+          "equivalent_sources": 37,
+          "canonical_facts": 36,
+          "equivalent_facts": 36,
+          "sources_expected": 39,
+          "facts_expected": 38
+        }
+      },
+      "answerable_cases": 28,
+      "answerable_fully_covered": {
+        "original": 12,
+        "offline_real_publication": 27,
+        "g8": 16,
+        "all": 0
+      },
+      "supported_enough": {
+        "original": 11,
+        "offline_real_publication": 24
+      },
+      "aligned_claims": {
+        "original": {
+          "covered_and_sufficient": 11,
+          "sufficient_claim_without_full_evidence": 14,
+          "necessary_evidence_omitted": 2,
+          "complete_evidence_without_sufficient_claim": 1
+        },
+        "archived_proposal": {
+          "covered_and_sufficient": 25,
+          "complete_evidence_without_sufficient_claim": 3
+        },
+        "offline_real_publication": {
+          "covered_and_sufficient": 24,
+          "complete_evidence_without_sufficient_claim": 3,
+          "sufficient_claim_without_full_evidence": 1
+        }
+      }
+    },
+    "history/en/no_answer_all_do_not_fit": {
+      "cases": 18,
+      "original_status": {
+        "published": 8,
+        "invalid_output": 10
+      },
+      "original_first_blocker": {
+        "none": 8,
+        "output_protocol": 10
+      },
+      "replay_status": {
+        "published": 17,
+        "invalid_output": 1
+      },
+      "replay_first_blocker": {
+        "none": 17,
+        "output_protocol": 1
+      },
+      "adapted_with_metadata": 10,
+      "recovered_published": 9,
+      "coverage": {
+        "original": {
+          "canonical_sources": 0,
+          "equivalent_sources": 0,
+          "canonical_facts": 0,
+          "equivalent_facts": 0,
+          "sources_expected": 0,
+          "facts_expected": 0
+        },
+        "archived_proposal": {
+          "canonical_sources": 0,
+          "equivalent_sources": 0,
+          "canonical_facts": 0,
+          "equivalent_facts": 0,
+          "sources_expected": 0,
+          "facts_expected": 0
+        },
+        "offline_real_publication": {
+          "canonical_sources": 0,
+          "equivalent_sources": 0,
+          "canonical_facts": 0,
+          "equivalent_facts": 0,
+          "sources_expected": 0,
+          "facts_expected": 0
+        }
+      },
+      "answerable_cases": 0,
+      "answerable_fully_covered": {
+        "original": 0,
+        "offline_real_publication": 0,
+        "g8": 0,
+        "all": 0
+      },
+      "supported_enough": {
+        "original": 0,
+        "offline_real_publication": 0
+      },
+      "aligned_claims": {
+        "original": {
+          "no_false_sufficient_claim": 18
+        },
+        "archived_proposal": {
+          "no_false_sufficient_claim": 18
+        },
+        "offline_real_publication": {
+          "no_false_sufficient_claim": 18
+        }
+      }
+    },
+    "history/zh/overall": {
+      "cases": 60,
+      "original_status": {
+        "invalid_output": 37,
+        "published": 23
+      },
+      "original_first_blocker": {
+        "output_protocol": 37,
+        "none": 21,
+        "sufficiency_mismatch": 2
+      },
+      "replay_status": {
+        "published": 56,
+        "invalid_output": 4
+      },
+      "replay_first_blocker": {
+        "none": 53,
+        "output_protocol": 4,
+        "sufficiency_mismatch": 3
+      },
+      "adapted_with_metadata": 34,
+      "recovered_published": 33,
+      "coverage": {
+        "original": {
+          "canonical_sources": 25,
+          "equivalent_sources": 25,
+          "canonical_facts": 32,
+          "equivalent_facts": 32,
+          "sources_expected": 53,
+          "facts_expected": 69
+        },
+        "archived_proposal": {
+          "canonical_sources": 53,
+          "equivalent_sources": 53,
+          "canonical_facts": 69,
+          "equivalent_facts": 69,
+          "sources_expected": 53,
+          "facts_expected": 69
+        },
+        "offline_real_publication": {
+          "canonical_sources": 48,
+          "equivalent_sources": 48,
+          "canonical_facts": 62,
+          "equivalent_facts": 62,
+          "sources_expected": 53,
+          "facts_expected": 69
+        }
+      },
+      "answerable_cases": 40,
+      "answerable_fully_covered": {
+        "original": 16,
+        "offline_real_publication": 36,
+        "g8": 17,
+        "all": 9
+      },
+      "supported_enough": {
+        "original": 14,
+        "offline_real_publication": 33
+      },
+      "aligned_claims": {
+        "original": {
+          "sufficient_claim_without_full_evidence": 21,
+          "no_false_sufficient_claim": 20,
+          "covered_and_sufficient": 14,
+          "necessary_evidence_omitted": 3,
+          "complete_evidence_without_sufficient_claim": 2
+        },
+        "archived_proposal": {
+          "covered_and_sufficient": 35,
+          "no_false_sufficient_claim": 20,
+          "complete_evidence_without_sufficient_claim": 5
+        },
+        "offline_real_publication": {
+          "covered_and_sufficient": 33,
+          "no_false_sufficient_claim": 20,
+          "necessary_evidence_omitted": 2,
+          "complete_evidence_without_sufficient_claim": 3,
+          "sufficient_claim_without_full_evidence": 2
+        }
+      }
+    },
+    "history/zh/all_fit": {
+      "cases": 14,
+      "original_status": {
+        "invalid_output": 7,
+        "published": 7
+      },
+      "original_first_blocker": {
+        "output_protocol": 7,
+        "none": 7
+      },
+      "replay_status": {
+        "published": 14
+      },
+      "replay_first_blocker": {
+        "none": 14
+      },
+      "adapted_with_metadata": 7,
+      "recovered_published": 7,
+      "coverage": {
+        "original": {
+          "canonical_sources": 7,
+          "equivalent_sources": 7,
+          "canonical_facts": 10,
+          "equivalent_facts": 10,
+          "sources_expected": 12,
+          "facts_expected": 16
+        },
+        "archived_proposal": {
+          "canonical_sources": 12,
+          "equivalent_sources": 12,
+          "canonical_facts": 16,
+          "equivalent_facts": 16,
+          "sources_expected": 12,
+          "facts_expected": 16
+        },
+        "offline_real_publication": {
+          "canonical_sources": 12,
+          "equivalent_sources": 12,
+          "canonical_facts": 16,
+          "equivalent_facts": 16,
+          "sources_expected": 12,
+          "facts_expected": 16
+        }
+      },
+      "answerable_cases": 9,
+      "answerable_fully_covered": {
+        "original": 4,
+        "offline_real_publication": 9,
+        "g8": 5,
+        "all": 9
+      },
+      "supported_enough": {
+        "original": 4,
+        "offline_real_publication": 9
+      },
+      "aligned_claims": {
+        "original": {
+          "no_false_sufficient_claim": 5,
+          "sufficient_claim_without_full_evidence": 5,
+          "covered_and_sufficient": 4
+        },
+        "archived_proposal": {
+          "no_false_sufficient_claim": 5,
+          "covered_and_sufficient": 9
+        },
+        "offline_real_publication": {
+          "no_false_sufficient_claim": 5,
+          "covered_and_sufficient": 9
+        }
+      }
+    },
+    "history/zh/necessary_only_fit": {
+      "cases": 31,
+      "original_status": {
+        "invalid_output": 19,
+        "published": 12
+      },
+      "original_first_blocker": {
+        "output_protocol": 19,
+        "none": 10,
+        "sufficiency_mismatch": 2
+      },
+      "replay_status": {
+        "published": 27,
+        "invalid_output": 4
+      },
+      "replay_first_blocker": {
+        "none": 24,
+        "output_protocol": 4,
+        "sufficiency_mismatch": 3
+      },
+      "adapted_with_metadata": 16,
+      "recovered_published": 15,
+      "coverage": {
+        "original": {
+          "canonical_sources": 18,
+          "equivalent_sources": 18,
+          "canonical_facts": 22,
+          "equivalent_facts": 22,
+          "sources_expected": 41,
+          "facts_expected": 53
+        },
+        "archived_proposal": {
+          "canonical_sources": 41,
+          "equivalent_sources": 41,
+          "canonical_facts": 53,
+          "equivalent_facts": 53,
+          "sources_expected": 41,
+          "facts_expected": 53
+        },
+        "offline_real_publication": {
+          "canonical_sources": 36,
+          "equivalent_sources": 36,
+          "canonical_facts": 46,
+          "equivalent_facts": 46,
+          "sources_expected": 41,
+          "facts_expected": 53
+        }
+      },
+      "answerable_cases": 31,
+      "answerable_fully_covered": {
+        "original": 12,
+        "offline_real_publication": 27,
+        "g8": 12,
+        "all": 0
+      },
+      "supported_enough": {
+        "original": 10,
+        "offline_real_publication": 24
+      },
+      "aligned_claims": {
+        "original": {
+          "sufficient_claim_without_full_evidence": 16,
+          "covered_and_sufficient": 10,
+          "necessary_evidence_omitted": 3,
+          "complete_evidence_without_sufficient_claim": 2
+        },
+        "archived_proposal": {
+          "covered_and_sufficient": 26,
+          "complete_evidence_without_sufficient_claim": 5
+        },
+        "offline_real_publication": {
+          "covered_and_sufficient": 24,
+          "necessary_evidence_omitted": 2,
+          "complete_evidence_without_sufficient_claim": 3,
+          "sufficient_claim_without_full_evidence": 2
+        }
+      }
+    },
+    "history/zh/no_answer_all_do_not_fit": {
+      "cases": 15,
+      "original_status": {
+        "invalid_output": 11,
+        "published": 4
+      },
+      "original_first_blocker": {
+        "output_protocol": 11,
+        "none": 4
+      },
+      "replay_status": {
+        "published": 15
+      },
+      "replay_first_blocker": {
+        "none": 15
+      },
+      "adapted_with_metadata": 11,
+      "recovered_published": 11,
+      "coverage": {
+        "original": {
+          "canonical_sources": 0,
+          "equivalent_sources": 0,
+          "canonical_facts": 0,
+          "equivalent_facts": 0,
+          "sources_expected": 0,
+          "facts_expected": 0
+        },
+        "archived_proposal": {
+          "canonical_sources": 0,
+          "equivalent_sources": 0,
+          "canonical_facts": 0,
+          "equivalent_facts": 0,
+          "sources_expected": 0,
+          "facts_expected": 0
+        },
+        "offline_real_publication": {
+          "canonical_sources": 0,
+          "equivalent_sources": 0,
+          "canonical_facts": 0,
+          "equivalent_facts": 0,
+          "sources_expected": 0,
+          "facts_expected": 0
+        }
+      },
+      "answerable_cases": 0,
+      "answerable_fully_covered": {
+        "original": 0,
+        "offline_real_publication": 0,
+        "g8": 0,
+        "all": 0
+      },
+      "supported_enough": {
+        "original": 0,
+        "offline_real_publication": 0
+      },
+      "aligned_claims": {
+        "original": {
+          "no_false_sufficient_claim": 15
+        },
+        "archived_proposal": {
+          "no_false_sufficient_claim": 15
+        },
+        "offline_real_publication": {
+          "no_false_sufficient_claim": 15
+        }
+      }
+    },
+    "holdout/overall/overall": {
+      "cases": 40,
+      "original_status": {
+        "published": 27,
+        "invalid_output": 11,
+        "budget_exceeded": 2
+      },
+      "original_first_blocker": {
+        "none": 27,
+        "output_protocol": 11,
+        "target_capacity": 2
+      },
+      "replay_status": {
+        "published": 36,
+        "invalid_output": 2,
+        "budget_exceeded": 2
+      },
+      "replay_first_blocker": {
+        "none": 36,
+        "output_protocol": 2,
+        "target_capacity": 2
+      },
+      "adapted_with_metadata": 9,
+      "recovered_published": 9,
+      "coverage": {
+        "original": {
+          "canonical_sources": 35,
+          "equivalent_sources": 35,
+          "canonical_facts": 33,
+          "equivalent_facts": 33,
+          "sources_expected": 51,
+          "facts_expected": 49
+        },
+        "archived_proposal": {
+          "canonical_sources": 51,
+          "equivalent_sources": 51,
+          "canonical_facts": 49,
+          "equivalent_facts": 49,
+          "sources_expected": 51,
+          "facts_expected": 49
+        },
+        "offline_real_publication": {
+          "canonical_sources": 42,
+          "equivalent_sources": 42,
+          "canonical_facts": 40,
+          "equivalent_facts": 40,
+          "sources_expected": 51,
+          "facts_expected": 49
+        }
+      },
+      "answerable_cases": 28,
+      "answerable_fully_covered": {
+        "original": 20,
+        "offline_real_publication": 24,
+        "g8": 14,
+        "all": 26
+      },
+      "supported_enough": {
+        "original": 20,
+        "offline_real_publication": 24
+      },
+      "aligned_claims": {
+        "original": {
+          "covered_and_sufficient": 20,
+          "sufficient_claim_without_full_evidence": 8,
+          "no_false_sufficient_claim": 12
+        },
+        "archived_proposal": {
+          "covered_and_sufficient": 28,
+          "no_false_sufficient_claim": 12
+        },
+        "offline_real_publication": {
+          "covered_and_sufficient": 24,
+          "sufficient_claim_without_full_evidence": 4,
+          "no_false_sufficient_claim": 12
+        }
+      }
+    },
+    "holdout/overall/all_fit": {
+      "cases": 38,
+      "original_status": {
+        "published": 27,
+        "invalid_output": 11
+      },
+      "original_first_blocker": {
+        "none": 27,
+        "output_protocol": 11
+      },
+      "replay_status": {
+        "published": 36,
+        "invalid_output": 2
+      },
+      "replay_first_blocker": {
+        "none": 36,
+        "output_protocol": 2
+      },
+      "adapted_with_metadata": 9,
+      "recovered_published": 9,
+      "coverage": {
+        "original": {
+          "canonical_sources": 35,
+          "equivalent_sources": 35,
+          "canonical_facts": 33,
+          "equivalent_facts": 33,
+          "sources_expected": 47,
+          "facts_expected": 45
+        },
+        "archived_proposal": {
+          "canonical_sources": 47,
+          "equivalent_sources": 47,
+          "canonical_facts": 45,
+          "equivalent_facts": 45,
+          "sources_expected": 47,
+          "facts_expected": 45
+        },
+        "offline_real_publication": {
+          "canonical_sources": 42,
+          "equivalent_sources": 42,
+          "canonical_facts": 40,
+          "equivalent_facts": 40,
+          "sources_expected": 47,
+          "facts_expected": 45
+        }
+      },
+      "answerable_cases": 26,
+      "answerable_fully_covered": {
+        "original": 20,
+        "offline_real_publication": 24,
+        "g8": 14,
+        "all": 26
+      },
+      "supported_enough": {
+        "original": 20,
+        "offline_real_publication": 24
+      },
+      "aligned_claims": {
+        "original": {
+          "covered_and_sufficient": 20,
+          "sufficient_claim_without_full_evidence": 6,
+          "no_false_sufficient_claim": 12
+        },
+        "archived_proposal": {
+          "covered_and_sufficient": 26,
+          "no_false_sufficient_claim": 12
+        },
+        "offline_real_publication": {
+          "covered_and_sufficient": 24,
+          "sufficient_claim_without_full_evidence": 2,
+          "no_false_sufficient_claim": 12
+        }
+      }
+    },
+    "holdout/overall/necessary_do_not_fit": {
+      "cases": 2,
+      "original_status": {
+        "budget_exceeded": 2
+      },
+      "original_first_blocker": {
+        "target_capacity": 2
+      },
+      "replay_status": {
+        "budget_exceeded": 2
+      },
+      "replay_first_blocker": {
+        "target_capacity": 2
+      },
+      "adapted_with_metadata": 0,
+      "recovered_published": 0,
+      "coverage": {
+        "original": {
+          "canonical_sources": 0,
+          "equivalent_sources": 0,
+          "canonical_facts": 0,
+          "equivalent_facts": 0,
+          "sources_expected": 4,
+          "facts_expected": 4
+        },
+        "archived_proposal": {
+          "canonical_sources": 4,
+          "equivalent_sources": 4,
+          "canonical_facts": 4,
+          "equivalent_facts": 4,
+          "sources_expected": 4,
+          "facts_expected": 4
+        },
+        "offline_real_publication": {
+          "canonical_sources": 0,
+          "equivalent_sources": 0,
+          "canonical_facts": 0,
+          "equivalent_facts": 0,
+          "sources_expected": 4,
+          "facts_expected": 4
+        }
+      },
+      "answerable_cases": 2,
+      "answerable_fully_covered": {
+        "original": 0,
+        "offline_real_publication": 0,
+        "g8": 0,
+        "all": 0
+      },
+      "supported_enough": {
+        "original": 0,
+        "offline_real_publication": 0
+      },
+      "aligned_claims": {
+        "original": {
+          "sufficient_claim_without_full_evidence": 2
+        },
+        "archived_proposal": {
+          "covered_and_sufficient": 2
+        },
+        "offline_real_publication": {
+          "sufficient_claim_without_full_evidence": 2
+        }
+      }
+    },
+    "holdout/en/overall": {
+      "cases": 20,
+      "original_status": {
+        "published": 14,
+        "invalid_output": 5,
+        "budget_exceeded": 1
+      },
+      "original_first_blocker": {
+        "none": 14,
+        "output_protocol": 5,
+        "target_capacity": 1
+      },
+      "replay_status": {
+        "published": 18,
+        "invalid_output": 1,
+        "budget_exceeded": 1
+      },
+      "replay_first_blocker": {
+        "none": 18,
+        "output_protocol": 1,
+        "target_capacity": 1
+      },
+      "adapted_with_metadata": 4,
+      "recovered_published": 4,
+      "coverage": {
+        "original": {
+          "canonical_sources": 17,
+          "equivalent_sources": 17,
+          "canonical_facts": 16,
+          "equivalent_facts": 16,
+          "sources_expected": 25,
+          "facts_expected": 24
+        },
+        "archived_proposal": {
+          "canonical_sources": 25,
+          "equivalent_sources": 25,
+          "canonical_facts": 24,
+          "equivalent_facts": 24,
+          "sources_expected": 25,
+          "facts_expected": 24
+        },
+        "offline_real_publication": {
+          "canonical_sources": 21,
+          "equivalent_sources": 21,
+          "canonical_facts": 20,
+          "equivalent_facts": 20,
+          "sources_expected": 25,
+          "facts_expected": 24
+        }
+      },
+      "answerable_cases": 14,
+      "answerable_fully_covered": {
+        "original": 10,
+        "offline_real_publication": 12,
+        "g8": 8,
+        "all": 13
+      },
+      "supported_enough": {
+        "original": 10,
+        "offline_real_publication": 12
+      },
+      "aligned_claims": {
+        "original": {
+          "covered_and_sufficient": 10,
+          "sufficient_claim_without_full_evidence": 4,
+          "no_false_sufficient_claim": 6
+        },
+        "archived_proposal": {
+          "covered_and_sufficient": 14,
+          "no_false_sufficient_claim": 6
+        },
+        "offline_real_publication": {
+          "covered_and_sufficient": 12,
+          "sufficient_claim_without_full_evidence": 2,
+          "no_false_sufficient_claim": 6
+        }
+      }
+    },
+    "holdout/en/all_fit": {
+      "cases": 19,
+      "original_status": {
+        "published": 14,
+        "invalid_output": 5
+      },
+      "original_first_blocker": {
+        "none": 14,
+        "output_protocol": 5
+      },
+      "replay_status": {
+        "published": 18,
+        "invalid_output": 1
+      },
+      "replay_first_blocker": {
+        "none": 18,
+        "output_protocol": 1
+      },
+      "adapted_with_metadata": 4,
+      "recovered_published": 4,
+      "coverage": {
+        "original": {
+          "canonical_sources": 17,
+          "equivalent_sources": 17,
+          "canonical_facts": 16,
+          "equivalent_facts": 16,
+          "sources_expected": 23,
+          "facts_expected": 22
+        },
+        "archived_proposal": {
+          "canonical_sources": 23,
+          "equivalent_sources": 23,
+          "canonical_facts": 22,
+          "equivalent_facts": 22,
+          "sources_expected": 23,
+          "facts_expected": 22
+        },
+        "offline_real_publication": {
+          "canonical_sources": 21,
+          "equivalent_sources": 21,
+          "canonical_facts": 20,
+          "equivalent_facts": 20,
+          "sources_expected": 23,
+          "facts_expected": 22
+        }
+      },
+      "answerable_cases": 13,
+      "answerable_fully_covered": {
+        "original": 10,
+        "offline_real_publication": 12,
+        "g8": 8,
+        "all": 13
+      },
+      "supported_enough": {
+        "original": 10,
+        "offline_real_publication": 12
+      },
+      "aligned_claims": {
+        "original": {
+          "covered_and_sufficient": 10,
+          "sufficient_claim_without_full_evidence": 3,
+          "no_false_sufficient_claim": 6
+        },
+        "archived_proposal": {
+          "covered_and_sufficient": 13,
+          "no_false_sufficient_claim": 6
+        },
+        "offline_real_publication": {
+          "covered_and_sufficient": 12,
+          "sufficient_claim_without_full_evidence": 1,
+          "no_false_sufficient_claim": 6
+        }
+      }
+    },
+    "holdout/en/necessary_do_not_fit": {
+      "cases": 1,
+      "original_status": {
+        "budget_exceeded": 1
+      },
+      "original_first_blocker": {
+        "target_capacity": 1
+      },
+      "replay_status": {
+        "budget_exceeded": 1
+      },
+      "replay_first_blocker": {
+        "target_capacity": 1
+      },
+      "adapted_with_metadata": 0,
+      "recovered_published": 0,
+      "coverage": {
+        "original": {
+          "canonical_sources": 0,
+          "equivalent_sources": 0,
+          "canonical_facts": 0,
+          "equivalent_facts": 0,
+          "sources_expected": 2,
+          "facts_expected": 2
+        },
+        "archived_proposal": {
+          "canonical_sources": 2,
+          "equivalent_sources": 2,
+          "canonical_facts": 2,
+          "equivalent_facts": 2,
+          "sources_expected": 2,
+          "facts_expected": 2
+        },
+        "offline_real_publication": {
+          "canonical_sources": 0,
+          "equivalent_sources": 0,
+          "canonical_facts": 0,
+          "equivalent_facts": 0,
+          "sources_expected": 2,
+          "facts_expected": 2
+        }
+      },
+      "answerable_cases": 1,
+      "answerable_fully_covered": {
+        "original": 0,
+        "offline_real_publication": 0,
+        "g8": 0,
+        "all": 0
+      },
+      "supported_enough": {
+        "original": 0,
+        "offline_real_publication": 0
+      },
+      "aligned_claims": {
+        "original": {
+          "sufficient_claim_without_full_evidence": 1
+        },
+        "archived_proposal": {
+          "covered_and_sufficient": 1
+        },
+        "offline_real_publication": {
+          "sufficient_claim_without_full_evidence": 1
+        }
+      }
+    },
+    "holdout/zh/overall": {
+      "cases": 20,
+      "original_status": {
+        "published": 13,
+        "invalid_output": 6,
+        "budget_exceeded": 1
+      },
+      "original_first_blocker": {
+        "none": 13,
+        "output_protocol": 6,
+        "target_capacity": 1
+      },
+      "replay_status": {
+        "published": 18,
+        "invalid_output": 1,
+        "budget_exceeded": 1
+      },
+      "replay_first_blocker": {
+        "none": 18,
+        "output_protocol": 1,
+        "target_capacity": 1
+      },
+      "adapted_with_metadata": 5,
+      "recovered_published": 5,
+      "coverage": {
+        "original": {
+          "canonical_sources": 18,
+          "equivalent_sources": 18,
+          "canonical_facts": 17,
+          "equivalent_facts": 17,
+          "sources_expected": 26,
+          "facts_expected": 25
+        },
+        "archived_proposal": {
+          "canonical_sources": 26,
+          "equivalent_sources": 26,
+          "canonical_facts": 25,
+          "equivalent_facts": 25,
+          "sources_expected": 26,
+          "facts_expected": 25
+        },
+        "offline_real_publication": {
+          "canonical_sources": 21,
+          "equivalent_sources": 21,
+          "canonical_facts": 20,
+          "equivalent_facts": 20,
+          "sources_expected": 26,
+          "facts_expected": 25
+        }
+      },
+      "answerable_cases": 14,
+      "answerable_fully_covered": {
+        "original": 10,
+        "offline_real_publication": 12,
+        "g8": 6,
+        "all": 13
+      },
+      "supported_enough": {
+        "original": 10,
+        "offline_real_publication": 12
+      },
+      "aligned_claims": {
+        "original": {
+          "covered_and_sufficient": 10,
+          "sufficient_claim_without_full_evidence": 4,
+          "no_false_sufficient_claim": 6
+        },
+        "archived_proposal": {
+          "covered_and_sufficient": 14,
+          "no_false_sufficient_claim": 6
+        },
+        "offline_real_publication": {
+          "covered_and_sufficient": 12,
+          "sufficient_claim_without_full_evidence": 2,
+          "no_false_sufficient_claim": 6
+        }
+      }
+    },
+    "holdout/zh/all_fit": {
+      "cases": 19,
+      "original_status": {
+        "published": 13,
+        "invalid_output": 6
+      },
+      "original_first_blocker": {
+        "none": 13,
+        "output_protocol": 6
+      },
+      "replay_status": {
+        "published": 18,
+        "invalid_output": 1
+      },
+      "replay_first_blocker": {
+        "none": 18,
+        "output_protocol": 1
+      },
+      "adapted_with_metadata": 5,
+      "recovered_published": 5,
+      "coverage": {
+        "original": {
+          "canonical_sources": 18,
+          "equivalent_sources": 18,
+          "canonical_facts": 17,
+          "equivalent_facts": 17,
+          "sources_expected": 24,
+          "facts_expected": 23
+        },
+        "archived_proposal": {
+          "canonical_sources": 24,
+          "equivalent_sources": 24,
+          "canonical_facts": 23,
+          "equivalent_facts": 23,
+          "sources_expected": 24,
+          "facts_expected": 23
+        },
+        "offline_real_publication": {
+          "canonical_sources": 21,
+          "equivalent_sources": 21,
+          "canonical_facts": 20,
+          "equivalent_facts": 20,
+          "sources_expected": 24,
+          "facts_expected": 23
+        }
+      },
+      "answerable_cases": 13,
+      "answerable_fully_covered": {
+        "original": 10,
+        "offline_real_publication": 12,
+        "g8": 6,
+        "all": 13
+      },
+      "supported_enough": {
+        "original": 10,
+        "offline_real_publication": 12
+      },
+      "aligned_claims": {
+        "original": {
+          "covered_and_sufficient": 10,
+          "sufficient_claim_without_full_evidence": 3,
+          "no_false_sufficient_claim": 6
+        },
+        "archived_proposal": {
+          "covered_and_sufficient": 13,
+          "no_false_sufficient_claim": 6
+        },
+        "offline_real_publication": {
+          "covered_and_sufficient": 12,
+          "sufficient_claim_without_full_evidence": 1,
+          "no_false_sufficient_claim": 6
+        }
+      }
+    },
+    "holdout/zh/necessary_do_not_fit": {
+      "cases": 1,
+      "original_status": {
+        "budget_exceeded": 1
+      },
+      "original_first_blocker": {
+        "target_capacity": 1
+      },
+      "replay_status": {
+        "budget_exceeded": 1
+      },
+      "replay_first_blocker": {
+        "target_capacity": 1
+      },
+      "adapted_with_metadata": 0,
+      "recovered_published": 0,
+      "coverage": {
+        "original": {
+          "canonical_sources": 0,
+          "equivalent_sources": 0,
+          "canonical_facts": 0,
+          "equivalent_facts": 0,
+          "sources_expected": 2,
+          "facts_expected": 2
+        },
+        "archived_proposal": {
+          "canonical_sources": 2,
+          "equivalent_sources": 2,
+          "canonical_facts": 2,
+          "equivalent_facts": 2,
+          "sources_expected": 2,
+          "facts_expected": 2
+        },
+        "offline_real_publication": {
+          "canonical_sources": 0,
+          "equivalent_sources": 0,
+          "canonical_facts": 0,
+          "equivalent_facts": 0,
+          "sources_expected": 2,
+          "facts_expected": 2
+        }
+      },
+      "answerable_cases": 1,
+      "answerable_fully_covered": {
+        "original": 0,
+        "offline_real_publication": 0,
+        "g8": 0,
+        "all": 0
+      },
+      "supported_enough": {
+        "original": 0,
+        "offline_real_publication": 0
+      },
+      "aligned_claims": {
+        "original": {
+          "sufficient_claim_without_full_evidence": 1
+        },
+        "archived_proposal": {
+          "covered_and_sufficient": 1
+        },
+        "offline_real_publication": {
+          "sufficient_claim_without_full_evidence": 1
+        }
+      }
+    }
+  }
+}
