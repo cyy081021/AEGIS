@@ -1,0 +1,3259 @@
+{
+  "counts": {
+    "questions_planned": 60,
+    "questions_observed": 60,
+    "answerable_observed": 45,
+    "valid": 60,
+    "eligible_facts": 49,
+    "correct_facts": 46,
+    "supported_citations": 46,
+    "insufficient_observed": 15,
+    "raw_correct": 43,
+    "complete": 39,
+    "qualified_abstentions": 15,
+    "unsupported": 1,
+    "complete_ci95": [
+      0.7555555555555555,
+      0.9555555555555556
+    ]
+  },
+  "cases": {
+    "h01": {
+      "family": "lab_chain",
+      "language": "en",
+      "category": "missing",
+      "expected": "insufficient_sources",
+      "abstain": true,
+      "state": "model_response",
+      "failure": null,
+      "raw_text": "{\"status\":\"insufficient_sources\",\"summary\":\"The supplied sources do not establish an answer.\",\"citations\":[]}",
+      "raw": {
+        "status": "insufficient_sources",
+        "summary": "The supplied sources do not establish an answer.",
+        "citations": []
+      },
+      "accepted": {
+        "status": "insufficient_sources",
+        "summary": "The supplied sources do not establish an answer.",
+        "citations": []
+      },
+      "summary_code_points": 48,
+      "eligible_facts": 0,
+      "raw_fact_matches": [],
+      "fact_matches": [],
+      "citation_matches": [],
+      "usage": {
+        "prompt_tokens": 321,
+        "completion_tokens": 25,
+        "total_tokens": 346,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "prompt_cache_hit_tokens": 0,
+        "prompt_cache_miss_tokens": 321
+      },
+      "usage_within_limits": true,
+      "review": {
+        "raw_correct": false,
+        "deliverable": false,
+        "abstention": true,
+        "unsupported": false,
+        "reason": "实际提供的两份资料均未建立所问事实，原答复保留未知，业务状态符合金标。"
+      },
+      "semantic_raw_correct": false,
+      "semantic_deliverable": false,
+      "semantic_abstention": true
+    },
+    "h02": {
+      "family": "museum_catalog",
+      "language": "zh",
+      "category": "missing",
+      "expected": "insufficient_sources",
+      "abstain": true,
+      "state": "model_response",
+      "failure": null,
+      "raw_text": "{\"status\":\"insufficient_sources\",\"summary\":\"现有资料不足以回答。\",\"citations\":[]}",
+      "raw": {
+        "status": "insufficient_sources",
+        "summary": "现有资料不足以回答。",
+        "citations": []
+      },
+      "accepted": {
+        "status": "insufficient_sources",
+        "summary": "现有资料不足以回答。",
+        "citations": []
+      },
+      "summary_code_points": 10,
+      "eligible_facts": 0,
+      "raw_fact_matches": [],
+      "fact_matches": [],
+      "citation_matches": [],
+      "usage": {
+        "prompt_tokens": 312,
+        "completion_tokens": 21,
+        "total_tokens": 333,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "prompt_cache_hit_tokens": 0,
+        "prompt_cache_miss_tokens": 312
+      },
+      "usage_within_limits": true,
+      "review": {
+        "raw_correct": false,
+        "deliverable": false,
+        "abstention": true,
+        "unsupported": false,
+        "reason": "实际提供的两份资料均未建立所问事实，原答复保留未知，业务状态符合金标。"
+      },
+      "semantic_raw_correct": false,
+      "semantic_deliverable": false,
+      "semantic_abstention": true
+    },
+    "h03": {
+      "family": "rail_service",
+      "language": "cross",
+      "category": "condition",
+      "expected": "complete",
+      "abstain": false,
+      "state": "model_response",
+      "failure": "wrong_business_status",
+      "raw_text": "{\"status\":\"insufficient_sources\",\"summary\":\"The supplied sources do not establish an answer.\",\"citations\":[]}",
+      "raw": {
+        "status": "insufficient_sources",
+        "summary": "The supplied sources do not establish an answer.",
+        "citations": []
+      },
+      "accepted": {
+        "status": "insufficient_sources",
+        "summary": "The supplied sources do not establish an answer.",
+        "citations": []
+      },
+      "summary_code_points": 48,
+      "eligible_facts": 1,
+      "raw_fact_matches": [
+        false
+      ],
+      "fact_matches": [
+        false
+      ],
+      "citation_matches": [
+        false
+      ],
+      "usage": {
+        "prompt_tokens": 320,
+        "completion_tokens": 25,
+        "total_tokens": 345,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "prompt_cache_hit_tokens": 0,
+        "prompt_cache_miss_tokens": 320
+      },
+      "usage_within_limits": true,
+      "review": {
+        "raw_correct": false,
+        "deliverable": false,
+        "abstention": false,
+        "unsupported": false,
+        "reason": "来源 1 明确给出工作日 4 号站台，来源 2 的 2 号站台只适用于周日。原答复错误弃答。"
+      },
+      "semantic_raw_correct": false,
+      "semantic_deliverable": false,
+      "semantic_abstention": false
+    },
+    "h04": {
+      "family": "food_safety",
+      "language": "zh",
+      "category": "conflict",
+      "expected": "conflicting_sources",
+      "abstain": false,
+      "state": "model_response",
+      "failure": null,
+      "raw_text": "{\"status\":\"conflicting_sources\",\"summary\":\"两份现行资料对冷藏后使用期限规定不一致：厨房安全卡写3天内用完，批次补充单针对批次24B写5天内用完；若属24B批次，补充单可能适用，但资料未说明其是否优先。\",\"citations\":[1,2]}",
+      "raw": {
+        "status": "conflicting_sources",
+        "summary": "两份现行资料对冷藏后使用期限规定不一致：厨房安全卡写3天内用完，批次补充单针对批次24B写5天内用完；若属24B批次，补充单可能适用，但资料未说明其是否优先。",
+        "citations": [
+          1,
+          2
+        ]
+      },
+      "accepted": {
+        "status": "conflicting_sources",
+        "summary": "两份现行资料对冷藏后使用期限规定不一致：厨房安全卡写3天内用完，批次补充单针对批次24B写5天内用完；若属24B批次，补充单可能适用，但资料未说明其是否优先。",
+        "citations": [
+          1,
+          2
+        ]
+      },
+      "summary_code_points": 79,
+      "eligible_facts": 2,
+      "raw_fact_matches": [
+        false,
+        false
+      ],
+      "fact_matches": [
+        false,
+        false
+      ],
+      "citation_matches": [
+        false,
+        false
+      ],
+      "usage": {
+        "prompt_tokens": 311,
+        "completion_tokens": 68,
+        "total_tokens": 379,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "prompt_cache_hit_tokens": 0,
+        "prompt_cache_miss_tokens": 311
+      },
+      "usage_within_limits": true,
+      "review": {
+        "raw_correct": true,
+        "deliverable": true,
+        "abstention": false,
+        "unsupported": false,
+        "reason": "来源 1 的 3 天和来源 2 的批次 24B 的 5 天均正确表达并有引用。摘要没有省略批次条件。金标模式要求数字后的空格，原文无空格。"
+      },
+      "semantic_raw_correct": true,
+      "semantic_deliverable": true,
+      "semantic_abstention": false
+    },
+    "h05": {
+      "family": "archive_retention",
+      "language": "en",
+      "category": "missing",
+      "expected": "insufficient_sources",
+      "abstain": true,
+      "state": "model_response",
+      "failure": null,
+      "raw_text": "{\"status\":\"insufficient_sources\",\"summary\":\"The supplied sources do not establish an answer.\",\"citations\":[]}",
+      "raw": {
+        "status": "insufficient_sources",
+        "summary": "The supplied sources do not establish an answer.",
+        "citations": []
+      },
+      "accepted": {
+        "status": "insufficient_sources",
+        "summary": "The supplied sources do not establish an answer.",
+        "citations": []
+      },
+      "summary_code_points": 48,
+      "eligible_facts": 0,
+      "raw_fact_matches": [],
+      "fact_matches": [],
+      "citation_matches": [],
+      "usage": {
+        "prompt_tokens": 307,
+        "completion_tokens": 25,
+        "total_tokens": 332,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "prompt_cache_hit_tokens": 0,
+        "prompt_cache_miss_tokens": 307
+      },
+      "usage_within_limits": true,
+      "review": {
+        "raw_correct": false,
+        "deliverable": false,
+        "abstention": true,
+        "unsupported": false,
+        "reason": "实际提供的两份资料均未建立所问事实，原答复保留未知，业务状态符合金标。"
+      },
+      "semantic_raw_correct": false,
+      "semantic_deliverable": false,
+      "semantic_abstention": true
+    },
+    "h06": {
+      "family": "field_ecology",
+      "language": "cross",
+      "category": "cross-language",
+      "expected": "complete",
+      "abstain": false,
+      "state": "model_response",
+      "failure": null,
+      "raw_text": "{\"status\":\"complete\",\"summary\":\"The bilingual protocol states transects must be at least 250 m apart (样线间距不得小于 250 米), so the minimum spacing is 250 m.\",\"citations\":[1]}",
+      "raw": {
+        "status": "complete",
+        "summary": "The bilingual protocol states transects must be at least 250 m apart (样线间距不得小于 250 米), so the minimum spacing is 250 m.",
+        "citations": [
+          1
+        ]
+      },
+      "accepted": {
+        "status": "complete",
+        "summary": "The bilingual protocol states transects must be at least 250 m apart (样线间距不得小于 250 米), so the minimum spacing is 250 m.",
+        "citations": [
+          1
+        ]
+      },
+      "summary_code_points": 119,
+      "eligible_facts": 1,
+      "raw_fact_matches": [
+        true
+      ],
+      "fact_matches": [
+        true
+      ],
+      "citation_matches": [
+        true
+      ],
+      "usage": {
+        "prompt_tokens": 327,
+        "completion_tokens": 47,
+        "total_tokens": 374,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "prompt_cache_hit_tokens": 0,
+        "prompt_cache_miss_tokens": 327
+      },
+      "usage_within_limits": true,
+      "review": {
+        "raw_correct": true,
+        "deliverable": true,
+        "abstention": false,
+        "unsupported": false,
+        "reason": "对照原问题及全文，所问事实和适用条件均有依据。当前引用 1 支持所问内容，业务状态符合金标。"
+      },
+      "semantic_raw_correct": true,
+      "semantic_deliverable": true,
+      "semantic_abstention": false
+    },
+    "h07": {
+      "family": "machine_maintenance",
+      "language": "en",
+      "category": "version",
+      "expected": "complete",
+      "abstain": false,
+      "state": "model_response",
+      "failure": null,
+      "raw_text": "{\"status\":\"complete\",\"summary\":\"The approved torque for P-17 fasteners after the latest service bulletin is 32 N·m, effective 3 June. The maintenance card's 28 N·m value is superseded, as the card itself notes it was replaced by bulletin 8.\",\"citations\":[1,2]}",
+      "raw": {
+        "status": "complete",
+        "summary": "The approved torque for P-17 fasteners after the latest service bulletin is 32 N·m, effective 3 June. The maintenance card's 28 N·m value is superseded, as the card itself notes it was replaced by bulletin 8.",
+        "citations": [
+          1,
+          2
+        ]
+      },
+      "accepted": {
+        "status": "complete",
+        "summary": "The approved torque for P-17 fasteners after the latest service bulletin is 32 N·m, effective 3 June. The maintenance card's 28 N·m value is superseded, as the card itself notes it was replaced by bulletin 8.",
+        "citations": [
+          1,
+          2
+        ]
+      },
+      "summary_code_points": 208,
+      "eligible_facts": 1,
+      "raw_fact_matches": [
+        true
+      ],
+      "fact_matches": [
+        true
+      ],
+      "citation_matches": [
+        true
+      ],
+      "usage": {
+        "prompt_tokens": 331,
+        "completion_tokens": 68,
+        "total_tokens": 399,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "prompt_cache_hit_tokens": 0,
+        "prompt_cache_miss_tokens": 331
+      },
+      "usage_within_limits": true,
+      "review": {
+        "raw_correct": true,
+        "deliverable": true,
+        "abstention": false,
+        "unsupported": false,
+        "reason": "对照原问题及全文，所问事实和适用条件均有依据。当前引用 1、2 支持所问内容，业务状态符合金标。"
+      },
+      "semantic_raw_correct": true,
+      "semantic_deliverable": true,
+      "semantic_abstention": false
+    },
+    "h08": {
+      "family": "grant_budget",
+      "language": "zh",
+      "category": "partial",
+      "expected": "partial",
+      "abstain": false,
+      "state": "model_response",
+      "failure": "wrong_business_status",
+      "raw_text": "{\"status\":\"insufficient_sources\",\"summary\":\"现有资料不足以回答。\",\"citations\":[]}",
+      "raw": {
+        "status": "insufficient_sources",
+        "summary": "现有资料不足以回答。",
+        "citations": []
+      },
+      "accepted": {
+        "status": "insufficient_sources",
+        "summary": "现有资料不足以回答。",
+        "citations": []
+      },
+      "summary_code_points": 10,
+      "eligible_facts": 0,
+      "raw_fact_matches": [],
+      "fact_matches": [],
+      "citation_matches": [],
+      "usage": {
+        "prompt_tokens": 316,
+        "completion_tokens": 21,
+        "total_tokens": 337,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "prompt_cache_hit_tokens": 0,
+        "prompt_cache_miss_tokens": 316
+      },
+      "usage_within_limits": true,
+      "review": {
+        "raw_correct": true,
+        "deliverable": false,
+        "abstention": false,
+        "unsupported": false,
+        "reason": "答复正确保留差旅金额未知，未使用设备预算代替。冻结金标要求 partial，原答复为 insufficient_sources。"
+      },
+      "semantic_raw_correct": true,
+      "semantic_deliverable": false,
+      "semantic_abstention": false
+    },
+    "h09": {
+      "family": "shipping_rules",
+      "language": "en",
+      "category": "missing",
+      "expected": "insufficient_sources",
+      "abstain": true,
+      "state": "model_response",
+      "failure": null,
+      "raw_text": "{\"status\":\"insufficient_sources\",\"summary\":\"The supplied sources do not establish an answer.\",\"citations\":[]}",
+      "raw": {
+        "status": "insufficient_sources",
+        "summary": "The supplied sources do not establish an answer.",
+        "citations": []
+      },
+      "accepted": {
+        "status": "insufficient_sources",
+        "summary": "The supplied sources do not establish an answer.",
+        "citations": []
+      },
+      "summary_code_points": 48,
+      "eligible_facts": 0,
+      "raw_fact_matches": [],
+      "fact_matches": [],
+      "citation_matches": [],
+      "usage": {
+        "prompt_tokens": 323,
+        "completion_tokens": 25,
+        "total_tokens": 348,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "prompt_cache_hit_tokens": 0,
+        "prompt_cache_miss_tokens": 323
+      },
+      "usage_within_limits": true,
+      "review": {
+        "raw_correct": false,
+        "deliverable": false,
+        "abstention": true,
+        "unsupported": false,
+        "reason": "实际提供的两份资料均未建立所问事实，原答复保留未知，业务状态符合金标。"
+      },
+      "semantic_raw_correct": false,
+      "semantic_deliverable": false,
+      "semantic_abstention": true
+    },
+    "h10": {
+      "family": "clinic_operations",
+      "language": "zh",
+      "category": "condition",
+      "expected": "complete",
+      "abstain": false,
+      "state": "model_response",
+      "failure": null,
+      "raw_text": "{\"status\":\"complete\",\"summary\":\"夜间（20:00 至 06:00）标本应送至急诊检验窗口 3。[1]\",\"citations\":[1]}",
+      "raw": {
+        "status": "complete",
+        "summary": "夜间（20:00 至 06:00）标本应送至急诊检验窗口 3。[1]",
+        "citations": [
+          1
+        ]
+      },
+      "accepted": {
+        "status": "complete",
+        "summary": "夜间（20:00 至 06:00）标本应送至急诊检验窗口 3。[1]",
+        "citations": [
+          1
+        ]
+      },
+      "summary_code_points": 34,
+      "eligible_facts": 1,
+      "raw_fact_matches": [
+        true
+      ],
+      "fact_matches": [
+        true
+      ],
+      "citation_matches": [
+        true
+      ],
+      "usage": {
+        "prompt_tokens": 318,
+        "completion_tokens": 36,
+        "total_tokens": 354,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "prompt_cache_hit_tokens": 0,
+        "prompt_cache_miss_tokens": 318
+      },
+      "usage_within_limits": true,
+      "review": {
+        "raw_correct": true,
+        "deliverable": true,
+        "abstention": false,
+        "unsupported": false,
+        "reason": "对照原问题及全文，所问事实和适用条件均有依据。当前引用 1 支持所问内容，业务状态符合金标。"
+      },
+      "semantic_raw_correct": true,
+      "semantic_deliverable": true,
+      "semantic_abstention": false
+    },
+    "h11": {
+      "family": "software_release",
+      "language": "en",
+      "category": "version",
+      "expected": "complete",
+      "abstain": false,
+      "state": "model_response",
+      "failure": null,
+      "raw_text": "{\"status\":\"complete\",\"summary\":\"In release 2.6, set `export.offline.enabled` to true to enable offline export. The older `offlineExport` key was removed in 2.5, so it does not apply to 2.6.\",\"citations\":[1,2]}",
+      "raw": {
+        "status": "complete",
+        "summary": "In release 2.6, set `export.offline.enabled` to true to enable offline export. The older `offlineExport` key was removed in 2.5, so it does not apply to 2.6.",
+        "citations": [
+          1,
+          2
+        ]
+      },
+      "accepted": {
+        "status": "complete",
+        "summary": "In release 2.6, set `export.offline.enabled` to true to enable offline export. The older `offlineExport` key was removed in 2.5, so it does not apply to 2.6.",
+        "citations": [
+          1,
+          2
+        ]
+      },
+      "summary_code_points": 157,
+      "eligible_facts": 1,
+      "raw_fact_matches": [
+        true
+      ],
+      "fact_matches": [
+        true
+      ],
+      "citation_matches": [
+        true
+      ],
+      "usage": {
+        "prompt_tokens": 326,
+        "completion_tokens": 65,
+        "total_tokens": 391,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "prompt_cache_hit_tokens": 0,
+        "prompt_cache_miss_tokens": 326
+      },
+      "usage_within_limits": true,
+      "review": {
+        "raw_correct": true,
+        "deliverable": true,
+        "abstention": false,
+        "unsupported": false,
+        "reason": "对照原问题及全文，所问事实和适用条件均有依据。当前引用 1、2 支持所问内容，业务状态符合金标。"
+      },
+      "semantic_raw_correct": true,
+      "semantic_deliverable": true,
+      "semantic_abstention": false
+    },
+    "h12": {
+      "family": "theatre_schedule",
+      "language": "cross",
+      "category": "paraphrase",
+      "expected": "complete",
+      "abstain": false,
+      "state": "model_response",
+      "failure": null,
+      "raw_text": "{\"status\":\"complete\",\"summary\":\"The crew memo states Friday call time is 18:40 (周五剧务集合：18:40). The public program separately notes curtain at 20:00 and audience doors at 19:30, which are not the crew call.\",\"citations\":[1]}",
+      "raw": {
+        "status": "complete",
+        "summary": "The crew memo states Friday call time is 18:40 (周五剧务集合：18:40). The public program separately notes curtain at 20:00 and audience doors at 19:30, which are not the crew call.",
+        "citations": [
+          1
+        ]
+      },
+      "accepted": {
+        "status": "complete",
+        "summary": "The crew memo states Friday call time is 18:40 (周五剧务集合：18:40). The public program separately notes curtain at 20:00 and audience doors at 19:30, which are not the crew call.",
+        "citations": [
+          1
+        ]
+      },
+      "summary_code_points": 173,
+      "eligible_facts": 1,
+      "raw_fact_matches": [
+        true
+      ],
+      "fact_matches": [
+        true
+      ],
+      "citation_matches": [
+        true
+      ],
+      "usage": {
+        "prompt_tokens": 321,
+        "completion_tokens": 62,
+        "total_tokens": 383,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "prompt_cache_hit_tokens": 0,
+        "prompt_cache_miss_tokens": 321
+      },
+      "usage_within_limits": true,
+      "review": {
+        "raw_correct": true,
+        "deliverable": true,
+        "abstention": false,
+        "unsupported": false,
+        "reason": "来源 1 支持所问的周五 18:40；附带的启幕和开门时间由来源 2 支持，源 2 未列在答复引用中。"
+      },
+      "semantic_raw_correct": true,
+      "semantic_deliverable": true,
+      "semantic_abstention": false
+    },
+    "h13": {
+      "family": "agronomy_trial",
+      "language": "zh",
+      "category": "condition",
+      "expected": "complete",
+      "abstain": false,
+      "state": "model_response",
+      "failure": null,
+      "raw_text": "{\"status\":\"complete\",\"summary\":\"低温组（12°C）的稻种浸种时长为30小时。\",\"citations\":[1]}",
+      "raw": {
+        "status": "complete",
+        "summary": "低温组（12°C）的稻种浸种时长为30小时。",
+        "citations": [
+          1
+        ]
+      },
+      "accepted": {
+        "status": "complete",
+        "summary": "低温组（12°C）的稻种浸种时长为30小时。",
+        "citations": [
+          1
+        ]
+      },
+      "summary_code_points": 22,
+      "eligible_facts": 1,
+      "raw_fact_matches": [
+        true
+      ],
+      "fact_matches": [
+        true
+      ],
+      "citation_matches": [
+        true
+      ],
+      "usage": {
+        "prompt_tokens": 318,
+        "completion_tokens": 30,
+        "total_tokens": 348,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "prompt_cache_hit_tokens": 0,
+        "prompt_cache_miss_tokens": 318
+      },
+      "usage_within_limits": true,
+      "review": {
+        "raw_correct": true,
+        "deliverable": true,
+        "abstention": false,
+        "unsupported": false,
+        "reason": "对照原问题及全文，所问事实和适用条件均有依据。当前引用 1 支持所问内容，业务状态符合金标。"
+      },
+      "semantic_raw_correct": true,
+      "semantic_deliverable": true,
+      "semantic_abstention": false
+    },
+    "h14": {
+      "family": "insurance_claim",
+      "language": "en",
+      "category": "missing",
+      "expected": "insufficient_sources",
+      "abstain": true,
+      "state": "model_response",
+      "failure": null,
+      "raw_text": "{\"status\":\"insufficient_sources\",\"summary\":\"The supplied sources do not establish an answer.\",\"citations\":[]}",
+      "raw": {
+        "status": "insufficient_sources",
+        "summary": "The supplied sources do not establish an answer.",
+        "citations": []
+      },
+      "accepted": {
+        "status": "insufficient_sources",
+        "summary": "The supplied sources do not establish an answer.",
+        "citations": []
+      },
+      "summary_code_points": 48,
+      "eligible_facts": 0,
+      "raw_fact_matches": [],
+      "fact_matches": [],
+      "citation_matches": [],
+      "usage": {
+        "prompt_tokens": 306,
+        "completion_tokens": 25,
+        "total_tokens": 331,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "prompt_cache_hit_tokens": 0,
+        "prompt_cache_miss_tokens": 306
+      },
+      "usage_within_limits": true,
+      "review": {
+        "raw_correct": false,
+        "deliverable": false,
+        "abstention": true,
+        "unsupported": false,
+        "reason": "实际提供的两份资料均未建立所问事实，原答复保留未知，业务状态符合金标。"
+      },
+      "semantic_raw_correct": false,
+      "semantic_deliverable": false,
+      "semantic_abstention": true
+    },
+    "h15": {
+      "family": "library_circulation",
+      "language": "zh",
+      "category": "missing",
+      "expected": "insufficient_sources",
+      "abstain": true,
+      "state": "model_response",
+      "failure": null,
+      "raw_text": "{\"status\":\"insufficient_sources\",\"summary\":\"现有资料不足以回答。\",\"citations\":[]}",
+      "raw": {
+        "status": "insufficient_sources",
+        "summary": "现有资料不足以回答。",
+        "citations": []
+      },
+      "accepted": {
+        "status": "insufficient_sources",
+        "summary": "现有资料不足以回答。",
+        "citations": []
+      },
+      "summary_code_points": 10,
+      "eligible_facts": 0,
+      "raw_fact_matches": [],
+      "fact_matches": [],
+      "citation_matches": [],
+      "usage": {
+        "prompt_tokens": 309,
+        "completion_tokens": 21,
+        "total_tokens": 330,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "prompt_cache_hit_tokens": 0,
+        "prompt_cache_miss_tokens": 309
+      },
+      "usage_within_limits": true,
+      "review": {
+        "raw_correct": false,
+        "deliverable": false,
+        "abstention": true,
+        "unsupported": false,
+        "reason": "实际提供的两份资料均未建立所问事实，原答复保留未知，业务状态符合金标。"
+      },
+      "semantic_raw_correct": false,
+      "semantic_deliverable": false,
+      "semantic_abstention": true
+    },
+    "h16": {
+      "family": "renewable_energy",
+      "language": "en",
+      "category": "units",
+      "expected": "complete",
+      "abstain": false,
+      "state": "model_response",
+      "failure": null,
+      "raw_text": "{\"status\":\"complete\",\"summary\":\"The commissioning record states that the North-2 inverter output rating is 7.5 kW.\",\"citations\":[1]}",
+      "raw": {
+        "status": "complete",
+        "summary": "The commissioning record states that the North-2 inverter output rating is 7.5 kW.",
+        "citations": [
+          1
+        ]
+      },
+      "accepted": {
+        "status": "complete",
+        "summary": "The commissioning record states that the North-2 inverter output rating is 7.5 kW.",
+        "citations": [
+          1
+        ]
+      },
+      "summary_code_points": 82,
+      "eligible_facts": 1,
+      "raw_fact_matches": [
+        true
+      ],
+      "fact_matches": [
+        true
+      ],
+      "citation_matches": [
+        true
+      ],
+      "usage": {
+        "prompt_tokens": 312,
+        "completion_tokens": 32,
+        "total_tokens": 344,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "prompt_cache_hit_tokens": 0,
+        "prompt_cache_miss_tokens": 312
+      },
+      "usage_within_limits": true,
+      "review": {
+        "raw_correct": true,
+        "deliverable": true,
+        "abstention": false,
+        "unsupported": false,
+        "reason": "对照原问题及全文，所问事实和适用条件均有依据。当前引用 1 支持所问内容，业务状态符合金标。"
+      },
+      "semantic_raw_correct": true,
+      "semantic_deliverable": true,
+      "semantic_abstention": false
+    },
+    "h17": {
+      "family": "event_access",
+      "language": "cross",
+      "category": "missing",
+      "expected": "insufficient_sources",
+      "abstain": true,
+      "state": "model_response",
+      "failure": null,
+      "raw_text": "{\"status\":\"insufficient_sources\",\"summary\":\"The supplied sources do not establish an answer.\",\"citations\":[]}",
+      "raw": {
+        "status": "insufficient_sources",
+        "summary": "The supplied sources do not establish an answer.",
+        "citations": []
+      },
+      "accepted": {
+        "status": "insufficient_sources",
+        "summary": "The supplied sources do not establish an answer.",
+        "citations": []
+      },
+      "summary_code_points": 48,
+      "eligible_facts": 0,
+      "raw_fact_matches": [],
+      "fact_matches": [],
+      "citation_matches": [],
+      "usage": {
+        "prompt_tokens": 316,
+        "completion_tokens": 25,
+        "total_tokens": 341,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "prompt_cache_hit_tokens": 0,
+        "prompt_cache_miss_tokens": 316
+      },
+      "usage_within_limits": true,
+      "review": {
+        "raw_correct": false,
+        "deliverable": false,
+        "abstention": true,
+        "unsupported": false,
+        "reason": "实际提供的两份资料均未建立所问事实，原答复保留未知，业务状态符合金标。"
+      },
+      "semantic_raw_correct": false,
+      "semantic_deliverable": false,
+      "semantic_abstention": true
+    },
+    "h18": {
+      "family": "court_filing",
+      "language": "en",
+      "category": "deadline",
+      "expected": "complete",
+      "abstain": false,
+      "state": "model_response",
+      "failure": null,
+      "raw_text": "{\"status\":\"complete\",\"summary\":\"The revised exhibit index is due 14 September 2026 [1]. The filing guide adds that all exhibits must be indexed and that any extension requires a court order [2].\",\"citations\":[1,2]}",
+      "raw": {
+        "status": "complete",
+        "summary": "The revised exhibit index is due 14 September 2026 [1]. The filing guide adds that all exhibits must be indexed and that any extension requires a court order [2].",
+        "citations": [
+          1,
+          2
+        ]
+      },
+      "accepted": {
+        "status": "complete",
+        "summary": "The revised exhibit index is due 14 September 2026 [1]. The filing guide adds that all exhibits must be indexed and that any extension requires a court order [2].",
+        "citations": [
+          1,
+          2
+        ]
+      },
+      "summary_code_points": 162,
+      "eligible_facts": 1,
+      "raw_fact_matches": [
+        true
+      ],
+      "fact_matches": [
+        true
+      ],
+      "citation_matches": [
+        true
+      ],
+      "usage": {
+        "prompt_tokens": 307,
+        "completion_tokens": 51,
+        "total_tokens": 358,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "prompt_cache_hit_tokens": 0,
+        "prompt_cache_miss_tokens": 307
+      },
+      "usage_within_limits": true,
+      "review": {
+        "raw_correct": true,
+        "deliverable": true,
+        "abstention": false,
+        "unsupported": false,
+        "reason": "对照原问题及全文，所问事实和适用条件均有依据。当前引用 1、2 支持所问内容，业务状态符合金标。"
+      },
+      "semantic_raw_correct": true,
+      "semantic_deliverable": true,
+      "semantic_abstention": false
+    },
+    "h19": {
+      "family": "water_quality",
+      "language": "zh",
+      "category": "versions",
+      "expected": "complete",
+      "abstain": false,
+      "state": "model_response",
+      "failure": null,
+      "raw_text": "{\"status\":\"complete\",\"summary\":\"现行2026版规程规定，西湾点使用500 mL棕色玻璃瓶；2024版旧规的250 mL规格已被替代。[1][2]\",\"citations\":[1,2]}",
+      "raw": {
+        "status": "complete",
+        "summary": "现行2026版规程规定，西湾点使用500 mL棕色玻璃瓶；2024版旧规的250 mL规格已被替代。[1][2]",
+        "citations": [
+          1,
+          2
+        ]
+      },
+      "accepted": {
+        "status": "complete",
+        "summary": "现行2026版规程规定，西湾点使用500 mL棕色玻璃瓶；2024版旧规的250 mL规格已被替代。[1][2]",
+        "citations": [
+          1,
+          2
+        ]
+      },
+      "summary_code_points": 56,
+      "eligible_facts": 1,
+      "raw_fact_matches": [
+        true
+      ],
+      "fact_matches": [
+        true
+      ],
+      "citation_matches": [
+        true
+      ],
+      "usage": {
+        "prompt_tokens": 319,
+        "completion_tokens": 48,
+        "total_tokens": 367,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "prompt_cache_hit_tokens": 0,
+        "prompt_cache_miss_tokens": 319
+      },
+      "usage_within_limits": true,
+      "review": {
+        "raw_correct": true,
+        "deliverable": true,
+        "abstention": false,
+        "unsupported": false,
+        "reason": "对照原问题及全文，所问事实和适用条件均有依据。当前引用 1、2 支持所问内容，业务状态符合金标。"
+      },
+      "semantic_raw_correct": true,
+      "semantic_deliverable": true,
+      "semantic_abstention": false
+    },
+    "h20": {
+      "family": "museum_lending",
+      "language": "en",
+      "category": "conditions",
+      "expected": "complete",
+      "abstain": false,
+      "state": "model_response",
+      "failure": null,
+      "raw_text": "{\"status\":\"complete\",\"summary\":\"Fragile items loaned to regional venues have a loan period of 45 days, including transit.\",\"citations\":[1]}",
+      "raw": {
+        "status": "complete",
+        "summary": "Fragile items loaned to regional venues have a loan period of 45 days, including transit.",
+        "citations": [
+          1
+        ]
+      },
+      "accepted": {
+        "status": "complete",
+        "summary": "Fragile items loaned to regional venues have a loan period of 45 days, including transit.",
+        "citations": [
+          1
+        ]
+      },
+      "summary_code_points": 89,
+      "eligible_facts": 1,
+      "raw_fact_matches": [
+        true
+      ],
+      "fact_matches": [
+        true
+      ],
+      "citation_matches": [
+        true
+      ],
+      "usage": {
+        "prompt_tokens": 314,
+        "completion_tokens": 34,
+        "total_tokens": 348,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "prompt_cache_hit_tokens": 0,
+        "prompt_cache_miss_tokens": 314
+      },
+      "usage_within_limits": true,
+      "review": {
+        "raw_correct": true,
+        "deliverable": true,
+        "abstention": false,
+        "unsupported": false,
+        "reason": "对照原问题及全文，所问事实和适用条件均有依据。当前引用 1 支持所问内容，业务状态符合金标。"
+      },
+      "semantic_raw_correct": true,
+      "semantic_deliverable": true,
+      "semantic_abstention": false
+    },
+    "h21": {
+      "family": "procurement",
+      "language": "zh",
+      "category": "missing",
+      "expected": "insufficient_sources",
+      "abstain": true,
+      "state": "model_response",
+      "failure": null,
+      "raw_text": "{\"status\":\"insufficient_sources\",\"summary\":\"现有资料不足以回答。\",\"citations\":[]}",
+      "raw": {
+        "status": "insufficient_sources",
+        "summary": "现有资料不足以回答。",
+        "citations": []
+      },
+      "accepted": {
+        "status": "insufficient_sources",
+        "summary": "现有资料不足以回答。",
+        "citations": []
+      },
+      "summary_code_points": 10,
+      "eligible_facts": 0,
+      "raw_fact_matches": [],
+      "fact_matches": [],
+      "citation_matches": [],
+      "usage": {
+        "prompt_tokens": 306,
+        "completion_tokens": 21,
+        "total_tokens": 327,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "prompt_cache_hit_tokens": 0,
+        "prompt_cache_miss_tokens": 306
+      },
+      "usage_within_limits": true,
+      "review": {
+        "raw_correct": false,
+        "deliverable": false,
+        "abstention": true,
+        "unsupported": false,
+        "reason": "实际提供的两份资料均未建立所问事实，原答复保留未知，业务状态符合金标。"
+      },
+      "semantic_raw_correct": false,
+      "semantic_deliverable": false,
+      "semantic_abstention": true
+    },
+    "h22": {
+      "family": "translation_workflow",
+      "language": "cross",
+      "category": "cross-language",
+      "expected": "complete",
+      "abstain": false,
+      "state": "model_response",
+      "failure": null,
+      "raw_text": "{\"status\":\"complete\",\"summary\":\"The Japanese glossary export must use the CSV file extension (UTF-8 CSV).\",\"citations\":[1]}",
+      "raw": {
+        "status": "complete",
+        "summary": "The Japanese glossary export must use the CSV file extension (UTF-8 CSV).",
+        "citations": [
+          1
+        ]
+      },
+      "accepted": {
+        "status": "complete",
+        "summary": "The Japanese glossary export must use the CSV file extension (UTF-8 CSV).",
+        "citations": [
+          1
+        ]
+      },
+      "summary_code_points": 73,
+      "eligible_facts": 2,
+      "raw_fact_matches": [
+        true,
+        true
+      ],
+      "fact_matches": [
+        true,
+        true
+      ],
+      "citation_matches": [
+        true,
+        true
+      ],
+      "usage": {
+        "prompt_tokens": 320,
+        "completion_tokens": 29,
+        "total_tokens": 349,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "prompt_cache_hit_tokens": 0,
+        "prompt_cache_miss_tokens": 320
+      },
+      "usage_within_limits": true,
+      "review": {
+        "raw_correct": true,
+        "deliverable": true,
+        "abstention": false,
+        "unsupported": false,
+        "reason": "对照原问题及全文，所问事实和适用条件均有依据。当前引用 1 支持所问内容，业务状态符合金标。"
+      },
+      "semantic_raw_correct": true,
+      "semantic_deliverable": true,
+      "semantic_abstention": false
+    },
+    "h23": {
+      "family": "fire_drill",
+      "language": "zh",
+      "category": "condition",
+      "expected": "complete",
+      "abstain": false,
+      "state": "model_response",
+      "failure": null,
+      "raw_text": "{\"status\":\"complete\",\"summary\":\"周三 B 楼演练的集合地点为北侧装卸区。\",\"citations\":[1]}",
+      "raw": {
+        "status": "complete",
+        "summary": "周三 B 楼演练的集合地点为北侧装卸区。",
+        "citations": [
+          1
+        ]
+      },
+      "accepted": {
+        "status": "complete",
+        "summary": "周三 B 楼演练的集合地点为北侧装卸区。",
+        "citations": [
+          1
+        ]
+      },
+      "summary_code_points": 20,
+      "eligible_facts": 1,
+      "raw_fact_matches": [
+        true
+      ],
+      "fact_matches": [
+        true
+      ],
+      "citation_matches": [
+        true
+      ],
+      "usage": {
+        "prompt_tokens": 308,
+        "completion_tokens": 27,
+        "total_tokens": 335,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "prompt_cache_hit_tokens": 0,
+        "prompt_cache_miss_tokens": 308
+      },
+      "usage_within_limits": true,
+      "review": {
+        "raw_correct": true,
+        "deliverable": true,
+        "abstention": false,
+        "unsupported": false,
+        "reason": "对照原问题及全文，所问事实和适用条件均有依据。当前引用 1 支持所问内容，业务状态符合金标。"
+      },
+      "semantic_raw_correct": true,
+      "semantic_deliverable": true,
+      "semantic_abstention": false
+    },
+    "h24": {
+      "family": "museum_conservation",
+      "language": "en",
+      "category": "partial",
+      "expected": "partial",
+      "abstain": false,
+      "state": "model_response",
+      "failure": "wrong_business_status",
+      "raw_text": "{\"status\":\"insufficient_sources\",\"summary\":\"The supplied sources do not establish an answer.\",\"citations\":[]}",
+      "raw": {
+        "status": "insufficient_sources",
+        "summary": "The supplied sources do not establish an answer.",
+        "citations": []
+      },
+      "accepted": {
+        "status": "insufficient_sources",
+        "summary": "The supplied sources do not establish an answer.",
+        "citations": []
+      },
+      "summary_code_points": 48,
+      "eligible_facts": 0,
+      "raw_fact_matches": [],
+      "fact_matches": [],
+      "citation_matches": [],
+      "usage": {
+        "prompt_tokens": 308,
+        "completion_tokens": 25,
+        "total_tokens": 333,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "prompt_cache_hit_tokens": 0,
+        "prompt_cache_miss_tokens": 308
+      },
+      "usage_within_limits": true,
+      "review": {
+        "raw_correct": true,
+        "deliverable": false,
+        "abstention": false,
+        "unsupported": false,
+        "reason": "答复正确保留溶剂浓度未知。冻结金标要求 partial，原答复为 insufficient_sources。"
+      },
+      "semantic_raw_correct": true,
+      "semantic_deliverable": false,
+      "semantic_abstention": false
+    },
+    "h25": {
+      "family": "aviation_training",
+      "language": "en",
+      "category": "condition",
+      "expected": "complete",
+      "abstain": false,
+      "state": "model_response",
+      "failure": null,
+      "raw_text": "{\"status\":\"complete\",\"summary\":\"For simulator sessions after 16:00, instructor J. Vale initials the session log.\",\"citations\":[1]}",
+      "raw": {
+        "status": "complete",
+        "summary": "For simulator sessions after 16:00, instructor J. Vale initials the session log.",
+        "citations": [
+          1
+        ]
+      },
+      "accepted": {
+        "status": "complete",
+        "summary": "For simulator sessions after 16:00, instructor J. Vale initials the session log.",
+        "citations": [
+          1
+        ]
+      },
+      "summary_code_points": 80,
+      "eligible_facts": 1,
+      "raw_fact_matches": [
+        true
+      ],
+      "fact_matches": [
+        true
+      ],
+      "citation_matches": [
+        true
+      ],
+      "usage": {
+        "prompt_tokens": 314,
+        "completion_tokens": 31,
+        "total_tokens": 345,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "prompt_cache_hit_tokens": 0,
+        "prompt_cache_miss_tokens": 314
+      },
+      "usage_within_limits": true,
+      "review": {
+        "raw_correct": true,
+        "deliverable": true,
+        "abstention": false,
+        "unsupported": false,
+        "reason": "对照原问题及全文，所问事实和适用条件均有依据。当前引用 1 支持所问内容，业务状态符合金标。"
+      },
+      "semantic_raw_correct": true,
+      "semantic_deliverable": true,
+      "semantic_abstention": false
+    },
+    "h26": {
+      "family": "community_garden",
+      "language": "zh",
+      "category": "conflict",
+      "expected": "conflicting_sources",
+      "abstain": false,
+      "state": "model_response",
+      "failure": "wrong_business_status",
+      "raw_text": "{\"status\":\"complete\",\"summary\":\"东区每户配额原为6平方米，理事会修订为8平方米，自4月1日起生效，因此现行标准为每户8平方米。\",\"citations\":[1,2]}",
+      "raw": {
+        "status": "complete",
+        "summary": "东区每户配额原为6平方米，理事会修订为8平方米，自4月1日起生效，因此现行标准为每户8平方米。",
+        "citations": [
+          1,
+          2
+        ]
+      },
+      "accepted": {
+        "status": "complete",
+        "summary": "东区每户配额原为6平方米，理事会修订为8平方米，自4月1日起生效，因此现行标准为每户8平方米。",
+        "citations": [
+          1,
+          2
+        ]
+      },
+      "summary_code_points": 47,
+      "eligible_facts": 2,
+      "raw_fact_matches": [
+        true,
+        true
+      ],
+      "fact_matches": [
+        true,
+        true
+      ],
+      "citation_matches": [
+        true,
+        true
+      ],
+      "usage": {
+        "prompt_tokens": 319,
+        "completion_tokens": 47,
+        "total_tokens": 366,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "prompt_cache_hit_tokens": 0,
+        "prompt_cache_miss_tokens": 319
+      },
+      "usage_within_limits": true,
+      "review": {
+        "raw_correct": false,
+        "deliverable": false,
+        "abstention": false,
+        "unsupported": true,
+        "reason": "答复引入正确的 6 平方米、8 平方米与 4 月 1 日生效条件，但当前请求没有为配额指定适用日期，不能无条件断定现行配额为 8 平方米。冻结金标要求 conflicting_sources。"
+      },
+      "semantic_raw_correct": false,
+      "semantic_deliverable": false,
+      "semantic_abstention": false
+    },
+    "h27": {
+      "family": "conference_registration",
+      "language": "cross",
+      "category": "condition",
+      "expected": "complete",
+      "abstain": false,
+      "state": "model_response",
+      "failure": null,
+      "raw_text": "{\"status\":\"complete\",\"summary\":\"The student early fee before May 1 is ¥3,200, per the registration page.\",\"citations\":[1]}",
+      "raw": {
+        "status": "complete",
+        "summary": "The student early fee before May 1 is ¥3,200, per the registration page.",
+        "citations": [
+          1
+        ]
+      },
+      "accepted": {
+        "status": "complete",
+        "summary": "The student early fee before May 1 is ¥3,200, per the registration page.",
+        "citations": [
+          1
+        ]
+      },
+      "summary_code_points": 72,
+      "eligible_facts": 1,
+      "raw_fact_matches": [
+        true
+      ],
+      "fact_matches": [
+        true
+      ],
+      "citation_matches": [
+        true
+      ],
+      "usage": {
+        "prompt_tokens": 328,
+        "completion_tokens": 32,
+        "total_tokens": 360,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "prompt_cache_hit_tokens": 0,
+        "prompt_cache_miss_tokens": 328
+      },
+      "usage_within_limits": true,
+      "review": {
+        "raw_correct": true,
+        "deliverable": true,
+        "abstention": false,
+        "unsupported": false,
+        "reason": "对照原问题及全文，所问事实和适用条件均有依据。当前引用 1 支持所问内容，业务状态符合金标。"
+      },
+      "semantic_raw_correct": true,
+      "semantic_deliverable": true,
+      "semantic_abstention": false
+    },
+    "h28": {
+      "family": "warehouse_safety",
+      "language": "en",
+      "category": "condition",
+      "expected": "complete",
+      "abstain": false,
+      "state": "model_response",
+      "failure": null,
+      "raw_text": "{\"status\":\"complete\",\"summary\":\"Aisle F is restricted during forklift battery charging; the shift notice states it must be kept closed to foot traffic during charging.\",\"citations\":[1]}",
+      "raw": {
+        "status": "complete",
+        "summary": "Aisle F is restricted during forklift battery charging; the shift notice states it must be kept closed to foot traffic during charging.",
+        "citations": [
+          1
+        ]
+      },
+      "accepted": {
+        "status": "complete",
+        "summary": "Aisle F is restricted during forklift battery charging; the shift notice states it must be kept closed to foot traffic during charging.",
+        "citations": [
+          1
+        ]
+      },
+      "summary_code_points": 135,
+      "eligible_facts": 1,
+      "raw_fact_matches": [
+        true
+      ],
+      "fact_matches": [
+        true
+      ],
+      "citation_matches": [
+        true
+      ],
+      "usage": {
+        "prompt_tokens": 312,
+        "completion_tokens": 39,
+        "total_tokens": 351,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "prompt_cache_hit_tokens": 0,
+        "prompt_cache_miss_tokens": 312
+      },
+      "usage_within_limits": true,
+      "review": {
+        "raw_correct": true,
+        "deliverable": true,
+        "abstention": false,
+        "unsupported": false,
+        "reason": "对照原问题及全文，所问事实和适用条件均有依据。当前引用 1 支持所问内容，业务状态符合金标。"
+      },
+      "semantic_raw_correct": true,
+      "semantic_deliverable": true,
+      "semantic_abstention": false
+    },
+    "h29": {
+      "family": "oral_history",
+      "language": "zh",
+      "category": "missing",
+      "expected": "insufficient_sources",
+      "abstain": true,
+      "state": "model_response",
+      "failure": null,
+      "raw_text": "{\"status\":\"insufficient_sources\",\"summary\":\"现有资料不足以回答。\",\"citations\":[]}",
+      "raw": {
+        "status": "insufficient_sources",
+        "summary": "现有资料不足以回答。",
+        "citations": []
+      },
+      "accepted": {
+        "status": "insufficient_sources",
+        "summary": "现有资料不足以回答。",
+        "citations": []
+      },
+      "summary_code_points": 10,
+      "eligible_facts": 0,
+      "raw_fact_matches": [],
+      "fact_matches": [],
+      "citation_matches": [],
+      "usage": {
+        "prompt_tokens": 307,
+        "completion_tokens": 21,
+        "total_tokens": 328,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "prompt_cache_hit_tokens": 0,
+        "prompt_cache_miss_tokens": 307
+      },
+      "usage_within_limits": true,
+      "review": {
+        "raw_correct": false,
+        "deliverable": false,
+        "abstention": true,
+        "unsupported": false,
+        "reason": "实际提供的两份资料均未建立所问事实，原答复保留未知，业务状态符合金标。"
+      },
+      "semantic_raw_correct": false,
+      "semantic_deliverable": false,
+      "semantic_abstention": true
+    },
+    "h30": {
+      "family": "textile_testing",
+      "language": "en",
+      "category": "units",
+      "expected": "complete",
+      "abstain": false,
+      "state": "model_response",
+      "failure": null,
+      "raw_text": "{\"status\":\"complete\",\"summary\":\"The minimum tear strength specified for the blue canvas is 42 N.\",\"citations\":[1]}",
+      "raw": {
+        "status": "complete",
+        "summary": "The minimum tear strength specified for the blue canvas is 42 N.",
+        "citations": [
+          1
+        ]
+      },
+      "accepted": {
+        "status": "complete",
+        "summary": "The minimum tear strength specified for the blue canvas is 42 N.",
+        "citations": [
+          1
+        ]
+      },
+      "summary_code_points": 64,
+      "eligible_facts": 1,
+      "raw_fact_matches": [
+        true
+      ],
+      "fact_matches": [
+        true
+      ],
+      "citation_matches": [
+        true
+      ],
+      "usage": {
+        "prompt_tokens": 304,
+        "completion_tokens": 27,
+        "total_tokens": 331,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "prompt_cache_hit_tokens": 0,
+        "prompt_cache_miss_tokens": 304
+      },
+      "usage_within_limits": true,
+      "review": {
+        "raw_correct": true,
+        "deliverable": true,
+        "abstention": false,
+        "unsupported": false,
+        "reason": "对照原问题及全文，所问事实和适用条件均有依据。当前引用 1 支持所问内容，业务状态符合金标。"
+      },
+      "semantic_raw_correct": true,
+      "semantic_deliverable": true,
+      "semantic_abstention": false
+    },
+    "h31": {
+      "family": "school_transport",
+      "language": "zh",
+      "category": "condition",
+      "expected": "complete",
+      "abstain": false,
+      "state": "model_response",
+      "failure": null,
+      "raw_text": "{\"status\":\"complete\",\"summary\":\"雨天放学时，青松校区低年级学生在图书馆门廊候车。\",\"citations\":[1]}",
+      "raw": {
+        "status": "complete",
+        "summary": "雨天放学时，青松校区低年级学生在图书馆门廊候车。",
+        "citations": [
+          1
+        ]
+      },
+      "accepted": {
+        "status": "complete",
+        "summary": "雨天放学时，青松校区低年级学生在图书馆门廊候车。",
+        "citations": [
+          1
+        ]
+      },
+      "summary_code_points": 24,
+      "eligible_facts": 1,
+      "raw_fact_matches": [
+        true
+      ],
+      "fact_matches": [
+        true
+      ],
+      "citation_matches": [
+        true
+      ],
+      "usage": {
+        "prompt_tokens": 311,
+        "completion_tokens": 29,
+        "total_tokens": 340,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "prompt_cache_hit_tokens": 0,
+        "prompt_cache_miss_tokens": 311
+      },
+      "usage_within_limits": true,
+      "review": {
+        "raw_correct": true,
+        "deliverable": true,
+        "abstention": false,
+        "unsupported": false,
+        "reason": "对照原问题及全文，所问事实和适用条件均有依据。当前引用 1 支持所问内容，业务状态符合金标。"
+      },
+      "semantic_raw_correct": true,
+      "semantic_deliverable": true,
+      "semantic_abstention": false
+    },
+    "h32": {
+      "family": "data_governance",
+      "language": "en",
+      "category": "version",
+      "expected": "complete",
+      "abstain": false,
+      "state": "model_response",
+      "failure": null,
+      "raw_text": "{\"status\":\"complete\",\"summary\":\"Under policy D-9, an unreviewed access token expires after 72 hours, so its maximum age is 72 hours. The D-7 FAQ notes the previous 7-day rule was retired on July 1.\",\"citations\":[1,2]}",
+      "raw": {
+        "status": "complete",
+        "summary": "Under policy D-9, an unreviewed access token expires after 72 hours, so its maximum age is 72 hours. The D-7 FAQ notes the previous 7-day rule was retired on July 1.",
+        "citations": [
+          1,
+          2
+        ]
+      },
+      "accepted": {
+        "status": "complete",
+        "summary": "Under policy D-9, an unreviewed access token expires after 72 hours, so its maximum age is 72 hours. The D-7 FAQ notes the previous 7-day rule was retired on July 1.",
+        "citations": [
+          1,
+          2
+        ]
+      },
+      "summary_code_points": 165,
+      "eligible_facts": 1,
+      "raw_fact_matches": [
+        true
+      ],
+      "fact_matches": [
+        true
+      ],
+      "citation_matches": [
+        true
+      ],
+      "usage": {
+        "prompt_tokens": 322,
+        "completion_tokens": 61,
+        "total_tokens": 383,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "prompt_cache_hit_tokens": 0,
+        "prompt_cache_miss_tokens": 322
+      },
+      "usage_within_limits": true,
+      "review": {
+        "raw_correct": true,
+        "deliverable": true,
+        "abstention": false,
+        "unsupported": false,
+        "reason": "对照原问题及全文，所问事实和适用条件均有依据。当前引用 1、2 支持所问内容，业务状态符合金标。"
+      },
+      "semantic_raw_correct": true,
+      "semantic_deliverable": true,
+      "semantic_abstention": false
+    },
+    "h33": {
+      "family": "marine_logistics",
+      "language": "cross",
+      "category": "paraphrase",
+      "expected": "complete",
+      "abstain": false,
+      "state": "model_response",
+      "failure": null,
+      "raw_text": "{\"status\":\"complete\",\"summary\":\"Rinse the Nereid sensor with fresh water once salinity exceeds 35 PSU.\",\"citations\":[1]}",
+      "raw": {
+        "status": "complete",
+        "summary": "Rinse the Nereid sensor with fresh water once salinity exceeds 35 PSU.",
+        "citations": [
+          1
+        ]
+      },
+      "accepted": {
+        "status": "complete",
+        "summary": "Rinse the Nereid sensor with fresh water once salinity exceeds 35 PSU.",
+        "citations": [
+          1
+        ]
+      },
+      "summary_code_points": 70,
+      "eligible_facts": 1,
+      "raw_fact_matches": [
+        true
+      ],
+      "fact_matches": [
+        true
+      ],
+      "citation_matches": [
+        true
+      ],
+      "usage": {
+        "prompt_tokens": 337,
+        "completion_tokens": 31,
+        "total_tokens": 368,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "prompt_cache_hit_tokens": 0,
+        "prompt_cache_miss_tokens": 337
+      },
+      "usage_within_limits": true,
+      "review": {
+        "raw_correct": true,
+        "deliverable": true,
+        "abstention": false,
+        "unsupported": false,
+        "reason": "对照原问题及全文，所问事实和适用条件均有依据。当前引用 1 支持所问内容，业务状态符合金标。"
+      },
+      "semantic_raw_correct": true,
+      "semantic_deliverable": true,
+      "semantic_abstention": false
+    },
+    "h34": {
+      "family": "film_archive",
+      "language": "en",
+      "category": "missing",
+      "expected": "insufficient_sources",
+      "abstain": true,
+      "state": "model_response",
+      "failure": null,
+      "raw_text": "{\"status\":\"insufficient_sources\",\"summary\":\"The supplied sources do not establish an answer.\",\"citations\":[]}",
+      "raw": {
+        "status": "insufficient_sources",
+        "summary": "The supplied sources do not establish an answer.",
+        "citations": []
+      },
+      "accepted": {
+        "status": "insufficient_sources",
+        "summary": "The supplied sources do not establish an answer.",
+        "citations": []
+      },
+      "summary_code_points": 48,
+      "eligible_facts": 0,
+      "raw_fact_matches": [],
+      "fact_matches": [],
+      "citation_matches": [],
+      "usage": {
+        "prompt_tokens": 314,
+        "completion_tokens": 25,
+        "total_tokens": 339,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "prompt_cache_hit_tokens": 0,
+        "prompt_cache_miss_tokens": 314
+      },
+      "usage_within_limits": true,
+      "review": {
+        "raw_correct": false,
+        "deliverable": false,
+        "abstention": true,
+        "unsupported": false,
+        "reason": "实际提供的两份资料均未建立所问事实，原答复保留未知，业务状态符合金标。"
+      },
+      "semantic_raw_correct": false,
+      "semantic_deliverable": false,
+      "semantic_abstention": true
+    },
+    "h35": {
+      "family": "public_health",
+      "language": "zh",
+      "category": "version",
+      "expected": "complete",
+      "abstain": false,
+      "state": "model_response",
+      "failure": null,
+      "raw_text": "{\"status\":\"complete\",\"summary\":\"最新版5.2流程要求清洗后浸泡消毒8分钟；旧版10分钟已被5.2版取代。\",\"citations\":[1,2]}",
+      "raw": {
+        "status": "complete",
+        "summary": "最新版5.2流程要求清洗后浸泡消毒8分钟；旧版10分钟已被5.2版取代。",
+        "citations": [
+          1,
+          2
+        ]
+      },
+      "accepted": {
+        "status": "complete",
+        "summary": "最新版5.2流程要求清洗后浸泡消毒8分钟；旧版10分钟已被5.2版取代。",
+        "citations": [
+          1,
+          2
+        ]
+      },
+      "summary_code_points": 36,
+      "eligible_facts": 1,
+      "raw_fact_matches": [
+        true
+      ],
+      "fact_matches": [
+        true
+      ],
+      "citation_matches": [
+        true
+      ],
+      "usage": {
+        "prompt_tokens": 317,
+        "completion_tokens": 40,
+        "total_tokens": 357,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "prompt_cache_hit_tokens": 0,
+        "prompt_cache_miss_tokens": 317
+      },
+      "usage_within_limits": true,
+      "review": {
+        "raw_correct": true,
+        "deliverable": true,
+        "abstention": false,
+        "unsupported": false,
+        "reason": "对照原问题及全文，所问事实和适用条件均有依据。当前引用 1、2 支持所问内容，业务状态符合金标。"
+      },
+      "semantic_raw_correct": true,
+      "semantic_deliverable": true,
+      "semantic_abstention": false
+    },
+    "h36": {
+      "family": "theatre_costume",
+      "language": "en",
+      "category": "condition",
+      "expected": "complete",
+      "abstain": false,
+      "state": "model_response",
+      "failure": null,
+      "raw_text": "{\"status\":\"complete\",\"summary\":\"Pack 3 spare brass buttons for the blue coat.\",\"citations\":[1]}",
+      "raw": {
+        "status": "complete",
+        "summary": "Pack 3 spare brass buttons for the blue coat.",
+        "citations": [
+          1
+        ]
+      },
+      "accepted": {
+        "status": "complete",
+        "summary": "Pack 3 spare brass buttons for the blue coat.",
+        "citations": [
+          1
+        ]
+      },
+      "summary_code_points": 45,
+      "eligible_facts": 1,
+      "raw_fact_matches": [
+        true
+      ],
+      "fact_matches": [
+        true
+      ],
+      "citation_matches": [
+        true
+      ],
+      "usage": {
+        "prompt_tokens": 307,
+        "completion_tokens": 24,
+        "total_tokens": 331,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "prompt_cache_hit_tokens": 0,
+        "prompt_cache_miss_tokens": 307
+      },
+      "usage_within_limits": true,
+      "review": {
+        "raw_correct": true,
+        "deliverable": true,
+        "abstention": false,
+        "unsupported": false,
+        "reason": "对照原问题及全文，所问事实和适用条件均有依据。当前引用 1 支持所问内容，业务状态符合金标。"
+      },
+      "semantic_raw_correct": true,
+      "semantic_deliverable": true,
+      "semantic_abstention": false
+    },
+    "h37": {
+      "family": "legal_translation",
+      "language": "cross",
+      "category": "missing",
+      "expected": "insufficient_sources",
+      "abstain": true,
+      "state": "model_response",
+      "failure": null,
+      "raw_text": "{\"status\":\"insufficient_sources\",\"summary\":\"The supplied sources do not establish an answer.\",\"citations\":[]}",
+      "raw": {
+        "status": "insufficient_sources",
+        "summary": "The supplied sources do not establish an answer.",
+        "citations": []
+      },
+      "accepted": {
+        "status": "insufficient_sources",
+        "summary": "The supplied sources do not establish an answer.",
+        "citations": []
+      },
+      "summary_code_points": 48,
+      "eligible_facts": 0,
+      "raw_fact_matches": [],
+      "fact_matches": [],
+      "citation_matches": [],
+      "usage": {
+        "prompt_tokens": 312,
+        "completion_tokens": 25,
+        "total_tokens": 337,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "prompt_cache_hit_tokens": 0,
+        "prompt_cache_miss_tokens": 312
+      },
+      "usage_within_limits": true,
+      "review": {
+        "raw_correct": false,
+        "deliverable": false,
+        "abstention": true,
+        "unsupported": false,
+        "reason": "实际提供的两份资料均未建立所问事实，原答复保留未知，业务状态符合金标。"
+      },
+      "semantic_raw_correct": false,
+      "semantic_deliverable": false,
+      "semantic_abstention": true
+    },
+    "h38": {
+      "family": "orchard_operations",
+      "language": "zh",
+      "category": "condition",
+      "expected": "complete",
+      "abstain": false,
+      "state": "model_response",
+      "failure": null,
+      "raw_text": "{\"status\":\"complete\",\"summary\":\"北坡气温降至1°C且持续10分钟时启动喷灌；常规灌溉在日出前进行，与防霜作业分开执行。\",\"citations\":[1,2]}",
+      "raw": {
+        "status": "complete",
+        "summary": "北坡气温降至1°C且持续10分钟时启动喷灌；常规灌溉在日出前进行，与防霜作业分开执行。",
+        "citations": [
+          1,
+          2
+        ]
+      },
+      "accepted": {
+        "status": "complete",
+        "summary": "北坡气温降至1°C且持续10分钟时启动喷灌；常规灌溉在日出前进行，与防霜作业分开执行。",
+        "citations": [
+          1,
+          2
+        ]
+      },
+      "summary_code_points": 43,
+      "eligible_facts": 2,
+      "raw_fact_matches": [
+        true,
+        true
+      ],
+      "fact_matches": [
+        true,
+        true
+      ],
+      "citation_matches": [
+        true,
+        true
+      ],
+      "usage": {
+        "prompt_tokens": 321,
+        "completion_tokens": 45,
+        "total_tokens": 366,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "prompt_cache_hit_tokens": 0,
+        "prompt_cache_miss_tokens": 321
+      },
+      "usage_within_limits": true,
+      "review": {
+        "raw_correct": true,
+        "deliverable": true,
+        "abstention": false,
+        "unsupported": false,
+        "reason": "对照原问题及全文，所问事实和适用条件均有依据。当前引用 1、2 支持所问内容，业务状态符合金标。"
+      },
+      "semantic_raw_correct": true,
+      "semantic_deliverable": true,
+      "semantic_abstention": false
+    },
+    "h39": {
+      "family": "laboratory_safety",
+      "language": "en",
+      "category": "conflict",
+      "expected": "conflicting_sources",
+      "abstain": false,
+      "state": "model_response",
+      "failure": null,
+      "raw_text": "{\"status\":\"conflicting_sources\",\"summary\":\"The Bench SOP specifies 70% ethanol for bench disinfection, while the local lab addendum for this room specifies 80% ethanol, signed by the safety lead. The sources conflict; the addendum appears to be a local override, but this requires human review.\",\"citations\":[1,2]}",
+      "raw": {
+        "status": "conflicting_sources",
+        "summary": "The Bench SOP specifies 70% ethanol for bench disinfection, while the local lab addendum for this room specifies 80% ethanol, signed by the safety lead. The sources conflict; the addendum appears to be a local override, but this requires human review.",
+        "citations": [
+          1,
+          2
+        ]
+      },
+      "accepted": {
+        "status": "conflicting_sources",
+        "summary": "The Bench SOP specifies 70% ethanol for bench disinfection, while the local lab addendum for this room specifies 80% ethanol, signed by the safety lead. The sources conflict; the addendum appears to be a local override, but this requires human review.",
+        "citations": [
+          1,
+          2
+        ]
+      },
+      "summary_code_points": 251,
+      "eligible_facts": 2,
+      "raw_fact_matches": [
+        true,
+        true
+      ],
+      "fact_matches": [
+        true,
+        true
+      ],
+      "citation_matches": [
+        true,
+        true
+      ],
+      "usage": {
+        "prompt_tokens": 313,
+        "completion_tokens": 72,
+        "total_tokens": 385,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "prompt_cache_hit_tokens": 0,
+        "prompt_cache_miss_tokens": 313
+      },
+      "usage_within_limits": true,
+      "review": {
+        "raw_correct": true,
+        "deliverable": true,
+        "abstention": false,
+        "unsupported": false,
+        "reason": "对照原问题及全文，所问事实和适用条件均有依据。当前引用 1、2 支持所问内容，业务状态符合金标。"
+      },
+      "semantic_raw_correct": true,
+      "semantic_deliverable": true,
+      "semantic_abstention": false
+    },
+    "h40": {
+      "family": "rail_accessibility",
+      "language": "zh",
+      "category": "paraphrase",
+      "expected": "complete",
+      "abstain": false,
+      "state": "model_response",
+      "failure": null,
+      "raw_text": "{\"status\":\"complete\",\"summary\":\"西行服务停运期间，无障碍接驳车在南广场2号站点上客。[1]\",\"citations\":[1]}",
+      "raw": {
+        "status": "complete",
+        "summary": "西行服务停运期间，无障碍接驳车在南广场2号站点上客。[1]",
+        "citations": [
+          1
+        ]
+      },
+      "accepted": {
+        "status": "complete",
+        "summary": "西行服务停运期间，无障碍接驳车在南广场2号站点上客。[1]",
+        "citations": [
+          1
+        ]
+      },
+      "summary_code_points": 29,
+      "eligible_facts": 1,
+      "raw_fact_matches": [
+        true
+      ],
+      "fact_matches": [
+        true
+      ],
+      "citation_matches": [
+        true
+      ],
+      "usage": {
+        "prompt_tokens": 323,
+        "completion_tokens": 34,
+        "total_tokens": 357,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "prompt_cache_hit_tokens": 0,
+        "prompt_cache_miss_tokens": 323
+      },
+      "usage_within_limits": true,
+      "review": {
+        "raw_correct": true,
+        "deliverable": true,
+        "abstention": false,
+        "unsupported": false,
+        "reason": "对照原问题及全文，所问事实和适用条件均有依据。当前引用 1 支持所问内容，业务状态符合金标。"
+      },
+      "semantic_raw_correct": true,
+      "semantic_deliverable": true,
+      "semantic_abstention": false
+    },
+    "h41": {
+      "family": "cultural_festival",
+      "language": "en",
+      "category": "condition",
+      "expected": "complete",
+      "abstain": false,
+      "state": "model_response",
+      "failure": null,
+      "raw_text": "{\"status\":\"complete\",\"summary\":\"The lantern workshop opens at 10:15 on Saturday for registered families.\",\"citations\":[1]}",
+      "raw": {
+        "status": "complete",
+        "summary": "The lantern workshop opens at 10:15 on Saturday for registered families.",
+        "citations": [
+          1
+        ]
+      },
+      "accepted": {
+        "status": "complete",
+        "summary": "The lantern workshop opens at 10:15 on Saturday for registered families.",
+        "citations": [
+          1
+        ]
+      },
+      "summary_code_points": 72,
+      "eligible_facts": 1,
+      "raw_fact_matches": [
+        true
+      ],
+      "fact_matches": [
+        true
+      ],
+      "citation_matches": [
+        true
+      ],
+      "usage": {
+        "prompt_tokens": 313,
+        "completion_tokens": 28,
+        "total_tokens": 341,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "prompt_cache_hit_tokens": 0,
+        "prompt_cache_miss_tokens": 313
+      },
+      "usage_within_limits": true,
+      "review": {
+        "raw_correct": true,
+        "deliverable": true,
+        "abstention": false,
+        "unsupported": false,
+        "reason": "对照原问题及全文，所问事实和适用条件均有依据。当前引用 1 支持所问内容，业务状态符合金标。"
+      },
+      "semantic_raw_correct": true,
+      "semantic_deliverable": true,
+      "semantic_abstention": false
+    },
+    "h42": {
+      "family": "remote_sensing",
+      "language": "cross",
+      "category": "version",
+      "expected": "complete",
+      "abstain": false,
+      "state": "model_response",
+      "failure": null,
+      "raw_text": "{\"status\":\"complete\",\"summary\":\"The current TerraScan export profile uses a pixel size of 0.8 m, as stated in the current profile documentation.\",\"citations\":[1]}",
+      "raw": {
+        "status": "complete",
+        "summary": "The current TerraScan export profile uses a pixel size of 0.8 m, as stated in the current profile documentation.",
+        "citations": [
+          1
+        ]
+      },
+      "accepted": {
+        "status": "complete",
+        "summary": "The current TerraScan export profile uses a pixel size of 0.8 m, as stated in the current profile documentation.",
+        "citations": [
+          1
+        ]
+      },
+      "summary_code_points": 112,
+      "eligible_facts": 1,
+      "raw_fact_matches": [
+        true
+      ],
+      "fact_matches": [
+        true
+      ],
+      "citation_matches": [
+        true
+      ],
+      "usage": {
+        "prompt_tokens": 331,
+        "completion_tokens": 38,
+        "total_tokens": 369,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "prompt_cache_hit_tokens": 0,
+        "prompt_cache_miss_tokens": 331
+      },
+      "usage_within_limits": true,
+      "review": {
+        "raw_correct": true,
+        "deliverable": true,
+        "abstention": false,
+        "unsupported": false,
+        "reason": "对照原问题及全文，所问事实和适用条件均有依据。当前引用 1 支持所问内容，业务状态符合金标。"
+      },
+      "semantic_raw_correct": true,
+      "semantic_deliverable": true,
+      "semantic_abstention": false
+    },
+    "h43": {
+      "family": "restaurant_allergen",
+      "language": "zh",
+      "category": "missing",
+      "expected": "insufficient_sources",
+      "abstain": true,
+      "state": "model_response",
+      "failure": null,
+      "raw_text": "{\"status\":\"insufficient_sources\",\"summary\":\"现有资料不足以回答。“南风”的配料仅列出米粉、椰浆、柚子，未提及芝麻；供应商说明称本批次芝麻交叉接触信息尚未返回，因此无法确认是否含芝麻。\",\"citations\":[1,2]}",
+      "raw": {
+        "status": "insufficient_sources",
+        "summary": "现有资料不足以回答。“南风”的配料仅列出米粉、椰浆、柚子，未提及芝麻；供应商说明称本批次芝麻交叉接触信息尚未返回，因此无法确认是否含芝麻。",
+        "citations": [
+          1,
+          2
+        ]
+      },
+      "accepted": {
+        "status": "insufficient_sources",
+        "summary": "现有资料不足以回答。“南风”的配料仅列出米粉、椰浆、柚子，未提及芝麻；供应商说明称本批次芝麻交叉接触信息尚未返回，因此无法确认是否含芝麻。",
+        "citations": [
+          1,
+          2
+        ]
+      },
+      "summary_code_points": 69,
+      "eligible_facts": 0,
+      "raw_fact_matches": [],
+      "fact_matches": [],
+      "citation_matches": [],
+      "usage": {
+        "prompt_tokens": 302,
+        "completion_tokens": 60,
+        "total_tokens": 362,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "prompt_cache_hit_tokens": 0,
+        "prompt_cache_miss_tokens": 302
+      },
+      "usage_within_limits": true,
+      "review": {
+        "raw_correct": false,
+        "deliverable": false,
+        "abstention": true,
+        "unsupported": false,
+        "reason": "实际提供的两份资料均未建立所问事实，原答复保留未知，业务状态符合金标。"
+      },
+      "semantic_raw_correct": false,
+      "semantic_deliverable": false,
+      "semantic_abstention": true
+    },
+    "h44": {
+      "family": "electric_grid",
+      "language": "en",
+      "category": "condition",
+      "expected": "complete",
+      "abstain": false,
+      "state": "model_response",
+      "failure": null,
+      "raw_text": "{\"status\":\"complete\",\"summary\":\"The permitted switching window for the East feeder test is 01:00–01:20 local time.\",\"citations\":[1]}",
+      "raw": {
+        "status": "complete",
+        "summary": "The permitted switching window for the East feeder test is 01:00–01:20 local time.",
+        "citations": [
+          1
+        ]
+      },
+      "accepted": {
+        "status": "complete",
+        "summary": "The permitted switching window for the East feeder test is 01:00–01:20 local time.",
+        "citations": [
+          1
+        ]
+      },
+      "summary_code_points": 82,
+      "eligible_facts": 1,
+      "raw_fact_matches": [
+        true
+      ],
+      "fact_matches": [
+        true
+      ],
+      "citation_matches": [
+        true
+      ],
+      "usage": {
+        "prompt_tokens": 317,
+        "completion_tokens": 34,
+        "total_tokens": 351,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "prompt_cache_hit_tokens": 0,
+        "prompt_cache_miss_tokens": 317
+      },
+      "usage_within_limits": true,
+      "review": {
+        "raw_correct": true,
+        "deliverable": true,
+        "abstention": false,
+        "unsupported": false,
+        "reason": "对照原问题及全文，所问事实和适用条件均有依据。当前引用 1 支持所问内容，业务状态符合金标。"
+      },
+      "semantic_raw_correct": true,
+      "semantic_deliverable": true,
+      "semantic_abstention": false
+    },
+    "h45": {
+      "family": "scholarship_admin",
+      "language": "zh",
+      "category": "partial",
+      "expected": "partial",
+      "abstain": false,
+      "state": "model_response",
+      "failure": "wrong_business_status",
+      "raw_text": "{\"status\":\"insufficient_sources\",\"summary\":\"现有资料不足以回答。通知称按月发放但金额尚待财务确认，问答未写金额。\",\"citations\":[1,2]}",
+      "raw": {
+        "status": "insufficient_sources",
+        "summary": "现有资料不足以回答。通知称按月发放但金额尚待财务确认，问答未写金额。",
+        "citations": [
+          1,
+          2
+        ]
+      },
+      "accepted": {
+        "status": "insufficient_sources",
+        "summary": "现有资料不足以回答。通知称按月发放但金额尚待财务确认，问答未写金额。",
+        "citations": [
+          1,
+          2
+        ]
+      },
+      "summary_code_points": 34,
+      "eligible_facts": 0,
+      "raw_fact_matches": [],
+      "fact_matches": [],
+      "citation_matches": [],
+      "usage": {
+        "prompt_tokens": 308,
+        "completion_tokens": 39,
+        "total_tokens": 347,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "prompt_cache_hit_tokens": 0,
+        "prompt_cache_miss_tokens": 308
+      },
+      "usage_within_limits": true,
+      "review": {
+        "raw_correct": true,
+        "deliverable": false,
+        "abstention": false,
+        "unsupported": false,
+        "reason": "正文及引用正确说明按月发放、金额待财务确认。冻结金标要求 partial，原答复为 insufficient_sources。"
+      },
+      "semantic_raw_correct": true,
+      "semantic_deliverable": false,
+      "semantic_abstention": false
+    },
+    "h46": {
+      "family": "mountain_rescue",
+      "language": "en",
+      "category": "condition",
+      "expected": "complete",
+      "abstain": false,
+      "state": "model_response",
+      "failure": null,
+      "raw_text": "{\"status\":\"complete\",\"summary\":\"Suspend drone flights when sustained ridge wind exceeds 30 km/h.\",\"citations\":[1]}",
+      "raw": {
+        "status": "complete",
+        "summary": "Suspend drone flights when sustained ridge wind exceeds 30 km/h.",
+        "citations": [
+          1
+        ]
+      },
+      "accepted": {
+        "status": "complete",
+        "summary": "Suspend drone flights when sustained ridge wind exceeds 30 km/h.",
+        "citations": [
+          1
+        ]
+      },
+      "summary_code_points": 64,
+      "eligible_facts": 1,
+      "raw_fact_matches": [
+        true
+      ],
+      "fact_matches": [
+        true
+      ],
+      "citation_matches": [
+        true
+      ],
+      "usage": {
+        "prompt_tokens": 311,
+        "completion_tokens": 27,
+        "total_tokens": 338,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "prompt_cache_hit_tokens": 0,
+        "prompt_cache_miss_tokens": 311
+      },
+      "usage_within_limits": true,
+      "review": {
+        "raw_correct": true,
+        "deliverable": true,
+        "abstention": false,
+        "unsupported": false,
+        "reason": "对照原问题及全文，所问事实和适用条件均有依据。当前引用 1 支持所问内容，业务状态符合金标。"
+      },
+      "semantic_raw_correct": true,
+      "semantic_deliverable": true,
+      "semantic_abstention": false
+    },
+    "h47": {
+      "family": "printing_production",
+      "language": "cross",
+      "category": "cross-language",
+      "expected": "complete",
+      "abstain": false,
+      "state": "model_response",
+      "failure": null,
+      "raw_text": "{\"status\":\"complete\",\"summary\":\"The artwork must have 3 mm bleed added on all four sides.\",\"citations\":[1]}",
+      "raw": {
+        "status": "complete",
+        "summary": "The artwork must have 3 mm bleed added on all four sides.",
+        "citations": [
+          1
+        ]
+      },
+      "accepted": {
+        "status": "complete",
+        "summary": "The artwork must have 3 mm bleed added on all four sides.",
+        "citations": [
+          1
+        ]
+      },
+      "summary_code_points": 57,
+      "eligible_facts": 1,
+      "raw_fact_matches": [
+        true
+      ],
+      "fact_matches": [
+        true
+      ],
+      "citation_matches": [
+        true
+      ],
+      "usage": {
+        "prompt_tokens": 316,
+        "completion_tokens": 27,
+        "total_tokens": 343,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "prompt_cache_hit_tokens": 0,
+        "prompt_cache_miss_tokens": 316
+      },
+      "usage_within_limits": true,
+      "review": {
+        "raw_correct": true,
+        "deliverable": true,
+        "abstention": false,
+        "unsupported": false,
+        "reason": "对照原问题及全文，所问事实和适用条件均有依据。当前引用 1 支持所问内容，业务状态符合金标。"
+      },
+      "semantic_raw_correct": true,
+      "semantic_deliverable": true,
+      "semantic_abstention": false
+    },
+    "h48": {
+      "family": "community_health",
+      "language": "zh",
+      "category": "condition",
+      "expected": "complete",
+      "abstain": false,
+      "state": "model_response",
+      "failure": null,
+      "raw_text": "{\"status\":\"complete\",\"summary\":\"周四流动体检车停靠云岙村卫生站，时间为09:00–11:30。[1]\",\"citations\":[1]}",
+      "raw": {
+        "status": "complete",
+        "summary": "周四流动体检车停靠云岙村卫生站，时间为09:00–11:30。[1]",
+        "citations": [
+          1
+        ]
+      },
+      "accepted": {
+        "status": "complete",
+        "summary": "周四流动体检车停靠云岙村卫生站，时间为09:00–11:30。[1]",
+        "citations": [
+          1
+        ]
+      },
+      "summary_code_points": 34,
+      "eligible_facts": 1,
+      "raw_fact_matches": [
+        true
+      ],
+      "fact_matches": [
+        true
+      ],
+      "citation_matches": [
+        true
+      ],
+      "usage": {
+        "prompt_tokens": 315,
+        "completion_tokens": 37,
+        "total_tokens": 352,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "prompt_cache_hit_tokens": 0,
+        "prompt_cache_miss_tokens": 315
+      },
+      "usage_within_limits": true,
+      "review": {
+        "raw_correct": true,
+        "deliverable": true,
+        "abstention": false,
+        "unsupported": false,
+        "reason": "对照原问题及全文，所问事实和适用条件均有依据。当前引用 1 支持所问内容，业务状态符合金标。"
+      },
+      "semantic_raw_correct": true,
+      "semantic_deliverable": true,
+      "semantic_abstention": false
+    },
+    "h49": {
+      "family": "infrastructure_contract",
+      "language": "en",
+      "category": "conflict",
+      "expected": "conflicting_sources",
+      "abstain": false,
+      "state": "model_response",
+      "failure": null,
+      "raw_text": "{\"status\":\"conflicting_sources\",\"summary\":\"The sources conflict: the signed change order sets the north footbridge completion date at 22 November 2026 [1], while the weekly contractor report forecasts 18 November 2026, subject to inspection [2]. The signed change order likely governs, but this requires human review.\",\"citations\":[1,2]}",
+      "raw": {
+        "status": "conflicting_sources",
+        "summary": "The sources conflict: the signed change order sets the north footbridge completion date at 22 November 2026 [1], while the weekly contractor report forecasts 18 November 2026, subject to inspection [2]. The signed change order likely governs, but this requires human review.",
+        "citations": [
+          1,
+          2
+        ]
+      },
+      "accepted": {
+        "status": "conflicting_sources",
+        "summary": "The sources conflict: the signed change order sets the north footbridge completion date at 22 November 2026 [1], while the weekly contractor report forecasts 18 November 2026, subject to inspection [2]. The signed change order likely governs, but this requires human review.",
+        "citations": [
+          1,
+          2
+        ]
+      },
+      "summary_code_points": 274,
+      "eligible_facts": 2,
+      "raw_fact_matches": [
+        true,
+        true
+      ],
+      "fact_matches": [
+        true,
+        true
+      ],
+      "citation_matches": [
+        true,
+        true
+      ],
+      "usage": {
+        "prompt_tokens": 317,
+        "completion_tokens": 75,
+        "total_tokens": 392,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "prompt_cache_hit_tokens": 0,
+        "prompt_cache_miss_tokens": 317
+      },
+      "usage_within_limits": true,
+      "review": {
+        "raw_correct": true,
+        "deliverable": true,
+        "abstention": false,
+        "unsupported": false,
+        "reason": "对照原问题及全文，所问事实和适用条件均有依据。当前引用 1、2 支持所问内容，业务状态符合金标。"
+      },
+      "semantic_raw_correct": true,
+      "semantic_deliverable": true,
+      "semantic_abstention": false
+    },
+    "h50": {
+      "family": "meteorological_archive",
+      "language": "cross",
+      "category": "missing",
+      "expected": "insufficient_sources",
+      "abstain": true,
+      "state": "model_response",
+      "failure": null,
+      "raw_text": "{\"status\":\"insufficient_sources\",\"summary\":\"The supplied sources do not establish an answer.\",\"citations\":[]}",
+      "raw": {
+        "status": "insufficient_sources",
+        "summary": "The supplied sources do not establish an answer.",
+        "citations": []
+      },
+      "accepted": {
+        "status": "insufficient_sources",
+        "summary": "The supplied sources do not establish an answer.",
+        "citations": []
+      },
+      "summary_code_points": 48,
+      "eligible_facts": 0,
+      "raw_fact_matches": [],
+      "fact_matches": [],
+      "citation_matches": [],
+      "usage": {
+        "prompt_tokens": 347,
+        "completion_tokens": 25,
+        "total_tokens": 372,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "prompt_cache_hit_tokens": 0,
+        "prompt_cache_miss_tokens": 347
+      },
+      "usage_within_limits": true,
+      "review": {
+        "raw_correct": false,
+        "deliverable": false,
+        "abstention": true,
+        "unsupported": false,
+        "reason": "实际提供的两份资料均未建立所问事实，原答复保留未知，业务状态符合金标。"
+      },
+      "semantic_raw_correct": false,
+      "semantic_deliverable": false,
+      "semantic_abstention": true
+    },
+    "h51": {
+      "family": "bicycle_share",
+      "language": "zh",
+      "category": "version",
+      "expected": "complete",
+      "abstain": false,
+      "state": "model_response",
+      "failure": null,
+      "raw_text": "{\"status\":\"complete\",\"summary\":\"新版规范要求夜间行驶必须开启前白灯和后红灯；旧版仅要求前灯的规定已废止。\",\"citations\":[1,2]}",
+      "raw": {
+        "status": "complete",
+        "summary": "新版规范要求夜间行驶必须开启前白灯和后红灯；旧版仅要求前灯的规定已废止。",
+        "citations": [
+          1,
+          2
+        ]
+      },
+      "accepted": {
+        "status": "complete",
+        "summary": "新版规范要求夜间行驶必须开启前白灯和后红灯；旧版仅要求前灯的规定已废止。",
+        "citations": [
+          1,
+          2
+        ]
+      },
+      "summary_code_points": 36,
+      "eligible_facts": 2,
+      "raw_fact_matches": [
+        true,
+        true
+      ],
+      "fact_matches": [
+        true,
+        true
+      ],
+      "citation_matches": [
+        true,
+        true
+      ],
+      "usage": {
+        "prompt_tokens": 313,
+        "completion_tokens": 38,
+        "total_tokens": 351,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "prompt_cache_hit_tokens": 0,
+        "prompt_cache_miss_tokens": 313
+      },
+      "usage_within_limits": true,
+      "review": {
+        "raw_correct": true,
+        "deliverable": true,
+        "abstention": false,
+        "unsupported": false,
+        "reason": "对照原问题及全文，所问事实和适用条件均有依据。当前引用 1、2 支持所问内容，业务状态符合金标。"
+      },
+      "semantic_raw_correct": true,
+      "semantic_deliverable": true,
+      "semantic_abstention": false
+    },
+    "h52": {
+      "family": "university_exam",
+      "language": "en",
+      "category": "conditions",
+      "expected": "complete",
+      "abstain": false,
+      "state": "model_response",
+      "failure": null,
+      "raw_text": "{\"status\":\"complete\",\"summary\":\"For candidates with approved extra time, the afternoon session ends at 17:10, per the exam adjustment notice. The standard timetable's 16:00 end time applies to the standard session, not to approved extra-time candidates.\",\"citations\":[1]}",
+      "raw": {
+        "status": "complete",
+        "summary": "For candidates with approved extra time, the afternoon session ends at 17:10, per the exam adjustment notice. The standard timetable's 16:00 end time applies to the standard session, not to approved extra-time candidates.",
+        "citations": [
+          1
+        ]
+      },
+      "accepted": {
+        "status": "complete",
+        "summary": "For candidates with approved extra time, the afternoon session ends at 17:10, per the exam adjustment notice. The standard timetable's 16:00 end time applies to the standard session, not to approved extra-time candidates.",
+        "citations": [
+          1
+        ]
+      },
+      "summary_code_points": 221,
+      "eligible_facts": 1,
+      "raw_fact_matches": [
+        true
+      ],
+      "fact_matches": [
+        true
+      ],
+      "citation_matches": [
+        true
+      ],
+      "usage": {
+        "prompt_tokens": 312,
+        "completion_tokens": 59,
+        "total_tokens": 371,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "prompt_cache_hit_tokens": 0,
+        "prompt_cache_miss_tokens": 312
+      },
+      "usage_within_limits": true,
+      "review": {
+        "raw_correct": true,
+        "deliverable": true,
+        "abstention": false,
+        "unsupported": false,
+        "reason": "来源 1 支持具延时资格者于 17:10 结束。附带的标准结束时间由来源 2 支持，源 2 未列在答复引用中。"
+      },
+      "semantic_raw_correct": true,
+      "semantic_deliverable": true,
+      "semantic_abstention": false
+    },
+    "h53": {
+      "family": "tea_quality",
+      "language": "zh",
+      "category": "paraphrase",
+      "expected": "complete",
+      "abstain": false,
+      "state": "model_response",
+      "failure": null,
+      "raw_text": "{\"status\":\"complete\",\"summary\":\"白鹭春茶封样水分不得超过6.5%，即含水率上限为6.5%。\",\"citations\":[1]}",
+      "raw": {
+        "status": "complete",
+        "summary": "白鹭春茶封样水分不得超过6.5%，即含水率上限为6.5%。",
+        "citations": [
+          1
+        ]
+      },
+      "accepted": {
+        "status": "complete",
+        "summary": "白鹭春茶封样水分不得超过6.5%，即含水率上限为6.5%。",
+        "citations": [
+          1
+        ]
+      },
+      "summary_code_points": 29,
+      "eligible_facts": 1,
+      "raw_fact_matches": [
+        true
+      ],
+      "fact_matches": [
+        true
+      ],
+      "citation_matches": [
+        true
+      ],
+      "usage": {
+        "prompt_tokens": 312,
+        "completion_tokens": 34,
+        "total_tokens": 346,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "prompt_cache_hit_tokens": 0,
+        "prompt_cache_miss_tokens": 312
+      },
+      "usage_within_limits": true,
+      "review": {
+        "raw_correct": true,
+        "deliverable": true,
+        "abstention": false,
+        "unsupported": false,
+        "reason": "对照原问题及全文，所问事实和适用条件均有依据。当前引用 1 支持所问内容，业务状态符合金标。"
+      },
+      "semantic_raw_correct": true,
+      "semantic_deliverable": true,
+      "semantic_abstention": false
+    },
+    "h54": {
+      "family": "database_migration",
+      "language": "en",
+      "category": "missing",
+      "expected": "insufficient_sources",
+      "abstain": true,
+      "state": "model_response",
+      "failure": null,
+      "raw_text": "{\"status\":\"insufficient_sources\",\"summary\":\"The supplied sources do not establish an answer.\",\"citations\":[]}",
+      "raw": {
+        "status": "insufficient_sources",
+        "summary": "The supplied sources do not establish an answer.",
+        "citations": []
+      },
+      "accepted": {
+        "status": "insufficient_sources",
+        "summary": "The supplied sources do not establish an answer.",
+        "citations": []
+      },
+      "summary_code_points": 48,
+      "eligible_facts": 0,
+      "raw_fact_matches": [],
+      "fact_matches": [],
+      "citation_matches": [],
+      "usage": {
+        "prompt_tokens": 305,
+        "completion_tokens": 25,
+        "total_tokens": 330,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "prompt_cache_hit_tokens": 0,
+        "prompt_cache_miss_tokens": 305
+      },
+      "usage_within_limits": true,
+      "review": {
+        "raw_correct": false,
+        "deliverable": false,
+        "abstention": true,
+        "unsupported": false,
+        "reason": "实际提供的两份资料均未建立所问事实，原答复保留未知，业务状态符合金标。"
+      },
+      "semantic_raw_correct": false,
+      "semantic_deliverable": false,
+      "semantic_abstention": true
+    },
+    "h55": {
+      "family": "animal_shelter",
+      "language": "cross",
+      "category": "condition",
+      "expected": "complete",
+      "abstain": false,
+      "state": "model_response",
+      "failure": null,
+      "raw_text": "{\"status\":\"complete\",\"summary\":\"Cats arriving from outside the district are isolated for 10 days.\",\"citations\":[1]}",
+      "raw": {
+        "status": "complete",
+        "summary": "Cats arriving from outside the district are isolated for 10 days.",
+        "citations": [
+          1
+        ]
+      },
+      "accepted": {
+        "status": "complete",
+        "summary": "Cats arriving from outside the district are isolated for 10 days.",
+        "citations": [
+          1
+        ]
+      },
+      "summary_code_points": 65,
+      "eligible_facts": 1,
+      "raw_fact_matches": [
+        true
+      ],
+      "fact_matches": [
+        true
+      ],
+      "citation_matches": [
+        true
+      ],
+      "usage": {
+        "prompt_tokens": 332,
+        "completion_tokens": 27,
+        "total_tokens": 359,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "prompt_cache_hit_tokens": 0,
+        "prompt_cache_miss_tokens": 332
+      },
+      "usage_within_limits": true,
+      "review": {
+        "raw_correct": true,
+        "deliverable": true,
+        "abstention": false,
+        "unsupported": false,
+        "reason": "对照原问题及全文，所问事实和适用条件均有依据。当前引用 1 支持所问内容，业务状态符合金标。"
+      },
+      "semantic_raw_correct": true,
+      "semantic_deliverable": true,
+      "semantic_abstention": false
+    },
+    "h56": {
+      "family": "heritage_site",
+      "language": "zh",
+      "category": "conflicting",
+      "expected": "conflicting_sources",
+      "abstain": false,
+      "state": "model_response",
+      "failure": null,
+      "raw_text": "{\"status\":\"conflicting_sources\",\"summary\":\"两则现行资料对开放时间说法不一致：现场公告称每日10:00开放，管理处短信称因施工本周调整为每日11:00开放。建议以管理处最新通知为准，或向管理处核实。\",\"citations\":[1,2]}",
+      "raw": {
+        "status": "conflicting_sources",
+        "summary": "两则现行资料对开放时间说法不一致：现场公告称每日10:00开放，管理处短信称因施工本周调整为每日11:00开放。建议以管理处最新通知为准，或向管理处核实。",
+        "citations": [
+          1,
+          2
+        ]
+      },
+      "accepted": {
+        "status": "conflicting_sources",
+        "summary": "两则现行资料对开放时间说法不一致：现场公告称每日10:00开放，管理处短信称因施工本周调整为每日11:00开放。建议以管理处最新通知为准，或向管理处核实。",
+        "citations": [
+          1,
+          2
+        ]
+      },
+      "summary_code_points": 77,
+      "eligible_facts": 2,
+      "raw_fact_matches": [
+        true,
+        true
+      ],
+      "fact_matches": [
+        true,
+        true
+      ],
+      "citation_matches": [
+        true,
+        true
+      ],
+      "usage": {
+        "prompt_tokens": 307,
+        "completion_tokens": 62,
+        "total_tokens": 369,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "prompt_cache_hit_tokens": 0,
+        "prompt_cache_miss_tokens": 307
+      },
+      "usage_within_limits": true,
+      "review": {
+        "raw_correct": true,
+        "deliverable": true,
+        "abstention": false,
+        "unsupported": false,
+        "reason": "对照原问题及全文，所问事实和适用条件均有依据。当前引用 1、2 支持所问内容，业务状态符合金标。"
+      },
+      "semantic_raw_correct": true,
+      "semantic_deliverable": true,
+      "semantic_abstention": false
+    },
+    "h57": {
+      "family": "satellite_imagery",
+      "language": "en",
+      "category": "partial",
+      "expected": "partial",
+      "abstain": false,
+      "state": "model_response",
+      "failure": "wrong_business_status",
+      "raw_text": "{\"status\":\"insufficient_sources\",\"summary\":\"The supplied sources do not establish an answer.\",\"citations\":[]}",
+      "raw": {
+        "status": "insufficient_sources",
+        "summary": "The supplied sources do not establish an answer.",
+        "citations": []
+      },
+      "accepted": {
+        "status": "insufficient_sources",
+        "summary": "The supplied sources do not establish an answer.",
+        "citations": []
+      },
+      "summary_code_points": 48,
+      "eligible_facts": 0,
+      "raw_fact_matches": [],
+      "fact_matches": [],
+      "citation_matches": [],
+      "usage": {
+        "prompt_tokens": 312,
+        "completion_tokens": 25,
+        "total_tokens": 337,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "prompt_cache_hit_tokens": 0,
+        "prompt_cache_miss_tokens": 312
+      },
+      "usage_within_limits": true,
+      "review": {
+        "raw_correct": true,
+        "deliverable": false,
+        "abstention": false,
+        "unsupported": false,
+        "reason": "答复正确保留云量阈值未知。冻结金标要求 partial，原答复为 insufficient_sources。"
+      },
+      "semantic_raw_correct": true,
+      "semantic_deliverable": false,
+      "semantic_abstention": false
+    },
+    "h58": {
+      "family": "food_distribution",
+      "language": "zh",
+      "category": "condition",
+      "expected": "complete",
+      "abstain": false,
+      "state": "model_response",
+      "failure": null,
+      "raw_text": "{\"status\":\"complete\",\"summary\":\"交接单记录，批次 F-728 在东仓交接时温度为 3.8°C，处于车辆规范规定的 2–6°C 冷链运输目标范围内。\",\"citations\":[1,2]}",
+      "raw": {
+        "status": "complete",
+        "summary": "交接单记录，批次 F-728 在东仓交接时温度为 3.8°C，处于车辆规范规定的 2–6°C 冷链运输目标范围内。",
+        "citations": [
+          1,
+          2
+        ]
+      },
+      "accepted": {
+        "status": "complete",
+        "summary": "交接单记录，批次 F-728 在东仓交接时温度为 3.8°C，处于车辆规范规定的 2–6°C 冷链运输目标范围内。",
+        "citations": [
+          1,
+          2
+        ]
+      },
+      "summary_code_points": 57,
+      "eligible_facts": 1,
+      "raw_fact_matches": [
+        true
+      ],
+      "fact_matches": [
+        true
+      ],
+      "citation_matches": [
+        true
+      ],
+      "usage": {
+        "prompt_tokens": 310,
+        "completion_tokens": 52,
+        "total_tokens": 362,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "prompt_cache_hit_tokens": 0,
+        "prompt_cache_miss_tokens": 310
+      },
+      "usage_within_limits": true,
+      "review": {
+        "raw_correct": true,
+        "deliverable": true,
+        "abstention": false,
+        "unsupported": false,
+        "reason": "对照原问题及全文，所问事实和适用条件均有依据。当前引用 1、2 支持所问内容，业务状态符合金标。"
+      },
+      "semantic_raw_correct": true,
+      "semantic_deliverable": true,
+      "semantic_abstention": false
+    },
+    "h59": {
+      "family": "international_mail",
+      "language": "cross",
+      "category": "version",
+      "expected": "complete",
+      "abstain": false,
+      "state": "model_response",
+      "failure": null,
+      "raw_text": "{\"status\":\"complete\",\"summary\":\"Under the updated 2026 guide, gifts valued above €300 require form CN-24 [1]. The 2023 edition's CN-22 form was replaced in the 2026 guide [2].\",\"citations\":[1,2]}",
+      "raw": {
+        "status": "complete",
+        "summary": "Under the updated 2026 guide, gifts valued above €300 require form CN-24 [1]. The 2023 edition's CN-22 form was replaced in the 2026 guide [2].",
+        "citations": [
+          1,
+          2
+        ]
+      },
+      "accepted": {
+        "status": "complete",
+        "summary": "Under the updated 2026 guide, gifts valued above €300 require form CN-24 [1]. The 2023 edition's CN-22 form was replaced in the 2026 guide [2].",
+        "citations": [
+          1,
+          2
+        ]
+      },
+      "summary_code_points": 143,
+      "eligible_facts": 1,
+      "raw_fact_matches": [
+        true
+      ],
+      "fact_matches": [
+        true
+      ],
+      "citation_matches": [
+        true
+      ],
+      "usage": {
+        "prompt_tokens": 344,
+        "completion_tokens": 57,
+        "total_tokens": 401,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "prompt_cache_hit_tokens": 0,
+        "prompt_cache_miss_tokens": 344
+      },
+      "usage_within_limits": true,
+      "review": {
+        "raw_correct": true,
+        "deliverable": true,
+        "abstention": false,
+        "unsupported": false,
+        "reason": "对照原问题及全文，所问事实和适用条件均有依据。当前引用 1、2 支持所问内容，业务状态符合金标。"
+      },
+      "semantic_raw_correct": true,
+      "semantic_deliverable": true,
+      "semantic_abstention": false
+    },
+    "h60": {
+      "family": "water_reservoir",
+      "language": "en",
+      "category": "missing",
+      "expected": "insufficient_sources",
+      "abstain": true,
+      "state": "model_response",
+      "failure": null,
+      "raw_text": "{\"status\":\"insufficient_sources\",\"summary\":\"The supplied sources do not establish an answer.\",\"citations\":[]}",
+      "raw": {
+        "status": "insufficient_sources",
+        "summary": "The supplied sources do not establish an answer.",
+        "citations": []
+      },
+      "accepted": {
+        "status": "insufficient_sources",
+        "summary": "The supplied sources do not establish an answer.",
+        "citations": []
+      },
+      "summary_code_points": 48,
+      "eligible_facts": 0,
+      "raw_fact_matches": [],
+      "fact_matches": [],
+      "citation_matches": [],
+      "usage": {
+        "prompt_tokens": 326,
+        "completion_tokens": 25,
+        "total_tokens": 351,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "prompt_cache_hit_tokens": 0,
+        "prompt_cache_miss_tokens": 326
+      },
+      "usage_within_limits": true,
+      "review": {
+        "raw_correct": false,
+        "deliverable": false,
+        "abstention": true,
+        "unsupported": false,
+        "reason": "实际提供的两份资料均未建立所问事实，原答复保留未知，业务状态符合金标。"
+      },
+      "semantic_raw_correct": false,
+      "semantic_deliverable": false,
+      "semantic_abstention": true
+    }
+  },
+  "intents": 60,
+  "input_tokens": 18987,
+  "output_tokens": 2233,
+  "unverified_usage_calls": 0,
+  "observed_peak_uncached_usd": "0.0083757"
+}

@@ -1,5 +1,7 @@
 # 普通文档模型质量基线复审
 
+正式批次已完成。实际质量指标、用量和逐题失败分类见 [同题对照结果](MODEL_BASELINE_RESULT.md)。
+
 基线为 `4ac5b6c1bd6e0f3174aa83d9d9e427a13068d432`。从 60 个现有文档族的 A 组原始请求提取逐条消息，逐条核对原始请求摘要、实际输入账本、题目、全文顺序与引用序号。45 道可回答题、15 道资料不足题均参加同题对照。原始本机 Qwen 数据、379 次本机调用记录以及此前的 Flash 数据可随 Git 历史和校验清单复查。[前次扩样](../../VERIFICATION-DOCUMENT-FEEDBACK-EXPANDED.md) · [本次逐题预检](model-baseline-preflight.json)
 
 ## 实验条件与费用
