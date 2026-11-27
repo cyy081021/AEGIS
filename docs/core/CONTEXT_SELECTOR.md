@@ -1,6 +1,6 @@
 # Context Manager 的版本化语义选材
 
-策略 `llm_semantic_v1` 通过 Core-B 里独立的 `context-selection@1` 结果契约运行。候选来自同一排序和固定版本范围。每次调用使用已登记模型、授权、现有派发队列和固定来源账本。新策略由调用方显式采用，旧 G8 接口和快照继续按原版本解释。
+策略 `llm_semantic_v1` 通过 Core-B 里独立的 `context-selection@1` 结果契约运行。候选来自同一排名和固定版本范围，或由调用方显式绑定到固定候选快照。每次调用使用已登记模型、授权、现有派发队列和固定来源账本。新策略由调用方显式采用，旧 G8 接口和快照继续按原版本解释。
 
 ## 接口与权限
 
@@ -22,6 +22,9 @@
 ```
 
 `GET /v2/projects/{project}/context-selections/{conversation}` 返回 Invocation 和快照状态、固定候选集合摘要及未读句柄。调用通过原有 `GET /v1/projects/{project}/invocations/{invocation}` 复读实际发送消息、容量、响应或状态。每条候选消息包含真实正文、稳定句柄、来源 ID、固定版本、范围和两个内容摘要。`g8-ranked-passages@2` 以真实模板容量核算普通候选，超限时从低排端整条移入未读名单，固定必要片段保留。最后一条消息包含原问题、显式范围、依赖的目标和必要句柄、未读名单以及最终输入上限。
+
+
+调用方也可在同一请求的 `context_selection` 中提交 `candidate_snapshot_id`，用于上游已确定候选顺序的场景。此时省略 `search_id`、`required_snapshot_id` 和 `family`。候选快照须属于同项目、同操作者及当前成员代次，使用 v2 显式固定来源，不绑定搜索回执。第一版接受最多 12 条材料 v1 的原文摘录，按 `span-1`、`span-2` 等顺序固定，合计最多 4,096 个 UTF-8 字节；显式无来源快照也可使用。超限返回 `fixed_selection_candidate_limit`，派发由原容量准入独立校验。发布继续验证同一个候选集合及已选片段。模型可以省略固定候选中的条目，片段被完整提供给 Selector 并不使它成为必须选中的资料。投影为 `fixed-explicit-passages@1`，范围为 `{"mode":"fixed_snapshot"}`。调用方仍须对其候选资料的版本适用性负责。
 
 模型返回选材计划，包含 `selected`、`coverage`、`read_requests` 和决定状态。每个选中片段携带优先级、组合、用途及角色。当前 `read_requests` 为 []，一次模型调用后结束；新增补读和自动修订需要后续版本。覆盖充分和研究结论是独立信号。模型生成的作用和反证标签记录在选集收据，不写入研究图。
 

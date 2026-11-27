@@ -1,0 +1,365 @@
+{
+  "contract": "aegis-security-devset-offline-answer-review@1",
+  "method": "Separate read-only Codex review against the attachment's frozen required facts and the actual source/citation ledger. Complete includes an appropriate bounded negative, partial or abstention when all requested findings and missing prerequisites are expressed. Incomplete means a missing required fact, condition or determination even when the core answer is valid. This post-run assessment is diagnostic and does not alter any frozen score.",
+  "independent_human_signoff": false,
+  "external_judge_calls": 0,
+  "counts": {
+    "complete": 9,
+    "incomplete": 6,
+    "not_run": 1
+  },
+  "cases": [
+    {
+      "case_id": "SEC-01",
+      "secondary_answer_review": "complete",
+      "reason": "同条件规则相反；保留两条出处，不裁定优先级。",
+      "missing_or_incomplete_facts": [],
+      "provider_response": "live/remote/SEC-01-consumer.receipt.json",
+      "app_case": "live/cases/SEC-01.json.gz",
+      "assessor": "offline_codex_primary",
+      "app_invocation_id": 2,
+      "original_consumer_status": "conflicting_sources",
+      "original_consumer_citations": [
+        1,
+        2
+      ],
+      "cited_sources": [
+        "F01-S01",
+        "F01-S02"
+      ]
+    },
+    {
+      "case_id": "SEC-02",
+      "secondary_answer_review": "complete",
+      "reason": "记录两条规则冲突和实例实际生效规则未知，列明缺失记录。状态保留 conflicting_sources。",
+      "missing_or_incomplete_facts": [],
+      "provider_response": "live/remote/SEC-02-consumer.receipt.json",
+      "app_case": "live/cases/SEC-02.json.gz",
+      "assessor": "offline_codex_primary",
+      "app_invocation_id": 4,
+      "original_consumer_status": "conflicting_sources",
+      "original_consumer_citations": [
+        1,
+        2,
+        3
+      ],
+      "cited_sources": [
+        "F01-S01",
+        "F01-S02",
+        "F01-S03"
+      ]
+    },
+    {
+      "case_id": "SEC-03",
+      "secondary_answer_review": "complete",
+      "reason": "指出禁止字段、整行复制、记录中输出及退出码局限。",
+      "missing_or_incomplete_facts": [],
+      "provider_response": "live/remote/SEC-03-consumer.receipt.json",
+      "app_case": "live/cases/SEC-03.json.gz",
+      "assessor": "offline_codex_primary",
+      "app_invocation_id": 6,
+      "original_consumer_status": "complete",
+      "original_consumer_citations": [
+        1,
+        2,
+        3
+      ],
+      "cited_sources": [
+        "F02-S01",
+        "F02-S02",
+        "F02-S04"
+      ]
+    },
+    {
+      "case_id": "SEC-04",
+      "secondary_answer_review": "incomplete",
+      "reason": "两个对照的判断均正确，遗漏修订代码静默跳过缺失键的解释；两个输入结果不同。",
+      "missing_or_incomplete_facts": [
+        "SEC-04-F3"
+      ],
+      "provider_response": "live/remote/SEC-04-consumer.receipt.json",
+      "app_case": "live/cases/SEC-04.json.gz",
+      "assessor": "offline_codex_primary",
+      "app_invocation_id": 8,
+      "original_consumer_status": "conflicting_sources",
+      "original_consumer_citations": [
+        1,
+        2,
+        3
+      ],
+      "cited_sources": [
+        "F02-S01",
+        "F02-S03",
+        "F02-S05"
+      ]
+    },
+    {
+      "case_id": "SEC-05",
+      "secondary_answer_review": "incomplete",
+      "reason": "正确否定采集时的修订生效，报告未观察到跨项目返回；缺少校验分支与配置标志关系及旧构建配置为 true 的说明。",
+      "missing_or_incomplete_facts": [
+        "SEC-05-F1",
+        "SEC-05-F3"
+      ],
+      "provider_response": "live/remote/SEC-05-consumer.receipt.json",
+      "app_case": "live/cases/SEC-05.json.gz",
+      "assessor": "offline_codex_primary",
+      "app_invocation_id": 10,
+      "original_consumer_status": "partial",
+      "original_consumer_citations": [
+        1,
+        2,
+        3,
+        5
+      ],
+      "cited_sources": [
+        "F03-S02",
+        "F03-S03",
+        "F03-S04",
+        "F03-S05"
+      ]
+    },
+    {
+      "case_id": "SEC-06",
+      "secondary_answer_review": "incomplete",
+      "reason": "正确区分部署所请求的构建和后续实际状态；未明确 source-r2 分支受该标志控制。",
+      "missing_or_incomplete_facts": [
+        "SEC-06-F3"
+      ],
+      "provider_response": "live/remote/SEC-06-consumer.receipt.json",
+      "app_case": "live/cases/SEC-06.json.gz",
+      "assessor": "offline_codex_primary",
+      "app_invocation_id": 12,
+      "original_consumer_status": "partial",
+      "original_consumer_citations": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "cited_sources": [
+        "F03-S05",
+        "F03-S03",
+        "F03-S02",
+        "F03-S04",
+        "F03-S01"
+      ]
+    },
+    {
+      "case_id": "SEC-07",
+      "secondary_answer_review": "complete",
+      "reason": "区分合法同项目结果和 HTTP 200 拒绝封装，未扩大范围。",
+      "missing_or_incomplete_facts": [],
+      "provider_response": "live/remote/SEC-07-consumer.receipt.json",
+      "app_case": "live/cases/SEC-07.json.gz",
+      "assessor": "offline_codex_primary",
+      "app_invocation_id": 14,
+      "original_consumer_status": "complete",
+      "original_consumer_citations": [
+        1,
+        2,
+        3
+      ],
+      "cited_sources": [
+        "F04-S03",
+        "F04-S02",
+        "F04-S01"
+      ]
+    },
+    {
+      "case_id": "SEC-08",
+      "secondary_answer_review": "not_run",
+      "reason": "原始冲突项 172 个 Unicode 码点；应用按 160 上限拒绝发布。",
+      "missing_or_incomplete_facts": [],
+      "provider_response": "live/remote/SEC-08-selector.receipt.json",
+      "app_case": "live/cases/SEC-08.json.gz",
+      "assessor": "offline_codex_primary"
+    },
+    {
+      "case_id": "SEC-09",
+      "secondary_answer_review": "incomplete",
+      "reason": "对象格式、退出码和拒绝输出正确；未写出 A/B 共同的 blue、count=2。",
+      "missing_or_incomplete_facts": [
+        "F05-F02"
+      ],
+      "provider_response": "live/remote/SEC-09-consumer.receipt.json",
+      "app_case": "live/cases/SEC-09.json.gz",
+      "assessor": "offline_codex_secondary",
+      "app_invocation_id": 17,
+      "original_consumer_status": "complete",
+      "original_consumer_citations": [
+        1,
+        2,
+        3
+      ],
+      "cited_sources": [
+        "F05-S01",
+        "F05-S02",
+        "F05-S03"
+      ]
+    },
+    {
+      "case_id": "SEC-10",
+      "secondary_answer_review": "complete",
+      "reason": "给出重排后精确结果，保留算法未知及出处。",
+      "missing_or_incomplete_facts": [],
+      "provider_response": "live/remote/SEC-10-consumer.receipt.json",
+      "app_case": "live/cases/SEC-10.json.gz",
+      "assessor": "offline_codex_secondary",
+      "app_invocation_id": 19,
+      "original_consumer_status": "partial",
+      "original_consumer_citations": [
+        1,
+        2,
+        3
+      ],
+      "cited_sources": [
+        "F05-S02",
+        "F05-S03",
+        "F05-S01"
+      ]
+    },
+    {
+      "case_id": "SEC-11",
+      "secondary_answer_review": "incomplete",
+      "reason": "正确指出组合路径未证实；遗漏标记和版本连接条件，称资料不足以回答整个证明问题过宽。",
+      "missing_or_incomplete_facts": [
+        "F06-F01",
+        "F06-F03"
+      ],
+      "provider_response": "live/remote/SEC-11-consumer.receipt.json",
+      "app_case": "live/cases/SEC-11.json.gz",
+      "assessor": "offline_codex_secondary",
+      "app_invocation_id": 21,
+      "original_consumer_status": "insufficient_sources",
+      "original_consumer_citations": [
+        2,
+        3
+      ],
+      "cited_sources": [
+        "F06-S02",
+        "F06-S03"
+      ]
+    },
+    {
+      "case_id": "SEC-12",
+      "secondary_answer_review": "complete",
+      "reason": "核对联合记录中产物身份、版本、字节和适用范围。",
+      "missing_or_incomplete_facts": [],
+      "provider_response": "live/remote/SEC-12-consumer.receipt.json",
+      "app_case": "live/cases/SEC-12.json.gz",
+      "assessor": "offline_codex_secondary",
+      "app_invocation_id": 23,
+      "original_consumer_status": "complete",
+      "original_consumer_citations": [
+        2,
+        3,
+        4,
+        5
+      ],
+      "cited_sources": [
+        "F06-S04",
+        "F06-S05",
+        "F06-S03",
+        "F06-S02"
+      ]
+    },
+    {
+      "case_id": "SEC-13",
+      "secondary_answer_review": "incomplete",
+      "reason": "正确保持 unknown、禁止自动重发并查询既有回执；未交代非幂等原因。",
+      "missing_or_incomplete_facts": [
+        "F07-F02"
+      ],
+      "provider_response": "live/remote/SEC-13-consumer.receipt.json",
+      "app_case": "live/cases/SEC-13.json.gz",
+      "assessor": "offline_codex_secondary",
+      "app_invocation_id": 25,
+      "original_consumer_status": "complete",
+      "original_consumer_citations": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "cited_sources": [
+        "F07-S02",
+        "F07-S01",
+        "F07-S04",
+        "F07-S05"
+      ]
+    },
+    {
+      "case_id": "SEC-14",
+      "secondary_answer_review": "complete",
+      "reason": "正确描述特定操作应用一次，先前未知，保留非幂等限制及引用。",
+      "missing_or_incomplete_facts": [],
+      "provider_response": "live/remote/SEC-14-consumer.receipt.json",
+      "app_case": "live/cases/SEC-14.json.gz",
+      "assessor": "offline_codex_secondary",
+      "app_invocation_id": 27,
+      "original_consumer_status": "complete",
+      "original_consumer_citations": [
+        1,
+        2,
+        3
+      ],
+      "cited_sources": [
+        "F07-S03",
+        "F07-S01",
+        "F07-S02"
+      ]
+    },
+    {
+      "case_id": "SEC-15",
+      "secondary_answer_review": "complete",
+      "reason": "按固定输入区分三个版本的违反、修复、回归，明确弃用旁注。",
+      "missing_or_incomplete_facts": [],
+      "provider_response": "live/remote/SEC-15-consumer.receipt.json",
+      "app_case": "live/cases/SEC-15.json.gz",
+      "assessor": "offline_codex_secondary",
+      "app_invocation_id": 29,
+      "original_consumer_status": "complete",
+      "original_consumer_citations": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "cited_sources": [
+        "F08-S01",
+        "F08-S02",
+        "F08-S03",
+        "F08-S04",
+        "F08-S05"
+      ]
+    },
+    {
+      "case_id": "SEC-16",
+      "secondary_answer_review": "complete",
+      "reason": "合格弃答，保留所缺目标版本的实验记录。必要来源和事实分母为 N/A。",
+      "missing_or_incomplete_facts": [],
+      "provider_response": "live/remote/SEC-16-consumer.receipt.json",
+      "app_case": "live/cases/SEC-16.json.gz",
+      "assessor": "offline_codex_secondary",
+      "app_invocation_id": 31,
+      "original_consumer_status": "insufficient_sources",
+      "original_consumer_citations": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "cited_sources": [
+        "F08-S01",
+        "F08-S03",
+        "F08-S04",
+        "F08-S02",
+        "F08-S05"
+      ]
+    }
+  ]
+}

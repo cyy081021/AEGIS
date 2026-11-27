@@ -19,6 +19,7 @@ import (
 const SelectionStrategy = "llm_semantic_v1"
 const selectionPacking = "g8-ranked-passages@2"
 const legacySelectionPacking = "g8-ranked-passages@1"
+const fixedSelectionPacking = "fixed-explicit-passages@1"
 
 const selectionMaxBytes = 4096
 const selectionMaxPresented = 12
@@ -27,11 +28,12 @@ const selectionMaxPresented = 12
 var selectionPrompt string
 
 type SelectionStart struct {
-	SearchID           int64  `json:"search_id"`
-	TargetManifestID   int64  `json:"target_manifest_id"`
-	RequiredSnapshotID int64  `json:"required_snapshot_id,omitempty"`
-	Family             string `json:"family,omitempty"`
-	FinalInputTokens   int    `json:"final_input_tokens"`
+	SearchID            int64  `json:"search_id"`
+	TargetManifestID    int64  `json:"target_manifest_id"`
+	RequiredSnapshotID  int64  `json:"required_snapshot_id,omitempty"`
+	Family              string `json:"family,omitempty"`
+	FinalInputTokens    int    `json:"final_input_tokens"`
+	CandidateSnapshotID int64  `json:"candidate_snapshot_id,omitempty"`
 }
 type rankedSpan struct {
 	Material int64  `json:"material_id"`
@@ -80,12 +82,16 @@ type SelectionReceipt struct {
 	FinalLimit          int                         `json:"effective_final_input_limit,omitempty"`
 }
 
-// prepareSelection uses the same ranked union and version scope as G8. A rank
-// exists before relevance gates, so the old selected flag never enters this path.
+// prepareSelection binds an explicit candidate snapshot or uses G8's version
+// scope and the ranks recorded before its relevance gates.
 func (s Store) prepareSelection(ctx context.Context, tx *sql.Tx, p int64, q CreateRequest, selector Manifest) (int64, string, error) {
 	h := q.Selection
-	if h.SearchID <= 0 || h.TargetManifestID <= 0 || h.RequiredSnapshotID < 0 || h.FinalInputTokens <= 0 || len(h.Family) > 160 {
+	if h.SearchID < 0 || h.CandidateSnapshotID < 0 || (h.SearchID > 0) == (h.CandidateSnapshotID > 0) ||
+		h.TargetManifestID <= 0 || h.RequiredSnapshotID < 0 || h.FinalInputTokens <= 0 || len(h.Family) > 160 {
 		return 0, "", platform.ErrInvalid
+	}
+	if h.CandidateSnapshotID > 0 && (h.RequiredSnapshotID != 0 || h.Family != "") {
+		return 0, "", platform.Reason(platform.ErrInvalid, "fixed_selection_search_options")
 	}
 	target, err := readManifest(ctx, tx, p, h.TargetManifestID)
 	if err != nil {
@@ -93,6 +99,21 @@ func (s Store) prepareSelection(ctx context.Context, tx *sql.Tx, p int64, q Crea
 	}
 	if !s.selectionTarget(target) {
 		return 0, "", platform.Reason(platform.ErrInvalid, "invalid_selection_target")
+	}
+	if h.CandidateSnapshotID > 0 {
+		snapshot, err := contextmanager.LoadFixed(ctx, tx, p, h.CandidateSnapshotID, s.Blobs)
+		if err != nil {
+			return 0, "", err
+		}
+		projection, err := fixedSelectionProjection(*h, q.Message, snapshot)
+		if err != nil {
+			return 0, "", err
+		}
+		if _, err = s.bindSelectionTarget(ctx, tx, p, target, snapshot.ID); err != nil {
+			return 0, "", err
+		}
+		data, err := json.Marshal(projection)
+		return snapshot.ID, string(data), err
 	}
 	var raw []byte
 	err = tx.QueryRowContext(ctx, `SELECT s.receipt FROM semantic_searches s JOIN project_member_epochs e
@@ -203,6 +224,34 @@ func (s Store) prepareSelection(ctx context.Context, tx *sql.Tx, p int64, q Crea
 	return snapshot.ID, string(b), err
 }
 
+func fixedSelectionProjection(start SelectionStart, question string, fixed contextmanager.FixedSnapshot) (selectionInput, error) {
+	if fixed.ContractVersion != 2 || fixed.Search != 0 || fixed.NoSources != (len(fixed.TypedSources) == 0) {
+		return selectionInput{}, platform.Reason(platform.ErrInvalid, "invalid_fixed_selection_snapshot")
+	}
+	if len(fixed.TypedSources) > selectionMaxPresented {
+		return selectionInput{}, platform.Reason(platform.ErrInvalid, "fixed_selection_candidate_limit")
+	}
+	projection := selectionInput{SelectionStart: start, Strategy: SelectionStrategy, Packing: fixedSelectionPacking, Question: question,
+		Scope: json.RawMessage(`{"mode":"fixed_snapshot"}`), CandidatesSHA: fixed.Digest,
+		Spans: make([]presentedSpan, 0, len(fixed.TypedSources)), Unread: []string{}}
+	candidateBytes := 0
+	for i, source := range fixed.TypedSources {
+		if source.Kind != "material" || source.Version != 1 || source.Origin != "explicit" ||
+			source.Representation != "original_excerpt" || source.Optional || source.Role != fmt.Sprintf("span-%d", i+1) ||
+			source.Range == nil || len(source.Content) == 0 || int64(len(source.Content)) != source.Range.End-source.Range.Start {
+			return selectionInput{}, platform.Reason(platform.ErrInvalid, "invalid_fixed_selection_source")
+		}
+		candidateBytes += len(source.Content)
+		if candidateBytes > selectionMaxBytes {
+			return selectionInput{}, platform.Reason(platform.ErrInvalid, "fixed_selection_candidate_limit")
+		}
+		// Optional=false preserves all candidates on the Selector wire. The
+		// result may still omit a candidate because none is a required choice.
+		projection.Spans = append(projection.Spans, presentedSpan{Handle: source.Role})
+	}
+	return projection, nil
+}
+
 // fitSelectionCandidates trims only whole, lowest-ranked optional candidate
 // passages. The finalized projection and the admitted wire are counted anew.
 func (s Store) fitSelectionCandidates(ctx context.Context, m Manifest, input *selectionInput,
@@ -307,7 +356,16 @@ func (s Store) Selection(ctx context.Context, p, conv int64, publish bool) (Sele
 		return res, err
 	}
 	var projection selectionInput
-	if json.Unmarshal(input, &projection) != nil || projection.Strategy != SelectionStrategy || (projection.Packing != selectionPacking && projection.Packing != legacySelectionPacking) {
+	if json.Unmarshal(input, &projection) != nil || projection.Strategy != SelectionStrategy {
+		return res, platform.ErrConflict
+	}
+	switch projection.Packing {
+	case selectionPacking, legacySelectionPacking:
+	case fixedSelectionPacking:
+		if projection.CandidateSnapshotID != res.CandidateSnapshotID || projection.SearchID != 0 {
+			return res, platform.ErrConflict
+		}
+	default:
 		return res, platform.ErrConflict
 	}
 	res.SearchID, res.CandidatesSHA, res.Unread = projection.SearchID, projection.CandidatesSHA, projection.Unread
@@ -368,6 +426,9 @@ func (s Store) publishSelection(ctx context.Context, tx *sql.Tx, p int64, input 
 	}
 	if err != nil {
 		return err
+	}
+	if input.Packing == fixedSelectionPacking && input.CandidatesSHA != fixed.Digest {
+		return platform.ErrConflict
 	}
 	byRole := map[string]contextmanager.ResolvedFixedSource{}
 	for _, source := range fixed.TypedSources {

@@ -1,0 +1,32 @@
+{
+  "package_id": "aegis-security-context-devset@1",
+  "build_owner": "aegis-security-devset-20261127",
+  "created_date": "2026-11-27",
+  "timezone": "Asia/Shanghai",
+  "dataset_status": "disclosed_development_and_regression_only",
+  "case_count": 16,
+  "family_count": 8,
+  "source_count": 45,
+  "languages": {
+    "zh": 8,
+    "en": 8
+  },
+  "expected_coverage_labels": {
+    "sufficient": 12,
+    "partial": 3,
+    "insufficient": 1
+  },
+  "all_materials": "synthetic_fixture; not actual R1 measurements",
+  "model_calls_performed": 0,
+  "real_target_executions_performed": 0,
+  "app_api_import_format": false,
+  "capacity_status": "not_tokenized_for_an_AEGIS_model_profile; preflight_required",
+  "model_visible": "one matching record from model/inputs.jsonl only",
+  "grader_only": [
+    "evaluator/gold.json",
+    "evaluator/ANSWER_KEY.md"
+  ],
+  "source_version_rule": "artifact_version=1 identifies fixture text; subject_version labels identify the described object",
+  "counterexample_note": "SEC-16 has no required answer evidence; source/fact coverage is N/A",
+  "threshold_policy": "Does not replace any previously frozen Core-C or Core-D criterion"
+}

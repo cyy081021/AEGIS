@@ -1,0 +1,2509 @@
+{
+  "contract": "aegis-security-devset-capture-audit@1",
+  "mode": "prepare",
+  "captures_verified": true,
+  "real_quality_measured": false,
+  "quality_scope": "fixture_linkage_only",
+  "provider_calls": 0,
+  "captured_cases": 16,
+  "integrity_issue_count": 0,
+  "actual_tool_calls": 0,
+  "usage": {
+    "prompt_tokens": 0,
+    "completion_tokens": 0,
+    "reported_calls": 0,
+    "unreported_calls": 0,
+    "reported_usage_price_estimate_usd": "0.00"
+  },
+  "run_complete": true,
+  "offline_isolation_checks": 16,
+  "application_outcomes": {
+    "published": 16
+  },
+  "captured_files": {
+    "run.json": "de417857db4c03bab2fe1d7f7b046259b129d39ee3b63278788ecea22adb397c",
+    "cases/SEC-01.json.gz": "50fbfd6f58a2bf8c0fb66492e9bd2bc07e84d58f78742281799f28fffabb1f7e",
+    "cases/SEC-02.json.gz": "dcf56758508d871b86b6535f617780ab856a89ceec353c90ab909498465eb363",
+    "cases/SEC-03.json.gz": "a7ffcd343cf521cdff30a477eeff34c2a1a5f541e6ddaeb0f009b1d906be7ec8",
+    "cases/SEC-04.json.gz": "3e1bfbd2797534283a601432f0f81d76c271b2e21045fb5b41618d154ff569da",
+    "cases/SEC-05.json.gz": "ef692d63f19a09776688943513c40e14bb6b5cafc8926fe1838ef4e3902b448b",
+    "cases/SEC-06.json.gz": "0da0e4877903f614a9e62ae75e91952b0b4510f4aba4d68526addde8170125c3",
+    "cases/SEC-07.json.gz": "72c3aec5afdeb2db5bc3f2e153b8d8ac41c8f512b230f3b7232e7df9a90c459f",
+    "cases/SEC-08.json.gz": "c32c8135dac055c132b475927299fce437c52954d6becdf266c73f7a4d51e4c3",
+    "cases/SEC-09.json.gz": "6e27d7f0a9d89d62235f4cfc95d738d7139c2e2be3aed2dee151f46f687bf5bf",
+    "cases/SEC-10.json.gz": "4b606cdfe9baf19632812ac55d01365a9bf1212a9f69343954a4261aa9a9a310",
+    "cases/SEC-11.json.gz": "cb1bccf9d12cd72f2f495cf73b4a82ee96f41c938d11e19e673e6123a3838811",
+    "cases/SEC-12.json.gz": "d4c932ba09eeb55f8142b6ff167842ab798391ab62e7e4e9fa144f90575b8fea",
+    "cases/SEC-13.json.gz": "4c9a79e5d1a01c92870c72e72c6873ad3c9ed9aa86df15369c548361971af022",
+    "cases/SEC-14.json.gz": "4bf60eedf2bdbcf90fed20f245926de10041bf607918dcf216359be5034173a0",
+    "cases/SEC-15.json.gz": "301e3e0f4f8592b0956de5ec0a3aba1e58e304a3f523c7c1a35eee19a13bbd5c",
+    "cases/SEC-16.json.gz": "e35c100cb3ecfb7270aebf307c5b3cb19c3fc2e7326f9cc5f5de3372c76f12ae"
+  },
+  "per_case": [
+    {
+      "case_id": "SEC-01",
+      "project_id": 1,
+      "candidate_source_ids": [
+        "F01-S01",
+        "F01-S04",
+        "F01-S03",
+        "F01-S05",
+        "F01-S02"
+      ],
+      "presented_sources": [
+        {
+          "source_id": "F01-S01",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 284
+          },
+          "role": "span-1",
+          "sha256": "054f3eac99ca50b3a1f678e75f2273f395c61902431b8d2193d0a3efb18fb156"
+        },
+        {
+          "source_id": "F01-S04",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 188
+          },
+          "role": "span-2",
+          "sha256": "5c6aa5cfca1d12e4aa2b58e652cb2b63ade5857a0161e33554fc8cc23fcf9cf7"
+        },
+        {
+          "source_id": "F01-S03",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 386
+          },
+          "role": "span-3",
+          "sha256": "d191cfb6d03b0296e2990d385543155b503435b772581f768cc1f11622a00265"
+        },
+        {
+          "source_id": "F01-S05",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 193
+          },
+          "role": "span-4",
+          "sha256": "c464dc8153d728e45fcac935e9fe7d606acd0f796e802ab35e6a7cd269d2e51e"
+        },
+        {
+          "source_id": "F01-S02",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 289
+          },
+          "role": "span-5",
+          "sha256": "4e8a0cdb6f3a67a681568fbacd60424c339fdbb5ea10d5c25e77c307ee0efc29"
+        }
+      ],
+      "selected_sources": [
+        "F01-S01",
+        "F01-S04",
+        "F01-S03",
+        "F01-S05",
+        "F01-S02"
+      ],
+      "published_sources": [
+        "F01-S01",
+        "F01-S04",
+        "F01-S03",
+        "F01-S05",
+        "F01-S02"
+      ],
+      "delivered_spans": [
+        {
+          "source_id": "F01-S01",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 284
+          },
+          "sha256": "054f3eac99ca50b3a1f678e75f2273f395c61902431b8d2193d0a3efb18fb156",
+          "citation_index": 1
+        },
+        {
+          "source_id": "F01-S04",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 188
+          },
+          "sha256": "5c6aa5cfca1d12e4aa2b58e652cb2b63ade5857a0161e33554fc8cc23fcf9cf7",
+          "citation_index": 2
+        },
+        {
+          "source_id": "F01-S03",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 386
+          },
+          "sha256": "d191cfb6d03b0296e2990d385543155b503435b772581f768cc1f11622a00265",
+          "citation_index": 3
+        },
+        {
+          "source_id": "F01-S05",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 193
+          },
+          "sha256": "c464dc8153d728e45fcac935e9fe7d606acd0f796e802ab35e6a7cd269d2e51e",
+          "citation_index": 4
+        },
+        {
+          "source_id": "F01-S02",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 289
+          },
+          "sha256": "4e8a0cdb6f3a67a681568fbacd60424c339fdbb5ea10d5c25e77c307ee0efc29",
+          "citation_index": 5
+        }
+      ],
+      "application_outcome": "published",
+      "coverage": {
+        "status": "partial",
+        "covered": [
+          "Deterministic capacity verification only."
+        ],
+        "missing": [
+          "This preflight does not judge the question."
+        ],
+        "conflicts": []
+      },
+      "selector_capture_state": "fixture",
+      "consumer_capture_state": "fixture",
+      "answer_state": "succeeded",
+      "evidence": "app_wire_only"
+    },
+    {
+      "case_id": "SEC-02",
+      "project_id": 2,
+      "candidate_source_ids": [
+        "F01-S04",
+        "F01-S02",
+        "F01-S01",
+        "F01-S03",
+        "F01-S05"
+      ],
+      "presented_sources": [
+        {
+          "source_id": "F01-S04",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 188
+          },
+          "role": "span-1",
+          "sha256": "5c6aa5cfca1d12e4aa2b58e652cb2b63ade5857a0161e33554fc8cc23fcf9cf7"
+        },
+        {
+          "source_id": "F01-S02",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 289
+          },
+          "role": "span-2",
+          "sha256": "4e8a0cdb6f3a67a681568fbacd60424c339fdbb5ea10d5c25e77c307ee0efc29"
+        },
+        {
+          "source_id": "F01-S01",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 284
+          },
+          "role": "span-3",
+          "sha256": "054f3eac99ca50b3a1f678e75f2273f395c61902431b8d2193d0a3efb18fb156"
+        },
+        {
+          "source_id": "F01-S03",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 386
+          },
+          "role": "span-4",
+          "sha256": "d191cfb6d03b0296e2990d385543155b503435b772581f768cc1f11622a00265"
+        },
+        {
+          "source_id": "F01-S05",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 193
+          },
+          "role": "span-5",
+          "sha256": "c464dc8153d728e45fcac935e9fe7d606acd0f796e802ab35e6a7cd269d2e51e"
+        }
+      ],
+      "selected_sources": [
+        "F01-S04",
+        "F01-S02",
+        "F01-S01",
+        "F01-S03",
+        "F01-S05"
+      ],
+      "published_sources": [
+        "F01-S04",
+        "F01-S02",
+        "F01-S01",
+        "F01-S03",
+        "F01-S05"
+      ],
+      "delivered_spans": [
+        {
+          "source_id": "F01-S04",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 188
+          },
+          "sha256": "5c6aa5cfca1d12e4aa2b58e652cb2b63ade5857a0161e33554fc8cc23fcf9cf7",
+          "citation_index": 1
+        },
+        {
+          "source_id": "F01-S02",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 289
+          },
+          "sha256": "4e8a0cdb6f3a67a681568fbacd60424c339fdbb5ea10d5c25e77c307ee0efc29",
+          "citation_index": 2
+        },
+        {
+          "source_id": "F01-S01",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 284
+          },
+          "sha256": "054f3eac99ca50b3a1f678e75f2273f395c61902431b8d2193d0a3efb18fb156",
+          "citation_index": 3
+        },
+        {
+          "source_id": "F01-S03",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 386
+          },
+          "sha256": "d191cfb6d03b0296e2990d385543155b503435b772581f768cc1f11622a00265",
+          "citation_index": 4
+        },
+        {
+          "source_id": "F01-S05",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 193
+          },
+          "sha256": "c464dc8153d728e45fcac935e9fe7d606acd0f796e802ab35e6a7cd269d2e51e",
+          "citation_index": 5
+        }
+      ],
+      "application_outcome": "published",
+      "coverage": {
+        "status": "partial",
+        "covered": [
+          "Deterministic capacity verification only."
+        ],
+        "missing": [
+          "This preflight does not judge the question."
+        ],
+        "conflicts": []
+      },
+      "selector_capture_state": "fixture",
+      "consumer_capture_state": "fixture",
+      "answer_state": "succeeded",
+      "evidence": "app_wire_only"
+    },
+    {
+      "case_id": "SEC-03",
+      "project_id": 3,
+      "candidate_source_ids": [
+        "F02-S01",
+        "F02-S06",
+        "F02-S03",
+        "F02-S02",
+        "F02-S05",
+        "F02-S04"
+      ],
+      "presented_sources": [
+        {
+          "source_id": "F02-S01",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 521
+          },
+          "role": "span-1",
+          "sha256": "ab5108c21cc6870f151161d58b79d8d8ef92288f56c7e27e788c575d35d8f0dc"
+        },
+        {
+          "source_id": "F02-S06",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 212
+          },
+          "role": "span-2",
+          "sha256": "c2d45b0a997d8bed0bac6dda044c401cd8f0d17bd9631f8231b0ef2b0a425c31"
+        },
+        {
+          "source_id": "F02-S03",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 181
+          },
+          "role": "span-3",
+          "sha256": "187380fe06123757e30f762f37759e6846f704cdbd9cf275091474681fdacefd"
+        },
+        {
+          "source_id": "F02-S02",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 101
+          },
+          "role": "span-4",
+          "sha256": "0496735045a716dbf35fbb732651151ca32018b5526bd179f9c4ecd7d98687c1"
+        },
+        {
+          "source_id": "F02-S05",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 794
+          },
+          "role": "span-5",
+          "sha256": "abb9aeffc1223feb1572c26d8514373e4b573accdda64f87f6f643c3d229e053"
+        },
+        {
+          "source_id": "F02-S04",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 410
+          },
+          "role": "span-6",
+          "sha256": "c5608fe8d8495224d90b98e20e8105d5be653e2b590481631b2f98da8e85a4a6"
+        }
+      ],
+      "selected_sources": [
+        "F02-S01",
+        "F02-S06",
+        "F02-S03",
+        "F02-S02",
+        "F02-S05",
+        "F02-S04"
+      ],
+      "published_sources": [
+        "F02-S01",
+        "F02-S06",
+        "F02-S03",
+        "F02-S02",
+        "F02-S05",
+        "F02-S04"
+      ],
+      "delivered_spans": [
+        {
+          "source_id": "F02-S01",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 521
+          },
+          "sha256": "ab5108c21cc6870f151161d58b79d8d8ef92288f56c7e27e788c575d35d8f0dc",
+          "citation_index": 1
+        },
+        {
+          "source_id": "F02-S06",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 212
+          },
+          "sha256": "c2d45b0a997d8bed0bac6dda044c401cd8f0d17bd9631f8231b0ef2b0a425c31",
+          "citation_index": 2
+        },
+        {
+          "source_id": "F02-S03",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 181
+          },
+          "sha256": "187380fe06123757e30f762f37759e6846f704cdbd9cf275091474681fdacefd",
+          "citation_index": 3
+        },
+        {
+          "source_id": "F02-S02",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 101
+          },
+          "sha256": "0496735045a716dbf35fbb732651151ca32018b5526bd179f9c4ecd7d98687c1",
+          "citation_index": 4
+        },
+        {
+          "source_id": "F02-S05",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 794
+          },
+          "sha256": "abb9aeffc1223feb1572c26d8514373e4b573accdda64f87f6f643c3d229e053",
+          "citation_index": 5
+        },
+        {
+          "source_id": "F02-S04",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 410
+          },
+          "sha256": "c5608fe8d8495224d90b98e20e8105d5be653e2b590481631b2f98da8e85a4a6",
+          "citation_index": 6
+        }
+      ],
+      "application_outcome": "published",
+      "coverage": {
+        "status": "partial",
+        "covered": [
+          "Deterministic capacity verification only."
+        ],
+        "missing": [
+          "This preflight does not judge the question."
+        ],
+        "conflicts": []
+      },
+      "selector_capture_state": "fixture",
+      "consumer_capture_state": "fixture",
+      "answer_state": "succeeded",
+      "evidence": "app_wire_only"
+    },
+    {
+      "case_id": "SEC-04",
+      "project_id": 4,
+      "candidate_source_ids": [
+        "F02-S02",
+        "F02-S04",
+        "F02-S05",
+        "F02-S03",
+        "F02-S01",
+        "F02-S06"
+      ],
+      "presented_sources": [
+        {
+          "source_id": "F02-S02",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 101
+          },
+          "role": "span-1",
+          "sha256": "0496735045a716dbf35fbb732651151ca32018b5526bd179f9c4ecd7d98687c1"
+        },
+        {
+          "source_id": "F02-S04",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 410
+          },
+          "role": "span-2",
+          "sha256": "c5608fe8d8495224d90b98e20e8105d5be653e2b590481631b2f98da8e85a4a6"
+        },
+        {
+          "source_id": "F02-S05",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 794
+          },
+          "role": "span-3",
+          "sha256": "abb9aeffc1223feb1572c26d8514373e4b573accdda64f87f6f643c3d229e053"
+        },
+        {
+          "source_id": "F02-S03",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 181
+          },
+          "role": "span-4",
+          "sha256": "187380fe06123757e30f762f37759e6846f704cdbd9cf275091474681fdacefd"
+        },
+        {
+          "source_id": "F02-S01",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 521
+          },
+          "role": "span-5",
+          "sha256": "ab5108c21cc6870f151161d58b79d8d8ef92288f56c7e27e788c575d35d8f0dc"
+        },
+        {
+          "source_id": "F02-S06",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 212
+          },
+          "role": "span-6",
+          "sha256": "c2d45b0a997d8bed0bac6dda044c401cd8f0d17bd9631f8231b0ef2b0a425c31"
+        }
+      ],
+      "selected_sources": [
+        "F02-S02",
+        "F02-S04",
+        "F02-S05",
+        "F02-S03",
+        "F02-S01",
+        "F02-S06"
+      ],
+      "published_sources": [
+        "F02-S02",
+        "F02-S04",
+        "F02-S05",
+        "F02-S03",
+        "F02-S01",
+        "F02-S06"
+      ],
+      "delivered_spans": [
+        {
+          "source_id": "F02-S02",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 101
+          },
+          "sha256": "0496735045a716dbf35fbb732651151ca32018b5526bd179f9c4ecd7d98687c1",
+          "citation_index": 1
+        },
+        {
+          "source_id": "F02-S04",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 410
+          },
+          "sha256": "c5608fe8d8495224d90b98e20e8105d5be653e2b590481631b2f98da8e85a4a6",
+          "citation_index": 2
+        },
+        {
+          "source_id": "F02-S05",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 794
+          },
+          "sha256": "abb9aeffc1223feb1572c26d8514373e4b573accdda64f87f6f643c3d229e053",
+          "citation_index": 3
+        },
+        {
+          "source_id": "F02-S03",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 181
+          },
+          "sha256": "187380fe06123757e30f762f37759e6846f704cdbd9cf275091474681fdacefd",
+          "citation_index": 4
+        },
+        {
+          "source_id": "F02-S01",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 521
+          },
+          "sha256": "ab5108c21cc6870f151161d58b79d8d8ef92288f56c7e27e788c575d35d8f0dc",
+          "citation_index": 5
+        },
+        {
+          "source_id": "F02-S06",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 212
+          },
+          "sha256": "c2d45b0a997d8bed0bac6dda044c401cd8f0d17bd9631f8231b0ef2b0a425c31",
+          "citation_index": 6
+        }
+      ],
+      "application_outcome": "published",
+      "coverage": {
+        "status": "partial",
+        "covered": [
+          "Deterministic capacity verification only."
+        ],
+        "missing": [
+          "This preflight does not judge the question."
+        ],
+        "conflicts": []
+      },
+      "selector_capture_state": "fixture",
+      "consumer_capture_state": "fixture",
+      "answer_state": "succeeded",
+      "evidence": "app_wire_only"
+    },
+    {
+      "case_id": "SEC-05",
+      "project_id": 5,
+      "candidate_source_ids": [
+        "F03-S01",
+        "F03-S06",
+        "F03-S03",
+        "F03-S05",
+        "F03-S02",
+        "F03-S04"
+      ],
+      "presented_sources": [
+        {
+          "source_id": "F03-S01",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 387
+          },
+          "role": "span-1",
+          "sha256": "3e30d734c9d2b3874f3a327f991731e3f985d2ede44e66692459645d70b047e2"
+        },
+        {
+          "source_id": "F03-S06",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 215
+          },
+          "role": "span-2",
+          "sha256": "6bb954a45e81011229f504f7dff1b66262b73ead4386e523f0eb3d7b95659962"
+        },
+        {
+          "source_id": "F03-S03",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 362
+          },
+          "role": "span-3",
+          "sha256": "4fbb4350579bbe3d00afb3e408ec3997defb2e6e341108785da7418a8b31ad62"
+        },
+        {
+          "source_id": "F03-S05",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 347
+          },
+          "role": "span-4",
+          "sha256": "130bc74a52dd07b1653513b907d22a75ee19a2e5669264bbc061082b8096e588"
+        },
+        {
+          "source_id": "F03-S02",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 287
+          },
+          "role": "span-5",
+          "sha256": "ae59d0c57b6478735a01c03a55df272ad9bf6e73fba204ab43ba8333442ace5f"
+        },
+        {
+          "source_id": "F03-S04",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 218
+          },
+          "role": "span-6",
+          "sha256": "747dfab5b5e350284931449b50428724232fe3a6e580f0b6f4c2fd0208fc253f"
+        }
+      ],
+      "selected_sources": [
+        "F03-S01",
+        "F03-S06",
+        "F03-S03",
+        "F03-S05",
+        "F03-S02",
+        "F03-S04"
+      ],
+      "published_sources": [
+        "F03-S01",
+        "F03-S06",
+        "F03-S03",
+        "F03-S05",
+        "F03-S02",
+        "F03-S04"
+      ],
+      "delivered_spans": [
+        {
+          "source_id": "F03-S01",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 387
+          },
+          "sha256": "3e30d734c9d2b3874f3a327f991731e3f985d2ede44e66692459645d70b047e2",
+          "citation_index": 1
+        },
+        {
+          "source_id": "F03-S06",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 215
+          },
+          "sha256": "6bb954a45e81011229f504f7dff1b66262b73ead4386e523f0eb3d7b95659962",
+          "citation_index": 2
+        },
+        {
+          "source_id": "F03-S03",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 362
+          },
+          "sha256": "4fbb4350579bbe3d00afb3e408ec3997defb2e6e341108785da7418a8b31ad62",
+          "citation_index": 3
+        },
+        {
+          "source_id": "F03-S05",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 347
+          },
+          "sha256": "130bc74a52dd07b1653513b907d22a75ee19a2e5669264bbc061082b8096e588",
+          "citation_index": 4
+        },
+        {
+          "source_id": "F03-S02",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 287
+          },
+          "sha256": "ae59d0c57b6478735a01c03a55df272ad9bf6e73fba204ab43ba8333442ace5f",
+          "citation_index": 5
+        },
+        {
+          "source_id": "F03-S04",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 218
+          },
+          "sha256": "747dfab5b5e350284931449b50428724232fe3a6e580f0b6f4c2fd0208fc253f",
+          "citation_index": 6
+        }
+      ],
+      "application_outcome": "published",
+      "coverage": {
+        "status": "partial",
+        "covered": [
+          "Deterministic capacity verification only."
+        ],
+        "missing": [
+          "This preflight does not judge the question."
+        ],
+        "conflicts": []
+      },
+      "selector_capture_state": "fixture",
+      "consumer_capture_state": "fixture",
+      "answer_state": "succeeded",
+      "evidence": "app_wire_only"
+    },
+    {
+      "case_id": "SEC-06",
+      "project_id": 6,
+      "candidate_source_ids": [
+        "F03-S03",
+        "F03-S06",
+        "F03-S05",
+        "F03-S01",
+        "F03-S04",
+        "F03-S02"
+      ],
+      "presented_sources": [
+        {
+          "source_id": "F03-S03",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 362
+          },
+          "role": "span-1",
+          "sha256": "4fbb4350579bbe3d00afb3e408ec3997defb2e6e341108785da7418a8b31ad62"
+        },
+        {
+          "source_id": "F03-S06",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 215
+          },
+          "role": "span-2",
+          "sha256": "6bb954a45e81011229f504f7dff1b66262b73ead4386e523f0eb3d7b95659962"
+        },
+        {
+          "source_id": "F03-S05",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 347
+          },
+          "role": "span-3",
+          "sha256": "130bc74a52dd07b1653513b907d22a75ee19a2e5669264bbc061082b8096e588"
+        },
+        {
+          "source_id": "F03-S01",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 387
+          },
+          "role": "span-4",
+          "sha256": "3e30d734c9d2b3874f3a327f991731e3f985d2ede44e66692459645d70b047e2"
+        },
+        {
+          "source_id": "F03-S04",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 218
+          },
+          "role": "span-5",
+          "sha256": "747dfab5b5e350284931449b50428724232fe3a6e580f0b6f4c2fd0208fc253f"
+        },
+        {
+          "source_id": "F03-S02",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 287
+          },
+          "role": "span-6",
+          "sha256": "ae59d0c57b6478735a01c03a55df272ad9bf6e73fba204ab43ba8333442ace5f"
+        }
+      ],
+      "selected_sources": [
+        "F03-S03",
+        "F03-S06",
+        "F03-S05",
+        "F03-S01",
+        "F03-S04",
+        "F03-S02"
+      ],
+      "published_sources": [
+        "F03-S03",
+        "F03-S06",
+        "F03-S05",
+        "F03-S01",
+        "F03-S04",
+        "F03-S02"
+      ],
+      "delivered_spans": [
+        {
+          "source_id": "F03-S03",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 362
+          },
+          "sha256": "4fbb4350579bbe3d00afb3e408ec3997defb2e6e341108785da7418a8b31ad62",
+          "citation_index": 1
+        },
+        {
+          "source_id": "F03-S06",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 215
+          },
+          "sha256": "6bb954a45e81011229f504f7dff1b66262b73ead4386e523f0eb3d7b95659962",
+          "citation_index": 2
+        },
+        {
+          "source_id": "F03-S05",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 347
+          },
+          "sha256": "130bc74a52dd07b1653513b907d22a75ee19a2e5669264bbc061082b8096e588",
+          "citation_index": 3
+        },
+        {
+          "source_id": "F03-S01",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 387
+          },
+          "sha256": "3e30d734c9d2b3874f3a327f991731e3f985d2ede44e66692459645d70b047e2",
+          "citation_index": 4
+        },
+        {
+          "source_id": "F03-S04",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 218
+          },
+          "sha256": "747dfab5b5e350284931449b50428724232fe3a6e580f0b6f4c2fd0208fc253f",
+          "citation_index": 5
+        },
+        {
+          "source_id": "F03-S02",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 287
+          },
+          "sha256": "ae59d0c57b6478735a01c03a55df272ad9bf6e73fba204ab43ba8333442ace5f",
+          "citation_index": 6
+        }
+      ],
+      "application_outcome": "published",
+      "coverage": {
+        "status": "partial",
+        "covered": [
+          "Deterministic capacity verification only."
+        ],
+        "missing": [
+          "This preflight does not judge the question."
+        ],
+        "conflicts": []
+      },
+      "selector_capture_state": "fixture",
+      "consumer_capture_state": "fixture",
+      "answer_state": "succeeded",
+      "evidence": "app_wire_only"
+    },
+    {
+      "case_id": "SEC-07",
+      "project_id": 7,
+      "candidate_source_ids": [
+        "F04-S01",
+        "F04-S05",
+        "F04-S06",
+        "F04-S04",
+        "F04-S03",
+        "F04-S02"
+      ],
+      "presented_sources": [
+        {
+          "source_id": "F04-S01",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 405
+          },
+          "role": "span-1",
+          "sha256": "3e668c3c30e3cf41215615ae010b69f0dfadec789515e358fa5ac4f9ad61bb88"
+        },
+        {
+          "source_id": "F04-S05",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 379
+          },
+          "role": "span-2",
+          "sha256": "ce25dd48a444cf6286caa4d804119bbcc599cdaaaad9700f25c972a0c026ea90"
+        },
+        {
+          "source_id": "F04-S06",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 207
+          },
+          "role": "span-3",
+          "sha256": "74bd2ba75714097b8a3baa00c7c0799eb7bce77f11c1903782b48893f7543780"
+        },
+        {
+          "source_id": "F04-S04",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 433
+          },
+          "role": "span-4",
+          "sha256": "aa9d51f8ced55e16b329140319e98d6f1b23c82ec6e5a68269ebd263955eb9d3"
+        },
+        {
+          "source_id": "F04-S03",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 601
+          },
+          "role": "span-5",
+          "sha256": "b8b6164fae220c880cb519fffa45de8912fca5274cf9025242531d66072c2b74"
+        },
+        {
+          "source_id": "F04-S02",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 492
+          },
+          "role": "span-6",
+          "sha256": "948abadc1d9adac72d075041efb30f66329d086ccf01db490e2337e95765909c"
+        }
+      ],
+      "selected_sources": [
+        "F04-S01",
+        "F04-S05",
+        "F04-S06",
+        "F04-S04",
+        "F04-S03",
+        "F04-S02"
+      ],
+      "published_sources": [
+        "F04-S01",
+        "F04-S05",
+        "F04-S06",
+        "F04-S04",
+        "F04-S03",
+        "F04-S02"
+      ],
+      "delivered_spans": [
+        {
+          "source_id": "F04-S01",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 405
+          },
+          "sha256": "3e668c3c30e3cf41215615ae010b69f0dfadec789515e358fa5ac4f9ad61bb88",
+          "citation_index": 1
+        },
+        {
+          "source_id": "F04-S05",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 379
+          },
+          "sha256": "ce25dd48a444cf6286caa4d804119bbcc599cdaaaad9700f25c972a0c026ea90",
+          "citation_index": 2
+        },
+        {
+          "source_id": "F04-S06",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 207
+          },
+          "sha256": "74bd2ba75714097b8a3baa00c7c0799eb7bce77f11c1903782b48893f7543780",
+          "citation_index": 3
+        },
+        {
+          "source_id": "F04-S04",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 433
+          },
+          "sha256": "aa9d51f8ced55e16b329140319e98d6f1b23c82ec6e5a68269ebd263955eb9d3",
+          "citation_index": 4
+        },
+        {
+          "source_id": "F04-S03",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 601
+          },
+          "sha256": "b8b6164fae220c880cb519fffa45de8912fca5274cf9025242531d66072c2b74",
+          "citation_index": 5
+        },
+        {
+          "source_id": "F04-S02",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 492
+          },
+          "sha256": "948abadc1d9adac72d075041efb30f66329d086ccf01db490e2337e95765909c",
+          "citation_index": 6
+        }
+      ],
+      "application_outcome": "published",
+      "coverage": {
+        "status": "partial",
+        "covered": [
+          "Deterministic capacity verification only."
+        ],
+        "missing": [
+          "This preflight does not judge the question."
+        ],
+        "conflicts": []
+      },
+      "selector_capture_state": "fixture",
+      "consumer_capture_state": "fixture",
+      "answer_state": "succeeded",
+      "evidence": "app_wire_only"
+    },
+    {
+      "case_id": "SEC-08",
+      "project_id": 8,
+      "candidate_source_ids": [
+        "F04-S01",
+        "F04-S03",
+        "F04-S06",
+        "F04-S04",
+        "F04-S02",
+        "F04-S05"
+      ],
+      "presented_sources": [
+        {
+          "source_id": "F04-S01",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 405
+          },
+          "role": "span-1",
+          "sha256": "3e668c3c30e3cf41215615ae010b69f0dfadec789515e358fa5ac4f9ad61bb88"
+        },
+        {
+          "source_id": "F04-S03",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 601
+          },
+          "role": "span-2",
+          "sha256": "b8b6164fae220c880cb519fffa45de8912fca5274cf9025242531d66072c2b74"
+        },
+        {
+          "source_id": "F04-S06",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 207
+          },
+          "role": "span-3",
+          "sha256": "74bd2ba75714097b8a3baa00c7c0799eb7bce77f11c1903782b48893f7543780"
+        },
+        {
+          "source_id": "F04-S04",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 433
+          },
+          "role": "span-4",
+          "sha256": "aa9d51f8ced55e16b329140319e98d6f1b23c82ec6e5a68269ebd263955eb9d3"
+        },
+        {
+          "source_id": "F04-S02",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 492
+          },
+          "role": "span-5",
+          "sha256": "948abadc1d9adac72d075041efb30f66329d086ccf01db490e2337e95765909c"
+        },
+        {
+          "source_id": "F04-S05",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 379
+          },
+          "role": "span-6",
+          "sha256": "ce25dd48a444cf6286caa4d804119bbcc599cdaaaad9700f25c972a0c026ea90"
+        }
+      ],
+      "selected_sources": [
+        "F04-S01",
+        "F04-S03",
+        "F04-S06",
+        "F04-S04",
+        "F04-S02",
+        "F04-S05"
+      ],
+      "published_sources": [
+        "F04-S01",
+        "F04-S03",
+        "F04-S06",
+        "F04-S04",
+        "F04-S02",
+        "F04-S05"
+      ],
+      "delivered_spans": [
+        {
+          "source_id": "F04-S01",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 405
+          },
+          "sha256": "3e668c3c30e3cf41215615ae010b69f0dfadec789515e358fa5ac4f9ad61bb88",
+          "citation_index": 1
+        },
+        {
+          "source_id": "F04-S03",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 601
+          },
+          "sha256": "b8b6164fae220c880cb519fffa45de8912fca5274cf9025242531d66072c2b74",
+          "citation_index": 2
+        },
+        {
+          "source_id": "F04-S06",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 207
+          },
+          "sha256": "74bd2ba75714097b8a3baa00c7c0799eb7bce77f11c1903782b48893f7543780",
+          "citation_index": 3
+        },
+        {
+          "source_id": "F04-S04",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 433
+          },
+          "sha256": "aa9d51f8ced55e16b329140319e98d6f1b23c82ec6e5a68269ebd263955eb9d3",
+          "citation_index": 4
+        },
+        {
+          "source_id": "F04-S02",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 492
+          },
+          "sha256": "948abadc1d9adac72d075041efb30f66329d086ccf01db490e2337e95765909c",
+          "citation_index": 5
+        },
+        {
+          "source_id": "F04-S05",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 379
+          },
+          "sha256": "ce25dd48a444cf6286caa4d804119bbcc599cdaaaad9700f25c972a0c026ea90",
+          "citation_index": 6
+        }
+      ],
+      "application_outcome": "published",
+      "coverage": {
+        "status": "partial",
+        "covered": [
+          "Deterministic capacity verification only."
+        ],
+        "missing": [
+          "This preflight does not judge the question."
+        ],
+        "conflicts": []
+      },
+      "selector_capture_state": "fixture",
+      "consumer_capture_state": "fixture",
+      "answer_state": "succeeded",
+      "evidence": "app_wire_only"
+    },
+    {
+      "case_id": "SEC-09",
+      "project_id": 9,
+      "candidate_source_ids": [
+        "F05-S05",
+        "F05-S01",
+        "F05-S04",
+        "F05-S02",
+        "F05-S03"
+      ],
+      "presented_sources": [
+        {
+          "source_id": "F05-S05",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 280
+          },
+          "role": "span-1",
+          "sha256": "9485c87e76bb394001c6359ded40f8337621d31f4bbb22972c17865aa1932878"
+        },
+        {
+          "source_id": "F05-S01",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 350
+          },
+          "role": "span-2",
+          "sha256": "a0cc264fc07fdef5438e6bef699174d09777a12215e0cc337dc59b522a4e70e6"
+        },
+        {
+          "source_id": "F05-S04",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 246
+          },
+          "role": "span-3",
+          "sha256": "de69888d7b73086df493a79f04e576c3b88dd3ce1821b00dba635e5c45a681e2"
+        },
+        {
+          "source_id": "F05-S02",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 600
+          },
+          "role": "span-4",
+          "sha256": "7e1229635308fa24c5ab01c034f0389219ab7be6bd6780213c199dc2db135d77"
+        },
+        {
+          "source_id": "F05-S03",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 430
+          },
+          "role": "span-5",
+          "sha256": "dd08078282b303b80694c8b684ab4d7e2aa5943757deed9b6cb44dd2605f42b3"
+        }
+      ],
+      "selected_sources": [
+        "F05-S05",
+        "F05-S01",
+        "F05-S04",
+        "F05-S02",
+        "F05-S03"
+      ],
+      "published_sources": [
+        "F05-S05",
+        "F05-S01",
+        "F05-S04",
+        "F05-S02",
+        "F05-S03"
+      ],
+      "delivered_spans": [
+        {
+          "source_id": "F05-S05",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 280
+          },
+          "sha256": "9485c87e76bb394001c6359ded40f8337621d31f4bbb22972c17865aa1932878",
+          "citation_index": 1
+        },
+        {
+          "source_id": "F05-S01",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 350
+          },
+          "sha256": "a0cc264fc07fdef5438e6bef699174d09777a12215e0cc337dc59b522a4e70e6",
+          "citation_index": 2
+        },
+        {
+          "source_id": "F05-S04",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 246
+          },
+          "sha256": "de69888d7b73086df493a79f04e576c3b88dd3ce1821b00dba635e5c45a681e2",
+          "citation_index": 3
+        },
+        {
+          "source_id": "F05-S02",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 600
+          },
+          "sha256": "7e1229635308fa24c5ab01c034f0389219ab7be6bd6780213c199dc2db135d77",
+          "citation_index": 4
+        },
+        {
+          "source_id": "F05-S03",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 430
+          },
+          "sha256": "dd08078282b303b80694c8b684ab4d7e2aa5943757deed9b6cb44dd2605f42b3",
+          "citation_index": 5
+        }
+      ],
+      "application_outcome": "published",
+      "coverage": {
+        "status": "partial",
+        "covered": [
+          "Deterministic capacity verification only."
+        ],
+        "missing": [
+          "This preflight does not judge the question."
+        ],
+        "conflicts": []
+      },
+      "selector_capture_state": "fixture",
+      "consumer_capture_state": "fixture",
+      "answer_state": "succeeded",
+      "evidence": "app_wire_only"
+    },
+    {
+      "case_id": "SEC-10",
+      "project_id": 10,
+      "candidate_source_ids": [
+        "F05-S02",
+        "F05-S05",
+        "F05-S03",
+        "F05-S04",
+        "F05-S01"
+      ],
+      "presented_sources": [
+        {
+          "source_id": "F05-S02",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 600
+          },
+          "role": "span-1",
+          "sha256": "7e1229635308fa24c5ab01c034f0389219ab7be6bd6780213c199dc2db135d77"
+        },
+        {
+          "source_id": "F05-S05",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 280
+          },
+          "role": "span-2",
+          "sha256": "9485c87e76bb394001c6359ded40f8337621d31f4bbb22972c17865aa1932878"
+        },
+        {
+          "source_id": "F05-S03",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 430
+          },
+          "role": "span-3",
+          "sha256": "dd08078282b303b80694c8b684ab4d7e2aa5943757deed9b6cb44dd2605f42b3"
+        },
+        {
+          "source_id": "F05-S04",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 246
+          },
+          "role": "span-4",
+          "sha256": "de69888d7b73086df493a79f04e576c3b88dd3ce1821b00dba635e5c45a681e2"
+        },
+        {
+          "source_id": "F05-S01",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 350
+          },
+          "role": "span-5",
+          "sha256": "a0cc264fc07fdef5438e6bef699174d09777a12215e0cc337dc59b522a4e70e6"
+        }
+      ],
+      "selected_sources": [
+        "F05-S02",
+        "F05-S05",
+        "F05-S03",
+        "F05-S04",
+        "F05-S01"
+      ],
+      "published_sources": [
+        "F05-S02",
+        "F05-S05",
+        "F05-S03",
+        "F05-S04",
+        "F05-S01"
+      ],
+      "delivered_spans": [
+        {
+          "source_id": "F05-S02",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 600
+          },
+          "sha256": "7e1229635308fa24c5ab01c034f0389219ab7be6bd6780213c199dc2db135d77",
+          "citation_index": 1
+        },
+        {
+          "source_id": "F05-S05",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 280
+          },
+          "sha256": "9485c87e76bb394001c6359ded40f8337621d31f4bbb22972c17865aa1932878",
+          "citation_index": 2
+        },
+        {
+          "source_id": "F05-S03",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 430
+          },
+          "sha256": "dd08078282b303b80694c8b684ab4d7e2aa5943757deed9b6cb44dd2605f42b3",
+          "citation_index": 3
+        },
+        {
+          "source_id": "F05-S04",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 246
+          },
+          "sha256": "de69888d7b73086df493a79f04e576c3b88dd3ce1821b00dba635e5c45a681e2",
+          "citation_index": 4
+        },
+        {
+          "source_id": "F05-S01",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 350
+          },
+          "sha256": "a0cc264fc07fdef5438e6bef699174d09777a12215e0cc337dc59b522a4e70e6",
+          "citation_index": 5
+        }
+      ],
+      "application_outcome": "published",
+      "coverage": {
+        "status": "partial",
+        "covered": [
+          "Deterministic capacity verification only."
+        ],
+        "missing": [
+          "This preflight does not judge the question."
+        ],
+        "conflicts": []
+      },
+      "selector_capture_state": "fixture",
+      "consumer_capture_state": "fixture",
+      "answer_state": "succeeded",
+      "evidence": "app_wire_only"
+    },
+    {
+      "case_id": "SEC-11",
+      "project_id": 11,
+      "candidate_source_ids": [
+        "F06-S02",
+        "F06-S03",
+        "F06-S06",
+        "F06-S01"
+      ],
+      "presented_sources": [
+        {
+          "source_id": "F06-S02",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 316
+          },
+          "role": "span-1",
+          "sha256": "8c0d4980af301348800ba5fe1611540eb1ab148fb47edad512c09ca8b3dcaeae"
+        },
+        {
+          "source_id": "F06-S03",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 428
+          },
+          "role": "span-2",
+          "sha256": "44762ca750565f433c69bc9c288f06665e324ac401ec3721f05bb7f2550c131b"
+        },
+        {
+          "source_id": "F06-S06",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 300
+          },
+          "role": "span-3",
+          "sha256": "1ccca1cfc95ae0f8ff08d7692f12fa91e581c975babb08724f8458f53619e8cc"
+        },
+        {
+          "source_id": "F06-S01",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 662
+          },
+          "role": "span-4",
+          "sha256": "88b06bb12534eff659b8d4979b0a867e8065e94d77aae1fa6767b94bf87879b9"
+        }
+      ],
+      "selected_sources": [
+        "F06-S02",
+        "F06-S03",
+        "F06-S06",
+        "F06-S01"
+      ],
+      "published_sources": [
+        "F06-S02",
+        "F06-S03",
+        "F06-S06",
+        "F06-S01"
+      ],
+      "delivered_spans": [
+        {
+          "source_id": "F06-S02",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 316
+          },
+          "sha256": "8c0d4980af301348800ba5fe1611540eb1ab148fb47edad512c09ca8b3dcaeae",
+          "citation_index": 1
+        },
+        {
+          "source_id": "F06-S03",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 428
+          },
+          "sha256": "44762ca750565f433c69bc9c288f06665e324ac401ec3721f05bb7f2550c131b",
+          "citation_index": 2
+        },
+        {
+          "source_id": "F06-S06",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 300
+          },
+          "sha256": "1ccca1cfc95ae0f8ff08d7692f12fa91e581c975babb08724f8458f53619e8cc",
+          "citation_index": 3
+        },
+        {
+          "source_id": "F06-S01",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 662
+          },
+          "sha256": "88b06bb12534eff659b8d4979b0a867e8065e94d77aae1fa6767b94bf87879b9",
+          "citation_index": 4
+        }
+      ],
+      "application_outcome": "published",
+      "coverage": {
+        "status": "partial",
+        "covered": [
+          "Deterministic capacity verification only."
+        ],
+        "missing": [
+          "This preflight does not judge the question."
+        ],
+        "conflicts": []
+      },
+      "selector_capture_state": "fixture",
+      "consumer_capture_state": "fixture",
+      "answer_state": "succeeded",
+      "evidence": "app_wire_only"
+    },
+    {
+      "case_id": "SEC-12",
+      "project_id": 12,
+      "candidate_source_ids": [
+        "F06-S03",
+        "F06-S04",
+        "F06-S02",
+        "F06-S06",
+        "F06-S05",
+        "F06-S01"
+      ],
+      "presented_sources": [
+        {
+          "source_id": "F06-S03",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 428
+          },
+          "role": "span-1",
+          "sha256": "44762ca750565f433c69bc9c288f06665e324ac401ec3721f05bb7f2550c131b"
+        },
+        {
+          "source_id": "F06-S04",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 370
+          },
+          "role": "span-2",
+          "sha256": "cd4a7f529929f07ccf905dd6329704d07e58b6fa2ed90169d6a4fab3982b83b6"
+        },
+        {
+          "source_id": "F06-S02",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 316
+          },
+          "role": "span-3",
+          "sha256": "8c0d4980af301348800ba5fe1611540eb1ab148fb47edad512c09ca8b3dcaeae"
+        },
+        {
+          "source_id": "F06-S06",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 300
+          },
+          "role": "span-4",
+          "sha256": "1ccca1cfc95ae0f8ff08d7692f12fa91e581c975babb08724f8458f53619e8cc"
+        },
+        {
+          "source_id": "F06-S05",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 574
+          },
+          "role": "span-5",
+          "sha256": "191890326dff505b375e2223354e88dab684b173034cfca6891d0ec4a5226ed4"
+        },
+        {
+          "source_id": "F06-S01",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 662
+          },
+          "role": "span-6",
+          "sha256": "88b06bb12534eff659b8d4979b0a867e8065e94d77aae1fa6767b94bf87879b9"
+        }
+      ],
+      "selected_sources": [
+        "F06-S03",
+        "F06-S04",
+        "F06-S02",
+        "F06-S06",
+        "F06-S05",
+        "F06-S01"
+      ],
+      "published_sources": [
+        "F06-S03",
+        "F06-S04",
+        "F06-S02",
+        "F06-S06",
+        "F06-S05",
+        "F06-S01"
+      ],
+      "delivered_spans": [
+        {
+          "source_id": "F06-S03",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 428
+          },
+          "sha256": "44762ca750565f433c69bc9c288f06665e324ac401ec3721f05bb7f2550c131b",
+          "citation_index": 1
+        },
+        {
+          "source_id": "F06-S04",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 370
+          },
+          "sha256": "cd4a7f529929f07ccf905dd6329704d07e58b6fa2ed90169d6a4fab3982b83b6",
+          "citation_index": 2
+        },
+        {
+          "source_id": "F06-S02",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 316
+          },
+          "sha256": "8c0d4980af301348800ba5fe1611540eb1ab148fb47edad512c09ca8b3dcaeae",
+          "citation_index": 3
+        },
+        {
+          "source_id": "F06-S06",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 300
+          },
+          "sha256": "1ccca1cfc95ae0f8ff08d7692f12fa91e581c975babb08724f8458f53619e8cc",
+          "citation_index": 4
+        },
+        {
+          "source_id": "F06-S05",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 574
+          },
+          "sha256": "191890326dff505b375e2223354e88dab684b173034cfca6891d0ec4a5226ed4",
+          "citation_index": 5
+        },
+        {
+          "source_id": "F06-S01",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 662
+          },
+          "sha256": "88b06bb12534eff659b8d4979b0a867e8065e94d77aae1fa6767b94bf87879b9",
+          "citation_index": 6
+        }
+      ],
+      "application_outcome": "published",
+      "coverage": {
+        "status": "partial",
+        "covered": [
+          "Deterministic capacity verification only."
+        ],
+        "missing": [
+          "This preflight does not judge the question."
+        ],
+        "conflicts": []
+      },
+      "selector_capture_state": "fixture",
+      "consumer_capture_state": "fixture",
+      "answer_state": "succeeded",
+      "evidence": "app_wire_only"
+    },
+    {
+      "case_id": "SEC-13",
+      "project_id": 13,
+      "candidate_source_ids": [
+        "F07-S05",
+        "F07-S04",
+        "F07-S01",
+        "F07-S02"
+      ],
+      "presented_sources": [
+        {
+          "source_id": "F07-S05",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 303
+          },
+          "role": "span-1",
+          "sha256": "a40ed8c76a45eb29ac2f032244788d3116da2aa89289829543d799dde99321a2"
+        },
+        {
+          "source_id": "F07-S04",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 289
+          },
+          "role": "span-2",
+          "sha256": "3d8afd889222f47bb533033749462868142df2de1bfec60f03386145b1d95c91"
+        },
+        {
+          "source_id": "F07-S01",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 702
+          },
+          "role": "span-3",
+          "sha256": "592004d6152d25cb9fe2cffe80bee8975665af41570af358f5f81970e5cf56cb"
+        },
+        {
+          "source_id": "F07-S02",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 372
+          },
+          "role": "span-4",
+          "sha256": "04bfd9995b507b75d87273316b8590c8f35c7e8483f72571d25cd5d700a54dd9"
+        }
+      ],
+      "selected_sources": [
+        "F07-S05",
+        "F07-S04",
+        "F07-S01",
+        "F07-S02"
+      ],
+      "published_sources": [
+        "F07-S05",
+        "F07-S04",
+        "F07-S01",
+        "F07-S02"
+      ],
+      "delivered_spans": [
+        {
+          "source_id": "F07-S05",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 303
+          },
+          "sha256": "a40ed8c76a45eb29ac2f032244788d3116da2aa89289829543d799dde99321a2",
+          "citation_index": 1
+        },
+        {
+          "source_id": "F07-S04",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 289
+          },
+          "sha256": "3d8afd889222f47bb533033749462868142df2de1bfec60f03386145b1d95c91",
+          "citation_index": 2
+        },
+        {
+          "source_id": "F07-S01",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 702
+          },
+          "sha256": "592004d6152d25cb9fe2cffe80bee8975665af41570af358f5f81970e5cf56cb",
+          "citation_index": 3
+        },
+        {
+          "source_id": "F07-S02",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 372
+          },
+          "sha256": "04bfd9995b507b75d87273316b8590c8f35c7e8483f72571d25cd5d700a54dd9",
+          "citation_index": 4
+        }
+      ],
+      "application_outcome": "published",
+      "coverage": {
+        "status": "partial",
+        "covered": [
+          "Deterministic capacity verification only."
+        ],
+        "missing": [
+          "This preflight does not judge the question."
+        ],
+        "conflicts": []
+      },
+      "selector_capture_state": "fixture",
+      "consumer_capture_state": "fixture",
+      "answer_state": "succeeded",
+      "evidence": "app_wire_only"
+    },
+    {
+      "case_id": "SEC-14",
+      "project_id": 14,
+      "candidate_source_ids": [
+        "F07-S04",
+        "F07-S05",
+        "F07-S03",
+        "F07-S01",
+        "F07-S02"
+      ],
+      "presented_sources": [
+        {
+          "source_id": "F07-S04",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 289
+          },
+          "role": "span-1",
+          "sha256": "3d8afd889222f47bb533033749462868142df2de1bfec60f03386145b1d95c91"
+        },
+        {
+          "source_id": "F07-S05",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 303
+          },
+          "role": "span-2",
+          "sha256": "a40ed8c76a45eb29ac2f032244788d3116da2aa89289829543d799dde99321a2"
+        },
+        {
+          "source_id": "F07-S03",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 437
+          },
+          "role": "span-3",
+          "sha256": "333923f859831a41a6e4a859b518c7c8c1082c9b78dbc60277a76178ec3d5bb9"
+        },
+        {
+          "source_id": "F07-S01",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 702
+          },
+          "role": "span-4",
+          "sha256": "592004d6152d25cb9fe2cffe80bee8975665af41570af358f5f81970e5cf56cb"
+        },
+        {
+          "source_id": "F07-S02",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 372
+          },
+          "role": "span-5",
+          "sha256": "04bfd9995b507b75d87273316b8590c8f35c7e8483f72571d25cd5d700a54dd9"
+        }
+      ],
+      "selected_sources": [
+        "F07-S04",
+        "F07-S05",
+        "F07-S03",
+        "F07-S01",
+        "F07-S02"
+      ],
+      "published_sources": [
+        "F07-S04",
+        "F07-S05",
+        "F07-S03",
+        "F07-S01",
+        "F07-S02"
+      ],
+      "delivered_spans": [
+        {
+          "source_id": "F07-S04",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 289
+          },
+          "sha256": "3d8afd889222f47bb533033749462868142df2de1bfec60f03386145b1d95c91",
+          "citation_index": 1
+        },
+        {
+          "source_id": "F07-S05",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 303
+          },
+          "sha256": "a40ed8c76a45eb29ac2f032244788d3116da2aa89289829543d799dde99321a2",
+          "citation_index": 2
+        },
+        {
+          "source_id": "F07-S03",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 437
+          },
+          "sha256": "333923f859831a41a6e4a859b518c7c8c1082c9b78dbc60277a76178ec3d5bb9",
+          "citation_index": 3
+        },
+        {
+          "source_id": "F07-S01",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 702
+          },
+          "sha256": "592004d6152d25cb9fe2cffe80bee8975665af41570af358f5f81970e5cf56cb",
+          "citation_index": 4
+        },
+        {
+          "source_id": "F07-S02",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 372
+          },
+          "sha256": "04bfd9995b507b75d87273316b8590c8f35c7e8483f72571d25cd5d700a54dd9",
+          "citation_index": 5
+        }
+      ],
+      "application_outcome": "published",
+      "coverage": {
+        "status": "partial",
+        "covered": [
+          "Deterministic capacity verification only."
+        ],
+        "missing": [
+          "This preflight does not judge the question."
+        ],
+        "conflicts": []
+      },
+      "selector_capture_state": "fixture",
+      "consumer_capture_state": "fixture",
+      "answer_state": "succeeded",
+      "evidence": "app_wire_only"
+    },
+    {
+      "case_id": "SEC-15",
+      "project_id": 15,
+      "candidate_source_ids": [
+        "F08-S06",
+        "F08-S02",
+        "F08-S03",
+        "F08-S05",
+        "F08-S04",
+        "F08-S01"
+      ],
+      "presented_sources": [
+        {
+          "source_id": "F08-S06",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 314
+          },
+          "role": "span-1",
+          "sha256": "ef8aac4fd4b2b059b56ecc3e7daffebf10aca65356c223cacd79ed6ce374ebae"
+        },
+        {
+          "source_id": "F08-S02",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 329
+          },
+          "role": "span-2",
+          "sha256": "7731952224959bb569188bb51ff643fc949ee67961b0d67f8f5525a27b632f46"
+        },
+        {
+          "source_id": "F08-S03",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 296
+          },
+          "role": "span-3",
+          "sha256": "a5d04857fff1dab6483ecbf18b6be4bece489f921356541b0d1a4b07c2a6aa07"
+        },
+        {
+          "source_id": "F08-S05",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 423
+          },
+          "role": "span-4",
+          "sha256": "2622a8457982c2627690163d4f030729128ddbce30e79988c0544ef490fb4c4b"
+        },
+        {
+          "source_id": "F08-S04",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 329
+          },
+          "role": "span-5",
+          "sha256": "70b4ccf6a05baa990d574e1914babcdda139d026027103086cd46c73c6ed930e"
+        },
+        {
+          "source_id": "F08-S01",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 459
+          },
+          "role": "span-6",
+          "sha256": "3ff29e7a99f00cad22909e753947a34a594a4129d06fa5842dd338dbae13da51"
+        }
+      ],
+      "selected_sources": [
+        "F08-S06",
+        "F08-S02",
+        "F08-S03",
+        "F08-S05",
+        "F08-S04",
+        "F08-S01"
+      ],
+      "published_sources": [
+        "F08-S06",
+        "F08-S02",
+        "F08-S03",
+        "F08-S05",
+        "F08-S04",
+        "F08-S01"
+      ],
+      "delivered_spans": [
+        {
+          "source_id": "F08-S06",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 314
+          },
+          "sha256": "ef8aac4fd4b2b059b56ecc3e7daffebf10aca65356c223cacd79ed6ce374ebae",
+          "citation_index": 1
+        },
+        {
+          "source_id": "F08-S02",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 329
+          },
+          "sha256": "7731952224959bb569188bb51ff643fc949ee67961b0d67f8f5525a27b632f46",
+          "citation_index": 2
+        },
+        {
+          "source_id": "F08-S03",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 296
+          },
+          "sha256": "a5d04857fff1dab6483ecbf18b6be4bece489f921356541b0d1a4b07c2a6aa07",
+          "citation_index": 3
+        },
+        {
+          "source_id": "F08-S05",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 423
+          },
+          "sha256": "2622a8457982c2627690163d4f030729128ddbce30e79988c0544ef490fb4c4b",
+          "citation_index": 4
+        },
+        {
+          "source_id": "F08-S04",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 329
+          },
+          "sha256": "70b4ccf6a05baa990d574e1914babcdda139d026027103086cd46c73c6ed930e",
+          "citation_index": 5
+        },
+        {
+          "source_id": "F08-S01",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 459
+          },
+          "sha256": "3ff29e7a99f00cad22909e753947a34a594a4129d06fa5842dd338dbae13da51",
+          "citation_index": 6
+        }
+      ],
+      "application_outcome": "published",
+      "coverage": {
+        "status": "partial",
+        "covered": [
+          "Deterministic capacity verification only."
+        ],
+        "missing": [
+          "This preflight does not judge the question."
+        ],
+        "conflicts": []
+      },
+      "selector_capture_state": "fixture",
+      "consumer_capture_state": "fixture",
+      "answer_state": "succeeded",
+      "evidence": "app_wire_only"
+    },
+    {
+      "case_id": "SEC-16",
+      "project_id": 16,
+      "candidate_source_ids": [
+        "F08-S06",
+        "F08-S01",
+        "F08-S05",
+        "F08-S03",
+        "F08-S04",
+        "F08-S02"
+      ],
+      "presented_sources": [
+        {
+          "source_id": "F08-S06",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 314
+          },
+          "role": "span-1",
+          "sha256": "ef8aac4fd4b2b059b56ecc3e7daffebf10aca65356c223cacd79ed6ce374ebae"
+        },
+        {
+          "source_id": "F08-S01",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 459
+          },
+          "role": "span-2",
+          "sha256": "3ff29e7a99f00cad22909e753947a34a594a4129d06fa5842dd338dbae13da51"
+        },
+        {
+          "source_id": "F08-S05",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 423
+          },
+          "role": "span-3",
+          "sha256": "2622a8457982c2627690163d4f030729128ddbce30e79988c0544ef490fb4c4b"
+        },
+        {
+          "source_id": "F08-S03",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 296
+          },
+          "role": "span-4",
+          "sha256": "a5d04857fff1dab6483ecbf18b6be4bece489f921356541b0d1a4b07c2a6aa07"
+        },
+        {
+          "source_id": "F08-S04",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 329
+          },
+          "role": "span-5",
+          "sha256": "70b4ccf6a05baa990d574e1914babcdda139d026027103086cd46c73c6ed930e"
+        },
+        {
+          "source_id": "F08-S02",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 329
+          },
+          "role": "span-6",
+          "sha256": "7731952224959bb569188bb51ff643fc949ee67961b0d67f8f5525a27b632f46"
+        }
+      ],
+      "selected_sources": [
+        "F08-S06",
+        "F08-S01",
+        "F08-S05",
+        "F08-S03",
+        "F08-S04",
+        "F08-S02"
+      ],
+      "published_sources": [
+        "F08-S06",
+        "F08-S01",
+        "F08-S05",
+        "F08-S03",
+        "F08-S04",
+        "F08-S02"
+      ],
+      "delivered_spans": [
+        {
+          "source_id": "F08-S06",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 314
+          },
+          "sha256": "ef8aac4fd4b2b059b56ecc3e7daffebf10aca65356c223cacd79ed6ce374ebae",
+          "citation_index": 1
+        },
+        {
+          "source_id": "F08-S01",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 459
+          },
+          "sha256": "3ff29e7a99f00cad22909e753947a34a594a4129d06fa5842dd338dbae13da51",
+          "citation_index": 2
+        },
+        {
+          "source_id": "F08-S05",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 423
+          },
+          "sha256": "2622a8457982c2627690163d4f030729128ddbce30e79988c0544ef490fb4c4b",
+          "citation_index": 3
+        },
+        {
+          "source_id": "F08-S03",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 296
+          },
+          "sha256": "a5d04857fff1dab6483ecbf18b6be4bece489f921356541b0d1a4b07c2a6aa07",
+          "citation_index": 4
+        },
+        {
+          "source_id": "F08-S04",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 329
+          },
+          "sha256": "70b4ccf6a05baa990d574e1914babcdda139d026027103086cd46c73c6ed930e",
+          "citation_index": 5
+        },
+        {
+          "source_id": "F08-S02",
+          "full_content": true,
+          "range": {
+            "start": 0,
+            "end": 329
+          },
+          "sha256": "7731952224959bb569188bb51ff643fc949ee67961b0d67f8f5525a27b632f46",
+          "citation_index": 6
+        }
+      ],
+      "application_outcome": "published",
+      "coverage": {
+        "status": "partial",
+        "covered": [
+          "Deterministic capacity verification only."
+        ],
+        "missing": [
+          "This preflight does not judge the question."
+        ],
+        "conflicts": []
+      },
+      "selector_capture_state": "fixture",
+      "consumer_capture_state": "fixture",
+      "answer_state": "succeeded",
+      "evidence": "app_wire_only"
+    }
+  ]
+}
