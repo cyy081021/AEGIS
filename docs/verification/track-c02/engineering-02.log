@@ -1,0 +1,15 @@
+Last PostgreSQL error: 2026-11-29 03:07:41.805 CST [1218] ERROR:  new row for relation "audit_events" violates check constraint "tc02_fault"
+Traceback (most recent call last):
+  File "/mnt/c/Users/11279/Documents/Codex/2026-11-25/referenced-chatgpt-conversation-this-is-an/outputs/AEGIS-Track-C02/integration/track_c02.py", line 292, in <module>
+    main()
+    ~~~~^^
+  File "/mnt/c/Users/11279/Documents/Codex/2026-11-25/referenced-chatgpt-conversation-this-is-an/outputs/AEGIS-Track-C02/integration/track_c02.py", line 277, in main
+    engineering(app,api,sql,env,tokens,p,d,man,snaps,calls,gate,evidence)
+    ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/c/Users/11279/Documents/Codex/2026-11-25/referenced-chatgpt-conversation-this-is-an/outputs/AEGIS-Track-C02/integration/track_c02.py", line 179, in engineering
+    ids[tag]=trace(api, sql, p, route, calls[-1],gen)
+             ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/c/Users/11279/Documents/Codex/2026-11-25/referenced-chatgpt-conversation-this-is-an/outputs/AEGIS-Track-C02/integration/track_c02.py", line 133, in trace
+    assert all("result_ref" not in json.dumps(item) and "invocation_id" not in json.dumps(item) for item in public.values())
+           ~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError

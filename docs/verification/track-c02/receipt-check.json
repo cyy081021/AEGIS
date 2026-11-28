@@ -1,0 +1,37 @@
+{
+  "result": "PASS wire, sources, validated result and downstream checkpoint reconciliation",
+  "source_checks": [
+    {
+      "position": 1,
+      "role": "reference",
+      "id": "2",
+      "version": 1,
+      "range": {
+        "start": 0,
+        "end": 69
+      },
+      "sha256": "127c2451d7e52b3abb8f15bad2e4bc4c727afbc6ab2f84d9dd372028b09b7b59"
+    },
+    {
+      "position": 2,
+      "role": "observed",
+      "id": "3",
+      "version": 1,
+      "range": {
+        "start": 0,
+        "end": 36
+      },
+      "sha256": "e40a336fbd9fc2ccf12bfe8be918ee0cea5770edf3b70b790e1b05f1a0bee16f"
+    }
+  ],
+  "draft": {
+    "citations": [
+      1,
+      2
+    ],
+    "summary": "Expected count: 12, Observed count: 9"
+  },
+  "prompt_tokens": 622,
+  "output_tokens": 32,
+  "finish": "stop"
+}

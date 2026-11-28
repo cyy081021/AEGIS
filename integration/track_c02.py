@@ -3,6 +3,7 @@
 import argparse
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import contextmanager
+from copy import deepcopy
 import json
 import os
 from pathlib import Path
@@ -92,7 +93,7 @@ def begin(api, p, d, snap, tag, parallel=False):
         return must(api, "editor", "POST", p + "/workflow-runs", run_body(d, snap, tag), 202)
     if parallel:
         with ThreadPoolExecutor(max_workers=8) as pool:
-            replies = list(pool.map(start, range(12)))
+            replies = list(pool.map(start, range(16)))
         assert all(r == replies[0] for r in replies)
         started = replies[0]
     else:
@@ -183,6 +184,11 @@ def engineering(tmp, app, api, sql, env, tokens, p, d, man, snaps, calls, gate, 
     for tag, which in (("first", "match"), ("second", "mismatch")):
         snap = snaps[which]
         route = begin(api, p, d, snap, tag, parallel=tag=="first")
+        if tag=="first":
+            changed=must(api,"editor","POST",p+"/workflow-runs",run_body(d,snaps["mismatch"],tag),409)
+            assert changed["reason"]=="idempotency_conflict"
+            assert sql("SELECT count(*) FROM audit_events WHERE action='run.start' AND object_id="+route.split("/")[-1])=="1"
+            evidence["concurrent_start"]={"requests":16,"run_start_events":1,"changed_binding":changed["reason"]}
         before = watch(api, route, {"waiting_review"})
         payload = analysis_payload(api, route, man, snap, tag+"-call", tag + " " + PROMPT)
         submit(api, route, payload, 409)
@@ -213,9 +219,40 @@ def engineering(tmp, app, api, sql, env, tokens, p, d, man, snaps, calls, gate, 
         assert must(api, "editor", "GET", route)["choice_decisions"][0]["case"] == ("same" if which=="match" else "differs")
         inactive = steps(api, route)["differs_record" if which=="match" else "same_record"]
         assert inactive["state"]=="skipped" and inactive["attempt"]==0 and inactive["checkpoint"] is None
+        if tag=="first":
+            cfg=must(api,"owner","GET",p+"/agent-configs/track-c02-analysis")["config"]
+            must(api,"owner","POST",p+"/agent-configs",dict(profile="track-c02-alternate",config=cfg),201)
+            alternate=must(api,"owner","POST",p+"/agent-manifests",dict(profile="track-c02-alternate",version=1,
+                request_key="publish-alternate",contract_version=2,result_profile="archive-draft"),201)
+            changed=dict(payload,manifest={"id":alternate["id"],"version":alternate["version"]})
+            submit(api,route,changed,409)
+            assert len(calls)==1
+            evidence["manifest_replay_conflict"]={"original_manifest":man["id"],"alternate_manifest":alternate["id"],"http":409,"extra_sends":0}
     assert ids["first"]["private"]["archive_checkpoint_outputs"] != ids["second"]["private"]["archive_checkpoint_outputs"]
     assert len(calls)==2
     evidence["comparisons"]=ids
+    # The usual graph admits observed verification first in lexical order.
+    # Publish the equivalent topology with the reference ready step first.
+    reversed_graph=deepcopy(SUITE["definition"])
+    reversed_graph["key"]="reverse-source-readiness"
+    for key, replacement in (("verify_reference","a_reference"),("verify_observed","z_observed")):
+        reversed_graph["steps"][replacement]=reversed_graph["steps"].pop(key)
+        for step in reversed_graph["steps"].values():
+            for bind in step["inputs"].values():
+                if bind.get("from",{}).get("step")==key:
+                    bind["from"]["step"]=replacement
+    reverse_def=must(api,"owner","POST",p+"/workflow-definitions",dict(reversed_graph,request_key="reverse-definition"),201)
+    reverse_route=begin(api,p,reverse_def,snaps["match"],"reverse-run")
+    reverse_view=watch(api,reverse_route,{"waiting_review"})
+    original_id=ids["first"]["run"]["id"]
+    reverse_id=reverse_view["id"]
+    def order(cid, a, b):
+        return sql(f"SELECT string_agg(step_key, ',' ORDER BY started_at) FROM workflow_step_attempts WHERE run_id={int(cid)} AND step_key IN ('{a}','{b}')")
+    assert order(original_id,"verify_reference","verify_observed")=="verify_observed,verify_reference"
+    assert order(reverse_id,"a_reference","z_observed")=="a_reference,z_observed"
+    digests=sql(f"SELECT string_agg(DISTINCT output_digest,',') FROM workflow_checkpoints WHERE step_key='selected' AND run_id IN ({int(original_id)},{int(reverse_id)})")
+    assert len(digests)==64 and reverse_view["choice_decisions"][0]["case"]=="same"
+    evidence["reverse_readiness"]={"before":["observed","reference"],"after":["reference","observed"],"join_digest":digests}
     for tag, mode, expected in (("invalid","invalid","invalid_output"),("refuse","refusal","refused"),
                                 ("capacity","fixture","input_rejected"),("unknown","fixture","unknown")):
         snap=snaps["mismatch"]
@@ -303,6 +340,46 @@ def engineering(tmp, app, api, sql, env, tokens, p, d, man, snaps, calls, gate, 
         ledger=completion(api,p,gen,TERMINAL)
         assert ledger["state"]==final and len(calls)==before+(final=="succeeded")
         evidence[tag]=dict(run=watch(api,route,{final}),ledger=ledger,sends=len(calls)-before)
+
+    for operation in ("cancel","withdraw"):
+        tag=f"race-{operation}"
+        snap=snaps["mismatch"]
+        route=begin(api,p,d,snap,tag)
+        approve(api,route,tag+"-approve")
+        payload=analysis_payload(api,route,man,snap,tag+"-call",PROMPT)
+        stop=dict(action="cancel",expected_revision=payload["expected_run_revision"],request_key=tag+"-stop",reason="Race the explicit admission.")
+        next_inv=int(sql("SELECT last_value+1 FROM coreb_invocations_id_seq"))
+        prior=len(calls)
+        with hold_dispatch(env["AEGIS_DSN"],next_inv):
+            with ThreadPoolExecutor(max_workers=2) as pool:
+                a=pool.submit(api.request,"editor","POST",route+"/steps/analyze/invocation",payload)
+                if operation=="cancel":
+                    b=pool.submit(api.request,"editor","POST",route+"/actions",stop)
+                else:
+                    b=pool.submit(api.request,"owner","PUT",p+"/agent-capability-grants",dict(actor="editor",key="model.invoke@1",enabled=False))
+                admitted,receipt=a.result(timeout=18)[:2]
+                changed=b.result(timeout=18)[0]
+            if operation=="cancel":
+                assert (admitted,changed) in {(201,409),(409,200)},(admitted,changed)
+                if admitted==201:
+                    view=must(api,"editor","GET",route)
+                    must(api,"editor","POST",route+"/actions",dict(stop,expected_revision=view["revision"]),200)
+            else:
+                assert admitted in (201,403) and changed==204,(admitted,changed)
+            app.kill()
+        api=Client(app.start(),tokens)
+        if admitted==201:
+            expected="cancelled" if operation=="cancel" else "revoked"
+            end=time.monotonic()+15
+            while time.monotonic()<end:
+                observed=sql("SELECT state FROM coreb_invocations WHERE id="+str(receipt["invocation_id"]))
+                if observed==expected: break
+                time.sleep(.1)
+            assert observed==expected
+        assert len(calls)==prior and steps(api,route)["record"]["checkpoint"] is None
+        evidence[tag]={"admission_http":admitted,"competing_http":changed,"sends":len(calls)-prior}
+        if operation=="withdraw":
+            grant(api,p,"model.invoke@1",True)
 
     snap=snaps["mismatch"]
     route=begin(api,p,d,snap,"crash-after-send")
