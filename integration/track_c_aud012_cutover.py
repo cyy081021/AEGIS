@@ -17,12 +17,13 @@ from acceptance import database, run, service
 from agent_local_model import local_server
 from b12_deployment_fence import ordinary_request
 from b12_reference_baseline import save
-from core_c1_joint import completion, recording_relay
+from core_a_fixtures import await_run, grant_scheduler, launch, publish
+from core_c1_joint import completion, pin, recording_relay
 from core_c1_tokenizer import ALIAS, write_contract
 from core_r1_faults import Service
 from http_fixture import Client, must
 from research_acceptance import BODY, environment, prepare
-from track_c01 import watch
+from track_c01 import definition as context_definition, gate_passed, watch
 from track_c02 import analysis_payload, approve, begin, deploy, hold_dispatch, submit, trace
 from track_c021_atomic import checkpoint_gate, witness
 from track_c021_lifecycle import barrier, clear_barrier
@@ -138,6 +139,44 @@ def recover_fixed_inputs(api, route):
     return view
 
 
+def seed_earlier_workflows(api):
+    project, material, artifact = prepare(api)
+    grant_scheduler(api, project)
+    versions = {}
+    v1 = publish(api, project)
+    r1 = must(api, "editor", "POST", project+"/workflow-runs", launch(v1, material, "cutover-v1"), 202)
+    await_run(api, project, r1["id"], {"waiting_review"})
+    versions[1] = (v1, project+f"/workflow-runs/{r1['id']}")
+
+    v2 = must(api, "owner", "POST", project+"/workflow-definitions", {
+        "contract_version": 2, "key": "reference-binding", "request_key": "cutover-definition-v2",
+        "steps": [{"key": "pin", "kind": "source.bind@2", "needs": [], "outputs": ["fixed_sources"]}],
+    }, 201)
+    r2 = must(api, "editor", "POST", project+"/workflow-runs", {
+        "contract_version": 2, "definition_id": v2["id"], "version": v2["version"], "request_key": "cutover-v2",
+        "input_bindings": [{"kind": "artifact", "role": "reference", "id": str(artifact),
+                            "version": 1, "sha256": hashlib.sha256(BODY).hexdigest()}],
+    }, 202)
+    await_run(api, project, r2["id"], {"succeeded"})
+    versions[2] = (v2, project+f"/workflow-runs/{r2['id']}")
+
+    typed = Client(api.base.replace("/v1/projects", "/v2/projects"), api.tokens)
+    snapshot = must(typed, "editor", "POST", project+"/fixed-context-snapshots",
+                    {"contract_version": 2, "sources": [pin("artifact", artifact, "reference", BODY)]}, 201)
+    v3 = context_definition(api, project)
+    route, _ = gate_passed(api, project, v3, snapshot, "cutover-v3")
+    versions[3] = (v3, route)
+    uris = {}
+    for version, (definition, run_uri) in versions.items():
+        uri = project+f"/workflow-definitions/{definition['id']}/versions/{definition['version']}"
+        uris[version] = (uri, run_uri, run_uri+"/steps")
+    return uris
+
+
+def earlier_workflow_history(api, uris):
+    return {version: {uri: must(api, "viewer", "GET", uri) for uri in paths} for version, paths in uris.items()}
+
+
 def reconcile_rollback(tmp, sql, dsn, blobs, submissions, prior, after, received):
     post_bundle = tmp / "v13-after-use"
     post_manifest = blob_backup.backup(dsn, blobs, post_bundle)
@@ -176,6 +215,8 @@ def experiment(tmp, env, tokens, sql, dsn, old_path, new_path, relay_calls, rece
     prior = {}
     try:
         api = Client(old.start(), tokens)
+        legacy_uris = seed_earlier_workflows(api)
+        legacy_workflows = earlier_workflow_history(api, legacy_uris)
         project, definition, manifest, snaps = deploy(api)
         snap = snaps["mismatch"]
         route = begin(api, project, definition, snap, "aud012-committed")
@@ -267,6 +308,9 @@ def experiment(tmp, env, tokens, sql, dsn, old_path, new_path, relay_calls, rece
 
     with service(new_path, env) as url:
         api = Client(url, tokens)
+        after_workflows = earlier_workflow_history(api, legacy_uris)
+        assert after_workflows == legacy_workflows
+        evidence["workflow_v1_v2_v3"] = {"before": legacy_workflows, "after": after_workflows, "exact_readback": True}
         for name, submit_receipt in submissions.items():
             terminal = completion(api, projects[name], submit_receipt, TERMINAL)
             target = "succeeded" if name in {"accepted", "committed"} else "unknown"
