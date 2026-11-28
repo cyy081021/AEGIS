@@ -64,7 +64,7 @@ def install(tmp, dsn, variant):
     return binary, env, tokens, program
 
 
-def prepare_check(api, program):
+def prepare_check(api, program, deployment=None):
     project, material, _ = prepare(api)
     grant_scheduler(api, project)
     grant(api, project)
@@ -76,10 +76,14 @@ def prepare_check(api, program):
         }, 204)
     config = must(api, "owner", "GET", project + "/agent-configs/document-review")["config"]
     config.update(provider="local", model="aegis-synthetic", budget=64000, system=TASK, goal=TASK)
-    must(api, "owner", "POST", project + "/agent-configs", dict(profile=PROFILE, config=config), 201)
-    manifest = must(api, "owner", "POST", project + "/agent-manifests", {
+    manifest_request = {
         "profile": PROFILE, "version": 1, "request_key": PROFILE, "contract_version": 2, "result_profile": PROFILE,
-    }, 201)
+    }
+    if deployment is not None:
+        config.update(provider=deployment["provider"], model=deployment["model"])
+        manifest_request.update(provider_protocol=deployment["protocol"], prompt_profile_version=3)
+    must(api, "owner", "POST", project + "/agent-configs", dict(profile=PROFILE, config=config), 201)
+    manifest = must(api, "owner", "POST", project + "/agent-manifests", manifest_request, 201)
     definition = must(api, "owner", "POST", project + "/workflow-definitions", dict(
         contract_version=2, key="counter-study", request_key="counter-definition",
         steps=[{"key":"pin", "kind":"source.bind@2", "needs":[], "outputs":["fixed_sources"]}]), 201)

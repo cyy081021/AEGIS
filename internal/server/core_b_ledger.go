@@ -10,9 +10,34 @@ import (
 	"net/http"
 	"strconv"
 
+	"github.com/cyy081021/AEGIS/internal/agentruntime"
 	"github.com/cyy081021/AEGIS/internal/coreb"
 	"github.com/cyy081021/AEGIS/internal/platform"
 )
+
+type researchActionReview struct {
+	Status        string `json:"status"`
+	ModelAction   string `json:"model_action"`
+	Rationale     string `json:"rationale"`
+	SourceIndices []int  `json:"source_indices"`
+}
+
+func reviewResearchAction(result json.RawMessage, draft string, sourceCount int) *researchActionReview {
+	var pin agentruntime.ContractPin
+	if json.Unmarshal(result, &pin) != nil || !agentruntime.IsFixedResearchResult(pin.Key) {
+		return nil
+	}
+	expected, _, ok := agentruntime.ResultContract(pin.Key)
+	if !ok || pin != expected {
+		return nil
+	}
+	decision, ok := agentruntime.DecodeFixedResearchDecision(json.RawMessage(draft), sourceCount, pin.Key)
+	if !ok || decision.Action != "request_evidence" {
+		return nil
+	}
+	return &researchActionReview{Status: "pending", ModelAction: decision.Action,
+		Rationale: decision.Rationale, SourceIndices: decision.References}
+}
 
 func privateConversation(ctx context.Context, tx *sql.Tx, project, conversation int64) error {
 	if err := platform.Authorize(ctx, tx, project, "viewer"); err != nil {
@@ -190,14 +215,14 @@ func registerConversationLedger(add routeAdder, db *sql.DB) {
 			out["context_snapshot_id"] = snapshotID.Int64
 			out["context_snapshot_digest"] = snapshotDigest.String
 		}
-		var contractVersion int
+		var contractVersion, sourceCount int
 		var bindings, capacity, plan, raw, selectorRequest, selectorResult []byte
 		var capacityStatus, wireHash sql.NullString
 		var reported sql.NullInt64
-		if err = tx.QueryRowContext(ctx, `SELECT m.contract_version,m.contracts,i.capacity,i.capacity_status,i.budget_plan,i.wire_request_sha256,i.provider_prompt_tokens,i.raw_result,i.selector_wire_request,i.selector_wire_result
+		if err = tx.QueryRowContext(ctx, `SELECT m.contract_version,m.contracts,i.capacity,i.capacity_status,i.budget_plan,i.wire_request_sha256,i.provider_prompt_tokens,i.raw_result,i.selector_wire_request,i.selector_wire_result,i.source_count
             FROM coreb_invocations i JOIN coreb_conversations c ON(c.project_id,c.id)=(i.project_id,i.conversation_id)
             JOIN coreb_manifests m ON(m.project_id,m.id)=(c.project_id,c.manifest_id)
-            WHERE i.project_id=$1 AND i.id=$2 AND c.actor=$3`, p, id, platform.Actor(ctx)).Scan(&contractVersion, &bindings, &capacity, &capacityStatus, &plan, &wireHash, &reported, &raw, &selectorRequest, &selectorResult); err != nil {
+            WHERE i.project_id=$1 AND i.id=$2 AND c.actor=$3`, p, id, platform.Actor(ctx)).Scan(&contractVersion, &bindings, &capacity, &capacityStatus, &plan, &wireHash, &reported, &raw, &selectorRequest, &selectorResult, &sourceCount); err != nil {
 			return nil, err
 		}
 		if capacityStatus.Valid || contractVersion == 2 {
@@ -245,6 +270,9 @@ func registerConversationLedger(add routeAdder, db *sql.DB) {
 						return nil, errors.New("invalid stored conversation draft")
 					}
 					outcome["draft"] = json.RawMessage(draft)
+					if review := reviewResearchAction(contract.Result, draft, sourceCount); review != nil {
+						out["action_review"] = review
+					}
 				}
 				out["provider_outcome"] = outcome
 			}

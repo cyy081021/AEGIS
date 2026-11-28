@@ -22,7 +22,7 @@ INPUT = b"red\nblue\nblue\n"
 TOOL = "b-counter"
 
 
-def exercise(tmp, dsn, sql):
+def build_counter_with_stderr(tmp):
     source = ROOT / "internal/r1fixture/testdata/b_counter.go"
     code = source.read_text()
     hook = "_ = json.NewEncoder(os.Stdout).Encode(counts)"
@@ -34,6 +34,11 @@ def exercise(tmp, dsn, sql):
     executable = tmp / "counter-stderr"
     run(["go","build","-overlay",overlay,"-trimpath","-ldflags=-s -w -buildid=","-o",executable,source],
         env=dict(os.environ,CGO_ENABLED="0",GOFLAGS=""))
+    return executable
+
+
+def exercise(tmp, dsn, sql):
+    executable = build_counter_with_stderr(tmp)
     program = executable.read_bytes()
     registry = tmp / "fixture-registry.json"
     persist(registry, {TOOL:{"path":str(executable),"sha256":sha(program)}})

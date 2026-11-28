@@ -2,7 +2,7 @@ import {createElement} from "react";
 import {renderToStaticMarkup} from "react-dom/server";
 import {describe,expect,it} from "vitest";
 import {DocumentDraft} from "./DocumentConversation";
-import {ProviderDispatchView} from "./InvocationCapacity";
+import {ProviderDispatchView, ResearchActionReviewView} from "./InvocationCapacity";
 import {ExperimentEvidenceView, readExperimentEvidence} from "./ExperimentEvidence";
 
 describe("document result display",()=>{
@@ -21,6 +21,19 @@ describe("document result display",()=>{
   const action={action:"read",handles:["h2"]};
   expect(renderToStaticMarkup(createElement(DocumentDraft,{content:JSON.stringify(action)}))).toContain("h2");
   expect(renderToStaticMarkup(createElement(DocumentDraft,{content:"最初的档案文本。"}))).toContain("最初的档案文本。");
+ });
+
+ it("shows the original action separately from the explanation without offering execution",()=>{
+  const html=renderToStaticMarkup(createElement(ResearchActionReviewView,{review:{
+   status:"pending",model_action:"request_evidence",
+   rationale:"Request the pinned boundary input and captured stdout from compare_boundary.",
+   source_indices:[3,4,1],
+  }}));
+  expect(html).toContain("研究行动待人工复核");
+  expect(html).toContain("<code>request_evidence</code>");
+  expect(html).toContain("from compare_boundary");
+  expect(html).toContain("3、4、1");
+  expect(html).not.toContain("<button");
  });
 
  it("labels business insufficiency without an empty citation row",()=>{

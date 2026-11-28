@@ -18,6 +18,13 @@ type Report = {
 export type CapacityDetail = LifecycleDetail & {
   capacity?: Report; capacity_status?: string; provider_prompt_tokens?: number | null; budget_plan?: Choice[];
   effective_messages?: {role:string;content:string}[] | null;
+  action_review?: ResearchActionReview;
+};
+type ResearchActionReview = {
+  status: "pending";
+  model_action: string;
+  rationale: string;
+  source_indices: number[];
 };
 type ProviderUsage = {input_tokens?:number|null;output_tokens?:number|null;reasoning_tokens?:number|null;cache_hit_input_tokens?:number|null;cache_write_input_tokens?:number|null;uncached_input_tokens?:number|null}|null;
 type ProviderReceipt = {stage:string;http_status?:number;request_id?:string;response_model?:string;usage_status:string;usage:ProviderUsage;credential_redacted?:boolean};
@@ -27,6 +34,19 @@ const usageValue=(n?:number|null)=>n==null?"未报告":`${n} tokens`;
 const span = (s?: Span) => s ? `[${s.start}, ${s.end})` : "—";
 const statusNames: Record<string,string> = {prepared:"已计数",verified:"派发前已核对",budget_exceeded:"必要资料超出预算",expired:"已过期",
   profile_byte_limit:"已超出 Profile 字节限额",counter_unavailable:"计数器不可用",deployment_changed:"部署已变更",input_changed:"输入已变更",unsupported_result_contract:"部署不支持结果契约"};
+
+export function ResearchActionReviewView({review}:{review?:ResearchActionReview}) {
+  if(review?.status!=="pending")return null;
+  return <section aria-label="研究行动复核">
+    <h3>研究行动待人工复核</h3>
+    <dl>
+      <dt>模型原始标签</dt><dd><code>{review.model_action}</code></dd>
+      <dt>模型原始说明</dt><dd>{review.rationale}</dd>
+      {review.source_indices.length>0 && <><dt>当前引用</dt><dd>{review.source_indices.join("、")}</dd></>}
+    </dl>
+    <p>请核对说明提出的是现有实验、需要另外补充的资料，还是当前无法继续的条件。此条结果处于补证复核状态。</p>
+  </section>;
+}
 
 export function CapacityView({record,project}:{record:CapacityDetail;project?:string}) {
   const c=record.capacity;
@@ -96,6 +116,6 @@ export function InvocationInspector() {
       <button>查看输入预算</button>
     </form>
     {record.error && <p role="alert">{record.error}</p>}
-    {record.data && <><p>调用 #{id} · 输入 SHA-256 <code>{record.data.input_sha256}</code></p><CapacityView record={record.data} project={project}/><ProviderDispatchView dispatch={record.data.provider_dispatch}/></>}
+    {record.data && <><p>调用 #{id} · 输入 SHA-256 <code>{record.data.input_sha256}</code></p><ResearchActionReviewView review={record.data.action_review}/><CapacityView record={record.data} project={project}/><ProviderDispatchView dispatch={record.data.provider_dispatch}/></>}
   </Panel>;
 }

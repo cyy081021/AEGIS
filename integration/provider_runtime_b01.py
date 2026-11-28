@@ -91,7 +91,7 @@ def check_wire(ledger, deployment):
 
 
 @contextmanager
-def cloud_fixture(tmp, respond=None):
+def cloud_fixture(tmp, respond=None, request_mode=None):
     cert=tmp/"fixture.pem"
     key=tmp/"fixture-key.pem"
     host="api.openai.com"
@@ -122,7 +122,8 @@ def cloud_fixture(tmp, respond=None):
                 assert FIXTURE_KEY.encode() not in payload
                 wire=json.loads(payload)
                 question=wire["messages"][-1]["content"]
-                mode=question.split(" control ",1)[1].split(".",1)[0]
+                mode=(request_mode(question) if request_mode is not None else
+                      question.split(" control ",1)[1].split(".",1)[0])
                 records.append(dict(mode=mode,sha256=sha(payload)))
                 if mode=="unknown":
                     return

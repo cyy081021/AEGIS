@@ -1,7 +1,7 @@
 import {useEffect,useState} from "react";
 import {Panel,useRead,useWorkbench} from "./shared";
 
-import {CapacityView, ProviderDispatchView, type CapacityDetail, type ProviderDispatch} from "./InvocationCapacity";
+import {CapacityView, ProviderDispatchView, ResearchActionReviewView, type CapacityDetail, type ProviderDispatch} from "./InvocationCapacity";
 
 type ID=number|string;
 type Profile={profile:string;version:number};
@@ -28,8 +28,8 @@ export function DocumentDraft({content}:{content:string}) {
     </li>)}</ul>}
     {draft.conditions.length>0 && <p>适用条件 · {draft.conditions.filter((v:unknown)=>typeof v==="string").join("；")}</p>}
     {draft.unresolved.length>0 && <p>未决事项 · {draft.unresolved.filter((v:unknown)=>typeof v==="string").join("；")}</p>}
-    <p>下一步建议 · <code>{draft.recommendation.action}</code></p>
-    {typeof draft.recommendation.rationale==="string" && <p>{draft.recommendation.rationale} <small>{refs(draft.recommendation.source_indices)}</small></p>}
+    <p>模型行动标签 · <code>{draft.recommendation.action}</code></p>
+    {typeof draft.recommendation.rationale==="string" && <p>模型说明 · {draft.recommendation.rationale} <small>{refs(draft.recommendation.source_indices)}</small></p>}
    </div>;
   }
   if(typeof draft?.summary==="string" && Array.isArray(draft.citations)){
@@ -48,6 +48,7 @@ function InputRecord({url}:{url:string}){
  return <div><button type="button" onClick={()=>setOpen(!open)}>{open?"收起实际输入":"查看调用输入"}</button>
   {open && read.data && <><p>输入 SHA-256 <code>{read.data.input_sha256}</code></p>
   <p>调用证据 · {({"prepared":"已准备","dispatch_checkpoint":"已登记派发","response_recorded":"已记录模型响应","expired":"已过期","unknown":"未知"} as Record<string,string>)[read.data.input_evidence]??read.data.input_evidence??"未知"}</p>
+  <ResearchActionReviewView review={read.data.action_review}/>
   {read.data.context_snapshot_id && <p>固定来源快照 #{read.data.context_snapshot_id} · <code>{read.data.context_snapshot_digest}</code></p>}
   {read.data.capacity_status && <><CapacityView record={read.data} project={project}/><button type="button" onClick={()=>navigate("context",{invocation:url.split("/").at(-1)??""})}>在上下文检查器中查看</button></>}
   {read.data.source_refs?.filter(ref=>ref.output).map(ref=><p key={ref.citation_index}>
