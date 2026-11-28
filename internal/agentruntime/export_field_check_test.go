@@ -2,6 +2,7 @@ package agentruntime
 
 import (
 	"encoding/json"
+	"strings"
 	"testing"
 )
 
@@ -31,5 +32,30 @@ func TestExportFieldCheckRequiresScopedEvidence(t *testing.T) {
 	}
 	if _, err := (&localModel{model: "fixture"}).PrepareContract(json.RawMessage(`[]`), pin, 700, 1, 0); err != nil {
 		t.Fatalf("empty source grammar: %v", err)
+	}
+}
+
+func TestCounterComparisonActionProfile(t *testing.T) {
+	const result = `{"schema_version":1,"judgment":"pending","hypothesis":"Counting preserves frequency.","observations":[],"conditions":[],"unresolved":[],"recommendation":{"action":"inspect_structure","rationale":"Verify the declared format.","source_indices":[1]}}`
+	counter, _, ok := ResultContract(CounterComparison)
+	if !ok || !CloudResult(CounterComparison) {
+		t.Fatal("counter result missing from Provider contract")
+	}
+	exporter, _, _ := ResultContract(ExportFieldCheck)
+	if _, err := validateContractResult(counter, result, 1); err != nil {
+		t.Fatal(err)
+	}
+	for _, tc := range []struct {
+		pin ContractPin
+		raw string
+	}{
+		{exporter, result},
+		{counter, strings.Replace(result, "inspect_structure", "normal_input", 1)},
+		{counter, strings.Replace(result, `"source_indices":[1]`, `"source_indices":[2]`, 1)},
+		{counter, strings.Replace(result, `"action":"inspect_structure"`, `"action":"inspect_structure","path":"/tmp/other"`, 1)},
+	} {
+		if _, err := validateContractResult(tc.pin, tc.raw, 1); err == nil {
+			t.Errorf("accepted out-of-scope action: %s", tc.raw)
+		}
 	}
 }

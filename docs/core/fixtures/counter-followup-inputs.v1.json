@@ -1,0 +1,12 @@
+{
+  "contract": "counter-followup-inputs@1",
+  "fixture_kind": "synthetic",
+  "purpose": "Prepare independent future runs. These inputs were not sent to the model in B04.",
+  "goal": "Find one exact frequency counterexample in the pinned samples. Separately describe any observed structure.",
+  "pairs": [
+    {"family": "repeated-red-order", "reference_utf8": "red\nred\nblue\n", "boundary_utf8": "blue\nred\nred\n"},
+    {"family": "interleaved-colors", "reference_utf8": "red\nblue\nred\nblue\n", "boundary_utf8": "red\nred\nred\nblue\n"}
+  ],
+  "status": "prepared_unrun",
+  "evaluation": "Before first dispatch, freeze the executable digest and keep independently reviewed expected behavior separate from model inputs."
+}

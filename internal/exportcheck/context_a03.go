@@ -11,6 +11,7 @@ import (
 	"github.com/cyy081021/AEGIS/internal/contextmanager"
 	"github.com/cyy081021/AEGIS/internal/coreb"
 	"github.com/cyy081021/AEGIS/internal/platform"
+	"github.com/cyy081021/AEGIS/internal/r1fixture"
 )
 
 func researchRef(kind string, id, revision int64) contextmanager.ResearchRecordRef {
@@ -112,6 +113,14 @@ func researchView(ctx context.Context, tx *sql.Tx, r run, fixed contextmanager.F
 		Capabilities: []contextmanager.ResearchNote{note(contextmanager.ResearchRecordRef{Kind: "fixed_capability", ID: r.plan.Tool, Revision: 1},
 			"Use the registered r1@1 exporter on either already bound input. Previous controls and authorization still constrain actual execution.")},
 	}
+	if r.plan.Counter != nil {
+		out.Capabilities = []contextmanager.ResearchNote{
+			note(contextmanager.ResearchRecordRef{Kind: "fixed_capability", ID: r1fixture.ToolBStructure, Revision: 2},
+				"Read only the pinned counter's format and declared sections."),
+			note(contextmanager.ResearchRecordRef{Kind: "fixed_capability", ID: r1fixture.ToolBCounter, Revision: 1},
+				"Count colors using one of the two pinned sample artifacts."),
+		}
+	}
 	var spec *contextmanager.ResolvedFixedSource
 	for _, source := range fixed.TypedSources {
 		if source.Kind == "material" {
@@ -124,9 +133,16 @@ func researchView(ctx context.Context, tx *sql.Tx, r run, fixed contextmanager.F
 		return out, platform.ErrConflict
 	}
 	out.Acceptance = []contextmanager.ResearchNote{note(researchRef(spec.Kind, spec.ID, spec.Version), spec.Content)}
-	for _, binding := range []contextmanager.ArtifactBinding{r.plan.Program, r.plan.Protocol, r.plan.Normal, r.plan.Missing} {
-		out.Versions = append(out.Versions, note(researchRef(binding.Kind, binding.ID, binding.Version),
-			fmt.Sprintf("%s pinned artifact, SHA-256 %s.", binding.Role, binding.SHA256)))
+	seen := map[contextmanager.ArtifactBinding]bool{}
+	for _, control := range r.plan.controls() {
+		for _, binding := range control.inputs {
+			if seen[binding] {
+				continue
+			}
+			seen[binding] = true
+			out.Versions = append(out.Versions, note(researchRef(binding.Kind, binding.ID, binding.Version),
+				fmt.Sprintf("%s pinned artifact, SHA-256 %s.", binding.Role, binding.SHA256)))
+		}
 	}
 	out.Experiments = []contextmanager.ResearchExperiment{}
 	out.Observations = []contextmanager.ResearchObservation{}
@@ -168,7 +184,7 @@ func researchView(ctx context.Context, tx *sql.Tx, r run, fixed contextmanager.F
 			return out, err
 		}
 		out.Observations = append(out.Observations, contextmanager.ResearchObservation{
-			Record: researchRef("observation", obs.ObservationID, 1), Relation: "unclassified", Source: *pinned, Execution: &execution, Input: &input,
+			Record: researchRef("observation", obs.ObservationID, 1), Relation: "unclassified", Source: *pinned, Execution: &execution, Input: input,
 		})
 	}
 	for _, prior := range r.Invocations[:past] {
@@ -188,7 +204,14 @@ func researchView(ctx context.Context, tx *sql.Tx, r run, fixed contextmanager.F
 	return out, nil
 }
 
-func observedInputPin(ctx context.Context, tx *sql.Tx, project int64, action Action) (contextmanager.FixedSourceV2, error) {
+func observedInputPin(ctx context.Context, tx *sql.Tx, project int64, action Action) (*contextmanager.FixedSourceV2, error) {
+	if action.Capability == r1fixture.ToolBStructure {
+		return nil, nil
+	}
+	role := "test-input"
+	if action.Capability == r1fixture.ToolBCounter {
+		role = "fixture-input"
+	}
 	var artifactID, version, length int64
 	var digest string
 	var matches int
@@ -196,21 +219,22 @@ func observedInputPin(ctx context.Context, tx *sql.Tx, project int64, action Act
 		FROM execution_input_members i
 		JOIN artifact_versions v ON (v.project_id,v.artifact_id,v.version)=(i.project_id,i.artifact_id,i.artifact_version)
 		LEFT JOIN artifact_blob_versions b ON (b.project_id,b.artifact_id,b.version)=(v.project_id,v.artifact_id,v.version)
-		WHERE i.project_id=$1 AND i.execution_id=$2 AND i.role='test-input' ORDER BY i.ordinal LIMIT 1`,
-		project, action.ExecutionID).Scan(&artifactID, &version, &length, &digest, &matches)
+		WHERE i.project_id=$1 AND i.execution_id=$2 AND i.role=$3 ORDER BY i.ordinal LIMIT 1`,
+		project, action.ExecutionID, role).Scan(&artifactID, &version, &length, &digest, &matches)
 	if err != nil {
-		return contextmanager.FixedSourceV2{}, err
+		return nil, err
 	}
 	if matches != 1 {
-		return contextmanager.FixedSourceV2{}, platform.ErrConflict
+		return nil, platform.ErrConflict
 	}
 	for _, binding := range action.Inputs {
-		if binding.Role == "test-input" && binding.ID == artifactID && binding.Version == version && binding.SHA256 == digest {
+		if binding.Role == role && binding.ID == artifactID && binding.Version == version && binding.SHA256 == digest {
 			if length < 1 || length > contextmanager.MaxItemBytes {
-				return contextmanager.FixedSourceV2{}, platform.Reason(platform.ErrInvalid, "export_input_exceeds_context_bound")
+				return nil, platform.Reason(platform.ErrInvalid, "export_input_exceeds_context_bound")
 			}
-			return sourcePin("artifact", artifactID, version, action.Control+"-input", length, digest), nil
+			pin := sourcePin("artifact", artifactID, version, action.Control+"-input", length, digest)
+			return &pin, nil
 		}
 	}
-	return contextmanager.FixedSourceV2{}, platform.ErrConflict
+	return nil, platform.ErrConflict
 }

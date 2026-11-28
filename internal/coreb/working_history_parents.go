@@ -80,7 +80,7 @@ func (s Store) verifyRawWorkingDispatch(ctx context.Context, tx *sql.Tx, p pendi
 	WHERE (i.project_id,i.id,i.conversation_id)=($1,$2,$3)`, p.project, p.invocation, p.conversation).Scan(&seq, &count, &profile); err != nil {
 		return "", err
 	}
-	if profile != agentruntime.ExportFieldCheck {
+	if !agentruntime.IsFixedResearchResult(profile) {
 		return "", nil
 	}
 	if reason, err := s.verifyResearchStateFence(ctx, tx, p.project, input, count); reason != "" || err != nil {

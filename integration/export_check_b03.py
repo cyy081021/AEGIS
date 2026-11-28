@@ -142,8 +142,8 @@ def loopback_model(server, model, callback, live_local):
             yield endpoint, frames, timings
 
 
-def setup(tmp, dsn, tool, source):
-    binary, env, tokens = environment(tmp, dsn)
+def setup(tmp, dsn, tool, baseline_binary):
+    binary, env, tokens = environment(tmp, dsn, baseline_binary)
     env = {k: v for k, v in env.items() if "API_KEY" not in k.upper()}
     programs, registry = build_fixtures(tmp)
     program = programs[tool]

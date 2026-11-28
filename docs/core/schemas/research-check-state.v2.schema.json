@@ -1,0 +1,414 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "AEGIS B04 bounded counter research state v2",
+  "type": "object",
+  "required": [
+    "contract_version",
+    "id",
+    "project_id",
+    "revision",
+    "state",
+    "deadline",
+    "plan",
+    "goal_label",
+    "current_snapshot_id",
+    "actions",
+    "invocations",
+    "skill_sha256"
+  ],
+  "properties": {
+    "contract_version": {
+      "const": 2
+    },
+    "id": {
+      "$ref": "#/$defs/id"
+    },
+    "project_id": {
+      "$ref": "#/$defs/id"
+    },
+    "revision": {
+      "$ref": "#/$defs/id"
+    },
+    "state": {
+      "enum": [
+        "pending_model",
+        "awaiting_model",
+        "pending_work",
+        "awaiting_work",
+        "awaiting_workflow",
+        "awaiting_execution",
+        "cancelling",
+        "finished",
+        "needs_evidence",
+        "blocked",
+        "unknown",
+        "budget_exhausted",
+        "cancelled"
+      ]
+    },
+    "deadline": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "goal_label": {
+      "type": "string",
+      "minLength": 1
+    },
+    "current_snapshot_id": {
+      "$ref": "#/$defs/id"
+    },
+    "conversation_id": {
+      "$ref": "#/$defs/id"
+    },
+    "skill_sha256": {
+      "$ref": "#/$defs/digest"
+    },
+    "reason": {
+      "type": "string"
+    },
+    "plan": {
+      "type": "object",
+      "required": [
+        "request_key",
+        "purpose",
+        "goal_id",
+        "goal_version",
+        "manifest_id",
+        "manifest_version",
+        "definition_id",
+        "definition_version",
+        "initial_snapshot_id",
+        "tool",
+        "program",
+        "protocol",
+        "max_model_calls",
+        "max_executions",
+        "wall_seconds",
+        "counter_inputs"
+      ],
+      "properties": {
+        "goal_id": {
+          "$ref": "#/$defs/id"
+        },
+        "goal_version": {
+          "$ref": "#/$defs/id"
+        },
+        "tool": {
+          "const": "b-counter"
+        },
+        "max_model_calls": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 4
+        },
+        "max_executions": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2
+        },
+        "wall_seconds": {
+          "type": "integer",
+          "minimum": 20,
+          "maximum": 300
+        },
+        "counter_inputs": {
+          "type": "object",
+          "required": [
+            "reference",
+            "boundary"
+          ],
+          "properties": {
+            "reference": {
+              "$ref": "#/$defs/input"
+            },
+            "boundary": {
+              "$ref": "#/$defs/input"
+            }
+          }
+        }
+      }
+    },
+    "actions": {
+      "type": "array",
+      "maxItems": 2,
+      "items": {
+        "type": "object",
+        "required": [
+          "ordinal",
+          "invocation_id",
+          "admitted_at_revision",
+          "capability",
+          "capability_version",
+          "operation",
+          "inputs",
+          "state",
+          "control",
+          "hypothesis",
+          "conditions",
+          "rationale",
+          "environment",
+          "execution_key",
+          "retry_policy",
+          "admission"
+        ],
+        "properties": {
+          "ordinal": {
+            "$ref": "#/$defs/id"
+          },
+          "invocation_id": {
+            "$ref": "#/$defs/id"
+          },
+          "admitted_at_revision": {
+            "$ref": "#/$defs/id"
+          },
+          "capability_version": {
+            "enum": [
+              "r1@1",
+              "r1@2"
+            ]
+          },
+          "operation": {
+            "enum": [
+              "inspect_counter_format",
+              "count_fixed_colors"
+            ]
+          },
+          "work_unit_id": {
+            "$ref": "#/$defs/id"
+          },
+          "workflow_run_id": {
+            "$ref": "#/$defs/id"
+          },
+          "execution_id": {
+            "$ref": "#/$defs/id"
+          },
+          "observation": {
+            "type": "object",
+            "required": [
+              "observation_id",
+              "output_evidence_id",
+              "artifact_id",
+              "artifact_version",
+              "byte_length",
+              "sha256"
+            ],
+            "properties": {
+              "sha256": {
+                "$ref": "#/$defs/digest"
+              }
+            }
+          },
+          "capability": {
+            "enum": [
+              "b-counter",
+              "b-elf-structure"
+            ]
+          },
+          "control": {
+            "enum": [
+              "inspect_structure",
+              "compare_reference",
+              "compare_boundary"
+            ]
+          },
+          "inputs": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 3,
+            "items": {
+              "$ref": "#/$defs/input"
+            }
+          },
+          "environment": {
+            "type": "object",
+            "required": [
+              "runtime",
+              "deployment_sha256",
+              "timeout_ms"
+            ],
+            "properties": {
+              "runtime": {
+                "const": "linux/amd64"
+              },
+              "deployment_sha256": {
+                "$ref": "#/$defs/digest"
+              },
+              "timeout_ms": {
+                "const": 10000
+              }
+            }
+          },
+          "retry_policy": {
+            "const": "new_run_only_no_unknown_replay"
+          },
+          "admission": {
+            "const": "accepted"
+          },
+          "execution_key": {
+            "type": "string",
+            "pattern": "^@b03/[1-9][0-9]*/execution/[12]$"
+          },
+          "failure_category": {
+            "type": "string",
+            "minLength": 1
+          },
+          "output_members": {
+            "type": "array",
+            "maxItems": 3,
+            "items": {
+              "type": "object",
+              "required": [
+                "role",
+                "ordinal",
+                "id",
+                "version",
+                "byte_length",
+                "sha256"
+              ],
+              "properties": {
+                "role": {
+                  "enum": [
+                    "stdout",
+                    "stderr",
+                    "parsed"
+                  ]
+                },
+                "ordinal": {
+                  "const": 0
+                },
+                "id": {
+                  "$ref": "#/$defs/id"
+                },
+                "version": {
+                  "$ref": "#/$defs/id"
+                },
+                "byte_length": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "sha256": {
+                  "$ref": "#/$defs/digest"
+                }
+              }
+            }
+          }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "control": {
+                  "const": "inspect_structure"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "capability": {
+                  "const": "b-elf-structure"
+                },
+                "capability_version": {
+                  "const": "r1@2"
+                },
+                "operation": {
+                  "const": "inspect_counter_format"
+                },
+                "inputs": {
+                  "maxItems": 2
+                }
+              }
+            },
+            "else": {
+              "properties": {
+                "capability": {
+                  "const": "b-counter"
+                },
+                "capability_version": {
+                  "const": "r1@1"
+                },
+                "operation": {
+                  "const": "count_fixed_colors"
+                },
+                "inputs": {
+                  "minItems": 3
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    "invocations": {
+      "type": "array",
+      "maxItems": 4,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "snapshot_id",
+          "state"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/$defs/id"
+          },
+          "snapshot_id": {
+            "$ref": "#/$defs/id"
+          },
+          "state": {
+            "type": "string",
+            "minLength": 1
+          },
+          "request_sha256": {
+            "$ref": "#/$defs/digest"
+          },
+          "provider_receipt": {
+            "type": "object"
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "id": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "input": {
+      "type": "object",
+      "required": [
+        "kind",
+        "role",
+        "id",
+        "version",
+        "sha256"
+      ],
+      "properties": {
+        "kind": {
+          "const": "artifact"
+        },
+        "role": {
+          "enum": [
+            "program",
+            "protocol",
+            "fixture-input"
+          ]
+        },
+        "id": {
+          "type": "string",
+          "pattern": "^[1-9][0-9]*$"
+        },
+        "version": {
+          "$ref": "#/$defs/id"
+        },
+        "sha256": {
+          "$ref": "#/$defs/digest"
+        }
+      }
+    }
+  }
+}

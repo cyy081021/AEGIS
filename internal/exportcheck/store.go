@@ -15,11 +15,11 @@ import (
 	"unicode/utf8"
 
 	"github.com/cyy081021/AEGIS/internal/agentcap"
-	"github.com/cyy081021/AEGIS/internal/agentruntime"
 	"github.com/cyy081021/AEGIS/internal/contextmanager"
 	"github.com/cyy081021/AEGIS/internal/coreb"
 	"github.com/cyy081021/AEGIS/internal/execution"
 	"github.com/cyy081021/AEGIS/internal/platform"
+	"github.com/cyy081021/AEGIS/internal/r1fixture"
 	"github.com/cyy081021/AEGIS/internal/research"
 	"github.com/cyy081021/AEGIS/internal/workflow"
 )
@@ -27,8 +27,14 @@ import (
 //go:embed schema.sql
 var schema string
 
+//go:embed action_contract.sql
+var actionContractSQL string
+
 func EnsureTx(ctx context.Context, tx *sql.Tx) error {
-	_, err := tx.ExecContext(ctx, schema)
+	if _, err := tx.ExecContext(ctx, schema); err != nil {
+		return err
+	}
+	_, err := tx.ExecContext(ctx, actionContractSQL)
 	return err
 }
 
@@ -39,6 +45,15 @@ func CheckSchema(ctx context.Context, db *sql.DB) error {
 	}
 	if !table {
 		return errors.New("export check database component is missing (run migrate)")
+	}
+	if err := db.QueryRowContext(ctx, `SELECT EXISTS(SELECT FROM fixed_research_action_schema WHERE singleton AND version=1)
+	    AND EXISTS (SELECT FROM pg_constraint WHERE conrelid='coreb_manifests'::regclass
+	      AND conname='coreb_manifest_contract_shape' AND convalidated
+	      AND strpos(pg_get_constraintdef(oid),'counter-comparison')>0)`).Scan(&table); err != nil {
+		return err
+	}
+	if !table {
+		return errors.New("fixed research action component is missing (run migrate)")
 	}
 	return nil
 }
@@ -65,29 +80,36 @@ type Plan struct {
 	Protocol          workflow.ArtifactBinding `json:"protocol"`
 	Normal            workflow.ArtifactBinding `json:"normal_input"`
 	Missing           workflow.ArtifactBinding `json:"missing_input"`
+	Counter           *CounterInputs           `json:"counter_inputs,omitempty"`
 	MaxCalls          int                      `json:"max_model_calls"`
 	MaxExecutions     int                      `json:"max_executions"`
 	WallSeconds       int                      `json:"wall_seconds"`
 }
 
 type Action struct {
-	Ordinal       int                         `json:"ordinal"`
-	InvocationID  int64                       `json:"invocation_id"`
-	Revision      int64                       `json:"admitted_at_revision"`
-	Capability    string                      `json:"capability"`
-	Version       string                      `json:"capability_version"`
-	Operation     string                      `json:"operation"`
-	Control       string                      `json:"control"`
-	Rationale     string                      `json:"rationale"`
-	Hypothesis    string                      `json:"hypothesis"`
-	References    []int                       `json:"source_indices"`
-	Conditions    []string                    `json:"conditions"`
-	Inputs        []workflow.ArtifactBinding  `json:"inputs"`
-	State         string                      `json:"state"`
-	WorkUnitID    int64                       `json:"work_unit_id,omitempty"`
-	WorkflowRunID int64                       `json:"workflow_run_id,omitempty"`
-	ExecutionID   int64                       `json:"execution_id,omitempty"`
-	Observation   *research.ExportObservation `json:"observation,omitempty"`
+	Ordinal       int                            `json:"ordinal"`
+	InvocationID  int64                          `json:"invocation_id"`
+	Revision      int64                          `json:"admitted_at_revision"`
+	Capability    string                         `json:"capability"`
+	Version       string                         `json:"capability_version"`
+	Operation     string                         `json:"operation"`
+	Control       string                         `json:"control"`
+	Rationale     string                         `json:"rationale"`
+	Hypothesis    string                         `json:"hypothesis"`
+	References    []int                          `json:"source_indices"`
+	Conditions    []string                       `json:"conditions"`
+	Inputs        []workflow.ArtifactBinding     `json:"inputs"`
+	State         string                         `json:"state"`
+	WorkUnitID    int64                          `json:"work_unit_id,omitempty"`
+	WorkflowRunID int64                          `json:"workflow_run_id,omitempty"`
+	ExecutionID   int64                          `json:"execution_id,omitempty"`
+	Observation   *research.ExecutionObservation `json:"observation,omitempty"`
+	Environment   *ActionEnvironment             `json:"environment,omitempty"`
+	ExecutionKey  string                         `json:"execution_key,omitempty"`
+	RetryPolicy   string                         `json:"retry_policy,omitempty"`
+	Admission     string                         `json:"admission,omitempty"`
+	Failure       string                         `json:"failure_category,omitempty"`
+	Outputs       []OutputMember                 `json:"output_members,omitempty"`
 }
 
 type Round struct {
@@ -108,18 +130,19 @@ type Round struct {
 }
 
 type checkpoint struct {
-	GoalLabel            string                 `json:"goal_label"`
-	CurrentSnapshot      int64                  `json:"current_snapshot_id"`
-	ConversationID       int64                  `json:"conversation_id,omitempty"`
-	ConversationRevision int64                  `json:"conversation_revision,omitempty"`
-	Actions              []Action               `json:"actions"`
-	Invocations          []Round                `json:"invocations"`
-	Reason               string                 `json:"reason,omitempty"`
-	Fence                execution.FixtureFence `json:"fixture_fence"`
-	ModelEpoch           int64                  `json:"model_epoch"`
-	ModelCapability      string                 `json:"model_capability"`
-	CapabilityEpoch      int64                  `json:"capability_epoch"`
-	Skill                agentcap.SkillResource `json:"skill"`
+	GoalLabel            string                  `json:"goal_label"`
+	CurrentSnapshot      int64                   `json:"current_snapshot_id"`
+	ConversationID       int64                   `json:"conversation_id,omitempty"`
+	ConversationRevision int64                   `json:"conversation_revision,omitempty"`
+	Actions              []Action                `json:"actions"`
+	Invocations          []Round                 `json:"invocations"`
+	Reason               string                  `json:"reason,omitempty"`
+	Fence                execution.FixtureFence  `json:"fixture_fence"`
+	StructureFence       *execution.FixtureFence `json:"structure_fence,omitempty"`
+	ModelEpoch           int64                   `json:"model_epoch"`
+	ModelCapability      string                  `json:"model_capability"`
+	CapabilityEpoch      int64                   `json:"capability_epoch"`
+	Skill                agentcap.SkillResource  `json:"skill"`
 }
 
 type View struct {
@@ -165,7 +188,11 @@ func scanRun(row rowScanner) (run, error) {
 const fields = "id,project_id,actor,member_generation,revision,state,deadline,plan,checkpoint"
 
 func (r run) view() View {
-	return View{1, r.id, r.project, r.revision, r.state, r.deadline, r.plan, r.GoalLabel, r.CurrentSnapshot,
+	version := 1
+	if r.plan.Counter != nil {
+		version = 2
+	}
+	return View{version, r.id, r.project, r.revision, r.state, r.deadline, r.plan, r.GoalLabel, r.CurrentSnapshot,
 		r.ConversationID, r.Actions, r.Invocations, r.Reason, r.Skill.SHA256}
 }
 
@@ -177,16 +204,7 @@ func validatePlan(p Plan) error {
 		p.MaxExecutions < 1 || p.MaxExecutions > 2 || p.WallSeconds < 20 || p.WallSeconds > 300 {
 		return platform.ErrInvalid
 	}
-	if p.Program.Role != "program" || p.Protocol.Role != "protocol" || p.Normal.Role != "test-input" ||
-		p.Missing.Role != "test-input" || p.Normal.SHA256 == p.Missing.SHA256 {
-		return platform.ErrInvalid
-	}
-	for _, input := range []workflow.ArtifactBinding{p.Normal, p.Missing} {
-		if err := contextmanager.ValidateArtifactBindings([]workflow.ArtifactBinding{p.Program, p.Protocol, input}); err != nil {
-			return err
-		}
-	}
-	return nil
+	return p.validateControls()
 }
 
 func (s *Service) Start(ctx context.Context, project int64, p Plan) (View, error) {
@@ -197,20 +215,31 @@ func (s *Service) Start(ctx context.Context, project int64, p Plan) (View, error
 	if err != nil {
 		return View{}, err
 	}
-	if manifest.Version != p.ManifestVersion || manifest.Contracts == nil || manifest.Contracts.Result.Key != agentruntime.ExportFieldCheck {
-		return View{}, platform.Reason(platform.ErrInvalid, "export_check_profile_required")
+	if manifest.Version != p.ManifestVersion || manifest.Contracts == nil || manifest.Contracts.Result.Key != p.resultProfile() {
+		return View{}, platform.Reason(platform.ErrInvalid, "fixed_research_profile_required")
 	}
 	tx, err := s.DB.BeginTx(ctx, nil)
 	if err != nil {
 		return View{}, err
 	}
 	defer tx.Rollback()
-	fence, err := s.Execution.ExportFence(ctx, tx, project, p.Tool)
+	fence, err := s.Execution.FixedResearchFence(ctx, tx, project, p.Tool)
 	if err != nil {
 		return View{}, err
 	}
 	if p.Program.SHA256 != fence.Deployment {
 		return View{}, platform.Reason(platform.ErrInvalid, "export_program_not_pinned")
+	}
+	var structureFence *execution.FixtureFence
+	if p.Counter != nil {
+		structure, err := s.Execution.FixedResearchFence(ctx, tx, project, r1fixture.ToolBStructure)
+		if err != nil {
+			return View{}, err
+		}
+		if structure.Member != fence.Member || structure.Execution != fence.Execution || structure.Deployment != p.Program.SHA256 {
+			return View{}, platform.ErrInvalid
+		}
+		structureFence = &structure
 	}
 	modelEpoch, err := agentcap.GrantEpoch(ctx, tx, project, agentcap.ModelInvokeKey)
 	if err != nil {
@@ -240,7 +269,7 @@ func (s *Service) Start(ctx context.Context, project int64, p Plan) (View, error
 	if err != nil {
 		return View{}, execution.ErrUnavailable
 	}
-	cp := checkpoint{GoalLabel: label, CurrentSnapshot: snapshot.ID, Fence: fence, Skill: resource,
+	cp := checkpoint{GoalLabel: label, CurrentSnapshot: snapshot.ID, Fence: fence, StructureFence: structureFence, Skill: resource,
 		ModelEpoch: modelEpoch, ModelCapability: manifest.Snapshot.Capability, CapabilityEpoch: capabilityEpoch,
 		Actions: []Action{}, Invocations: []Round{}}
 	planRaw, err := json.Marshal(p)
@@ -308,8 +337,8 @@ func validateBindings(ctx context.Context, tx *sql.Tx, project int64, p Plan) er
 	if !active {
 		return platform.ErrConflict
 	}
-	for _, input := range []workflow.ArtifactBinding{p.Normal, p.Missing} {
-		if err = contextmanager.VerifyArtifactBindings(ctx, tx, project, []workflow.ArtifactBinding{p.Program, p.Protocol, input}); err != nil {
+	for _, control := range p.controls() {
+		if err = contextmanager.VerifyArtifactBindings(ctx, tx, project, control.inputs); err != nil {
 			return err
 		}
 	}
@@ -359,6 +388,17 @@ func (s *Service) Read(ctx context.Context, project, id int64) (View, error) {
 		}
 		if string(round.Receipt) == "null" {
 			round.Receipt = nil
+		}
+	}
+	if out.plan.Counter != nil {
+		for i := range out.Actions {
+			action := &out.Actions[i]
+			if action.ExecutionID != 0 {
+				action.Outputs, err = outputMembers(ctx, tx, project, action.ExecutionID)
+				if err != nil {
+					return View{}, err
+				}
+			}
 		}
 	}
 	return out.view(), tx.Commit()

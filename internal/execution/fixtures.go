@@ -74,8 +74,8 @@ func checkFixtureScope(ctx context.Context, q interface {
 	return valid, err
 }
 
-func (m *Manager) ExportFence(ctx context.Context, tx *sql.Tx, p int64, tool string) (FixtureFence, error) {
-	if tool != r1fixture.ToolAExportV1 && tool != r1fixture.ToolAExportV2 {
+func (m *Manager) FixedResearchFence(ctx context.Context, tx *sql.Tx, p int64, tool string) (FixtureFence, error) {
+	if tool != r1fixture.ToolAExportV1 && tool != r1fixture.ToolAExportV2 && tool != r1fixture.ToolBCounter && tool != r1fixture.ToolBStructure {
 		return FixtureFence{}, platform.ErrInvalid
 	}
 	cfg, ok := m.fixtures[tool]

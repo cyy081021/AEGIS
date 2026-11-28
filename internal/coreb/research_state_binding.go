@@ -32,7 +32,7 @@ func (s Store) bindResearchState(ctx context.Context, tx *sql.Tx, project int64,
 	if read == nil {
 		return nil, nil
 	}
-	if s.ResearchStateFence == nil || m.Contracts == nil || m.Contracts.Result.Key != agentruntime.ExportFieldCheck {
+	if s.ResearchStateFence == nil || m.Contracts == nil || !agentruntime.IsFixedResearchResult(m.Contracts.Result.Key) {
 		return nil, platform.Reason(platform.ErrInvalid, "research_state_profile_unavailable")
 	}
 	state, err := read(ctx, tx, project, fixed)

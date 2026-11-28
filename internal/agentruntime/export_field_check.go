@@ -11,9 +11,17 @@ import (
 //go:embed export_field_check_v1.schema.json
 var exportFieldCheckSchema []byte
 
+//go:embed counter_comparison_v1.schema.json
+var counterComparisonSchema []byte
+
 // ExportFieldCheck is a draft profile for the fixed local exporter regression.
 // Its recommendation cannot grant access to tools or accept a research finding.
 const ExportFieldCheck = "export-field-check"
+const CounterComparison = "counter-comparison"
+
+func IsFixedResearchResult(key string) bool {
+	return key == ExportFieldCheck || key == CounterComparison
+}
 
 type exportCheckNote struct {
 	Text string `json:"text"`
@@ -49,7 +57,11 @@ type ExportDecision struct {
 }
 
 func DecodeExportDecision(raw json.RawMessage, count int) (ExportDecision, bool) {
-	if !validExportFieldCheck(raw, count) {
+	return DecodeFixedResearchDecision(raw, count, ExportFieldCheck)
+}
+
+func DecodeFixedResearchDecision(raw json.RawMessage, count int, profile string) (ExportDecision, bool) {
+	if !validFixedResearchDraft(raw, count, profile) {
 		return ExportDecision{}, false
 	}
 	var draft exportCheckDraft
@@ -90,7 +102,7 @@ func exportRefs(refs []int, count, min int) bool {
 	return true
 }
 
-func validExportFieldCheck(raw json.RawMessage, count int) bool {
+func validFixedResearchDraft(raw json.RawMessage, count int, profile string) bool {
 	var draft exportCheckDraft
 	if !exactFields(raw, "schema_version", "judgment", "hypothesis", "observations", "conditions", "unresolved", "recommendation") ||
 		json.Unmarshal(raw, &draft) != nil || draft.Version != 1 || !exportText(draft.Hypothesis, 320) ||
@@ -116,14 +128,12 @@ func validExportFieldCheck(raw json.RawMessage, count int) bool {
 		json.Unmarshal(draft.Recommendation, &rec) != nil || !exportText(rec.Rationale, 360) {
 		return false
 	}
-	switch rec.Action {
-	case "normal_input", "missing_public_id_input":
-		return draft.Judgment != "insufficient" && exportRefs(rec.Refs, count, 1)
-	case "request_evidence", "finish":
-		return (count > 0 || draft.Judgment == "insufficient") && exportRefs(rec.Refs, count, 0)
-	default:
-		return false
+	if rec.Action == "request_evidence" || rec.Action == "finish" {
+		return IsFixedResearchResult(profile) && (count > 0 || draft.Judgment == "insufficient") && exportRefs(rec.Refs, count, 0)
 	}
+	allowed := profile == ExportFieldCheck && slices.Contains([]string{"normal_input", "missing_public_id_input"}, rec.Action) ||
+		profile == CounterComparison && slices.Contains([]string{"inspect_structure", "compare_reference", "compare_boundary"}, rec.Action)
+	return allowed && draft.Judgment != "insufficient" && exportRefs(rec.Refs, count, 1)
 }
 
 func exportFieldWireSchema(schema map[string]any, count int) {

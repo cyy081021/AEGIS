@@ -45,9 +45,9 @@ def restore_audit(sql):
     sql("DROP TRIGGER b03_fault ON audit_events; DROP FUNCTION b03_fault()")
 
 
-def test(tmp, dsn, sql, args):
+def test(tmp, dsn, sql, args, paired_restore=None, baseline_binary=None):
     tool = "a-export-v2"
-    binary, env, tokens, executable = setup(tmp, dsn, tool, None)
+    binary, env, tokens, executable = setup(tmp, dsn, tool, baseline_binary)
     regular = fixture_for(sha(executable))
     mode = "regular"
     received, release = Event(), Event()
@@ -75,6 +75,10 @@ def test(tmp, dsn, sql, args):
         if mode == "cancel":
             received.set()
             assert release.wait(20)
+        if paired_restore is not None and mode == "regular":
+            envelope = json.loads(good)
+            envelope["synthetic_archive_padding"] = "r" * 70000
+            return encode(envelope)
         return good
 
     with loopback_model(args.server.resolve(), args.model.resolve(), reply, False) as (endpoint, frames, _timings):
@@ -233,6 +237,8 @@ def test(tmp, dsn, sql, args):
             assert must(api, "viewer", "GET", goal_path+"?version=1") == prior_goal
             cases["goal_revision"] = dict(previous=stopped, next=next_result, latest_goal=state["goal"], input_sha256=first["input_sha256"],
                                           execution_delta=0, boundary="new authorised run pins current stored goal")
+            if paired_restore is not None:
+                return paired_restore(tmp, dsn, sql, binary, env, tokens, api, p, cases, frames)
             return cases
         finally:
             release.set()

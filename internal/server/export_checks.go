@@ -14,9 +14,23 @@ func registerExportChecks(add routeAdder, s *exportcheck.Service) {
 		if err := decode(r, &plan); err != nil {
 			return nil, err
 		}
+		if plan.Counter != nil {
+			return nil, platform.ErrInvalid
+		}
 		return s.Start(r.Context(), pathID(r, "project"), plan)
 	})
-	add("GET "+root+"/{check}", http.StatusOK, func(r *http.Request) (any, error) {
+	const researchRoot = "/v1/projects/{project}/research-checks"
+	add("POST "+researchRoot, http.StatusAccepted, func(r *http.Request) (any, error) {
+		var plan exportcheck.Plan
+		if err := decode(r, &plan); err != nil {
+			return nil, err
+		}
+		if plan.Counter == nil {
+			return nil, platform.ErrInvalid
+		}
+		return s.Start(r.Context(), pathID(r, "project"), plan)
+	})
+	read := func(r *http.Request) (any, error) {
 		if err := noQuery(r); err != nil {
 			return nil, err
 		}
@@ -25,8 +39,10 @@ func registerExportChecks(add routeAdder, s *exportcheck.Service) {
 			return nil, platform.ErrInvalid
 		}
 		return s.Read(r.Context(), pathID(r, "project"), id)
-	})
-	add("POST "+root+"/{check}/cancel", http.StatusNoContent, func(r *http.Request) (any, error) {
+	}
+	add("GET "+root+"/{check}", http.StatusOK, read)
+	add("GET "+researchRoot+"/{check}", http.StatusOK, read)
+	cancel := func(r *http.Request) (any, error) {
 		id := pathID(r, "check")
 		if id <= 0 {
 			return nil, platform.ErrInvalid
@@ -38,5 +54,7 @@ func registerExportChecks(add routeAdder, s *exportcheck.Service) {
 			return nil, err
 		}
 		return nil, s.Cancel(r.Context(), pathID(r, "project"), id, q.Revision)
-	})
+	}
+	add("POST "+root+"/{check}/cancel", http.StatusNoContent, cancel)
+	add("POST "+researchRoot+"/{check}/cancel", http.StatusNoContent, cancel)
 }
