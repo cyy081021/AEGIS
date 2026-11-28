@@ -99,8 +99,24 @@ try {
 
   await page.getByRole("button", { name: "断开连接" }).click();
   await sign(f.keys.viewer);
+  const publicView = await page.evaluate(async p => {
+    const response = await fetch("/v1" + p);
+    return { status: response.status, data: await response.json() };
+  }, runPath);
+  assert.equal(publicView.status, 200, "project viewer should read the workflow state");
+  assert.equal(publicView.data.state, "succeeded");
   const privateStatus = await page.evaluate(async p => (await fetch("/v1" + p)).status, runPath + "/invocation");
   assert.equal(privateStatus, 404, "non-owner must not discover workflow draft linkage");
+  const viewerWrite = await page.evaluate(async ({ p, body }) => {
+    return (await fetch("/v1" + p + "/workflow-runs", {
+      method: "POST", credentials: "same-origin",
+      headers: { "Content-Type": "application/json", "X-AEGIS-Workbench": "1" },
+      body: JSON.stringify(body),
+    })).status;
+  }, { p: projectPath, body: { contract_version: 3, definition_id: String(publicView.data.definition_id),
+                              version: publicView.data.definition_version, context_snapshot_id: f.b09_snapshot,
+                              request_key: "workflow-b10-viewer-denied" } });
+  assert.equal(viewerWrite, 403, "the server should reject workflow writes by project viewers");
   await page.getByRole("button", { name: "断开连接" }).click();
   await sign(f.keys.owner);
   const reloadRoute = new URLSearchParams({ project: String(f.project), run: runId });
@@ -108,7 +124,7 @@ try {
   await invocationButton().waitFor();
   assert.deepEqual(errors, []);
   await page.screenshot({ path: path.join(f.out, "workflow-v3.png"), animations: "disabled" });
-  console.log("PASS Workflow v3 launch, persisted input provenance, named gate, linked Invocation reload and viewer 404");
+  console.log("PASS Workflow v3 launch, persisted input provenance, named gate, linked Invocation reload, viewer public 200/private 404/write 403");
 } catch (error) {
   await page.screenshot({ path: path.join(f.out, "workflow-v3-failure.png") }).catch(() => {});
   console.error("URL", page.url(), "API failures", JSON.stringify(apiFailures), "content",

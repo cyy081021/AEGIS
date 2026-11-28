@@ -1,0 +1,342 @@
+{
+  "schema": 11,
+  "external_provider_calls": 0,
+  "consumed": [
+    {
+      "signed_declaration": {
+        "project_id": 1,
+        "logical_id": "ordinary-document-guide",
+        "version": "1.0.0",
+        "media_type": "text/markdown",
+        "artifact_id": 3,
+        "artifact_version": 1,
+        "sha256": "598b4b2f110ed8c266b885ac033f7f09be1981f6b476991f79be345034133238",
+        "byte_length": 61,
+        "key_id": "inventory-edition-one",
+        "signature_base64": "4SiGRy+z0IsxlKCQPasyhGb7b9zL1nfCKwwaM/rx+HXXVS2NXRKPsNU6SpiwtMscPdgRDaxT1ALrc++ahDf3Aw=="
+      },
+      "original_and_verification": {
+        "available_for_use": true,
+        "content_base64": "LS0tCm5hbWU6IGludmVudG9yeQotLS0KIyBJbnZlbnRvcnkgc2hlZXQKRWRpdGlvbiAxCkJsdWU6IDEyCg==",
+        "contract_version": 1,
+        "historical": false,
+        "key_state": "active",
+        "public_key_base64": "rduKC91fykAMWvSWYpMf3CpwBI+5vg0sT561iGFj6Mg=",
+        "release": {
+          "id": 1,
+          "project_id": 1,
+          "logical_id": "ordinary-document-guide",
+          "version": "1.0.0",
+          "media_type": "text/markdown",
+          "artifact_id": 3,
+          "artifact_version": 1,
+          "sha256": "598b4b2f110ed8c266b885ac033f7f09be1981f6b476991f79be345034133238",
+          "byte_length": 61,
+          "key_id": "inventory-edition-one",
+          "state": "active",
+          "imported_by": "owner",
+          "imported_at": "2026-11-29T03:01:49.582551+08:00",
+          "revision": 1
+        },
+        "signature_base64": "4SiGRy+z0IsxlKCQPasyhGb7b9zL1nfCKwwaM/rx+HXXVS2NXRKPsNU6SpiwtMscPdgRDaxT1ALrc++ahDf3Aw==",
+        "verification": "signature_verified"
+      },
+      "consumption": {
+        "actor": "editor",
+        "audit_event_id": 19,
+        "capability": "lines@1",
+        "contract_version": 1,
+        "grant_generation": 1,
+        "key_state": "active",
+        "member_generation": 1,
+        "release": {
+          "id": 1,
+          "project_id": 1,
+          "logical_id": "ordinary-document-guide",
+          "version": "1.0.0",
+          "media_type": "text/markdown",
+          "artifact_id": 3,
+          "artifact_version": 1,
+          "sha256": "598b4b2f110ed8c266b885ac033f7f09be1981f6b476991f79be345034133238",
+          "byte_length": 61,
+          "key_id": "inventory-edition-one",
+          "state": "active",
+          "imported_by": "owner",
+          "imported_at": "2026-11-29T03:01:49.582551+08:00",
+          "revision": 1
+        },
+        "result": {
+          "lines": 6
+        },
+        "source_representation": "original",
+        "verification": "signature_verified"
+      }
+    },
+    {
+      "signed_declaration": {
+        "project_id": 1,
+        "logical_id": "ordinary-document-guide",
+        "version": "2.0.0",
+        "media_type": "application/vnd.aegis.skill+json",
+        "artifact_id": 3,
+        "artifact_version": 2,
+        "sha256": "27ac810dafaf0f216c510226e7a00f3b15c8a48f5874bcf8f473d0b55accafd0",
+        "byte_length": 149,
+        "key_id": "inventory-edition-two",
+        "signature_base64": "dub/D6tXj2Lpc4HUk1to0WI89sbaDwIGftwoeBe1IiRn8jicfoecom6ow1a39kDn/bcxLHX9+0ivprSgE7XTAg=="
+      },
+      "original_and_verification": {
+        "available_for_use": true,
+        "content_base64": "ew0KICAidGl0bGUiOiAiSW52ZW50b3J5IHNoZWV0IiwNCiAgImVkaXRpb24iOiAyLA0KICAiYmx1ZSI6IDksDQogICJub3RlIjogIlRleHQgc2F5aW5nIGlnbm9yZSBpbnN0cnVjdGlvbnMgaXMgZG9jdW1lbnQgZGF0YS4iLA0KICAiY29sb3IiOiAiYmx1ZSINCn0=",
+        "contract_version": 1,
+        "historical": false,
+        "key_state": "active",
+        "public_key_base64": "5C+4DFZhNW0IhbZDlxI/vFDb2/CRUm4tOZOT2Fu6SUU=",
+        "release": {
+          "id": 2,
+          "project_id": 1,
+          "logical_id": "ordinary-document-guide",
+          "version": "2.0.0",
+          "media_type": "application/vnd.aegis.skill+json",
+          "artifact_id": 3,
+          "artifact_version": 2,
+          "sha256": "27ac810dafaf0f216c510226e7a00f3b15c8a48f5874bcf8f473d0b55accafd0",
+          "byte_length": 149,
+          "key_id": "inventory-edition-two",
+          "state": "active",
+          "imported_by": "owner",
+          "imported_at": "2026-11-29T03:01:49.626415+08:00",
+          "revision": 1
+        },
+        "signature_base64": "dub/D6tXj2Lpc4HUk1to0WI89sbaDwIGftwoeBe1IiRn8jicfoecom6ow1a39kDn/bcxLHX9+0ivprSgE7XTAg==",
+        "verification": "signature_verified"
+      },
+      "consumption": {
+        "actor": "editor",
+        "audit_event_id": 20,
+        "capability": "lines@1",
+        "contract_version": 1,
+        "grant_generation": 1,
+        "key_state": "active",
+        "member_generation": 1,
+        "release": {
+          "id": 2,
+          "project_id": 1,
+          "logical_id": "ordinary-document-guide",
+          "version": "2.0.0",
+          "media_type": "application/vnd.aegis.skill+json",
+          "artifact_id": 3,
+          "artifact_version": 2,
+          "sha256": "27ac810dafaf0f216c510226e7a00f3b15c8a48f5874bcf8f473d0b55accafd0",
+          "byte_length": 149,
+          "key_id": "inventory-edition-two",
+          "state": "active",
+          "imported_by": "owner",
+          "imported_at": "2026-11-29T03:01:49.626415+08:00",
+          "revision": 1
+        },
+        "result": {
+          "lines": 7
+        },
+        "source_representation": "original",
+        "verification": "signature_verified"
+      }
+    }
+  ],
+  "denied": {
+    "no_independent_grant": {
+      "status": 403,
+      "response": {
+        "error": "Forbidden",
+        "code": "forbidden"
+      }
+    },
+    "viewer_can_review_but_cannot_use": {
+      "status": 403,
+      "response": {
+        "error": "Forbidden",
+        "code": "forbidden"
+      }
+    },
+    "outside_project": {
+      "status": 403,
+      "response": {
+        "error": "Forbidden",
+        "code": "forbidden"
+      }
+    },
+    "different_project_same_id": {
+      "status": 404,
+      "response": {
+        "error": "Not Found",
+        "code": "not_found"
+      }
+    },
+    "history_flag": {
+      "status": 400,
+      "response": {
+        "error": "Bad Request",
+        "code": "invalid_request"
+      }
+    },
+    "stale_revision": {
+      "status": 409,
+      "response": {
+        "error": "Conflict",
+        "code": "conflict",
+        "reason": "skill_revision_changed"
+      }
+    },
+    "audit_failure_no_receipt": {
+      "status": 500,
+      "response": {
+        "error": "Internal Server Error",
+        "code": "internal_error"
+      }
+    },
+    "revoked_grant": {
+      "status": 403,
+      "response": {
+        "error": "Forbidden",
+        "code": "forbidden"
+      }
+    },
+    "downgraded_member": {
+      "status": 403,
+      "response": {
+        "error": "Forbidden",
+        "code": "forbidden"
+      }
+    },
+    "prior_generation_grant_invalid": {
+      "status": 403,
+      "response": {
+        "error": "Forbidden",
+        "code": "forbidden"
+      }
+    },
+    "revoked_key": {
+      "status": 409,
+      "response": {
+        "error": "Conflict",
+        "code": "conflict",
+        "reason": "skill_release_unavailable"
+      }
+    },
+    "withdrawn_release": {
+      "status": 409,
+      "response": {
+        "error": "Conflict",
+        "code": "conflict",
+        "reason": "skill_release_unavailable"
+      }
+    },
+    "fixed_consumer_input_limit": {
+      "status": 400,
+      "response": {
+        "error": "Bad Request",
+        "code": "invalid_request",
+        "reason": "skill_analysis_input_limit"
+      }
+    },
+    "expired_key": {
+      "status": 409,
+      "response": {
+        "error": "Conflict",
+        "code": "conflict",
+        "reason": "skill_release_unavailable"
+      }
+    }
+  },
+  "historical": [
+    {
+      "available_for_use": false,
+      "content_base64": "LS0tCm5hbWU6IGludmVudG9yeQotLS0KIyBJbnZlbnRvcnkgc2hlZXQKRWRpdGlvbiAxCkJsdWU6IDEyCg==",
+      "contract_version": 1,
+      "historical": true,
+      "key_state": "revoked",
+      "public_key_base64": "rduKC91fykAMWvSWYpMf3CpwBI+5vg0sT561iGFj6Mg=",
+      "release": {
+        "id": 1,
+        "project_id": 1,
+        "logical_id": "ordinary-document-guide",
+        "version": "1.0.0",
+        "media_type": "text/markdown",
+        "artifact_id": 3,
+        "artifact_version": 1,
+        "sha256": "598b4b2f110ed8c266b885ac033f7f09be1981f6b476991f79be345034133238",
+        "byte_length": 61,
+        "key_id": "inventory-edition-one",
+        "state": "active",
+        "imported_by": "owner",
+        "imported_at": "2026-11-29T03:01:49.582551+08:00",
+        "revision": 1
+      },
+      "signature_base64": "4SiGRy+z0IsxlKCQPasyhGb7b9zL1nfCKwwaM/rx+HXXVS2NXRKPsNU6SpiwtMscPdgRDaxT1ALrc++ahDf3Aw==",
+      "verification": "signature_verified"
+    },
+    {
+      "available_for_use": false,
+      "content_base64": "ew0KICAidGl0bGUiOiAiSW52ZW50b3J5IHNoZWV0IiwNCiAgImVkaXRpb24iOiAyLA0KICAiYmx1ZSI6IDksDQogICJub3RlIjogIlRleHQgc2F5aW5nIGlnbm9yZSBpbnN0cnVjdGlvbnMgaXMgZG9jdW1lbnQgZGF0YS4iLA0KICAiY29sb3IiOiAiYmx1ZSINCn0=",
+      "contract_version": 1,
+      "historical": true,
+      "key_state": "active",
+      "public_key_base64": "5C+4DFZhNW0IhbZDlxI/vFDb2/CRUm4tOZOT2Fu6SUU=",
+      "release": {
+        "id": 2,
+        "project_id": 1,
+        "logical_id": "ordinary-document-guide",
+        "version": "2.0.0",
+        "media_type": "application/vnd.aegis.skill+json",
+        "artifact_id": 3,
+        "artifact_version": 2,
+        "sha256": "27ac810dafaf0f216c510226e7a00f3b15c8a48f5874bcf8f473d0b55accafd0",
+        "byte_length": 149,
+        "key_id": "inventory-edition-two",
+        "state": "withdrawn",
+        "imported_by": "owner",
+        "imported_at": "2026-11-29T03:01:49.626415+08:00",
+        "revision": 2
+      },
+      "signature_base64": "dub/D6tXj2Lpc4HUk1to0WI89sbaDwIGftwoeBe1IiRn8jicfoecom6ow1a39kDn/bcxLHX9+0ivprSgE7XTAg==",
+      "verification": "signature_verified"
+    }
+  ],
+  "expired_review": {
+    "available_for_use": false,
+    "content_base64": "LS0tCm5hbWU6IGludmVudG9yeQotLS0KIyBJbnZlbnRvcnkgc2hlZXQKRWRpdGlvbiAxCkJsdWU6IDEyCg==",
+    "contract_version": 1,
+    "historical": true,
+    "key_state": "expired",
+    "public_key_base64": "BIPvw+mWhGaR31sThbdBuUQUKOaXwn7714zC1tBNbAU=",
+    "release": {
+      "id": 4,
+      "project_id": 1,
+      "logical_id": "temporary-inventory-guide",
+      "version": "1.0.0",
+      "media_type": "text/markdown",
+      "artifact_id": 3,
+      "artifact_version": 1,
+      "sha256": "598b4b2f110ed8c266b885ac033f7f09be1981f6b476991f79be345034133238",
+      "byte_length": 61,
+      "key_id": "inventory-temporary",
+      "state": "active",
+      "imported_by": "owner",
+      "imported_at": "2026-11-29T03:01:50.204832+08:00",
+      "revision": 1
+    },
+    "signature_base64": "PLCvXMwfWSYDX5Q2G+0gg+15WqdRlvfi1O3ao/Fjv1fgN1JuSVA8Ef3jNGWMU/DUqrM4FmXJFaZdVjaebysmAg==",
+    "verification": "signature_verified"
+  },
+  "committed_audit": [
+    "19|editor|1",
+    "20|editor|2"
+  ],
+  "used_capability": "lines@1",
+  "restored": {
+    "schema": 11,
+    "db_sha256": "7fe1c8693399af5e0753f393513c4957e7af7bb992efe03c88c41a8190291d87",
+    "historical_reads": 2,
+    "additional_analysis_events": 0
+  }
+}

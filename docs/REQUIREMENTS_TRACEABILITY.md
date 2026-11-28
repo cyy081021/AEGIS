@@ -168,3 +168,7 @@ C04、C08 和 C09 在同一联合分支核对 A07 资料选择、A06 精简状�
 Schema v11 通过 v10 历史库停写升级、DDL 回滚、旧服务启动围栏及 PostgreSQL／Blob 独立配对恢复。固定的共同验收分支为 `dev/b09-v11-joint-accepted`，提交 `17b2e35a5cd096393ecb3c4b0ed74e07a895a794`。[联合验收与证据](VERIFICATION-B09-JOINT.md)
 
 C01–C09 的新证据、缺口、责任方和后续验收条件见 [B09 公共支持及差距矩阵](B09_PUBLIC_CORE_MATRIX.md)。[AUD-002 审查](reviews/aud-002/B09_ARCHITECTURE_AUDIT.md)记录公共契约与阶段形状，[限制台账](core/PUBLIC_LIMITS_REGISTER.md)登记作用域与复核责任。Track-C02 负责独立 RT-01，须证明类型化模型步骤和结果实际被下游消费。Core-C 综合质量、Core-D 正式准入、专业签收及延期长稳由各自验收记录继续追踪。[B09 阶段验收](VERIFICATION-B09.md)
+
+## B10 公共组件实际使用与 AUD-003
+
+C03、C05–C08 已新增固定组件装配复建、独立授权的签名原件实际分析、本地模型与双云协议证据。C09 的现有 v3 工作台权限在浏览器以公共读取、私有读取和写入负例分别验证。v4 与新的 Schema 按 Track-C02 正式接口及实际联合运行单独验收。每项余缺及责任见 [B10 公共条款表](B10_PUBLIC_CORE_MATRIX.md) 和 [AUD-002／003 回执](VERIFICATION-B10.md)。[公共限制登记](core/PUBLIC_LIMITS_REGISTER.md) 保留历史编号及语义映射。

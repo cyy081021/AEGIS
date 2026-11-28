@@ -1,0 +1,82 @@
+URL http://127.0.0.1:51584/#/dashboard API failures [] content DASHBOARD
+已连接
+研究总览
+
+当前项目的研究档案、运行状态与审计活动。
+
+新建项目
+当前研究项目
+Atlas 软件文档一致性研究
+只读成员
+项目空间
+研究材料
+4
+工作单元
+1
+档案会话
+1
+研究发现
+1
+档案活动
+24 小时
+7 天
+50
+条审计事件
+项目活动
+24 小时前
+基于最近 100 条项目事件
+现在
+工作区项目
+全部
+Atlas 软件文档一致性研究
+PRJ-0001 · 只读成员
+Widget documentation
+PRJ-0002 · 只读成员
+最近事件
+事件时间线
+coreb.invocation.succeeded
+owner · 对象 #1
+11/29 03:02
+coreb.invocation.dispatch
+owner · 对象 #1
+11/29 03:02
+coreb.conversation.create
+owner · 对象 #1
+11/29 03:02
+workflow.draft.link
+owner · 对象 #1
+11/29 03:02
+gate.accept
+owner · 对象 #1
+11/29 03:02
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: the server should reject workflow writes by project viewers
+
+400 !== 403
+
+    at file:///C:/Users/11279/Documents/Codex/2026-11-25/referenced-chatgpt-conversation-this-is-an/outputs/AEGIS-B10-Component-Use/frontend/e2e/workflow-b09.mjs:119:10 {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: 400,
+  expected: 403,
+  operator: 'strictEqual',
+  diff: 'simple'
+}
+
+Node.js v24.22.3
+Traceback (most recent call last):
+  File "/mnt/c/Users/11279/Documents/Codex/2026-11-25/referenced-chatgpt-conversation-this-is-an/outputs/AEGIS-B10-Component-Use/integration/browser_workflow_b09.py", line 64, in <module>
+    main()
+    ~~~~^^
+  File "/mnt/c/Users/11279/Documents/Codex/2026-11-25/referenced-chatgpt-conversation-this-is-an/outputs/AEGIS-B10-Component-Use/integration/browser_workflow_b09.py", line 52, in main
+    exercise(args.out, args.windows_browser, extra_script="e2e/workflow-b09.mjs",
+    ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+             after_seed=seed_workflow, service_env=service_env)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/c/Users/11279/Documents/Codex/2026-11-25/referenced-chatgpt-conversation-this-is-an/outputs/AEGIS-B10-Component-Use/integration/workbench_browser_v06.py", line 147, in exercise
+    if browser.wait(timeout=20)!=0: raise RuntimeError("browser assertions failed")
+                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+RuntimeError: browser assertions failed

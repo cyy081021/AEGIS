@@ -1,0 +1,11 @@
+Last PostgreSQL error: 2026-11-29 03:00:47.245 CST [923] ERROR:  fixture audit failure
+Traceback (most recent call last):
+  File "/mnt/c/Users/11279/Documents/Codex/2026-11-25/referenced-chatgpt-conversation-this-is-an/outputs/AEGIS-B10-Component-Use/integration/component_use_b10.py", line 192, in <module>
+    main()
+    ~~~~^^
+  File "/mnt/c/Users/11279/Documents/Codex/2026-11-25/referenced-chatgpt-conversation-this-is-an/outputs/AEGIS-B10-Component-Use/integration/component_use_b10.py", line 180, in main
+    events = must(api, "owner", "GET", p + "/audit-events?limit=100")["items"]
+             ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/c/Users/11279/Documents/Codex/2026-11-25/referenced-chatgpt-conversation-this-is-an/outputs/AEGIS-B10-Component-Use/integration/http_fixture.py", line 31, in must
+    raise RuntimeError(f"{method} {path}: got HTTP {status}, expected {expected}: {body}")
+RuntimeError: GET /1/audit-events?limit=100: got HTTP 404, expected 200: {'error': 'Not Found', 'code': 'not_found'}

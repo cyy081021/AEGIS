@@ -19,5 +19,30 @@ B09 按 AUD-002 登记当前限制。作用域、证据和负责人决定可据�
 | LIM-13 浏览器测试传输 | `integration/browser_preview_host.py` | Windows 与 WSL 的本地预览需要可控传输，测试环境约束 | 私有 IPv4 选项和临时浏览器回环转发仅用于隔离夹具，生产网关继续执行本机源检查 | B09 A09.1、B07、UI-01 浏览器运行。工作台测试责任方 |
 | LIM-14 专业任务准入 | `docs/ARCHITECTURE_TARGET.md`、ADR 0013 | 普通资料只用于工程验收，专业研究须独立评审，长期职责 | 专业判断、实际执行权限范围和独立签收各有证据 | 具名领域责任方、授权审查及专项验收 |
 | LIM-15 工作台识别 v3 | `frontend/src/CoreA.tsx` 固定版本表单，定义读取见 `internal/server/core_workflow.go` | 当前读接口返回步骤，预览按两个已登记的 v3 步骤识别，阶段兼容限制 | 新版本若复用相同步骤，须提供显式定义契约字段。当前启动始终由服务端校验 | 工作台 v3 夹具和历史短回归。工作台与 Track-C |
+| LIM-16 v4 首批选路 | Track-C02 准备提交 `c3406c6:docs/core/TRACK_C02_TYPED_WORKFLOW.md` 的条件与汇合 | 首批计划为一个平面穷尽选择组，判据消费版本化结构化值。草案资源上限为 32 步、每步 8 个输入和 8 个输出端口，按正式交付复核 | 阶段性编译与资源范围。多组、嵌套、子流程及运行中任务修订需要独立设计及验收 | WF-02 的真假分支、互斥汇合、缺项与无环测试。Track-C；正式工程证据待联合复核 |
+| LIM-17 首批显式分析 | 同一准备契约的 AUD-002 流程内分析段，[接口确认](TRACK_C02_B10_HANDOFF.md) | 具名决定、显式激活、grant、接纳与派发各有权威证据。首批限一个显式分析步骤 | 当前 Profile 的阶段条件。其他获准 Profile 可以有独立的激活策略 | AUD002-RT-01 至 08，覆盖取消、撤权、重启。Track-C |
+| LIM-18 首批结果版本 | `internal/agentruntime/contract.go:ResultContract` 及 Track-C02 的 v2 Manifest 路径 | 当前首批选择 `archive-draft@1` 与已登记的版本化 Schema | 首批结果能力组合。其他结果类型须验证版本、来源和真实消费；保持独立的研究判断 | B10 现有 Core-B 真实本地与确定性对照。流程内消费由 Track-C02 验证 |
+| LIM-19 普通资料样本 | Track-C02 `integration/fixtures/track_c02/acceptance.json`、`integration/component_use_b10.py` | 文档、库存和非执行型合成资料用于工程验证 | 阶段性验证范围。尊重既有红队导向及专业准入，保持领域配置与基础合同独立 | B10-R02、WF-02、RT-01。B 线、Track-C 与独立评审者 |
+| LIM-20 公共组件阶段收口 | [B10 待验矩阵](../B10_PUBLIC_CORE_MATRIX.md) | 专注实际使用、兼容及接缝，沿用已有发行、装配与 Provider | 开发阶段划分。保留 C03/C05–C08 原验收标准、责任人与启动条件 | AUD-002 V、AUD003-L05、B10-R06。B 线及独立架构监察 |
+| LIM-21 签名资料行数分析 | `internal/server/skill_use.go` | 复用编译内置 `lines@1`，最多 32 KiB 正文、每服务 4 个并行事务、5 秒预算，独立项目 grant | 当前同步只读消费者的本机资源范围。以固定原件作为数据，保留现有发行 1 MiB 边界 | B10 两种文档表示、真实 MCP 结果、审计事件、过期撤回和撤权。B 线 Capability/Skills |
 
 C01–C09 保持开放。新增约束在实施时登记，解除约束须引用兼容和验收证据。
+
+## AUD-001 至 AUD-003 映射及变化历史
+
+原始监察编号按语义比对，代码、接受范围与证据保持各自版本。AUD-001 已有的专项数据和 Profile 限制继续由原记录维护。B10 合入的是跨线约束和当前新增范围。
+
+| 监察与准备来源 | 当前登记或既有证据 | 变化历史 |
+| --- | --- | --- |
+| AUD-001 T01–T09、AUD-002 T04/T08 | [固定研究任务](B03_EXPORT_CHECK_CONTRACT.md)、[原阶段限制](../VERIFICATION-CONTROLLED-EXPORT-FEEDBACK.md)、LIM-05、LIM-14 | 原任务输入、预算、实际执行边界和人工复核继续按各自版本解释 |
+| AUD-001 T10–T22、AUD-002 T39、TC02-L05 | [历史生命周期](CONTEXT_LIFECYCLE_A06.md)、[历史授权](CONTEXT_HISTORY_REUSE_A07.md)、[渐进读取](CONTEXT_PROGRESSIVE_READ_A09.md)、[Selector](CONTEXT_SELECTOR.md)、LIM-12 | AUD-002 明确复现缺陷、实际任务预算/完整性问题或经评审的公共缺口均可提出修订。原数值及作用域继续登记于专项 |
+| AUD-001 T23/T25–T27、AUD-002 T25 | LIM-08、LIM-09、[Provider 版本与证据分级](../B10_PUBLIC_CORE_MATRIX.md) | 历史 Profile 的字段长度与结果解释仍按原版本，云端当前白名单继续显式拒绝未知组合 |
+| AUD-001 T24、AUD-002 T24 | [公共能力差距矩阵](../B10_PUBLIC_CORE_MATRIX.md) 的 C07/C08 | 原生 `tool_calls` 仍是独立协议缺口，各既有受信操作沿用原范围 |
+| AUD-001 T28–T33 | LIM-04–LIM-07、LIM-21 | 64 项装配、1 MiB 文件、内置绑定、本地信任锚及签名治理为继承范围。B10 新增既有行数能力的受信文档消费路径 |
+| AUD-001 T34、AUD-002 T34 | LIM-10、[联合迁移职责](TRACK_C02_B10_HANDOFF.md) | v11 的停写与恢复证据来自 B09。v4 编排合同与后端 Schema 变更单独验证 |
+| AUD-002 T35/T36、TC02-L01 | LIM-01–LIM-03、LIM-15 | 保留 v3 旧行为及历史证据。v4 工作台读取正式显式契约，流程内分析由 Track-C 负责 |
+| AUD-002 T37、TC02-L02、AUD003-L01 | LIM-16 | 结构化确定性判据用于程序控制。首批平面单组与候选资源范围按新版本复核，保留多组选路演进 |
+| AUD-002 T38、TC02-L03/L06、AUD003-L04 | LIM-19、LIM-14 | 普通资料是工程与试验数据。真实模型判断、长期产品范围及专业准入分别验收 |
+| TC02-L04、AUD003-L02/L03 | LIM-17、LIM-18 | 同一准备条目拆分激活生命周期与结果语义两个不同限制 |
+| AUD-002 T40、AUD003-L05 | LIM-20 | 保留所有未完成公共验收条款及归属 |
+| TC02-I01/I02/I03 | LIM-05、LIM-09、LIM-11、LIM-14 与[领域模型](../DOMAIN_MODEL.md) | 授权、结果未知、程序状态与研究签收分离为既有不变量，按 Track-C02 的字段和有效 attempt 单独复验 |

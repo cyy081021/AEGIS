@@ -1,0 +1,14 @@
+Traceback (most recent call last):
+  File "/mnt/c/Users/11279/Documents/Codex/2026-11-25/referenced-chatgpt-conversation-this-is-an/outputs/AEGIS-B10-Component-Use/integration/component_use_b10.py", line 150, in <module>
+    main()
+    ~~~~^^
+  File "/mnt/c/Users/11279/Documents/Codex/2026-11-25/referenced-chatgpt-conversation-this-is-an/outputs/AEGIS-B10-Component-Use/integration/component_use_b10.py", line 143, in main
+    result = run_cases(Client(base, tokens), tmp, sql)
+  File "/mnt/c/Users/11279/Documents/Codex/2026-11-25/referenced-chatgpt-conversation-this-is-an/outputs/AEGIS-B10-Component-Use/integration/component_use_b10.py", line 51, in run_cases
+    first, first_declaration = publish(first_signer, "inventory-edition-one", aid, 1, FIRST)
+                               ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/c/Users/11279/Documents/Codex/2026-11-25/referenced-chatgpt-conversation-this-is-an/outputs/AEGIS-B10-Component-Use/integration/component_use_b10.py", line 46, in publish
+    release = must(api, "owner", "POST", root, declaration, 201)
+  File "/mnt/c/Users/11279/Documents/Codex/2026-11-25/referenced-chatgpt-conversation-this-is-an/outputs/AEGIS-B10-Component-Use/integration/http_fixture.py", line 31, in must
+    raise RuntimeError(f"{method} {path}: got HTTP {status}, expected {expected}: {body}")
+RuntimeError: POST /1/skill-releases: got HTTP 400, expected 201: {'error': 'Bad Request', 'code': 'invalid_request'}
