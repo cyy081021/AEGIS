@@ -7,6 +7,7 @@ import json
 import os
 from pathlib import Path
 import select
+import shutil
 import subprocess
 from tempfile import TemporaryDirectory
 import time
@@ -392,11 +393,13 @@ def main():
     try:
         with TemporaryDirectory(prefix="track-c02-",dir="/tmp") as folder:
             tmp=Path(folder)
-            with database(tmp) as (dsn,sql,_), local_server(args.server,args.model) as endpoint, recording_relay(endpoint,fixture_reply) as (relay,calls,gate,timings):
+            model=tmp/args.model.name
+            shutil.copyfile(args.model,model)
+            with database(tmp) as (dsn,sql,_), local_server(args.server,model) as endpoint, recording_relay(endpoint,fixture_reply) as (relay,calls,gate,timings):
                 binary,env,tokens=environment(tmp,dsn)
                 blobs=tmp/"blobs"
                 blobs.mkdir(mode=0o700)
-                capacity=write_contract(tmp/"capacity.json",relay,args.server,args.model)
+                capacity=write_contract(tmp/"capacity.json",relay,args.server,model)
                 for key in ("AEGIS_CLOUD_PROVIDER_FILE","OPENAI_API_KEY","DEEPSEEK_API_KEY"):
                     env.pop(key,None)
                 env.update(AEGIS_MODEL_ID=ALIAS,AEGIS_MODEL_ENDPOINT=relay,AEGIS_MODEL_CAPACITY_FILE=str(capacity),
