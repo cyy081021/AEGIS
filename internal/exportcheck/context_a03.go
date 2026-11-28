@@ -23,7 +23,7 @@ func note(record contextmanager.ResearchRecordRef, text string) contextmanager.R
 
 // withResearchProjection reads only committed B03 state under the Core-B
 // binding transaction; other services cannot select a B03 run over HTTP.
-func withResearchProjection(ctx context.Context, expected run) context.Context {
+func withResearchProjection(ctx context.Context, expected run, blobs artifact.Store) context.Context {
 	return coreb.WithResearchStateReader(ctx, func(ctx context.Context, tx *sql.Tx, project int64, fixed contextmanager.FixedSnapshot) (contextmanager.ResearchState, error) {
 		r, err := loadResearchRun(ctx, tx, project, expected.id)
 		if err != nil {
@@ -32,7 +32,7 @@ func withResearchProjection(ctx context.Context, expected run) context.Context {
 		if project != expected.project || r.revision != expected.revision || r.state != "pending_model" || r.CurrentSnapshot != fixed.ID {
 			return contextmanager.ResearchState{}, platform.ErrConflict
 		}
-		return researchView(ctx, tx, r, fixed, r.revision, len(r.Invocations))
+		return researchView(ctx, tx, r, fixed, r.revision, len(r.Invocations), blobs, true)
 	})
 }
 
@@ -85,7 +85,11 @@ func ContextFence(blobs artifact.Store) coreb.ResearchStateFence {
 		if err != nil {
 			return err
 		}
-		state, err := researchView(ctx, tx, r, fixed, stamp.Revision.Revision, past)
+		withEvidence := stamp.ExperimentEvidence != nil
+		if withEvidence && stamp.ExperimentEvidence.Contract != contextmanager.ExperimentEvidenceContract {
+			return platform.ErrConflict
+		}
+		state, err := researchView(ctx, tx, r, fixed, stamp.Revision.Revision, past, blobs, withEvidence)
 		if err != nil {
 			return err
 		}
@@ -100,7 +104,7 @@ func ContextFence(blobs artifact.Store) coreb.ResearchStateFence {
 	}
 }
 
-func researchView(ctx context.Context, tx *sql.Tx, r run, fixed contextmanager.FixedSnapshot, revision int64, past int) (contextmanager.ResearchState, error) {
+func researchView(ctx context.Context, tx *sql.Tx, r run, fixed contextmanager.FixedSnapshot, revision int64, past int, blobs artifact.Store, withEvidence bool) (contextmanager.ResearchState, error) {
 	anchor := researchRef("export_check_run", r.id, revision)
 	goal := note(researchRef("goal", r.plan.GoalID, r.plan.GoalVersion), r.GoalLabel)
 	out := contextmanager.ResearchState{ProjectID: r.project, Revision: anchor, Goal: &goal,
@@ -130,6 +134,9 @@ func researchView(ctx context.Context, tx *sql.Tx, r run, fixed contextmanager.F
 	}
 	out.Experiments = []contextmanager.ResearchExperiment{}
 	out.Observations = []contextmanager.ResearchObservation{}
+	if withEvidence {
+		out.ExperimentEvidence = &contextmanager.ExperimentEvidence{Contract: contextmanager.ExperimentEvidenceContract, Runs: []contextmanager.ExperimentContextRun{}}
+	}
 	for _, action := range r.Actions {
 		if action.State != "observed" || action.Observation == nil {
 			// B03 stops before model dispatch on an interrupted/failed action.
@@ -170,6 +177,13 @@ func researchView(ctx context.Context, tx *sql.Tx, r run, fixed contextmanager.F
 		out.Observations = append(out.Observations, contextmanager.ResearchObservation{
 			Record: researchRef("observation", obs.ObservationID, 1), Relation: "unclassified", Source: *pinned, Execution: &execution, Input: &input,
 		})
+		if withEvidence {
+			delivery, err := exportEvidence(ctx, tx, r, action, fixed, blobs)
+			if err != nil {
+				return out, err
+			}
+			out.ExperimentEvidence.Runs = append(out.ExperimentEvidence.Runs, delivery)
+		}
 	}
 	for _, prior := range r.Invocations[:past] {
 		if prior.State != "succeeded" || prior.Hypothesis == "" {
@@ -186,6 +200,32 @@ func researchView(ctx context.Context, tx *sql.Tx, r run, fixed contextmanager.F
 		}
 	}
 	return out, nil
+}
+
+func exportEvidence(ctx context.Context, tx *sql.Tx, r run, action Action, fixed contextmanager.FixedSnapshot, blobs artifact.Store) (contextmanager.ExperimentContextRun, error) {
+	invocation := researchRef("invocation", action.InvocationID, 1)
+	workflow := researchRef("workflow_run", action.WorkflowRunID, 1)
+	observation := researchRef("observation", action.Observation.ObservationID, 1)
+	delivery := contextmanager.ExperimentContextRun{
+		Action:       contextmanager.ResearchRecordRef{Kind: "accepted_action", ID: fmt.Sprintf("%d/%d", r.id, action.Ordinal), Revision: action.Revision},
+		AdmittedFrom: &invocation, WorkflowRun: &workflow,
+		ExecutionID: action.ExecutionID, State: "succeeded", Purpose: action.Control + ": " + action.Operation,
+		Observation: &observation, ObservationRole: action.Control + "-observation",
+	}
+	policy := make([]contextmanager.ExperimentDelivery, 0, len(action.Inputs)+3)
+	for i, input := range action.Inputs {
+		rule := contextmanager.ExperimentDelivery{ExperimentSlot: contextmanager.ExperimentSlot{Direction: "input", Role: input.Role, Ordinal: i}, ContentNeed: "reference", AdmittedInput: &input}
+		if input.Role == "test-input" {
+			rule.ContentNeed, rule.SourceRole = "full_text", action.Control+"-input"
+		}
+		policy = append(policy, rule)
+	}
+	policy = append(policy,
+		contextmanager.ExperimentDelivery{ExperimentSlot: contextmanager.ExperimentSlot{Direction: "output", Role: "stdout"}, ContentNeed: "full_text", SourceRole: action.Control + "-stdout"},
+		contextmanager.ExperimentDelivery{ExperimentSlot: contextmanager.ExperimentSlot{Direction: "output", Role: "stderr"}, ContentNeed: "full_text"},
+		contextmanager.ExperimentDelivery{ExperimentSlot: contextmanager.ExperimentSlot{Direction: "output", Role: "parsed"}, ContentNeed: "reference"},
+	)
+	return contextmanager.ReadExperimentContext(ctx, tx, r.project, blobs, fixed, delivery, policy)
 }
 
 func observedInputPin(ctx context.Context, tx *sql.Tx, project int64, action Action) (contextmanager.FixedSourceV2, error) {

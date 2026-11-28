@@ -55,26 +55,30 @@ type ResearchBudget struct {
 // The store that produces this value verifies every reference in one project
 // and read transaction, and rechecks its revision before dispatch.
 type ResearchState struct {
-	ProjectID    int64                 `json:"project_id,string"`
-	Revision     ResearchRecordRef     `json:"revision"`
-	Goal         *ResearchNote         `json:"goal"`
-	Amendments   []ResearchNote        `json:"user_amendments"`
-	Acceptance   []ResearchNote        `json:"acceptance_conditions"`
-	Versions     []ResearchNote        `json:"applicable_versions"`
-	Hypotheses   []ResearchHypothesis  `json:"hypotheses"`
-	Experiments  []ResearchExperiment  `json:"experiments"`
-	Observations []ResearchObservation `json:"observations"`
-	Open         []ResearchNote        `json:"unresolved"`
-	Budget       *ResearchBudget       `json:"budget"`
-	Stop         []ResearchNote        `json:"stop_conditions"`
-	Capabilities []ResearchNote        `json:"available_capabilities"`
+	ProjectID          int64                 `json:"project_id,string"`
+	Revision           ResearchRecordRef     `json:"revision"`
+	Goal               *ResearchNote         `json:"goal"`
+	Amendments         []ResearchNote        `json:"user_amendments"`
+	Acceptance         []ResearchNote        `json:"acceptance_conditions"`
+	Versions           []ResearchNote        `json:"applicable_versions"`
+	Hypotheses         []ResearchHypothesis  `json:"hypotheses"`
+	Experiments        []ResearchExperiment  `json:"experiments"`
+	Observations       []ResearchObservation `json:"observations"`
+	Open               []ResearchNote        `json:"unresolved"`
+	Budget             *ResearchBudget       `json:"budget"`
+	Stop               []ResearchNote        `json:"stop_conditions"`
+	Capabilities       []ResearchNote        `json:"available_capabilities"`
+	ExperimentEvidence *ExperimentEvidence   `json:"experiment_evidence,omitempty"`
 }
 
 type ResearchStateStamp struct {
-	Contract  string            `json:"contract"`
-	StateSHA  string            `json:"state_sha256"`
-	ProjectID int64             `json:"project_id,string"`
-	Revision  ResearchRecordRef `json:"revision"`
+	Contract           string            `json:"contract"`
+	StateSHA           string            `json:"state_sha256"`
+	ProjectID          int64             `json:"project_id,string"`
+	Revision           ResearchRecordRef `json:"revision"`
+	ExperimentEvidence *struct {
+		Contract string `json:"contract"`
+	} `json:"experiment_evidence,omitempty"`
 }
 
 // ResearchStateSHA allows the state owner to check the dispatched revision
@@ -139,6 +143,10 @@ func RenderResearchState(project int64, state ResearchState, sources []ResearchC
 		}
 		observations = append(observations, view)
 	}
+	evidence, err := renderExperimentEvidence(state.ExperimentEvidence, observations, sources)
+	if err != nil {
+		return nil, err
+	}
 	sha, err := ResearchStateSHA(state)
 	if err != nil {
 		return nil, err
@@ -148,11 +156,12 @@ func RenderResearchState(project int64, state ResearchState, sources []ResearchC
 		StateSHA     string `json:"state_sha256"`
 		Instructions string `json:"interpretation"`
 		ResearchState
-		Observations []researchObservationView `json:"observations"`
+		Observations       []researchObservationView `json:"observations"`
+		ExperimentEvidence *experimentEvidenceView   `json:"experiment_evidence,omitempty"`
 	}{
 		Contract: ResearchStateContract, StateSHA: sha,
 		Instructions:  "This is the current recorded research state. Null means unknown. Use the current goal, version scope and unresolved conditions as written. Earlier turns retain their historical meaning; earlier assistant drafts are tentative. Do not treat an execution status as confirmation of a hypothesis. Cite only current source numbers for evidence.",
-		ResearchState: state, Observations: observations,
+		ResearchState: state, Observations: observations, ExperimentEvidence: evidence,
 	})
 }
 

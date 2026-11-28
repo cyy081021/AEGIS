@@ -1,0 +1,145 @@
+{
+  "source": "final-live-run.json",
+  "source_file_sha256": "6c2bb7519ba9d9873e350b0afacdc5a9f02c45225327bb52f0414c9db9469cc6",
+  "manifest": {
+    "id": 2,
+    "version": 1,
+    "digest": "af0c77de4cf13c355ab87a929785323df6efe0840649e0996eca65b72a4cf43b",
+    "capacity_sha256": "0689944828cdc9486884324dc5a9b84743c7933b84d97073949c3d07336ae96c"
+  },
+  "deployment": {
+    "model": "gpt-6.2-sol",
+    "endpoint": "https://api.openai.com/v1/chat/completions",
+    "protocol": "openai-chat-completions-json-object@1",
+    "provider": "openai",
+    "max_input_bytes": 32768,
+    "timeout_seconds": 75,
+    "reasoning_effort": "high",
+    "provider_max_generation_tokens": 2048
+  },
+  "rounds": [
+    {
+      "invocation": 1,
+      "capacity_status": "verified",
+      "message_bytes": 7776,
+      "http_body_bytes": 7936,
+      "body_envelope_bytes": 160,
+      "message_limit": 32768,
+      "message_headroom": 24992,
+      "input_sha256": "c70517f1de0705323cd168026a1302c9bc54b345e08eccad3a37adfe567956d0",
+      "http_body_sha256": "b84ed5b34f7bcf473a88f0562b6ab3af74d635e4a2fa003d222d09c196653e9c",
+      "bytes_by_effective_message_category": {
+        "system": 2089,
+        "research_state": 2815,
+        "current_sources": 870,
+        "current_question": 1997,
+        "array_framing": 5
+      },
+      "exact_duplicate_message_object_bytes_by_category": {},
+      "local_tokenizer_tokens_for_this_request": null,
+      "provider_usage_status": "reported",
+      "provider_usage": {
+        "input_tokens": 1739,
+        "output_tokens": 481,
+        "reasoning_tokens": 156,
+        "uncached_input_tokens": 3,
+        "cache_hit_input_tokens": 0,
+        "cache_write_input_tokens": 1736
+      },
+      "provider_http_status": 200
+    },
+    {
+      "invocation": 2,
+      "capacity_status": "verified",
+      "message_bytes": 16891,
+      "http_body_bytes": 17051,
+      "body_envelope_bytes": 160,
+      "message_limit": 32768,
+      "message_headroom": 15877,
+      "input_sha256": "c64f4ec1c413440a2571380b837b5dc8c75b66353d798844c26f295822c76fa3",
+      "http_body_sha256": "cfb5069216e6a7f2b767a7e7c31ffcf7fc8f669b73334fe4df97d2f9e6a0c6b9",
+      "bytes_by_effective_message_category": {
+        "system": 2089,
+        "working_history": 3612,
+        "research_state": 5473,
+        "current_sources": 3685,
+        "current_question": 2022,
+        "array_framing": 10
+      },
+      "exact_duplicate_message_object_bytes_by_category": {},
+      "local_tokenizer_tokens_for_this_request": null,
+      "provider_usage_status": "reported",
+      "provider_usage": {
+        "input_tokens": 4114,
+        "output_tokens": 762,
+        "reasoning_tokens": 259,
+        "uncached_input_tokens": 3,
+        "cache_hit_input_tokens": 0,
+        "cache_write_input_tokens": 4111
+      },
+      "provider_http_status": 200
+    },
+    {
+      "invocation": 3,
+      "capacity_status": "verified",
+      "message_bytes": 26798,
+      "http_body_bytes": 26958,
+      "body_envelope_bytes": 160,
+      "message_limit": 32768,
+      "message_headroom": 5970,
+      "input_sha256": "6a15b16177af4252487f8d552aa0fc70d2e45cb568365bd5a763ba08d9215c96",
+      "http_body_sha256": "d8248035b4601627389570017cf33902e19ffdd05e9ceba4836bfdae2256faad",
+      "bytes_by_effective_message_category": {
+        "system": 2089,
+        "working_history": 8083,
+        "research_state": 8078,
+        "current_sources": 6493,
+        "current_question": 2040,
+        "array_framing": 15
+      },
+      "exact_duplicate_message_object_bytes_by_category": {},
+      "local_tokenizer_tokens_for_this_request": null,
+      "provider_usage_status": "reported",
+      "provider_usage": {
+        "input_tokens": 6681,
+        "output_tokens": 592,
+        "reasoning_tokens": 105,
+        "uncached_input_tokens": 3,
+        "cache_hit_input_tokens": 0,
+        "cache_write_input_tokens": 6678
+      },
+      "provider_http_status": 200
+    }
+  ],
+  "new_provider_calls": 0,
+  "separate_local_replay_not_cloud_estimates": {
+    "source": "offline-inputs.json",
+    "source_file_sha256": "a10b4038dff36bf20dbfedc9ae57720b41847524381c7596f41b695db504eb51",
+    "rounds": [
+      {
+        "count_mode": "exact",
+        "input_tokens": 1958,
+        "context_window": 8192,
+        "available_input_tokens": 7428,
+        "remaining_tokens": 5470,
+        "messages_sha256": "dd9cdec0ce721115379e52a0c6dcd8445c4283019993d747341d2918d12c80f4"
+      },
+      {
+        "count_mode": "exact",
+        "input_tokens": 4256,
+        "context_window": 8192,
+        "available_input_tokens": 7428,
+        "remaining_tokens": 3172,
+        "messages_sha256": "4c531b135f0812c60363c93c8e182dd7726eac69498c4ecaaaf18bb103e1b7a7"
+      },
+      {
+        "count_mode": "exact",
+        "input_tokens": 6662,
+        "context_window": 8192,
+        "available_input_tokens": 7428,
+        "remaining_tokens": 766,
+        "messages_sha256": "109454adbea1d1458f71fdd3f5da888d1ea45beb55e6e6e51bcc1720638861e9"
+      }
+    ]
+  }
+}

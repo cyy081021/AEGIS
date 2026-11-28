@@ -185,7 +185,7 @@ func (s *Service) sendRound(ctx context.Context, r *run) error {
 	n := len(r.Invocations) + 1
 	ctx = coreb.WithInvocationAuthority(ctx, coreb.InvocationAuthority{
 		Project: r.project, Member: r.epoch, Model: r.ModelEpoch, CapabilityEpoch: r.CapabilityEpoch, Actor: r.actor, Capability: r.ModelCapability})
-	ctx = withResearchProjection(ctx, *r)
+	ctx = withResearchProjection(ctx, *r, s.Conversation.Blobs)
 	var id int64
 	if r.ConversationID == 0 {
 		q := coreb.CreateRequest{RequestKey: r.key("round", n), Message: content, ContextSnapshotID: r.CurrentSnapshot}

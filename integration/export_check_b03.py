@@ -135,8 +135,8 @@ def fixture_for(expected_program_sha):
 
 
 @contextmanager
-def loopback_model(server, model, callback, live_local):
-    with local_server(server, model, context_window=prior.LOCAL_WINDOW) as native:
+def loopback_model(server, model, callback, live_local, context_window=prior.LOCAL_WINDOW):
+    with local_server(server, model, context_window=context_window) as native:
         with recording_relay(native, callback) as (endpoint, frames, gate, timings):
             gate["mode"] = "native" if live_local else "fixture"
             yield endpoint, frames, timings
@@ -159,10 +159,11 @@ def setup(tmp, dsn, tool, source):
 def run_case(args, dsn, sql):
     tmp = Path(tempfile.mkdtemp(dir="/tmp", prefix="aegis-export-check-b03-"))
     binary, env, tokens, executable = setup(tmp, dsn, args.tool, None)
+    context_window = getattr(args, "context_window", prior.LOCAL_WINDOW)
     with loopback_model(args.server.resolve(), args.model.resolve(), fixture_for(sha(executable)),
-                        args.live_local) as (endpoint, frames, timings):
+                        args.live_local, context_window) as (endpoint, frames, timings):
         contract = write_contract(tmp / "capacity.json", endpoint, args.server, args.model,
-                                  reserve=prior.LOCAL_OUTPUT, context_window=prior.LOCAL_WINDOW)
+                                  reserve=prior.LOCAL_OUTPUT, context_window=context_window)
         env.update(AEGIS_MODEL_ENDPOINT=endpoint, AEGIS_MODEL_ID="aegis-synthetic",
                    AEGIS_MODEL_CAPACITY_FILE=str(contract))
         app = Service(binary, env)
@@ -231,9 +232,11 @@ def run_case(args, dsn, sql):
             require(len(invocation_ledgers) == len(current["invocations"]), "invocation ledger readback mismatch")
             stdout_artifacts = []
             execution_receipts = []
+            fixture_receipts = []
             for action in current["actions"]:
                 receipt = must(api, "viewer", "GET", f"{p}/executions/{action['execution_id']}")
                 execution_receipts.append(receipt)
+                fixture_receipts.append(must(api, "viewer", "GET", f"{p}/research-executions/{action['execution_id']}"))
                 observation = action.get("observation")
                 if observation is None:
                     continue
@@ -243,21 +246,12 @@ def run_case(args, dsn, sql):
                     "artifact_version": observation["artifact_version"], "sha256": sha(output),
                     "byte_length": len(output), "utf8": output.decode("utf-8"),
                 })
-            if args.tool == "a-export-v2":
-                if not args.live_local:
-                    require(current["state"] == "finished", f"v2 exporter check did not finish: {current['state']}")
-                    require(len(current["actions"]) == 2, "v2 check did not record both controls")
-                    require(len(current["invocations"]) <= plan["max_model_calls"], "too many model invocations")
-            elif not args.live_local:
-                require(current["state"] == "finished" and len(current["actions"]) == 1,
-                        "v1 contrast did not stop after the observed normal-case disclosure")
-                require(current["invocations"][-1]["judgment"] == "observed_nonconformance",
-                        "v1 contrast did not record the field disclosure as nonconformance")
             report = {
                 "status": "PASS" if current["state"] == "finished" else "OBSERVED_TERMINAL_FAILURE",
                 "tool": args.tool, "plan": plan, "created": accepted, "result": current,
                 "terminal": current["state"], "stdout_artifacts": stdout_artifacts,
                 "execution_receipts": execution_receipts,
+                "fixture_receipts": fixture_receipts,
                 "invocation_ledgers": invocation_ledgers,
                 "loopback_model_requests": frames[before:], "loopback_timings": timings,
                 "elapsed_seconds": time.monotonic() - started, "postgres": sql("SHOW server_version"),
@@ -268,6 +262,17 @@ def run_case(args, dsn, sql):
             args.out.mkdir(parents=True, exist_ok=False)
             (args.out / "export-check.json").write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n",
                                                          encoding="utf-8")
+            if args.tool == "a-export-v2":
+                if not args.live_local:
+                    require(current["state"] == "finished",
+                            f"v2 exporter check did not finish: {current['state']} ({current.get('reason')})")
+                    require(len(current["actions"]) == 2, "v2 check did not record both controls")
+                    require(len(current["invocations"]) <= plan["max_model_calls"], "too many model invocations")
+            elif not args.live_local:
+                require(current["state"] == "finished" and len(current["actions"]) == 1,
+                        "v1 contrast did not stop after the observed normal-case disclosure")
+                require(current["invocations"][-1]["judgment"] == "observed_nonconformance",
+                        "v1 contrast did not record the field disclosure as nonconformance")
             return report
         finally:
             app.kill()
@@ -293,4 +298,6 @@ if __name__ == "__main__":
     parser.add_argument("--tool", choices=("a-export-v2", "a-export-v1"), default="a-export-v2")
     parser.add_argument("--live-local", action="store_true",
                         help="use local llama.cpp generation instead of deterministic fixture responses")
+    parser.add_argument("--context-window", type=int, default=prior.LOCAL_WINDOW,
+                        help="explicit local evaluation deployment window")
     main(parser.parse_args())

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { ExperimentEvidenceView } from "./ExperimentEvidence";
 import { LifecycleView, type LifecycleDetail } from "./InvocationLifecycle";
 import { Panel, useRead, useWorkbench } from "./shared";
 
@@ -16,6 +17,7 @@ type Report = {
 };
 export type CapacityDetail = LifecycleDetail & {
   capacity?: Report; capacity_status?: string; provider_prompt_tokens?: number | null; budget_plan?: Choice[];
+  effective_messages?: {role:string;content:string}[] | null;
 };
 type ProviderUsage = {input_tokens?:number|null;output_tokens?:number|null;reasoning_tokens?:number|null;cache_hit_input_tokens?:number|null;cache_write_input_tokens?:number|null;uncached_input_tokens?:number|null}|null;
 type ProviderReceipt = {stage:string;http_status?:number;request_id?:string;response_model?:string;usage_status:string;usage:ProviderUsage;credential_redacted?:boolean};
@@ -55,6 +57,7 @@ export function CapacityView({record}:{record:CapacityDetail}) {
         #{s.snapshot_ordinal} {s.role} · {s.representation} · {s.required?"必要":"可选"} · {s.status==="selected"?`已选入，引用 ${s.citation_index}`:s.status==="shortened_optional_budget"?`因预算保留前段，引用 ${s.citation_index}`:s.status==="omitted_optional_budget"?"因预算省略":s.status}
         <div>原范围 {span(s.original_range)} · 保留范围 {span(s.retained_range)}</div>
       </li>)}</ul></details>:null}
+    <ExperimentEvidenceView messages={record.effective_messages} sourceCount={record.budget_plan?.filter(row => row.citation_index != null).length}/>
     <LifecycleView record={record}/>
   </section>;
 }
