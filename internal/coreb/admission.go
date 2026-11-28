@@ -81,6 +81,7 @@ func optionalPrefixes(src contextmanager.ResolvedFixedSource) []int {
 
 type prepared struct {
 	history               *historyComparison
+	researchView          string
 	messages              []byte
 	inputHash, data, refs string
 	count                 int
@@ -149,6 +150,18 @@ func (s Store) prepareTurn(ctx context.Context, tx *sql.Tx, p, conv, seq int64, 
 	if m.Contracts != nil && m.Contracts.Result.Key == agentruntime.ExportFieldCheck && h.local == nil && h.imported == nil {
 		h.projectWorking = exporterTaskAndDraftAliases
 	}
+	if b.ResearchState != nil {
+		h.projectWorking = researchSourceAliases
+	}
+	if h.projectWorking != noWorkingHistory {
+		var after int64
+		if h.local != nil {
+			after = h.local.ThroughSeq
+		}
+		if err := s.verifyWorkingHistoryParents(ctx, tx, p, conv, seq, after); err != nil {
+			return result, err
+		}
+	}
 	evaluate := func(limits map[int]int) (prepared, error) {
 		result := prepared{state: "accepted"}
 		selected, plan := selectFixed(b.Fixed, limits)
@@ -158,6 +171,19 @@ func (s Store) prepareTurn(ctx context.Context, tx *sql.Tx, p, conv, seq int64, 
 		}
 		result.data = string(data)
 		result.count = len(selected)
+		working := h
+		if b.ResearchState != nil {
+			sources := make([]contextmanager.ResearchCitation, 0, len(selected))
+			for _, src := range selected {
+				sources = append(sources, contextmanager.ResearchCitation{Index: src.Citation, Source: src.ResolvedFixedSource})
+			}
+			view, err := contextmanager.RenderResearchState(p, *b.ResearchState, sources)
+			if err != nil {
+				return result, platform.Reason(platform.ErrConflict, "research_state_sources_unavailable")
+			}
+			working.researchView = string(view)
+			result.researchView = working.researchView
+		}
 		// The ledger holds source identity/lineage; the exact bytes occur in effective_messages.
 		for i := range selected {
 			selected[i].Content = ""
@@ -172,7 +198,7 @@ func (s Store) prepareTurn(ctx context.Context, tx *sql.Tx, p, conv, seq int64, 
 			return result, e
 		}
 		result.plan = string(planJSON)
-		result.messages, result.inputHash, e = prepareMessages(ctx, tx, p, conv, seq, b.System, result.data, 2<<20, true, h, b.Document)
+		result.messages, result.inputHash, e = prepareMessages(ctx, tx, p, conv, seq, b.System, result.data, 2<<20, true, working, b.Document)
 		if e != nil {
 			return result, platform.ErrInvalid
 		}
@@ -220,6 +246,7 @@ func (s Store) prepareTurn(ctx context.Context, tx *sql.Tx, p, conv, seq int64, 
 		return v, err
 	}
 	historyInput := v
+	h.researchView = v.researchView
 	if agentruntime.IsCloudProvider(b.Provider) {
 		// The existing comparison reports native token counts only.
 		s.Capacity = nil

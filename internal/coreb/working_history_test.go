@@ -187,3 +187,44 @@ func TestSharedTaskEndingIsLosslessAndRetainsDistinctState(t *testing.T) {
 		t.Fatal("short fragment should remain inline")
 	}
 }
+
+func TestResearchWorkingHistoryScopesNonIdenticalCitationsAndKeepsChineseGoal(t *testing.T) {
+	body := "相同观察：输出已生成，退出 0。"
+	pin := func(index int, id, version, execution int64) citation {
+		return citation{Ordinal: index, Citation: index, ResolvedFixedSource: contextmanager.ResolvedFixedSource{
+			FixedSourceV2: contextmanager.FixedSourceV2{Kind: "execution_output", ID: id, Version: version, Role: "stdout",
+				Origin: "explicit", Representation: "original_excerpt", Range: &contextmanager.ByteRange{Start: 0, End: int64(len(body))},
+				OriginalSHA256: requestHash([]byte(body)), ExcerptSHA256: requestHash([]byte(body))},
+			Content: body, Name: "synthetic output", ByteLength: int64(len(body)),
+			Output: &contextmanager.FixedOutputRef{ExecutionID: execution, Role: "stdout", Ordinal: 1},
+		}}
+	}
+	first, other := pin(1, 10, 1, 24), pin(1, 11, 2, 25)
+	next := []citation{pin(1, 10, 2, 29), pin(2, 11, 2, 25), pin(3, 10, 1, 24)}
+	draft := agentruntime.Message{Role: "assistant", Content: "{\n \"hypothesis\": \"旧版观察不代表确认\", \"citations\": [1]\n}"}
+	contextText := strings.Repeat("必须保留反证、未知事项与真实条件。", 12)
+	q1 := agentruntime.Message{Role: "user", Content: "当时只考虑环境 A。\n" + contextText}
+	q2 := agentruntime.Message{Role: "user", Content: "另一个环境中的观察。\n" + contextText}
+	current := agentruntime.Message{Role: "user", Content: "现改为只验构建 v2 与环境 B。\n" + contextText}
+	s := []agentruntime.Message{{Role: "system", Content: "Respect scope."}}
+	s = append(s, renderWorkingTestSources(t, false, "historical", first)[0], q1, draft)
+	s = append(s, renderWorkingTestSources(t, false, "historical", other)[0], q2, draft)
+	s = append(s, renderWorkingTestSources(t, false, "current", next...)...)
+	s = append(s, current)
+	blocks := []historySourceBlock{{start: 1, sources: []citation{first}, sequence: 1}, {start: 4, sources: []citation{other}, sequence: 3}}
+	got := projectWorkingHistory(s, blocks, historySourceBlock{start: 7, sources: next}, researchSourceAliases)
+	if len(got) != len(s)-2 || !strings.HasSuffix(got[1].Content, "\n"+q1.Content) ||
+		!strings.Contains(got[1].Content, "Historical user message 1.") ||
+		!strings.Contains(got[1].Content, "Historical source #1 is the same fixed source as current source #3.") ||
+		!strings.HasSuffix(got[3].Content, "\n"+q2.Content) ||
+		!strings.Contains(got[3].Content, "Historical user message 3.") ||
+		!strings.Contains(got[3].Content, "Historical source #1 is the same fixed source as current source #2.") ||
+		got[2] != draft || got[4] != draft || !reflect.DeepEqual(got[5:], s[7:]) {
+		t.Fatalf("history scope or current pin changed: %v", got)
+	}
+	// A02's older encoding is still byte-reconstructable for a Unicode tail.
+	prefix, n := sharedTaskEnding(q1.Content, current.Content)
+	if n <= 0 || prefix+current.Content[len(current.Content)-n:] != q1.Content {
+		t.Fatal("shared UTF-8 tail cannot be reconstructed")
+	}
+}

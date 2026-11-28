@@ -20,7 +20,7 @@ func prepareMessages(ctx context.Context, tx *sql.Tx, p, conversation, userSeq i
 		through = h.local.ThroughSeq
 		msgs = append(msgs, agentruntime.Message{Role: "user", Content: h.local.Content})
 	}
-	rows, err := tx.QueryContext(ctx, `SELECT m.role,m.content,coalesce(i.user_data,'') FROM coreb_messages m
+	rows, err := tx.QueryContext(ctx, `SELECT m.seq,m.role,m.content,coalesce(i.user_data,'') FROM coreb_messages m
  LEFT JOIN coreb_invocations i ON(i.project_id,i.conversation_id,i.user_seq)=(m.project_id,m.conversation_id,m.seq)
  WHERE m.project_id=$1 AND m.conversation_id=$2 AND m.seq<$3 AND m.seq>$5 AND (NOT $4 OR m.role='assistant' OR i.state='succeeded') ORDER BY m.seq`, p, conversation, userSeq, v2, through)
 	if err != nil {
@@ -29,13 +29,14 @@ func prepareMessages(ctx context.Context, tx *sql.Tx, p, conversation, userSeq i
 	for rows.Next() {
 		var m agentruntime.Message
 		var sourceData string
-		if err = rows.Scan(&m.Role, &m.Content, &sourceData); err != nil {
+		var seq int64
+		if err = rows.Scan(&seq, &m.Role, &m.Content, &sourceData); err != nil {
 			rows.Close()
 			return nil, "", err
 		}
 		if sourceData != "" {
 			// Historical citation numbers resolve against that turn's fixed source list.
-			var block historySourceBlock
+			block := historySourceBlock{sequence: seq}
 			msgs, err = appendHistorySources(msgs, sourceData, v2, document, "historical", h.projectWorking != noWorkingHistory, &block)
 			if err != nil {
 				rows.Close()
@@ -54,6 +55,9 @@ func prepareMessages(ctx context.Context, tx *sql.Tx, p, conversation, userSeq i
 	rows.Close()
 	if h.imported != nil {
 		msgs = append(msgs, *h.imported)
+	}
+	if h.researchView != "" {
+		msgs = append(msgs, agentruntime.Message{Role: "user", Content: h.researchView})
 	}
 	current := historySourceBlock{start: len(msgs)}
 	if userData != "" {

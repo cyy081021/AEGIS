@@ -33,6 +33,7 @@ type boundTurn struct {
 	Fixed               []contextmanager.ResolvedFixedSource
 	Document            bool
 	FeedbackTokenBudget int
+	ResearchState       *contextmanager.ResearchState
 }
 
 func (s Store) bindTurn(ctx context.Context, tx *sql.Tx, p int64, m Manifest, refs []agentconfig.Ref, fixedID int64) (boundTurn, error) {
@@ -75,7 +76,11 @@ func (s Store) bindTurn(ctx context.Context, tx *sql.Tx, p int64, m Manifest, re
 		}
 		base.System = system
 		base.Digest = fixed.Digest
-		return boundTurn{Snapshot: base, Fixed: fixed.TypedSources, Document: document}, nil
+		research, err := s.bindResearchState(ctx, tx, p, m, fixed)
+		if err != nil {
+			return boundTurn{}, err
+		}
+		return boundTurn{Snapshot: base, Fixed: fixed.TypedSources, Document: document, ResearchState: research}, nil
 	}
 	if fixed.ContractVersion == 2 {
 		return boundTurn{}, platform.ErrInvalid

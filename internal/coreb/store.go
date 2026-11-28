@@ -21,11 +21,12 @@ import (
 )
 
 type Store struct {
-	DB        *sql.DB
-	Blobs     artifact.Store
-	Capacity  *modelcapacity.Counter
-	Providers agentruntime.Providers
-	cancels   *sync.Map
+	DB                 *sql.DB
+	Blobs              artifact.Store
+	Capacity           *modelcapacity.Counter
+	Providers          agentruntime.Providers
+	ResearchStateFence ResearchStateFence
+	cancels            *sync.Map
 }
 
 func (s *Store) Init() {

@@ -19,6 +19,7 @@ type historySelection struct {
 	local          *HistorySummary
 	imported       *agentruntime.Message
 	projectWorking workingHistoryStyle
+	researchView   string
 }
 
 func (s Store) selectHistory(ctx context.Context, tx *sql.Tx, p, c, seq int64, b boundTurn) (historySelection, error) {
@@ -143,7 +144,7 @@ func (s Store) verifyDispatchHistory(ctx context.Context, tx *sql.Tx, p pending,
 	var version int64
 	err := tx.QueryRowContext(ctx, `SELECT summary_version FROM coreb_invocation_history WHERE project_id=$1 AND conversation_id=$2 AND invocation_id=$3`, p.project, p.conversation, p.invocation).Scan(&version)
 	if errors.Is(err, sql.ErrNoRows) {
-		return "", nil
+		return s.verifyRawWorkingDispatch(ctx, tx, p, raw, 0)
 	}
 	if err != nil {
 		return "", err
@@ -159,5 +160,5 @@ func (s Store) verifyDispatchHistory(ctx context.Context, tx *sql.Tx, p pending,
 	if json.Unmarshal(raw, &msgs) != nil || len(msgs) < 2 || msgs[1].Role != "user" || msgs[1].Content != v.Content {
 		return "input_changed", nil
 	}
-	return "", nil
+	return s.verifyRawWorkingDispatch(ctx, tx, p, raw, v.ThroughSeq)
 }

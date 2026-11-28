@@ -1,0 +1,73 @@
+package coreb
+
+import (
+	"context"
+	"database/sql"
+	"encoding/hex"
+	"encoding/json"
+	"strings"
+
+	"github.com/cyy081021/AEGIS/internal/agentruntime"
+	"github.com/cyy081021/AEGIS/internal/contextmanager"
+	"github.com/cyy081021/AEGIS/internal/platform"
+)
+
+// ResearchStateReader runs inside the authorised Core-B binding transaction.
+// Only trusted application services can install it; it is not an HTTP option.
+type ResearchStateReader func(context.Context, *sql.Tx, int64, contextmanager.FixedSnapshot) (contextmanager.ResearchState, error)
+
+// ResearchStateFence is installed once at composition, including on restart.
+// It rechecks the current authorised state and revision under the dispatch
+// transaction. Business loss of the state or grant is a conflict/forbidden error.
+type ResearchStateFence func(context.Context, *sql.Tx, int64, contextmanager.ResearchStateStamp) error
+
+type researchStateReaderKey struct{}
+
+func WithResearchStateReader(ctx context.Context, read ResearchStateReader) context.Context {
+	return context.WithValue(ctx, researchStateReaderKey{}, read)
+}
+
+func (s Store) bindResearchState(ctx context.Context, tx *sql.Tx, project int64, m Manifest, fixed contextmanager.FixedSnapshot) (*contextmanager.ResearchState, error) {
+	read, _ := ctx.Value(researchStateReaderKey{}).(ResearchStateReader)
+	if read == nil {
+		return nil, nil
+	}
+	if s.ResearchStateFence == nil || m.Contracts == nil || m.Contracts.Result.Key != agentruntime.ExportFieldCheck {
+		return nil, platform.Reason(platform.ErrInvalid, "research_state_profile_unavailable")
+	}
+	state, err := read(ctx, tx, project, fixed)
+	if err != nil {
+		return nil, err
+	}
+	if state.ProjectID != project {
+		return nil, platform.ErrForbidden
+	}
+	return &state, nil
+}
+
+func (s Store) verifyResearchStateFence(ctx context.Context, tx *sql.Tx, project int64, input []byte, sourceCount int) (string, error) {
+	var messages []agentruntime.Message
+	if json.Unmarshal(input, &messages) != nil || sourceCount < 0 || len(messages) < sourceCount+2 {
+		return "input_changed", nil
+	}
+	msg := messages[len(messages)-sourceCount-2]
+	// This position is immediately before the retained current sources and
+	// final question. Only the application puts a research projection here.
+	if msg.Role != "user" || !strings.HasPrefix(msg.Content, "{\"contract\":\""+contextmanager.ResearchStateContract+"\",") {
+		return "", nil
+	}
+	var stamp contextmanager.ResearchStateStamp
+	if json.Unmarshal([]byte(msg.Content), &stamp) != nil || stamp.ProjectID != project ||
+		len(stamp.StateSHA) != 64 || stamp.Revision.Kind == "" || stamp.Revision.ID == "" ||
+		stamp.Revision.Revision < 1 || s.ResearchStateFence == nil {
+		return "input_changed", nil
+	}
+	if _, err := hex.DecodeString(stamp.StateSHA); err != nil {
+		return "input_changed", nil
+	}
+	err := s.ResearchStateFence(ctx, tx, project, stamp)
+	if invalidHistoryInput(err) {
+		return "input_changed", nil
+	}
+	return "", err
+}
