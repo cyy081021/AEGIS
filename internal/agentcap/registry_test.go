@@ -10,10 +10,10 @@ import (
 
 func TestBuiltInCapabilitiesValidateAndRoundTrip(t *testing.T) {
 	caps := defaults()
-	if len(caps) != 4 {
-		t.Fatalf("expected four built-ins, got %d", len(caps))
-	}
 	want := map[string]bool{ModelInvokeKey: true, WordsKey: true, DigestKey: true, LinesKey: true}
+	if SignedReferenceFixture {
+		want[SkillReferenceModelUseKey] = true
+	}
 	for _, original := range caps {
 		if !want[original.Key] {
 			t.Fatalf("unexpected built-in key %q", original.Key)
@@ -39,6 +39,15 @@ func TestBuiltInCapabilitiesValidateAndRoundTrip(t *testing.T) {
 	}
 	if len(want) != 0 {
 		t.Errorf("missing built-in keys: %v", want)
+	}
+}
+
+func TestSignedReferenceAuthorizationHasNoTool(t *testing.T) {
+	if _, ok := toolForKey(SkillReferenceModelUseKey); ok {
+		t.Fatal("authorization must not resolve to a tool")
+	}
+	if _, err := Run(context.Background(), SkillReferenceModelUseKey, "fixture reference"); err != ErrUnknown {
+		t.Fatalf("authorization entered the tool runner: %v", err)
 	}
 }
 

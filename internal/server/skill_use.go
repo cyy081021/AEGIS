@@ -47,17 +47,17 @@ func skillLineAnalysis(db *sql.DB, blobs artifact.Store) func(*http.Request) (an
 		if err != nil {
 			return nil, err
 		}
-		document, err := readSkillDocument(ctx, tx, blobs, p, id, false)
+		document, err := agentcap.ReadSkillDocument(ctx, tx, blobs, p, id, false)
 		if err != nil {
 			return nil, err
 		}
-		if document.release.Revision != request.Revision {
+		if document.Release.Revision != request.Revision {
 			return nil, platform.Reason(platform.ErrConflict, "skill_revision_changed")
 		}
-		if len(document.content) > agentcap.MaxInputBytes {
+		if len(document.Content) > agentcap.MaxInputBytes {
 			return nil, platform.Reason(platform.ErrInvalid, "skill_analysis_input_limit")
 		}
-		result, err := agentcap.Run(ctx, agentcap.LinesKey, string(document.content))
+		result, err := agentcap.Run(ctx, agentcap.LinesKey, string(document.Content))
 		if err != nil {
 			return nil, platform.Reason(errSystemUnavailable, "skill_analysis_unavailable")
 		}
@@ -74,15 +74,15 @@ func skillLineAnalysis(db *sql.DB, blobs artifact.Store) func(*http.Request) (an
 		}
 		// The row locks serialize revocation and withdrawal. Time-based expiry
 		// can still pass while the worker or audit write is pending.
-		keyState := document.keyState()
-		if !document.available(keyState) {
+		keyState := document.KeyState()
+		if !document.Available(keyState) {
 			return nil, platform.Reason(platform.ErrConflict, "skill_release_unavailable")
 		}
 		if err = tx.Commit(); err != nil {
 			return nil, err
 		}
 		return map[string]any{
-			"contract_version": 1, "release": document.release, "source_representation": "original",
+			"contract_version": 1, "release": document.Release, "source_representation": "original",
 			"verification": "signature_verified", "key_state": keyState, "actor": actor,
 			"member_generation": member, "grant_generation": grant, "capability": agentcap.LinesKey,
 			"result": result, "audit_event_id": auditID,

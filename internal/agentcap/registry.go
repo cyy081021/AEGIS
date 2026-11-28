@@ -118,6 +118,9 @@ func defaults() []Capability {
 		{Key: DigestKey, Version: 1, Description: "Calculate SHA-256 and byte length for the supplied plain text using the embedded digest skill.", Source: "builtin:aegis-agentcap@1", Implementation: "agentcap.compute-digest@1", Schema: textSchema, OutputSchema: json.RawMessage(`{"type":"object","additionalProperties":false,"required":["sha256","bytes"],"properties":{"sha256":{"type":"string","pattern":"^[a-f0-9]{64}$"},"bytes":{"type":"integer","minimum":0}}}`), Dependencies: []string{"mcp_stdio:archive_digest", "skill:archive-digest@1"}, HealthProbe: json.RawMessage(`{"kind":"mcp_stdio","protocol":"2025-06-18","tool":"archive_digest","skill_sha256":"197afa8e109425368aa110d7ae32c174f2c6c09af0e991af8aafa91066287429","timeout_ms":15000}`), Resources: json.RawMessage(`{"max_input_bytes":32768,"max_output_bytes":256,"max_concurrency":32}`), Permissions: append([]string(nil), permissions...), Enabled: true},
 		{Key: LinesKey, Version: 1, Description: "Count logical lines in the supplied plain text.", Source: "builtin:aegis-agentcap@1", Implementation: "agentcap.compute-lines@1", Schema: textSchema, OutputSchema: intResult("lines"), Dependencies: []string{"mcp_stdio:archive_lines"}, HealthProbe: json.RawMessage(`{"kind":"mcp_stdio","protocol":"2025-06-18","tool":"archive_lines","timeout_ms":15000}`), Resources: json.RawMessage(`{"max_input_bytes":32768,"max_output_bytes":256,"max_concurrency":32}`), Permissions: append([]string(nil), permissions...), Enabled: true},
 	}
+	if SignedReferenceFixture {
+		caps = append(caps, signedReferencePolicy())
+	}
 	for i := range caps {
 		caps[i].IntegritySHA256 = capabilityIntegrity(caps[i])
 	}

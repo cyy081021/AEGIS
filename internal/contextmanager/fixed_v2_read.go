@@ -6,9 +6,11 @@ import (
 	"crypto/sha256"
 	"database/sql"
 	"encoding/hex"
+	"errors"
 	"io"
 	"unicode/utf8"
 
+	"github.com/cyy081021/AEGIS/internal/agentcap"
 	"github.com/cyy081021/AEGIS/internal/artifact"
 	"github.com/cyy081021/AEGIS/internal/platform"
 )
@@ -47,14 +49,32 @@ func resolveTyped(ctx context.Context, tx *sql.Tx, p int64, s FixedSourceV2, blo
 	dst := io.MultiWriter(digest, &w)
 	switch s.Kind {
 	case "artifact", "execution_output":
-		meta, err := blobs.StreamToTx(ctx, tx, p, s.ID, s.Version, dst)
-		if err != nil {
-			return out, err
+		if s.SignedReference == nil {
+			meta, err := blobs.StreamToTx(ctx, tx, p, s.ID, s.Version, dst)
+			if err != nil {
+				return out, err
+			}
+			if int64(meta.ByteLength) != w.offset || meta.SHA256 != s.OriginalSHA256 {
+				return out, platform.Reason(platform.ErrConflict, "source_digest_changed")
+			}
+			out.Name = meta.Name
+		} else {
+			doc, err := agentcap.ReadSkillDocument(ctx, tx, blobs, p, s.SignedReference.ReleaseID, false)
+			if err != nil && doc.Release.ID == 0 && !errors.Is(err, sql.ErrNoRows) {
+				return out, err
+			}
+			if reason := checkSignedIdentity(s, doc); reason != nil {
+				return out, reason
+			}
+			if err != nil {
+				return out, err
+			}
+			if _, err = dst.Write(doc.Content); err != nil {
+				return out, err
+			}
+			out.Name, out.SignedReferenceKeyID = doc.ArtifactName, doc.Release.KeyID
 		}
-		if int64(meta.ByteLength) != w.offset || meta.SHA256 != s.OriginalSHA256 {
-			return out, platform.Reason(platform.ErrConflict, "source_digest_changed")
-		}
-		out.Name = meta.Name
+		var err error
 		out.Output, out.Lineage, err = FixedOutputParents(ctx, tx, p, s.ID, s.Version)
 		if err != nil {
 			return out, err

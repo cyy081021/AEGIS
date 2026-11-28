@@ -70,6 +70,11 @@ func registerAgentCaps(add routeAdder, db *sql.DB, cloud []agentruntime.Provider
 			case !c.Enabled:
 				state = "disabled"
 				row["configuration_status"] = "disabled"
+			case c.Key == agentcap.SkillReferenceModelUseKey:
+				state = "ready"
+				row["connection_status"] = "not_applicable"
+				row["verification_scope"] = "authorization_only"
+				row["probe_stage"] = "registry_definition_verified"
 			case c.Key == agentcap.ModelInvokeKey:
 				local := agentcap.ProbeModel(check)
 				state = "ready" // the built-in deterministic mock provider is available

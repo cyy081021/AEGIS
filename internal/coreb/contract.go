@@ -10,6 +10,7 @@ import (
 	"fmt"
 	"strings"
 
+	"github.com/cyy081021/AEGIS/internal/agentcap"
 	"github.com/cyy081021/AEGIS/internal/agentconfig"
 	"github.com/cyy081021/AEGIS/internal/agentruntime"
 	"github.com/cyy081021/AEGIS/internal/platform"
@@ -23,11 +24,12 @@ const counterJudgmentGuidance = "\nThe judgment field must be exactly one of the
 const counterObservationGuidance = "\nThe observations field is a JSON array of objects, each containing exactly text (a nonempty string) and source_indices (a nonempty array of distinct one-based current citation numbers). Example: {\"text\":\"A statement supported by the cited source.\",\"source_indices\":[1]}."
 
 type Contracts struct {
-	Version  int                      `json:"contract_version"`
-	Policy   agentruntime.ContractPin `json:"policy_ref"`
-	Profile  agentruntime.ContractPin `json:"profile_ref"`
-	Protocol agentruntime.ContractPin `json:"provider_protocol_ref"`
-	Result   agentruntime.ContractPin `json:"result_schema_ref"`
+	Version              int                      `json:"contract_version"`
+	Policy               agentruntime.ContractPin `json:"policy_ref"`
+	Profile              agentruntime.ContractPin `json:"profile_ref"`
+	Protocol             agentruntime.ContractPin `json:"provider_protocol_ref"`
+	Result               agentruntime.ContractPin `json:"result_schema_ref"`
+	SignedReferenceGrant string                   `json:"signed_reference_grant,omitempty"`
 }
 
 func pin(key string, v int, data []byte) agentruntime.ContractPin {
@@ -36,6 +38,13 @@ func pin(key string, v int, data []byte) agentruntime.ContractPin {
 }
 func strictProtocol() agentruntime.ContractPin {
 	return pin("local-chat-json", 2, []byte(agentruntime.ProtocolV2))
+}
+
+const signedReferenceProtocolName = "local-chat-json-signed-reference@1"
+
+func signedReferenceProtocol() agentruntime.ContractPin {
+	return pin("local-chat-json-signed-reference", 1, []byte(agentruntime.ProtocolV2+
+		" Fixed signed reference; revalidate its source and the independent "+agentcap.SkillReferenceModelUseKey+" grant before dispatch."))
 }
 
 func selectorJSONObjectProtocol() agentruntime.ContractPin {
@@ -74,7 +83,8 @@ func v2ProfileAtVersion(snap agentconfig.Snapshot, key string, protocol agentrun
 	default:
 		return Contracts{}, "", platform.ErrInvalid
 	}
-	if protocol != strictProtocol() && (protocol != selectorJSONObjectProtocol() || !agentruntime.IsContextSelection(key)) &&
+	signedReference := protocol == signedReferenceProtocol() && agentcap.SignedReferenceFixture && key == agentruntime.DocumentReview
+	if !signedReference && protocol != strictProtocol() && (protocol != selectorJSONObjectProtocol() || !agentruntime.IsContextSelection(key)) &&
 		(!validCloudProtocol(protocol) || !agentruntime.CloudResult(key)) {
 		return Contracts{}, "", platform.ErrInvalid
 	}
@@ -142,6 +152,9 @@ func v2ProfileAtVersion(snap agentconfig.Snapshot, key string, protocol agentrun
 		return Contracts{}, "", err
 	}
 	c := Contracts{Version: 2, Policy: pin("public-policy", policyVersion, []byte(policy)), Profile: pin(key, profileVersion, profile), Protocol: protocol, Result: result}
+	if signedReference {
+		c.SignedReferenceGrant = agentcap.SkillReferenceModelUseKey
+	}
 	profileText := fmt.Sprintf("%s\nRole: %s\nDomain: %s\nGoal: %s\n%s", task, snap.Config.Role, snap.Config.Domain, snap.Config.Goal, snap.Config.System)
 	return c, policy + "\n\n" + profileText, nil
 }
@@ -194,6 +207,9 @@ func (s Store) createManifest(ctx context.Context, p int64, q ManifestRequest) (
 			protocol = cloudProtocol(q.ProviderProtocol)
 		case q.ProviderProtocol == agentruntime.SelectionChatJSONObjectV1 && agentruntime.IsContextSelection(q.ResultProfile):
 			protocol = selectorJSONObjectProtocol()
+		case q.ProviderProtocol == signedReferenceProtocolName && agentcap.SignedReferenceFixture &&
+			q.ContractVersion == 2 && q.ResultProfile == agentruntime.DocumentReview:
+			protocol = signedReferenceProtocol()
 		default:
 			return Manifest{}, platform.ErrInvalid
 		}
@@ -270,11 +286,17 @@ func (s Store) createManifest(ctx context.Context, p int64, q ManifestRequest) (
 		if err != nil {
 			return Manifest{}, err
 		}
+		if snap.Capability == agentcap.SkillReferenceModelUseKey {
+			return Manifest{}, platform.Reason(platform.ErrInvalid, "signed_reference_not_primary_capability")
+		}
 		var contracts, capacity any
 		if agentruntime.IsCloudProvider(snap.Provider) && q.ContractVersion != 2 {
 			return Manifest{}, platform.Reason(platform.ErrInvalid, "cloud_provider_requires_v2")
 		}
 		if q.ContractVersion == 2 {
+			if protocol == signedReferenceProtocol() && snap.Provider != "local" {
+				return Manifest{}, platform.Reason(platform.ErrInvalid, "signed_reference_local_provider_required")
+			}
 			counter := s.capacityFor(snap.Provider)
 			cloud, isCloud := agentruntime.CloudInfo(s.Providers[snap.Provider])
 			if counter == nil || (isCloud && protocol != cloudProtocol(cloud.Protocol)) || (!isCloud && validCloudProtocol(protocol)) {

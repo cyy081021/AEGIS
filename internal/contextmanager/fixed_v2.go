@@ -9,6 +9,7 @@ import (
 	"reflect"
 	"strconv"
 
+	"github.com/cyy081021/AEGIS/internal/agentcap"
 	"github.com/cyy081021/AEGIS/internal/artifact"
 	"github.com/cyy081021/AEGIS/internal/platform"
 )
@@ -16,15 +17,16 @@ import (
 // FixedSourceV2 is the ADR 0013 source identity supplied by the caller.
 // Optionality and resolved provenance belong to the snapshot, outside this object.
 type FixedSourceV2 struct {
-	Kind           string     `json:"kind"`
-	ID             int64      `json:"id,string"`
-	Version        int64      `json:"version"`
-	Origin         string     `json:"origin"`
-	Role           string     `json:"role"`
-	Representation string     `json:"representation"`
-	OriginalSHA256 string     `json:"original_sha256"`
-	Range          *ByteRange `json:"range,omitempty"`
-	ExcerptSHA256  string     `json:"excerpt_sha256,omitempty"`
+	Kind            string           `json:"kind"`
+	ID              int64            `json:"id,string"`
+	Version         int64            `json:"version"`
+	Origin          string           `json:"origin"`
+	Role            string           `json:"role"`
+	Representation  string           `json:"representation"`
+	OriginalSHA256  string           `json:"original_sha256"`
+	Range           *ByteRange       `json:"range,omitempty"`
+	ExcerptSHA256   string           `json:"excerpt_sha256,omitempty"`
+	SignedReference *SignedReference `json:"signed_reference,omitempty"`
 }
 type FixedSourceParent struct {
 	Kind     string `json:"kind"`
@@ -43,13 +45,14 @@ type FixedOutputRef struct {
 }
 type ResolvedFixedSource struct {
 	FixedSourceV2
-	Name       string              `json:"name"`
-	ByteLength int64               `json:"original_byte_length"`
-	Content    string              `json:"content,omitempty"`
-	Optional   bool                `json:"optional,omitempty"`
-	Lineage    []FixedSourceParent `json:"lineage,omitempty"`
-	Review     *FixedReview        `json:"review,omitempty"`
-	Output     *FixedOutputRef     `json:"output,omitempty"`
+	Name                 string              `json:"name"`
+	ByteLength           int64               `json:"original_byte_length"`
+	Content              string              `json:"content,omitempty"`
+	Optional             bool                `json:"optional,omitempty"`
+	Lineage              []FixedSourceParent `json:"lineage,omitempty"`
+	Review               *FixedReview        `json:"review,omitempty"`
+	Output               *FixedOutputRef     `json:"output,omitempty"`
+	SignedReferenceKeyID string              `json:"signed_reference_key_id,omitempty"`
 }
 type PinRequestV2 struct {
 	ContractVersion int             `json:"contract_version"`
@@ -79,7 +82,7 @@ func (q *PinRequestV2) UnmarshalJSON(data []byte) error {
 		return err
 	}
 	for i, raw := range pins {
-		f, err := pinFields(raw, []string{"kind", "id", "version", "origin", "role", "representation", "original_sha256"}, "range", "excerpt_sha256")
+		f, err := pinFields(raw, []string{"kind", "id", "version", "origin", "role", "representation", "original_sha256"}, "range", "excerpt_sha256", "signed_reference")
 		if err != nil {
 			return err
 		}
@@ -94,6 +97,13 @@ func (q *PinRequestV2) UnmarshalJSON(data []byte) error {
 		}
 		if s.Representation == "metadata" && f["excerpt_sha256"] != nil {
 			return platform.ErrInvalid
+		}
+		if relation := f["signed_reference"]; relation != nil {
+			fields, err := pinFields(relation, []string{"contract_version", "release_id", "version", "revision"})
+			if err != nil || s.SignedReference == nil ||
+				string(fields["release_id"]) != strconv.Quote(strconv.FormatInt(s.SignedReference.ReleaseID, 10)) {
+				return platform.ErrInvalid
+			}
 		}
 	}
 	*q = PinRequestV2(v)
@@ -165,6 +175,15 @@ func (q PinRequestV2) validate() (map[string]bool, error) {
 			return nil, platform.ErrInvalid
 		}
 		seen[s.Role] = true
+		if s.SignedReference != nil {
+			if !agentcap.SignedReferenceFixture {
+				return nil, platform.Reason(platform.ErrConflict, "signed_reference_disabled")
+			}
+			if !s.SignedReference.valid() || s.Kind != "artifact" || s.Origin != "explicit" ||
+				s.Representation != "original_excerpt" || optional[s.Role] {
+				return nil, platform.Reason(platform.ErrInvalid, "invalid_signed_reference")
+			}
+		}
 		switch s.Kind {
 		case "material":
 			if s.Version != 1 {
@@ -258,6 +277,14 @@ func resolvePins(ctx context.Context, tx *sql.Tx, p, g int64, q PinRequestV2, bl
 	}
 	result := make([]ResolvedFixedSource, 0, len(q.Sources))
 	for _, s := range q.Sources {
+		if s.SignedReference != nil {
+			if _, err := agentcap.GrantEpoch(ctx, tx, p, agentcap.SkillReferenceModelUseKey); err != nil {
+				return nil, err
+			}
+			break
+		}
+	}
+	for _, s := range q.Sources {
 		part, err := resolveTyped(ctx, tx, p, s, blobs)
 		if err != nil {
 			return nil, err
@@ -335,7 +362,10 @@ func FreezeV2(ctx context.Context, tx *sql.Tx, p int64, q PinRequestV2, blobs ar
 			return FixedSnapshot{}, err
 		}
 	}
-	return snap, platform.Audit(ctx, tx, p, "context.freeze", snap.ID)
+	if err = platform.Audit(ctx, tx, p, "context.freeze", snap.ID); err != nil {
+		return snap, err
+	}
+	return snap, CheckSignedReferencesCurrent(ctx, tx, p, sources)
 }
 
 func loadTypedFixed(ctx context.Context, tx *sql.Tx, p, g int64, actor string, snap FixedSnapshot, raw []byte, blobs artifact.Store) (FixedSnapshot, error) {
