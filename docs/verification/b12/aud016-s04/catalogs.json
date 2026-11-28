@@ -1,0 +1,156 @@
+{
+  "ordinary": {
+    "contract_version": 2,
+    "fixed_sources": [
+      {
+        "kind": "material",
+        "id": "2",
+        "version": 1,
+        "origin": "explicit",
+        "role": "guide",
+        "representation": "original_excerpt",
+        "original_sha256": "1ed822b6d2baa7dbb7d44f7a175745ec4a36c6a0e59da30ea3db802fc0b2e5ba",
+        "range": {
+          "start": 0,
+          "end": 60
+        },
+        "excerpt_sha256": "1ed822b6d2baa7dbb7d44f7a175745ec4a36c6a0e59da30ea3db802fc0b2e5ba",
+        "name": "Inventory question",
+        "original_byte_length": 60,
+        "content": "The inventory threshold is stated in the approved reference."
+      },
+      {
+        "kind": "artifact",
+        "id": "2",
+        "version": 1,
+        "origin": "explicit",
+        "role": "ordinary-reference",
+        "representation": "original_excerpt",
+        "original_sha256": "b709d8f2cb3c6fdd39ab22ca0bd37b0c23268a2dd528e89ebed0af988ce3d118",
+        "range": {
+          "start": 0,
+          "end": 259
+        },
+        "excerpt_sha256": "b709d8f2cb3c6fdd39ab22ca0bd37b0c23268a2dd528e89ebed0af988ce3d118",
+        "name": "quartz-reference",
+        "original_byte_length": 259,
+        "content": "---\nname: quartz-inventory-reference\n---\n# Quartz inventory reference\n\nEdition 1 is the current reference for the Quartz storeroom.\nThe review threshold for the Quartz storeroom is exactly 48 crates.\nThis reference does not specify a record retention window.\n"
+      }
+    ],
+    "id": 2,
+    "digest": "dbe8ec0738e2dd53668e631769fa23e3ba2e792c89e757b790bab1165c3dcc17"
+  },
+  "signed": {
+    "contract_version": 2,
+    "fixed_sources": [
+      {
+        "kind": "material",
+        "id": "2",
+        "version": 1,
+        "origin": "explicit",
+        "role": "guide",
+        "representation": "original_excerpt",
+        "original_sha256": "1ed822b6d2baa7dbb7d44f7a175745ec4a36c6a0e59da30ea3db802fc0b2e5ba",
+        "range": {
+          "start": 0,
+          "end": 60
+        },
+        "excerpt_sha256": "1ed822b6d2baa7dbb7d44f7a175745ec4a36c6a0e59da30ea3db802fc0b2e5ba",
+        "name": "Inventory question",
+        "original_byte_length": 60,
+        "content": "The inventory threshold is stated in the approved reference."
+      },
+      {
+        "kind": "artifact",
+        "id": "2",
+        "version": 1,
+        "origin": "explicit",
+        "role": "signed-reference",
+        "representation": "original_excerpt",
+        "original_sha256": "b709d8f2cb3c6fdd39ab22ca0bd37b0c23268a2dd528e89ebed0af988ce3d118",
+        "range": {
+          "start": 0,
+          "end": 259
+        },
+        "excerpt_sha256": "b709d8f2cb3c6fdd39ab22ca0bd37b0c23268a2dd528e89ebed0af988ce3d118",
+        "signed_reference": {
+          "contract_version": 1,
+          "release_id": "1",
+          "version": "1.0.0",
+          "revision": 1
+        },
+        "name": "quartz-reference",
+        "original_byte_length": 259,
+        "content": "---\nname: quartz-inventory-reference\n---\n# Quartz inventory reference\n\nEdition 1 is the current reference for the Quartz storeroom.\nThe review threshold for the Quartz storeroom is exactly 48 crates.\nThis reference does not specify a record retention window.\n",
+        "signed_reference_key_id": "quartz-reference"
+      }
+    ],
+    "id": 3,
+    "digest": "e61b034c321eda26d1a5c12e4c9f82a565674dc7005ffd7c14630017add32560"
+  },
+  "mixed": {
+    "contract_version": 2,
+    "fixed_sources": [
+      {
+        "kind": "material",
+        "id": "2",
+        "version": 1,
+        "origin": "explicit",
+        "role": "guide",
+        "representation": "original_excerpt",
+        "original_sha256": "1ed822b6d2baa7dbb7d44f7a175745ec4a36c6a0e59da30ea3db802fc0b2e5ba",
+        "range": {
+          "start": 0,
+          "end": 60
+        },
+        "excerpt_sha256": "1ed822b6d2baa7dbb7d44f7a175745ec4a36c6a0e59da30ea3db802fc0b2e5ba",
+        "name": "Inventory question",
+        "original_byte_length": 60,
+        "content": "The inventory threshold is stated in the approved reference."
+      },
+      {
+        "kind": "artifact",
+        "id": "2",
+        "version": 1,
+        "origin": "explicit",
+        "role": "ordinary-reference",
+        "representation": "original_excerpt",
+        "original_sha256": "b709d8f2cb3c6fdd39ab22ca0bd37b0c23268a2dd528e89ebed0af988ce3d118",
+        "range": {
+          "start": 0,
+          "end": 259
+        },
+        "excerpt_sha256": "b709d8f2cb3c6fdd39ab22ca0bd37b0c23268a2dd528e89ebed0af988ce3d118",
+        "name": "quartz-reference",
+        "original_byte_length": 259,
+        "content": "---\nname: quartz-inventory-reference\n---\n# Quartz inventory reference\n\nEdition 1 is the current reference for the Quartz storeroom.\nThe review threshold for the Quartz storeroom is exactly 48 crates.\nThis reference does not specify a record retention window.\n"
+      },
+      {
+        "kind": "artifact",
+        "id": "2",
+        "version": 1,
+        "origin": "explicit",
+        "role": "signed-reference",
+        "representation": "original_excerpt",
+        "original_sha256": "b709d8f2cb3c6fdd39ab22ca0bd37b0c23268a2dd528e89ebed0af988ce3d118",
+        "range": {
+          "start": 0,
+          "end": 259
+        },
+        "excerpt_sha256": "b709d8f2cb3c6fdd39ab22ca0bd37b0c23268a2dd528e89ebed0af988ce3d118",
+        "signed_reference": {
+          "contract_version": 1,
+          "release_id": "1",
+          "version": "1.0.0",
+          "revision": 1
+        },
+        "name": "quartz-reference",
+        "original_byte_length": 259,
+        "content": "---\nname: quartz-inventory-reference\n---\n# Quartz inventory reference\n\nEdition 1 is the current reference for the Quartz storeroom.\nThe review threshold for the Quartz storeroom is exactly 48 crates.\nThis reference does not specify a record retention window.\n",
+        "signed_reference_key_id": "quartz-reference"
+      }
+    ],
+    "id": 4,
+    "digest": "883a51ba12511f4b8ec6f7b12f8bde01bb44b9e0310363d8116a34e0c6f85036"
+  }
+}
