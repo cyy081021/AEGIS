@@ -17,6 +17,9 @@ func validateProfileSteps(version int, steps []StepSpec) ([]StepSpec, error) {
 	if version == 1 {
 		return validateSteps(steps)
 	}
+	if version == 3 {
+		return validateContextSteps(steps)
+	}
 	if len(steps) != 1 {
 		return nil, platform.ErrInvalid
 	}

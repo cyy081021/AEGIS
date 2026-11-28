@@ -58,11 +58,18 @@ func registerCoreWorkflow(add routeAdder, db *sql.DB, blobs artifact.Store) {
 			DefinitionID platform.DecimalID `json:"definition_id"`
 			Version      int64              `json:"version"`
 			MaterialID   platform.DecimalID `json:"material_id"`
+			SnapshotID   platform.DecimalID `json:"context_snapshot_id"`
 			RequestKey   string             `json:"request_key"`
 			Inputs       json.RawMessage    `json:"input_bindings"`
 		}
 		if e := decode(r, &v); e != nil {
 			return nil, e
+		}
+		if v.Contract == 3 && v.MaterialID == 0 && v.Inputs == nil {
+			return core.StartContextRun(r.Context(), pathID(r, "project"), int64(v.DefinitionID), v.Version, int64(v.SnapshotID), v.RequestKey)
+		}
+		if v.SnapshotID != 0 {
+			return nil, platform.ErrInvalid
 		}
 		if v.Contract == 2 && v.MaterialID == 0 {
 			var members []struct {
@@ -302,6 +309,14 @@ func getCoreRun(ctx context.Context, db *sql.DB, p, id int64) (any, error) {
 		return nil, e
 	}
 	if m == 0 {
+		var isContext bool
+		if e = tx.QueryRowContext(ctx, `SELECT EXISTS (SELECT 1 FROM workflow_context_runs WHERE project_id=$1 AND run_id=$2)`, p, id).Scan(&isContext); e != nil {
+			return nil, e
+		}
+		if isContext {
+			return map[string]any{"id": strconv.FormatInt(id, 10), "state": state, "revision": rev, "definition_id": d, "definition_version": v,
+				"actor": actor, "request_key": key, "fingerprint": digest, "contract_version": 3, "block_reason": cause}, tx.Commit()
+		}
 		inputs, e := workflow.LoadBindings(ctx, tx, p, id)
 		if e != nil {
 			return nil, e

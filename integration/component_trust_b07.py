@@ -171,7 +171,7 @@ def skills_fixture(api, p, mat, tmp):
     return historical
 
 
-def acceptance(tmp, dsn, sql, baseline):
+def acceptance(tmp, dsn, sql, baseline, target_schema):
     _, settings, tokens = environment(tmp, dsn, baseline)
     for name in ("OPENAI_API_KEY","DEEPSEEK_API_KEY","AEGIS_CLOUD_PROVIDER_FILE","AEGIS_MODEL_ENDPOINT","AEGIS_MODEL_ID",
                  "AEGIS_MODEL_CAPACITY_FILE"):
@@ -208,10 +208,10 @@ def acceptance(tmp, dsn, sql, baseline):
     assert sql("SELECT to_regclass('agent_capability_releases') IS NULL")=="t"
     sql("DROP TABLE skill_releases")
     run([binary,"migrate"],env=settings)
-    assert sql("SELECT version FROM aegis_version")=="10"
+    assert sql("SELECT version FROM aegis_version")==str(target_schema)
     old_server = subprocess.run([baseline,"serve"],env=settings,capture_output=True,text=True,timeout=10)
-    assert old_server.returncode!=0 and "unsupported AEGIS schema version 10" in old_server.stderr
-    result = dict(migration={"from":9,"to":10,"live_v9_refused":True,"ddl_failure_rolled_back":True,
+    assert old_server.returncode!=0 and f"unsupported AEGIS schema version {target_schema}" in old_server.stderr
+    result = dict(migration={"from":9,"to":target_schema,"live_v9_refused":True,"ddl_failure_rolled_back":True,
                             "old_binary_rejected_new_schema":True,"pre_upgrade_pair_sha256":pre_pair["db_sha256"]})
     with service(binary,settings) as base:
         api=Client(base,tokens)
@@ -331,13 +331,14 @@ def main():
     parser=argparse.ArgumentParser()
     parser.add_argument("--baseline",type=Path,required=True)
     parser.add_argument("--out",type=Path,required=True)
+    parser.add_argument("--target-schema",type=int,default=10)
     args=parser.parse_args()
     with TemporaryDirectory(prefix="aegis-b07-",dir="/tmp") as folder:
         tmp=Path(folder)
         with database(tmp) as (dsn,sql,_):
-            result=acceptance(tmp,dsn,sql,args.baseline.resolve())
+            result=acceptance(tmp,dsn,sql,args.baseline.resolve(),args.target_schema)
     args.out.write_text(json.dumps(result,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
-    print("PASS B07 v9-to-v10 migration, real database, factory, lifecycle, signed skills and independent paired restore")
+    print(f"PASS B07 v9-to-v{args.target_schema} migration, real database, factory, lifecycle, signed skills and independent paired restore")
 
 
 if __name__=="__main__":

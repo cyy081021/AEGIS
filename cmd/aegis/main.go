@@ -73,6 +73,9 @@ func run() error {
 			if err := coreb.EnsureProviderLedgerTx(ctx, tx); err != nil {
 				return err
 			}
+			if err := workflow.EnsureContextRuns(ctx, tx); err != nil {
+				return err
+			}
 			return exportcheck.EnsureTx(ctx, tx)
 		})
 	}
@@ -81,6 +84,9 @@ func run() error {
 	}
 	if err = coreb.CheckContextSelection(ctx, db); err != nil {
 		return fmt.Errorf("check conversation extension schema (run migrate): %w", err)
+	}
+	if err = workflow.CheckContextRuns(ctx, db); err != nil {
+		return fmt.Errorf("check workflow context schema (run migrate): %w", err)
 	}
 	if os.Args[1] == "serve" && os.Getenv("AEGIS_CLOUD_PROVIDER_FILE") != "" {
 		if err = coreb.CheckProviderLedger(ctx, db); err != nil {

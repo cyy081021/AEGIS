@@ -13,6 +13,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/cyy081021/AEGIS/internal/artifact"
 	"github.com/cyy081021/AEGIS/internal/contextmanager"
 	"github.com/cyy081021/AEGIS/internal/platform"
 )
@@ -69,7 +70,10 @@ func (c *Core) RunOnce(ctx context.Context) error {
 	for {
 		rows, err := c.DB.QueryContext(ctx, `SELECT r.project_id,r.id,r.updated_at FROM workflow_runs r
 			JOIN members m ON m.project_id=r.project_id AND m.actor=$1 AND m.role IN ('owner','editor')
-			WHERE r.state IN ('queued','running','cancelling') AND (r.updated_at,r.id)>($2,$3)
+			WHERE (r.state IN ('queued','running','cancelling') OR (r.state='waiting_review'
+				AND EXISTS (SELECT 1 FROM workflow_context_runs b WHERE (b.project_id,b.run_id)=(r.project_id,r.id))
+				AND NOT EXISTS (SELECT 1 FROM project_member_epochs e WHERE (e.project_id,e.actor,e.generation)=(r.project_id,r.actor,r.actor_generation) AND e.present)))
+				AND (r.updated_at,r.id)>($2,$3)
 			ORDER BY r.updated_at,r.id LIMIT $4`, platform.Actor(ctx), cursor.updated, cursor.id, pageSize)
 		if err != nil {
 			return err
@@ -133,7 +137,7 @@ func (c *Core) advanceRun(ctx context.Context, p, runID int64) (bool, error) {
 	if err != nil {
 		return false, err
 	}
-	if r.state == "waiting_review" || r.state == "cancelled" || r.state == "succeeded" || r.state == "failed" || r.state == "blocked" {
+	if r.state == "cancelled" || r.state == "succeeded" || r.state == "failed" || r.state == "blocked" {
 		return false, tx.Commit()
 	}
 	if r.state == "cancelling" {
@@ -172,11 +176,14 @@ func (c *Core) advanceRun(ctx context.Context, p, runID int64) (bool, error) {
 	if err != nil {
 		return false, err
 	}
-	if r.state != "queued" && r.state != "running" {
+	if r.state != "queued" && r.state != "running" && r.state != "waiting_review" {
 		return false, tx.Commit()
 	}
 	if gen != r.generation {
 		return c.blockRun(ctx, tx, p, runID, "membership_changed")
+	}
+	if r.state == "waiting_review" {
+		return false, tx.Commit()
 	}
 	// Select a running checksum step first so a terminal Job can be reconciled.
 	var s coreStep
@@ -195,9 +202,9 @@ func (c *Core) advanceRun(ctx context.Context, p, runID int64) (bool, error) {
 	}
 	// Pure read steps can be retried with the same fixed inputs after their
 	// short database lease expires. They never call an external provider.
-	err = tx.QueryRowContext(ctx, `SELECT step_key,kind,state,generation,current_attempt,revision,needs FROM workflow_steps WHERE project_id=$1 AND run_id=$2 AND state='running' AND kind<>'document.checksum@1' AND (lease_until<=clock_timestamp() OR kind='human.review_gate@1') ORDER BY step_key LIMIT 1 FOR UPDATE`, p, runID).Scan(&s.key, &s.kind, &s.state, &s.generation, &s.attempt, &s.revision, &s.needsJSON)
+	err = tx.QueryRowContext(ctx, `SELECT step_key,kind,state,generation,current_attempt,revision,needs FROM workflow_steps WHERE project_id=$1 AND run_id=$2 AND state='running' AND kind<>'document.checksum@1' AND (lease_until<=clock_timestamp() OR kind IN ('human.review_gate@1',$3)) ORDER BY step_key LIMIT 1 FOR UPDATE`, p, runID, contextGateKind).Scan(&s.key, &s.kind, &s.state, &s.generation, &s.attempt, &s.revision, &s.needsJSON)
 	if err == nil {
-		if s.kind == "human.review_gate@1" {
+		if isReviewGate(s.kind) {
 			return openDocumentGate(ctx, tx, p, runID, s)
 		}
 		// Fence the expired executor before starting a new attempt. Reusing its
@@ -242,7 +249,7 @@ func (c *Core) advanceRun(ctx context.Context, p, runID int64) (bool, error) {
 	nextAttempt := s.attempt + 1
 	s.attempt = nextAttempt
 	leaseSQL := "NULL"
-	if s.kind != "document.checksum@1" && s.kind != "human.review_gate@1" {
+	if s.kind != "document.checksum@1" && !isReviewGate(s.kind) {
 		leaseSQL = "clock_timestamp()+interval '120 seconds'"
 	}
 	if _, err = tx.ExecContext(ctx, `UPDATE workflow_steps SET state='running',current_attempt=$4,lease_until=`+leaseSQL+`,revision=revision+1 WHERE project_id=$1 AND run_id=$2 AND step_key=$3`, p, runID, s.key, nextAttempt); err != nil {
@@ -251,7 +258,7 @@ func (c *Core) advanceRun(ctx context.Context, p, runID int64) (bool, error) {
 	if _, err = tx.ExecContext(ctx, `INSERT INTO workflow_step_attempts(project_id,run_id,step_key,attempt,state,actor,actor_generation,step_generation) VALUES($1,$2,$3,$4,'running',$5,$6,$7)`, p, runID, s.key, nextAttempt, SchedulerActor, r.generation, s.generation); err != nil {
 		return false, err
 	}
-	if s.kind == "human.review_gate@1" {
+	if isReviewGate(s.kind) {
 		return openDocumentGate(ctx, tx, p, runID, s)
 	}
 	if s.kind == "document.checksum@1" {
@@ -387,6 +394,17 @@ func (c *Core) executeDirect(ctx context.Context, p, runID int64, r coreRun, s c
 		return err
 	}
 	var pinned []ArtifactBinding
+	var fixed map[string]any
+	var contextBlocked bool
+	if s.kind == contextBindKind {
+		fixed, err = c.contextCheckpoint(platform.WithActor(ctx, r.actor), tx, p, runID)
+		contextBlocked = errors.Is(err, sql.ErrNoRows) || errors.Is(err, platform.ErrConflict) ||
+			errors.Is(err, platform.ErrInvalid) || errors.Is(err, artifact.ErrIntegrity)
+		if err != nil && !contextBlocked {
+			return err
+		}
+		inputs[contextBindingPort] = fixed
+	}
 	if s.kind == bindKind {
 		pinned, err = LoadBindings(ctx, tx, p, runID)
 		if err != nil {
@@ -409,6 +427,8 @@ func (c *Core) executeDirect(ctx context.Context, p, runID int64, r coreRun, s c
 	}
 	var out map[string]any
 	switch s.kind {
+	case contextBindKind:
+		out = map[string]any{contextBindingPort: fixed}
 	case bindKind:
 		out = map[string]any{"fixed_sources": pinned}
 	case "material.import_ref@1":
@@ -459,6 +479,10 @@ func (c *Core) executeDirect(ctx context.Context, p, runID int64, r coreRun, s c
 	}
 	if (runState != "running" && runState != "queued") || stepState != "running" || stepGen != s.generation || stepAttempt != attempt {
 		return platform.ErrConflict
+	}
+	if contextBlocked {
+		_, err = c.blockRun(ctx, tx, p, runID, "fixed_context_unavailable")
+		return err
 	}
 	inputJSON, _ := json.Marshal(inputs)
 	inHash := sha256.Sum256(inputJSON)
@@ -588,7 +612,7 @@ func (c *Core) reconcileRun(ctx context.Context, tx *sql.Tx, p, runID int64) (bo
 }
 
 func (c *Core) blockRun(ctx context.Context, tx *sql.Tx, p, runID int64, reason string) (bool, error) {
-	if _, err := tx.ExecContext(ctx, `UPDATE workflow_steps SET state='blocked',lease_until=NULL,generation=generation+1,revision=revision+1,block_reason=$3 WHERE project_id=$1 AND run_id=$2 AND state IN ('ready','running')`, p, runID, reason); err != nil {
+	if _, err := tx.ExecContext(ctx, `UPDATE workflow_steps SET state='blocked',lease_until=NULL,generation=generation+1,revision=revision+1,block_reason=$3 WHERE project_id=$1 AND run_id=$2 AND state IN ('ready','running','waiting_review')`, p, runID, reason); err != nil {
 		return false, err
 	}
 	if _, err := tx.ExecContext(ctx, `UPDATE workflow_step_attempts SET state='blocked',error_code=$3,finished_at=clock_timestamp() WHERE project_id=$1 AND run_id=$2 AND state='running'`, p, runID, reason); err != nil {
