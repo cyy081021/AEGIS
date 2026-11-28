@@ -33,8 +33,10 @@ func withResearchProjection(ctx context.Context, expected run, blobs artifact.St
 		if project != expected.project || r.revision != expected.revision || r.state != "pending_model" || r.CurrentSnapshot != fixed.ID {
 			return contextmanager.ResearchState{}, platform.ErrConflict
 		}
-		return researchView(ctx, tx, r, fixed, r.revision, len(r.Invocations), blobs,
+		state, err := researchView(ctx, tx, r, fixed, r.revision, len(r.Invocations), blobs,
 			r.plan.ContextEvidence == contextmanager.ExperimentEvidenceContract)
+		state.Presentation = r.plan.ContextPresentation
+		return state, err
 	})
 }
 
@@ -88,6 +90,9 @@ func ContextFence(blobs artifact.Store) coreb.ResearchStateFence {
 			return err
 		}
 		withEvidence := stamp.ExperimentEvidence != nil
+		if stamp.Presentation != r.plan.ContextPresentation {
+			return platform.ErrConflict
+		}
 		if withEvidence && stamp.ExperimentEvidence.Contract != contextmanager.ExperimentEvidenceContract {
 			return platform.ErrConflict
 		}
