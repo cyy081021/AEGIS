@@ -1,4 +1,4 @@
-"""Create or restore a schema 4–9 database/Blob Store bundle using PostgreSQL client tools."""
+"""Create or restore a schema 4–13 database/Blob Store bundle using PostgreSQL client tools."""
 import argparse
 from contextlib import contextmanager
 import hashlib
@@ -13,6 +13,7 @@ import uuid
 
 LOCK = 88410302003
 MARKER = ".aegis-blob-store-id"
+SUPPORTED_SCHEMAS = range(4, 14)
 INVENTORY = """SELECT coalesce(jsonb_agg(jsonb_build_object('key',storage_key,'size',byte_length)
  ORDER BY storage_key),'[]') FROM (SELECT DISTINCT storage_key,byte_length FROM {relation}
  WHERE backend='file_sha256') objects"""
@@ -127,8 +128,8 @@ def backup(dsn, root, output):
         blobs.mkdir(mode=0o700,parents=True)
         with snapshot(dsn) as query:
             schema=int(query("SELECT version FROM aegis_version"))
-            if schema not in (4,5,6,7,8,9,10,11,12):
-                raise ValueError("bundle command requires schema 4 through 12")
+            if schema not in SUPPORTED_SCHEMAS:
+                raise ValueError("bundle command requires schema 4 through 13")
             identity=query("SELECT storage_id FROM artifact_blob_store_identity WHERE singleton")
             if (root/MARKER).read_text().strip()!=identity:
                 raise ValueError("database and blob directory identity differ")
@@ -164,7 +165,7 @@ def _restore_locked(dsn, bundle, target):
     manifest=json.loads((bundle/"manifest.json").read_text())
     identity=str(uuid.UUID(manifest["storage_id"]))
     schema=manifest["schema"]
-    if type(schema) is not int or schema not in (4,5,6,7,8,9,10,11,12) or identity!=(bundle/"blobs"/MARKER).read_text().strip():
+    if type(schema) is not int or schema not in SUPPORTED_SCHEMAS or identity!=(bundle/"blobs"/MARKER).read_text().strip():
         raise ValueError("invalid backup manifest")
     if digest(bundle/"db.dump")!=manifest["db_sha256"]:
         raise ValueError("database archive checksum mismatch")
