@@ -1,11 +1,15 @@
 """AUD-012 isolated signed document admission, old/new recovery and paired restore."""
 import argparse
-from contextlib import ExitStack
+from concurrent.futures import ThreadPoolExecutor
+from contextlib import contextmanager, ExitStack
+from datetime import datetime, timedelta, timezone
 import hashlib
 import json
 import os
 from pathlib import Path
+import select
 import shutil
+import subprocess
 from tempfile import TemporaryDirectory
 import time
 
@@ -72,7 +76,7 @@ def wait_for(api, p, inv):
 
 
 def queue(app, api, sql, dsn, p, manifest, snapshot, key, question):
-    prediction = int(sql("SELECT coalesce(max(id),0)+1 FROM coreb_invocations"))
+    prediction = int(sql("SELECT last_value + is_called::int FROM coreb_invocations_id_seq"))
     with hold_dispatch(dsn, prediction):
         created = create(api,p,manifest,"signed",snapshot,key,question)
         assert created["invocation_id"] == prediction
@@ -98,6 +102,102 @@ def queue(app, api, sql, dsn, p, manifest, snapshot, key, question):
     return prediction, {"request":created,"ledger":ledger,"pinned":pinned}
 
 
+def reject_stale_grant(out, app, api, tokens, sql, dsn, p, manifests, snapshot, question, calls):
+    before = len(calls)
+    invocation, accepted = queue(app,api,sql,dsn,p,manifests,snapshot,"grant-changed",question)
+    with hold_dispatch(dsn, invocation):
+        api = Client(app.start(),tokens)
+        set_grant(api,p,KEY,False)
+        set_grant(api,p,KEY,True)
+        app.kill()
+    api = Client(app.start(),tokens)
+    rejected = wait_for(api,p,invocation)
+    audit = sql(f"SELECT action FROM audit_events WHERE object_id={invocation} AND action LIKE 'coreb.invocation.%' ORDER BY id")
+    assert rejected["state"]=="input_rejected" and len(calls)==before, rejected
+    assert audit == "coreb.invocation.signed_reference_grant_changed"
+    fresh = wait_for(api,p,create(api,p,manifests,"signed",snapshot,"grant-renewed",question)["invocation_id"])
+    assert fresh["state"]=="succeeded" and len(calls)==before+1, fresh
+    assert accepted["pinned"]["source_refs"][0]["signed_reference_grant_generation"] == 1
+    assert fresh["source_refs"][0]["signed_reference_grant_generation"] == 3
+    assert wait_for(api,p,invocation)==rejected
+    event = int(sql(f"SELECT id FROM audit_events WHERE object_id={invocation} AND action='{audit}'"))
+    views = {
+        "events": must(api,"viewer","GET",p+"/events?limit=100")["items"],
+        "audit": must(api,"viewer","GET",p+"/audit"),
+    }
+    projected = {name: next(row for row in rows if row["id"]==event) for name, rows in views.items()}
+    for row in projected.values():
+        assert row["object_id"] == 0 and row["action"] == "coreb.invocation.input_rejected"
+    save(out,"grant-renewal",{"accepted":accepted,"rejected":rejected,"audit":audit,"fresh":fresh,
+                              "stale_sends":0,"fresh_sends":1,"public_projections":projected})
+    return api
+
+
+@contextmanager
+def hold_project_audit(dsn, project):
+    psql = Path(os.environ["PGBIN"])/"psql"
+    with subprocess.Popen([psql,"-XAtq","-v","ON_ERROR_STOP=1",dsn],stdin=subprocess.PIPE,
+                          stdout=subprocess.PIPE,stderr=subprocess.PIPE,text=True) as client:
+        try:
+            client.stdin.write(f"SELECT pg_advisory_lock({int(project[1:])})\n\\g\nSELECT 'READY';\n")
+            client.stdin.flush()
+            ready,_,_=select.select([client.stdout],[],[],10)
+            assert ready and client.stdout.readline().strip()=="" and client.stdout.readline().strip()=="READY"
+            yield client.pid
+        finally:
+            client.terminate()
+            client.wait(timeout=10)
+
+
+def wait_audit_lock(sql):
+    deadline = time.monotonic()+6
+    while time.monotonic() < deadline:
+        row = sql("""SELECT json_build_object('pid', pid,'wait_event',wait_event,'query',query)
+                     FROM pg_stat_activity WHERE datname=current_database()
+                     AND wait_event_type='Lock' AND query='SELECT pg_advisory_xact_lock($1)'""")
+        if row:
+            return json.loads(row)
+        time.sleep(.03)
+    raise AssertionError("service did not reach the audit lock")
+
+
+def expires_while_waiting(tmp, out, app, api, tokens, sql, dsn, body, question, calls, phase):
+    before = len(calls)
+    expiry = datetime.now(timezone.utc)+timedelta(seconds=10)
+    project, aid, rid, statement = setup_reference(api,tmp,body,expires_at=expiry)
+    rel = dict(contract_version=1,release_id=str(rid),version=statement["version"],revision=1)
+    manifests = prepare_manifests(api,project)
+    for key in {manifests["signed"]["effective"]["capability"],"model.invoke@1",KEY}:
+        set_grant(api,project,key,True)
+    snapshot = pin_snapshot(api,project,dict(pin("artifact",aid,"reference",body),signed_reference=rel))
+    if phase == "admission":
+        mutating_rows = sql("SELECT count(*) FROM coreb_invocations")
+        with ThreadPoolExecutor(max_workers=1) as worker:
+            with hold_project_audit(dsn,project):
+                pending = worker.submit(create,api,project,manifests,"signed",snapshot,"expiring-admission",question,409)
+                blocker = wait_audit_lock(sql)
+                assert datetime.now(timezone.utc) < expiry
+                time.sleep(max(0,(expiry-datetime.now(timezone.utc)).total_seconds())+.08)
+            response = pending.result(timeout=6)
+        assert response["reason"] == "signed_reference_expired" and sql("SELECT count(*) FROM coreb_invocations") == mutating_rows
+        evidence = {"response":response,"rows_unchanged":True}
+    else:
+        invocation, accepted = queue(app,api,sql,dsn,project,manifests,snapshot,"expiring-dispatch",question)
+        with hold_project_audit(dsn,project):
+            api = Client(app.start(),tokens)
+            blocker = wait_audit_lock(sql)
+            assert datetime.now(timezone.utc) < expiry
+            time.sleep(max(0,(expiry-datetime.now(timezone.utc)).total_seconds())+.08)
+        ledger = wait_for(api,project,invocation)
+        audit = sql(f"SELECT action FROM audit_events WHERE object_id={invocation} AND action LIKE 'coreb.invocation.%' ORDER BY id")
+        assert ledger["state"] == "input_rejected" and audit == "coreb.invocation.signed_reference_expired", (ledger,audit)
+        evidence = {"accepted":accepted,"rejected":ledger,"audit":audit}
+    assert len(calls)==before
+    save(out,f"expiry-{phase}",dict(expiry=expiry.isoformat(),post_wait=datetime.now(timezone.utc).isoformat(),
+                                   postgres_wait=blocker,new_sends=0,**evidence))
+    return api
+
+
 def exercise(tmp, out, app, old, env, tokens, sql, dsn, body, question, calls, gate, schema):
     api = Client(app.start(),tokens)
     p, aid, rid, statement = setup_reference(api,tmp,body)
@@ -118,6 +218,7 @@ def exercise(tmp, out, app, old, env, tokens, sql, dsn, body, question, calls, g
     first = wait_for(api,p,create(api,p,manifests,"ordinary",ordinary,"ordinary-call",question)["invocation_id"])
     assert first["state"]=="succeeded" and len(calls)==before+1, first
     assert json.loads(calls[-1]["request_utf8"])["messages"] == first["effective_messages"]
+    ordinary_wire = calls[-1]["request_utf8"]
     save(out,"authority",dict(schema=schema,snapshot=snapshot,ordinary=ordinary,missing=missing,ordinary_marker=ordinary_marker,
                               signed_without_marker=signed_without_marker,manifests=manifests,ordinary_invocation=first))
 
@@ -157,10 +258,23 @@ def exercise(tmp, out, app, old, env, tokens, sql, dsn, body, question, calls, g
     assert recovered["state"]=="succeeded" and len(calls)==before+1, recovered
     assert recovered["effective_messages"] == first["effective_messages"] == json.loads(calls[-1]["request_utf8"])["messages"]
     assert recovered["wire_request_sha256"] == calls[-1]["request_sha256"]
+    assert ordinary_wire == calls[-1]["request_utf8"]
     bound = recovered["source_refs"][0]
     assert bound["signed_reference"] == rel and bound["citation_index"] == 1
     assert bound["signed_reference_grant_generation"] == 1
-    save(out,"new-recovery",{"invocation":recovered,"receiver":calls[-1],"messages_match_ordinary":True})
+    save(out,"new-recovery",{"invocation":recovered,"receiver":calls[-1],"wire_matches_ordinary":True})
+
+    idempotent = pin_snapshot(api,p,signed)
+    assert idempotent == snapshot and pin_snapshot(api,p,plain) == ordinary
+    conversation = p+f"/conversations/{recovered['conversation_id']}"
+    history = must(api,"editor","POST",conversation+"/history-summaries",dict(request_key="signed-summary",through_seq=2),409)
+    assert history["reason"] == "signed_reference_history_unsupported"
+    must(api,"viewer","GET",p+f"/invocations/{twin}",expected=404)
+    save(out,"history-negative",{"summary":history,"historical_ledger_preserved":wait_for(api,p,twin)==recovered,
+                                "signed_idempotency":idempotent["id"]==snapshot["id"],"ordinary_stable":True})
+    api = reject_stale_grant(out,app,api,tokens,sql,dsn,p,manifests,snapshot,question,calls)
+    api = expires_while_waiting(tmp,out,app,api,tokens,sql,dsn,body,question,calls,"admission")
+    api = expires_while_waiting(tmp,out,app,api,tokens,sql,dsn,body,question,calls,"dispatch")
 
     gate["entered"].clear()
     gate["release"].clear()
@@ -229,6 +343,8 @@ def main():
         old=build_old(tmp)
         binary=tmp/"fixture-aegis"
         run(["go","build","-tags","aegis_b12_fixture","-o",binary,"./cmd/aegis"],cwd=ROOT)
+        default_binary=tmp/"default-aegis"
+        run(["go","build","-o",default_binary,"./cmd/aegis"],cwd=ROOT)
         lab_v12=build_lab_v12(tmp,commit)
         save(args.out,"source",{"source_commit":commit,"v12_lab_delta":"omit 013 registration from isolated build only",
                                 "v13_sha256":hashlib.sha256(binary.read_bytes()).hexdigest(),
@@ -255,9 +371,29 @@ def main():
                         app=Service(versioned,env)
                         try:
                             exercise(case_root,evidence,app,old,env,tokens,sql,dsn,body,protocol["question"],calls,gate,schema)
+                            if schema == 13:
+                                signed_authority = json.loads((evidence/"authority.json").read_text())
+                                scoped = Service(default_binary,env)
+                                before = len(calls)
+                                try:
+                                    api = Client(scoped.start(),tokens)
+                                    project = "/" + sql("SELECT min(id) FROM projects")
+                                    signed = signed_authority["snapshot"]["fixed_sources"][0]
+                                    keys = ("kind","id","version","origin","role","representation","range",
+                                            "original_sha256","excerpt_sha256","signed_reference")
+                                    denied = pin_snapshot(api,project,{k:signed[k] for k in keys},status=409)
+                                    assert denied["reason"] == "signed_reference_disabled" and len(calls) == before, denied
+                                    save(evidence,"default-closed",{"denied":denied,"new_requests":0})
+                                finally:
+                                    scoped.kill()
                         finally:
                             gate["release"].set()
                             app.kill()
+            expected = json.loads((args.out/"v12/accepted.json").read_text())["ledger"]
+            resumed = json.loads((args.out/"v13/accepted.json").read_text())["ledger"]
+            for key in ("effective_messages_utf8","input_sha256","context_snapshot_digest","source_refs"):
+                assert expected[key] == resumed[key], key
+            save(args.out,"matched-controls",{"actual_input_and_sources_equal":True,"same_trial_record_reused":False})
         finally:
             save(args.out,"receipts",calls)
 

@@ -35,14 +35,17 @@ def frozen_inputs():
     return protocol, (FIXTURES / protocol["reference_file"]).read_bytes()
 
 
-def setup_reference(api, tmp, body):
+def setup_reference(api, tmp, body, *, expires_at=None):
     project, material, _ = prepare(api)
     response = raw(api, "owner", "POST",
                    f"{project}/artifact-streams?material_id={material}&name=quartz-reference&filename=reference.md", body)
     artifact = json.loads(response)["id"]
     key = "quartz-reference"
     private, public = setup_signer(tmp, key)
-    must(api, "owner", "POST", project+"/skill-trust-keys", {"key_id":key, "public_key_base64":public}, 201)
+    key_config = {"key_id":key, "public_key_base64":public}
+    if expires_at is not None:
+        key_config["expires_at"] = expires_at.isoformat()
+    must(api, "owner", "POST", project+"/skill-trust-keys", key_config, 201)
     statement = signed(tmp, private, project, artifact, 1, body, key, logical_id=key)
     release = must(api, "owner", "POST", project+"/skill-releases", statement, 201)
     return project, artifact, release["id"], statement
