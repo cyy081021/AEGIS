@@ -82,7 +82,7 @@ try {
       document.querySelector(".project-select select")?.selectedOptions[0]
         ?.text === "浏览器验收项目",
   );
-  const created = await page.getByLabel("当前项目").inputValue();
+  const created = await page.getByLabel("当前项目", { exact: true }).inputValue();
   await route("materials", created);
   await page.getByLabel("材料名称").fill("浏览器创建的材料");
   await page.getByLabel("材料正文").fill("Self-authored source from Chromium.");

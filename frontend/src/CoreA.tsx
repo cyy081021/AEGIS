@@ -4,9 +4,10 @@ import { Badge, JsonView, Pager, Panel, useRead, useWorkbench, type RowPage } fr
 
 type Identifier = number | string;
 type Definition = { id: Identifier; key: string; latest_version: number; revision: number };
-type Run = { id: Identifier; state: string; revision: number; definition_version: number; block_reason?: string };
+type Run = { id: Identifier; state: string; revision: number; definition_version: number; contract_version?: number; block_reason?: string };
+type WorkflowInvocation = {contract_version:number;run_state:string;run_revision:number;context_snapshot_id:Identifier;invocation?:{id:Identifier;conversation_id:Identifier;state:string}|null};
 type ReviewPin = {review_id: string; finding_id: string; finding_revision: number};
-type Step = { needs?: {step:string;port:string}[]; step_key: string; kind: string; state: string; attempt_count: number; decisions?: {id:string;actor:string;decision:string;rationale:string;review_id?:string}[]; checkpoint?: {outputs?: {evidence_proposal?: {sources?: {review_candidates?: ReviewPin[]}}}}; block_reason?: string };
+type Step = { needs?: {step:string;port:string}[]; step_key: string; kind: string; state: string; attempt_count: number; decisions?: {id:string;actor:string;decision:string;rationale:string;review_id?:string}[]; checkpoint?: {outputs?: {evidence_proposal?: {sources?: {review_candidates?: ReviewPin[]}};context_binding?:{sha256?:string;source_count?:number}}}; block_reason?: string };
 type Material = { id: Identifier; name: string; body: string };
 const runReasons:Record<string,string> = {
     outcome_unknown:"前次工作结果待对账", integrity_mismatch:"校验结果与固定来源不一致",
@@ -78,14 +79,19 @@ function Workflow() {
   const [definition, select] = useState("");
   const [version, setVersion] = useState(1);
   const [material, setMaterial] = useState<string[]>([]);
+  const [snapshotID, setSnapshotID] = useState("");
   const [reason, setReason] = useState("");
   const action = useMutation();
   const published = definitions.rows.find(d => String(d.id) === definition);
   const fixed = useRead<unknown>(published && version > 0 ? root + "/workflow-definitions/" + definition + "/versions/" + version : null);
+  const definitionSteps = (fixed.data as {steps?:{key:string;kind:string}[]}|null)?.steps ?? [];
+  const contextGate = definitionSteps.find(s => s.kind === "human.confirm_inputs@1");
+  const contextWorkflow = definitionSteps.some(s => s.kind === "context.bind_snapshot@1") && Boolean(contextGate);
   const runID = params.get("run");
   const runPath = runID ? root + "/workflow-runs/" + encodeURIComponent(runID) : null;
   const run = useRead<Run>(runPath);
   const steps = useRead<RowPage<Step>>(runPath && runPath + "/steps?limit=50");
+  const invocationLink = useRead<WorkflowInvocation>(runPath && run.data?.contract_version === 3 ? runPath + "/invocation" : null, "private");
   const canEdit = role === "owner" || role === "editor";
   const decision = (step: string, choice: string, review?: string) => action.submit(async () => {
     await api.post(runPath + "/steps/" + encodeURIComponent(step) + "/decisions", {
@@ -101,19 +107,33 @@ function Workflow() {
         <option value="">选择定义</option>{definitions.rows.map(d => <option key={String(d.id)} value={String(d.id)}>{d.key}</option>)}
       </select></label>
       <label>定义版本<input type="number" min="1" max={published?.latest_version} value={version} onChange={e => setVersion(Number(e.target.value))}/></label>
-      <Materials values={materials.rows} selected={material} pick={setMaterial}/>
-      {canEdit && <button disabled={action.busy || !fixed.data || !material[0]} onClick={() => action.submit(async () => {
-        const item = await api.post<Run>(root + "/workflow-runs", {contract_version:1, definition_id:definition, version,
-          material_id:material[0], request_key:crypto.randomUUID()});
+      {contextWorkflow ? <label>固定上下文快照编号<input inputMode="numeric" value={snapshotID} onChange={e=>setSnapshotID(e.target.value)} aria-describedby="workflow-v3-input-help"/></label> : <Materials values={materials.rows} selected={material} pick={setMaterial}/>}
+      {contextWorkflow && <small id="workflow-v3-input-help">V3 使用既有 fixed context snapshot。启动后显示绑定步骤记录的 SHA-256 与来源数。</small>}
+      {canEdit && <button disabled={action.busy || !fixed.data || (contextWorkflow ? !/^[1-9][0-9]*$/.test(snapshotID) : !material[0])} onClick={() => action.submit(async () => {
+        const payload = contextWorkflow
+          ? {contract_version:3,definition_id:definition,version,context_snapshot_id:snapshotID,request_key:crypto.randomUUID()}
+          : {contract_version:1,definition_id:definition,version,material_id:material[0],request_key:crypto.randomUUID()};
+        const item = await api.post<Run>(root + "/workflow-runs", payload);
         navigate("workflows",{project,run:String(item.id)});
-      })}>启动固定版本</button>}
+      })}>{contextWorkflow ? "启动 V3 固定上下文工作流" : "启动固定版本"}</button>}
     </div>
     {definitions.pager}{materials.pager}
     {fixed.data != null && <details><summary>固定版本定义</summary><JsonView value={fixed.data}/></details>}
     <label>运行实例<select value={runID ?? ""} onChange={e => navigate("workflows",{project,run:e.target.value})}>
       <option value="">选择运行实例</option>{runs.rows.map(r => <option key={String(r.id)} value={String(r.id)}>#{String(r.id)} · v{r.definition_version} · {r.state}</option>)}
     </select></label>{runs.pager}
-    {run.data && <><p>运行 #{runID} · 定义 v{run.data.definition_version} · <Badge>{run.data.state==="waiting_review"?"等待人工确认":run.data.state}</Badge> {run.data.block_reason && (runReasons[run.data.block_reason] ?? run.data.block_reason)}</p>
+    {run.data && <><p>运行 #{runID} · 定义 v{run.data.definition_version} {run.data.contract_version === 3 && "· Workflow v3"} · <Badge>{run.data.state==="waiting_review"?"等待人工确认":run.data.state}</Badge> {run.data.block_reason && (runReasons[run.data.block_reason] ?? run.data.block_reason)}</p>
+      {run.data.contract_version === 3 && <section aria-label="V3 输入来源与门禁" className="notice">
+        <p>输入来源快照 #{invocationLink.data ? String(invocationLink.data.context_snapshot_id) : (invocationLink.error ? "未读取" : "读取中")}</p>
+        {steps.data?.items.filter(s=>s.kind==="context.bind_snapshot@1").map(s=>{
+          const binding=s.checkpoint?.outputs?.context_binding;
+          return <p key={s.step_key}>固定输入：{binding ? `${binding.source_count ?? "未知"} 项 · SHA-256 ${binding.sha256 ?? "未记录"}` : "绑定步骤尚无检查点"}</p>;
+        })}
+        {steps.data?.items.filter(s=>s.kind==="human.confirm_inputs@1").map(s=><p key={s.step_key}>具名输入门禁：{s.step_key} · {s.state}</p>)}
+        {invocationLink.data?.invocation && <p>关联 Invocation：<button type="button" onClick={()=>navigate("context",{invocation:String(invocationLink.data!.invocation!.id)})}>#{invocationLink.data.invocation.id} · {invocationLink.data.invocation.state}</button></p>}
+        {invocationLink.data && !invocationLink.data.invocation && <p>关联 Invocation：尚未创建</p>}
+        {invocationLink.error && <Problem text={invocationLink.error}/>}
+      </section>}
       <table><thead><tr><th>步骤</th><th>状态</th><th>尝试</th><th>检查点</th></tr></thead><tbody>
         {steps.data?.items.map(s => <tr key={s.step_key}><td>{s.step_key}<small> {s.kind}</small></td><td>{s.state==="waiting_review"?"等待人工确认":s.state} {s.block_reason}</td>
           <td>{s.attempt_count}</td><td>{s.checkpoint ? <details><summary>查看检查点</summary><JsonView value={s.checkpoint}/></details> : "—"}{s.decisions?.map(d=><p key={d.id}>{d.actor} · {d.decision} · {d.rationale}{d.review_id && ` · 复核 #${d.review_id}`}</p>)}</td></tr>)}
@@ -126,7 +146,7 @@ function Workflow() {
           a === "resume" ? run.data!.state==="blocked" && !["outcome_unknown","membership_changed"].includes(run.data!.block_reason ?? "") : run.data!.state==="failed" && ["job_failed","retryable_failure"].includes(run.data!.block_reason ?? "")).map(a => <button key={a} disabled={action.busy || !reason.trim()}
           onClick={() => action.submit(async () => {await api.post(runPath + "/actions",{action:a, expected_revision:run.data?.revision,
             request_key:crypto.randomUUID(), reason:reason.trim()});})}>{{cancel:"取消运行",resume:"恢复运行",retry:"重试运行"}[a]}</button>)}</div>}
-      <button onClick={() => {run.reload(); steps.reload();}}>刷新步骤状态</button>
+      <button onClick={() => {run.reload(); steps.reload(); invocationLink.reload();}}>刷新步骤状态</button>
     </>}
     <Problem text={action.error || definitions.error || runs.error || materials.error || fixed.error || run.error || steps.error}/>
   </Panel>;
