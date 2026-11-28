@@ -1,0 +1,67 @@
+{
+  "suite": "AUD-004-TC021-R01/R03",
+  "external_generations": 0,
+  "audit_rollback_restart": {
+    "run_id": 1,
+    "checkpoint_counts": "3|3|1",
+    "attempt_counts": "3|3|3",
+    "checkpoint_audits": "3",
+    "comparison": {
+      "label": "blue",
+      "expected": 12,
+      "observed": 12
+    },
+    "final_state": "succeeded",
+    "db_restarted": true,
+    "fault_probe_observed": true
+  },
+  "atomic_cancel_competition": {
+    "run": {
+      "actor": "editor",
+      "block_reason": "",
+      "choice_decisions": [],
+      "contract_version": 4,
+      "definition_id": 1,
+      "definition_version": 1,
+      "fingerprint": "826f5381be6b4bc18333b8c7fd496244639e353e3e44d777a20cf13cf8149459",
+      "id": "34",
+      "request_key": "checkpoint-versus-cancel",
+      "revision": 4,
+      "state": "cancelled"
+    },
+    "checkpoint_holder_pid": 989,
+    "cancel_waiter_pid": 1001,
+    "commit_order": [
+      {
+        "id": 39,
+        "action": "workflow.checkpoint"
+      },
+      {
+        "id": 40,
+        "action": "run.cancel"
+      },
+      {
+        "id": 41,
+        "action": "workflow.run.cancelled"
+      }
+    ],
+    "stale_revision_http": 409,
+    "checkpoints_after_cancellation": 0
+  },
+  "duplicate_start": {
+    "requests": 16,
+    "run_id": 35,
+    "state": "succeeded",
+    "run_start_audits": "1",
+    "checkpoint_count": "3"
+  },
+  "legacy_workunit_lease": {
+    "status": "separate_suite",
+    "entrypoint": "integration/acceptance.py"
+  },
+  "scope_limits": [
+    "no independent typed-step lease",
+    "no cross-transaction pure-handler late completion"
+  ],
+  "completed": true
+}

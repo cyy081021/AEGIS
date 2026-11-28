@@ -1,0 +1,67 @@
+{
+  "external_generations": 0,
+  "awaiting_confirmation": {
+    "contract_version": 4,
+    "run_id": "1",
+    "context_snapshot_id": "2",
+    "snapshot_digest": "95b43b570318f43aacce3e64469c0960c3b3c172539f5bc79489da83f3c6f885",
+    "run_state": "waiting_review",
+    "run_revision": 3,
+    "original_integrity": "not_rechecked",
+    "input_slots": {
+      "observed": {
+        "type_ref": "context.source_binding@2",
+        "role": "observed",
+        "members": [
+          {
+            "ordinal": 2,
+            "kind": "artifact",
+            "id": "3",
+            "version": 1,
+            "representation": "original_excerpt",
+            "original_sha256": "e40a336fbd9fc2ccf12bfe8be918ee0cea5770edf3b70b790e1b05f1a0bee16f",
+            "range": {
+              "start": 0,
+              "end": 36
+            },
+            "excerpt_sha256": "e40a336fbd9fc2ccf12bfe8be918ee0cea5770edf3b70b790e1b05f1a0bee16f"
+          }
+        ]
+      },
+      "reference": {
+        "type_ref": "context.source_binding@2",
+        "role": "reference",
+        "members": [
+          {
+            "ordinal": 1,
+            "kind": "material",
+            "id": "2",
+            "version": 1,
+            "representation": "original_excerpt",
+            "original_sha256": "127c2451d7e52b3abb8f15bad2e4bc4c727afbc6ab2f84d9dd372028b09b7b59",
+            "range": {
+              "start": 0,
+              "end": 69
+            },
+            "excerpt_sha256": "127c2451d7e52b3abb8f15bad2e4bc4c727afbc6ab2f84d9dd372028b09b7b59"
+          }
+        ]
+      }
+    },
+    "analysis": {
+      "step_key": "analyze",
+      "step_revision": 1,
+      "step_state": "pending",
+      "stage": "awaiting_confirmation",
+      "result_committed": false
+    }
+  },
+  "actual_requests": [],
+  "transport_timings": [
+    {
+      "path": "/props",
+      "elapsed_ms": 2.7947359999984656,
+      "status": 200
+    }
+  ]
+}
