@@ -26,7 +26,7 @@ from urllib.parse import urlsplit
 
 from acceptance import ROOT, database, run
 from b12_authorization import build_old
-from b12_reference_baseline import setup_reference
+from b12_reference_baseline import frozen_inputs, setup_reference
 from core_c1_joint import pin
 from core_r1_faults import Service
 from http_fixture import Client, must
@@ -49,7 +49,6 @@ TABLES = (
 )
 OLD_BODY = b"AUD-012 harmless archived manual\n" * 65536
 NEW_BODY = b"AUD-012 post-migration harmless note\n" * 32768
-REFERENCE_BODY = b"Ordinary published reference in the pre-upgrade archive.\n"
 
 
 def configure_git_context():
@@ -267,10 +266,11 @@ def exercise(tmp, out, dsn, sql):
         artifact = uploaded["id"]
         old_content_path = f"{project}/artifacts/{artifact}/versions/1/content"
         assert hashlib.sha256(raw(api, "viewer", "GET", old_content_path)).hexdigest() == hashlib.sha256(OLD_BODY).hexdigest()
-        ref_project, ref_artifact, release, _ = setup_reference(api, tmp, REFERENCE_BODY)
+        _, reference_body = frozen_inputs()
+        ref_project, ref_artifact, release, _ = setup_reference(api, tmp, reference_body)
         typed = Client(api.base.replace("/v1/projects", "/v2/projects"), api.tokens)
         snapshot = must(typed, "editor", "POST", ref_project+"/fixed-context-snapshots", {
-            "contract_version": 2, "sources": [pin("artifact", ref_artifact, "reference", REFERENCE_BODY)],
+            "contract_version": 2, "sources": [pin("artifact", ref_artifact, "reference", reference_body)],
         }, 201)
         release_path = ref_project+f"/skill-releases/{release}"
         snapshot_path = ref_project+f"/fixed-context-snapshots/{snapshot['id']}"
