@@ -10,6 +10,7 @@ import (
 	"time"
 
 	"github.com/cyy081021/AEGIS/internal/agentcap"
+	"github.com/cyy081021/AEGIS/internal/agentconfig"
 	"github.com/cyy081021/AEGIS/internal/agentruntime"
 	"github.com/cyy081021/AEGIS/internal/platform"
 )
@@ -81,6 +82,8 @@ func (s Store) invoke(ctx context.Context, p pending) {
 	}
 	defer tx.Rollback()
 	var convState, state, provider, model, prompt, effective, expectedHash, capability string
+	var rawAssembly []byte
+	var assembly *agentconfig.Assembly
 	var capGen, modelGen, actorGen int64
 	var count int
 	var metered bool
@@ -109,7 +112,11 @@ func (s Store) invoke(ctx context.Context, p pending) {
 		}
 		return
 	}
-	if err = tx.QueryRowContext(ctx, `SELECT m.snapshot->'config'->>'capability' FROM coreb_manifests m JOIN coreb_conversations c ON(c.project_id,c.manifest_id)=(m.project_id,m.id) WHERE c.project_id=$1 AND c.id=$2`, p.project, p.conversation).Scan(&capability); err != nil {
+	if err = tx.QueryRowContext(ctx, `SELECT m.snapshot->'config'->>'capability',coalesce(m.snapshot->'assembly','null'::jsonb)
+		FROM coreb_manifests m JOIN coreb_conversations c ON(c.project_id,c.manifest_id)=(m.project_id,m.id) WHERE c.project_id=$1 AND c.id=$2`, p.project, p.conversation).Scan(&capability, &rawAssembly); err != nil {
+		return
+	}
+	if err = json.Unmarshal(rawAssembly, &assembly); err != nil {
 		return
 	}
 	modelNow, e := agentcap.GrantEpoch(ctx, tx, p.project, agentcap.ModelInvokeKey)
@@ -126,7 +133,11 @@ func (s Store) invoke(ctx context.Context, p pending) {
 	if historyErr != nil && !errors.Is(historyErr, platform.ErrForbidden) {
 		return
 	}
-	if historyErr != nil || errors.Is(e, platform.ErrForbidden) || errors.Is(capErr, platform.ErrForbidden) || actorErr != nil || modelNow != modelGen || capNow != capGen || actorNow != actorGen {
+	assemblyErr := agentconfig.CheckAssembly(ctx, tx, p.project, assembly)
+	if assemblyErr != nil && !errors.Is(assemblyErr, platform.ErrConflict) {
+		return
+	}
+	if assemblyErr != nil || historyErr != nil || errors.Is(e, platform.ErrForbidden) || errors.Is(capErr, platform.ErrForbidden) || actorErr != nil || modelNow != modelGen || capNow != capGen || actorNow != actorGen {
 		if _, err = tx.ExecContext(ctx, `UPDATE coreb_invocations SET state='revoked',finished_at=clock_timestamp() WHERE project_id=$1 AND id=$2 AND state='accepted'`, p.project, p.invocation); err == nil {
 			if err = platform.Audit(ctx, tx, p.project, "coreb.invocation.revoked", p.invocation); err == nil {
 				_ = tx.Commit()
@@ -246,7 +257,11 @@ func (s Store) invoke(ctx context.Context, p pending) {
 	if historyErr != nil && !errors.Is(historyErr, platform.ErrForbidden) {
 		return
 	}
-	if historyErr != nil || errors.Is(e, platform.ErrForbidden) || errors.Is(capErr, platform.ErrForbidden) || actorErr != nil || modelNow != modelGen || capNow != capGen || actorNow != actorGen {
+	assemblyErr = agentconfig.CheckAssembly(finishCtx, finish, p.project, assembly)
+	if assemblyErr != nil && !errors.Is(assemblyErr, platform.ErrConflict) {
+		return
+	}
+	if assemblyErr != nil || historyErr != nil || errors.Is(e, platform.ErrForbidden) || errors.Is(capErr, platform.ErrForbidden) || actorErr != nil || modelNow != modelGen || capNow != capGen || actorNow != actorGen {
 		if _, err = finish.ExecContext(finishCtx, `UPDATE coreb_invocations SET state='revoked',finished_at=clock_timestamp() WHERE project_id=$1 AND id=$2 AND state='running'`, p.project, p.invocation); err == nil {
 			if err = platform.Audit(finishCtx, finish, p.project, "coreb.invocation.revoked", p.invocation); err == nil {
 				_ = finish.Commit()

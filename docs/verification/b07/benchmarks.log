@@ -1,0 +1,47 @@
+goos: linux
+goarch: amd64
+pkg: github.com/cyy081021/AEGIS/internal/componentgraph
+cpu: Intel(R) Core(TM) i9-14900HX
+BenchmarkResolve/1-32  	  152821	      1135 ns/op	     176 B/op	       2 allocs/op
+BenchmarkResolve/1-32  	  158216	      1150 ns/op	     176 B/op	       2 allocs/op
+BenchmarkResolve/1-32  	  158238	      1132 ns/op	     176 B/op	       2 allocs/op
+BenchmarkResolve/1-32  	  157308	      1130 ns/op	     176 B/op	       2 allocs/op
+BenchmarkResolve/1-32  	  150547	      1121 ns/op	     176 B/op	       2 allocs/op
+BenchmarkResolve/8-32  	   20620	      8814 ns/op	    1923 B/op	       5 allocs/op
+BenchmarkResolve/8-32  	   20133	      9132 ns/op	    1923 B/op	       5 allocs/op
+BenchmarkResolve/8-32  	   20412	      8877 ns/op	    1923 B/op	       5 allocs/op
+BenchmarkResolve/8-32  	   20602	      9103 ns/op	    1923 B/op	       5 allocs/op
+BenchmarkResolve/8-32  	   20012	      8834 ns/op	    1923 B/op	       5 allocs/op
+BenchmarkResolve/32-32 	    3487	     48381 ns/op	   29039 B/op	      28 allocs/op
+BenchmarkResolve/32-32 	    3322	     49921 ns/op	   29040 B/op	      28 allocs/op
+BenchmarkResolve/32-32 	    3501	     50927 ns/op	   29040 B/op	      28 allocs/op
+BenchmarkResolve/32-32 	    3816	     50202 ns/op	   29039 B/op	      28 allocs/op
+BenchmarkResolve/32-32 	    3714	     48528 ns/op	   29040 B/op	      28 allocs/op
+BenchmarkResolve/64-32 	    1659	     98263 ns/op	   59933 B/op	      35 allocs/op
+BenchmarkResolve/64-32 	    1696	     98286 ns/op	   59933 B/op	      35 allocs/op
+BenchmarkResolve/64-32 	    1665	    101710 ns/op	   59935 B/op	      35 allocs/op
+BenchmarkResolve/64-32 	    1629	    103428 ns/op	   59936 B/op	      35 allocs/op
+BenchmarkResolve/64-32 	    1747	    137547 ns/op	   59939 B/op	      35 allocs/op
+PASS
+ok  	github.com/cyy081021/AEGIS/internal/componentgraph	4.323s
+goos: linux
+goarch: amd64
+pkg: github.com/cyy081021/AEGIS/internal/agentcap
+cpu: Intel(R) Core(TM) i9-14900HX
+BenchmarkVerifySkill/1024-32         	    3338	     55597 ns/op	  18.42 MB/s	    3765 B/op	       7 allocs/op
+BenchmarkVerifySkill/1024-32         	    3201	     54803 ns/op	  18.69 MB/s	    3761 B/op	       7 allocs/op
+BenchmarkVerifySkill/1024-32         	    3540	     53520 ns/op	  19.13 MB/s	    3763 B/op	       7 allocs/op
+BenchmarkVerifySkill/1024-32         	    3379	     53481 ns/op	  19.15 MB/s	    3764 B/op	       7 allocs/op
+BenchmarkVerifySkill/1024-32         	    3435	     53641 ns/op	  19.09 MB/s	    3764 B/op	       7 allocs/op
+BenchmarkVerifySkill/65536-32        	     616	    280478 ns/op	 233.66 MB/s	  198003 B/op	       7 allocs/op
+BenchmarkVerifySkill/65536-32        	     622	    280867 ns/op	 233.33 MB/s	  198014 B/op	       7 allocs/op
+BenchmarkVerifySkill/65536-32        	     616	    281524 ns/op	 232.79 MB/s	  198001 B/op	       7 allocs/op
+BenchmarkVerifySkill/65536-32        	     630	    280992 ns/op	 233.23 MB/s	  198027 B/op	       7 allocs/op
+BenchmarkVerifySkill/65536-32        	     634	    277646 ns/op	 236.04 MB/s	  198015 B/op	       7 allocs/op
+BenchmarkVerifySkill/1048576-32      	      49	   3618341 ns/op	 289.79 MB/s	 3156787 B/op	      16 allocs/op
+BenchmarkVerifySkill/1048576-32      	      48	   3593494 ns/op	 291.80 MB/s	 3156739 B/op	      16 allocs/op
+BenchmarkVerifySkill/1048576-32      	      46	   3609305 ns/op	 290.52 MB/s	 3156836 B/op	      17 allocs/op
+BenchmarkVerifySkill/1048576-32      	      43	   3616267 ns/op	 289.96 MB/s	 3156783 B/op	      16 allocs/op
+BenchmarkVerifySkill/1048576-32      	      49	   3623156 ns/op	 289.41 MB/s	 3156818 B/op	      17 allocs/op
+PASS
+ok  	github.com/cyy081021/AEGIS/internal/agentcap	3.095s

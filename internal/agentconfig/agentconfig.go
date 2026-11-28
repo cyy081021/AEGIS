@@ -23,34 +23,36 @@ type Selector struct {
 	Version int64  `json:"version,omitempty"`
 }
 type Snapshot struct {
-	System     string `json:"system"`
-	Data       string `json:"data"`
-	Provider   string `json:"provider"`
-	Model      string `json:"model"`
-	Capability string `json:"capability"`
-	Role       string `json:"role"`
-	Digest     string `json:"digest"`
-	Profile    string `json:"profile"`
-	Version    int64  `json:"version"`
-	Sources    []Ref  `json:"sources"`
-	Budget     int    `json:"budget"`
-	Config     Config `json:"config"`
+	System     string    `json:"system"`
+	Data       string    `json:"data"`
+	Provider   string    `json:"provider"`
+	Model      string    `json:"model"`
+	Capability string    `json:"capability"`
+	Role       string    `json:"role"`
+	Digest     string    `json:"digest"`
+	Profile    string    `json:"profile"`
+	Version    int64     `json:"version"`
+	Sources    []Ref     `json:"sources"`
+	Budget     int       `json:"budget"`
+	Config     Config    `json:"config"`
+	Assembly   *Assembly `json:"assembly,omitempty"`
 }
 
 type Config struct {
-	System     string                  `json:"system"`
-	Provider   string                  `json:"provider"`
-	Capability string                  `json:"capability"`
-	Role       string                  `json:"role"`
-	Domain     string                  `json:"domain"`
-	Goal       string                  `json:"goal"`
-	Model      string                  `json:"model"`
-	Template   string                  `json:"template"`
-	Context    string                  `json:"context"`
-	Budget     int                     `json:"budget"`
-	Workflow   string                  `json:"workflow"`
-	Parameters map[string]any          `json:"parameters,omitempty"`
-	Components map[string]ComponentRef `json:"components,omitempty"`
+	System          string                  `json:"system"`
+	Provider        string                  `json:"provider"`
+	Capability      string                  `json:"capability"`
+	Role            string                  `json:"role"`
+	Domain          string                  `json:"domain"`
+	Goal            string                  `json:"goal"`
+	Model           string                  `json:"model"`
+	Template        string                  `json:"template"`
+	Context         string                  `json:"context"`
+	Budget          int                     `json:"budget"`
+	Workflow        string                  `json:"workflow"`
+	Parameters      map[string]any          `json:"parameters,omitempty"`
+	Components      map[string]ComponentRef `json:"components,omitempty"`
+	AssemblyVersion int                     `json:"assembly_version,omitempty"`
 }
 type ComponentRef struct {
 	Key     string `json:"key"`
@@ -71,6 +73,11 @@ var builtin = map[string]Config{
 }
 
 func Build(ctx context.Context, tx *sql.Tx, p int64, selector Selector, refs []Ref) (Snapshot, error) {
+	return BuildPinned(ctx, tx, p, selector, refs, nil)
+}
+
+// BuildPinned preserves the dependency closure of a published manifest.
+func BuildPinned(ctx context.Context, tx *sql.Tx, p int64, selector Selector, refs []Ref, pins *Assembly) (Snapshot, error) {
 	if p <= 0 || tx == nil || len(refs) > 100 {
 		return Snapshot{}, platform.ErrInvalid
 	}
@@ -84,8 +91,12 @@ func Build(ctx context.Context, tx *sql.Tx, p int64, selector Selector, refs []R
 	if err != nil {
 		return Snapshot{}, err
 	}
-	if err = ResolveComponents(ctx, tx, p, &c); err != nil {
+	assembly, err := resolveConfig(ctx, tx, p, &c, pins)
+	if err != nil {
 		return Snapshot{}, err
+	}
+	if pins != nil && assembly.SHA256 != pins.SHA256 {
+		return Snapshot{}, platform.Reason(platform.ErrConflict, "manifest_assembly_mismatch")
 	}
 	if c.Budget < 1 || c.Budget > MaxBudget || !validProvider(c.Provider) || !validModel(c.Model) || !validCapability(c.Capability) {
 		return Snapshot{}, platform.ErrInvalid
@@ -105,20 +116,31 @@ func Build(ctx context.Context, tx *sql.Tx, p int64, selector Selector, refs []R
 		}
 		sources = append(sources, s)
 	}
-	return Compile(c, selector.Profile, version, refs, sources)
+	snap, err := Compile(c, selector.Profile, version, refs, sources)
+	snap.Assembly = assembly
+	return snap, err
 }
 
 var componentKinds = map[string]bool{"role": true, "domain": true, "goal": true, "model": true, "template": true, "context": true, "budget": true, "capability": true, "workflow": true, "parameters": true, "provider": true}
 
 func ResolveComponents(ctx context.Context, tx *sql.Tx, p int64, c *Config) error {
+	_, err := resolveConfig(ctx, tx, p, c, nil)
+	return err
+}
+
+func resolveLegacyComponents(ctx context.Context, tx *sql.Tx, p int64, c *Config) error {
 	for kind, ref := range c.Components {
 		if !componentKinds[kind] || ref.Key == "" || ref.Version <= 0 {
 			return platform.ErrInvalid
 		}
 		var raw []byte
-		err := tx.QueryRowContext(ctx, `SELECT value FROM agent_config_component_versions WHERE project_id=$1 AND kind=$2 AND component_key=$3 AND version=$4`, p, kind, ref.Key, ref.Version).Scan(&raw)
+		var governed bool
+		err := tx.QueryRowContext(ctx, `SELECT value,assembly_rules <> '{}'::jsonb FROM agent_config_component_versions WHERE project_id=$1 AND kind=$2 AND component_key=$3 AND version=$4`, p, kind, ref.Key, ref.Version).Scan(&raw, &governed)
 		if err != nil {
 			return platform.ErrInvalid
+		}
+		if governed {
+			return platform.Reason(platform.ErrConflict, "component_assembly_required")
 		}
 		if err = applyComponent(c, kind, raw); err != nil {
 			return platform.ErrInvalid
@@ -424,6 +446,9 @@ func Load(ctx context.Context, tx *sql.Tx, p int64, selector Selector) (Config, 
 	return load(ctx, tx, p, selector)
 }
 func Validate(c Config) error {
+	if c.AssemblyVersion < 0 || c.AssemblyVersion > 1 {
+		return platform.ErrInvalid
+	}
 	if strings.TrimSpace(c.System) == "" || strings.TrimSpace(c.Role) == "" || strings.TrimSpace(c.Domain) == "" || strings.TrimSpace(c.Goal) == "" || strings.TrimSpace(c.Template) == "" || strings.TrimSpace(c.Context) == "" || strings.TrimSpace(c.Workflow) == "" || c.Budget < 1 || c.Budget > MaxBudget || !validProvider(c.Provider) || !validModel(c.Model) || !validCapability(c.Capability) {
 		return platform.ErrInvalid
 	}

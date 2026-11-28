@@ -300,6 +300,11 @@ func PutGrant(ctx context.Context, tx *sql.Tx, project int64, actor, key string,
 	if !sameDefinition(stored, trusted) || !stored.Enabled {
 		return 0, ErrUnknown
 	}
+	if enabled {
+		if err := requireCurrentRuntimeRelease(ctx, tx, project, key); err != nil {
+			return 0, err
+		}
+	}
 	var generation int64
 	err = tx.QueryRowContext(ctx, `INSERT INTO agent_capability_grants(project_id,actor,capability_key,enabled,generation,changed_by)
  VALUES($1,$2,$3,$4,1,$5)
@@ -344,6 +349,9 @@ func GrantEpoch(ctx context.Context, tx *sql.Tx, project int64, key string) (int
 	}
 	if !stored.Enabled || !sameDefinition(stored, trusted) {
 		return 0, platform.ErrForbidden
+	}
+	if err := requireCurrentRuntimeRelease(ctx, tx, project, key); err != nil {
+		return 0, err
 	}
 	var epoch int64
 	err = tx.QueryRowContext(ctx, `SELECT g.generation FROM agent_capability_grants g

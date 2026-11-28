@@ -9,8 +9,14 @@ import {ProgressiveTurn, progressiveMode} from "./ProgressiveRead";
 type ID=number|string;
 type Profile={profile:string;version:number};
 type Material={id:ID;name:string};
-type Manifest={id:ID;version:number;digest:string;profile:string;contract_version?:number;
- effective?:{config?:{goal:string}};contracts?:{result_schema_ref?:{key:string;version:number}}};
+type ContractPin={key:string;version:number;sha256:string};
+type AssemblyComponent={kind:string;key:string;version:number;sha256:string;source:string};
+type Manifest={id:ID;version:number;digest:string;profile:string;contract_version?:number;capacity_sha256?:string;
+ effective?:{provider?:string;model?:string;system?:string;budget?:number;config?:{goal?:string;provider?:string;model?:string;system?:string;budget?:number};assembly?:{version:number;sha256:string;components:AssemblyComponent[]}};
+ contracts?:{result_schema_ref?:ContractPin;profile_ref?:ContractPin;policy_ref?:ContractPin;provider_protocol_ref?:ContractPin}};
+type AssemblyView={manifest:Manifest;reconstruction:string;configuration:string;reason?:string};
+
+const pinLabel=(pin?:ContractPin)=>pin?`${pin.key} v${pin.version}`:"未声明";
 
 const documentStatuses:Record<string,string>={complete:"完整回答",partial:"部分回答",insufficient_sources:"资料不足",conflicting_sources:"资料冲突"};
 const historyProfiles=new Set(["archive-draft","document-review","experiment-draft"]);
@@ -74,6 +80,9 @@ export function DocumentConversation({profiles,materials}:{profiles:Profile[];ma
  const [profile,setProfile]=useState("material-analysis");
  const [manifest,setManifest]=useState("");
  const [version,setVersion]=useState("1");
+ const selectedManifestID=data?.manifest_id??(!id && /^\d+$/.test(manifest)?manifest:"");
+ const selectedManifest=useRead<Manifest>(selectedManifestID?root+"/agent-manifests/"+selectedManifestID:null,"private");
+ const assembly=useRead<AssemblyView>(selectedManifestID?root+"/agent-manifests/"+selectedManifestID+"/assembly":null);
  const [content,setContent]=useState("");
  const [error,setError]=useState("");
  const [busy,setBusy]=useState(false);
@@ -81,8 +90,6 @@ export function DocumentConversation({profiles,materials}:{profiles:Profile[];ma
  const [history,setHistory]=useState<{conversation:string;scope:string;choice:HistoryChoice}|null>(null);
  const requestedProgressive=!id && createMode===progressiveMode;
  const progressive=data?.document_feedback?.mode===progressiveMode ? data.document_feedback : null;
- const selectedManifestID=data?.manifest_id ?? (requestedProgressive && /^\d+$/.test(manifest) ? manifest : "");
- const selectedManifest=useRead<Manifest>(selectedManifestID?root+"/agent-manifests/"+selectedManifestID:null,"private");
  const ready=requestedProgressive
   ? pin.data?.contract_version===2 && /^[1-9]\d*$/.test(catalogSnapshot) &&
     selectedManifest.data?.contracts?.result_schema_ref?.key==="document-feedback" &&
@@ -140,6 +147,22 @@ export function DocumentConversation({profiles,materials}:{profiles:Profile[];ma
     {selectedManifest.data && selectedManifest.data.contracts?.result_schema_ref?.key!=="document-feedback" &&
      <p role="alert">所选清单不支持 document-feedback。</p>}
    </>}
+   {selectedManifest.data && <details><summary>固定清单装配与就绪度</summary>
+    {assembly.error && <p role="alert" aria-live="polite">{assembly.error}</p>}
+    {assembly.loading && !assembly.data && <p role="status">正在检查固定清单装配…</p>}
+    {assembly.data && <><p><strong>重建：</strong>{assembly.data.reconstruction} · <strong>当前配置：</strong>{assembly.data.configuration}{assembly.data.reason?` · ${assembly.data.reason}`:""}</p>
+     <p className="muted">运行时另行检查当前成员授权和实际输入容量。</p>
+     <dl className="record-list"><dt>Profile</dt><dd>{assembly.data.manifest.effective?.config?.goal?`${assembly.data.manifest.profile} · ${assembly.data.manifest.effective.config.goal}`:assembly.data.manifest.profile}</dd>
+      <dt>Provider / 模型</dt><dd>{assembly.data.manifest.effective?.config?.provider??assembly.data.manifest.effective?.provider??"未记录"} / {assembly.data.manifest.effective?.config?.model??assembly.data.manifest.effective?.model??"未记录"}</dd>
+      <dt>固定提示词</dt><dd>{assembly.data.manifest.contracts?.profile_ref ? pinLabel(assembly.data.manifest.contracts.profile_ref) : assembly.data.manifest.effective?.system ? "已固定在清单快照" : "未记录"}</dd>
+      <dt>Policy / Provider 协议</dt><dd>{pinLabel(assembly.data.manifest.contracts?.policy_ref)} / {pinLabel(assembly.data.manifest.contracts?.provider_protocol_ref)}</dd>
+      <dt>结果契约</dt><dd>{pinLabel(assembly.data.manifest.contracts?.result_schema_ref)}</dd>
+      <dt>预算</dt><dd>{assembly.data.manifest.effective?.config?.budget??assembly.data.manifest.effective?.budget??"未记录"}</dd>
+      {assembly.data.manifest.capacity_sha256 && <><dt>部署计量摘要</dt><dd><code>{assembly.data.manifest.capacity_sha256}</code></dd></>}
+      <dt>装配摘要</dt><dd><code>{assembly.data.manifest.effective?.assembly?.sha256??assembly.data.manifest.digest}</code></dd></dl>
+      {assembly.data.manifest.effective?.assembly?.components?.length ? <div className="table-wrap"><table><thead><tr>{["组件", "版本", "来源", "SHA-256"].map(x=><th key={x}>{x}</th>)}</tr></thead><tbody>{assembly.data.manifest.effective.assembly.components.map(c=><tr key={`${c.kind}:${c.key}@${c.version}`}><th scope="row">{c.kind}:{c.key}</th><td>{c.version}</td><td>{c.source}</td><td><code>{c.sha256}</code></td></tr>)}</tbody></table></div>:<p className="muted">{assembly.data.manifest.effective?.assembly ? "该清单没有外部组件依赖。" : "该清单使用旧版装配格式，未记录固定组件列表。"}</p>}
+    </>}
+   </details>}
   </div>}
   {data && <div className="stack"><p>会话 #{data.id} · {invocationStatus(data.state)} · 清单 #{data.manifest_id} v{data.manifest_version}</p>
    {selectedManifest.data?.effective?.config?.goal && <p>当前任务 · {selectedManifest.data.effective.config.goal}</p>}

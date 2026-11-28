@@ -87,7 +87,7 @@ def exercise(tmp, dsn, sql):
     run([pg / "psql", "-XAt", "-v", "ON_ERROR_STOP=1", dsn, "-c", "DROP TABLE collision"])
     run([new, "migrate"], env=env)
     run([new, "init"], env=env)
-    check(sql("SELECT version FROM aegis_version"), "9")
+    check(sql("SELECT version FROM aegis_version"), "10")
     check(snapshot(sql), before)
     revisions = json.loads(sql("SELECT json_agg(json_build_object('id',id,'revision',revision) ORDER BY id) FROM jobs"))
     check(revisions, [{"id": int(blocked), "revision": 1}, {"id": int(queued), "revision": 0}])
@@ -121,7 +121,7 @@ def exercise(tmp, dsn, sql):
 
     sql("ALTER TABLE finding_reviews DISABLE TRIGGER retain_review")
     refused = subprocess.run([new, "serve"], env=env, text=True, capture_output=True, timeout=8)
-    if refused.returncode == 0 or "schema version 9 is incomplete" not in refused.stderr:
+    if refused.returncode == 0 or "schema version 10 is incomplete" not in refused.stderr:
         raise AssertionError(("disabled review history guard", refused.stderr))
     print("PASS service refuses v9 with disabled review history guard")
 
