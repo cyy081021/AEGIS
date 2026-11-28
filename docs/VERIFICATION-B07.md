@@ -14,7 +14,7 @@
 | 历史短回归脚本对齐当前 schema | `7346b5c67365cf2e62bfcd55f2b1abccab08a34b` |
 | Agent Console 固定版本展示 | `d1c42beee99cb6824ef293a2a7955caf1b1172b5` |
 
-A09 工作树在核查时为 `08967e9a4ea21a06ab4056699779022e65abcde2`。试合并生成临时树，双方都涉及 `internal/coreb/bindings.go`。B07 固定装配和检查入口与 A09 的分段读取内容交付分开。试合并通过四个 Go 包的定向测试。A09 联合运行验收留待该线与本提交正式整合。原两线、A09 及 main 的引用保留。[A09 试合并编译](verification/b07/a09-combined-check.log) · [公共契约与接口归属](core/COMPONENT_TRUST_B07.md)
+A09 编译核查使用 `08967e9a4ea21a06ab4056699779022e65abcde2` 试合并树，四个 Go 包定向测试通过。封存时 A09 已更新到验收提交 `2330770de060a4c2f13ac6d530e1dba2c3676471`。将 B07 证据属性移至独立段落后，最新试合并无冲突，Go 源码和依赖文件与已测试的试合并树一致。双方共享 `internal/coreb/bindings.go`。B07 固定装配与准入，A09 负责分段读取与资料交付。联合运行验收留待正式整合。[A09 最终交接](verification/b07/a09-final-handoff.txt) · [A09 试合并编译](verification/b07/a09-combined-check.log) · [公共契约与接口归属](core/COMPONENT_TRUST_B07.md)
 
 ## 条款与结果
 
