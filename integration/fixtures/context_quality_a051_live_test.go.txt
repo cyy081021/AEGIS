@@ -1,0 +1,132 @@
+package agentruntime
+
+import (
+	"bytes"
+	"context"
+	"encoding/json"
+	"errors"
+	"os"
+	"path/filepath"
+	"testing"
+	"time"
+)
+
+// The two display-only requests are pinned to the approved preflight. This
+// diagnostic calls only the production Provider, outside the action runtime.
+func TestA051ApprovedCompactPair(t *testing.T) {
+	if os.Getenv("AEGIS_A051_LIVE") != "approved-two-compact" {
+		t.Fatal("explicit approval required")
+	}
+	dir, key := os.Getenv("AEGIS_A051_LIVE_DIR"), os.Getenv("OPENAI_API_KEY")
+	if dir == "" || !safeCredential.MatchString(key) {
+		t.Fatal("missing diagnostic directory or credential")
+	}
+	raw, err := os.ReadFile(filepath.Join(dir, "preflight.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	var plan struct {
+		Pairs []struct {
+			Case     string
+			Pin      ContractPin       `json:"result_contract"`
+			Capacity string            `json:"provider_capacity_contract_sha256"`
+			Evidence []json.RawMessage `json:"current_evidence"`
+			Compact  struct {
+				Body   string `json:"request_body_utf8"`
+				SHA256 string `json:"request_sha256"`
+			}
+		}
+	}
+	if err = json.Unmarshal(raw, &plan); err != nil || len(plan.Pairs) != 2 {
+		t.Fatalf("invalid frozen plan: %v", err)
+	}
+	pins := map[string]string{
+		"exporter-observation":           "b314009c3fa18027b2c905a169ec88b81d479c33db19e410b1d7e49fc5ac329d",
+		"counter-variant-observation-v3": "c399a7b7b01161f8c032ae9e5681015c0fd05869f500355032e81ee7daf66f61",
+	}
+	ps := Providers{}
+	if err = ConfigureCloud(ps, filepath.Join(dir, "deployment.json"), os.Getenv); err != nil || !CloudReady(ps["openai"]) {
+		t.Fatalf("frozen cloud deployment unavailable: %v", err)
+	}
+	dep, ok := CloudInfo(ps["openai"])
+	if !ok || dep.Provider != "openai" || dep.Endpoint != "https://api.openai.com/v1/chat/completions" ||
+		dep.Model != "gpt-6.2-sol" || dep.Reasoning != "high" || dep.MaxOutput != 700 || dep.MaxInputBytes != 32768 {
+		t.Fatal("deployment differs from approved pair")
+	}
+	provider := ps["openai"].(ContractProvider)
+	requests := make([][]byte, len(plan.Pairs))
+	for i, p := range plan.Pairs {
+		expected := pins[p.Case]
+		delete(pins, p.Case)
+		if expected == "" || expected != p.Compact.SHA256 || expected != hash([]byte(p.Compact.Body)) ||
+			p.Capacity != dep.Digest() {
+			t.Fatal("unapproved request or deployment digest")
+		}
+		var payload struct{ Messages json.RawMessage }
+		if err = json.Unmarshal([]byte(p.Compact.Body), &payload); err != nil {
+			t.Fatal(err)
+		}
+		if _, err = dep.Check(context.Background(), payload.Messages); err != nil {
+			t.Fatal("frozen input fails capacity preflight")
+		}
+		requests[i], err = provider.PrepareContract(payload.Messages, p.Pin, 700, int64(i+1), len(p.Evidence))
+		if err != nil || !bytes.Equal(requests[i], []byte(p.Compact.Body)) {
+			t.Fatal("production serialization changed the approved bytes")
+		}
+	}
+	for i, p := range plan.Pairs {
+		attempt := filepath.Join(dir, "attempt-"+p.Case+".lock")
+		lock, err := os.OpenFile(attempt, os.O_CREATE|os.O_EXCL|os.O_WRONLY, 0600)
+		if err != nil {
+			t.Fatal("attempt already reserved or unavailable; no retry")
+		}
+		started := time.Now().UTC()
+		if _, err = lock.WriteString(started.Format(time.RFC3339Nano) + " " + p.Compact.SHA256 + "\n"); err != nil {
+			_ = lock.Close()
+			t.Fatal(err)
+		}
+		if err = lock.Close(); err != nil {
+			t.Fatal(err)
+		}
+		ctx, cancel := context.WithTimeout(context.Background(), 80*time.Second)
+		reply, err := provider.Exchange(ctx, int64(i+1), requests[i], p.Pin, len(p.Evidence), MaxResponseBytes)
+		cancel()
+		class := "succeeded"
+		switch {
+		case errors.Is(err, errProviderInputRejected):
+			class = "input_rejected"
+		case reply.Cloud != nil && reply.Cloud.Stage == "receipt_unknown":
+			class = "unknown"
+		case errors.Is(err, errRefused):
+			class = "refused"
+		case errors.Is(err, errOutput):
+			class = "invalid_output"
+		case err != nil:
+			class = "provider_error"
+		}
+		record := map[string]any{
+			"case": p.Case, "mode": "sealed_input_provider_diagnostic", "classification": class,
+			"started_utc": started.Format(time.RFC3339Nano), "elapsed_seconds": time.Since(started).Seconds(),
+			"result_contract": p.Pin, "request_sha256": hash(requests[i]), "request_body_utf8": string(requests[i]),
+			"response_sha256": hash(reply.Envelope), "provider_response_utf8": string(reply.Envelope),
+			"receipt": reply.Cloud, "transport_receipt": reply.Receipt, "model_finish": reply.ModelFinish,
+			"tool_dispatches": 0,
+		}
+		encoded, err := json.MarshalIndent(record, "", "  ")
+		if err != nil || bytes.Contains(encoded, []byte(key)) {
+			t.Fatal("could not archive a non-secret receipt")
+		}
+		if err = os.WriteFile(filepath.Join(dir, "live-"+p.Case+".json"), append(encoded, '\n'), 0600); err != nil {
+			t.Fatal(err)
+		}
+		status, stage := 0, "unknown"
+		if reply.Cloud != nil {
+			status, stage = reply.Cloud.HTTPStatus, reply.Cloud.Stage
+		}
+		t.Logf("%s: %s HTTP %d, receipt=%s", p.Case, class, status, stage)
+		if status == 401 || status == 403 || status == 429 || status == 0 {
+			t.Log("remaining request withheld after a shared connection, access or quota failure")
+			break
+		}
+	}
+}
