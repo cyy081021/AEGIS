@@ -12,9 +12,11 @@ from core_c1_joint import pin, recording_relay
 from core_c1_tokenizer import write_contract
 from core_c3_flash import persist
 from http_fixture import Client, must
-from provider_runtime_b01 import DEPLOYMENTS, FIXTURE_KEY, cloud_fixture, sha
-from research_product_b053 import prepare_local_controls, verify_research_pause
+from provider_budget_b052 import publish
+from provider_runtime_b01 import DEPLOYMENTS, FIXTURE_KEY, cloud_fixture, seed as provider_seed, sha, start, wait
+from research_product_b053 import execute_control, final_fixture, prepare_local_controls, verify_research_pause
 from runtime_v030 import raw
+from stderr_fixture_b052 import INPUT
 from workbench_browser_v06 import exercise
 
 
@@ -75,22 +77,26 @@ def main(args):
     deployment=dict(DEPLOYMENTS["openai"],max_input_bytes=32768,provider_max_generation_tokens=2048)
 
     def reply(_body,wire,mode):
-        assert mode=="research-pause"
-        draft={"schema_version":1,"judgment":"pending","hypothesis":"Bounded frequency check.","observations":[],
-               "conditions":[],"unresolved":["No boundary receipt."],
-               "recommendation":{"action":"request_evidence","rationale":rationale,"source_indices":[1]}}
+        if mode=="research-pause":
+            draft={"schema_version":1,"judgment":"pending","hypothesis":"Bounded frequency check.","observations":[],
+                   "conditions":[],"unresolved":["No boundary receipt."],
+                   "recommendation":{"action":"request_evidence","rationale":rationale,"source_indices":[1]}}
+        else:
+            assert mode=="browser-receipt"
+            draft=final_fixture(True)
         return {"model":wire["model"],"choices":[{"finish_reason":"stop","message":{"content":json.dumps(draft)}}],
                 "usage":{"prompt_tokens":100,"completion_tokens":40,"completion_tokens_details":{"reasoning_tokens":12}}}
 
     with TemporaryDirectory(prefix="aegis-b06-browser-",dir="/tmp") as folder:
         tmp=Path(folder)
         env={}
-        programs=prepare_local_controls(tmp,env,False)
+        programs=prepare_local_controls(tmp,env,True)
         config=tmp/"cloud.json"
         persist(config,{"version":1,"providers":[deployment]})
         with local_server(args.server.resolve(),args.model.resolve()) as native, \
                 recording_relay(native,synthetic_reply) as (endpoint,frames,gate,_), \
-                cloud_fixture(tmp,reply,request_mode=lambda _:"research-pause") as (proxy,cert,cloud_frames,_):
+                cloud_fixture(tmp,reply,request_mode=lambda message: "browser-receipt" if "control browser-receipt." in message
+                              else "research-pause") as (proxy,cert,cloud_frames,_):
             gate["mode"]="fixture"
             capacity=write_contract(tmp/"capacity.json",endpoint,args.server,args.model)
             env.update(AEGIS_MODEL_ENDPOINT=endpoint,AEGIS_MODEL_ID="aegis-synthetic",AEGIS_MODEL_CAPACITY_FILE=str(capacity),
@@ -102,9 +108,22 @@ def main(args):
                 pause=verify_research_pause(api,programs["b-counter"],deployment,rationale)
                 data.update(research_project=pause["run"]["project_id"],research_run=pause["run"]["id"],
                             research_invocation=pause["invocation"]["id"])
+                project,_,_=provider_seed(api,"openai","The fixed browser counter receipt.","counter-comparison")
+                base=must(api,"owner","GET",project+"/agent-configs/provider-test")["config"]
+                manifest=publish(api,project,"browser-receipt-v3",base,deployment["protocol"])
+                fixture={"mode":"explicit fixed local operator test, no model action"}
+                snapshot=execute_control(api,project,"b-counter",programs["b-counter"],INPUT,fixture,lambda:None)
+                turn,_=start(api,project,manifest,snapshot,"browser-receipt")
+                record=wait(api,project,turn)
+                assert record["state"]=="succeeded"
+                fixture["invocation"]=record
+                data.update(receipt_project=project[1:],receipt_invocation=record["id"],
+                            receipt_execution=fixture["execution_id"],receipt_observation=fixture["observation"]["id"],
+                            receipt_stderr=fixture["stderr_utf8"])
+                persist(args.out/"browser-fixture-execution.json",fixture)
 
             exercise(args.out,args.windows_browser,extra_script="e2e/product-b06.mjs",after_seed=seed,service_env=env)
-            assert len(frames)==4 and len(cloud_frames)==1, (len(frames),len(cloud_frames))
+            assert len(frames)==4 and len(cloud_frames)==2, (len(frames),len(cloud_frames))
             persist(args.out/"browser-transport.json",{"local_provider_requests":len(frames),"tls_fixture_requests":len(cloud_frames),"vendor_calls":0})
 
 

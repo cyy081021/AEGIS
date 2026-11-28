@@ -112,8 +112,23 @@ try {
   await route(editor,"executions",{project:f.research_project,researchRun:f.research_run});
   await button(editor,"查看能力状态与授权").click();
   await editor.getByText("openai / gpt-6.2-sol",{exact:true}).waitFor();
+  await route(editor,"context",{project:f.receipt_project,invocation:f.receipt_invocation});
+  await editor.getByText("当前任务来源（5）",{exact:true}).click();
+  await button(editor,`执行 #${f.receipt_execution} · stderr[0]`).click();
+  await editor.getByRole("heading",{name:`研究执行收据 #${f.receipt_execution}`}).waitFor();
+  const stderr=editor.getByRole("listitem").filter({hasText:/stderr\[0\].*52 字节/});
+  const artifactURL=await stderr.getByRole("link",{name:"下载固定原件"}).getAttribute("href");
+  const original=await editor.request.get(f.origin+artifactURL);
+  assert.equal(original.status(),200);
+  assert.equal(await original.text(),f.receipt_stderr);
+  const link=button(section(editor,"执行观察出处"),`Observation #${f.receipt_observation} v1`);
+  await link.waitFor();
+  await capture(editor,"research-execution-provenance.png");
+  await link.click();
+  await editor.waitForURL(url=>url.hash.includes(`#/exploration?project=${f.receipt_project}&id=${f.receipt_observation}`));
   assert.deepEqual(errors,[]);
   console.log("PASS fixed research needs-evidence state, raw action review, accepted draft, capacity, fixture usage and capability link");
+  console.log("PASS Invocation-to-Execution-to-Observation links, with exact downloaded stderr bytes");
 } catch (error) {
   if (currentPage) {
     await capture(currentPage,"b06-browser-failure.png").catch(()=>{});
