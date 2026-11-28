@@ -1,0 +1,65 @@
+# AUD-015 · A 线最终组合复核回执
+
+**结论：接受已有隔离证据覆盖的固定来源、出站字节、代次和已保存历史。补读混合目录尚欠验，V08 的签名 DB／Blob 实体包也未取得独立复算。** 当前结果发布与回执事务设计仍待审。此回执不授予正式读写或部署准入。
+
+复核以受测应用 `5acc83cfbbf1179c0716a77d5c10482cf9b43021` 和 B12 归档 `08ff890ceaaf81cb588247dfe0e70bd6ee840c1e` 为准。受测应用是归档祖先，两点之间 `cmd`、`internal`、`frontend/src`、`ops` 无差异。B12 工作树核查时干净。按 AUD-015 B12 `6、Track-C `13 核对既有证据，另确认 `signed-result-use@1` 后续接缝。只读源码和原件，未运行隔离试验、模型、迁移或 A10。[B12 验收汇总](../outputs/AEGIS-B12-Signed-Reference/docs/VERIFICATION-B12-AUD012.md) · [受测身份与构建区别](../outputs/AEGIS-B12-Signed-Reference/docs/verification/b12/aud012-signed-03/source.json)
+
+## 十项回执
+
+| B12 `6 项目 | 复核结论及实际证据 |
+| --- | --- |
+| 1. 签名发布与固定身份 | 主正例项目 1、发布 1、版本 `1.0.0`、revision 1、Artifact 2 v1、快照 2，grant 与原件及片段身份可在接纳和已恢复账本逐项核对。离线独立验签使用另一个已封存的撤回对照，项目 4、发布 4、Artifact 8 v1；该包完整包含公钥、Ed25519 签名、原文及声明。其报告 revision 2，而被拒接纳仍固定 revision 1。两个对照正文摘要一致，各自发布身份仍独立。主正例归档未提供发布 1 的独立签名信封，主链签名接受依据受测服务及账本。 |
+| 2. 首批适用范围 | `fixed_v2.go` 强制 `artifact / explicit / original_excerpt`、必要片段、严格嵌套字段及规范发布 ID；`fixed_v2_read.go` 核对权威发布、原件及 UTF-8 片段。普通构建负例为 `signed_reference_disabled`，新增请求为零。签名专用清单和签名快照双边配对，独立 grant 缺失拒绝。Workflow v3/v4 归档确认阶段性拒绝、零新增写入和请求，以及同 Artifact 普通成功。 |
+| 3. 普通 JSON、摘要、历史与幂等 | 已独立复算 `fixed-source@2` 的普通及签名摘要。普通快照 1 没有两个新增签名字段，和旧进程读回的完整普通 JSON 相等；原件及片段相同，签名快照 2 身份不同。归档记录同输入复用 ID。历史报告保留 v1–v4 合法普通数据；本批没有单独封存完整的旧普通 C.2 摘要配对，不能将快照相等外推为全部历史接口已复验。 |
+| 4. 正文、实际请求、私有账本 | 复算 [0,259) UTF-8 正文、片段及原件摘要，v12/v13 两库 `accepted` 账本和记录代次相等。新版成功调用续用相同输入，实收 JSON 消息与私有账本相等。6 份本机接收端记录的完整请求逐字节相等，并匹配普通对照出站摘要。其相同字节不能用来合并签名身份。 |
+| 5. 历史装配与合法读取 | `history-negative.json` 保存尝试新建签名摘要的 409 `signed_reference_history_unsupported` 及合法原调用账本保持。撤回对照的历史发布仍可以审阅，普通独立分析成功。`buildHistory`、追加和工作视图重建分别有阶段性保护。撤回后 `GET fixed-context-snapshots` 走当前信任校验，历史 Invocation 和历史发布各有自己的读取路径。 |
+| 6. 补读和不支持来源 | **目录元数据有源码支持的缺口，确认正文有后续绑定围栏。** 普通初始快照的 `bindTurn` 与独立目录验证分开。目录可进入普通反馈候选处理，渐进模式可投影签名引用元数据，覆盖匹配也未区分发布身份。确认正文保留签名身份，经过二次冻结和后续 Manifest 匹配。两者均无该组合的实际实收证据，详见补充核对。 |
+| 7. 缓存与派生身份 | 现有 `historyWalk` 和 `buildHistory` 固定对象复用局限于当前事务；工作视图别名按完整已解析来源比较。浏览器私有读取缓存绑定主体、项目、角色和私有访问代次。新契约实施时，仅对实际受影响的派生或再使用入口复验当前资格。现有同字节实收证明不能以正文、输入摘要或完整 HTTP 请求摘要作为签名身份。 |
+| 8. 私有账本权限 | 私有 Invocation 由项目角色、会话主体、现成员代次及历史依赖共同约束；范围输出和消息列表使用相应守卫。测试驱动断言同项目其他 Viewer 的 Invocation GET 为 404，不过该响应体未单独封存。`grant-renewal.json` 另保存 Viewer 公开事件／审计投影。没有把主体、跨项目和所有私有输出组合解释为本批逐路实测。 |
+| 9. 配对恢复及代次 | **接受 V08 的执行记录，实体仍未独立核验。** 驱动对新库／新 Blob 目录的固定快照、`succeeded` 与 `unknown` 原账本执行逐项相等断言，封存摘要记录两次精确读回、零新增发送。主成功记录中独立 grant 代次为 1；另有撤销再授予后旧 1 零发送、新 3 一次实收。`paired-restore.json` 未保存恢复后的完整账本或当期 grant 行，不能单凭此件独立逐字节重验。签名调用专用的 `manifest.json`、`db.dump` 和 Blob 实体未在受检签名证据目录和本机临时夹具目录找到。普通迁移实体包属于另一组。 |
+| 10. 既有消费者与派生清单 | 已按下表核对真实入口及职责。S01–S04 的新接口及消费效果尚未落地；涉及这些调用点的变更应定向补验，不据已有实现推定新发布语义已通过。 |
+
+[authority](../outputs/AEGIS-B12-Signed-Reference/docs/verification/b12/aud012-signed-03/v13/authority.json) · [accepted](../outputs/AEGIS-B12-Signed-Reference/docs/verification/b12/aud012-signed-03/v13/accepted.json) · [新版恢复](../outputs/AEGIS-B12-Signed-Reference/docs/verification/b12/aud012-signed-03/v13/new-recovery.json) · [代次更换](../outputs/AEGIS-B12-Signed-Reference/docs/verification/b12/aud012-signed-03/v13/grant-renewal.json) · [历史拒绝](../outputs/AEGIS-B12-Signed-Reference/docs/verification/b12/aud012-signed-03/v13/history-negative.json) · [撤回对照](../outputs/AEGIS-B12-Signed-Reference/docs/verification/b12/aud012-signed-03/v13/withdrawal.json) · [V08 恢复记录](../outputs/AEGIS-B12-Signed-Reference/docs/verification/b12/aud012-signed-03/v13/paired-restore.json) · [Workflow 对照](../outputs/AEGIS-B12-Signed-Reference/docs/verification/b12/aud012-workflow-01/workflow-signed.json)
+
+### 第 6 项补充核对
+
+按 Track-C 供稿 `20ed52f4cb0fbb355fd565bb17f29341f793073b`，对受测 `5acc83cf` 的以下两条路径分别判断。
+
+| 边界 | 源码判断 | 需补验的证据 |
+| --- | --- | --- |
+| 目录元数据和覆盖状态 | `Create` 先用 `bindTurn` 校验初始快照，随后由 `beginFeedback / loadFeedbackCatalog` 独立加载目录。目录仍受 `LoadFixed` 的主体和当前授权校验，但本入口允许 Artifact，且未查到独立的签名来源排除。普通反馈投影可带标题、类型、版本及句柄。`confirmed-ranges@1` 的 `progressiveCandidates` 另把 `FixedSourceV2` 放入候选，包含固定签名引用及范围，候选本身没有 `ResolvedFixedSource.Content` 原件正文。其匹配键未包含发布身份，属于普通片段被误计入签名候选覆盖的风险。 | 验证普通初始快照加已授权的签名目录在候选投影前按阶段范围拒绝。旧反馈和明确确认模式分开测，覆盖同 Artifact 普通与签名身份、无新 Invocation／出站请求及普通目录成功对照。 |
+| 确认正文与二次绑定 | `approvedFeedbackSource` 在既有结构上截取原文、更新范围及片段摘要。`confirmFeedbackRanges` 保留 `FixedSourceV2` 中的签名引用，经二次 `FreezeV2` 后由 `Append` 调用 `bindTurn`。即使二次冻结成功，普通 Manifest 与签名材料组合仍受 `signed_reference_manifest_mismatch` 围栏，失败时追加事务回滚。旧反馈选入正文也沿复制固定来源、冻结和绑定。这个后续围栏不覆盖首轮的独立目录投影。 | 对已存在或隔离注入的历史候选，核对拒绝点、无持久追加、无签名正文送达及普通确认／范围处理保持原行为。 |
+
+两项是独立的源码判断。现有原件未实测该组合，未取得成功越权、越权正文或目录实际送达证据。本次只更新书面回执。[Track-C 供稿](../outputs/AEGIS-Track-C-AUD012/docs/core/TRACK_C_AUD015_SIGNED_RESULT_USE.md) · [目录校验](../outputs/AEGIS-B12-Signed-Reference/internal/coreb/document_feedback.go#L108) · [候选投影](../outputs/AEGIS-B12-Signed-Reference/internal/coreb/progressive_read.go#L61) · [范围保留](../outputs/AEGIS-B12-Signed-Reference/internal/coreb/progressive_read.go#L117) · [二次冻结](../outputs/AEGIS-B12-Signed-Reference/internal/coreb/progressive_read.go#L189) · [后续绑定](../outputs/AEGIS-B12-Signed-Reference/internal/coreb/store.go#L645) · [Manifest 围栏](../outputs/AEGIS-B12-Signed-Reference/internal/coreb/bindings.go#L74)
+
+## 实际入口及变更后的复验责任
+
+| 入口 | 当前身份、授权与资格责任 | 适用状态 |
+| --- | --- | --- |
+| 固定快照 POST v2、GET v1/v2，`FreezeV2 / LoadFixed / CheckSignedReferencesCurrent` | 私有快照归属主体、项目与成员代次；固定成员记录精确 Artifact 和发布。Context 读入时核对原件、发布、信任及消费 grant；B12 持有签名声明真值。 | 隔离实证。普通读取独立。 |
+| 直接会话 `Create / bindTurn / verifySignedInputs` | `source_refs` 保存 release、key 及独立代次；Core-B 按现有权限和清单检查接纳与派发，B12 提供信任判断。普通和签名消息可同字节，线上的请求 SHA 仅是发送证据。 | 隔离实证。首次本机直接分析范围。 |
+| `GET /invocations/{id}`、`/output`、会话 `/messages` 与工作台 Inspector | Core-B 账本与 HTTP 守卫负责对合法主体回读原始证据，浏览器私有缓存按主体、项目、角色与代次隔离。签名信任变化与原访问权限分别核对。 | 既有读取；新发布字段、私有回执与公开游标待定向复验。 |
+| C.2 `/history-summaries`、`history_grants`、A06 `/handoff`、A08 `/catalog`、A07 历史来源选择 | `verifyHistorySummaryTx / buildHistory` 重验祖先与固定来源，A07 还保留历史 Invocation、原引用和范围。`historyWalk` 的已验证前缀、固定快照及引用归属当前事务。Context 和 Core-B 在真正装配输入时检查资格。 | 已有普通路径。签名生成摘要拒绝实证；签名跨会话装配暂不支持。只读历史回执保留。 |
+| A01/A05 `projectWorkingHistory` 与 `verifyWorkingHistoryParents` | 来源别名依据完整已解析身份和相应引用。派发前从权威快照重新核验父链。别名以 `ResolvedFixedSource` 为键，Invocation 独立消费代次仍由授权围栏处理。 | 签名父链有拒绝分支。未来如允许派生，须证明当前资格及完整发布身份参与比对。 |
+| 旧 `document-feedback/advance` 和 A09 `confirm_read` | `loadFeedbackCatalog`、`keySource`、`progressiveCandidates` 与范围确认拼接，使用既有授权快照。Context／Core-B 应在目录转换与重新绑定处保持来源身份。 | 混合目录是本轮源码发现的缺口与待验项，详见第 6 项。 |
+| `context-selections`、`semantic-searches` 及普通抽取 | 现有独立 Material/Artifact 通过普通来源权限和固定版本读取；检索索引、摘要和候选排名不提供签名消费资格。B12 冻结约束限制签名选择为显式 Artifact。 | 既有普通路径。未发现已接入的签名选择或签名输出结果缓存。 |
+| Workflow v3/v4 固定上下文／typed analysis／archive step | `loadWorkflowSnapshot`、`AdmitTypedAnalysis` 认定输入类型，`verifyAnalysisResult / archiveTypedResult` 按 Run／Attempt／ResultRef 接纳后继归档。Track-C 持有权威状态，B12 提供签名身份。 | 现阶段明确拒绝签名来源，普通同原件有成功实证。若发布接口触及现有归档，只对这个入口复验。 |
+
+[固定来源验证](../outputs/AEGIS-B12-Signed-Reference/internal/contextmanager/signed_reference.go#L49) · [账本归属及显示](../outputs/AEGIS-B12-Signed-Reference/internal/server/core_b_ledger.go#L165) · [输出授权](../outputs/AEGIS-B12-Signed-Reference/internal/server/lifecycle_outputs.go#L100) · [事务内缓存](../outputs/AEGIS-B12-Signed-Reference/internal/coreb/history.go#L197) · [历史目录与交接入口](../outputs/AEGIS-B12-Signed-Reference/internal/server/history_reuse.go#L9) · [补读目录与候选](../outputs/AEGIS-B12-Signed-Reference/internal/coreb/document_feedback.go#L100) · [渐进身份键](../outputs/AEGIS-B12-Signed-Reference/internal/coreb/progressive_read.go#L50) · [浏览器私有缓存](../outputs/AEGIS-B12-Signed-Reference/frontend/src/shared.tsx#L41)
+
+## 新发布契约的待复验项
+
+- **S01 发布表达。** A 线支持单独的版本化发布判定。已取得响应后的未发布必须与 V05 派发前 `input_rejected` 分开。现有 `coreb.invocation.signed_reference_*` 审计投影同样会归入派发前拒绝，派发后判定必须另行核对动作及公开投影。复验私有账本、Inspector／Agent Console、现有公开游标与报告字段；不靠时间戳推断、不把全部历史成功重新标记。正式终态、字段和迁移由评审决定。
+- **S02 原始回执。** 支持先独立提交原始回执，再原子提交发布决定、适用的结构校验和审计。独立提交后恢复只处理已保存回执，按 Invocation／回执摘要幂等，零重发。当响应已到而回执还未提交，现有 `unknown` 仍须按真实证据解释。测试覆盖回执提交前崩溃、已存回执待发布、发布审计失败、迟到／重复、配对备份与安全读回。
+- **S03 三个资格时点。** 保留先前合法发布及历史访问事实。用真实撤回／密钥撤销／到期及 grant 换代竞争分别核对派发、发布和未来实际消费。后继检查适用被明确标记的签名来源及真实派生用途，普通 Artifact 的独立读取沿原契约。
+- **S04 影响面。** 按上表补验旧摘要及合法历史审计、A07 原文再装配、A09 混合目录、共享工作视图、实际归档结果消费者和私有／公开投影。确保已保存响应在未经正式发布时不会进入新的模型上下文或被现有消费者视为已发布。现有场景之外暂不扩大 Workflow、缓存、签名消费权限或长期记忆。
+
+与 B12 写作中的候选同意独立发布判定和先存回执的方向。A 线补充的两处具体边界是保留 A09 混合目录负例，以及证明源身份相同与授权代次相同各有依据。此轮未验收候选实现。[送审候选](../outputs/AEGIS-B12-Signed-Reference/docs/core/SIGNED_RESULT_USE_AUD015.md) · [现有公开审计投影](../outputs/AEGIS-B12-Signed-Reference/internal/platform/access.go#L60)
+
+## 独立复算与阻塞
+
+- 逐文件复算归档 `SHA256SUMS` 中的 `aud012-signed-03`，**18/18** 一致。用现有本地 Python／Ed25519 按仓库签名域及声明顺序复核撤回对照。重新编码普通／签名固定快照、匹配原件和字节范围、重算有效消息及六份原始 HTTP 请求摘要。主样例有效消息 SHA-256 为 `20e8b9f41755c21e57448df443246cba24137199f180b3277cc9ab2e78d9b96d`，请求 SHA-256 为 `454d4139d61eb27dc437e1de82489e31b1a822f227d1aa45e22a94d4a01d3de8`。
+- 精确旧二进制在单独的 v12 兼容夹具中看到实际签名 `accepted`，产生 `unsupported_result_contract`，零发送。v13 恢复用独立记录完成一次合法请求，旧拒绝未重置。另有传输层接收记录与 `unknown`；`unknown` 账本无持久 `raw_result`，重启零重派。
+- V08 实体缺件具体为签名运行专用的 `manifest.json`、`db.dump` 和 Blob 原件。以 `integration/b12_signed_dispatch.py` 的 `TemporaryDirectory` 及 `pair` 路径确认其默认不随报告保留。若 B12 找到对应实体，按原件核对。现有普通备份、短恢复记录和发布历史对照均不替代签名运行实体。
+
+[旧进程零发送证据](../outputs/AEGIS-B12-Signed-Reference/docs/verification/b12/aud012-signed-03/v12/legacy-recovery.json) · [六份接收端原始记录](../outputs/AEGIS-B12-Signed-Reference/docs/verification/b12/aud012-signed-03/receipts.json) · [配对恢复等值断言和临时目录](../outputs/AEGIS-B12-Signed-Reference/integration/b12_signed_dispatch.py#L325)
