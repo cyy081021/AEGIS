@@ -14,7 +14,7 @@ const contextGateKind = "human.confirm_inputs@1"
 const contextBindingPort = "context_binding"
 
 func isReviewGate(kind string) bool {
-	return kind == "human.review_gate@1" || kind == contextGateKind
+	return kind == "human.review_gate@1" || kind == contextGateKind || kind == "human.confirm@1"
 }
 
 func validateContextSteps(steps []StepSpec) ([]StepSpec, error) {
@@ -36,7 +36,7 @@ func validateContextSteps(steps []StepSpec) ([]StepSpec, error) {
 }
 
 func (c *Core) StartContextRun(ctx context.Context, p, definition, version, snapshotID int64, key string) (any, error) {
-	return c.start(ctx, p, 3, definition, version, 0, key, nil, snapshotID)
+	return c.start(ctx, p, 3, definition, version, 0, key, nil, snapshotID, nil)
 }
 
 func (c *Core) loadContext(ctx context.Context, tx *sql.Tx, p, id int64) (contextmanager.FixedSnapshot, error) {

@@ -133,7 +133,10 @@ func (c *Core) advanceRun(ctx context.Context, p, runID int64) (bool, error) {
 		return false, err
 	}
 	var r coreRun
-	err = tx.QueryRowContext(ctx, `SELECT actor,actor_generation,definition_id,definition_version,coalesce(material_id,0),coalesce(material_sha256,''),state,revision FROM workflow_runs WHERE project_id=$1 AND id=$2`, p, runID).Scan(&r.actor, &r.generation, &r.definition, &r.version, &r.material, &r.materialSHA, &r.state, &r.revision)
+	var typed bool
+	err = tx.QueryRowContext(ctx, `SELECT r.actor,r.actor_generation,r.definition_id,r.definition_version,coalesce(r.material_id,0),coalesce(r.material_sha256,''),r.state,r.revision,v.contract_version=4
+		FROM workflow_runs r JOIN workflow_definition_versions v ON (v.project_id,v.definition_id,v.version)=(r.project_id,r.definition_id,r.definition_version)
+		WHERE r.project_id=$1 AND r.id=$2`, p, runID).Scan(&r.actor, &r.generation, &r.definition, &r.version, &r.material, &r.materialSHA, &r.state, &r.revision, &typed)
 	if err != nil {
 		return false, err
 	}
@@ -184,6 +187,9 @@ func (c *Core) advanceRun(ctx context.Context, p, runID int64) (bool, error) {
 	}
 	if r.state == "waiting_review" {
 		return false, tx.Commit()
+	}
+	if typed {
+		return c.advanceTyped(ctx, tx, p, runID, r)
 	}
 	// Select a running checksum step first so a terminal Job can be reconciled.
 	var s coreStep

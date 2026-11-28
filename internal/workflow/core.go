@@ -215,6 +215,32 @@ func (c *Core) Publish(ctx context.Context, p int64, req DefinitionRequest, expe
 	if e != nil {
 		return DefinitionReceipt{}, e
 	}
+	body, e := json.Marshal(steps)
+	if e != nil {
+		return DefinitionReceipt{}, e
+	}
+	return c.publishDefinition(ctx, p, req.Key, req.ContractVersion, req.RequestKey, expected, body, digest, requestFingerprint)
+}
+
+func (c *Core) PublishTyped(ctx context.Context, p int64, def TypedDefinition, requestKey string, expected int64) (DefinitionReceipt, error) {
+	if c == nil || c.DB == nil || p <= 0 || !validReqKey(requestKey) || expected < 0 {
+		return DefinitionReceipt{}, platform.ErrInvalid
+	}
+	if _, err := CompileTyped(def); err != nil {
+		return DefinitionReceipt{}, err
+	}
+	body, digest, err := canonical(def)
+	if err != nil {
+		return DefinitionReceipt{}, err
+	}
+	fp, err := fingerprint([]any{def, expected})
+	if err != nil {
+		return DefinitionReceipt{}, err
+	}
+	return c.publishDefinition(ctx, p, def.Key, 4, requestKey, expected, body, digest, fp)
+}
+
+func (c *Core) publishDefinition(ctx context.Context, p int64, key string, contract int, requestKey string, expected int64, body []byte, digest, requestFingerprint string) (DefinitionReceipt, error) {
 	tx, e := c.DB.BeginTx(ctx, nil)
 	if e != nil {
 		return DefinitionReceipt{}, e
@@ -228,13 +254,13 @@ func (c *Core) Publish(ctx context.Context, p int64, req DefinitionRequest, expe
 	if e != nil {
 		return DefinitionReceipt{}, e
 	}
-	if _, e = tx.ExecContext(ctx, "SELECT pg_advisory_xact_lock(hashtextextended($1,0))", fmt.Sprintf("workflow-definition:%d:%s:%s", p, actor, req.RequestKey)); e != nil {
+	if _, e = tx.ExecContext(ctx, "SELECT pg_advisory_xact_lock(hashtextextended($1,0))", fmt.Sprintf("workflow-definition:%d:%s:%s", p, actor, requestKey)); e != nil {
 		return DefinitionReceipt{}, e
 	}
 	var oldFingerprint string
 	var oldGeneration int64
 	var receipt DefinitionReceipt
-	e = tx.QueryRowContext(ctx, `SELECT definition_id,version,revision,digest,fingerprint,owner_generation FROM workflow_definition_requests WHERE project_id=$1 AND actor=$2 AND request_key=$3`, p, actor, req.RequestKey).Scan(&receipt.ID, &receipt.Version, &receipt.Revision, &receipt.Digest, &oldFingerprint, &oldGeneration)
+	e = tx.QueryRowContext(ctx, `SELECT definition_id,version,revision,digest,fingerprint,owner_generation FROM workflow_definition_requests WHERE project_id=$1 AND actor=$2 AND request_key=$3`, p, actor, requestKey).Scan(&receipt.ID, &receipt.Version, &receipt.Revision, &receipt.Digest, &oldFingerprint, &oldGeneration)
 	if e == nil {
 		if oldFingerprint != requestFingerprint || oldGeneration != ownerGeneration {
 			return DefinitionReceipt{}, platform.ErrConflict
@@ -248,12 +274,12 @@ func (c *Core) Publish(ctx context.Context, p int64, req DefinitionRequest, expe
 		return DefinitionReceipt{}, e
 	}
 	var id, rev int64
-	e = tx.QueryRowContext(ctx, "SELECT id,revision FROM workflow_definitions WHERE project_id=$1 AND key=$2 FOR UPDATE", p, req.Key).Scan(&id, &rev)
+	e = tx.QueryRowContext(ctx, "SELECT id,revision FROM workflow_definitions WHERE project_id=$1 AND key=$2 FOR UPDATE", p, key).Scan(&id, &rev)
 	if errors.Is(e, sql.ErrNoRows) {
 		if expected != 0 {
 			return DefinitionReceipt{}, platform.ErrConflict
 		}
-		e = tx.QueryRowContext(ctx, "INSERT INTO workflow_definitions(project_id,key,created_by) VALUES($1,$2,$3) RETURNING id,revision", p, req.Key, platform.Actor(ctx)).Scan(&id, &rev)
+		e = tx.QueryRowContext(ctx, "INSERT INTO workflow_definitions(project_id,key,created_by) VALUES($1,$2,$3) RETURNING id,revision", p, key, platform.Actor(ctx)).Scan(&id, &rev)
 	} else if e == nil {
 		if expected <= 0 || expected != rev {
 			return DefinitionReceipt{}, platform.ErrConflict
@@ -270,17 +296,13 @@ func (c *Core) Publish(ctx context.Context, p int64, req DefinitionRequest, expe
 	if e != nil {
 		return DefinitionReceipt{}, e
 	}
-	body, e := json.Marshal(steps)
-	if e != nil {
-		return DefinitionReceipt{}, e
-	}
-	if _, e = tx.ExecContext(ctx, "INSERT INTO workflow_definition_versions(project_id,definition_id,version,contract_version,key,steps,digest,created_by) VALUES($1,$2,$3,$8,$4,$5,$6,$7)", p, id, version, req.Key, string(body), digest, platform.Actor(ctx), req.ContractVersion); e != nil {
+	if _, e = tx.ExecContext(ctx, "INSERT INTO workflow_definition_versions(project_id,definition_id,version,contract_version,key,steps,digest,created_by) VALUES($1,$2,$3,$8,$4,$5,$6,$7)", p, id, version, key, string(body), digest, platform.Actor(ctx), contract); e != nil {
 		return DefinitionReceipt{}, e
 	}
 	if e = platform.Audit(ctx, tx, p, "workflow.definition.publish", id); e != nil {
 		return DefinitionReceipt{}, e
 	}
-	if _, e = tx.ExecContext(ctx, `INSERT INTO workflow_definition_requests(project_id,actor,request_key,fingerprint,owner_generation,definition_id,version,revision,digest) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9)`, p, actor, req.RequestKey, requestFingerprint, ownerGeneration, id, version, rev, digest); e != nil {
+	if _, e = tx.ExecContext(ctx, `INSERT INTO workflow_definition_requests(project_id,actor,request_key,fingerprint,owner_generation,definition_id,version,revision,digest) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9)`, p, actor, requestKey, requestFingerprint, ownerGeneration, id, version, rev, digest); e != nil {
 		return DefinitionReceipt{}, e
 	}
 	if e = tx.Commit(); e != nil {

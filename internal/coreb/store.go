@@ -18,6 +18,7 @@ import (
 	"github.com/cyy081021/AEGIS/internal/artifact"
 	"github.com/cyy081021/AEGIS/internal/modelcapacity"
 	"github.com/cyy081021/AEGIS/internal/platform"
+	workflowcore "github.com/cyy081021/AEGIS/internal/workflow"
 )
 
 type Store struct {
@@ -237,10 +238,10 @@ func (s Store) ReadManifest(ctx context.Context, p, id int64) (Manifest, error) 
 }
 
 func (s Store) Create(ctx context.Context, p int64, q CreateRequest) (CreateResult, error) {
-	return s.create(ctx, p, q, nil)
+	return s.create(ctx, p, q, nil, nil)
 }
 
-func (s Store) create(ctx context.Context, p int64, q CreateRequest, workflow *WorkflowDraft) (CreateResult, error) {
+func (s Store) create(ctx context.Context, p int64, q CreateRequest, workflow *WorkflowDraft, typed *workflowcore.TypedAnalysis) (CreateResult, error) {
 	validSources := validSourceChoice(q.ContextSnapshotID, q.Refs)
 	if q.Selection != nil {
 		validSources = q.ContextSnapshotID == 0 && len(q.Refs) == 0 && q.Feedback == nil
@@ -254,6 +255,12 @@ func (s Store) create(ctx context.Context, p int64, q CreateRequest, workflow *W
 			Request  CreateRequest
 			Workflow WorkflowDraft
 		}{q, *workflow}
+	}
+	if typed != nil {
+		request = struct {
+			Request CreateRequest
+			Step    workflowcore.TypedAnalysis
+		}{q, *typed}
 	}
 	fp, _, e := digest(request)
 	if e != nil {
@@ -291,7 +298,11 @@ func (s Store) create(ctx context.Context, p int64, q CreateRequest, workflow *W
 	}
 	var oldFP string
 	var oldID int64
-	e = tx.QueryRowContext(ctx, `SELECT id,fingerprint FROM coreb_conversations WHERE project_id=$1 AND actor=$2 AND request_key=$3 FOR UPDATE`, p, platform.Actor(ctx), q.RequestKey).Scan(&oldID, &oldFP)
+	replayQuery := `SELECT id,fingerprint FROM coreb_conversations WHERE project_id=$1 AND actor=$2 AND request_key=$3`
+	if typed == nil {
+		replayQuery += " FOR UPDATE"
+	}
+	e = tx.QueryRowContext(ctx, replayQuery, p, platform.Actor(ctx), q.RequestKey).Scan(&oldID, &oldFP)
 	if e == nil {
 		if oldFP != fp {
 			return CreateResult{}, platform.ErrConflict
@@ -317,6 +328,9 @@ func (s Store) create(ctx context.Context, p int64, q CreateRequest, workflow *W
 	}
 	if workflow != nil && (manifest.ContractVersion != 2 || manifest.Contracts == nil || manifest.Contracts.Result.Key != "archive-draft") {
 		return CreateResult{}, platform.Reason(platform.ErrInvalid, "workflow_draft_profile_required")
+	}
+	if typed != nil && (manifest.ContractVersion != 2 || manifest.Contracts == nil || manifest.Contracts.Result.Key != "archive-draft" || manifest.Contracts.Result.Version != 1 || manifest.Snapshot.Config.Provider != "local") {
+		return CreateResult{}, platform.Reason(platform.ErrInvalid, "typed_analysis_profile_required")
 	}
 	isFeedback := manifest.Contracts != nil && manifest.Contracts.Result.Key == agentruntime.DocumentFeedback
 	isSelection := manifest.Contracts != nil && agentruntime.IsContextSelection(manifest.Contracts.Result.Key)
@@ -345,6 +359,13 @@ func (s Store) create(ctx context.Context, p int64, q CreateRequest, workflow *W
 	if e = reserveCall(ctx, tx, p); e != nil {
 		return CreateResult{}, e
 	}
+	var typedAdmission workflowcore.TypedAdmission
+	if typed != nil {
+		typedAdmission, e = workflowcore.AdmitTypedAnalysis(ctx, tx, p, *typed, q.ContextSnapshotID, actorGen)
+		if e != nil {
+			return CreateResult{}, e
+		}
+	}
 	var id, msg, inv int64
 	e = tx.QueryRowContext(ctx, `INSERT INTO coreb_conversations(project_id,actor,actor_generation,request_key,fingerprint,manifest_id,manifest_version,state) VALUES($1,$2,$3,$4,$5,$6,$7,'open') RETURNING id`, p, platform.Actor(ctx), actorGen, q.RequestKey, fp, q.Manifest.ID, ver).Scan(&id)
 	if e != nil {
@@ -367,6 +388,15 @@ func (s Store) create(ctx context.Context, p int64, q CreateRequest, workflow *W
 	}
 	if e = recordBinding(ctx, tx, p, inv, q.ContextSnapshotID); e != nil {
 		return CreateResult{}, e
+	}
+	if typed != nil {
+		schema := manifest.Contracts.Result
+		if _, e = tx.ExecContext(ctx, `INSERT INTO workflow_step_invocations(project_id,run_id,step_key,attempt,step_generation,
+			snapshot_id,invocation_id,schema_key,schema_version,schema_sha256,input_digest)
+			VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11)`, p, typed.RunID, typed.StepKey, typedAdmission.Attempt, typedAdmission.Generation, q.ContextSnapshotID,
+			inv, schema.Key, schema.Version, schema.SHA256, typedAdmission.InputDigest); e != nil {
+			return CreateResult{}, e
+		}
 	}
 	if workflow != nil {
 		if _, e = tx.ExecContext(ctx, `INSERT INTO workflow_invocation_links(project_id,run_id,snapshot_id,invocation_id,run_revision,evidence_id)

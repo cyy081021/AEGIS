@@ -172,6 +172,24 @@ func (s Store) invoke(ctx context.Context, p pending) {
 			return
 		}
 	}
+	linked, active, err := lockWorkflowStepFence(ctx, tx, p)
+	if err != nil {
+		return
+	}
+	if linked && !active {
+		_ = failStaleWorkflowInvocation(ctx, tx, p, "accepted", "cancelled")
+		return
+	}
+	if linked {
+		reason, err := s.verifyFixedTurnSources(ctx, tx, p, messages, count, false)
+		if err != nil {
+			return
+		}
+		if reason != "" {
+			_ = rejectPrepared(ctx, tx, p, reason)
+			return
+		}
+	}
 	dispatch, reason, err := s.preflight(ctx, tx, p, raw, provider, model, count)
 	if err != nil {
 		return
@@ -269,6 +287,23 @@ func (s Store) invoke(ctx context.Context, p pending) {
 		}
 		return
 	}
+	linked, active, err = lockWorkflowStepFence(finishCtx, finish, p)
+	if err != nil {
+		return
+	}
+	if linked && !active {
+		if dispatch.metered {
+			if _, err = s.recordResponse(finishCtx, finish, p, reply); err != nil {
+				return
+			}
+		}
+		terminal := "cancelled"
+		if agentruntime.IsTransportUnknown(callErr) {
+			terminal = "unknown"
+		}
+		_ = failStaleWorkflowInvocation(finishCtx, finish, p, "running", terminal)
+		return
+	}
 	final := "succeeded"
 	var output []byte
 	archiveFailed := false
@@ -302,6 +337,12 @@ func (s Store) invoke(ctx context.Context, p pending) {
 		}
 		if _, err = finish.ExecContext(finishCtx, `INSERT INTO coreb_messages(project_id,conversation_id,seq,role,content) VALUES($1,$2,$3,'assistant',$4)`, p.project, p.conversation, next, string(output)); err != nil {
 			return
+		}
+		if linked {
+			if _, err = finish.ExecContext(finishCtx, `INSERT INTO workflow_step_results(project_id,invocation_id,conversation_id,message_seq,content_sha256)
+				VALUES($1,$2,$3,$4,$5)`, p.project, p.invocation, p.conversation, next, requestHash(output)); err != nil {
+				return
+			}
 		}
 		if _, err = finish.ExecContext(finishCtx, `UPDATE coreb_conversations SET revision=revision+1,next_seq=next_seq+1,updated_at=clock_timestamp() WHERE project_id=$1 AND id=$2 AND state='open'`, p.project, p.conversation); err != nil {
 			return
