@@ -116,6 +116,9 @@ func (s Store) loadFeedbackCatalog(ctx context.Context, tx *sql.Tx, p, id int64,
 	if catalog.ContractVersion != 2 || len(catalog.TypedSources) == 0 {
 		return catalog, platform.ErrInvalid
 	}
+	if contextmanager.HasSignedReferences(catalog.TypedSources) {
+		return catalog, platform.Reason(platform.ErrConflict, "feedback_signed_reference_unsupported")
+	}
 	unique := map[string]bool{}
 	for _, item := range catalog.TypedSources {
 		switch item.Kind {
