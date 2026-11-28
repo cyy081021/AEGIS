@@ -109,15 +109,22 @@ type Invocation struct {
 	CreatedAt     time.Time  `json:"created_at"`
 	FinishedAt    *time.Time `json:"finished_at,omitempty"`
 }
+type DocumentFeedbackView struct {
+	Mode              string    `json:"mode"`
+	CatalogSnapshotID int64     `json:"catalog_snapshot_id"`
+	ExpiresAt         time.Time `json:"expires_at"`
+}
+
 type Conversation struct {
-	ContractVersion int          `json:"contract_version"`
-	ID              int64        `json:"id"`
-	Revision        int64        `json:"revision"`
-	State           string       `json:"state"`
-	ManifestID      int64        `json:"manifest_id"`
-	ManifestVersion int64        `json:"manifest_version"`
-	Messages        []Message    `json:"messages"`
-	Invocations     []Invocation `json:"invocations"`
+	ContractVersion  int                   `json:"contract_version"`
+	ID               int64                 `json:"id"`
+	Revision         int64                 `json:"revision"`
+	State            string                `json:"state"`
+	ManifestID       int64                 `json:"manifest_id"`
+	ManifestVersion  int64                 `json:"manifest_version"`
+	Messages         []Message             `json:"messages"`
+	Invocations      []Invocation          `json:"invocations"`
+	DocumentFeedback *DocumentFeedbackView `json:"document_feedback,omitempty"`
 }
 
 func digest(v any) (string, []byte, error) {
@@ -410,6 +417,13 @@ func (s Store) Read(ctx context.Context, p, id int64) (Conversation, error) {
 	}
 	if e = CheckConversationHistoryAccess(ctx, tx, p, id, 0); e != nil {
 		return c, e
+	}
+	f, e := feedbackRun(ctx, tx, p, id)
+	if e != nil && !errors.Is(e, sql.ErrNoRows) {
+		return c, e
+	}
+	if f.mode == confirmedRangesMode {
+		c.DocumentFeedback = &DocumentFeedbackView{Mode: f.mode, CatalogSnapshotID: f.catalog, ExpiresAt: f.expires}
 	}
 	c.Messages = []Message{}
 	rows, e := tx.QueryContext(ctx, `SELECT seq,role,content,created_at FROM coreb_messages WHERE project_id=$1 AND conversation_id=$2 ORDER BY seq`, p, id)
