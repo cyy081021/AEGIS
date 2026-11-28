@@ -78,8 +78,10 @@ func historyOwner(ctx context.Context, tx *sql.Tx, p, c int64, role string) (int
 // The original ledger and retained fixed-source subset are checked separately.
 type originalTurn struct {
 	grantID                                     int64
+	grantWire                                   string
 	grantWireSHA                                string
 	grantWireBytes                              int
+	selected                                    historySourceImport
 	seq, invocation, snapshot                   int64
 	user, assistant, data, inputSHA, contextSHA string
 	plan                                        []byte
@@ -93,6 +95,7 @@ func readHistoryTurns(ctx context.Context, tx *sql.Tx, p, c, through int64) ([]o
 	}
 	rows, err := tx.QueryContext(ctx, `SELECT u.seq,u.content,a.content,i.id,b.snapshot_id,i.user_data,i.input_sha256,i.context_digest,i.budget_plan,
         coalesce(g.grant_id,0),coalesce(encode(sha256(convert_to(imported.body,'UTF8')),'hex'),''),coalesce(octet_length(imported.body),0),
+        CASE WHEN imported.body LIKE '{"contract":"history-source-selection@1"%' THEN imported.body ELSE '' END,
         i.input_sha256=encode(sha256(convert_to(i.effective_messages,'UTF8')),'hex'),
         jsonb_path_query_array(i.effective_messages::jsonb,'$[last - $count to last]',jsonb_build_object('count',i.source_count)), m.result_profile IN ('document-review','document-feedback')
         FROM coreb_messages u JOIN coreb_invocations i ON (i.project_id,i.conversation_id,i.user_seq)=(u.project_id,u.conversation_id,u.seq)
@@ -115,13 +118,13 @@ func readHistoryTurns(ctx context.Context, tx *sql.Tx, p, c, through int64) ([]o
 		var t originalTurn
 		var hashOK bool
 		var raw []byte
-		if err := rows.Scan(&t.seq, &t.user, &t.assistant, &t.invocation, &t.snapshot, &t.data, &t.inputSHA, &t.contextSHA, &t.plan, &t.grantID, &t.grantWireSHA, &t.grantWireBytes, &hashOK, &raw, &t.document); err != nil {
+		if err := rows.Scan(&t.seq, &t.user, &t.assistant, &t.invocation, &t.snapshot, &t.data, &t.inputSHA, &t.contextSHA, &t.plan, &t.grantID, &t.grantWireSHA, &t.grantWireBytes, &t.grantWire, &hashOK, &raw, &t.document); err != nil {
 			return nil, err
 		}
 		if !hashOK || t.seq != int64(2*len(out)+1) || json.Unmarshal(raw, &t.tail) != nil {
 			return nil, platform.ErrConflict
 		}
-		size += len(t.user) + len(t.assistant) + len(t.data)
+		size += len(t.user) + len(t.assistant) + len(t.data) + len(t.grantWire)
 		if size > maxHistoryBytes {
 			return nil, platform.ErrInvalid
 		}
@@ -137,8 +140,9 @@ func readHistoryTurns(ctx context.Context, tx *sql.Tx, p, c, through int64) ([]o
 }
 
 func checkHistorySources(t originalTurn, fixed contextmanager.FixedSnapshot) ([]string, []sourceChoice, error) {
+	sources := t.selected.withSources(fixed.TypedSources)
 	var plan []sourceChoice
-	if fixed.ContractVersion != 2 || t.contextSHA != fixed.Digest || json.Unmarshal(t.plan, &plan) != nil || len(plan) != len(fixed.TypedSources) {
+	if fixed.ContractVersion != 2 || t.contextSHA != fixed.Digest || json.Unmarshal(t.plan, &plan) != nil || len(plan) != len(sources) {
 		return nil, nil, platform.ErrConflict
 	}
 	limits := map[int]int{}
@@ -147,7 +151,8 @@ func checkHistorySources(t originalTurn, fixed contextmanager.FixedSnapshot) ([]
 			limits[i] = choice.RetainedBytes
 		}
 	}
-	want, expectedPlan := selectFixed(fixed.TypedSources, limits)
+	want, expectedPlan := selectFixed(sources, limits)
+	t.selected.annotate(want, len(fixed.TypedSources))
 	var actual []citation
 	if json.Unmarshal([]byte(t.data), &actual) != nil || !reflect.DeepEqual(want, actual) || !reflect.DeepEqual(plan, expectedPlan) {
 		return nil, nil, platform.ErrConflict
@@ -160,9 +165,11 @@ func checkHistorySources(t originalTurn, fixed contextmanager.FixedSnapshot) ([]
 	if !reflect.DeepEqual(msgs, t.tail) {
 		return nil, nil, platform.ErrConflict
 	}
-	values := make([]string, len(want))
-	for i := range values {
-		values[i] = msgs[i].Content
+	values := make([]string, 0, len(want))
+	for i, source := range want {
+		if source.Historical == nil {
+			values = append(values, msgs[i].Content)
+		}
 	}
 	return values, plan, nil
 }
@@ -188,11 +195,11 @@ func historyWalkFor(ctx context.Context) (context.Context, *historyWalk) {
 	return context.WithValue(ctx, historyWalkKey{}, walk), walk
 }
 
-func (s Store) priorImport(ctx context.Context, tx *sql.Tx, p, c int64, t originalTurn) (*contextmanager.PriorHistorySource, error) {
+func (s Store) priorImport(ctx context.Context, tx *sql.Tx, p, c int64, t *originalTurn) (*contextmanager.PriorHistorySource, error) {
 	if t.grantID == 0 {
 		return nil, nil
 	}
-	msg, err := s.historyImportMessage(ctx, tx, p, c, t.grantID)
+	msg, selected, err := s.rebuildHistoryImport(ctx, tx, p, c, t.grantID, t.grantWire)
 	if err != nil {
 		return nil, err
 	}
@@ -200,8 +207,12 @@ func (s Store) priorImport(ctx context.Context, tx *sql.Tx, p, c int64, t origin
 	if msg.Role != "user" || sha != t.grantWireSHA || len(msg.Content) != t.grantWireBytes {
 		return nil, platform.ErrConflict
 	}
+	t.selected = selected
 	var ref contextmanager.PriorHistorySource
-	if err = json.Unmarshal([]byte(msg.Content), &ref); err != nil {
+	if selected.grant.ID != 0 {
+		g := selected.grant
+		ref.Grant, ref.Conversation, ref.Version, ref.SHA = g.ID, g.Source, g.Version, g.Digest
+	} else if err = json.Unmarshal([]byte(msg.Content), &ref); err != nil {
 		return nil, err
 	}
 	ref.WireSHA = sha
@@ -237,11 +248,11 @@ func (s Store) buildHistory(ctx context.Context, tx *sql.Tx, p, c, version, thro
 				return v, err
 			}
 		}
-		sources, plan, err := checkHistorySources(t, last)
+		prior, err := s.priorImport(ctx, tx, p, c, &t)
 		if err != nil {
 			return v, err
 		}
-		prior, err := s.priorImport(ctx, tx, p, c, t)
+		sources, plan, err := checkHistorySources(t, last)
 		if err != nil {
 			return v, err
 		}

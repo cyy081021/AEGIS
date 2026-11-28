@@ -247,6 +247,9 @@ func actionEvidence(ctx context.Context, tx *sql.Tx, r run, action Action, fixed
 		contextmanager.ExperimentDelivery{ExperimentSlot: contextmanager.ExperimentSlot{Direction: "output", Role: "stderr"}, ContentNeed: "full_text"},
 		contextmanager.ExperimentDelivery{ExperimentSlot: contextmanager.ExperimentSlot{Direction: "output", Role: "parsed"}, ContentNeed: "reference"},
 	)
+	if r.plan.ContextStderr {
+		policy[len(policy)-2].SourceRole = action.Control + "-stderr"
+	}
 	return contextmanager.ReadExperimentContext(ctx, tx, r.project, blobs, fixed, delivery, policy)
 }
 

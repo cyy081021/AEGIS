@@ -228,20 +228,36 @@ func (s Store) verifyWireImport(ctx context.Context, tx *sql.Tx, p pending, raw 
 	if err != nil {
 		return "", err
 	}
-	expected, err := s.historyImportMessage(ctx, tx, p.project, p.conversation, grant)
+	var msgs []agentruntime.Message
+	if json.Unmarshal(raw, &msgs) != nil {
+		return "input_changed", nil
+	}
+	idx := len(msgs) - sourceCount - 2
+	if idx < 1 || idx >= len(msgs) {
+		return "input_changed", nil
+	}
+	expected, selected, err := s.rebuildHistoryImport(ctx, tx, p.project, p.conversation, grant, msgs[idx].Content)
 	if invalidHistoryInput(err) {
 		return "input_changed", nil
 	}
 	if err != nil {
 		return "", err
 	}
-	var msgs []agentruntime.Message
-	if json.Unmarshal(raw, &msgs) != nil {
+	if msgs[idx] != expected {
 		return "input_changed", nil
 	}
-	idx := len(msgs) - sourceCount - 2
-	if idx < 1 || idx >= len(msgs) || msgs[idx] != expected {
-		return "input_changed", nil
+	if selected.grant.ID != 0 {
+		var profile string
+		err = tx.QueryRowContext(ctx, `SELECT m.result_profile FROM coreb_conversations c
+			JOIN coreb_manifests m ON (m.project_id,m.id)=(c.project_id,c.manifest_id)
+			WHERE c.project_id=$1 AND c.id=$2`, p.project, p.conversation).Scan(&profile)
+		if err != nil {
+			return "", err
+		}
+		if !supportsHistorySources(profile) {
+			return "input_changed", nil
+		}
+		return s.verifyTurnSourceSet(ctx, tx, p, msgs, sourceCount, profile == agentruntime.DocumentReview, selected)
 	}
 	return "", nil
 }

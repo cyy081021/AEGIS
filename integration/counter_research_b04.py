@@ -37,16 +37,22 @@ TASK = (
 )
 
 
-def install(tmp, dsn, variant):
+def install(tmp, dsn, variant, stderr=None):
     executable = tmp / "fixed-counter"
     source = ROOT / "internal/r1fixture/testdata/b_counter.go"
     build = ["go", "build"]
-    if variant:
+    if variant or stderr is not None:
         content = source.read_text()
-        before = "counts[s.Text()]++"
-        assert content.count(before) == 1
+        if variant:
+            before = "counts[s.Text()]++"
+            assert content.count(before) == 1
+            content = content.replace(before, 'if s.Text() == "blue" { counts["blue"] = 1 } else { counts["red"]++ }')
+        if stderr is not None:
+            hook = "_ = json.NewEncoder(os.Stdout).Encode(counts)"
+            assert content.count(hook) == 1
+            content = content.replace(hook, hook + "\n\tfmt.Fprint(os.Stderr, " + json.dumps(stderr) + ")")
         alternate = tmp / "fixed-counter-variant.go"
-        alternate.write_text(content.replace(before, 'if s.Text() == "blue" { counts["blue"] = 1 } else { counts["red"]++ }'))
+        alternate.write_text(content)
         overlay = tmp / "overlay.json"
         persist(overlay, {"Replace": {str(source):str(alternate)}})
         build.extend(["-overlay", overlay])
@@ -221,10 +227,14 @@ def followup_probe(server, model, context_window):
 
 
 def exercise(tmp, dsn, sql, args):
-    binary, env, tokens, program = install(tmp, dsn, args.variant)
+    callback, stderr = fixture_reply, None
+    if args.a06:
+        from context_lifecycle_a06 import STDERR, deterministic_reply
+        callback, stderr = deterministic_reply, STDERR
+    binary, env, tokens, program = install(tmp, dsn, args.variant, stderr)
     fixture_only = not args.native and not args.native_followup
     relay = (followup_probe(args.server, args.model, args.context_window) if args.native_followup else
-             loopback_model(args.server, args.model, fixture_reply, args.native, args.context_window))
+             loopback_model(args.server, args.model, callback, args.native, args.context_window))
     with relay as (endpoint, frames, timings):
         contract = write_contract(tmp/"capacity.json", endpoint, args.server, args.model,
                                   reserve=prior.LOCAL_OUTPUT, context_window=args.context_window)
@@ -236,6 +246,8 @@ def exercise(tmp, dsn, sql, args):
                 plan["context_evidence"] = "experiment-evidence@1"
             if args.compact_context:
                 plan.update(context_evidence="experiment-evidence@1", context_presentation="research-view-compact@1")
+            if args.a06:
+                plan.update(context_evidence="experiment-evidence@1", context_stderr=True)
             if args.native_followup:
                 plan["max_model_calls"] = 2
             route = project+"/research-checks"
@@ -280,6 +292,14 @@ def exercise(tmp, dsn, sql, args):
                 assert must(api, "editor", "POST", route, plan, 202)["id"] == created["id"]
                 if not args.variant:
                     report["independent_pair"] = verify_pair(tmp, dsn, sql, binary, env, tokens, path, check, frames)
+                if args.a06:
+                    from context_lifecycle_a06 import verify_stderr, verify_handoff
+                    report["stderr_delivery"] = verify_stderr(ledgers, evidence, frames)
+                    count = len(frames)
+                    report["handoff"] = verify_handoff(api, project, plan, check, evidence, Path(env["AEGIS_BLOB_DIR"]))
+                    report["handoff_provider_frames"] = frames[count:]
+                    assert [frame["status"] for frame in frames[count:]] == [200, 200, 502, 200]
+                    del frames[count:]
             persist(args.out, report)
             print(check["state"], check.get("reason"), len(ledgers), len(evidence))
 
@@ -295,7 +315,9 @@ if __name__ == "__main__":
     parser.add_argument("--context-window", type=int, default=prior.LOCAL_WINDOW)
     parser.add_argument("--experiment-evidence", action="store_true")
     parser.add_argument("--compact-context", action="store_true")
+    parser.add_argument("--a06", action="store_true", help="Verify stderr delivery and authorized history handoff using deterministic replies.")
     args = parser.parse_args()
+    assert not (args.a06 and (args.native or args.native_followup))
     assert not args.out.exists()
     with TemporaryDirectory(prefix="b04-counter-pg-",dir="/tmp") as pg, TemporaryDirectory(
             prefix="b04-counter-app-",dir="/tmp") as app:

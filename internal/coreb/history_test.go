@@ -18,7 +18,7 @@ func TestSummaryParentChecksDeliveredBytesAndRestoredPins(t *testing.T) {
 	selected, plan := selectFixed(fixed.TypedSources, map[int]int{1: 0})
 	data, _ := json.Marshal(selected)
 	planJSON, _ := json.Marshal(plan)
-	messages, err := appendSourceData(nil, string(data), true)
+	messages, err := appendSourceData(nil, string(data), true, false)
 	if err != nil {
 		t.Fatal(err)
 	}

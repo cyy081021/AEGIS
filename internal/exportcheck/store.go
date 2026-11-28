@@ -83,6 +83,7 @@ type Plan struct {
 	Counter             *CounterInputs           `json:"counter_inputs,omitempty"`
 	ContextEvidence     string                   `json:"context_evidence,omitempty"`
 	ContextPresentation string                   `json:"context_presentation,omitempty"`
+	ContextStderr       bool                     `json:"context_stderr,omitempty"`
 	MaxCalls            int                      `json:"max_model_calls"`
 	MaxExecutions       int                      `json:"max_executions"`
 	WallSeconds         int                      `json:"wall_seconds"`
@@ -205,6 +206,9 @@ func validatePlan(p Plan) error {
 	if p.ContextPresentation != "" && (p.ContextPresentation != contextmanager.CompactResearchPresentation ||
 		p.ContextEvidence != contextmanager.ExperimentEvidenceContract) {
 		return platform.Reason(platform.ErrInvalid, "unsupported_research_presentation")
+	}
+	if p.ContextStderr && p.ContextEvidence != contextmanager.ExperimentEvidenceContract {
+		return platform.Reason(platform.ErrInvalid, "stderr_requires_experiment_evidence")
 	}
 	if !workflow.IsRequestKey(p.RequestKey) || strings.TrimSpace(p.Purpose) == "" ||
 		utf8.RuneCountInString(p.Purpose) > 240 || p.GoalID <= 0 || p.GoalVersion <= 0 ||

@@ -18,6 +18,20 @@ func registerHistoryReuse(add routeAdder, store coreb.Store) {
 	add("GET "+base+"/{grant}", 200, func(r *http.Request) (any, error) {
 		return store.ReadHistoryGrant(r.Context(), pathID(r, "project"), pathID(r, "conversation"), pathID(r, "grant"))
 	})
+	add("GET "+base+"/{grant}/handoff", 200, func(r *http.Request) (any, error) {
+		var q coreb.HistoryHandoffQuery
+		for _, field := range []struct {
+			key   string
+			value *int64
+		}{{"invocation_id", &q.Invocation}, {"citation", &q.Citation}, {"message_seq", &q.MessageSeq}, {"unknown_invocation_id", &q.Unknown}} {
+			n, err := optionalPositive(r, field.key)
+			if err != nil {
+				return nil, err
+			}
+			*field.value = n
+		}
+		return store.ReadHistoryHandoff(r.Context(), pathID(r, "project"), pathID(r, "conversation"), pathID(r, "grant"), q)
+	})
 	add("DELETE "+base+"/{grant}", 200, func(r *http.Request) (any, error) {
 		return store.RevokeHistoryGrant(r.Context(), pathID(r, "project"), pathID(r, "conversation"), pathID(r, "grant"))
 	})

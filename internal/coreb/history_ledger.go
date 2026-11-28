@@ -18,6 +18,7 @@ import (
 type historySelection struct {
 	local          *HistorySummary
 	imported       *agentruntime.Message
+	selected       historySourceImport
 	projectWorking workingHistoryStyle
 	researchView   string
 }
@@ -37,7 +38,13 @@ func (s Store) selectHistory(ctx context.Context, tx *sql.Tx, p, c, seq int64, b
 		}
 		h.local = &v
 	}
-	if b.HistoryGrantID > 0 {
+	if b.HistorySources != nil {
+		selected, err := s.resolveHistorySources(ctx, tx, p, c, b.HistoryGrantID, *b.HistorySources)
+		if err != nil {
+			return h, err
+		}
+		h.selected, h.imported = selected, &selected.message
+	} else if b.HistoryGrantID > 0 {
 		m, err := s.historyImportMessage(ctx, tx, p, c, b.HistoryGrantID)
 		if err != nil {
 			return h, err

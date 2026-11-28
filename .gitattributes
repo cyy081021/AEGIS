@@ -138,3 +138,11 @@ docs/verification/context-selector/**/*.log -whitespace
 integration/fixtures/context_selection_tradeoff/** -text whitespace=trailing-space,cr-at-eol
 integration/fixtures/controlled_feedback_pair/** text eol=lf
 docs/core/CONTEXT_SELECTOR_TRADEOFF_PROTOCOL.md text eol=lf
+
+# Preserve A06 original request and verification digests.
+docs/verification/context-lifecycle-a06/** -text whitespace=trailing-space,cr-at-eol
+docs/verification/context-lifecycle-a06/*.log -whitespace
+integration/context_lifecycle_a06.py text eol=lf
+docs/verification/context-history-a07/** -text whitespace=trailing-space,cr-at-eol
+docs/verification/context-history-a07/*.log -whitespace
+integration/context_history_a07.py text eol=lf

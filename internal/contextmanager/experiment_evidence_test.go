@@ -108,3 +108,26 @@ func TestExperimentDeliveryKeepsUnknownAndEmptyDistinct(t *testing.T) {
 		t.Fatal("accepted another project's state")
 	}
 }
+
+func TestStderrCaptureGapAndLocatorRemainDistinct(t *testing.T) {
+	body := "retained diagnostic bytes"
+	sha := sumHex([]byte(body))
+	rule := ExperimentDelivery{ExperimentSlot: ExperimentSlot{Direction: "output", Role: "stderr"}, ContentNeed: "full_text", SourceRole: "error-log"}
+	pin := FixedSourceV2{Kind: "execution_output", ID: 26, Version: 1, Role: rule.SourceRole, Origin: "explicit",
+		Representation: "original_excerpt", OriginalSHA256: sha, ExcerptSHA256: sha, Range: &ByteRange{0, int64(len(body))}}
+	src := ResolvedFixedSource{FixedSourceV2: pin, Content: body, ByteLength: int64(len(body)), Output: &FixedOutputRef{ExecutionID: 1, Role: "stderr"}}
+	member := ExperimentMember{ExperimentDelivery: rule, Source: &pin, ByteLength: src.ByteLength, Truncated: true}
+	view, err := renderExperimentMember(1, member, []ResearchCitation{{Index: 3, Source: src}})
+	if err != nil || !view.Truncated || view.Gap != "capture_truncated" || view.Citation != 3 || view.ByteLength == nil || *view.ByteLength != src.ByteLength {
+		t.Fatalf("truncated capture must retain its flag and the captured bytes: %+v %v", view, err)
+	}
+	member.Truncated = false
+	view, err = renderExperimentMember(1, member, nil)
+	if err != nil || view.Coverage != "reference_only" || view.Locator == nil || view.Gap != "required_content_missing" {
+		t.Fatalf("locator must not count as body: %+v %v", view, err)
+	}
+	view, err = renderExperimentMember(1, ExperimentMember{ExperimentDelivery: rule, Missing: "not_recorded"}, nil)
+	if err != nil || view.Coverage != "unavailable" || view.Gap != "not_recorded" || view.ByteLength != nil || view.Locator != nil {
+		t.Fatalf("missing capture must not count as measured empty: %+v %v", view, err)
+	}
+}

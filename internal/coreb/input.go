@@ -85,7 +85,7 @@ func prepareMessages(ctx context.Context, tx *sql.Tx, p, conversation, userSeq i
 	return raw, hex.EncodeToString(sum[:]), nil
 }
 
-func appendSourceData(messages []agentruntime.Message, data string, v2 bool) ([]agentruntime.Message, error) {
+func appendSourceData(messages []agentruntime.Message, data string, v2 bool, omitImported bool) ([]agentruntime.Message, error) {
 	if !v2 {
 		return append(messages, agentruntime.Message{Role: "user", Content: data}), nil
 	}
@@ -94,6 +94,17 @@ func appendSourceData(messages []agentruntime.Message, data string, v2 bool) ([]
 		return nil, err
 	}
 	for _, source := range sources {
+		if omitImported {
+			var ref struct {
+				History *historicalOrigin `json:"historical_origin"`
+			}
+			if err := json.Unmarshal(source, &ref); err != nil {
+				return nil, err
+			}
+			if ref.History != nil {
+				continue
+			}
+		}
 		messages = append(messages, agentruntime.Message{Role: "user", Content: string(source)})
 	}
 	return messages, nil
@@ -113,7 +124,7 @@ func appendHistorySources(msgs []agentruntime.Message, data string, v2, document
 		}
 	}
 	if !document {
-		return appendSourceData(msgs, data, v2)
+		return appendSourceData(msgs, data, v2, scope == "historical")
 	}
 	var pins []citation
 	if capture && v2 {
@@ -124,6 +135,20 @@ func appendHistorySources(msgs []agentruntime.Message, data string, v2, document
 		}
 	}
 	for _, src := range pins {
+		if src.Historical != nil {
+			if scope == "historical" {
+				continue
+			}
+			raw, err := json.Marshal(struct {
+				Scope string `json:"source_scope"`
+				citation
+			}{"historical_reference", src})
+			if err != nil {
+				return nil, err
+			}
+			msgs = append(msgs, agentruntime.Message{Role: "user", Content: string(raw)})
+			continue
+		}
 		var index int
 		if scope == "current" {
 			index = src.Citation
