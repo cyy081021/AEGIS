@@ -16,6 +16,7 @@ import (
 	"github.com/cyy081021/AEGIS/internal/agentconfig"
 	"github.com/cyy081021/AEGIS/internal/agentruntime"
 	"github.com/cyy081021/AEGIS/internal/artifact"
+	"github.com/cyy081021/AEGIS/internal/contextmanager"
 	"github.com/cyy081021/AEGIS/internal/modelcapacity"
 	"github.com/cyy081021/AEGIS/internal/platform"
 	workflowcore "github.com/cyy081021/AEGIS/internal/workflow"
@@ -413,6 +414,11 @@ func (s Store) create(ctx context.Context, p int64, q CreateRequest, workflow *W
 	if e = platform.Audit(ctx, tx, p, "coreb.conversation.create", id); e != nil {
 		return CreateResult{}, e
 	}
+	if bound.SignedReferenceGrant != 0 {
+		if e = contextmanager.CheckSignedReferencesCurrent(ctx, tx, p, bound.Fixed); e != nil {
+			return CreateResult{}, e
+		}
+	}
 	if e = tx.Commit(); e != nil {
 		return CreateResult{}, e
 	}
@@ -627,6 +633,9 @@ func (s Store) Append(ctx context.Context, p, id int64, q AppendRequest) (Append
 	manifest, e := readManifest(ctx, tx, p, manifestID)
 	if e != nil {
 		return AppendResult{}, e
+	}
+	if manifest.Contracts != nil && manifest.Contracts.SignedReferenceGrant != "" {
+		return AppendResult{}, platform.Reason(platform.ErrConflict, "signed_reference_history_unsupported")
 	}
 	isFeedback := manifest.Contracts != nil && manifest.Contracts.Result.Key == agentruntime.DocumentFeedback
 	if isFeedback != q.AdvanceFeedback || (manifest.Contracts != nil && agentruntime.IsContextSelection(manifest.Contracts.Result.Key)) {

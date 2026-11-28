@@ -12,6 +12,7 @@ import (
 	"github.com/cyy081021/AEGIS/internal/agentcap"
 	"github.com/cyy081021/AEGIS/internal/agentconfig"
 	"github.com/cyy081021/AEGIS/internal/agentruntime"
+	"github.com/cyy081021/AEGIS/internal/contextmanager"
 	"github.com/cyy081021/AEGIS/internal/platform"
 )
 
@@ -197,6 +198,22 @@ func (s Store) invoke(ctx context.Context, p pending) {
 	if reason != "" {
 		_ = rejectPrepared(ctx, tx, p, reason)
 		return
+	}
+	if dispatch.signedReference {
+		sources, err := s.verifySignedInputs(ctx, tx, p, messages, count)
+		if err != nil {
+			rejectSignedInputs(ctx, tx, p, err)
+			return
+		}
+		// Do not keep a timestamp decision made before waiting for the
+		// project's audit cursor. The following check uses the current clock.
+		if _, err = tx.ExecContext(ctx, "SELECT pg_advisory_xact_lock($1)", p.project); err != nil {
+			return
+		}
+		if err = contextmanager.CheckSignedReferencesCurrent(ctx, tx, p.project, sources); err != nil {
+			rejectSignedInputs(ctx, tx, p, err)
+			return
+		}
 	}
 	if dispatch.metered {
 		var selectorWire any

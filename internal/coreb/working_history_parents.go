@@ -63,6 +63,9 @@ func (s Store) verifyWorkingHistoryParents(ctx context.Context, tx *sql.Tx, p, c
 				return err
 			}
 		}
+		if contextmanager.HasSignedReferences(fixed.TypedSources) {
+			return platform.Reason(platform.ErrConflict, "signed_reference_history_unsupported")
+		}
 		if _, _, err := checkHistorySources(&turn, fixed); err != nil {
 			return platform.Reason(platform.ErrConflict, "history_source_unavailable")
 		}

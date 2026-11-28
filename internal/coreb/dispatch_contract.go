@@ -9,6 +9,7 @@ import (
 	"errors"
 	"fmt"
 
+	"github.com/cyy081021/AEGIS/internal/agentcap"
 	"github.com/cyy081021/AEGIS/internal/agentruntime"
 	"github.com/cyy081021/AEGIS/internal/modelcapacity"
 	"github.com/cyy081021/AEGIS/internal/platform"
@@ -22,6 +23,7 @@ type dispatchContract struct {
 	payload             []byte
 	expectedTokens      int
 	cloud               *agentruntime.CloudDeployment
+	signedReference     bool
 }
 
 // Revalidate identities and the capacity measurement for the saved effective
@@ -77,7 +79,14 @@ func (s Store) preflight(ctx context.Context, tx *sql.Tx, p pending, input []byt
 		if !ok || registered != contracts.Result {
 			return d, "unsupported_result_contract", nil
 		}
-		if cloud, ok := agentruntime.CloudInfo(s.Providers[provider]); ok {
+		if contracts.Protocol == signedReferenceProtocol() || contracts.SignedReferenceGrant != "" {
+			if contracts.Protocol != signedReferenceProtocol() || !agentcap.SignedReferenceFixture ||
+				contracts.SignedReferenceGrant != agentcap.SkillReferenceModelUseKey || provider != "local" ||
+				registered.Key != agentruntime.DocumentReview {
+				return d, "unsupported_result_contract", nil
+			}
+			d.signedReference = true
+		} else if cloud, ok := agentruntime.CloudInfo(s.Providers[provider]); ok {
 			if contracts.Protocol != cloudProtocol(cloud.Protocol) || !agentruntime.CloudResult(registered.Key) ||
 				prior.CountMode != "cloud_message_bytes@1" {
 				return d, "unsupported_result_contract", nil
@@ -138,8 +147,12 @@ func (s Store) preflight(ctx context.Context, tx *sql.Tx, p pending, input []byt
 }
 
 func rejectPrepared(ctx context.Context, tx *sql.Tx, p pending, reason string) error {
+	return rejectPreparedWithAudit(ctx, tx, p, reason, reason)
+}
+
+func rejectPreparedWithAudit(ctx context.Context, tx *sql.Tx, p pending, status, reason string) error {
 	if _, err := tx.ExecContext(ctx, `UPDATE coreb_invocations SET state='input_rejected',capacity_status=$3,finished_at=clock_timestamp()
-        WHERE project_id=$1 AND id=$2 AND state='accepted'`, p.project, p.invocation, reason); err != nil {
+        WHERE project_id=$1 AND id=$2 AND state='accepted'`, p.project, p.invocation, status); err != nil {
 		return err
 	}
 	if err := platform.Audit(ctx, tx, p.project, "coreb.invocation."+reason, p.invocation); err != nil {

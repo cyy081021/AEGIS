@@ -285,6 +285,9 @@ func (s Store) buildHistory(ctx context.Context, tx *sql.Tx, p, c, version, thro
 				}
 			}
 		}
+		if contextmanager.HasSignedReferences(last.TypedSources) {
+			return v, platform.Reason(platform.ErrConflict, "signed_reference_history_unsupported")
+		}
 		prior, err := s.priorImport(ctx, tx, p, c, &t)
 		if err != nil {
 			return v, err

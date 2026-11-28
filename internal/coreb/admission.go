@@ -31,7 +31,8 @@ type citation struct {
 	Ordinal  int `json:"snapshot_ordinal"`
 	Citation int `json:"citation_index"`
 	contextmanager.ResolvedFixedSource
-	Historical *historicalOrigin `json:"historical_origin,omitempty"`
+	Historical                     *historicalOrigin `json:"historical_origin,omitempty"`
+	SignedReferenceGrantGeneration int64             `json:"signed_reference_grant_generation,omitempty"`
 }
 
 func selectFixed(sources []contextmanager.ResolvedFixedSource, limits map[int]int) ([]citation, []sourceChoice) {
@@ -196,6 +197,9 @@ func (s Store) prepareTurn(ctx context.Context, tx *sql.Tx, p, conv, seq int64, 
 		// The ledger holds source identity/lineage; the exact bytes occur in effective_messages.
 		for i := range selected {
 			selected[i].Content = ""
+			if selected[i].SignedReference != nil {
+				selected[i].SignedReferenceGrantGeneration = b.SignedReferenceGrant
+			}
 		}
 		refs, e := json.Marshal(selected)
 		if e != nil {

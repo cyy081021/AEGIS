@@ -60,7 +60,9 @@ type Event struct {
 // ProjectEventProjection preserves the audit cursor and public workflow
 // events without making private resource IDs into navigable project objects.
 // The durable audit rows and their object identities remain intact.
-const ProjectEventProjection = `SELECT a.project_id,a.id,a.actor,a.action,
+const ProjectEventProjection = `SELECT a.project_id,a.id,a.actor,
+	CASE WHEN starts_with(a.action,'coreb.invocation.signed_reference_') THEN 'coreb.invocation.input_rejected'
+		ELSE a.action END AS action,
 	CASE WHEN a.action='context.freeze'
 		OR (a.action LIKE 'coreb.invocation.%' AND EXISTS (
 		    SELECT 1 FROM workflow_step_invocations l
@@ -69,6 +71,15 @@ const ProjectEventProjection = `SELECT a.project_id,a.id,a.actor,a.action,
 		    SELECT 1 FROM coreb_invocations i JOIN workflow_step_invocations l
 		      ON (l.project_id,l.invocation_id)=(i.project_id,i.id)
 		    WHERE (i.project_id,i.conversation_id)=(a.project_id,a.object_id)))
+		OR (a.action LIKE 'coreb.invocation.%' AND EXISTS (
+		    SELECT 1 FROM coreb_invocations i JOIN coreb_conversations c ON (c.project_id,c.id)=(i.project_id,i.conversation_id)
+		    JOIN coreb_manifests m ON (m.project_id,m.id)=(c.project_id,c.manifest_id)
+		    WHERE (i.project_id,i.id)=(a.project_id,a.object_id)
+		      AND m.contracts->'provider_protocol_ref'->>'key'='local-chat-json-signed-reference'))
+		OR (a.action LIKE 'coreb.conversation.%' AND EXISTS (
+		    SELECT 1 FROM coreb_conversations c JOIN coreb_manifests m ON (m.project_id,m.id)=(c.project_id,c.manifest_id)
+		    WHERE (c.project_id,c.id)=(a.project_id,a.object_id)
+		      AND m.contracts->'provider_protocol_ref'->>'key'='local-chat-json-signed-reference'))
 		THEN 0 ELSE a.object_id END AS object_id,a.recorded_at FROM audit_events a`
 
 func Events(ctx context.Context, db *sql.DB, project, after int64) ([]Event, error) {

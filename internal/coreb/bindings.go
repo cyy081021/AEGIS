@@ -4,6 +4,7 @@ import (
 	"context"
 	"database/sql"
 
+	"github.com/cyy081021/AEGIS/internal/agentcap"
 	"github.com/cyy081021/AEGIS/internal/agentconfig"
 	"github.com/cyy081021/AEGIS/internal/agentruntime"
 	"github.com/cyy081021/AEGIS/internal/contextmanager"
@@ -31,11 +32,12 @@ type boundTurn struct {
 	HistoryGrantID        int64
 	HistorySources        *HistorySourceRequest
 	agentconfig.Snapshot
-	Fixed               []contextmanager.ResolvedFixedSource
-	Document            bool
-	FeedbackTokenBudget int
-	ProgressiveFeedback bool
-	ResearchState       *contextmanager.ResearchState
+	Fixed                []contextmanager.ResolvedFixedSource
+	Document             bool
+	FeedbackTokenBudget  int
+	ProgressiveFeedback  bool
+	SignedReferenceGrant int64
+	ResearchState        *contextmanager.ResearchState
 }
 
 func (s Store) bindTurn(ctx context.Context, tx *sql.Tx, p int64, m Manifest, refs []agentconfig.Ref, fixedID int64) (boundTurn, error) {
@@ -69,6 +71,18 @@ func (s Store) bindTurn(ctx context.Context, tx *sql.Tx, p int64, m Manifest, re
 			return boundTurn{}, platform.ErrConflict
 		}
 		document := m.Contracts.Result.Key == agentruntime.DocumentReview || m.Contracts.Result.Key == agentruntime.DocumentFeedback
+		hasSigned := contextmanager.HasSignedReferences(fixed.TypedSources)
+		if hasSigned != (m.Contracts.SignedReferenceGrant == agentcap.SkillReferenceModelUseKey &&
+			m.Contracts.Protocol == signedReferenceProtocol()) {
+			return boundTurn{}, platform.Reason(platform.ErrConflict, "signed_reference_manifest_mismatch")
+		}
+		var signedGrant int64
+		if hasSigned {
+			signedGrant, err = agentcap.GrantEpoch(ctx, tx, p, agentcap.SkillReferenceModelUseKey)
+			if err != nil {
+				return boundTurn{}, err
+			}
+		}
 		if !document && !agentruntime.IsContextSelection(m.Contracts.Result.Key) && m.Contracts.Result.Key != agentruntime.ExportFieldCheck && fixed.NoSources {
 			return boundTurn{}, platform.ErrInvalid
 		}
@@ -85,7 +99,8 @@ func (s Store) bindTurn(ctx context.Context, tx *sql.Tx, p int64, m Manifest, re
 		if err != nil {
 			return boundTurn{}, err
 		}
-		return boundTurn{Snapshot: base, Fixed: fixed.TypedSources, Document: document, ResearchState: research}, nil
+		return boundTurn{Snapshot: base, Fixed: fixed.TypedSources, Document: document,
+			SignedReferenceGrant: signedGrant, ResearchState: research}, nil
 	}
 	if fixed.ContractVersion == 2 {
 		return boundTurn{}, platform.ErrInvalid
