@@ -57,6 +57,20 @@ type Event struct {
 	Time   time.Time `json:"recorded_at"`
 }
 
+// ProjectEventProjection preserves the audit cursor and public workflow
+// events without making private resource IDs into navigable project objects.
+// The durable audit rows and their object identities remain intact.
+const ProjectEventProjection = `SELECT a.project_id,a.id,a.actor,a.action,
+	CASE WHEN a.action='context.freeze'
+		OR (a.action LIKE 'coreb.invocation.%' AND EXISTS (
+		    SELECT 1 FROM workflow_step_invocations l
+		    WHERE (l.project_id,l.invocation_id)=(a.project_id,a.object_id)))
+		OR ((a.action LIKE 'coreb.conversation.%' OR a.action='coreb.history.summary') AND EXISTS (
+		    SELECT 1 FROM coreb_invocations i JOIN workflow_step_invocations l
+		      ON (l.project_id,l.invocation_id)=(i.project_id,i.id)
+		    WHERE (i.project_id,i.conversation_id)=(a.project_id,a.object_id)))
+		THEN 0 ELSE a.object_id END AS object_id,a.recorded_at FROM audit_events a`
+
 func Events(ctx context.Context, db *sql.DB, project, after int64) ([]Event, error) {
 	tx, err := db.BeginTx(ctx, nil)
 	if err != nil {
@@ -66,7 +80,7 @@ func Events(ctx context.Context, db *sql.DB, project, after int64) ([]Event, err
 	if err = Authorize(ctx, tx, project, "viewer"); err != nil {
 		return nil, err
 	}
-	rows, err := tx.QueryContext(ctx, "SELECT id,actor,action,object_id,recorded_at FROM audit_events WHERE project_id=$1 AND id>$2 ORDER BY id LIMIT 100", project, after)
+	rows, err := tx.QueryContext(ctx, "SELECT id,actor,action,object_id,recorded_at FROM ("+ProjectEventProjection+") e WHERE project_id=$1 AND id>$2 ORDER BY id LIMIT 100", project, after)
 	if err != nil {
 		return nil, err
 	}

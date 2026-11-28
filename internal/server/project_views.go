@@ -19,7 +19,7 @@ func registerProjectViews(add routeAdder, db *sql.DB) {
 				}
 				filters["action"] = action
 			}
-			query, args := listSQL("SELECT id,actor,action,object_id,recorded_at FROM audit_events", page, p, filters)
+			query, args := listSQL("SELECT id,actor,action,object_id,recorded_at FROM ("+platform.ProjectEventProjection+") e", page, p, filters)
 			rows, err := tx.QueryContext(r.Context(), query, args...)
 			if err != nil {
 				return nil, err

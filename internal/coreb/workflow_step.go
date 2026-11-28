@@ -12,9 +12,19 @@ import (
 
 func (s Store) CreateWorkflowStep(ctx context.Context, p int64, link workflow.TypedAnalysis, q CreateRequest) (CreateResult, error) {
 	if link.RunID <= 0 || !workflow.IsStepKey(link.StepKey) || link.RunRevision <= 0 || link.StepRevision <= 0 ||
-		q.ContextSnapshotID <= 0 || len(q.Refs) != 0 || q.Selection != nil || q.Feedback != nil {
+		q.ContextSnapshotID < 0 || len(q.Refs) != 0 || q.Selection != nil || q.Feedback != nil {
 		return CreateResult{}, platform.ErrInvalid
 	}
+	snapshot, err := s.workflowSnapshotForActivation(ctx, p, link.RunID)
+	if err != nil {
+		return CreateResult{}, err
+	}
+	if q.ContextSnapshotID != 0 && q.ContextSnapshotID != snapshot {
+		return CreateResult{}, platform.Reason(platform.ErrConflict, "workflow_snapshot_mismatch")
+	}
+	// Use the same canonical request identity as an explicit legacy request
+	// carrying the authoritative ID. Admission still fences it in its write tx.
+	q.ContextSnapshotID = snapshot
 	return s.create(ctx, p, q, nil, &link)
 }
 

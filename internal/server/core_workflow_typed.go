@@ -73,6 +73,12 @@ func publishCoreDefinition(r *http.Request, core *workflow.Core, version bool) (
 }
 
 func registerTypedWorkflowInvocations(add routeAdder, store coreb.Store) {
+	add("GET /v1/projects/{project}/workflow-runs/{run}/fixed-inputs", 200, func(r *http.Request) (any, error) {
+		if err := noQuery(r); err != nil {
+			return nil, err
+		}
+		return store.ReadWorkflowFixedInputs(r.Context(), pathID(r, "project"), pathID(r, "run"))
+	})
 	const base = "/v1/projects/{project}/workflow-runs/{run}/steps/{step}/invocation"
 	add("GET "+base, 200, func(r *http.Request) (any, error) {
 		return store.ReadWorkflowStep(r.Context(), pathID(r, "project"), pathID(r, "run"), r.PathValue("step"))
