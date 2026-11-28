@@ -26,6 +26,8 @@ from urllib.parse import urlsplit
 
 from acceptance import ROOT, database, run
 from b12_authorization import build_old
+from b12_reference_baseline import setup_reference
+from core_c1_joint import pin
 from core_r1_faults import Service
 from http_fixture import Client, must
 from research_acceptance import prepare
@@ -42,10 +44,12 @@ TABLES = (
     "graph_nodes", "graph_node_versions", "graph_edges", "observation_evidence",
     "findings", "finding_reviews", "goal_acceptances", "workflow_definitions",
     "workflow_definition_versions", "workflow_runs", "workflow_steps",
-    "context_snapshots", "context_snapshot_items",
+    "context_snapshots", "context_snapshot_items", "fixed_context_snapshots",
+    "fixed_context_source_members", "skill_trust_keys", "skill_releases",
 )
 OLD_BODY = b"AUD-012 harmless archived manual\n" * 65536
 NEW_BODY = b"AUD-012 post-migration harmless note\n" * 32768
+REFERENCE_BODY = b"Ordinary published reference in the pre-upgrade archive.\n"
 
 
 def configure_git_context():
@@ -110,9 +114,11 @@ def configure(binary, dsn, tmp, *, blob, workers="0", tokens=None):
                                          for key, value in tokens.items()}), encoding="utf-8")
     env = dict(os.environ, AEGIS_DSN=dsn, AEGIS_IDENTITIES=str(identity_file),
                AEGIS_ADDR="127.0.0.1:0", AEGIS_WORKERS=workers, AEGIS_BLOB_DIR=str(blob),
-               AEGIS_BLOB_MAX_BYTES=str(8 << 20), AEGIS_BLOB_PROJECT_BYTES=str(16 << 20))
+               AEGIS_BLOB_MAX_BYTES=str(8 << 20), AEGIS_BLOB_PROJECT_BYTES=str(16 << 20),
+               AEGIS_SKILL_TRUST_ADMINS="owner")
     for key in ("AEGIS_CLOUD_PROVIDER_FILE", "OPENAI_API_KEY", "DEEPSEEK_API_KEY",
-                "AEGIS_MODEL_ENDPOINT", "AEGIS_MODEL_CAPACITY_FILE"):
+                "AEGIS_MODEL_ENDPOINT", "AEGIS_MODEL_CAPACITY_FILE", "AEGIS_MODEL_ID",
+                "AEGIS_R1_FIXTURES", "AEGIS_EXPORT_CHECK", "AEGIS_SELECTOR_PROVIDER_PROTOCOL"):
         env.pop(key, None)
     return env, tokens
 
@@ -121,6 +127,14 @@ def stream(api, project, material, name, body):
     result = raw(api, "editor", "POST",
                  f"{project}/artifact-streams?material_id={material}&name={name}&filename={name}.txt", body)
     return json.loads(result)
+
+
+def published_reference(api, release_path, snapshot_path):
+    typed = Client(api.base.replace("/v1/projects", "/v2/projects"), api.tokens)
+    return {
+        "release": must(api, "viewer", "GET", release_path),
+        "ordinary_fixed_source": must(typed, "editor", "GET", snapshot_path),
+    }
 
 
 def grant_legacy_writer(sql, dsn):
@@ -253,6 +267,16 @@ def exercise(tmp, out, dsn, sql):
         artifact = uploaded["id"]
         old_content_path = f"{project}/artifacts/{artifact}/versions/1/content"
         assert hashlib.sha256(raw(api, "viewer", "GET", old_content_path)).hexdigest() == hashlib.sha256(OLD_BODY).hexdigest()
+        ref_project, ref_artifact, release, _ = setup_reference(api, tmp, REFERENCE_BODY)
+        typed = Client(api.base.replace("/v1/projects", "/v2/projects"), api.tokens)
+        snapshot = must(typed, "editor", "POST", ref_project+"/fixed-context-snapshots", {
+            "contract_version": 2, "sources": [pin("artifact", ref_artifact, "reference", REFERENCE_BODY)],
+        }, 201)
+        release_path = ref_project+f"/skill-releases/{release}"
+        snapshot_path = ref_project+f"/fixed-context-snapshots/{snapshot['id']}"
+        historical_reference = published_reference(api, release_path, snapshot_path)
+        assert historical_reference["release"]["verification"] == "signature_verified"
+        assert historical_reference["ordinary_fixed_source"] == snapshot
         pending_job = must(api, "editor", "POST", project + "/jobs", {"material_id": material}, 201)["id"]
         assert must(api, "viewer", "GET", f"{project}/jobs/{pending_job}")["state"] == "queued"
         stable_reads = {
@@ -345,6 +369,7 @@ def exercise(tmp, out, dsn, sql):
     v13_writer_dsn = v12_dsn.replace("user=fixture", "user=v13_writer")
     new_env, _ = configure(candidate, v13_writer_dsn, tmp, blob=new_blob, workers="0", tokens=tokens)
     with live_api(candidate, new_env, tokens) as api:
+        assert published_reference(api, release_path, snapshot_path) == historical_reference
         new_material = must(api, "editor", "POST", project + "/materials",
                             {"name": "AUD-012 post-migration note", "body": "Harmless v13 ordinary note."}, 201)
         new_upload = stream(api, project, new_material["id"], "aud012-after", NEW_BODY)
@@ -370,6 +395,7 @@ def exercise(tmp, out, dsn, sql):
     assert row_digest(restored_v13_dsn) == post_v13_rows and counts(restored_v13_dsn) == post_v13_counts
     restored_env, _ = configure(candidate, restored_v13_dsn, tmp, blob=restored_v13_blob, workers="0", tokens=tokens)
     with live_api(candidate, restored_env, tokens) as api:
+        assert published_reference(api, release_path, snapshot_path) == historical_reference
         assert hashlib.sha256(raw(api, "viewer", "GET", old_content_path)).hexdigest() == hashlib.sha256(OLD_BODY).hexdigest()
         assert hashlib.sha256(raw(api, "viewer", "GET", new_content_path)).hexdigest() == hashlib.sha256(NEW_BODY).hexdigest()
         assert must(api, "viewer", "GET", f"{project}/jobs/{pending_job}")["state"] == "queued"
@@ -378,6 +404,7 @@ def exercise(tmp, out, dsn, sql):
     assert row_digest(restored_v12_dsn) == v12_rows and counts(restored_v12_dsn) == v12_counts
     rollback_env, _ = configure(old, restored_v12_dsn, tmp, blob=restored_v12_blob, workers="0", tokens=tokens)
     with live_api(old, rollback_env, tokens) as api:
+        assert published_reference(api, release_path, snapshot_path) == historical_reference
         assert hashlib.sha256(raw(api, "viewer", "GET", old_content_path)).hexdigest() == hashlib.sha256(OLD_BODY).hexdigest()
         status, _ = api.request("viewer", "GET", new_content_path)
         assert status == 404
@@ -390,6 +417,7 @@ def exercise(tmp, out, dsn, sql):
         "v13_bundle_blob_objects": len(v13_manifest["objects"]),
         "v13_restore_row_digests_equal": True, "v13_restore_old_and_new_blobs_verified": True,
         "v13_writer_database_role": "v13_writer", "old_new_writer_identity_separated": True,
+        "preexisting_signed_publication_and_ordinary_snapshot_preserved": historical_reference,
         "preupgrade_v12_restore_old_binary_readable": True,
         "post_v13_data_absent_from_v12_rollback": True,
         "no_schema_downgrade_performed": True,
@@ -402,7 +430,8 @@ def exercise(tmp, out, dsn, sql):
             "post_migration": hashlib.sha256(NEW_BODY).hexdigest(),
         },
         "provider_configured": False, "provider_calls": 0, "actual_model_calls": 0,
-        "ordinary_archival_only": True, "signed_data_used": False,
+        "ordinary_archival_only": True, "signed_publication_historical_read": True,
+        "signed_model_consumption_used": False,
     })
 
 
