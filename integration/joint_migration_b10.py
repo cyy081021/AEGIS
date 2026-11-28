@@ -1,11 +1,15 @@
 """Check a joint successor against exact schema-11 history, with isolated DB/Blob recovery."""
 import argparse
+from contextlib import ExitStack
 import json
 from pathlib import Path
 import re
 from tempfile import TemporaryDirectory
 
 from acceptance import ROOT, run
+from agent_local_model import local_server
+from core_c1_joint import completion, recording_relay
+from core_c1_tokenizer import ALIAS, write_contract
 from context_core_a_resources import private_database
 from core_a_fixtures import grant_scheduler
 from core_r1_faults import Service
@@ -54,7 +58,46 @@ def read_back(binary, settings, tokens, history, v3, frames):
     assert len(frames) == before
 
 
-def exercise(tmp, dsn, sql, args, proxy, cert, frames):
+def seed_v4(api, calls, gate):
+    from track_c02 import PROMPT, TERMINAL, analysis_payload, approve, begin, deploy, steps, submit
+    from track_c01 import watch
+
+    p, d, manifest, snapshots = deploy(api)
+    history = []
+    for label, mode, expected in (("joint-native", "native", "succeeded"),
+                                  ("unknown-joint", "fixture", "unknown")):
+        route = begin(api, p, d, snapshots["mismatch"], label)
+        approve(api, route, label + "-gate")
+        gate["mode"] = mode
+        request = analysis_payload(api, route, manifest, snapshots["mismatch"], label + "-model",
+                                   PROMPT if mode == "native" else "unknown " + PROMPT)
+        created = submit(api, route, request)
+        ledger = completion(api, p, created, TERMINAL)
+        assert ledger["state"] == expected and ledger["wire_request_sha256"] == calls[-1]["request_sha256"]
+        run_view = watch(api, route, {"succeeded"} if expected == "succeeded" else {"blocked"})
+        invocation_uri = route + "/steps/analyze/invocation"
+        invocation = must(api, "editor", "GET", invocation_uri)
+        assert invocation["attempt"] == 1
+        current_steps = steps(api, route, "viewer")
+        if expected == "succeeded":
+            archived = invocation["archive_checkpoint_outputs"]["archive"]
+            assert archived["result_ref"]["invocation_id"] == str(invocation["invocation_id"])
+            assert archived["result_ref"]["message_seq"] == invocation["assistant_message_seq"]
+            assert archived["citations"] == [1, 2] and "12" in archived["summary"] and "9" in archived["summary"]
+            assert current_steps["record"]["checkpoint"]["attempt"] == current_steps["record"]["attempt"] == 1
+        else:
+            assert invocation["state"] == "unknown" and current_steps["record"]["checkpoint"] is None
+        history.extend([
+            ("viewer", route, run_view),
+            ("viewer", route + "/steps", must(api, "viewer", "GET", route + "/steps")),
+            ("editor", invocation_uri, invocation),
+            ("editor", p + f"/invocations/{ledger['id']}", ledger),
+        ])
+    assert len(calls) == 2
+    return history
+
+
+def exercise(tmp, dsn, sql, args, proxy, cert, frames, local=None):
     old = args.baseline.resolve()
     new = tmp / "aegis-joint"
     _, settings, tokens = environment(tmp, dsn, old)
@@ -83,7 +126,7 @@ def exercise(tmp, dsn, sql, args, proxy, cert, frames):
     assert before["schema"] == 11
     if args.target_schema > 11:
         sql(f"CREATE TABLE {args.collision} (fixture_failure integer)")
-        assert_fenced(new, "migrate", settings, args.collision)
+        assert_fenced(new, "migrate", settings, args.collision_marker or args.collision)
         assert sql("SELECT version FROM aegis_version") == "11"
         assert sql(f"SELECT to_regclass('{args.first_relation}') IS NULL") == "t"
         sql(f"DROP TABLE {args.collision}")
@@ -95,6 +138,19 @@ def exercise(tmp, dsn, sql, args, proxy, cert, frames):
         assert_fenced(old, "serve", settings, f"unsupported AEGIS schema version {args.target_schema}")
     read_back(new, settings, tokens, history, v3, frames)
 
+    v4 = []
+    calls = []
+    if local:
+        endpoint, calls, gate, _ = local
+        capacity = write_contract(tmp / "local-capacity.json", endpoint, args.server.resolve(), args.model.resolve())
+        settings.update(AEGIS_MODEL_ID=ALIAS, AEGIS_MODEL_ENDPOINT=endpoint, AEGIS_MODEL_CAPACITY_FILE=str(capacity))
+        current = Service(new, settings)
+        try:
+            v4 = seed_v4(Client(current.start(), tokens), calls, gate)
+        finally:
+            current.kill()
+        read_back(new, settings, tokens, history, v3 + v4, frames)
+        assert len(calls) == 2
     pair = tmp / "joint-pair"
     after = blob_backup.backup(dsn, blobs, pair)
     assert after["schema"] == args.target_schema
@@ -103,14 +159,16 @@ def exercise(tmp, dsn, sql, args, proxy, cert, frames):
     target_blob = tmp / "restored-joint-blobs"
     assert blob_backup.restore(target_dsn, pair, target_blob) == after
     read_back(new, dict(settings, AEGIS_DSN=target_dsn, AEGIS_BLOB_DIR=str(target_blob)), tokens,
-              history, v3, frames)
-    assert blob_backup.once(target_dsn, "SELECT count(*) FROM coreb_invocations WHERE state='unknown'") == "1"
+              history, v3 + v4, frames)
+    unknown_count = 2 if local else 1
+    assert blob_backup.once(target_dsn, "SELECT count(*) FROM coreb_invocations WHERE state='unknown'") == str(unknown_count)
     assert len(frames) == 3
+    assert len(calls) == (2 if local else 0)
     return {"before": before["schema"], "after": after["schema"], "before_database_sha256": before["db_sha256"],
             "restored_database_sha256": after["db_sha256"], "blob_objects": len(after["objects"]),
             "ddl_failure_rolled_back": args.target_schema > 11, "historical_v3": v3,
-            "unknown_retained": 1, "additional_provider_sends": 0, "real_cloud_calls": 0,
-            "provider_frames": frames}
+            "typed_history": v4, "unknown_retained": unknown_count, "additional_provider_sends": 0, "real_cloud_calls": 0,
+            "provider_frames": frames, "local_wire": calls}
 
 
 def main():
@@ -119,20 +177,31 @@ def main():
     parser.add_argument("--out", required=True, type=Path)
     parser.add_argument("--target-schema", required=True, type=int)
     parser.add_argument("--collision")
+    parser.add_argument("--collision-marker")
     parser.add_argument("--first-relation")
+    parser.add_argument("--server", type=Path)
+    parser.add_argument("--model", type=Path)
     args = parser.parse_args()
     supplied = (args.collision, args.first_relation)
     if args.target_schema < 11 or (args.target_schema > 11 and (
             supplied[0] == supplied[1] or not all(v and re.fullmatch(r"[a-z][a-z0-9_]*", v) for v in supplied))):
         parser.error("successor migration needs distinct earlier and colliding table names")
+    if args.target_schema > 11 and not (args.server and args.model):
+        parser.error("successor verification needs the local model and server for v4 analysis")
     if args.out.exists():
         parser.error("choose a new evidence path")
     with TemporaryDirectory(prefix="aegis-b10-joint-", dir="/tmp") as folder:
         tmp = Path(folder)
         pg = tmp / "pg"
         pg.mkdir()
-        with private_database(pg) as (dsn, sql, _, _, _), cloud_fixture(tmp, respond=response) as (proxy, cert, frames, _):
-            result = exercise(tmp, dsn, sql, args, proxy, cert, frames)
+        with ExitStack() as sessions, private_database(pg) as (dsn, sql, _, _, _), \
+                cloud_fixture(tmp, respond=response) as (proxy, cert, frames, _):
+            local = None
+            if args.target_schema > 11:
+                from track_c02 import fixture_reply
+                native = sessions.enter_context(local_server(args.server.resolve(), args.model.resolve()))
+                local = sessions.enter_context(recording_relay(native, fixture_reply))
+            result = exercise(tmp, dsn, sql, args, proxy, cert, frames, local)
     args.out.write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(f"PASS v11 source to v{args.target_schema}, fixed v3 provenance and paired restore with zero replay")
 

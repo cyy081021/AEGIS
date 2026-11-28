@@ -31,13 +31,13 @@ async function openRun(run) {
 }
 async function read(suffix) {
   return page.evaluate(async url => {
-    const response = await fetch(url);
+    const response = await fetch(url, { cache: "no-store" });
     return { status: response.status, body: await response.json() };
   }, root + suffix);
 }
 async function waitState(suffix, state, stepKey) {
   await page.waitForFunction(async ({ url, state, stepKey }) => {
-    const response = await fetch(url);
+    const response = await fetch(url, { cache: "no-store" });
     if (!response.ok) return false;
     const data = await response.json();
     return (stepKey ? data.items.find(s => s.step_key === stepKey)?.state : data.state) === state;
@@ -77,11 +77,16 @@ try {
   await page.getByLabel("分析问题").fill("second Compare the two fixed inventory records and cite them.");
   await button("激活模型分析").click();
   await waitState(runPath, "succeeded");
+  await page.waitForFunction(async url => {
+    const response = await fetch(url, { cache: "no-store" });
+    return response.ok && (await response.json()).archive_checkpoint_outputs?.archive;
+  }, root + runPath + stepUrl, { polling: 150, timeout: 20000 });
   await page.reload();
   await page.getByText(/选路 .*：differs/).waitFor();
   await page.getByText(/未选中，已跳过/).first().waitFor();
   const privateRead = await read(runPath + stepUrl);
   assert.equal(privateRead.status, 200);
+  assert(privateRead.body.archive_checkpoint_outputs?.archive, JSON.stringify(privateRead.body));
   const result = privateRead.body.archive_checkpoint_outputs.archive;
   assert.equal(privateRead.body.state, "succeeded");
   assert.equal(privateRead.body.assistant_message_seq, result.result_ref.message_seq);
