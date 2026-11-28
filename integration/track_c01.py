@@ -216,6 +216,7 @@ def exercise(tmp,dsn,sql,old,proxy,cert,frames,release):
         settled_steps=must(api,"viewer","GET",route+"/steps")["items"]
         evidence["runs"]["mixed"]={"steps":settled_steps,"link":linked,"input_sha256":ledger["input_sha256"],
             "wire_request_sha256":ledger["wire_request_sha256"],"roles":[x["role"] for x in msg["messages"]],
+            "wire_request_utf8":wire,"messages":msg["messages"],"provider_receipt":ledger["provider_dispatch"]["receipt"],
             "concurrent_starts":16,"concurrent_links":16,"provider_calls":1}
 
         queued=start(api,p,d,single,"cancel-run")
@@ -268,6 +269,18 @@ def exercise(tmp,dsn,sql,old,proxy,cert,frames,release):
                 messages=must(api,"editor","GET",p+f"/conversations/{call['id']}")["messages"]
                 assert [m["role"] for m in messages]==["user"]
             evidence["runs"][case]=attached
+
+        inflight,confirmed=gate_passed(api,p,d,mixed,"revoke-provider-grant")
+        release.clear()
+        revoked_call=must(api,"editor","POST",inflight+"/invocation",
+            user_options(man,mixed,confirmed["revision"],"revoke"),201)
+        received(frames,"revoke")
+        must(api,"owner","PUT",p+"/agent-capability-grants",
+            dict(actor="editor",key="model.invoke@1",enabled=False),204)
+        release.set()
+        turn(api,p,revoked_call,"revoked")
+        evidence["runs"]["grant_revoked"]=must(api,"editor","GET",inflight+"/invocation")
+        assert [m["role"] for m in must(api,"editor","GET",p+f"/conversations/{revoked_call['id']}")["messages"]]==["user"]
 
         revoked=start(api,p,d,single,"revoked-before-confirm")
         revoked_run=p+f"/workflow-runs/{revoked['id']}"
