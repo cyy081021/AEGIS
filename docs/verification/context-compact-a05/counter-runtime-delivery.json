@@ -1,0 +1,339 @@
+{
+  "archive": "counter-runtime.json",
+  "run_state": "finished",
+  "reason": "bounded_model_stop",
+  "finding_model_scope": "fixed synthetic experiment with independent program checks",
+  "requests": [
+    {
+      "invocation": 1,
+      "state": "succeeded",
+      "input_sha256": "a255d9416e611845979d1d0fa12389c61f0ccd4a40d0ce97f177b08c6f7d5ba8",
+      "bytes_by_category": {
+        "system": 2255,
+        "research_state": 3085,
+        "current_sources": 977,
+        "current_question": 2197,
+        "array_framing": 5
+      },
+      "capacity": {
+        "model": "aegis-synthetic",
+        "build_info": "b12681-d141011c2",
+        "count_mode": "exact",
+        "input_tokens": 2077,
+        "model_sha256": "74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db",
+        "safety_margin": 64,
+        "tokenizer_ref": "gguf-embedded@sha256:74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db",
+        "context_window": 8192,
+        "output_reserve": 700,
+        "contract_sha256": "ebe260d7c8ad253f7fac2419ff3d330bdbffae42eece631a70b52287c18e80f0",
+        "messages_sha256": "a255d9416e611845979d1d0fa12389c61f0ccd4a40d0ce97f177b08c6f7d5ba8",
+        "rendered_sha256": "ea764f0737bf4ff6b5af63fe9a425401805290eb90000e2108b4e2b7decc22f1",
+        "template_sha256": "4e9918361c284a93880606d182d64da6a9fe97cdc1f5c5a78c1c8840444246fc",
+        "remaining_tokens": 5351,
+        "token_ids_sha256": "6d2525cfce9ab93b45a61f3e75661d9a31448cce371235ba4f7e0dfc6bd8995c",
+        "available_input_tokens": 7428,
+        "template_boundary_tokens": 23
+      },
+      "wire_mode": "fixture",
+      "wire_request_sha256": "f8ab7617778349e6ea938270c270a94967772ad5c5cf45743d68659965ac5154",
+      "model_or_fixture_response": "{\"schema_version\":1,\"judgment\":\"pending\",\"hypothesis\":\"The fixed counter preserves frequency.\",\"observations\":[],\"conditions\":[\"Pinned sample and build only.\"],\"unresolved\":[],\"recommendation\":{\"action\":\"compare_reference\",\"rationale\":\"The fixed reference includes a repeated color and can test the frequency property.\",\"source_indices\":[1]}}",
+      "experiments": []
+    },
+    {
+      "invocation": 2,
+      "state": "succeeded",
+      "input_sha256": "be018c269154987b8d8e1f59ca4c3130723828f7268753cd348bba7b9996fc78",
+      "bytes_by_category": {
+        "system": 2255,
+        "working_history": 2742,
+        "research_state": 5830,
+        "current_sources": 3684,
+        "current_question": 2216,
+        "array_framing": 10
+      },
+      "capacity": {
+        "model": "aegis-synthetic",
+        "build_info": "b12681-d141011c2",
+        "count_mode": "exact",
+        "input_tokens": 4628,
+        "model_sha256": "74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db",
+        "safety_margin": 64,
+        "tokenizer_ref": "gguf-embedded@sha256:74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db",
+        "context_window": 8192,
+        "output_reserve": 700,
+        "contract_sha256": "ebe260d7c8ad253f7fac2419ff3d330bdbffae42eece631a70b52287c18e80f0",
+        "messages_sha256": "be018c269154987b8d8e1f59ca4c3130723828f7268753cd348bba7b9996fc78",
+        "rendered_sha256": "630536f43cb4e5f84d5990937bdb944560dd4eab748e88db79055c2275edba43",
+        "template_sha256": "4e9918361c284a93880606d182d64da6a9fe97cdc1f5c5a78c1c8840444246fc",
+        "remaining_tokens": 2800,
+        "token_ids_sha256": "c97cbb5afc533a4fb35f3100d08040900ba992e9b531c0f4a4a4bf98c2ebc1bb",
+        "available_input_tokens": 7428,
+        "template_boundary_tokens": 48
+      },
+      "wire_mode": "fixture",
+      "wire_request_sha256": "837d18c7bc2c8aae928d96e23273246b0992dd0868b8755956d7de8c1a8b95bc",
+      "model_or_fixture_response": "{\"schema_version\":1,\"judgment\":\"observed_conformance\",\"hypothesis\":\"The fixed counter preserves frequency.\",\"observations\":[{\"text\":\"The reference stdout reports blue=2.\",\"source_indices\":[1]}],\"conditions\":[\"Pinned sample and build only.\"],\"unresolved\":[],\"recommendation\":{\"action\":\"inspect_structure\",\"rationale\":\"The reference passes. The fixed format observation can add independent information about the build.\",\"source_indices\":[1]}}",
+      "experiments": [
+        {
+          "execution_id": "1",
+          "environment_id": "3",
+          "observation_id": 3,
+          "members": [
+            {
+              "direction": "input",
+              "role": "program",
+              "ordinal": 0,
+              "coverage": "reference_only",
+              "locator": {
+                "id": "2",
+                "version": 1,
+                "original_sha256": "0dad3ba951f104292dfc5c4b5f27612cca11bbc4f04e3b1004de6bb13fd8d162"
+              },
+              "byte_length": 2437246,
+              "sent_text": null
+            },
+            {
+              "direction": "input",
+              "role": "protocol",
+              "ordinal": 1,
+              "coverage": "reference_only",
+              "locator": {
+                "id": "3",
+                "version": 1,
+                "original_sha256": "1bd4b22de33a06efe9e36fe3028023d9415e0b271d3718a39a59a596f2296184"
+              },
+              "byte_length": 203,
+              "sent_text": null
+            },
+            {
+              "direction": "input",
+              "role": "fixture-input",
+              "ordinal": 2,
+              "current_citation": 4,
+              "coverage": "full_text",
+              "byte_length": 14,
+              "sent_text": "red\nblue\nblue\n"
+            },
+            {
+              "direction": "output",
+              "role": "stdout",
+              "ordinal": 0,
+              "current_citation": 1,
+              "coverage": "full_text",
+              "byte_length": 19,
+              "sent_text": "{\"blue\":2,\"red\":1}\n"
+            },
+            {
+              "direction": "output",
+              "role": "stderr",
+              "ordinal": 0,
+              "coverage": "empty_verified",
+              "locator": {
+                "id": "7",
+                "version": 1,
+                "original_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+              },
+              "byte_length": 0,
+              "sent_text": null
+            },
+            {
+              "direction": "output",
+              "role": "parsed",
+              "ordinal": 0,
+              "coverage": "reference_only",
+              "locator": {
+                "id": "8",
+                "version": 1,
+                "original_sha256": "4b73a95a91fab39bd410a34c5c18fcdb8493ff4f9f83a6bd339a1704e0b02968"
+              },
+              "byte_length": 18,
+              "sent_text": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "invocation": 3,
+      "state": "succeeded",
+      "input_sha256": "d6c97e4949f8b6ba836e5a2246a93616a002e55ac82c10ad5fb8667e81eb5ba9",
+      "bytes_by_category": {
+        "system": 2255,
+        "working_history": 5811,
+        "research_state": 8437,
+        "current_sources": 6814,
+        "current_question": 2239,
+        "array_framing": 14
+      },
+      "capacity": {
+        "model": "aegis-synthetic",
+        "build_info": "b12681-d141011c2",
+        "count_mode": "exact",
+        "input_tokens": 7301,
+        "model_sha256": "74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db",
+        "safety_margin": 64,
+        "tokenizer_ref": "gguf-embedded@sha256:74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db",
+        "context_window": 8192,
+        "output_reserve": 700,
+        "contract_sha256": "ebe260d7c8ad253f7fac2419ff3d330bdbffae42eece631a70b52287c18e80f0",
+        "messages_sha256": "d6c97e4949f8b6ba836e5a2246a93616a002e55ac82c10ad5fb8667e81eb5ba9",
+        "rendered_sha256": "141da46f43fb752b617386ba676b0bdd1c97a9d95223543dcb1486161018ab93",
+        "template_sha256": "4e9918361c284a93880606d182d64da6a9fe97cdc1f5c5a78c1c8840444246fc",
+        "remaining_tokens": 127,
+        "token_ids_sha256": "ecde86e4ea3a282b499c3ee0b528eb027dd222ec730fc35442279ebfbffc4940",
+        "available_input_tokens": 7428,
+        "template_boundary_tokens": 68
+      },
+      "wire_mode": "fixture",
+      "wire_request_sha256": "f51a47ba05d0d877cde1014b161d39173fe8274377b700720804211d9ff72be1",
+      "model_or_fixture_response": "{\"schema_version\":1,\"judgment\":\"observed_conformance\",\"hypothesis\":\"The fixed counter preserves frequency.\",\"observations\":[{\"text\":\"The reference stdout reports blue=2.\",\"source_indices\":[3]}],\"conditions\":[\"Pinned sample and build only.\"],\"unresolved\":[],\"recommendation\":{\"action\":\"finish\",\"rationale\":\"This reference passes and the format has been observed. This is limited to the inspected build and sample.\",\"source_indices\":[3]}}",
+      "experiments": [
+        {
+          "execution_id": "1",
+          "environment_id": "3",
+          "observation_id": 3,
+          "members": [
+            {
+              "direction": "input",
+              "role": "program",
+              "ordinal": 0,
+              "coverage": "reference_only",
+              "locator": {
+                "id": "2",
+                "version": 1,
+                "original_sha256": "0dad3ba951f104292dfc5c4b5f27612cca11bbc4f04e3b1004de6bb13fd8d162"
+              },
+              "byte_length": 2437246,
+              "sent_text": null
+            },
+            {
+              "direction": "input",
+              "role": "protocol",
+              "ordinal": 1,
+              "coverage": "reference_only",
+              "locator": {
+                "id": "3",
+                "version": 1,
+                "original_sha256": "1bd4b22de33a06efe9e36fe3028023d9415e0b271d3718a39a59a596f2296184"
+              },
+              "byte_length": 203,
+              "sent_text": null
+            },
+            {
+              "direction": "input",
+              "role": "fixture-input",
+              "ordinal": 2,
+              "current_citation": 6,
+              "coverage": "full_text",
+              "byte_length": 14,
+              "sent_text": "red\nblue\nblue\n"
+            },
+            {
+              "direction": "output",
+              "role": "stdout",
+              "ordinal": 0,
+              "current_citation": 3,
+              "coverage": "full_text",
+              "byte_length": 19,
+              "sent_text": "{\"blue\":2,\"red\":1}\n"
+            },
+            {
+              "direction": "output",
+              "role": "stderr",
+              "ordinal": 0,
+              "coverage": "empty_verified",
+              "locator": {
+                "id": "7",
+                "version": 1,
+                "original_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+              },
+              "byte_length": 0,
+              "sent_text": null
+            },
+            {
+              "direction": "output",
+              "role": "parsed",
+              "ordinal": 0,
+              "coverage": "reference_only",
+              "locator": {
+                "id": "8",
+                "version": 1,
+                "original_sha256": "4b73a95a91fab39bd410a34c5c18fcdb8493ff4f9f83a6bd339a1704e0b02968"
+              },
+              "byte_length": 18,
+              "sent_text": null
+            }
+          ]
+        },
+        {
+          "execution_id": "2",
+          "environment_id": "2",
+          "observation_id": 4,
+          "members": [
+            {
+              "direction": "input",
+              "role": "program",
+              "ordinal": 0,
+              "coverage": "reference_only",
+              "locator": {
+                "id": "2",
+                "version": 1,
+                "original_sha256": "0dad3ba951f104292dfc5c4b5f27612cca11bbc4f04e3b1004de6bb13fd8d162"
+              },
+              "byte_length": 2437246,
+              "sent_text": null
+            },
+            {
+              "direction": "input",
+              "role": "protocol",
+              "ordinal": 1,
+              "coverage": "reference_only",
+              "locator": {
+                "id": "3",
+                "version": 1,
+                "original_sha256": "1bd4b22de33a06efe9e36fe3028023d9415e0b271d3718a39a59a596f2296184"
+              },
+              "byte_length": 203,
+              "sent_text": null
+            },
+            {
+              "direction": "output",
+              "role": "stdout",
+              "ordinal": 0,
+              "current_citation": 1,
+              "coverage": "full_text",
+              "byte_length": 812,
+              "sent_text": "{\"class\":\"ELFCLASS64\",\"byte_order\":\"little-endian\",\"machine\":\"EM_X86_64\",\"entry\":4733248,\"sections\":[{\"name\":\"\",\"offset\":0,\"size\":0},{\"name\":\".text\",\"offset\":4096,\"size\":1069585},{\"name\":\".rodata\",\"offset\":1077248,\"size\":317537},{\"name\":\".gopclntab\",\"offset\":1394792,\"size\":956171},{\"name\":\".typelink\",\"offset\":2350976,\"size\":3072},{\"name\":\".itablink\",\"offset\":2354048,\"size\":480},{\"name\":\".go.buildinfo\",\"offset\":2355200,\"size\":592},{\"name\":\".go.fipsinfo\",\"offset\":2355808,\"size\":120},{\"name\":\".go.module\",\"offset\":2355936,\"size\":592},{\"name\":\".noptrdata\",\"offset\":2356544,\"size\":46209},{\"name\":\".data\",\"offset\":2402784,\"size\":31306},{\"name\":\".bss\",\"offset\":2434112,\"size\":135288},{\"name\":\".noptrbss\",\"offset\":2569408,\"size\":33642560},{\"name\":\".shstrtab\",\"offset\":2437120,\"size\":126}],\"has_symbol_table\":false}\n"
+            },
+            {
+              "direction": "output",
+              "role": "stderr",
+              "ordinal": 0,
+              "coverage": "empty_verified",
+              "locator": {
+                "id": "10",
+                "version": 1,
+                "original_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+              },
+              "byte_length": 0,
+              "sent_text": null
+            },
+            {
+              "direction": "output",
+              "role": "parsed",
+              "ordinal": 0,
+              "coverage": "reference_only",
+              "locator": {
+                "id": "11",
+                "version": 1,
+                "original_sha256": "9f6dc7601dfa3c04bb4ac9b1bb49f22d974444ffef9b075ec0cfc91cc8666268"
+              },
+              "byte_length": 811,
+              "sent_text": null
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
