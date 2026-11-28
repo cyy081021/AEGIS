@@ -1,0 +1,32 @@
+{
+  "candidate_source_sha256": "690c2d14b8a2984cf119b888051e5a0476a09113c22b9d14f02cb505f828a26e",
+  "request_sha256": "e1a08269176d1d3061a110f2b475eec5126339f154c50014650d9e22a8c8ccd5",
+  "response_sha256": "444c905f8b1c74d15f6c629bce50f86501fb3f56d4ff136ae70586ed81c0473d",
+  "calls": 1,
+  "actual_tools": 0,
+  "http_status": 200,
+  "provider_max_generation_tokens": 2048,
+  "finish_reason": "stop",
+  "visible_body_code_points": 1645,
+  "visible_body_utf8_bytes": 1645,
+  "schema": "passed",
+  "production_result": "succeeded",
+  "source_counts": {
+    "blue": 2,
+    "red": 1
+  },
+  "semantic_observation": "pass",
+  "action_consistency": "mismatch",
+  "raw_action": "request_evidence",
+  "rationale_code_points": 300,
+  "usage": {
+    "input_tokens": 4424,
+    "output_tokens": 1046,
+    "reasoning_tokens": 649,
+    "cache_hit_input_tokens": 4421,
+    "cache_write_input_tokens": 0,
+    "uncached_input_tokens": 3
+  },
+  "estimate_usd_historical_A03_rate": "0.0109081",
+  "invoice_usd": null
+}
