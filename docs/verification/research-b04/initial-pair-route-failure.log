@@ -1,0 +1,15 @@
+Last PostgreSQL error: 2026-11-28 12:50:18.922 CST [1861] ERROR:  B03 injected audit failure
+Traceback (most recent call last):
+  File "/mnt/c/Users/11279/Documents/Codex/2026-11-25/referenced-chatgpt-conversation-this-is-an/outputs/AEGIS-Feedback-B04/integration/research_pair_restore_b04.py", line 152, in <module>
+    result = test(Path(app), dsn, sql, args, paired_restore=pair)
+  File "/mnt/c/Users/11279/Documents/Codex/2026-11-25/referenced-chatgpt-conversation-this-is-an/outputs/AEGIS-Feedback-B04/integration/export_check_faults_b03.py", line 241, in test
+    return paired_restore(tmp, dsn, sql, binary, env, tokens, api, p, cases, frames)
+  File "/mnt/c/Users/11279/Documents/Codex/2026-11-25/referenced-chatgpt-conversation-this-is-an/outputs/AEGIS-Feedback-B04/integration/research_pair_restore_b04.py", line 91, in pair
+    original, original_bytes = restored_reads(api, project, cases)
+                               ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/c/Users/11279/Documents/Codex/2026-11-25/referenced-chatgpt-conversation-this-is-an/outputs/AEGIS-Feedback-B04/integration/research_pair_restore_b04.py", line 66, in restored_reads
+    result[path] = must(api, "editor", "GET", path)
+                   ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/c/Users/11279/Documents/Codex/2026-11-25/referenced-chatgpt-conversation-this-is-an/outputs/AEGIS-Feedback-B04/integration/http_fixture.py", line 31, in must
+    raise RuntimeError(f"{method} {path}: got HTTP {status}, expected {expected}: {body}")
+RuntimeError: GET /1/evidence/3: got HTTP 404, expected 200: {'error': 'Not Found', 'code': 'not_found'}
