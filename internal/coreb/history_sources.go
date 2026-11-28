@@ -92,6 +92,7 @@ func (s Store) resolveHistorySources(ctx context.Context, tx *sql.Tx, p, dest, g
 	if grant < 1 || q.Contract != historySourceContract || len(q.Sources) < 1 || len(q.Sources) > 16 {
 		return out, platform.Reason(platform.ErrInvalid, "invalid_history_source_selection")
 	}
+	ctx, walk := historyWalkFor(ctx)
 	g, summary, err := s.resolveHistoryGrant(ctx, tx, p, dest, grant)
 	if err != nil {
 		if errors.Is(err, fs.ErrNotExist) {
@@ -108,20 +109,17 @@ func (s Store) resolveHistorySources(ctx context.Context, tx *sql.Tx, p, dest, g
 		parents[parent.Invocation] = parent
 	}
 	var locators []historySourceLocator
-	loaded := make(map[int64][]citation)
+	loaded := walk.sources[summaryKey{p, g.Source, g.Version}]
 	for _, choice := range q.Sources {
 		parent, ok := parents[choice.Invocation]
 		if !ok || choice.Citation < 1 || choice.Version < 1 || !summaryDigestPattern.MatchString(choice.SHA256) {
 			return out, platform.Reason(platform.ErrInvalid, "history_source_outside_grant")
 		}
-		items, ok := loaded[choice.Invocation]
+		verified, ok := loaded[choice.Invocation]
 		if !ok {
-			items, _, _, err = readHandoffSources(ctx, tx, p, g.Source, parent)
-			if err != nil {
-				return out, err
-			}
-			loaded[choice.Invocation] = items
+			return out, platform.ErrConflict
 		}
+		items := verified.citations
 		if choice.Citation > len(items) || items[choice.Citation-1].Citation != choice.Citation {
 			return out, platform.Reason(platform.ErrInvalid, "history_citation_not_found")
 		}

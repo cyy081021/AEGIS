@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"errors"
 	"reflect"
+	"time"
 
 	"github.com/cyy081021/AEGIS/internal/agentruntime"
 	"github.com/cyy081021/AEGIS/internal/contextmanager"
@@ -13,6 +14,7 @@ import (
 )
 
 const maxHistoryBytes = 2 << 20
+const retainedHistorySnapshots = 8
 
 type SummaryRequest struct {
 	RequestKey string `json:"request_key"`
@@ -87,17 +89,24 @@ type originalTurn struct {
 	plan                                        []byte
 	tail                                        []agentruntime.Message
 	document                                    bool
+	recordedAt                                  time.Time
+	research                                    string
+	citations                                   []citation
 }
 
 func readHistoryTurns(ctx context.Context, tx *sql.Tx, p, c, through int64) ([]originalTurn, error) {
 	if through < 2 || through > 256 || through%2 != 0 {
 		return nil, platform.ErrInvalid
 	}
+	walk, _ := ctx.Value(historyWalkKey{}).(*historyWalk)
 	rows, err := tx.QueryContext(ctx, `SELECT u.seq,u.content,a.content,i.id,b.snapshot_id,i.user_data,i.input_sha256,i.context_digest,i.budget_plan,
         coalesce(g.grant_id,0),coalesce(encode(sha256(convert_to(imported.body,'UTF8')),'hex'),''),coalesce(octet_length(imported.body),0),
         CASE WHEN imported.body LIKE '{"contract":"history-source-selection@1"%' THEN imported.body ELSE '' END,
         i.input_sha256=encode(sha256(convert_to(i.effective_messages,'UTF8')),'hex'),
-        jsonb_path_query_array(i.effective_messages::jsonb,'$[last - $count to last]',jsonb_build_object('count',i.source_count)), m.result_profile IN ('document-review','document-feedback')
+        jsonb_path_query_array(i.effective_messages::jsonb,'$[last - $count to last]',jsonb_build_object('count',i.source_count)), m.result_profile IN ('document-review','document-feedback'),
+        i.created_at, CASE WHEN $4 AND m.result_profile IN ('export-field-check','counter-comparison') AND
+             (i.effective_messages::jsonb->(-i.source_count-2))->>'role'='user'
+             THEN coalesce((i.effective_messages::jsonb->(-i.source_count-2))->>'content','') ELSE '' END
         FROM coreb_messages u JOIN coreb_invocations i ON (i.project_id,i.conversation_id,i.user_seq)=(u.project_id,u.conversation_id,u.seq)
         JOIN coreb_messages a ON (a.project_id,a.conversation_id,a.seq)=(u.project_id,u.conversation_id,u.seq+1) AND a.role='assistant'
         JOIN coreb_conversations c ON (c.project_id,c.id)=(u.project_id,u.conversation_id)
@@ -107,7 +116,7 @@ func readHistoryTurns(ctx context.Context, tx *sql.Tx, p, c, through int64) ([]o
         LEFT JOIN LATERAL (SELECT CASE WHEN (i.effective_messages::jsonb->(-i.source_count-2))->>'role'='user'
                THEN (i.effective_messages::jsonb->(-i.source_count-2))->>'content' END AS body) imported ON g.grant_id IS NOT NULL
         WHERE u.project_id=$1 AND u.conversation_id=$2 AND u.seq<$3 AND u.role='user' AND i.state='succeeded' AND i.capacity_status='verified'
-        ORDER BY u.seq`, p, c, through)
+        ORDER BY u.seq`, p, c, through, walk != nil && walk.catalog)
 	if err != nil {
 		return nil, err
 	}
@@ -118,7 +127,7 @@ func readHistoryTurns(ctx context.Context, tx *sql.Tx, p, c, through int64) ([]o
 		var t originalTurn
 		var hashOK bool
 		var raw []byte
-		if err := rows.Scan(&t.seq, &t.user, &t.assistant, &t.invocation, &t.snapshot, &t.data, &t.inputSHA, &t.contextSHA, &t.plan, &t.grantID, &t.grantWireSHA, &t.grantWireBytes, &t.grantWire, &hashOK, &raw, &t.document); err != nil {
+		if err := rows.Scan(&t.seq, &t.user, &t.assistant, &t.invocation, &t.snapshot, &t.data, &t.inputSHA, &t.contextSHA, &t.plan, &t.grantID, &t.grantWireSHA, &t.grantWireBytes, &t.grantWire, &hashOK, &raw, &t.document, &t.recordedAt, &t.research); err != nil {
 			return nil, err
 		}
 		if !hashOK || t.seq != int64(2*len(out)+1) || json.Unmarshal(raw, &t.tail) != nil {
@@ -127,6 +136,12 @@ func readHistoryTurns(ctx context.Context, tx *sql.Tx, p, c, through int64) ([]o
 		size += len(t.user) + len(t.assistant) + len(t.data) + len(t.grantWire)
 		if size > maxHistoryBytes {
 			return nil, platform.ErrInvalid
+		}
+		if walk != nil && walk.catalog {
+			walk.catalogBytes += len(t.research)
+			if walk.catalogBytes > maxHistoryBytes {
+				return nil, platform.Reason(platform.ErrInvalid, "history_catalog_metadata_limit")
+			}
 		}
 		out = append(out, t)
 	}
@@ -139,7 +154,7 @@ func readHistoryTurns(ctx context.Context, tx *sql.Tx, p, c, through int64) ([]o
 	return out, nil
 }
 
-func checkHistorySources(t originalTurn, fixed contextmanager.FixedSnapshot) ([]string, []sourceChoice, error) {
+func checkHistorySources(t *originalTurn, fixed contextmanager.FixedSnapshot) ([]string, []sourceChoice, error) {
 	sources := t.selected.withSources(fixed.TypedSources)
 	var plan []sourceChoice
 	if fixed.ContractVersion != 2 || t.contextSHA != fixed.Digest || json.Unmarshal(t.plan, &plan) != nil || len(plan) != len(sources) {
@@ -165,6 +180,7 @@ func checkHistorySources(t originalTurn, fixed contextmanager.FixedSnapshot) ([]
 	if !reflect.DeepEqual(msgs, t.tail) {
 		return nil, nil, platform.ErrConflict
 	}
+	t.citations = want
 	values := make([]string, 0, len(want))
 	for i, source := range want {
 		if source.Historical == nil {
@@ -182,7 +198,16 @@ type historyWalkKey struct{}
 type summaryKey struct{ project, conversation, version int64 }
 type historyWalk struct {
 	verified     map[summaryKey]HistorySummary
+	sources      map[summaryKey]map[int64]verifiedHistoryTurn
 	turns, bytes int
+	catalog      bool
+	catalogBytes int
+}
+
+type verifiedHistoryTurn struct {
+	citations []citation
+	created   time.Time
+	research  *contextmanager.HistoricalResearch
 }
 
 // Transaction-scoped memoisation. Bound the total work of transitive grant chains
@@ -191,7 +216,10 @@ func historyWalkFor(ctx context.Context) (context.Context, *historyWalk) {
 	if walk, ok := ctx.Value(historyWalkKey{}).(*historyWalk); ok {
 		return ctx, walk
 	}
-	walk := &historyWalk{verified: make(map[summaryKey]HistorySummary)}
+	walk := &historyWalk{
+		verified: make(map[summaryKey]HistorySummary),
+		sources:  make(map[summaryKey]map[int64]verifiedHistoryTurn),
+	}
 	return context.WithValue(ctx, historyWalkKey{}, walk), walk
 }
 
@@ -237,25 +265,39 @@ func (s Store) buildHistory(ctx context.Context, tx *sql.Tx, p, c, version, thro
 		return v, err
 	}
 	var dictionary contextmanager.HistoryDictionary
-	// Cache only the last resolved snapshot inside this transaction. Retained
-	// metadata may describe much larger blobs and must never be cached globally.
+	// Retain a bounded set inside this prefix verification. A new transaction
+	// still loads and verifies originals, including before every dispatch.
+	fixed := make(map[int64]contextmanager.FixedSnapshot)
 	var last contextmanager.FixedSnapshot
 	var original []agentruntime.Message
+	verified := make(map[int64]verifiedHistoryTurn, len(turns))
 	for _, t := range turns {
 		if t.snapshot != last.ID {
-			last, err = contextmanager.LoadFixed(ctx, tx, p, t.snapshot, s.Blobs)
-			if err != nil {
-				return v, err
+			var cached bool
+			last, cached = fixed[t.snapshot]
+			if !cached {
+				last, err = contextmanager.LoadFixed(ctx, tx, p, t.snapshot, s.Blobs)
+				if err != nil {
+					return v, err
+				}
+				if len(fixed) < retainedHistorySnapshots {
+					fixed[t.snapshot] = last
+				}
 			}
 		}
 		prior, err := s.priorImport(ctx, tx, p, c, &t)
 		if err != nil {
 			return v, err
 		}
-		sources, plan, err := checkHistorySources(t, last)
+		sources, plan, err := checkHistorySources(&t, last)
 		if err != nil {
 			return v, err
 		}
+		state, err := contextmanager.ReadHistoricalResearch(p, t.research, len(t.citations))
+		if err != nil {
+			return v, err
+		}
+		verified[t.invocation] = verifiedHistoryTurn{t.citations, t.recordedAt, state}
 		entry := dictionary.Add(t.seq, sources, t.user, t.assistant, prior)
 		v.Parents = append(v.Parents, historyParent{prior, t.invocation, t.inputSHA, t.snapshot, t.contextSHA, []historyMessageRef{
 			messageRef(t.seq, "user", entry.User, t.user), messageRef(t.seq+1, "assistant_draft", entry.AssistantDraft, t.assistant)}, plan})
@@ -281,6 +323,7 @@ func (s Store) buildHistory(ctx context.Context, tx *sql.Tx, p, c, version, thro
 	if v.SummaryBytes > maxHistoryBytes {
 		return v, platform.ErrInvalid
 	}
+	walk.sources[summaryKey{p, c, version}] = verified
 	return v, err
 }
 

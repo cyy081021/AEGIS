@@ -32,6 +32,25 @@ func registerHistoryReuse(add routeAdder, store coreb.Store) {
 		}
 		return store.ReadHistoryHandoff(r.Context(), pathID(r, "project"), pathID(r, "conversation"), pathID(r, "grant"), q)
 	})
+	add("GET "+base+"/{grant}/catalog", 200, func(r *http.Request) (any, error) {
+		limit, err := optionalPositive(r, "limit")
+		if err != nil {
+			return nil, err
+		}
+		if limit == 0 {
+			limit = 25
+		}
+		seq, err := optionalPositive(r, "after_turn_seq")
+		if err != nil {
+			return nil, err
+		}
+		ordinal, err := optionalPositive(r, "after_ordinal")
+		if err != nil {
+			return nil, err
+		}
+		return store.ReadHistoryCatalog(r.Context(), pathID(r, "project"), pathID(r, "conversation"), pathID(r, "grant"), limit,
+			coreb.HistoryCatalogCursor{TurnSeq: seq, Ordinal: ordinal})
+	})
 	add("DELETE "+base+"/{grant}", 200, func(r *http.Request) (any, error) {
 		return store.RevokeHistoryGrant(r.Context(), pathID(r, "project"), pathID(r, "conversation"), pathID(r, "grant"))
 	})

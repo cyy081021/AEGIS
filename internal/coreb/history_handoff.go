@@ -78,6 +78,7 @@ func (s Store) ReadHistoryHandoff(ctx context.Context, p, dest, id int64, q Hist
 	if err = platform.Authorize(ctx, tx, p, "viewer"); err != nil {
 		return nil, err
 	}
+	ctx, walk := historyWalkFor(ctx)
 	g, summary, err := s.resolveHistoryGrant(ctx, tx, p, dest, id)
 	if err != nil {
 		return nil, err
@@ -92,6 +93,20 @@ func (s Store) ReadHistoryHandoff(ctx context.Context, p, dest, id int64, q Hist
 		if parent.Invocation != q.Invocation {
 			continue
 		}
+		if q.Citation != 0 {
+			turn := walk.sources[summaryKey{p, g.Source, g.Version}][parent.Invocation]
+			for _, src := range turn.citations {
+				if int64(src.Citation) == q.Citation {
+					item := handoffSourceItem(src)
+					if src.Representation != "metadata" && src.Range != nil {
+						item.Content = &src.Content
+					}
+					origin := handoffLocator{g.ID, g.Source, g.Version, g.Digest, parent.Invocation, parent.InputSHA}
+					return map[string]any{"contract": historyHandoffContract, "origin": origin, "source": item}, tx.Commit()
+				}
+			}
+			return nil, sql.ErrNoRows
+		}
 		result, err := readHandoffParent(ctx, tx, p, g, summary.ThroughSeq, parent, q)
 		if err != nil {
 			return nil, err
@@ -99,6 +114,11 @@ func (s Store) ReadHistoryHandoff(ctx context.Context, p, dest, id int64, q Hist
 		return result, tx.Commit()
 	}
 	return nil, sql.ErrNoRows
+}
+
+func handoffSourceItem(src citation) handoffSource {
+	return handoffSource{Index: src.Citation, FixedSourceV2: src.FixedSourceV2, Name: src.Name, ByteLength: src.ByteLength,
+		Output: src.Output, Lineage: src.Lineage}
 }
 
 func readHandoffParent(ctx context.Context, tx *sql.Tx, p int64, g HistoryGrant, through int64, parent historyParent, q HistoryHandoffQuery) (any, error) {
@@ -109,8 +129,12 @@ func readHandoffParent(ctx context.Context, tx *sql.Tx, p int64, g HistoryGrant,
 				continue
 			}
 			var content string
+			role := ref.Role
+			if role == "assistant_draft" {
+				role = "assistant"
+			}
 			err := tx.QueryRowContext(ctx, `SELECT content FROM coreb_messages
-				WHERE project_id=$1 AND conversation_id=$2 AND seq=$3 AND role=$4`, p, g.Source, ref.Seq, ref.Role).Scan(&content)
+				WHERE project_id=$1 AND conversation_id=$2 AND seq=$3 AND role=$4`, p, g.Source, ref.Seq, role).Scan(&content)
 			if err != nil {
 				return nil, err
 			}
@@ -129,18 +153,7 @@ func readHandoffParent(ctx context.Context, tx *sql.Tx, p int64, g HistoryGrant,
 	// with the original wire tail. A citation here stays scoped to this parent.
 	sources := make([]handoffSource, 0, len(selected))
 	for _, src := range selected {
-		item := handoffSource{Index: src.Citation, FixedSourceV2: src.FixedSourceV2, Name: src.Name, ByteLength: src.ByteLength,
-			Output: src.Output, Lineage: src.Lineage}
-		if q.Citation == int64(src.Citation) {
-			if src.Representation != "metadata" && src.Range != nil {
-				item.Content = &src.Content
-			}
-			return map[string]any{"contract": historyHandoffContract, "origin": origin, "source": item}, nil
-		}
-		sources = append(sources, item)
-	}
-	if q.Citation != 0 {
-		return nil, sql.ErrNoRows
+		sources = append(sources, handoffSourceItem(src))
 	}
 	out := handoffView{Contract: historyHandoffContract, Scope: "historical_read_only", Locator: origin, Messages: parent.Messages, Sources: sources}
 	for _, ref := range []struct {
