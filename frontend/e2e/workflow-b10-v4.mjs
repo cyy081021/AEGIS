@@ -35,13 +35,20 @@ async function read(suffix) {
     return { status: response.status, body: await response.json() };
   }, root + suffix);
 }
+async function waitFor(probe, description) {
+  const deadline = Date.now() + 20000;
+  do {
+    const value = await probe();
+    if (value) return value;
+    await page.waitForTimeout(150);
+  } while (Date.now() < deadline);
+  throw new Error("Timed out waiting for " + description);
+}
 async function waitState(suffix, state, stepKey) {
-  await page.waitForFunction(async ({ url, state, stepKey }) => {
-    const response = await fetch(url, { cache: "no-store" });
-    if (!response.ok) return false;
-    const data = await response.json();
-    return (stepKey ? data.items.find(s => s.step_key === stepKey)?.state : data.state) === state;
-  }, { url: root + suffix, state, stepKey }, { polling: 150, timeout: 20000 });
+  await waitFor(async () => {
+    const {status, body} = await read(suffix);
+    return status === 200 && (stepKey ? body.items.find(s => s.step_key === stepKey)?.state : body.state) === state;
+  }, (stepKey ?? suffix) + " to reach " + state);
 }
 
 try {
@@ -79,10 +86,10 @@ try {
   await page.getByLabel("分析问题").fill("second Compare the two fixed inventory records and cite them.");
   await button("激活模型分析").click();
   await waitState(runPath, "succeeded");
-  await page.waitForFunction(async url => {
-    const response = await fetch(url, { cache: "no-store" });
-    return response.ok && (await response.json()).archive_checkpoint_outputs?.archive;
-  }, root + runPath + stepUrl, { polling: 150, timeout: 20000 });
+  await waitFor(async () => {
+    const {status, body} = await read(runPath + stepUrl);
+    return status === 200 && body.archive_checkpoint_outputs?.archive;
+  }, "the committed private archive");
   await page.reload();
   await page.getByText(/选路 .*：differs/).waitFor();
   await page.getByText(/未选中，已跳过/).first().waitFor();

@@ -82,7 +82,7 @@ def exercise(tmp,dsn,sql):
         result=wait(api,p,sid)
         check(result["state"],"succeeded")
     latest=tmp/"post-v5"
-    check(blob_backup.backup(dsn,blob,latest)["schema"],11)
+    check(blob_backup.backup(dsn,blob,latest)["schema"],12)
     sql("CREATE DATABASE post_upgrade")
     post=dsn.replace("dbname=postgres","dbname=post_upgrade")
     fresh=tmp/"v5-restore"
