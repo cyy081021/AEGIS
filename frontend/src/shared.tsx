@@ -39,13 +39,15 @@ export function useWorkbench() {
   return s;
 }
 export function useRead<T>(path: string | null, privacy: "project" | "private" = "project") {
-  const { api, epoch, privateReadEpoch } = useWorkbench();
-  const visibility = privacy === "private" ? privateReadEpoch : 0;
+  const { api, actor, project, role, epoch, privateReadEpoch } = useWorkbench();
+  const visibility = privacy === "private"
+    ? privateReadEpoch === null ? null : JSON.stringify([actor, project, role, privateReadEpoch])
+    : "";
   const [revision, set] = useState(0);
   const reload = useCallback(() => set((x) => x + 1), []);
   const [result, update] = useState<{
     path: string | null;
-    visibility: number | null;
+    visibility: string | null;
     data: T | null;
     error: string;
     loading: boolean;

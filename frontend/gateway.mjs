@@ -117,9 +117,14 @@ export function gateway(address = "http://127.0.0.1:8701") {
       if (!["GET", "HEAD"].includes(req.method))
         Object.assign(options, { body: req, duplex: "half" });
       const response = await fetch(url, options);
+      const fixedInputs = /^\/v1\/projects\/[^/]+\/workflow-runs\/[^/]+\/fixed-inputs$/.test(url.pathname);
+      if (fixedInputs && (sessions.get(cookie) !== s || s.until <= Date.now())) {
+        await response.body?.cancel();
+        return fail(401, "unauthenticated");
+      }
       if (response.status === 401) sessions.delete(cookie);
       const outgoing = {
-        "Cache-Control": "no-store",
+        "Cache-Control": fixedInputs ? "private, no-store" : "no-store",
         "X-Content-Type-Options": "nosniff",
       };
       for (const key of ["content-type", "x-aegis-api-version", "allow"])

@@ -51,6 +51,7 @@ export class ApiClient {
             : stringify(body),
     });
     if (!response.ok) {
+      signal?.throwIfAborted();
       if (response.status === 401 || response.status === 403)
         this.onDenied(response.status, path);
       const problem: { code?: string; reason?: string } = await response

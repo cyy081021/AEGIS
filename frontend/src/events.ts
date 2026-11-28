@@ -81,7 +81,9 @@ export function useFeed(
         );
         if (ac.signal.aborted) return;
         if (batch.items.length) {
-          if (batch.items.some(e => e.action === "coreb.history.revoke" || e.action.startsWith("project.grant:"))) {
+          if (batch.items.some(e => e.action === "coreb.history.revoke" ||
+            e.action.startsWith("project.grant:") ||
+            e.action === "agent.capability.revoke" || e.action === "agent.capability.grant")) {
             invalidatePrivate(n => n + 1);
           }
           cursor = String(batch.items[batch.items.length - 1].id);

@@ -19,6 +19,39 @@ test("only a loopback Go origin may receive the platform credential", () => {
     assert.throws(() => gateway(origin));
   }
 });
+test("withholds an in-flight private fixed-input response after session replacement", async (t) => {
+  const {promise: arrived, resolve: entered} = Promise.withResolvers();
+  const {promise: released, resolve: release} = Promise.withResolvers();
+  const go = await listen(t, async (req, res) => {
+    if (req.url === "/v1/identity") {
+      res.writeHead(200, { "Content-Type": "application/json" });
+      res.end(JSON.stringify({ actor: req.headers.authorization.split(" ")[1] }));
+      return;
+    }
+    entered();
+    await released;
+    res.writeHead(200, { "Content-Type": "application/json" });
+    res.end(JSON.stringify({ context_snapshot_id: "42" }));
+  });
+  const handle = gateway(go);
+  const origin = await listen(t, (req, res) => handle(req, res, () => res.end()));
+  const login = (token, cookie = "") => fetch(origin + "/workbench/session", {
+    method: "POST", headers: { Cookie: cookie, "X-AEGIS-Workbench": "1" }, body: token,
+  });
+  const first = await login("fixture-editor");
+  const cookie = first.headers.get("set-cookie").split(";")[0];
+  const old = fetch(origin + "/v1/projects/1/workflow-runs/2/fixed-inputs", { headers: { Cookie: cookie } });
+  await arrived;
+  try {
+    assert.equal((await login("fixture-viewer", cookie)).status, 200);
+  } finally {
+    release();
+  }
+  const stale = await old;
+  assert.equal(stale.status, 401);
+  assert.match(stale.headers.get("cache-control"), /no-store/);
+  assert.deepEqual(await stale.json(), { code: "unauthenticated" });
+});
 test("validates identity, protects writes, rotates the cookie and invalidates logout", async (t) => {
   const seen = [];
   const go = await listen(t, (req, res) => {

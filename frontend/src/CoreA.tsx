@@ -61,7 +61,8 @@ export function CorePanel({ view }: { view: "workflow" | "context" }) {
   const { project, actor } = useWorkbench();
   const status = useRead<RowPage<{key: string}>>("/feature-status?limit=50");
   if (!project || !status.data?.items.some(f => f.key === (view === "context" ? "context-snapshots" : "document-workflow"))) return null;
-  return view === "workflow" ? <Workflow key={project + actor}/> : <Inspector key={project + actor}/>;
+  const scope = JSON.stringify([project, actor]);
+  return view === "workflow" ? <Workflow key={scope}/> : <Inspector key={scope}/>;
 }
 function GateDecision({step, steps, disabled, decide}: {
   step: Step; steps: Step[]; disabled: boolean; decide: (choice: string, review?: string) => void;
@@ -80,7 +81,7 @@ function GateDecision({step, steps, disabled, decide}: {
 }
 
 function Workflow() {
-  const { api, project, role, actor, params, navigate } = useWorkbench();
+  const { api, project, role, actor, params, navigate, refresh } = useWorkbench();
   const root = "/projects/" + project;
   const definitions = usePage<Definition>(root + "/workflow-definitions");
   const runs = usePage<Run>(root + "/workflow-runs");
@@ -91,7 +92,6 @@ function Workflow() {
   const [snapshotID, setSnapshotID] = useState("");
   const [legacyContract, setLegacyContract] = useState(1);
   const [slotValues, setSlotValues] = useState<Record<string,string>>({});
-  const [launched, setLaunched] = useState<{run: string; snapshot: string}>();
   const [reason, setReason] = useState("");
   const action = useMutation();
   const published = definitions.rows.find(d => String(d.id) === definition);
@@ -144,7 +144,6 @@ function Workflow() {
               ...(contract === 4 ? {input_bindings: bindings} : {})}
           : {contract_version:1,definition_id:definition,version,material_id:material[0],request_key:crypto.randomUUID()};
         const item = await api.post<Run>(root + "/workflow-runs", payload);
-        if (contract === 4) setLaunched({run:String(item.id), snapshot:snapshotID});
         navigate("workflows",{project,run:String(item.id)});
       })}>{contract === 4 ? "启动 V4 类型化工作流" : contract === 3 ? "启动 V3 固定上下文工作流" : "启动固定版本"}</button>}
     </div>
@@ -176,11 +175,8 @@ function Workflow() {
         </td><td>{stepState[s.state] ?? s.state} {s.block_reason && (runReasons[s.block_reason] ?? s.block_reason)}</td>
           <td>{s.attempt_count}</td><td>{s.checkpoint ? <details><summary>查看检查点</summary><JsonView value={s.checkpoint}/></details> : "—"}{s.decisions?.map(d=><p key={d.id}>{d.actor} · {d.decision} · {d.rationale}{d.review_id && ` · 复核 #${d.review_id}`}</p>)}</td></tr>)}
       </tbody></table>
-      {typedRun && canEdit && run.data.actor === actor && steps.data?.items.filter(s => s.kind === "model.analyze@1").map(s =>
-        <WorkflowAnalysis key={runID + ":" + s.step_key} url={runPath + "/steps/" + encodeURIComponent(s.step_key) + "/invocation"}
-          ready={s.state === "ready" && run.data!.state === "running"}
-          attempt={s.attempt} runRevision={run.data!.revision} stepRevision={s.revision}
-          knownSnapshot={launched && launched.run === runID ? launched.snapshot : ""}/>)}
+      {typedRun && runPath && run.data.actor === actor &&
+        <WorkflowAnalysis key={runPath} runPath={runPath} canEdit={canEdit} />}
       {canEdit && <div className="toolbar"><label>操作或复核理由<input value={reason} onChange={e => setReason(e.target.value)}/></label>
         {steps.data?.items.filter(s => s.state === "waiting_review" && role === "owner").map(s =>
           <GateDecision key={runID + ":" + s.step_key} step={s} steps={steps.data!.items}
@@ -189,7 +185,7 @@ function Workflow() {
           a === "resume" ? run.data!.state==="blocked" && !["outcome_unknown","membership_changed"].includes(run.data!.block_reason ?? "") : run.data!.state==="failed" && ["job_failed","retryable_failure"].includes(run.data!.block_reason ?? ""))).map(a => <button key={a} disabled={action.busy || !reason.trim()}
           onClick={() => action.submit(async () => {await api.post(runPath + "/actions",{action:a, expected_revision:run.data?.revision,
             request_key:crypto.randomUUID(), reason:reason.trim()});})}>{{cancel:"取消运行",resume:"恢复运行",retry:"重试运行"}[a]}</button>)}</div>}
-      <button onClick={() => {run.reload(); steps.reload(); invocationLink.reload();}}>刷新步骤状态</button>
+      <button onClick={refresh}>刷新步骤状态</button>
     </>}
     <Problem text={action.error || definitions.error || runs.error || materials.error || fixed.error || run.error || steps.error}/>
   </Panel>;
