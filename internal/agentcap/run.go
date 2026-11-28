@@ -69,9 +69,10 @@ var errMCPHandshake = errors.New("archive MCP identity not verified")
 var errSkillIntegrity = errors.New("archive digest skill integrity mismatch")
 
 type mcpSession struct {
-	reader *bufio.Reader
-	writer *json.Encoder
-	nextID int
+	reader            *bufio.Reader
+	writer            *json.Encoder
+	nextID            int
+	supportsResources bool
 }
 
 func (s *mcpSession) call(method string, params, dst any) error {
@@ -98,7 +99,11 @@ func (s *mcpSession) call(method string, params, dst any) error {
 func (s *mcpSession) initialize(ownDigest string) error {
 	var reply struct {
 		ProtocolVersion string `json:"protocolVersion"`
-		ServerInfo      struct {
+		Capabilities    struct {
+			Tools     json.RawMessage `json:"tools"`
+			Resources json.RawMessage `json:"resources"`
+		} `json:"capabilities"`
+		ServerInfo struct {
 			Name         string `json:"name"`
 			BinarySHA256 string `json:"binary_sha256"`
 		} `json:"serverInfo"`
@@ -112,9 +117,10 @@ func (s *mcpSession) initialize(ownDigest string) error {
 		return errMCPHandshake
 	}
 	if reply.ProtocolVersion != ProtocolVersion || reply.ServerInfo.Name != "aegis-archive-mcp" ||
-		reply.ServerInfo.BinarySHA256 != ownDigest {
+		reply.ServerInfo.BinarySHA256 != ownDigest || !supportsListChangedFalse(reply.Capabilities.Tools) {
 		return errMCPHandshake
 	}
+	s.supportsResources = supportsListChangedFalse(reply.Capabilities.Resources)
 	if err := s.writer.Encode(rpcRequest{JSONRPC: "2.0", Method: "notifications/initialized"}); err != nil {
 		return errMCPDisconnected
 	}
@@ -152,6 +158,9 @@ type SkillResource struct {
 }
 
 func (s *mcpSession) readDigestSkill() (SkillResource, error) {
+	if !s.supportsResources {
+		return SkillResource{}, ErrUnavailable
+	}
 	var result struct {
 		Contents []struct {
 			URI      string `json:"uri"`
@@ -172,6 +181,16 @@ func (s *mcpSession) readDigestSkill() (SkillResource, error) {
 		return SkillResource{}, errSkillIntegrity
 	}
 	return SkillResource{entry.URI, entry.MIMEType, entry.Text, entry.SHA256, ProtocolVersion}, nil
+}
+
+func supportsListChangedFalse(raw json.RawMessage) bool {
+	var declaration struct {
+		ListChanged *bool `json:"listChanged"`
+	}
+	if len(raw) == 0 || json.Unmarshal(raw, &declaration) != nil || declaration.ListChanged == nil {
+		return false
+	}
+	return !*declaration.ListChanged
 }
 
 func (s *mcpSession) invoke(tool, key, text string) (json.RawMessage, error) {
@@ -340,12 +359,20 @@ func listedTool(tools []struct {
 	SkillSHA256 string          `json:"skill_sha256"`
 }, expected, key string) bool {
 	for _, t := range tools {
-		if t.Name == expected && t.Capability == key && json.Valid(t.InputSchema) &&
+		if t.Name == expected && t.Capability == key && compatibleTextSchema(t.InputSchema) &&
 			(key != DigestKey || t.SkillSHA256 == DigestSkillSHA256) {
 			return true
 		}
 	}
 	return false
+}
+
+// compatibleTextSchema admits only the fixed caller-supplied plain-text
+// contract. A valid but unrelated JSON schema is not evidence that the fixed
+// tool accepts the argument shape this client is about to send.
+func compatibleTextSchema(raw json.RawMessage) bool {
+	const expected = `{"type":"object","additionalProperties":false,"required":["text"],"properties":{"text":{"type":"string","maxLength":32768}}}`
+	return bytesEqual(canonicalJSON(raw), canonicalJSON(json.RawMessage(expected)))
 }
 
 // The trusted archive protocol emits exactly one newline-terminated JSON object
@@ -355,5 +382,8 @@ func readResponseFrame(r *bufio.Reader, dst *rpcResponse) error {
 	if err != nil {
 		return fmt.Errorf("%w: %w", ErrUnavailable, err)
 	}
-	return json.Unmarshal(frame, dst)
+	if err := json.Unmarshal(frame, dst); err != nil {
+		return fmt.Errorf("%w: malformed JSON-RPC frame", ErrUnavailable)
+	}
+	return nil
 }

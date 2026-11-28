@@ -169,7 +169,7 @@ func registerSkillReleases(add routeAdder, db *sql.DB, blobs artifact.Store, tru
 		if e != nil {
 			return nil, e
 		}
-		if state != "active" || (exp != nil && !exp.After(time.Now())) {
+		if currentSkillKeyState(state, exp) != "active" {
 			return nil, platform.Reason(platform.ErrConflict, "trust_key_inactive")
 		}
 
@@ -214,6 +214,10 @@ func registerSkillReleases(add routeAdder, db *sql.DB, blobs artifact.Store, tru
 		}
 		if e = platform.Audit(ctx, tx, p, "skill_release.imported", id); e != nil {
 			return nil, e
+		}
+		// The key row is locked, but its expiry can pass during Blob I/O or audit.
+		if currentSkillKeyState(state, exp) != "active" {
+			return nil, platform.Reason(platform.ErrConflict, "trust_key_inactive")
 		}
 		if e = tx.Commit(); e != nil {
 			return nil, e
@@ -395,6 +399,13 @@ func withdrawSkillRelease(r *http.Request, db *sql.DB) (any, error) {
 	}
 	return nil, tx.Commit()
 }
+func currentSkillKeyState(state string, expiry *time.Time) string {
+	if state != "revoked" && expiry != nil && !expiry.After(time.Now()) {
+		return "expired"
+	}
+	return state
+}
+
 func getSkillRelease(r *http.Request, db *sql.DB, blobs artifact.Store) (any, error) {
 	p, ctx := pathID(r, "project"), r.Context()
 	historical := r.URL.RawQuery == "history=1"
@@ -422,11 +433,8 @@ func getSkillRelease(r *http.Request, db *sql.DB, blobs artifact.Store) (any, er
 	if e != nil {
 		return nil, e
 	}
-	if expires != nil && !expires.After(time.Now()) && state != "revoked" {
-		state = "expired"
-	}
-	available := v.State == "active" && (state == "active" || state == "retired")
-	if !historical && !available {
+	keyState := currentSkillKeyState(state, expires)
+	if !historical && (v.State != "active" || (keyState != "active" && keyState != "retired")) {
 		return nil, platform.Reason(platform.ErrConflict, "skill_release_unavailable")
 	}
 	var b limitedSkillBuffer
@@ -446,12 +454,17 @@ func getSkillRelease(r *http.Request, db *sql.DB, blobs artifact.Store) (any, er
 	if agentcap.ValidateSkillDocument(v.MediaType, b.Bytes()) != nil {
 		return nil, artifact.ErrIntegrity
 	}
+	keyState = currentSkillKeyState(state, expires)
+	available := v.State == "active" && (keyState == "active" || keyState == "retired")
+	if !historical && !available {
+		return nil, platform.Reason(platform.ErrConflict, "skill_release_unavailable")
+	}
 	if e = tx.Commit(); e != nil {
 		return nil, e
 	}
 	return map[string]any{"release": v, "content_base64": base64.StdEncoding.EncodeToString(b.Bytes()),
 		"signature_base64": base64.StdEncoding.EncodeToString(sig), "public_key_base64": base64.StdEncoding.EncodeToString(pub),
-		"key_state": state, "available_for_use": available, "historical": historical, "verification": "signature_verified", "contract_version": 1}, nil
+		"key_state": keyState, "available_for_use": available, "historical": historical, "verification": "signature_verified", "contract_version": 1}, nil
 }
 
 type limitedSkillBuffer struct {

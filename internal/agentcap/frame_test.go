@@ -2,21 +2,31 @@ package agentcap
 
 import (
 	"bufio"
+	"errors"
 	"strings"
 	"testing"
 )
 
 func TestLocalFrameCap(t *testing.T) {
 	for _, tc := range []struct {
-		s     string
-		valid bool
+		name string
+		s    string
+		want error
 	}{
-		{"{\"id\":1}\n", true}, {strings.Repeat(" ", 33000) + "{}\n", false}, {"{}", false}, {"{broken}\n", false},
+		{"valid", "{\"id\":1}\n", nil},
+		{"oversized", strings.Repeat(" ", 33000) + "{}\n", ErrUnavailable},
+		{"truncated", "{\"id\":1}", ErrUnavailable},
+		{"malformed", "{broken}\n", ErrUnavailable},
 	} {
-		var msg rpcResponse
-		err := readResponseFrame(bufio.NewReaderSize(strings.NewReader(tc.s), 32<<10), &msg)
-		if (err == nil) != tc.valid {
-			t.Fatalf("frame %d bytes: %v", len(tc.s), err)
-		}
+		t.Run(tc.name, func(t *testing.T) {
+			var msg rpcResponse
+			err := readResponseFrame(bufio.NewReaderSize(strings.NewReader(tc.s), 32<<10), &msg)
+			if tc.want == nil && err != nil {
+				t.Fatalf("valid frame rejected: %v", err)
+			}
+			if tc.want != nil && !errors.Is(err, tc.want) {
+				t.Fatalf("frame error %v, want wrapped %v", err, tc.want)
+			}
+		})
 	}
 }

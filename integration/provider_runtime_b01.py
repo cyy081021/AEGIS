@@ -15,6 +15,7 @@ import ssl
 import threading
 import time
 from tempfile import TemporaryDirectory
+from urllib.parse import urlsplit
 
 from acceptance import ROOT, database, run, service
 from context_selection_security_devset import freeze, project
@@ -91,10 +92,12 @@ def check_wire(ledger, deployment):
 
 
 @contextmanager
-def cloud_fixture(tmp, respond=None, request_mode=None):
+def cloud_fixture(tmp, respond=None, request_mode=None, provider="openai"):
     cert=tmp/"fixture.pem"
     key=tmp/"fixture-key.pem"
-    host="api.openai.com"
+    deployment=DEPLOYMENTS[provider]
+    endpoint=urlsplit(deployment["endpoint"])
+    host=endpoint.hostname
     run(["openssl","req","-x509","-newkey","rsa:2048","-nodes","-sha256","-days","1","-keyout",key,
          "-out",cert,"-subj","/CN="+host,"-addext","subjectAltName=DNS:"+host])
     context=ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
@@ -112,7 +115,7 @@ def cloud_fixture(tmp, respond=None, request_mode=None):
             self.wfile.write(b"HTTP/1.1 200 Connection established\r\n\r\n")
             with context.wrap_socket(self.request, server_side=True) as tls:
                 with tls.makefile("rb") as src:
-                    assert src.readline().split()[:2]==[b"POST",b"/v1/chat/completions"]
+                    assert src.readline().split()[:2]==[b"POST",endpoint.path.encode()]
                     headers={}
                     while line := src.readline().strip():
                         name,value=line.split(b":",1)
@@ -130,7 +133,7 @@ def cloud_fixture(tmp, respond=None, request_mode=None):
                 if mode in {"cancel","timeout","restart","revoke"}:
                     release.wait(10)
                 status=200
-                response=dict(model="gpt-6.2-sol", choices=[dict(finish_reason="stop",
+                response=dict(model=deployment["model"], choices=[dict(finish_reason="stop",
                     message=dict(content='{"status":"complete","summary":"The synthetic record says blue.","citations":[1]}'))])
                 override = respond(payload, wire, mode) if respond is not None else None
                 if override is not None:

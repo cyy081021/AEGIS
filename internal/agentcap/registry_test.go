@@ -119,6 +119,41 @@ func TestMCPHandshakeToolsAndDigestResource(t *testing.T) {
 	}
 }
 
+func TestListedToolRequiresCompatibleFixedTextSchema(t *testing.T) {
+	tool := func(schema string) []struct {
+		Name        string          `json:"name"`
+		InputSchema json.RawMessage `json:"inputSchema"`
+		Capability  string          `json:"capability"`
+		SkillSHA256 string          `json:"skill_sha256"`
+	} {
+		return []struct {
+			Name        string          `json:"name"`
+			InputSchema json.RawMessage `json:"inputSchema"`
+			Capability  string          `json:"capability"`
+			SkillSHA256 string          `json:"skill_sha256"`
+		}{{Name: "archive_words", InputSchema: json.RawMessage(schema), Capability: WordsKey}}
+	}
+	compatible := `{"type":"object","additionalProperties":false,"required":["text"],"properties":{"text":{"type":"string","maxLength":32768}}}`
+	for _, tc := range []struct {
+		name, schema string
+		want         bool
+	}{
+		{"fixed plain text", compatible, true},
+		{"unconstrained object", `{}`, false},
+		{"wrong input type", `{"type":"object","additionalProperties":false,"required":["text"],"properties":{"text":{"type":"number","maxLength":32768}}}`, false},
+		{"unbounded input", `{"type":"object","additionalProperties":false,"required":["text"],"properties":{"text":{"type":"string"}}}`, false},
+		{"hidden input constraint", `{"type":"object","additionalProperties":false,"required":["text"],"properties":{"text":{"type":"string","maxLength":32768,"minLength":100}}}`, false},
+		{"extra required argument", `{"type":"object","additionalProperties":false,"required":["text","path"],"properties":{"text":{"type":"string","maxLength":32768},"path":{"type":"string"}}}`, false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			got := listedTool(tool(tc.schema), "archive_words", WordsKey)
+			if got != tc.want {
+				t.Fatalf("listedTool accepted=%v want %v", got, tc.want)
+			}
+		})
+	}
+}
+
 func decodeResult(message jsonRPCResponse, dst any) error {
 	b, err := json.Marshal(message.Result)
 	if err != nil {
