@@ -1,0 +1,48 @@
+URL http://127.0.0.1:61519/#/workspace?project=3 view: PROJECTS
+已连接
+项目空间
+
+选择项目，查看当前角色和所属研究档案。
+
+新建项目
+负责人
+PRJ-0001
+Atlas 软件文档一致性研究
+打开项目
+负责人
+PRJ-0002
+Widget documentation
+打开项目
+负责人
+PRJ-0003
+浏览器验收项目
+打开项目
+当前项目入口
+材料与制品
+资产图谱
+发现与证据
+独立复核
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+locator.inputValue: Error: strict mode violation: getByLabel('当前项目') resolved to 2 elements:
+    1) <select aria-label="当前项目">…</select> aka getByLabel('当前项目', { exact: true })
+    2) <section class="panel" aria-labelledby="_r_5_">…</section> aka getByRole('region', { name: '当前项目入口' })
+
+Call log:
+[2m  - waiting for getByLabel('当前项目')[22m
+
+    at C:\Users\11279\Documents\Codex\2026-11-25\referenced-chatgpt-conversation-this-is-an\outputs\AEGIS-B09-Integration\frontend\e2e\browser.mjs:85:49 {
+  log: [ "  - waiting for getByLabel('当前项目')" ]
+}
+
+Node.js v24.22.3
+Traceback (most recent call last):
+  File "/mnt/c/Users/11279/Documents/Codex/2026-11-25/referenced-chatgpt-conversation-this-is-an/outputs/AEGIS-B09-Integration/integration/workbench_browser_v06.py", line 159, in <module>
+    exercise(args.out,args.windows_browser,args.core_a)
+    ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/c/Users/11279/Documents/Codex/2026-11-25/referenced-chatgpt-conversation-this-is-an/outputs/AEGIS-B09-Integration/integration/workbench_browser_v06.py", line 147, in exercise
+    if browser.wait(timeout=20)!=0: raise RuntimeError("browser assertions failed")
+                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+RuntimeError: browser assertions failed

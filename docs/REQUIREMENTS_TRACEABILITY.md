@@ -162,3 +162,9 @@ A05.1 和 B05.2 已在独立分支联合。固定研究草稿的 `request_eviden
 ## B06 公共产品路径
 
 C04、C08 和 C09 在同一联合分支核对 A07 资料选择、A06 精简状态与输出原件、B05.3 正式结果及待复核投影。固定源会话与已授权历史分开组装。工作台复用现有运行、Invocation、执行及观察接口。B06 的工程、历史真实运行、单样本 Sol 判断和正式 Runtime 闭环分别登记。各 C 编号的剩余条件仍按冻结验收规范追踪。 [验收报告](VERIFICATION-B06.md) · [状态与差距矩阵](B06_PUBLIC_CORE_MATRIX.md)
+
+## B09 联合验收与 AUD-002
+
+Schema v11 通过 v10 历史库停写升级、DDL 回滚、旧服务启动围栏及 PostgreSQL／Blob 独立配对恢复。固定的共同验收分支为 `dev/b09-v11-joint-accepted`，提交 `17b2e35a5cd096393ecb3c4b0ed74e07a895a794`。[联合验收与证据](VERIFICATION-B09-JOINT.md)
+
+C01–C09 的新证据、缺口、责任方和后续验收条件见 [B09 公共支持及差距矩阵](B09_PUBLIC_CORE_MATRIX.md)。[AUD-002 审查](reviews/aud-002/B09_ARCHITECTURE_AUDIT.md)记录公共契约与阶段形状，[限制台账](core/PUBLIC_LIMITS_REGISTER.md)登记作用域与复核责任。Track-C02 负责独立 RT-01，须证明类型化模型步骤和结果实际被下游消费。Core-C 综合质量、Core-D 正式准入、专业签收及延期长稳由各自验收记录继续追踪。[B09 阶段验收](VERIFICATION-B09.md)
