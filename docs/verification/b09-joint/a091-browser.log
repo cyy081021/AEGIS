@@ -1,0 +1,10 @@
+Traceback (most recent call last):
+  File "/mnt/c/Users/11279/Documents/Codex/2026-11-25/referenced-chatgpt-conversation-this-is-an/outputs/AEGIS-B09-Integration/integration/browser_progressive_a091.py", line 389, in <module>
+    main()
+    ~~~~^^
+  File "/mnt/c/Users/11279/Documents/Codex/2026-11-25/referenced-chatgpt-conversation-this-is-an/outputs/AEGIS-B09-Integration/integration/browser_progressive_a091.py", line 372, in main
+    run_browser(args, temp, app, api, sql, calls, gate, profile, report, fixtures)
+    ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/c/Users/11279/Documents/Codex/2026-11-25/referenced-chatgpt-conversation-this-is-an/outputs/AEGIS-B09-Integration/integration/browser_progressive_a091.py", line 152, in run_browser
+    raise RuntimeError("Windows browser process could not reach the WSL preview")
+RuntimeError: Windows browser process could not reach the WSL preview

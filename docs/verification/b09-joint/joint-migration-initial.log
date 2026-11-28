@@ -1,0 +1,12 @@
+Traceback (most recent call last):
+  File "/mnt/c/Users/11279/Documents/Codex/2026-11-25/referenced-chatgpt-conversation-this-is-an/outputs/AEGIS-B09-Integration/integration/joint_migration_b09.py", line 208, in <module>
+    main()
+    ~~~~^^
+  File "/mnt/c/Users/11279/Documents/Codex/2026-11-25/referenced-chatgpt-conversation-this-is-an/outputs/AEGIS-B09-Integration/integration/joint_migration_b09.py", line 202, in main
+    result = exercise(tmp, dsn, sql, args.baseline.resolve(), proxy, cert, frames)
+  File "/mnt/c/Users/11279/Documents/Codex/2026-11-25/referenced-chatgpt-conversation-this-is-an/outputs/AEGIS-B09-Integration/integration/joint_migration_b09.py", line 152, in exercise
+    history = seed_v10(Client(old_app.start(), tokens), tmp)
+  File "/mnt/c/Users/11279/Documents/Codex/2026-11-25/referenced-chatgpt-conversation-this-is-an/outputs/AEGIS-B09-Integration/integration/joint_migration_b09.py", line 64, in seed_v10
+    assert any(str(item["id"]) == str(evidence["id"]) for item in project_history["evidence"])
+                                                                  ~~~~~~~~~~~~~~~^^^^^^^^^^^^
+KeyError: 'evidence'

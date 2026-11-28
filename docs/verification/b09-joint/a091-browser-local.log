@@ -1,0 +1,43 @@
+Browser location http://172.24.132.85:59805/ visible text AEGIS
+Research Workbench
+
+RESEARCH WORKBENCH
+
+研究工作台
+
+项目档案、证据复核与运行记录
+
+连接工作台
+
+使用本机 AEGIS 身份访问已授权的项目。
+
+访问令牌
+
+当前身份没有权限
+
+连接
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+locator.waitFor: Timeout 14000ms exceeded.
+Call log:
+[2m  - waiting for getByRole('navigation') to be visible[22m
+
+    at login (C:\Users\11279\Documents\Codex\2026-11-25\referenced-chatgpt-conversation-this-is-an\outputs\AEGIS-B09-Integration\frontend\e2e\progressive-a091.mjs:47:38)
+    at async file:///C:/Users/11279/Documents/Codex/2026-11-25/referenced-chatgpt-conversation-this-is-an/outputs/AEGIS-B09-Integration/frontend/e2e/progressive-a091.mjs:88:3 {
+  log: [ "  - waiting for getByRole('navigation') to be visible" ],
+  name: 'TimeoutError'
+}
+
+Node.js v24.22.3
+Traceback (most recent call last):
+  File "/mnt/c/Users/11279/Documents/Codex/2026-11-25/referenced-chatgpt-conversation-this-is-an/outputs/AEGIS-B09-Integration/integration/browser_progressive_a091.py", line 392, in <module>
+    main()
+    ~~~~^^
+  File "/mnt/c/Users/11279/Documents/Codex/2026-11-25/referenced-chatgpt-conversation-this-is-an/outputs/AEGIS-B09-Integration/integration/browser_progressive_a091.py", line 375, in main
+    run_browser(args, temp, app, api, sql, calls, gate, profile, report, fixtures)
+    ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/c/Users/11279/Documents/Codex/2026-11-25/referenced-chatgpt-conversation-this-is-an/outputs/AEGIS-B09-Integration/integration/browser_progressive_a091.py", line 277, in run_browser
+    raise RuntimeError("browser assertions failed")
+RuntimeError: browser assertions failed

@@ -1,6 +1,7 @@
 """Run the A09.1 confirmed-range workflow in the real browser and capture cost evidence."""
 
 import argparse
+from contextlib import ExitStack
 import json
 import os
 from pathlib import Path
@@ -127,25 +128,29 @@ def browser_fixture(payload):
 
 
 def run_browser(args, temp, app, api, sql, calls, gate, profile, report, data):
+    from browser_preview_host import browser_origin, preview_host
+
     node = os.environ.get("AEGIS_TEST_NODE") or shutil.which("node")
     node_browser = shutil.which("node.exe") if args.windows_browser else node
     if not node or not node_browser:
         raise RuntimeError("Node.js is required; --windows-browser also requires node.exe on PATH")
+    host = preview_host()
     with socket.socket() as sock:
-        sock.bind(("127.0.0.1", 0))
+        sock.bind((host, 0))
         preview_port = sock.getsockname()[1]
-    preview_origin = f"http://127.0.0.1:{preview_port}"
-    with (temp / "preview.log").open("w", encoding="utf-8") as log:
-        preview = subprocess.Popen([node, "node_modules/vite/bin/vite.js", "preview", "--port",
+    preview_origin = f"http://{host}:{preview_port}"
+    with (temp / "preview.log").open("w", encoding="utf-8") as log, ExitStack() as resources:
+        preview = subprocess.Popen([node, "node_modules/vite/bin/vite.js", "preview", "--host", host, "--port",
                                     str(preview_port), "--strictPort"], cwd=WEB,
                                    env=dict(os.environ, AEGIS_API_ORIGIN=api.base.removesuffix("/v1/projects")),
                                    stdout=log, stderr=log)
         try:
             wait_http(preview_origin, preview, temp / "preview.log")
+            origin = resources.enter_context(browser_origin(node_browser, host, preview_port))
             if args.windows_browser:
                 probe = "fetch(process.argv[1],{signal:AbortSignal.timeout(1000)}).then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
                 for _ in range(30):
-                    if subprocess.run([node_browser, "-e", probe, preview_origin], cwd=WEB).returncode == 0:
+                    if subprocess.run([node_browser, "-e", probe, origin], cwd=WEB).returncode == 0:
                         break
                     time.sleep(.25)
                 else:
@@ -154,7 +159,7 @@ def run_browser(args, temp, app, api, sql, calls, gate, profile, report, data):
             target = subprocess.check_output(["wslpath", "-w", str(output)], text=True).strip() if args.windows_browser else str(output)
             with subprocess.Popen([node_browser, DRIVER], cwd=WEB, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
                                   text=True, encoding="utf-8", bufsize=1) as browser:
-                seed = dict(data, origin=preview_origin, out=target)
+                seed = dict(data, origin=origin, out=target)
                 browser.stdin.write(json.dumps(seed, ensure_ascii=False) + "\n")
                 browser.stdin.flush()
                 sampling = None

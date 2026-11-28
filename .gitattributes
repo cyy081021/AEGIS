@@ -167,3 +167,9 @@ integration/context_progressive_a09.py text eol=lf
 docs/verification/context-progressive-a091/** -text whitespace=trailing-space,cr-at-eol
 docs/verification/context-progressive-a091/*.log -whitespace
 integration/*a091.py text eol=lf
+
+# B09 byte-exact joint and workbench acceptance evidence.
+docs/verification/b09-joint/** -text whitespace=trailing-space,cr-at-eol
+docs/verification/b09-joint/*.log -whitespace
+docs/verification/b09/** -text whitespace=trailing-space,cr-at-eol
+docs/verification/b09/*.log -whitespace

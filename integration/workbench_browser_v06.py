@@ -1,6 +1,7 @@
 """Run the production SPA in a browser against disposable Go/PostgreSQL fixtures."""
 import argparse
 import base64
+from contextlib import ExitStack
 import hashlib
 import json
 import os
@@ -65,6 +66,8 @@ def seeds(api, sql):
 
 
 def exercise(out,windows,core_a=False,extra_script=None,after_seed=None,service_env=None):
+    from browser_preview_host import browser_origin, preview_host
+
     out=out.resolve()
     out.mkdir(parents=True,exist_ok=True)
     with tempfile.TemporaryDirectory(prefix="aegis-ui-",dir="/tmp") as d:
@@ -88,33 +91,35 @@ def exercise(out,windows,core_a=False,extra_script=None,after_seed=None,service_
                     grant_scheduler(api,project)
                     seed["review"]=must(api,"owner","POST",project+f"/findings/{seed['finding']}/reviews",{
                         "revision":2,"status":"confirmed","evidence_set_version":1,"rationale":"Checked the pinned text and observation"},201)["id"]
+                host=preview_host()
                 with socket.socket() as s:
-                    s.bind(("127.0.0.1",0));port=s.getsockname()[1]
-                origin=f"http://127.0.0.1:{port}"
+                    s.bind((host,0));port=s.getsockname()[1]
+                preview_origin=f"http://{host}:{port}"
                 node=os.environ.get("AEGIS_TEST_NODE") or shutil.which("node")
                 node_browser=shutil.which("node.exe") if windows else node
                 if not node or not node_browser:
                     raise RuntimeError("Node.js must be on PATH; --windows-browser also requires node.exe on the WSL PATH")
                 web=ROOT/"frontend"
-                with (tmp/"preview.log").open("w") as log, subprocess.Popen([node,"node_modules/vite/bin/vite.js","preview","--port",str(port),"--strictPort"],
+                with ExitStack() as resources, (tmp/"preview.log").open("w") as log, subprocess.Popen([node,"node_modules/vite/bin/vite.js","preview","--host",host,"--port",str(port),"--strictPort"],
                         cwd=web,env=dict(os.environ,AEGIS_API_ORIGIN=base.removesuffix("/v1/projects")),stdout=log,stderr=log) as preview:
                     try:
                         for _ in range(200):
                             if preview.poll() is not None: raise RuntimeError((tmp/"preview.log").read_text())
                             try:
-                                with urllib.request.build_opener(urllib.request.ProxyHandler({})).open(origin,timeout=1) as r:
+                                with urllib.request.build_opener(urllib.request.ProxyHandler({})).open(preview_origin,timeout=1) as r:
                                     if r.status==200: break
                             except OSError: time.sleep(.1)
                         else:raise RuntimeError("preview unavailable")
+                        origin=resources.enter_context(browser_origin(node_browser,host,port))
                         if windows:
-                            # WSL can accept Linux-side loopback before Windows has registered the port.
+                            # Windows needs its own reachability check for the WSL preview.
                             probe = "fetch(process.argv[1],{signal:AbortSignal.timeout(1000)}).then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
                             for _ in range(30):
                                 if subprocess.run([node_browser,"-e",probe,origin],cwd=web).returncode==0:
                                     break
                                 time.sleep(0.25)
                             else:
-                                raise RuntimeError("Windows loopback could not reach the WSL preview")
+                                raise RuntimeError("Windows could not reach the WSL preview")
                         target=subprocess.check_output(["wslpath","-w",str(out)],text=True).strip() if windows else str(out)
                         script = extra_script or ("e2e/core-a.mjs" if core_a else "e2e/browser.mjs")
                         with subprocess.Popen([node_browser,script],cwd=web,stdin=subprocess.PIPE,stdout=subprocess.PIPE,text=True) as browser:

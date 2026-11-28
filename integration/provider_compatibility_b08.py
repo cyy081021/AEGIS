@@ -59,6 +59,10 @@ def matched(tmp, binary, settings, tokens, provider):
             rejected=must(api,"owner","POST",p+"/agent-manifests",dict(request,
                 profile="provider-other-protocol",request_key="unsupported-protocol"),400)
             assert rejected["reason"]=="provider_protocol_unavailable" and not transport
+            feedback=must(api,"owner","POST",p+"/agent-manifests",dict(request,
+                profile="provider-other-protocol", request_key="cloud-feedback",
+                result_profile="document-feedback", provider_protocol=deployment["protocol"]),400)
+            assert feedback["reason"]=="unsupported_result_contract" and not transport
             result={}
             modes={"ok":"succeeded","missing":"succeeded","usage_invalid":"succeeded",
                    "invalid":"invalid_output","refused":"refused","error":"provider_error","unknown":"unknown"}
@@ -98,6 +102,7 @@ def matched(tmp, binary, settings, tokens, provider):
             assert ledger["state"]=="input_rejected" and ledger["capacity_status"]=="deployment_changed"
             assert "provider_dispatch" not in ledger and len(transport)==len(modes)
             return {"checks":result,"unsupported_protocol":rejected["reason"],"pinned_protocol":persisted["reason"],
+                    "document_feedback":feedback["reason"],
                     "changed_deployment":ledger["capacity_status"],"transport_requests":transport}
         finally:
             app.kill()
@@ -106,6 +111,7 @@ def matched(tmp, binary, settings, tokens, provider):
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out",type=Path,required=True)
+    parser.add_argument("--target-schema",type=int,default=10)
     args=parser.parse_args()
     if args.out.exists():
         parser.error("choose a new evidence path")
@@ -113,12 +119,13 @@ def main():
         tmp=Path(folder)
         with database(tmp) as (dsn,sql,_):
             binary,env,tokens=environment(tmp,dsn)
+            assert sql("SELECT version FROM aegis_version")==str(args.target_schema)
             env={k:v for k,v in env.items() if (not k.startswith("AEGIS_") or
                  k in {"AEGIS_DSN","AEGIS_ADDR","AEGIS_IDENTITIES","AEGIS_WORKERS"}) and
                  not k.upper().endswith("_API_KEY")}
             results={provider:matched(tmp,binary,env,tokens,provider) for provider in DEPLOYMENTS}
             assert sql("SELECT count(*) FROM executions")=="0"
-    args.out.write_text(json.dumps({"status":"passed","schema":10,"real_provider_calls":0,
+    args.out.write_text(json.dumps({"status":"passed","schema":args.target_schema,"real_provider_calls":0,
                         "synthetic_provider_calls":14,"providers":results},ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
     print("PASS B08 two local HTTPS Provider protocols, compatibility rejections and usage validation")
 
