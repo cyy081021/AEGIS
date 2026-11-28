@@ -1,0 +1,18 @@
+Repository references at B08 acceptance
+3587a127e2bacee2d6f376bf21ed6ef6f1449ae6 885a340c9f332197bb0cfa4ee1604eb60e2ed8cc Seal joint A09.1 and B07 workbench acceptance
+885a340c9f332197bb0cfa4ee1604eb60e2ed8cc bca8c6faffe79e5d2349097aaa965a4a77801be9 989c1274dcc1954d8e3a1cb037b459ef06c400fe Integrate A09.1 progressive reading with the accepted B07 workbench
+bca8c6faffe79e5d2349097aaa965a4a77801be9 dca923291fc41f945b14e98eb33204ce0cd3f3c5 Seal A09.1 browser behavior and matched reading costs
+989c1274dcc1954d8e3a1cb037b459ef06c400fe 6bd33a919d372153caa0c1931deeb96c41dcdd3a Record final A09 compatibility and B07 handoff
+2330770de060a4c2f13ac6d530e1dba2c3676471 08967e9a4ea21a06ab4056699779022e65abcde2 Seal A09 progressive reading and Context capability verification
+220f46d566576cb99e02dca9ad4841d4061c1af7 3587a127e2bacee2d6f376bf21ed6ef6f1449ae6 Verify trusted protocol contracts and fence Skill key expiry
+b7b924a505a559d4b82fc803665e87cd5f3213be 26b02a4ea561d77c51e1386bbc6915c3e7b3e16a Capture linked model receipts and test in-flight grant withdrawal
+main
+dcb09c431448db5de4b6d18de8ade5804df2d987
+Formal joint branch
+3587a127e2bacee2d6f376bf21ed6ef6f1449ae6
+Common ancestor of the B08 engineering commit and checked Track-C01
+3587a127e2bacee2d6f376bf21ed6ef6f1449ae6
+Checked Track-C01 merge tree 4f7c053e11c7f3cc8448b8c05a5c5b26d8d20562
+Tested temporary merge tree 1b29fa275eca2d09e96b5fd170b4ee4702f9ab03
+The checked and tested trees have identical Go sources and module files.
+Standalone B08 uses PostgreSQL schema 10. Track-C01 schema 11 needs integrated migration acceptance.

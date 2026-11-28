@@ -1,0 +1,21 @@
+goos: linux
+goarch: amd64
+pkg: github.com/cyy081021/AEGIS/internal/agentcap
+cpu: Intel(R) Core(TM) i9-14900HX
+BenchmarkMCPFixedWords/cold-32         	      12	  12939717 ns/op	   87806 B/op	     316 allocs/op
+BenchmarkMCPFixedWords/cold-32         	      12	  12821246 ns/op	   87228 B/op	     312 allocs/op
+BenchmarkMCPFixedWords/cold-32         	      12	  13475164 ns/op	   87584 B/op	     313 allocs/op
+BenchmarkMCPFixedWords/cold-32         	      12	  13293339 ns/op	   87208 B/op	     312 allocs/op
+BenchmarkMCPFixedWords/cold-32         	      12	  12162748 ns/op	   87173 B/op	     311 allocs/op
+BenchmarkMCPFixedWords/warm-32         	      12	    103502 ns/op	    2672 B/op	      49 allocs/op
+BenchmarkMCPFixedWords/warm-32         	      12	     86484 ns/op	    2724 B/op	      50 allocs/op
+BenchmarkMCPFixedWords/warm-32         	      12	    143465 ns/op	    2690 B/op	      49 allocs/op
+BenchmarkMCPFixedWords/warm-32         	      12	     89197 ns/op	    2670 B/op	      49 allocs/op
+BenchmarkMCPFixedWords/warm-32         	      12	    112523 ns/op	    2672 B/op	      49 allocs/op
+BenchmarkMCPFixedWords/cancel_and_reap-32         	      12	    481766 ns/op	     977 B/op	      13 allocs/op
+BenchmarkMCPFixedWords/cancel_and_reap-32         	      12	    521514 ns/op	     865 B/op	      13 allocs/op
+BenchmarkMCPFixedWords/cancel_and_reap-32         	      12	    483465 ns/op	     920 B/op	      12 allocs/op
+BenchmarkMCPFixedWords/cancel_and_reap-32         	      12	    503191 ns/op	     834 B/op	      13 allocs/op
+BenchmarkMCPFixedWords/cancel_and_reap-32         	      12	    599718 ns/op	     828 B/op	      13 allocs/op
+PASS
+ok  	github.com/cyy081021/AEGIS/internal/agentcap	1.942s

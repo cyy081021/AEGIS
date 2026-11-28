@@ -1,0 +1,8 @@
+Traceback (most recent call last):
+  File "/mnt/c/Users/11279/Documents/Codex/2026-11-25/referenced-chatgpt-conversation-this-is-an/outputs/AEGIS-B08-Protocols/integration/provider_pair_restore_i01.py", line 169, in <module>
+    print(json.dumps(exercise(tmp, dsn, sql, args.out), indent=2))
+                     ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/c/Users/11279/Documents/Codex/2026-11-25/referenced-chatgpt-conversation-this-is-an/outputs/AEGIS-B08-Protocols/integration/provider_pair_restore_i01.py", line 105, in exercise
+    assert manifest["schema"] == 9, manifest["schema"]
+           ^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 10

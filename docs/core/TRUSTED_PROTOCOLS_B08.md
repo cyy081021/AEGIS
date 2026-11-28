@@ -44,3 +44,5 @@
 | `internal/server`、`cmd/aegis`、`internal/bootstrap/migrations` | 信任和协议 API、版本及部署配置 | Workflow、Scheduler 接口及任务生命周期装配 |
 
 共同使用 `/v1` 能力发布和 Skill 发行、Manifest 装配版本 1、Manifest 契约 2、Invocation `provider_dispatch`、A09 `confirmed-ranges@1` 和 PostgreSQL schema 10。B08 的共享服务改动仅在 `internal/server/skill_releases.go` 复核过期时点。B08 不修改 Workflow、Scheduler、Runtime 状态转换、Core-B 账本和迁移。后续共享变更按接口归属先对齐。生产供应商复测、跨进程部署和正式准入继续独立验收。
+
+Track-C01 的独立树已经增加 `011_workflow_context.sql`。当前共同验收仍为 schema 10。两条工程线正式整合后，v11 迁移与 Blob 恢复、Workflow 固定输入和 Provider 准入需要联合验收。B08 的过期时点及协议回归可作为其中的负例。

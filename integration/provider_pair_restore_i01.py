@@ -102,11 +102,13 @@ def exercise(tmp, dsn, sql, out):
 
     bundle = tmp / "paired-bundle"
     manifest = blob_backup.backup(dsn, blobs, bundle)
-    assert manifest["schema"] == 9, manifest["schema"]
+    source_schema = int(sql("SELECT version FROM aegis_version"))
+    assert manifest["schema"] == source_schema, manifest["schema"]
     sql("CREATE DATABASE i01_pair_restored")
     restored_dsn = dsn.replace("dbname=postgres", "dbname=i01_pair_restored")
     restored_blobs = tmp / "restored-blobs"
     blob_backup.restore(restored_dsn, bundle, restored_blobs)
+    assert blob_backup.once(restored_dsn, "SELECT version FROM aegis_version") == str(source_schema)
     restored_env = dict(env, AEGIS_DSN=restored_dsn, AEGIS_BLOB_DIR=str(restored_blobs))
     with __import__("acceptance").service(binary, restored_env) as url:
         api = Client(url, tokens)

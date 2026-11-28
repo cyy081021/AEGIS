@@ -1,0 +1,442 @@
+{
+  "schema": 10,
+  "cpu_arch": "x86_64",
+  "expiry": {
+    "overlapping_current_read": 409,
+    "overlapping_publication": 409,
+    "ttl_seconds": 4,
+    "both_requests_waited_before_expiration": true,
+    "history_verification": "signature_verified",
+    "history_state": "expired",
+    "committed_releases": 1,
+    "expired_reads_with_content": 0
+  },
+  "factory": {
+    "samples": [
+      {
+        "operation": "preview",
+        "components": 1,
+        "elapsed_ms": [
+          7.496235,
+          7.29031,
+          7.139214,
+          7.024643,
+          6.809007,
+          7.144696,
+          7.391548,
+          8.017614,
+          7.141068,
+          7.014844,
+          7.462552,
+          7.087851,
+          7.219276,
+          6.761197,
+          7.443675
+        ],
+        "p50_ms": 7.144696,
+        "max_ms": 8.017614,
+        "queries_per_request": 6.0,
+        "component_reads_per_request": 1.0,
+        "statements": [
+          {
+            "statement": "SELECT role FROM members WHERE project_id=$1 AND actor=$2 FOR SHARE",
+            "calls": 15
+          },
+          {
+            "statement": "COMMIT",
+            "calls": 15
+          },
+          {
+            "statement": "SELECT v.config,v.version FROM agent_profiles p JOIN agent_profile_versions v ON(v.project_id,v.profile,v.version)=(p.project_id,p.profile,CASE WHEN $3=$4 THEN p.current_version ELSE $3 END) WHERE p.project_id=$1 AND p.profile=$2",
+            "calls": 15
+          },
+          {
+            "statement": "SELECT value,assembly_rules,created_by\n\t\t\tFROM agent_config_component_versions WHERE project_id=$1 AND kind=$2 AND component_key=$3 AND version=$4",
+            "calls": 15
+          },
+          {
+            "statement": "SELECT pg_advisory_xact_lock_shared(hashtextextended($2||$1::text,$3))",
+            "calls": 15
+          },
+          {
+            "statement": "BEGIN READ WRITE",
+            "calls": 15
+          }
+        ]
+      },
+      {
+        "operation": "rebuild",
+        "components": 1,
+        "elapsed_ms": [
+          7.412124,
+          7.168838,
+          7.349624,
+          7.151986,
+          7.157976,
+          6.934378,
+          6.903396,
+          7.000456,
+          6.734939,
+          6.732166,
+          6.758763,
+          6.839259,
+          6.876096,
+          7.489469,
+          7.195601
+        ],
+        "p50_ms": 7.000456,
+        "max_ms": 7.489469,
+        "queries_per_request": 6.0,
+        "component_reads_per_request": 1.0,
+        "statements": [
+          {
+            "statement": "SELECT id,profile,profile_version,snapshot,digest,contract_version,contracts,capacity_sha256 FROM coreb_manifests WHERE project_id=$1 AND id=$2",
+            "calls": 15
+          },
+          {
+            "statement": "SELECT role FROM members WHERE project_id=$1 AND actor=$2 FOR SHARE",
+            "calls": 15
+          },
+          {
+            "statement": "COMMIT",
+            "calls": 15
+          },
+          {
+            "statement": "SELECT v.config,v.version FROM agent_profiles p JOIN agent_profile_versions v ON(v.project_id,v.profile,v.version)=(p.project_id,p.profile,CASE WHEN $3=$4 THEN p.current_version ELSE $3 END) WHERE p.project_id=$1 AND p.profile=$2",
+            "calls": 15
+          },
+          {
+            "statement": "SELECT value,assembly_rules,created_by\n\t\t\tFROM agent_config_component_versions WHERE project_id=$1 AND kind=$2 AND component_key=$3 AND version=$4",
+            "calls": 15
+          },
+          {
+            "statement": "BEGIN READ WRITE",
+            "calls": 15
+          }
+        ]
+      },
+      {
+        "operation": "preview",
+        "components": 8,
+        "elapsed_ms": [
+          9.458964,
+          8.670531,
+          9.144775,
+          9.017515,
+          8.962313,
+          9.419507,
+          9.463551,
+          9.245526,
+          8.846763,
+          9.304963,
+          9.542978,
+          9.196034,
+          9.370318,
+          9.618322,
+          8.984533
+        ],
+        "p50_ms": 9.245526,
+        "max_ms": 9.618322,
+        "queries_per_request": 13.0,
+        "component_reads_per_request": 8.0,
+        "statements": [
+          {
+            "statement": "SELECT role FROM members WHERE project_id=$1 AND actor=$2 FOR SHARE",
+            "calls": 15
+          },
+          {
+            "statement": "COMMIT",
+            "calls": 15
+          },
+          {
+            "statement": "SELECT v.config,v.version FROM agent_profiles p JOIN agent_profile_versions v ON(v.project_id,v.profile,v.version)=(p.project_id,p.profile,CASE WHEN $3=$4 THEN p.current_version ELSE $3 END) WHERE p.project_id=$1 AND p.profile=$2",
+            "calls": 15
+          },
+          {
+            "statement": "SELECT value,assembly_rules,created_by\n\t\t\tFROM agent_config_component_versions WHERE project_id=$1 AND kind=$2 AND component_key=$3 AND version=$4",
+            "calls": 120
+          },
+          {
+            "statement": "SELECT pg_advisory_xact_lock_shared(hashtextextended($2||$1::text,$3))",
+            "calls": 15
+          },
+          {
+            "statement": "BEGIN READ WRITE",
+            "calls": 15
+          }
+        ]
+      },
+      {
+        "operation": "rebuild",
+        "components": 8,
+        "elapsed_ms": [
+          10.134754,
+          9.35227,
+          9.387684,
+          9.49643,
+          9.694477,
+          9.366676,
+          8.991166,
+          9.217076,
+          9.115324,
+          9.113234,
+          9.465007,
+          9.452547,
+          9.459491,
+          9.156315,
+          8.942883
+        ],
+        "p50_ms": 9.366676,
+        "max_ms": 10.134754,
+        "queries_per_request": 13.0,
+        "component_reads_per_request": 8.0,
+        "statements": [
+          {
+            "statement": "SELECT id,profile,profile_version,snapshot,digest,contract_version,contracts,capacity_sha256 FROM coreb_manifests WHERE project_id=$1 AND id=$2",
+            "calls": 15
+          },
+          {
+            "statement": "SELECT role FROM members WHERE project_id=$1 AND actor=$2 FOR SHARE",
+            "calls": 15
+          },
+          {
+            "statement": "COMMIT",
+            "calls": 15
+          },
+          {
+            "statement": "SELECT v.config,v.version FROM agent_profiles p JOIN agent_profile_versions v ON(v.project_id,v.profile,v.version)=(p.project_id,p.profile,CASE WHEN $3=$4 THEN p.current_version ELSE $3 END) WHERE p.project_id=$1 AND p.profile=$2",
+            "calls": 15
+          },
+          {
+            "statement": "SELECT value,assembly_rules,created_by\n\t\t\tFROM agent_config_component_versions WHERE project_id=$1 AND kind=$2 AND component_key=$3 AND version=$4",
+            "calls": 120
+          },
+          {
+            "statement": "BEGIN READ WRITE",
+            "calls": 15
+          }
+        ]
+      },
+      {
+        "operation": "preview",
+        "components": 32,
+        "elapsed_ms": [
+          17.797941,
+          16.27889,
+          17.081616,
+          17.059008,
+          16.012213,
+          16.97965,
+          16.409237,
+          16.6196,
+          16.213628,
+          16.30079,
+          16.231654,
+          17.11699,
+          17.262624,
+          16.732381,
+          15.868017
+        ],
+        "p50_ms": 16.6196,
+        "max_ms": 17.797941,
+        "queries_per_request": 37.0,
+        "component_reads_per_request": 32.0,
+        "statements": [
+          {
+            "statement": "SELECT role FROM members WHERE project_id=$1 AND actor=$2 FOR SHARE",
+            "calls": 15
+          },
+          {
+            "statement": "COMMIT",
+            "calls": 15
+          },
+          {
+            "statement": "SELECT v.config,v.version FROM agent_profiles p JOIN agent_profile_versions v ON(v.project_id,v.profile,v.version)=(p.project_id,p.profile,CASE WHEN $3=$4 THEN p.current_version ELSE $3 END) WHERE p.project_id=$1 AND p.profile=$2",
+            "calls": 15
+          },
+          {
+            "statement": "SELECT value,assembly_rules,created_by\n\t\t\tFROM agent_config_component_versions WHERE project_id=$1 AND kind=$2 AND component_key=$3 AND version=$4",
+            "calls": 480
+          },
+          {
+            "statement": "SELECT pg_advisory_xact_lock_shared(hashtextextended($2||$1::text,$3))",
+            "calls": 15
+          },
+          {
+            "statement": "BEGIN READ WRITE",
+            "calls": 15
+          }
+        ]
+      },
+      {
+        "operation": "rebuild",
+        "components": 32,
+        "elapsed_ms": [
+          16.577053,
+          16.43521,
+          16.713304,
+          18.66884,
+          18.073447,
+          17.847273,
+          16.880903,
+          17.419596,
+          16.802385,
+          16.858374,
+          17.057498,
+          19.009682,
+          17.813528,
+          17.410604,
+          17.159811
+        ],
+        "p50_ms": 17.159811,
+        "max_ms": 19.009682,
+        "queries_per_request": 37.0,
+        "component_reads_per_request": 32.0,
+        "statements": [
+          {
+            "statement": "SELECT id,profile,profile_version,snapshot,digest,contract_version,contracts,capacity_sha256 FROM coreb_manifests WHERE project_id=$1 AND id=$2",
+            "calls": 15
+          },
+          {
+            "statement": "SELECT role FROM members WHERE project_id=$1 AND actor=$2 FOR SHARE",
+            "calls": 15
+          },
+          {
+            "statement": "COMMIT",
+            "calls": 15
+          },
+          {
+            "statement": "SELECT v.config,v.version FROM agent_profiles p JOIN agent_profile_versions v ON(v.project_id,v.profile,v.version)=(p.project_id,p.profile,CASE WHEN $3=$4 THEN p.current_version ELSE $3 END) WHERE p.project_id=$1 AND p.profile=$2",
+            "calls": 15
+          },
+          {
+            "statement": "SELECT value,assembly_rules,created_by\n\t\t\tFROM agent_config_component_versions WHERE project_id=$1 AND kind=$2 AND component_key=$3 AND version=$4",
+            "calls": 480
+          },
+          {
+            "statement": "BEGIN READ WRITE",
+            "calls": 15
+          }
+        ]
+      },
+      {
+        "operation": "preview",
+        "components": 64,
+        "elapsed_ms": [
+          26.422317,
+          25.705552,
+          25.050912,
+          25.410846,
+          24.844785,
+          26.423324,
+          23.917335,
+          24.790783,
+          25.034222,
+          25.305375,
+          25.186668,
+          25.244516,
+          25.096371,
+          25.957725,
+          24.756836
+        ],
+        "p50_ms": 25.186668,
+        "max_ms": 26.423324,
+        "queries_per_request": 69.0,
+        "component_reads_per_request": 64.0,
+        "statements": [
+          {
+            "statement": "SELECT role FROM members WHERE project_id=$1 AND actor=$2 FOR SHARE",
+            "calls": 15
+          },
+          {
+            "statement": "COMMIT",
+            "calls": 15
+          },
+          {
+            "statement": "SELECT v.config,v.version FROM agent_profiles p JOIN agent_profile_versions v ON(v.project_id,v.profile,v.version)=(p.project_id,p.profile,CASE WHEN $3=$4 THEN p.current_version ELSE $3 END) WHERE p.project_id=$1 AND p.profile=$2",
+            "calls": 15
+          },
+          {
+            "statement": "SELECT value,assembly_rules,created_by\n\t\t\tFROM agent_config_component_versions WHERE project_id=$1 AND kind=$2 AND component_key=$3 AND version=$4",
+            "calls": 960
+          },
+          {
+            "statement": "SELECT pg_advisory_xact_lock_shared(hashtextextended($2||$1::text,$3))",
+            "calls": 15
+          },
+          {
+            "statement": "BEGIN READ WRITE",
+            "calls": 15
+          }
+        ]
+      },
+      {
+        "operation": "rebuild",
+        "components": 64,
+        "elapsed_ms": [
+          26.046021,
+          27.131201,
+          25.627095,
+          24.675958,
+          27.377868,
+          25.755206,
+          25.372828,
+          27.102191,
+          28.378923,
+          31.922321,
+          35.905942,
+          29.019272,
+          26.846875,
+          26.730834,
+          27.286056
+        ],
+        "p50_ms": 27.102191,
+        "max_ms": 35.905942,
+        "queries_per_request": 69.0,
+        "component_reads_per_request": 64.0,
+        "statements": [
+          {
+            "statement": "SELECT id,profile,profile_version,snapshot,digest,contract_version,contracts,capacity_sha256 FROM coreb_manifests WHERE project_id=$1 AND id=$2",
+            "calls": 15
+          },
+          {
+            "statement": "SELECT role FROM members WHERE project_id=$1 AND actor=$2 FOR SHARE",
+            "calls": 15
+          },
+          {
+            "statement": "COMMIT",
+            "calls": 15
+          },
+          {
+            "statement": "SELECT v.config,v.version FROM agent_profiles p JOIN agent_profile_versions v ON(v.project_id,v.profile,v.version)=(p.project_id,p.profile,CASE WHEN $3=$4 THEN p.current_version ELSE $3 END) WHERE p.project_id=$1 AND p.profile=$2",
+            "calls": 15
+          },
+          {
+            "statement": "SELECT value,assembly_rules,created_by\n\t\t\tFROM agent_config_component_versions WHERE project_id=$1 AND kind=$2 AND component_key=$3 AND version=$4",
+            "calls": 960
+          },
+          {
+            "statement": "BEGIN READ WRITE",
+            "calls": 15
+          }
+        ]
+      }
+    ],
+    "overflow": "component_limit",
+    "version_mismatch": "component_version_incompatible",
+    "grants_issued": 0,
+    "postgres": "18.6 (Ubuntu 18.6-0ubuntu0.26.04.1)"
+  },
+  "mcp_authority": {
+    "statuses": {
+      "published-inactive": 403,
+      "enabled-stale": 403,
+      "new-grant": 202,
+      "withdrawn": 403
+    },
+    "baseline_tool": "succeeded",
+    "new_tool_executions": 1,
+    "denied_tool_executions": 0,
+    "preserved_history": true
+  }
+}

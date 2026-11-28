@@ -1,0 +1,552 @@
+{
+  "status": "passed",
+  "schema": 10,
+  "real_provider_calls": 0,
+  "synthetic_provider_calls": 14,
+  "providers": {
+    "openai": {
+      "checks": {
+        "ok": {
+          "state": "succeeded",
+          "invocation": 1,
+          "wire_sha256": "5ace20b44b461238cc3901b4539570e9abc4a86ba656598e9d093f825724dcbc",
+          "elapsed_ms": 110.204938,
+          "capacity": {
+            "model": "gpt-6.2-sol",
+            "count_mode": "cloud_message_bytes@1",
+            "input_bytes": 1798,
+            "contract_sha256": "ed12cd0b6e19c05085d7ba07cf4493021064af5f8f2f9e30ee37c214f34f60ef",
+            "max_input_bytes": 8192,
+            "messages_sha256": "75dabfea6676d07967697c6593a84aa4fe128e3b45473ab366d3694905582aa0"
+          },
+          "receipt": {
+            "stage": "response_received",
+            "usage": {
+              "input_tokens": 100,
+              "output_tokens": 40,
+              "reasoning_tokens": 12,
+              "uncached_input_tokens": 50,
+              "cache_hit_input_tokens": 20,
+              "cache_write_input_tokens": 30
+            },
+            "request_id": "fixture-b01",
+            "http_status": 200,
+            "usage_status": "reported",
+            "response_model": "gpt-6.2-sol"
+          },
+          "wire_settings": {
+            "max_completion_tokens": 2048,
+            "model": "gpt-6.2-sol",
+            "reasoning_effort": "high",
+            "response_format": {
+              "type": "json_object"
+            },
+            "store": false,
+            "stream": false
+          }
+        },
+        "missing": {
+          "state": "succeeded",
+          "invocation": 2,
+          "wire_sha256": "00a69785025dd26456680a9508fb718519fc15dd6cb474a870333fc805604a2c",
+          "elapsed_ms": 89.783145,
+          "capacity": {
+            "model": "gpt-6.2-sol",
+            "count_mode": "cloud_message_bytes@1",
+            "input_bytes": 1803,
+            "contract_sha256": "ed12cd0b6e19c05085d7ba07cf4493021064af5f8f2f9e30ee37c214f34f60ef",
+            "max_input_bytes": 8192,
+            "messages_sha256": "34ad50b40152479fc0859a6b54081662637c35ddf8e5da603c08be009b571201"
+          },
+          "receipt": {
+            "stage": "response_received",
+            "usage": null,
+            "request_id": "fixture-b01",
+            "http_status": 200,
+            "usage_status": "missing",
+            "response_model": "gpt-6.2-sol"
+          },
+          "wire_settings": {
+            "max_completion_tokens": 2048,
+            "model": "gpt-6.2-sol",
+            "reasoning_effort": "high",
+            "response_format": {
+              "type": "json_object"
+            },
+            "store": false,
+            "stream": false
+          }
+        },
+        "usage_invalid": {
+          "state": "succeeded",
+          "invocation": 3,
+          "wire_sha256": "93dfec64db66318ee2f23c424236f5fa318349cabb4653732d34ac5d144a292f",
+          "elapsed_ms": 86.612045,
+          "capacity": {
+            "model": "gpt-6.2-sol",
+            "count_mode": "cloud_message_bytes@1",
+            "input_bytes": 1809,
+            "contract_sha256": "ed12cd0b6e19c05085d7ba07cf4493021064af5f8f2f9e30ee37c214f34f60ef",
+            "max_input_bytes": 8192,
+            "messages_sha256": "290fbf35085613efb65087c4460d5136f68c67f200dfdb78412e143dc9f9333f"
+          },
+          "receipt": {
+            "stage": "response_received",
+            "usage": null,
+            "request_id": "fixture-b01",
+            "http_status": 200,
+            "usage_status": "invalid",
+            "response_model": "gpt-6.2-sol"
+          },
+          "wire_settings": {
+            "max_completion_tokens": 2048,
+            "model": "gpt-6.2-sol",
+            "reasoning_effort": "high",
+            "response_format": {
+              "type": "json_object"
+            },
+            "store": false,
+            "stream": false
+          }
+        },
+        "invalid": {
+          "state": "invalid_output",
+          "invocation": 4,
+          "wire_sha256": "6700539c106b108ab9cd037b36f544169b8690c481e6d47579610a37299a750a",
+          "elapsed_ms": 86.998032,
+          "capacity": {
+            "model": "gpt-6.2-sol",
+            "count_mode": "cloud_message_bytes@1",
+            "input_bytes": 1803,
+            "contract_sha256": "ed12cd0b6e19c05085d7ba07cf4493021064af5f8f2f9e30ee37c214f34f60ef",
+            "max_input_bytes": 8192,
+            "messages_sha256": "5c4027c5723cb7ba12c26818a16d24c5e6220b16f5593d03beab453a369ca862"
+          },
+          "receipt": {
+            "stage": "response_received",
+            "usage": null,
+            "request_id": "fixture-b01",
+            "http_status": 200,
+            "usage_status": "missing",
+            "response_model": "gpt-6.2-sol"
+          },
+          "wire_settings": {
+            "max_completion_tokens": 2048,
+            "model": "gpt-6.2-sol",
+            "reasoning_effort": "high",
+            "response_format": {
+              "type": "json_object"
+            },
+            "store": false,
+            "stream": false
+          }
+        },
+        "refused": {
+          "state": "refused",
+          "invocation": 5,
+          "wire_sha256": "de24c4c4e5c0fa19bbed7ebf2162b9c3837af5236adac43366ee16058252098f",
+          "elapsed_ms": 86.385156,
+          "capacity": {
+            "model": "gpt-6.2-sol",
+            "count_mode": "cloud_message_bytes@1",
+            "input_bytes": 1803,
+            "contract_sha256": "ed12cd0b6e19c05085d7ba07cf4493021064af5f8f2f9e30ee37c214f34f60ef",
+            "max_input_bytes": 8192,
+            "messages_sha256": "9f22d21faf3f8929be7a7214a62e1dcab6ec363427d0eaa174625167869a6142"
+          },
+          "receipt": {
+            "stage": "response_received",
+            "usage": null,
+            "request_id": "fixture-b01",
+            "http_status": 200,
+            "usage_status": "missing",
+            "response_model": "gpt-6.2-sol"
+          },
+          "wire_settings": {
+            "max_completion_tokens": 2048,
+            "model": "gpt-6.2-sol",
+            "reasoning_effort": "high",
+            "response_format": {
+              "type": "json_object"
+            },
+            "store": false,
+            "stream": false
+          }
+        },
+        "error": {
+          "state": "provider_error",
+          "invocation": 6,
+          "wire_sha256": "1fa00ab875ea6e2f5b8937790e46889dae16e90315063570ea1db41f74d4bc3b",
+          "elapsed_ms": 86.870662,
+          "capacity": {
+            "model": "gpt-6.2-sol",
+            "count_mode": "cloud_message_bytes@1",
+            "input_bytes": 1801,
+            "contract_sha256": "ed12cd0b6e19c05085d7ba07cf4493021064af5f8f2f9e30ee37c214f34f60ef",
+            "max_input_bytes": 8192,
+            "messages_sha256": "87a574be9549b06234eb8507166f3c7cdd0e6562b91c05ae55e40662a82d24af"
+          },
+          "receipt": {
+            "stage": "response_received",
+            "usage": null,
+            "request_id": "fixture-b01",
+            "http_status": 429,
+            "usage_status": "missing",
+            "credential_redacted": true
+          },
+          "wire_settings": {
+            "max_completion_tokens": 2048,
+            "model": "gpt-6.2-sol",
+            "reasoning_effort": "high",
+            "response_format": {
+              "type": "json_object"
+            },
+            "store": false,
+            "stream": false
+          }
+        },
+        "unknown": {
+          "state": "unknown",
+          "invocation": 7,
+          "wire_sha256": "c90fd01211b8655a31b9a11edc2bd96854671178157e72f896d6172cf6afc300",
+          "elapsed_ms": 87.130108,
+          "capacity": {
+            "model": "gpt-6.2-sol",
+            "count_mode": "cloud_message_bytes@1",
+            "input_bytes": 1803,
+            "contract_sha256": "ed12cd0b6e19c05085d7ba07cf4493021064af5f8f2f9e30ee37c214f34f60ef",
+            "max_input_bytes": 8192,
+            "messages_sha256": "596f9cb42c3e0362f43089bdc93d69a7d81f3a307d3dc4d822472a8c13f0dbaa"
+          },
+          "receipt": {
+            "stage": "receipt_unknown",
+            "usage": null,
+            "usage_status": "missing"
+          },
+          "wire_settings": {
+            "max_completion_tokens": 2048,
+            "model": "gpt-6.2-sol",
+            "reasoning_effort": "high",
+            "response_format": {
+              "type": "json_object"
+            },
+            "store": false,
+            "stream": false
+          }
+        }
+      },
+      "unsupported_protocol": "provider_protocol_unavailable",
+      "pinned_protocol": "manifest_protocol_changed",
+      "changed_deployment": "deployment_changed",
+      "transport_requests": [
+        {
+          "mode": "ok",
+          "sha256": "5ace20b44b461238cc3901b4539570e9abc4a86ba656598e9d093f825724dcbc"
+        },
+        {
+          "mode": "missing",
+          "sha256": "00a69785025dd26456680a9508fb718519fc15dd6cb474a870333fc805604a2c"
+        },
+        {
+          "mode": "usage_invalid",
+          "sha256": "93dfec64db66318ee2f23c424236f5fa318349cabb4653732d34ac5d144a292f"
+        },
+        {
+          "mode": "invalid",
+          "sha256": "6700539c106b108ab9cd037b36f544169b8690c481e6d47579610a37299a750a"
+        },
+        {
+          "mode": "refused",
+          "sha256": "de24c4c4e5c0fa19bbed7ebf2162b9c3837af5236adac43366ee16058252098f"
+        },
+        {
+          "mode": "error",
+          "sha256": "1fa00ab875ea6e2f5b8937790e46889dae16e90315063570ea1db41f74d4bc3b"
+        },
+        {
+          "mode": "unknown",
+          "sha256": "c90fd01211b8655a31b9a11edc2bd96854671178157e72f896d6172cf6afc300"
+        }
+      ]
+    },
+    "deepseek": {
+      "checks": {
+        "ok": {
+          "state": "succeeded",
+          "invocation": 9,
+          "wire_sha256": "4785d719e0234d2fafb1bd50cda615856f392ad5fb5377302ea68dd7d12599a5",
+          "elapsed_ms": 98.58597,
+          "capacity": {
+            "model": "deepseek-flash",
+            "count_mode": "cloud_message_bytes@1",
+            "input_bytes": 1798,
+            "contract_sha256": "05e5012824f3858dcf6a7d85f4501b832a184235d949e77afba38f6c2135de33",
+            "max_input_bytes": 8192,
+            "messages_sha256": "75dabfea6676d07967697c6593a84aa4fe128e3b45473ab366d3694905582aa0"
+          },
+          "receipt": {
+            "stage": "response_received",
+            "usage": {
+              "input_tokens": 100,
+              "output_tokens": 40,
+              "reasoning_tokens": null,
+              "uncached_input_tokens": 80,
+              "cache_hit_input_tokens": 20,
+              "cache_write_input_tokens": null
+            },
+            "request_id": "fixture-b01",
+            "http_status": 200,
+            "usage_status": "reported",
+            "response_model": "deepseek-flash"
+          },
+          "wire_settings": {
+            "max_tokens": 700,
+            "model": "deepseek-flash",
+            "response_format": {
+              "type": "json_object"
+            },
+            "stream": false,
+            "temperature": 0,
+            "thinking": {
+              "type": "disabled"
+            }
+          }
+        },
+        "missing": {
+          "state": "succeeded",
+          "invocation": 10,
+          "wire_sha256": "8f548299ae4277e1d3deee1cb085bccc2c65a17e2b5fc2f65c7552fd2b023af4",
+          "elapsed_ms": 89.074757,
+          "capacity": {
+            "model": "deepseek-flash",
+            "count_mode": "cloud_message_bytes@1",
+            "input_bytes": 1803,
+            "contract_sha256": "05e5012824f3858dcf6a7d85f4501b832a184235d949e77afba38f6c2135de33",
+            "max_input_bytes": 8192,
+            "messages_sha256": "34ad50b40152479fc0859a6b54081662637c35ddf8e5da603c08be009b571201"
+          },
+          "receipt": {
+            "stage": "response_received",
+            "usage": null,
+            "request_id": "fixture-b01",
+            "http_status": 200,
+            "usage_status": "missing",
+            "response_model": "deepseek-flash"
+          },
+          "wire_settings": {
+            "max_tokens": 700,
+            "model": "deepseek-flash",
+            "response_format": {
+              "type": "json_object"
+            },
+            "stream": false,
+            "temperature": 0,
+            "thinking": {
+              "type": "disabled"
+            }
+          }
+        },
+        "usage_invalid": {
+          "state": "succeeded",
+          "invocation": 11,
+          "wire_sha256": "93c17f34ca53c2bec2500e2111a54d33dfa093b9235af7f2e8d1834a86e7d56f",
+          "elapsed_ms": 88.014112,
+          "capacity": {
+            "model": "deepseek-flash",
+            "count_mode": "cloud_message_bytes@1",
+            "input_bytes": 1809,
+            "contract_sha256": "05e5012824f3858dcf6a7d85f4501b832a184235d949e77afba38f6c2135de33",
+            "max_input_bytes": 8192,
+            "messages_sha256": "290fbf35085613efb65087c4460d5136f68c67f200dfdb78412e143dc9f9333f"
+          },
+          "receipt": {
+            "stage": "response_received",
+            "usage": null,
+            "request_id": "fixture-b01",
+            "http_status": 200,
+            "usage_status": "invalid",
+            "response_model": "deepseek-flash"
+          },
+          "wire_settings": {
+            "max_tokens": 700,
+            "model": "deepseek-flash",
+            "response_format": {
+              "type": "json_object"
+            },
+            "stream": false,
+            "temperature": 0,
+            "thinking": {
+              "type": "disabled"
+            }
+          }
+        },
+        "invalid": {
+          "state": "invalid_output",
+          "invocation": 12,
+          "wire_sha256": "4ed0bf2a8c573915a41ca710eb22d7d8efd9d62517098654b6abe6d4c05f9275",
+          "elapsed_ms": 90.16343,
+          "capacity": {
+            "model": "deepseek-flash",
+            "count_mode": "cloud_message_bytes@1",
+            "input_bytes": 1803,
+            "contract_sha256": "05e5012824f3858dcf6a7d85f4501b832a184235d949e77afba38f6c2135de33",
+            "max_input_bytes": 8192,
+            "messages_sha256": "5c4027c5723cb7ba12c26818a16d24c5e6220b16f5593d03beab453a369ca862"
+          },
+          "receipt": {
+            "stage": "response_received",
+            "usage": null,
+            "request_id": "fixture-b01",
+            "http_status": 200,
+            "usage_status": "missing",
+            "response_model": "deepseek-flash"
+          },
+          "wire_settings": {
+            "max_tokens": 700,
+            "model": "deepseek-flash",
+            "response_format": {
+              "type": "json_object"
+            },
+            "stream": false,
+            "temperature": 0,
+            "thinking": {
+              "type": "disabled"
+            }
+          }
+        },
+        "refused": {
+          "state": "refused",
+          "invocation": 13,
+          "wire_sha256": "c8411806e2fe77d0653987f952f323c2627862cda59c6ff0ae741c1f8b0f1f69",
+          "elapsed_ms": 89.962001,
+          "capacity": {
+            "model": "deepseek-flash",
+            "count_mode": "cloud_message_bytes@1",
+            "input_bytes": 1803,
+            "contract_sha256": "05e5012824f3858dcf6a7d85f4501b832a184235d949e77afba38f6c2135de33",
+            "max_input_bytes": 8192,
+            "messages_sha256": "9f22d21faf3f8929be7a7214a62e1dcab6ec363427d0eaa174625167869a6142"
+          },
+          "receipt": {
+            "stage": "response_received",
+            "usage": null,
+            "request_id": "fixture-b01",
+            "http_status": 200,
+            "usage_status": "missing",
+            "response_model": "deepseek-flash"
+          },
+          "wire_settings": {
+            "max_tokens": 700,
+            "model": "deepseek-flash",
+            "response_format": {
+              "type": "json_object"
+            },
+            "stream": false,
+            "temperature": 0,
+            "thinking": {
+              "type": "disabled"
+            }
+          }
+        },
+        "error": {
+          "state": "provider_error",
+          "invocation": 14,
+          "wire_sha256": "7ffbc29ccb9c18194eadb44040b500a9242b1f22b851311399e76c7be1f1e7fc",
+          "elapsed_ms": 87.435569,
+          "capacity": {
+            "model": "deepseek-flash",
+            "count_mode": "cloud_message_bytes@1",
+            "input_bytes": 1801,
+            "contract_sha256": "05e5012824f3858dcf6a7d85f4501b832a184235d949e77afba38f6c2135de33",
+            "max_input_bytes": 8192,
+            "messages_sha256": "87a574be9549b06234eb8507166f3c7cdd0e6562b91c05ae55e40662a82d24af"
+          },
+          "receipt": {
+            "stage": "response_received",
+            "usage": null,
+            "request_id": "fixture-b01",
+            "http_status": 429,
+            "usage_status": "missing",
+            "credential_redacted": true
+          },
+          "wire_settings": {
+            "max_tokens": 700,
+            "model": "deepseek-flash",
+            "response_format": {
+              "type": "json_object"
+            },
+            "stream": false,
+            "temperature": 0,
+            "thinking": {
+              "type": "disabled"
+            }
+          }
+        },
+        "unknown": {
+          "state": "unknown",
+          "invocation": 15,
+          "wire_sha256": "4935d9bd1fed98b863252bee06ac0d587e9aa86377fc343aed751b44d0872716",
+          "elapsed_ms": 86.656858,
+          "capacity": {
+            "model": "deepseek-flash",
+            "count_mode": "cloud_message_bytes@1",
+            "input_bytes": 1803,
+            "contract_sha256": "05e5012824f3858dcf6a7d85f4501b832a184235d949e77afba38f6c2135de33",
+            "max_input_bytes": 8192,
+            "messages_sha256": "596f9cb42c3e0362f43089bdc93d69a7d81f3a307d3dc4d822472a8c13f0dbaa"
+          },
+          "receipt": {
+            "stage": "receipt_unknown",
+            "usage": null,
+            "usage_status": "missing"
+          },
+          "wire_settings": {
+            "max_tokens": 700,
+            "model": "deepseek-flash",
+            "response_format": {
+              "type": "json_object"
+            },
+            "stream": false,
+            "temperature": 0,
+            "thinking": {
+              "type": "disabled"
+            }
+          }
+        }
+      },
+      "unsupported_protocol": "provider_protocol_unavailable",
+      "pinned_protocol": "manifest_protocol_changed",
+      "changed_deployment": "deployment_changed",
+      "transport_requests": [
+        {
+          "mode": "ok",
+          "sha256": "4785d719e0234d2fafb1bd50cda615856f392ad5fb5377302ea68dd7d12599a5"
+        },
+        {
+          "mode": "missing",
+          "sha256": "8f548299ae4277e1d3deee1cb085bccc2c65a17e2b5fc2f65c7552fd2b023af4"
+        },
+        {
+          "mode": "usage_invalid",
+          "sha256": "93c17f34ca53c2bec2500e2111a54d33dfa093b9235af7f2e8d1834a86e7d56f"
+        },
+        {
+          "mode": "invalid",
+          "sha256": "4ed0bf2a8c573915a41ca710eb22d7d8efd9d62517098654b6abe6d4c05f9275"
+        },
+        {
+          "mode": "refused",
+          "sha256": "c8411806e2fe77d0653987f952f323c2627862cda59c6ff0ae741c1f8b0f1f69"
+        },
+        {
+          "mode": "error",
+          "sha256": "7ffbc29ccb9c18194eadb44040b500a9242b1f22b851311399e76c7be1f1e7fc"
+        },
+        {
+          "mode": "unknown",
+          "sha256": "4935d9bd1fed98b863252bee06ac0d587e9aa86377fc343aed751b44d0872716"
+        }
+      ]
+    }
+  }
+}
