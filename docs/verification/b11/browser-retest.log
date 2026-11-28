@@ -1,0 +1,177 @@
+http://127.0.0.1:60127/#/workflows?project=1&run=1 WORKFLOW CATALOG
+已连接
+工作流目录
+
+按固定版本运行文档核对，或查看内置档案预设和规划目录。
+
+已发布工作流
+已发布定义
+选择定义
+compare-inventory
+定义版本
+固定来源材料
+选择材料
+Widget manual
+Inventory manual
+首页
+下一页
+首页
+下一页
+运行实例
+选择运行实例
+#1 · v1 · succeeded
+#2 · v1 · blocked
+首页
+下一页
+
+运行 #1 · 定义 v1 · Workflow v4 · succeeded
+
+选路 comparison_route：differs · compare.matches · 尝试 1
+
+步骤	状态	尝试	检查点
+analyze model.analyze@1
+版本化端口
+	succeeded	1	
+查看检查点
+
+approval human.confirm@1
+版本化端口
+	succeeded	1	
+查看检查点
+
+owner · accept · Checked the two pinned inventory records.
+
+
+compare inventory.compare@1
+版本化端口
+	succeeded	1	
+查看检查点
+
+differs_record inventory.normalize_record@1
+版本化端口
+	succeeded	1	
+查看检查点
+
+record analysis.archive@1
+版本化端口
+	succeeded	1	
+查看检查点
+
+same_record inventory.normalize_record@1
+版本化端口
+	未选中，已跳过 branch_not_selected	0	—
+selected inventory.present@1
+版本化端口
+	succeeded	1	
+查看检查点
+
+verify_observed source.verify@1
+版本化端口
+	succeeded	1	
+查看检查点
+
+verify_reference source.verify@1
+版本化端口
+	succeeded	1	
+查看检查点
+刷新步骤状态
+服务端目录：内置预设与现有预览
+领域
+全部领域
+general-archives
+evidence-governance
+software-documentation
+domain-archives
+材料分析
+material-analysis v1
+available
+implemented
+verified
+mock
+general-archives
+
+输入：内置预设 material-analysis v1 · 输出：档案分析草稿
+
+查看输入/输出形状
+在档案会话中选择此预设
+文档审阅
+document-review v1
+available
+implemented
+verified
+mock
+general-archives
+
+输入：内置预设 document-review v1 · 输出：档案分析草稿
+
+查看输入/输出形状
+在档案会话中选择此预设
+证据复核草稿
+evidence-review v1
+available
+implemented
+verified
+mock
+evidence-governance
+
+输入：内置预设 evidence-review v1 · 输出：档案分析草稿
+
+查看输入/输出形状
+在档案会话中选择此预设
+报告草稿
+report v1
+available
+implemented
+verified
+mock
+general-archives
+
+输入：内置预设 report v1 · 输出：档案分析草稿
+
+查看输入/输出形状
+在档案会话中选择此预设
+领域资料复核（展示预留）
+domain-review-layout v1
+unavailable
+preview
+unverified
+descriptor_only
+domain-archives
+
+输入：无（仅描述性预览） · 输出：仅展示 Schema
+
+查看输入/输出形状
+软件组件档案（展示预留）
+component-inventory-layout v1
+unavailable
+preview
+unverified
+descripto
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+
+  assert(privateEvents.every(e => Number(e.object_id) === 0))
+
+    at file:///C:/Users/11279/Documents/Codex/2026-11-25/referenced-chatgpt-conversation-this-is-an/outputs/AEGIS-B11-Track-C021-Joint/frontend/e2e/workflow-b11-recovery.mjs:267:5 {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: false,
+  expected: true,
+  operator: '==',
+  diff: 'simple'
+}
+
+Node.js v24.22.3
+Traceback (most recent call last):
+  File "/mnt/c/Users/11279/Documents/Codex/2026-11-25/referenced-chatgpt-conversation-this-is-an/outputs/AEGIS-B11-Track-C021-Joint/integration/browser_workflow_b11.py", line 175, in <module>
+    main()
+    ~~~~^^
+  File "/mnt/c/Users/11279/Documents/Codex/2026-11-25/referenced-chatgpt-conversation-this-is-an/outputs/AEGIS-B11-Track-C021-Joint/integration/browser_workflow_b11.py", line 169, in main
+    run_browser(args, tmp, sql, app, api, tokens, calls, gate)
+    ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/c/Users/11279/Documents/Codex/2026-11-25/referenced-chatgpt-conversation-this-is-an/outputs/AEGIS-B11-Track-C021-Joint/integration/browser_workflow_b11.py", line 133, in run_browser
+    raise RuntimeError("B11 browser assertions failed")
+RuntimeError: B11 browser assertions failed

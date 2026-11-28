@@ -25,7 +25,7 @@ B09 按 AUD-002 登记当前限制。作用域、证据和负责人决定可据�
 | LIM-19 普通资料样本 | Track-C02 `integration/fixtures/track_c02/acceptance.json`、`integration/component_use_b10.py` | 文档、库存和非执行型合成资料用于工程验证 | 阶段性验证范围。尊重既有红队导向及专业准入，保持领域配置与基础合同独立 | B10-R02、WF-02、RT-01。B 线、Track-C 与独立评审者 |
 | LIM-20 公共组件阶段收口 | [B10 待验矩阵](../B10_PUBLIC_CORE_MATRIX.md) | 专注实际使用、兼容及接缝，沿用已有发行、装配与 Provider | 开发阶段划分。保留 C03/C05–C08 原验收标准、责任人与启动条件 | AUD-002 V、AUD003-L05、B10-R06。B 线及独立架构监察 |
 | LIM-21 签名资料行数分析 | `internal/server/skill_use.go` | 复用编译内置 `lines@1`，最多 32 KiB 正文、每服务 4 个并行事务、5 秒预算，独立项目 grant | 当前同步只读消费者的本机资源范围。以固定原件作为数据，保留现有发行 1 MiB 边界 | B10 两种文档表示、真实 MCP 结果、审计事件、过期撤回和撤权。B 线 Capability/Skills |
-| LIM-22 v4 首次激活的私有输入复读 | `internal/server/core_workflow.go` 的 v4 GET、`internal/coreb/workflow_step.go`、`frontend/src/TypedWorkflow.tsx` | 当前公共运行详情只提供已发布定义、步骤、状态和选路。未接纳分析时，发起者重开页面需再次提供绑定快照编号，仍由服务端检查 | 当前工作台接缝缺口。可增发起人权限下的固定输入投影，公共项目状态与私有调用仍分开 | v4 浏览器固定选择、刷新、私有授权、后继结果引用和 Context Inspector 有实证。B 线与 Track-C |
+| LIM-22 v4 首次激活的私有输入复读 | `internal/workflow/typed_recovery.go`、`internal/coreb/workflow_recovery.go`、`internal/server/core_workflow_typed.go`、`frontend/src/TypedWorkflow.tsx` | B10 的发起者重开时需重输快照编号。B11／Track-C02.1 通过私有 API 复读原绑定和分析状态，原件登记元数据与运行时原件校验分别表达 | v4 恢复接缝。私有绑定读取、独立调用授权、显式激活及项目公开投影继续各自校验 | [联合接口](B11_TRACK_C021_HANDOFF.md)及[实测与关闭申请](../VERIFICATION-B11.md)。B 线与 Track-C 提交联合证据，由独立监察裁定，登记继续开放至签收 |
 
 C01–C09 保持开放。新增约束在实施时登记，解除约束须引用兼容和验收证据。
 
@@ -47,3 +47,12 @@ C01–C09 保持开放。新增约束在实施时登记，解除约束须引用�
 | TC02-L04、AUD003-L02/L03 | LIM-17、LIM-18 | 同一准备条目拆分激活生命周期与结果语义两个不同限制 |
 | AUD-002 T40、AUD003-L05 | LIM-20 | 保留所有未完成公共验收条款及归属 |
 | TC02-I01/I02/I03 | LIM-05、LIM-09、LIM-11、LIM-14 与[领域模型](../DOMAIN_MODEL.md) | 授权、结果未知、程序状态与研究签收分离为既有不变量，按 Track-C02 的字段和有效 attempt 单独复验 |
+
+## AUD-004 增量
+
+| 监察来源 | 现有登记 | 变化及作用域 |
+| --- | --- | --- |
+| LIM22-R01 至 R03、B11-R02/R03 | LIM-11、LIM-22 | 加入权威恢复阶段、当前成员和 grant 隔离、浏览器在途核验、事件最小投影。仅登记元数据的读取明确为 `not_rechecked`。 |
+| B11-R01、B11-R04 | LIM-05–LIM-08、LIM-20、LIM-21 | 签名、原件只读消费、模型内容交付、质量及通用生命周期分别归档。32 KiB 消费与 1 MiB 发行仍是不同资源界限。[开放条款](../B11_PUBLIC_CORE_MATRIX.md) |
+| TC021-R01 至 R03 | LIM-09、LIM-16–LIM-18 | 纯步骤原子提交、异步 Invocation 及 WorkUnit 租约分别取证。保留原 27 完整／3 部分历史成绩。 |
+| AUD-004 共同实施范围 | LIM-12、LIM-19 | Context 缺陷按专项处理。普通资料作为本轮样本，受信适配器、更多 Profile 和原生工具调用仍按原条款追踪。 |

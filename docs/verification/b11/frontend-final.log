@@ -1,0 +1,32 @@
+
+> aegis-research-workbench@0.6.0-preview.1 typecheck
+> tsc --noEmit
+
+
+> aegis-research-workbench@0.6.0-preview.1 test
+> vitest run && node --test gateway.test.mjs
+
+
+ RUN  v3.2.7 /mnt/c/Users/11279/Documents/Codex/2026-11-25/referenced-chatgpt-conversation-this-is-an/outputs/AEGIS-B11-Track-C021-Joint/frontend
+
+ ✓ src/RuntimeStatus.test.ts (2 tests) 3ms
+ ✓ src/ProgressiveRead.test.ts (3 tests) 16ms
+ ✓ src/core.test.ts (4 tests) 9ms
+ ✓ src/DocumentConversation.test.ts (6 tests) 14ms
+
+ Test Files  4 passed (4)
+      Tests  15 passed (15)
+   Start at  04:07:47
+   Duration  9.45s (transform 2.43s, setup 0ms, collect 7.52s, tests 42ms, environment 1ms, prepare 12.54s)
+
+✔ only a loopback Go origin may receive the platform credential (0.898543ms)
+✔ withholds an in-flight private fixed-input response after session replacement (50.675528ms)
+✔ validates identity, protects writes, rotates the cookie and invalidates logout (24.762308ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 215.737119

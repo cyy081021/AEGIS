@@ -1,0 +1,45 @@
+
+> aegis-research-workbench@0.6.0-preview.1 lint
+> eslint src
+
+
+> aegis-research-workbench@0.6.0-preview.1 test
+> vitest run && node --test gateway.test.mjs
+
+
+ RUN  v3.2.7 /mnt/c/Users/11279/Documents/Codex/2026-11-25/referenced-chatgpt-conversation-this-is-an/outputs/AEGIS-B11-Track-C021-Joint/frontend
+
+ ✓ src/RuntimeStatus.test.ts (2 tests) 3ms
+ ✓ src/core.test.ts (3 tests) 5ms
+ ✓ src/ProgressiveRead.test.ts (3 tests) 18ms
+ ✓ src/DocumentConversation.test.ts (6 tests) 15ms
+
+ Test Files  4 passed (4)
+      Tests  14 passed (14)
+   Start at  04:04:27
+   Duration  8.92s (transform 2.46s, setup 0ms, collect 7.35s, tests 42ms, environment 1ms, prepare 12.92s)
+
+✔ only a loopback Go origin may receive the platform credential (0.920005ms)
+✔ withholds an in-flight private fixed-input response after session replacement (50.037847ms)
+✔ validates identity, protects writes, rotates the cookie and invalidates logout (25.951066ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 247.243487
+
+> aegis-research-workbench@0.6.0-preview.1 build
+> tsc --noEmit && vite build
+
+vite v7.3.8 building client environment for production...
+transforming...
+✓ 1707 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                   0.47 kB │ gzip:   0.33 kB
+dist/assets/index-UgeDYWiZ.css   14.16 kB │ gzip:   4.31 kB
+dist/assets/index-BBsYV0Ny.js   434.96 kB │ gzip: 131.63 kB
+✓ built in 1m 56s

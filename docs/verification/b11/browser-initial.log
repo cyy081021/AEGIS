@@ -1,0 +1,151 @@
+http://127.0.0.1:55997/#/workflows?project=2 WORKFLOW CATALOG
+已连接
+工作流目录
+
+按固定版本运行文档核对，或查看内置档案预设和规划目录。
+
+已发布工作流
+已发布定义
+选择定义
+定义版本
+固定来源材料
+选择材料
+Widget manual
+启动固定版本
+首页
+下一页
+首页
+下一页
+运行实例
+选择运行实例
+首页
+下一页
+服务端目录：内置预设与现有预览
+领域
+全部领域
+general-archives
+evidence-governance
+software-documentation
+domain-archives
+材料分析
+material-analysis v1
+available
+implemented
+verified
+mock
+general-archives
+
+输入：内置预设 material-analysis v1 · 输出：档案分析草稿
+
+查看输入/输出形状
+在档案会话中选择此预设
+文档审阅
+document-review v1
+available
+implemented
+verified
+mock
+general-archives
+
+输入：内置预设 document-review v1 · 输出：档案分析草稿
+
+查看输入/输出形状
+在档案会话中选择此预设
+证据复核草稿
+evidence-review v1
+available
+implemented
+verified
+mock
+evidence-governance
+
+输入：内置预设 evidence-review v1 · 输出：档案分析草稿
+
+查看输入/输出形状
+在档案会话中选择此预设
+报告草稿
+report v1
+available
+implemented
+verified
+mock
+general-archives
+
+输入：内置预设 report v1 · 输出：档案分析草稿
+
+查看输入/输出形状
+在档案会话中选择此预设
+领域资料复核（展示预留）
+domain-review-layout v1
+unavailable
+preview
+unverified
+descriptor_only
+domain-archives
+
+输入：无（仅描述性预览） · 输出：仅展示 Schema
+
+查看输入/输出形状
+软件组件档案（展示预留）
+component-inventory-layout v1
+unavailable
+preview
+unverified
+descriptor_only
+software-documentation
+
+输入：无（仅描述性预览） · 输出：仅展示 Schema
+
+查看输入/输出形状
+首页
+下一页
+前端路线图：描述性占位，无启动服务
+
+以下内容仅为本阶段界面规划，不来自后端目录，也不会提交给启动 API。
+
+证据对照复核（前端规划）
+v0.5
+preview · unavailable
+evidence-governance
+
+规划：把已选结论、证据集合版本与人工复核结果并列展示；此条目没有服务端启动请求。
+
+查看规划的输入/输出形状
+软件文档变更归档（前端规划）
+v0.7
+preview · unavailable
+software-documentation
+
+规划：关联已登记版本的组件文档、变更记录和证据引用；此条目没有服务端启动请求。
+
+查看规划的输入/输出形状
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+locator.waitFor: Timeout 20000ms exceeded.
+Call log:
+[2m  - waiting for getByLabel('当前项目').locator('option:checked') to be visible[22m
+[2m    43 × locator resolved to hidden <option value="2">Widget documentation</option>[22m
+
+    at C:\Users\11279\Documents\Codex\2026-11-25\referenced-chatgpt-conversation-this-is-an\outputs\AEGIS-B11-Track-C021-Joint\frontend\e2e\workflow-b11-recovery.mjs:180:61
+    at async race (C:\Users\11279\Documents\Codex\2026-11-25\referenced-chatgpt-conversation-this-is-an\outputs\AEGIS-B11-Track-C021-Joint\frontend\e2e\workflow-b11-recovery.mjs:125:19)
+    at async file:///C:/Users/11279/Documents/Codex/2026-11-25/referenced-chatgpt-conversation-this-is-an/outputs/AEGIS-B11-Track-C021-Joint/frontend/e2e/workflow-b11-recovery.mjs:178:3 {
+  log: [
+    "  - waiting for getByLabel('当前项目').locator('option:checked') to be visible",
+    '    43 × locator resolved to hidden <option value="2">Widget documentation</option>'
+  ],
+  name: 'TimeoutError'
+}
+
+Node.js v24.22.3
+Traceback (most recent call last):
+  File "/mnt/c/Users/11279/Documents/Codex/2026-11-25/referenced-chatgpt-conversation-this-is-an/outputs/AEGIS-B11-Track-C021-Joint/integration/browser_workflow_b11.py", line 175, in <module>
+    main()
+    ~~~~^^
+  File "/mnt/c/Users/11279/Documents/Codex/2026-11-25/referenced-chatgpt-conversation-this-is-an/outputs/AEGIS-B11-Track-C021-Joint/integration/browser_workflow_b11.py", line 169, in main
+    run_browser(args, tmp, sql, app, api, tokens, calls, gate)
+    ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/c/Users/11279/Documents/Codex/2026-11-25/referenced-chatgpt-conversation-this-is-an/outputs/AEGIS-B11-Track-C021-Joint/integration/browser_workflow_b11.py", line 133, in run_browser
+    raise RuntimeError("B11 browser assertions failed")
+RuntimeError: B11 browser assertions failed

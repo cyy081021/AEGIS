@@ -1,0 +1,1608 @@
+{
+  "stages": {
+    "awaiting_confirmation": {
+      "status": 200,
+      "cache": "private, no-store",
+      "body": {
+        "contract_version": 4,
+        "run_id": "1",
+        "context_snapshot_id": "2",
+        "snapshot_digest": "95b43b570318f43aacce3e64469c0960c3b3c172539f5bc79489da83f3c6f885",
+        "run_state": "waiting_review",
+        "run_revision": 3,
+        "original_integrity": "not_rechecked",
+        "input_slots": {
+          "observed": {
+            "type_ref": "context.source_binding@2",
+            "role": "observed",
+            "members": [
+              {
+                "ordinal": 2,
+                "kind": "artifact",
+                "id": "3",
+                "version": 1,
+                "representation": "original_excerpt",
+                "original_sha256": "e40a336fbd9fc2ccf12bfe8be918ee0cea5770edf3b70b790e1b05f1a0bee16f",
+                "range": {
+                  "start": 0,
+                  "end": 36
+                },
+                "excerpt_sha256": "e40a336fbd9fc2ccf12bfe8be918ee0cea5770edf3b70b790e1b05f1a0bee16f"
+              }
+            ]
+          },
+          "reference": {
+            "type_ref": "context.source_binding@2",
+            "role": "reference",
+            "members": [
+              {
+                "ordinal": 1,
+                "kind": "material",
+                "id": "2",
+                "version": 1,
+                "representation": "original_excerpt",
+                "original_sha256": "127c2451d7e52b3abb8f15bad2e4bc4c727afbc6ab2f84d9dd372028b09b7b59",
+                "range": {
+                  "start": 0,
+                  "end": 69
+                },
+                "excerpt_sha256": "127c2451d7e52b3abb8f15bad2e4bc4c727afbc6ab2f84d9dd372028b09b7b59"
+              }
+            ]
+          }
+        },
+        "analysis": {
+          "step_key": "analyze",
+          "step_revision": 1,
+          "step_state": "pending",
+          "stage": "awaiting_confirmation",
+          "result_committed": false
+        }
+      },
+      "counts": {
+        "sends": 0,
+        "invocation": 0,
+        "execution": 0,
+        "audit": 35,
+        "revisions": "3,4"
+      }
+    },
+    "awaiting_activation": {
+      "status": 200,
+      "cache": "private, no-store",
+      "body": {
+        "contract_version": 4,
+        "run_id": "1",
+        "context_snapshot_id": "2",
+        "snapshot_digest": "95b43b570318f43aacce3e64469c0960c3b3c172539f5bc79489da83f3c6f885",
+        "run_state": "running",
+        "run_revision": 4,
+        "original_integrity": "not_rechecked",
+        "input_slots": {
+          "observed": {
+            "type_ref": "context.source_binding@2",
+            "role": "observed",
+            "members": [
+              {
+                "ordinal": 2,
+                "kind": "artifact",
+                "id": "3",
+                "version": 1,
+                "representation": "original_excerpt",
+                "original_sha256": "e40a336fbd9fc2ccf12bfe8be918ee0cea5770edf3b70b790e1b05f1a0bee16f",
+                "range": {
+                  "start": 0,
+                  "end": 36
+                },
+                "excerpt_sha256": "e40a336fbd9fc2ccf12bfe8be918ee0cea5770edf3b70b790e1b05f1a0bee16f"
+              }
+            ]
+          },
+          "reference": {
+            "type_ref": "context.source_binding@2",
+            "role": "reference",
+            "members": [
+              {
+                "ordinal": 1,
+                "kind": "material",
+                "id": "2",
+                "version": 1,
+                "representation": "original_excerpt",
+                "original_sha256": "127c2451d7e52b3abb8f15bad2e4bc4c727afbc6ab2f84d9dd372028b09b7b59",
+                "range": {
+                  "start": 0,
+                  "end": 69
+                },
+                "excerpt_sha256": "127c2451d7e52b3abb8f15bad2e4bc4c727afbc6ab2f84d9dd372028b09b7b59"
+              }
+            ]
+          }
+        },
+        "analysis": {
+          "step_key": "analyze",
+          "step_revision": 2,
+          "step_state": "ready",
+          "stage": "awaiting_activation",
+          "result_committed": false
+        }
+      },
+      "counts": {
+        "sends": 0,
+        "invocation": 0,
+        "execution": 0,
+        "audit": 36,
+        "revisions": "4,4"
+      }
+    },
+    "invocation_pending": {
+      "status": 200,
+      "cache": "private, no-store",
+      "body": {
+        "contract_version": 4,
+        "run_id": "1",
+        "context_snapshot_id": "2",
+        "snapshot_digest": "95b43b570318f43aacce3e64469c0960c3b3c172539f5bc79489da83f3c6f885",
+        "run_state": "running",
+        "run_revision": 5,
+        "original_integrity": "not_rechecked",
+        "input_slots": {
+          "observed": {
+            "type_ref": "context.source_binding@2",
+            "role": "observed",
+            "members": [
+              {
+                "ordinal": 2,
+                "kind": "artifact",
+                "id": "3",
+                "version": 1,
+                "representation": "original_excerpt",
+                "original_sha256": "e40a336fbd9fc2ccf12bfe8be918ee0cea5770edf3b70b790e1b05f1a0bee16f",
+                "range": {
+                  "start": 0,
+                  "end": 36
+                },
+                "excerpt_sha256": "e40a336fbd9fc2ccf12bfe8be918ee0cea5770edf3b70b790e1b05f1a0bee16f"
+              }
+            ]
+          },
+          "reference": {
+            "type_ref": "context.source_binding@2",
+            "role": "reference",
+            "members": [
+              {
+                "ordinal": 1,
+                "kind": "material",
+                "id": "2",
+                "version": 1,
+                "representation": "original_excerpt",
+                "original_sha256": "127c2451d7e52b3abb8f15bad2e4bc4c727afbc6ab2f84d9dd372028b09b7b59",
+                "range": {
+                  "start": 0,
+                  "end": 69
+                },
+                "excerpt_sha256": "127c2451d7e52b3abb8f15bad2e4bc4c727afbc6ab2f84d9dd372028b09b7b59"
+              }
+            ]
+          }
+        },
+        "analysis": {
+          "step_key": "analyze",
+          "step_revision": 3,
+          "step_state": "running",
+          "stage": "invocation_pending",
+          "invocation_state": "running",
+          "result_committed": false
+        }
+      },
+      "counts": {
+        "sends": 1,
+        "invocation": 1,
+        "execution": 0,
+        "audit": 40,
+        "revisions": "5,4"
+      }
+    },
+    "result_committed": {
+      "status": 200,
+      "cache": "private, no-store",
+      "body": {
+        "contract_version": 4,
+        "run_id": "1",
+        "context_snapshot_id": "2",
+        "snapshot_digest": "95b43b570318f43aacce3e64469c0960c3b3c172539f5bc79489da83f3c6f885",
+        "run_state": "succeeded",
+        "run_revision": 6,
+        "original_integrity": "not_rechecked",
+        "input_slots": {
+          "observed": {
+            "type_ref": "context.source_binding@2",
+            "role": "observed",
+            "members": [
+              {
+                "ordinal": 2,
+                "kind": "artifact",
+                "id": "3",
+                "version": 1,
+                "representation": "original_excerpt",
+                "original_sha256": "e40a336fbd9fc2ccf12bfe8be918ee0cea5770edf3b70b790e1b05f1a0bee16f",
+                "range": {
+                  "start": 0,
+                  "end": 36
+                },
+                "excerpt_sha256": "e40a336fbd9fc2ccf12bfe8be918ee0cea5770edf3b70b790e1b05f1a0bee16f"
+              }
+            ]
+          },
+          "reference": {
+            "type_ref": "context.source_binding@2",
+            "role": "reference",
+            "members": [
+              {
+                "ordinal": 1,
+                "kind": "material",
+                "id": "2",
+                "version": 1,
+                "representation": "original_excerpt",
+                "original_sha256": "127c2451d7e52b3abb8f15bad2e4bc4c727afbc6ab2f84d9dd372028b09b7b59",
+                "range": {
+                  "start": 0,
+                  "end": 69
+                },
+                "excerpt_sha256": "127c2451d7e52b3abb8f15bad2e4bc4c727afbc6ab2f84d9dd372028b09b7b59"
+              }
+            ]
+          }
+        },
+        "analysis": {
+          "step_key": "analyze",
+          "step_revision": 4,
+          "step_state": "succeeded",
+          "stage": "result_committed",
+          "invocation_state": "succeeded",
+          "result_committed": true
+        }
+      },
+      "counts": {
+        "sends": 1,
+        "invocation": 1,
+        "execution": 0,
+        "audit": 44,
+        "revisions": "6,4"
+      }
+    },
+    "invocation_unknown": {
+      "status": 200,
+      "cache": "private, no-store",
+      "body": {
+        "contract_version": 4,
+        "run_id": "2",
+        "context_snapshot_id": "1",
+        "snapshot_digest": "46fedd048d13b230bba59b1e46d02d6be5baed3363096ceb6c33007aabaee54a",
+        "run_state": "blocked",
+        "run_revision": 6,
+        "original_integrity": "not_rechecked",
+        "input_slots": {
+          "observed": {
+            "type_ref": "context.source_binding@2",
+            "role": "observed",
+            "members": [
+              {
+                "ordinal": 2,
+                "kind": "artifact",
+                "id": "2",
+                "version": 1,
+                "representation": "original_excerpt",
+                "original_sha256": "a37e16410071c79ea8609a43608f755d921e88916ef752f1f7fb4d28f03a3f0a",
+                "range": {
+                  "start": 0,
+                  "end": 37
+                },
+                "excerpt_sha256": "a37e16410071c79ea8609a43608f755d921e88916ef752f1f7fb4d28f03a3f0a"
+              }
+            ]
+          },
+          "reference": {
+            "type_ref": "context.source_binding@2",
+            "role": "reference",
+            "members": [
+              {
+                "ordinal": 1,
+                "kind": "material",
+                "id": "2",
+                "version": 1,
+                "representation": "original_excerpt",
+                "original_sha256": "127c2451d7e52b3abb8f15bad2e4bc4c727afbc6ab2f84d9dd372028b09b7b59",
+                "range": {
+                  "start": 0,
+                  "end": 69
+                },
+                "excerpt_sha256": "127c2451d7e52b3abb8f15bad2e4bc4c727afbc6ab2f84d9dd372028b09b7b59"
+              }
+            ]
+          }
+        },
+        "analysis": {
+          "step_key": "analyze",
+          "step_revision": 4,
+          "step_state": "blocked",
+          "stage": "invocation_unknown",
+          "invocation_state": "unknown",
+          "result_committed": false
+        }
+      },
+      "counts": {
+        "sends": 2,
+        "invocation": 2,
+        "execution": 0,
+        "audit": 50,
+        "revisions": "6,6"
+      }
+    },
+    "permission_unavailable": {
+      "status": 404,
+      "cache": "private, no-store",
+      "body": {
+        "error": "Not Found",
+        "code": "not_found"
+      }
+    }
+  },
+  "races": [
+    {
+      "name": "switch_project",
+      "starting_response": {
+        "status": 200,
+        "stage": "awaiting_confirmation"
+      },
+      "browser_disposition": "released",
+      "stale_rendered": false,
+      "authoritative_after": null
+    },
+    {
+      "name": "switch_identity",
+      "starting_response": {
+        "status": 200,
+        "stage": "awaiting_confirmation"
+      },
+      "browser_disposition": "released",
+      "stale_rendered": false,
+      "authoritative_after": 404
+    },
+    {
+      "name": "independent_grant_revoked",
+      "starting_response": {
+        "status": 200,
+        "stage": "invocation_unknown"
+      },
+      "browser_disposition": "released",
+      "stale_rendered": false,
+      "authoritative_after": {
+        "step_key": "analyze",
+        "step_revision": 4,
+        "step_state": "blocked",
+        "stage": "unavailable",
+        "reason": "invocation_access_revoked",
+        "result_committed": false
+      }
+    },
+    {
+      "name": "member_generation_changed",
+      "starting_response": {
+        "status": 200,
+        "stage": "unavailable"
+      },
+      "browser_disposition": "released",
+      "stale_rendered": false,
+      "authoritative_after": {
+        "before": 1,
+        "after": 2,
+        "private_status": 404
+      }
+    },
+    {
+      "name": "membership_revocation_and_regrant",
+      "starting_response": {
+        "status": 200,
+        "stage": "awaiting_confirmation"
+      },
+      "browser_disposition": "released",
+      "stale_rendered": false,
+      "authoritative_after": {
+        "before": 3,
+        "after": 5,
+        "absent_member_status": 403
+      }
+    }
+  ],
+  "public_rendering": {
+    "run": {
+      "actor": "editor",
+      "block_reason": "",
+      "choice_decisions": [
+        {
+          "case": "differs",
+          "port": "matches",
+          "step": "compare",
+          "choice": "comparison_route",
+          "attempt": 1
+        }
+      ],
+      "contract_version": 4,
+      "definition_id": 1,
+      "definition_version": 1,
+      "fingerprint": "994ecbadb0b4b3af2d5307f04709a3d8ecdcc2dc90329298b93c9d15de76513e",
+      "id": "1",
+      "request_key": "b11-primary",
+      "revision": 6,
+      "state": "succeeded"
+    },
+    "/steps?limit=50": {
+      "items": [
+        {
+          "attempt": 1,
+          "attempt_count": 1,
+          "attempts": [
+            {
+              "state": "succeeded",
+              "job_id": null,
+              "attempt": 1,
+              "error_code": null,
+              "started_at": "2026-11-29T04:14:43.585358+08:00",
+              "finished_at": "2026-11-29T04:14:44.209745+08:00",
+              "job_attempt": null
+            }
+          ],
+          "block_reason": "",
+          "checkpoint": {
+            "attempt": 1,
+            "created_at": "2026-11-29T04:14:44.20908+08:00",
+            "schema_version": 1
+          },
+          "contract_version": 4,
+          "decisions": [],
+          "kind": "model.analyze@1",
+          "needs": {
+            "approval": {
+              "from": {
+                "port": "approval",
+                "step": "approval"
+              }
+            },
+            "observed": {
+              "from": {
+                "port": "fixed_source",
+                "step": "verify_observed"
+              }
+            },
+            "reference": {
+              "from": {
+                "port": "fixed_source",
+                "step": "verify_reference"
+              }
+            }
+          },
+          "output_types": {
+            "result": "analysis.accepted_result_ref@1"
+          },
+          "revision": 4,
+          "state": "succeeded",
+          "step_key": "analyze"
+        },
+        {
+          "attempt": 1,
+          "attempt_count": 1,
+          "attempts": [
+            {
+              "state": "succeeded",
+              "job_id": null,
+              "attempt": 1,
+              "error_code": null,
+              "started_at": "2026-11-29T04:14:34.394692+08:00",
+              "finished_at": "2026-11-29T04:14:34.395504+08:00",
+              "job_attempt": null
+            }
+          ],
+          "block_reason": "",
+          "checkpoint": {
+            "attempt": 1,
+            "created_at": "2026-11-29T04:14:42.95329+08:00",
+            "schema_version": 1
+          },
+          "contract_version": 4,
+          "decisions": [
+            {
+              "id": "2",
+              "actor": "owner",
+              "decision": "accept",
+              "rationale": "Checked the two pinned inventory records.",
+              "review_id": null,
+              "recorded_at": "2026-11-29T04:14:42.949859+08:00",
+              "expected_revision": 3
+            }
+          ],
+          "kind": "human.confirm@1",
+          "needs": {
+            "prepared": {
+              "from": {
+                "port": "report",
+                "step": "selected"
+              }
+            }
+          },
+          "output_types": {
+            "approval": "workflow.approval@1"
+          },
+          "revision": 5,
+          "state": "succeeded",
+          "step_key": "approval"
+        },
+        {
+          "attempt": 1,
+          "attempt_count": 1,
+          "attempts": [
+            {
+              "state": "succeeded",
+              "job_id": null,
+              "attempt": 1,
+              "error_code": null,
+              "started_at": "2026-11-29T04:14:33.595612+08:00",
+              "finished_at": "2026-11-29T04:14:33.600846+08:00",
+              "job_attempt": null
+            }
+          ],
+          "block_reason": "",
+          "checkpoint": {
+            "attempt": 1,
+            "created_at": "2026-11-29T04:14:33.600344+08:00",
+            "schema_version": 1
+          },
+          "contract_version": 4,
+          "decisions": [],
+          "kind": "inventory.compare@1",
+          "needs": {
+            "observed": {
+              "from": {
+                "port": "fixed_source",
+                "step": "verify_observed"
+              }
+            },
+            "reference": {
+              "from": {
+                "port": "fixed_source",
+                "step": "verify_reference"
+              }
+            }
+          },
+          "output_types": {
+            "matches": "primitive.boolean@1",
+            "comparison": "inventory.comparison@1"
+          },
+          "revision": 4,
+          "state": "succeeded",
+          "step_key": "compare"
+        },
+        {
+          "attempt": 1,
+          "attempt_count": 1,
+          "attempts": [
+            {
+              "state": "succeeded",
+              "job_id": null,
+              "attempt": 1,
+              "error_code": null,
+              "started_at": "2026-11-29T04:14:33.797636+08:00",
+              "finished_at": "2026-11-29T04:14:33.801953+08:00",
+              "job_attempt": null
+            }
+          ],
+          "block_reason": "",
+          "checkpoint": {
+            "attempt": 1,
+            "created_at": "2026-11-29T04:14:33.801484+08:00",
+            "schema_version": 1
+          },
+          "contract_version": 4,
+          "decisions": [],
+          "kind": "inventory.normalize_record@1",
+          "needs": {
+            "comparison": {
+              "from": {
+                "port": "comparison",
+                "step": "compare"
+              }
+            }
+          },
+          "output_types": {
+            "item": "inventory.record@1"
+          },
+          "revision": 4,
+          "state": "succeeded",
+          "step_key": "differs_record"
+        },
+        {
+          "attempt": 1,
+          "attempt_count": 1,
+          "attempts": [
+            {
+              "state": "succeeded",
+              "job_id": null,
+              "attempt": 1,
+              "error_code": null,
+              "started_at": "2026-11-29T04:14:44.301342+08:00",
+              "finished_at": "2026-11-29T04:14:44.310632+08:00",
+              "job_attempt": null
+            }
+          ],
+          "block_reason": "",
+          "checkpoint": {
+            "attempt": 1,
+            "created_at": "2026-11-29T04:14:44.310173+08:00",
+            "schema_version": 1
+          },
+          "contract_version": 4,
+          "decisions": [],
+          "kind": "analysis.archive@1",
+          "needs": {
+            "result": {
+              "from": {
+                "port": "result",
+                "step": "analyze"
+              }
+            }
+          },
+          "output_types": {
+            "archive": "analysis.draft_record@1"
+          },
+          "revision": 4,
+          "state": "succeeded",
+          "step_key": "record"
+        },
+        {
+          "attempt": 0,
+          "attempt_count": 0,
+          "attempts": [],
+          "block_reason": "branch_not_selected",
+          "checkpoint": null,
+          "contract_version": 4,
+          "decisions": [],
+          "kind": "inventory.normalize_record@1",
+          "needs": {
+            "comparison": {
+              "from": {
+                "port": "comparison",
+                "step": "compare"
+              }
+            }
+          },
+          "output_types": {
+            "item": "inventory.record@1"
+          },
+          "revision": 2,
+          "state": "skipped",
+          "step_key": "same_record"
+        },
+        {
+          "attempt": 1,
+          "attempt_count": 1,
+          "attempts": [
+            {
+              "state": "succeeded",
+              "job_id": null,
+              "attempt": 1,
+              "error_code": null,
+              "started_at": "2026-11-29T04:14:34.195363+08:00",
+              "finished_at": "2026-11-29T04:14:34.199199+08:00",
+              "job_attempt": null
+            }
+          ],
+          "block_reason": "",
+          "checkpoint": {
+            "attempt": 1,
+            "created_at": "2026-11-29T04:14:34.198827+08:00",
+            "schema_version": 1
+          },
+          "contract_version": 4,
+          "decisions": [],
+          "kind": "inventory.present@1",
+          "needs": {
+            "item": {
+              "join": {
+                "cases": {
+                  "same": {
+                    "port": "item",
+                    "step": "same_record"
+                  },
+                  "differs": {
+                    "port": "item",
+                    "step": "differs_record"
+                  }
+                },
+                "choice": "comparison_route"
+              }
+            }
+          },
+          "output_types": {
+            "report": "inventory.report@1"
+          },
+          "revision": 4,
+          "state": "succeeded",
+          "step_key": "selected"
+        },
+        {
+          "attempt": 1,
+          "attempt_count": 1,
+          "attempts": [
+            {
+              "state": "succeeded",
+              "job_id": null,
+              "attempt": 1,
+              "error_code": null,
+              "started_at": "2026-11-29T04:14:33.195967+08:00",
+              "finished_at": "2026-11-29T04:14:33.201539+08:00",
+              "job_attempt": null
+            }
+          ],
+          "block_reason": "",
+          "checkpoint": {
+            "attempt": 1,
+            "created_at": "2026-11-29T04:14:33.200355+08:00",
+            "schema_version": 1
+          },
+          "contract_version": 4,
+          "decisions": [],
+          "kind": "source.verify@1",
+          "needs": {
+            "source": {
+              "run_slot": "observed"
+            }
+          },
+          "output_types": {
+            "fixed_source": "context.source_binding@2"
+          },
+          "revision": 4,
+          "state": "succeeded",
+          "step_key": "verify_observed"
+        },
+        {
+          "attempt": 1,
+          "attempt_count": 1,
+          "attempts": [
+            {
+              "state": "succeeded",
+              "job_id": null,
+              "attempt": 1,
+              "error_code": null,
+              "started_at": "2026-11-29T04:14:33.395692+08:00",
+              "finished_at": "2026-11-29T04:14:33.399892+08:00",
+              "job_attempt": null
+            }
+          ],
+          "block_reason": "",
+          "checkpoint": {
+            "attempt": 1,
+            "created_at": "2026-11-29T04:14:33.399472+08:00",
+            "schema_version": 1
+          },
+          "contract_version": 4,
+          "decisions": [],
+          "kind": "source.verify@1",
+          "needs": {
+            "source": {
+              "run_slot": "reference"
+            }
+          },
+          "output_types": {
+            "fixed_source": "context.source_binding@2"
+          },
+          "revision": 4,
+          "state": "succeeded",
+          "step_key": "verify_reference"
+        }
+      ],
+      "next_after": null
+    },
+    "/steps?limit=1": {
+      "items": [
+        {
+          "attempt": 1,
+          "attempt_count": 1,
+          "attempts": [
+            {
+              "state": "succeeded",
+              "job_id": null,
+              "attempt": 1,
+              "error_code": null,
+              "started_at": "2026-11-29T04:14:43.585358+08:00",
+              "finished_at": "2026-11-29T04:14:44.209745+08:00",
+              "job_attempt": null
+            }
+          ],
+          "block_reason": "",
+          "checkpoint": {
+            "attempt": 1,
+            "created_at": "2026-11-29T04:14:44.20908+08:00",
+            "schema_version": 1
+          },
+          "contract_version": 4,
+          "decisions": [],
+          "kind": "model.analyze@1",
+          "needs": {
+            "approval": {
+              "from": {
+                "port": "approval",
+                "step": "approval"
+              }
+            },
+            "observed": {
+              "from": {
+                "port": "fixed_source",
+                "step": "verify_observed"
+              }
+            },
+            "reference": {
+              "from": {
+                "port": "fixed_source",
+                "step": "verify_reference"
+              }
+            }
+          },
+          "output_types": {
+            "result": "analysis.accepted_result_ref@1"
+          },
+          "revision": 4,
+          "state": "succeeded",
+          "step_key": "analyze"
+        }
+      ],
+      "next_after": "analyze"
+    },
+    "/events?limit=100": {
+      "items": [
+        {
+          "id": 1,
+          "actor": "owner",
+          "action": "project.create",
+          "object_id": 1,
+          "recorded_at": "2026-11-29T04:14:32.702643+08:00"
+        },
+        {
+          "id": 2,
+          "actor": "owner",
+          "action": "project.grant:editor:editor",
+          "object_id": 1,
+          "recorded_at": "2026-11-29T04:14:32.712451+08:00"
+        },
+        {
+          "id": 3,
+          "actor": "owner",
+          "action": "project.grant:viewer:viewer",
+          "object_id": 1,
+          "recorded_at": "2026-11-29T04:14:32.720943+08:00"
+        },
+        {
+          "id": 4,
+          "actor": "editor",
+          "action": "material.add",
+          "object_id": 1,
+          "recorded_at": "2026-11-29T04:14:32.735352+08:00"
+        },
+        {
+          "id": 5,
+          "actor": "editor",
+          "action": "artifact.create",
+          "object_id": 1,
+          "recorded_at": "2026-11-29T04:14:32.74538+08:00"
+        },
+        {
+          "id": 6,
+          "actor": "editor",
+          "action": "material.add",
+          "object_id": 2,
+          "recorded_at": "2026-11-29T04:14:32.753775+08:00"
+        },
+        {
+          "id": 7,
+          "actor": "editor",
+          "action": "artifact.create",
+          "object_id": 2,
+          "recorded_at": "2026-11-29T04:14:32.764467+08:00"
+        },
+        {
+          "id": 8,
+          "actor": "editor",
+          "action": "context.freeze",
+          "object_id": 0,
+          "recorded_at": "2026-11-29T04:14:32.778762+08:00"
+        },
+        {
+          "id": 9,
+          "actor": "editor",
+          "action": "artifact.create",
+          "object_id": 3,
+          "recorded_at": "2026-11-29T04:14:32.788994+08:00"
+        },
+        {
+          "id": 10,
+          "actor": "editor",
+          "action": "context.freeze",
+          "object_id": 0,
+          "recorded_at": "2026-11-29T04:14:32.799846+08:00"
+        },
+        {
+          "id": 11,
+          "actor": "owner",
+          "action": "agent.capability.grant",
+          "object_id": 1,
+          "recorded_at": "2026-11-29T04:14:32.810994+08:00"
+        },
+        {
+          "id": 12,
+          "actor": "owner",
+          "action": "agent.capability.grant",
+          "object_id": 2,
+          "recorded_at": "2026-11-29T04:14:32.820961+08:00"
+        },
+        {
+          "id": 13,
+          "actor": "owner",
+          "action": "agent_config.create",
+          "object_id": 1,
+          "recorded_at": "2026-11-29T04:14:32.837021+08:00"
+        },
+        {
+          "id": 14,
+          "actor": "owner",
+          "action": "coreb.manifest.publish",
+          "object_id": 1,
+          "recorded_at": "2026-11-29T04:14:32.847299+08:00"
+        },
+        {
+          "id": 15,
+          "actor": "owner",
+          "action": "workflow.definition.publish",
+          "object_id": 1,
+          "recorded_at": "2026-11-29T04:14:32.859674+08:00"
+        },
+        {
+          "id": 16,
+          "actor": "owner",
+          "action": "project.grant:editor:@aegis.scheduler",
+          "object_id": 1,
+          "recorded_at": "2026-11-29T04:14:32.876059+08:00"
+        },
+        {
+          "id": 22,
+          "actor": "editor",
+          "action": "run.start",
+          "object_id": 1,
+          "recorded_at": "2026-11-29T04:14:32.938565+08:00"
+        },
+        {
+          "id": 23,
+          "actor": "editor",
+          "action": "run.start",
+          "object_id": 2,
+          "recorded_at": "2026-11-29T04:14:32.954946+08:00"
+        },
+        {
+          "id": 24,
+          "actor": "@aegis.scheduler",
+          "action": "workflow.checkpoint",
+          "object_id": 1,
+          "recorded_at": "2026-11-29T04:14:33.202635+08:00"
+        },
+        {
+          "id": 25,
+          "actor": "@aegis.scheduler",
+          "action": "workflow.checkpoint",
+          "object_id": 2,
+          "recorded_at": "2026-11-29T04:14:33.30401+08:00"
+        },
+        {
+          "id": 26,
+          "actor": "@aegis.scheduler",
+          "action": "workflow.checkpoint",
+          "object_id": 1,
+          "recorded_at": "2026-11-29T04:14:33.400634+08:00"
+        },
+        {
+          "id": 27,
+          "actor": "@aegis.scheduler",
+          "action": "workflow.checkpoint",
+          "object_id": 2,
+          "recorded_at": "2026-11-29T04:14:33.503786+08:00"
+        },
+        {
+          "id": 28,
+          "actor": "@aegis.scheduler",
+          "action": "workflow.checkpoint",
+          "object_id": 1,
+          "recorded_at": "2026-11-29T04:14:33.601442+08:00"
+        },
+        {
+          "id": 29,
+          "actor": "@aegis.scheduler",
+          "action": "workflow.choice.select",
+          "object_id": 1,
+          "recorded_at": "2026-11-29T04:14:33.605044+08:00"
+        },
+        {
+          "id": 30,
+          "actor": "@aegis.scheduler",
+          "action": "workflow.checkpoint",
+          "object_id": 2,
+          "recorded_at": "2026-11-29T04:14:33.701867+08:00"
+        },
+        {
+          "id": 31,
+          "actor": "@aegis.scheduler",
+          "action": "workflow.choice.select",
+          "object_id": 2,
+          "recorded_at": "2026-11-29T04:14:33.705798+08:00"
+        },
+        {
+          "id": 32,
+          "actor": "@aegis.scheduler",
+          "action": "workflow.checkpoint",
+          "object_id": 1,
+          "recorded_at": "2026-11-29T04:14:33.802617+08:00"
+        },
+        {
+          "id": 33,
+          "actor": "@aegis.scheduler",
+          "action": "workflow.step.skipped",
+          "object_id": 2,
+          "recorded_at": "2026-11-29T04:14:33.896153+08:00"
+        },
+        {
+          "id": 34,
+          "actor": "@aegis.scheduler",
+          "action": "workflow.checkpoint",
+          "object_id": 2,
+          "recorded_at": "2026-11-29T04:14:34.00195+08:00"
+        },
+        {
+          "id": 35,
+          "actor": "@aegis.scheduler",
+          "action": "workflow.step.skipped",
+          "object_id": 1,
+          "recorded_at": "2026-11-29T04:14:34.095949+08:00"
+        },
+        {
+          "id": 36,
+          "actor": "@aegis.scheduler",
+          "action": "workflow.checkpoint",
+          "object_id": 1,
+          "recorded_at": "2026-11-29T04:14:34.199784+08:00"
+        },
+        {
+          "id": 37,
+          "actor": "@aegis.scheduler",
+          "action": "workflow.checkpoint",
+          "object_id": 2,
+          "recorded_at": "2026-11-29T04:14:34.299619+08:00"
+        },
+        {
+          "id": 38,
+          "actor": "@aegis.scheduler",
+          "action": "workflow.gate.ready",
+          "object_id": 1,
+          "recorded_at": "2026-11-29T04:14:34.396782+08:00"
+        },
+        {
+          "id": 39,
+          "actor": "@aegis.scheduler",
+          "action": "workflow.gate.ready",
+          "object_id": 2,
+          "recorded_at": "2026-11-29T04:14:34.405339+08:00"
+        },
+        {
+          "id": 40,
+          "actor": "owner",
+          "action": "gate.accept",
+          "object_id": 2,
+          "recorded_at": "2026-11-29T04:14:34.466841+08:00"
+        },
+        {
+          "id": 41,
+          "actor": "owner",
+          "action": "gate.accept",
+          "object_id": 1,
+          "recorded_at": "2026-11-29T04:14:42.955246+08:00"
+        },
+        {
+          "id": 42,
+          "actor": "editor",
+          "action": "workflow.model.authorized",
+          "object_id": 1,
+          "recorded_at": "2026-11-29T04:14:43.584366+08:00"
+        },
+        {
+          "id": 43,
+          "actor": "editor",
+          "action": "workflow.step.admitted",
+          "object_id": 1,
+          "recorded_at": "2026-11-29T04:14:43.586056+08:00"
+        },
+        {
+          "id": 44,
+          "actor": "editor",
+          "action": "coreb.conversation.create",
+          "object_id": 0,
+          "recorded_at": "2026-11-29T04:14:43.611509+08:00"
+        },
+        {
+          "id": 45,
+          "actor": "editor",
+          "action": "coreb.invocation.dispatch",
+          "object_id": 0,
+          "recorded_at": "2026-11-29T04:14:43.65267+08:00"
+        },
+        {
+          "id": 46,
+          "actor": "editor",
+          "action": "coreb.invocation.succeeded",
+          "object_id": 0,
+          "recorded_at": "2026-11-29T04:14:44.180855+08:00"
+        },
+        {
+          "id": 47,
+          "actor": "@aegis.scheduler",
+          "action": "workflow.checkpoint",
+          "object_id": 1,
+          "recorded_at": "2026-11-29T04:14:44.211367+08:00"
+        },
+        {
+          "id": 48,
+          "actor": "@aegis.scheduler",
+          "action": "workflow.checkpoint",
+          "object_id": 1,
+          "recorded_at": "2026-11-29T04:14:44.311193+08:00"
+        },
+        {
+          "id": 49,
+          "actor": "@aegis.scheduler",
+          "action": "workflow.run.succeeded",
+          "object_id": 1,
+          "recorded_at": "2026-11-29T04:14:44.315194+08:00"
+        },
+        {
+          "id": 50,
+          "actor": "editor",
+          "action": "workflow.model.authorized",
+          "object_id": 2,
+          "recorded_at": "2026-11-29T04:14:45.814722+08:00"
+        },
+        {
+          "id": 51,
+          "actor": "editor",
+          "action": "workflow.step.admitted",
+          "object_id": 2,
+          "recorded_at": "2026-11-29T04:14:45.816746+08:00"
+        },
+        {
+          "id": 52,
+          "actor": "editor",
+          "action": "coreb.conversation.create",
+          "object_id": 0,
+          "recorded_at": "2026-11-29T04:14:45.841501+08:00"
+        },
+        {
+          "id": 53,
+          "actor": "editor",
+          "action": "coreb.invocation.dispatch",
+          "object_id": 0,
+          "recorded_at": "2026-11-29T04:14:45.890076+08:00"
+        },
+        {
+          "id": 54,
+          "actor": "editor",
+          "action": "coreb.invocation.unknown",
+          "object_id": 0,
+          "recorded_at": "2026-11-29T04:14:45.913304+08:00"
+        },
+        {
+          "id": 55,
+          "actor": "@aegis.scheduler",
+          "action": "workflow.step.blocked",
+          "object_id": 2,
+          "recorded_at": "2026-11-29T04:14:46.002854+08:00"
+        }
+      ],
+      "next_after": null
+    },
+    "/audit": [
+      {
+        "id": 1,
+        "actor": "owner",
+        "action": "project.create",
+        "object_id": 1,
+        "recorded_at": "2026-11-29T04:14:32.702643+08:00"
+      },
+      {
+        "id": 2,
+        "actor": "owner",
+        "action": "project.grant:editor:editor",
+        "object_id": 1,
+        "recorded_at": "2026-11-29T04:14:32.712451+08:00"
+      },
+      {
+        "id": 3,
+        "actor": "owner",
+        "action": "project.grant:viewer:viewer",
+        "object_id": 1,
+        "recorded_at": "2026-11-29T04:14:32.720943+08:00"
+      },
+      {
+        "id": 4,
+        "actor": "editor",
+        "action": "material.add",
+        "object_id": 1,
+        "recorded_at": "2026-11-29T04:14:32.735352+08:00"
+      },
+      {
+        "id": 5,
+        "actor": "editor",
+        "action": "artifact.create",
+        "object_id": 1,
+        "recorded_at": "2026-11-29T04:14:32.74538+08:00"
+      },
+      {
+        "id": 6,
+        "actor": "editor",
+        "action": "material.add",
+        "object_id": 2,
+        "recorded_at": "2026-11-29T04:14:32.753775+08:00"
+      },
+      {
+        "id": 7,
+        "actor": "editor",
+        "action": "artifact.create",
+        "object_id": 2,
+        "recorded_at": "2026-11-29T04:14:32.764467+08:00"
+      },
+      {
+        "id": 8,
+        "actor": "editor",
+        "action": "context.freeze",
+        "object_id": 0,
+        "recorded_at": "2026-11-29T04:14:32.778762+08:00"
+      },
+      {
+        "id": 9,
+        "actor": "editor",
+        "action": "artifact.create",
+        "object_id": 3,
+        "recorded_at": "2026-11-29T04:14:32.788994+08:00"
+      },
+      {
+        "id": 10,
+        "actor": "editor",
+        "action": "context.freeze",
+        "object_id": 0,
+        "recorded_at": "2026-11-29T04:14:32.799846+08:00"
+      },
+      {
+        "id": 11,
+        "actor": "owner",
+        "action": "agent.capability.grant",
+        "object_id": 1,
+        "recorded_at": "2026-11-29T04:14:32.810994+08:00"
+      },
+      {
+        "id": 12,
+        "actor": "owner",
+        "action": "agent.capability.grant",
+        "object_id": 2,
+        "recorded_at": "2026-11-29T04:14:32.820961+08:00"
+      },
+      {
+        "id": 13,
+        "actor": "owner",
+        "action": "agent_config.create",
+        "object_id": 1,
+        "recorded_at": "2026-11-29T04:14:32.837021+08:00"
+      },
+      {
+        "id": 14,
+        "actor": "owner",
+        "action": "coreb.manifest.publish",
+        "object_id": 1,
+        "recorded_at": "2026-11-29T04:14:32.847299+08:00"
+      },
+      {
+        "id": 15,
+        "actor": "owner",
+        "action": "workflow.definition.publish",
+        "object_id": 1,
+        "recorded_at": "2026-11-29T04:14:32.859674+08:00"
+      },
+      {
+        "id": 16,
+        "actor": "owner",
+        "action": "project.grant:editor:@aegis.scheduler",
+        "object_id": 1,
+        "recorded_at": "2026-11-29T04:14:32.876059+08:00"
+      },
+      {
+        "id": 22,
+        "actor": "editor",
+        "action": "run.start",
+        "object_id": 1,
+        "recorded_at": "2026-11-29T04:14:32.938565+08:00"
+      },
+      {
+        "id": 23,
+        "actor": "editor",
+        "action": "run.start",
+        "object_id": 2,
+        "recorded_at": "2026-11-29T04:14:32.954946+08:00"
+      },
+      {
+        "id": 24,
+        "actor": "@aegis.scheduler",
+        "action": "workflow.checkpoint",
+        "object_id": 1,
+        "recorded_at": "2026-11-29T04:14:33.202635+08:00"
+      },
+      {
+        "id": 25,
+        "actor": "@aegis.scheduler",
+        "action": "workflow.checkpoint",
+        "object_id": 2,
+        "recorded_at": "2026-11-29T04:14:33.30401+08:00"
+      },
+      {
+        "id": 26,
+        "actor": "@aegis.scheduler",
+        "action": "workflow.checkpoint",
+        "object_id": 1,
+        "recorded_at": "2026-11-29T04:14:33.400634+08:00"
+      },
+      {
+        "id": 27,
+        "actor": "@aegis.scheduler",
+        "action": "workflow.checkpoint",
+        "object_id": 2,
+        "recorded_at": "2026-11-29T04:14:33.503786+08:00"
+      },
+      {
+        "id": 28,
+        "actor": "@aegis.scheduler",
+        "action": "workflow.checkpoint",
+        "object_id": 1,
+        "recorded_at": "2026-11-29T04:14:33.601442+08:00"
+      },
+      {
+        "id": 29,
+        "actor": "@aegis.scheduler",
+        "action": "workflow.choice.select",
+        "object_id": 1,
+        "recorded_at": "2026-11-29T04:14:33.605044+08:00"
+      },
+      {
+        "id": 30,
+        "actor": "@aegis.scheduler",
+        "action": "workflow.checkpoint",
+        "object_id": 2,
+        "recorded_at": "2026-11-29T04:14:33.701867+08:00"
+      },
+      {
+        "id": 31,
+        "actor": "@aegis.scheduler",
+        "action": "workflow.choice.select",
+        "object_id": 2,
+        "recorded_at": "2026-11-29T04:14:33.705798+08:00"
+      },
+      {
+        "id": 32,
+        "actor": "@aegis.scheduler",
+        "action": "workflow.checkpoint",
+        "object_id": 1,
+        "recorded_at": "2026-11-29T04:14:33.802617+08:00"
+      },
+      {
+        "id": 33,
+        "actor": "@aegis.scheduler",
+        "action": "workflow.step.skipped",
+        "object_id": 2,
+        "recorded_at": "2026-11-29T04:14:33.896153+08:00"
+      },
+      {
+        "id": 34,
+        "actor": "@aegis.scheduler",
+        "action": "workflow.checkpoint",
+        "object_id": 2,
+        "recorded_at": "2026-11-29T04:14:34.00195+08:00"
+      },
+      {
+        "id": 35,
+        "actor": "@aegis.scheduler",
+        "action": "workflow.step.skipped",
+        "object_id": 1,
+        "recorded_at": "2026-11-29T04:14:34.095949+08:00"
+      },
+      {
+        "id": 36,
+        "actor": "@aegis.scheduler",
+        "action": "workflow.checkpoint",
+        "object_id": 1,
+        "recorded_at": "2026-11-29T04:14:34.199784+08:00"
+      },
+      {
+        "id": 37,
+        "actor": "@aegis.scheduler",
+        "action": "workflow.checkpoint",
+        "object_id": 2,
+        "recorded_at": "2026-11-29T04:14:34.299619+08:00"
+      },
+      {
+        "id": 38,
+        "actor": "@aegis.scheduler",
+        "action": "workflow.gate.ready",
+        "object_id": 1,
+        "recorded_at": "2026-11-29T04:14:34.396782+08:00"
+      },
+      {
+        "id": 39,
+        "actor": "@aegis.scheduler",
+        "action": "workflow.gate.ready",
+        "object_id": 2,
+        "recorded_at": "2026-11-29T04:14:34.405339+08:00"
+      },
+      {
+        "id": 40,
+        "actor": "owner",
+        "action": "gate.accept",
+        "object_id": 2,
+        "recorded_at": "2026-11-29T04:14:34.466841+08:00"
+      },
+      {
+        "id": 41,
+        "actor": "owner",
+        "action": "gate.accept",
+        "object_id": 1,
+        "recorded_at": "2026-11-29T04:14:42.955246+08:00"
+      },
+      {
+        "id": 42,
+        "actor": "editor",
+        "action": "workflow.model.authorized",
+        "object_id": 1,
+        "recorded_at": "2026-11-29T04:14:43.584366+08:00"
+      },
+      {
+        "id": 43,
+        "actor": "editor",
+        "action": "workflow.step.admitted",
+        "object_id": 1,
+        "recorded_at": "2026-11-29T04:14:43.586056+08:00"
+      },
+      {
+        "id": 44,
+        "actor": "editor",
+        "action": "coreb.conversation.create",
+        "object_id": 0,
+        "recorded_at": "2026-11-29T04:14:43.611509+08:00"
+      },
+      {
+        "id": 45,
+        "actor": "editor",
+        "action": "coreb.invocation.dispatch",
+        "object_id": 0,
+        "recorded_at": "2026-11-29T04:14:43.65267+08:00"
+      },
+      {
+        "id": 46,
+        "actor": "editor",
+        "action": "coreb.invocation.succeeded",
+        "object_id": 0,
+        "recorded_at": "2026-11-29T04:14:44.180855+08:00"
+      },
+      {
+        "id": 47,
+        "actor": "@aegis.scheduler",
+        "action": "workflow.checkpoint",
+        "object_id": 1,
+        "recorded_at": "2026-11-29T04:14:44.211367+08:00"
+      },
+      {
+        "id": 48,
+        "actor": "@aegis.scheduler",
+        "action": "workflow.checkpoint",
+        "object_id": 1,
+        "recorded_at": "2026-11-29T04:14:44.311193+08:00"
+      },
+      {
+        "id": 49,
+        "actor": "@aegis.scheduler",
+        "action": "workflow.run.succeeded",
+        "object_id": 1,
+        "recorded_at": "2026-11-29T04:14:44.315194+08:00"
+      },
+      {
+        "id": 50,
+        "actor": "editor",
+        "action": "workflow.model.authorized",
+        "object_id": 2,
+        "recorded_at": "2026-11-29T04:14:45.814722+08:00"
+      },
+      {
+        "id": 51,
+        "actor": "editor",
+        "action": "workflow.step.admitted",
+        "object_id": 2,
+        "recorded_at": "2026-11-29T04:14:45.816746+08:00"
+      },
+      {
+        "id": 52,
+        "actor": "editor",
+        "action": "coreb.conversation.create",
+        "object_id": 0,
+        "recorded_at": "2026-11-29T04:14:45.841501+08:00"
+      },
+      {
+        "id": 53,
+        "actor": "editor",
+        "action": "coreb.invocation.dispatch",
+        "object_id": 0,
+        "recorded_at": "2026-11-29T04:14:45.890076+08:00"
+      },
+      {
+        "id": 54,
+        "actor": "editor",
+        "action": "coreb.invocation.unknown",
+        "object_id": 0,
+        "recorded_at": "2026-11-29T04:14:45.913304+08:00"
+      },
+      {
+        "id": 55,
+        "actor": "@aegis.scheduler",
+        "action": "workflow.step.blocked",
+        "object_id": 2,
+        "recorded_at": "2026-11-29T04:14:46.002854+08:00"
+      }
+    ],
+    "viewer_private_error": {
+      "status": 404,
+      "cache": "private, no-store",
+      "body": {
+        "error": "Not Found",
+        "code": "not_found"
+      }
+    },
+    "viewer_activation_denied": {
+      "status": 404,
+      "cache": "no-store",
+      "body": {
+        "error": "Not Found",
+        "code": "not_found"
+      }
+    }
+  },
+  "zero_read_writes_before_activation": {
+    "sends": 0,
+    "invocation": 0,
+    "execution": 0,
+    "audit": 35,
+    "revisions": "3,4"
+  },
+  "unknown_restart": {
+    "pid": 1711
+  },
+  "zero_read_writes_unknown": {
+    "sends": 2,
+    "invocation": 2,
+    "execution": 0,
+    "audit": 50,
+    "revisions": "6,6"
+  },
+  "member_removal_regrant": {
+    "before": 3,
+    "after": 5,
+    "old_binding_after_regrant": 404
+  },
+  "storage_keys": [
+    "aegis.cursor.editor.1"
+  ]
+}
