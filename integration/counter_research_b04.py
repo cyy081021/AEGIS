@@ -1,6 +1,7 @@
 """Fixed self-authored counter comparison through the formal service."""
 
 import argparse
+from contextlib import contextmanager
 import json
 import os
 from pathlib import Path
@@ -11,6 +12,8 @@ from acceptance import ROOT, database, run, service
 from agent_v040 import permission
 from core_a_fixtures import grant_scheduler
 from core_c1_joint import pin
+from core_c1_joint import recording_relay
+from agent_local_model import local_server
 from core_c1_tokenizer import write_contract
 from core_c31 import freeze
 from core_c3_flash import encode, persist
@@ -200,10 +203,25 @@ def verify_pair(tmp, dsn, sql, binary, env, tokens, path, check, frames):
     return {"blob_count":len(manifest["objects"]), "invocations":len(ledgers),
             "executions":len(evidence), "new_model_requests":0, "new_execution_records":0}
 
+@contextmanager
+def followup_probe(server, model, context_window):
+    """Use one fixture decision to seed an execution, then genuine inference."""
+    with local_server(server, model, context_window=context_window) as native:
+        def first_reply(payload):
+            result = fixture_reply(payload)
+            gate["mode"] = "native"
+            return result
+        with recording_relay(native, first_reply) as (endpoint, frames, gate, timings):
+            gate["mode"] = "fixture"
+            yield endpoint, frames, timings
+
 
 def exercise(tmp, dsn, sql, args):
     binary, env, tokens, program = install(tmp, dsn, args.variant)
-    with loopback_model(args.server, args.model, fixture_reply, args.native, args.context_window) as (endpoint, frames, timings):
+    fixture_only = not args.native and not args.native_followup
+    relay = (followup_probe(args.server, args.model, args.context_window) if args.native_followup else
+             loopback_model(args.server, args.model, fixture_reply, args.native, args.context_window))
+    with relay as (endpoint, frames, timings):
         contract = write_contract(tmp/"capacity.json", endpoint, args.server, args.model,
                                   reserve=prior.LOCAL_OUTPUT, context_window=args.context_window)
         env.update(AEGIS_MODEL_ENDPOINT=endpoint, AEGIS_MODEL_ID="aegis-synthetic", AEGIS_MODEL_CAPACITY_FILE=str(contract))
@@ -212,9 +230,11 @@ def exercise(tmp, dsn, sql, args):
             project, plan, finding = prepare_check(api, program)
             if args.experiment_evidence:
                 plan["context_evidence"] = "experiment-evidence@1"
+            if args.native_followup:
+                plan["max_model_calls"] = 2
             route = project+"/research-checks"
             must(api,"viewer","POST",route,plan,403)
-            if not args.native:
+            if fixture_only:
                 def set_structure(enabled):
                     must(api, "owner", "PUT", project + "/research-tool-grants",
                          {"tool": TOOLS[1], "actor": "editor", "enabled": enabled}, 204)
@@ -234,14 +254,18 @@ def exercise(tmp, dsn, sql, args):
             finding_result = must(api,"viewer","GET",f"{project}/findings/{finding}")
             assert finding_result["status"] == "candidate"
             # Preserve first-run raw evidence even when a trace assertion or model judgment fails.
-            report = {"mode":"actual Qwen local inference" if args.native else "content-driven deterministic Provider fixture",
+            mode = ("fixture first action; actual Qwen follow-up" if args.native_followup else
+                    ("actual Qwen local inference" if args.native else "content-driven deterministic Provider fixture"))
+            report = {"mode":mode,
                       "variant":args.variant,"frozen_operands_utf8":{k:v.decode() for k,v in SAMPLES.items()},
                       "first_terminal":check,"provider_frames":frames,"provider_timings":timings,
                       "finding":finding_result, "cloud_calls":0, "execution_count":int(sql("SELECT count(*) FROM executions"))}
             persist(args.out, report)
             ledgers, evidence = validate_trace(api, project, check, frames)
             report.update(invocation_ledgers=ledgers, actual_execution_evidence=evidence)
-            if not args.native:
+            if args.native_followup:
+                assert [frame["mode"] for frame in frames] == ["fixture", "native"] and len(evidence) == 1
+            if fixture_only:
                 controls = [a["control"] for a in check["actions"]]
                 assert check["state"] == "finished" and controls == (
                     ["compare_reference"] if args.variant else ["compare_reference", "inspect_structure"])
@@ -259,7 +283,9 @@ if __name__ == "__main__":
     for name in ("server","model","out"):
         parser.add_argument("--"+name, type=lambda path:Path(path).resolve(),required=True)
     parser.add_argument("--variant",action="store_true")
-    parser.add_argument("--native",action="store_true")
+    model_mode = parser.add_mutually_exclusive_group()
+    model_mode.add_argument("--native",action="store_true")
+    model_mode.add_argument("--native-followup",action="store_true")
     parser.add_argument("--context-window", type=int, default=prior.LOCAL_WINDOW)
     parser.add_argument("--experiment-evidence", action="store_true")
     args = parser.parse_args()

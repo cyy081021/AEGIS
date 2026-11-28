@@ -28,7 +28,7 @@ const span = (s?: Span) => s ? `[${s.start}, ${s.end})` : "—";
 const statusNames: Record<string,string> = {prepared:"已计数",verified:"派发前已核对",budget_exceeded:"必要资料超出预算",expired:"已过期",
   profile_byte_limit:"已超出 Profile 字节限额",counter_unavailable:"计数器不可用",deployment_changed:"部署已变更",input_changed:"输入已变更",unsupported_result_contract:"部署不支持结果契约"};
 
-export function CapacityView({record}:{record:CapacityDetail}) {
+export function CapacityView({record,project}:{record:CapacityDetail;project?:string}) {
   const c=record.capacity;
   if (!record.capacity_status && !c) return <p>这次调用没有保存 Token 容量记录。</p>;
   return <section aria-label="调用预算">
@@ -57,7 +57,7 @@ export function CapacityView({record}:{record:CapacityDetail}) {
         #{s.snapshot_ordinal} {s.role} · {s.representation} · {s.required?"必要":"可选"} · {s.status==="selected"?`已选入，引用 ${s.citation_index}`:s.status==="shortened_optional_budget"?`因预算保留前段，引用 ${s.citation_index}`:s.status==="omitted_optional_budget"?"因预算省略":s.status}
         <div>原范围 {span(s.original_range)} · 保留范围 {span(s.retained_range)}</div>
       </li>)}</ul></details>:null}
-    <ExperimentEvidenceView messages={record.effective_messages} sourceCount={record.budget_plan?.filter(row => row.citation_index != null).length}/>
+    <ExperimentEvidenceView messages={record.effective_messages} sourceCount={record.budget_plan?.filter(row => row.citation_index != null).length} project={project}/>
     <LifecycleView record={record}/>
   </section>;
 }
@@ -96,6 +96,6 @@ export function InvocationInspector() {
       <button>查看输入预算</button>
     </form>
     {record.error && <p role="alert">{record.error}</p>}
-    {record.data && <><p>调用 #{id} · 输入 SHA-256 <code>{record.data.input_sha256}</code></p><CapacityView record={record.data}/><ProviderDispatchView dispatch={record.data.provider_dispatch}/></>}
+    {record.data && <><p>调用 #{id} · 输入 SHA-256 <code>{record.data.input_sha256}</code></p><CapacityView record={record.data} project={project}/><ProviderDispatchView dispatch={record.data.provider_dispatch}/></>}
   </Panel>;
 }

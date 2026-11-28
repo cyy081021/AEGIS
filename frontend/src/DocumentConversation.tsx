@@ -43,13 +43,13 @@ export function DocumentDraft({content}:{content:string}) {
 
 function InputRecord({url}:{url:string}){
  const [open,setOpen]=useState(false);
- const {navigate}=useWorkbench();
+ const {navigate,project}=useWorkbench();
  const read=useRead<InvocationDetail>(open?url:null,"private");
  return <div><button type="button" onClick={()=>setOpen(!open)}>{open?"收起实际输入":"查看调用输入"}</button>
   {open && read.data && <><p>输入 SHA-256 <code>{read.data.input_sha256}</code></p>
   <p>调用证据 · {({"prepared":"已准备","dispatch_checkpoint":"已登记派发","response_recorded":"已记录模型响应","expired":"已过期","unknown":"未知"} as Record<string,string>)[read.data.input_evidence]??read.data.input_evidence??"未知"}</p>
   {read.data.context_snapshot_id && <p>固定来源快照 #{read.data.context_snapshot_id} · <code>{read.data.context_snapshot_digest}</code></p>}
-  {read.data.capacity_status && <><CapacityView record={read.data}/><button type="button" onClick={()=>navigate("context",{invocation:url.split("/").at(-1)??""})}>在上下文检查器中查看</button></>}
+  {read.data.capacity_status && <><CapacityView record={read.data} project={project}/><button type="button" onClick={()=>navigate("context",{invocation:url.split("/").at(-1)??""})}>在上下文检查器中查看</button></>}
   {read.data.source_refs?.filter(ref=>ref.output).map(ref=><p key={ref.citation_index}>
     引用 {ref.citation_index} · 执行 #{ref.output?.execution_id} · {ref.output?.role}[{ref.output?.ordinal}] · 制品版本 {ref.version}
   </p>)}

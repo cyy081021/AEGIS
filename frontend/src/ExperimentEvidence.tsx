@@ -1,8 +1,8 @@
 type EffectiveMessage = {role: string; content: string};
 type RecordRef = {kind: string; id: string; revision: number};
-type Source = {id: string; version: number; original_sha256: string; range?: {start: number; end: number}};
+type Source = {id: string; version: number; original_sha256: string};
 type Member = {
-  direction: "input" | "output"; role: string; ordinal: number; content_need: string;
+  direction: "input" | "output"; role: string; ordinal: number;
   coverage: string; gap?: string; current_citation?: number; locator?: Source;
   byte_length?: number; artifact_range?: {start: number; end: number};
 };
@@ -37,7 +37,13 @@ export function readExperimentEvidence(messages?: EffectiveMessage[] | null, sou
   return null;
 }
 
-export function ExperimentEvidenceView({messages, sourceCount}: {messages?: EffectiveMessage[] | null; sourceCount?: number}) {
+function originalArtifactURL(project: string | undefined, source: Source) {
+  if (!project || !/^[1-9]\d*$/.test(project) || !/^[1-9]\d*$/.test(source.id) ||
+      !Number.isSafeInteger(source.version) || source.version < 1) return null;
+  return `/v1/projects/${project}/artifacts/${source.id}/versions/${source.version}/content`;
+}
+
+export function ExperimentEvidenceView({messages, sourceCount, project}: {messages?: EffectiveMessage[] | null; sourceCount?: number; project?: string}) {
   const evidence = readExperimentEvidence(messages, sourceCount);
   if (!evidence) return null;
   return <details>
@@ -50,14 +56,19 @@ export function ExperimentEvidenceView({messages, sourceCount}: {messages?: Effe
         {" · "}{run.exit_code == null ? "退出码未知" : `退出码 ${run.exit_code}`}</p>
       {run.observation_citation != null && <p>Observation · 当前引用 #{run.observation_citation}</p>}
       {run.observation_gap && <p>Observation · {gapLabels[run.observation_gap] ?? run.observation_gap}</p>}
-      <ul>{run.members.map(member => <li key={member.direction + "/" + member.role + "/" + member.ordinal}>
+      <ul>{run.members.map(member => {
+        const href = member.locator ? originalArtifactURL(project, member.locator) : null;
+        return <li key={member.direction + "/" + member.role + "/" + member.ordinal}>
         {member.direction === "input" ? "输入" : "输出"} · {member.role}[{member.ordinal}] · {coverageLabels[member.coverage] ?? member.coverage}
         {member.current_citation != null && <> · 当前引用 #{member.current_citation}</>}
         {member.byte_length != null && <> · 原件 {member.byte_length} 字节</>}
         {member.gap && <> · {gapLabels[member.gap] ?? member.gap}</>}
         {member.artifact_range && <> · 字节 [{member.artifact_range.start}, {member.artifact_range.end})</>}
-        {member.locator && <div>Artifact #{member.locator.id} v{member.locator.version} · <code>{member.locator.original_sha256}</code></div>}
-      </li>)}</ul>
+        {member.locator && <div>Artifact #{member.locator.id} v{member.locator.version} · <code>{member.locator.original_sha256}</code>
+          {href && <> · <a href={href} download>下载固定版本原件</a></>}
+        </div>}
+      </li>;
+      })}</ul>
     </section>)}
   </details>;
 }

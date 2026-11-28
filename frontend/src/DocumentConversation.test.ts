@@ -3,6 +3,7 @@ import {renderToStaticMarkup} from "react-dom/server";
 import {describe,expect,it} from "vitest";
 import {DocumentDraft} from "./DocumentConversation";
 import {ProviderDispatchView} from "./InvocationCapacity";
+import {ExperimentEvidenceView, readExperimentEvidence} from "./ExperimentEvidence";
 
 describe("document result display",()=>{
  const summary="证据🙂e\u0301".repeat(110)+"\n保留最后的限定条件。";
@@ -42,4 +43,21 @@ describe("document result display",()=>{
   expect(html).toContain("<details><summary>查看派发请求体</summary>");
   expect(html).not.toContain("<details open>");
  });
+});
+
+it("shows the reserved working view and links only its pinned original",()=>{
+ const payload={contract:"research-working-state@1",experiment_evidence:{contract:"experiment-evidence@1",runs:[{
+  action:{kind:"accepted_action",id:"8/1",revision:4},purpose:"对照输入",state:"unknown",exit_code:null,members:[
+   {direction:"input",role:"program",ordinal:0,coverage:"reference_only",byte_length:15,
+    locator:{id:"27",version:3,original_sha256:"a".repeat(64)}},
+   {direction:"output",role:"stdout",ordinal:0,coverage:"unavailable",gap:"outcome_unknown"},
+  ],
+ }]}};
+ const messages=[{role:"system",content:"policy"},{role:"user",content:JSON.stringify(payload)},
+  {role:"user",content:"fixed source"},{role:"user",content:"current question"}];
+ const html=renderToStaticMarkup(createElement(ExperimentEvidenceView,{messages,sourceCount:1,project:"8"}));
+ expect(html).toContain("仅提供原件定位");
+ expect(html).toContain("/v1/projects/8/artifacts/27/versions/3/content");
+ expect(html).toContain("执行结果未知");
+ expect(readExperimentEvidence(messages,0)).toBeNull();
 });

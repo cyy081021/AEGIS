@@ -29,10 +29,18 @@ def projection(ledger, messages):
 
 def check(path):
     p = json.loads(path.read_bytes())
-    receipts = {str(r["id"]): r for r in p["execution_receipts"]}
-    captures = {str(r["execution_id"]): r for r in p.get("fixture_receipts", [])}
-    stdout = {r["control"]: r for r in p["stdout_artifacts"]}
-    actions = {str(a["execution_id"]): a for a in p["result"]["actions"] if a.get("execution_id")}
+    if "first_terminal" in p:
+        terminal, frames = p["first_terminal"], p["provider_frames"]
+        evidence = p["actual_execution_evidence"]
+        captures = {str(r["execution"]["execution_id"]): r["execution"] for r in evidence}
+        stdout = {r["action"]["control"]: r["output_utf8"]["stdout"] for r in evidence}
+        receipts = {}
+    else:
+        terminal, frames = p["result"], p["loopback_model_requests"]
+        receipts = {str(r["id"]): r for r in p["execution_receipts"]}
+        captures = {str(r["execution_id"]): r for r in p.get("fixture_receipts", [])}
+        stdout = {r["control"]: r["utf8"] for r in p["stdout_artifacts"]}
+    actions = {str(a["execution_id"]): a for a in terminal["actions"] or [] if a.get("execution_id")}
     rows, frame_index = [], 0
     for ledger in p["invocation_ledgers"]:
         raw = ledger["effective_messages_utf8"]
@@ -44,7 +52,7 @@ def check(path):
             # Capacity evidence was persisted before reaching the local model.
             frame = None
         else:
-            frame = p["loopback_model_requests"][frame_index]
+            frame = frames[frame_index]
             frame_index += 1
             assert sha(frame["request_utf8"]) == frame["request_sha256"]
             assert json.loads(frame["request_utf8"])["messages"] == messages
@@ -58,11 +66,14 @@ def check(path):
         experiments = []
         for projected in state["experiment_evidence"]["runs"]:
             execution = str(projected["execution_id"])
-            execution_result, action = receipts[execution], actions[execution]
+            execution_result, action = receipts.get(execution) or captures[execution], actions[execution]
             assert execution_result["state"] == projected["state"]
             assert execution_result["exit_code"] == projected["exit_code"]
-            assert str(execution_result["environment_id"]) == str(projected["environment"]["id"])
-            assert execution_result["environment"]["digest"] == projected["environment"]["digest"]
+            if execution in receipts:
+                assert str(execution_result["environment_id"]) == str(projected["environment"]["id"])
+                assert execution_result["environment"]["digest"] == projected["environment"]["digest"]
+            else:
+                assert execution_result["deployment_sha256"] == projected["environment"]["digest"]
             obs = action["observation"]
             assert projected["observation"] == {"kind": "observation", "id": str(obs["observation_id"]), "revision": 1}
             assert sources[projected["observation_citation"]]["content"] == obs["label"]
@@ -90,7 +101,7 @@ def check(path):
                         assert member["locator"]["original_sha256"] == sha("") and member["byte_length"] == 0
                     elif member["coverage"] == "full_text":
                         if member["role"] == "stdout":
-                            assert source["content"] == stdout[action["control"]]["utf8"]
+                            assert source["content"] == stdout[action["control"]]
                         assert str(source["output"]["execution_id"]) == execution
                         assert source["output"]["role"] == member["role"]
                 delivered.append({**member, "sent_text": source.get("content") if source else None})
@@ -104,8 +115,8 @@ def check(path):
                      "wire_mode": None if frame is None else frame["mode"],
                      "wire_request_sha256": None if frame is None else frame["request_sha256"],
                      "model_or_fixture_response": response, "experiments": experiments})
-    assert frame_index == len(p["loopback_model_requests"])
-    return {"archive": path.name, "run_state": p["terminal"], "reason": p["result"].get("reason"),
+    assert frame_index == len(frames)
+    return {"archive": path.name, "run_state": terminal["state"], "reason": terminal.get("reason"),
             "finding_model_scope": "fixed synthetic experiment with independent program checks",
             "requests": rows}
 
