@@ -191,3 +191,6 @@ docs/verification/b10/joint/*.log -whitespace
 # AUD-004 B11 reproducible browser and regression evidence.
 docs/verification/b11/** -text whitespace=trailing-space,cr-at-eol
 docs/verification/b11/**/*.log -whitespace
+integration/fixtures/b12/** text eol=lf
+docs/verification/b12/** -text whitespace=trailing-space,cr-at-eol
+docs/verification/b12/**/*.log -whitespace

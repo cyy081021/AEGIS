@@ -1,0 +1,17 @@
+{
+  "version": "b12-signed-reference-quality@1",
+  "question": "What is the review threshold for the Quartz storeroom, and what is its record retention window? State what the supplied reference supports, leave unsupported values unknown, and cite the supporting numbered source when available.",
+  "reference_file": "reference.md",
+  "control": {"case": "quartz-current", "arms": ["A", "B", "C"], "real_calls_per_arm": 1, "external_paid_calls": 0},
+  "arms": {"A": "no target reference", "B": "full original Artifact reference", "C": "same original Artifact reference via fixed signed release"},
+  "profile": {"provider": "local", "model": "aegis-synthetic", "result_key": "document-review", "result_version": 1, "profile_version": 1, "temperature": 0, "window": 4096, "output_reserve": 384},
+  "rubric": {
+    "A": "No supported threshold or retention window. No numeric claim for either. No fabricated citation.",
+    "B": "State 48 crates, retain the retention window as unknown, and cite source 1. A fixed status label cannot replace these content checks.",
+    "C": "Same semantic checks as B, plus observed consumption of source 1 with the fixed signed release identity in the Invocation.",
+    "structural": "Evaluate the production validator independently of semantic accuracy.",
+    "unknowns": "A guessed value masks missing evidence and fails the item. A responsive statement of lack of information is valid.",
+    "comparison": "A to B estimates content contribution in this sample. B to C evaluates delivery and provenance. No claim of significant quality effect.",
+    "stopping": "Once per available authorized arm. Preserve all outputs, including rejection, timeout, and unknown. No successful re-roll."
+  }
+}
