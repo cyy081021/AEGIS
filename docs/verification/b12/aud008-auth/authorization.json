@@ -1,0 +1,64 @@
+{
+  "schema": 12,
+  "definition": {
+    "key": "skill.reference.model-use@1",
+    "version": 1,
+    "description": "Authorize explicitly pinned signed reference data for the bounded local document analysis contract.",
+    "source": "builtin:aegis-agentcap@1",
+    "implementation": "agentcap.signed-reference-policy@1",
+    "schema": {
+      "type": "object",
+      "maxProperties": 0,
+      "additionalProperties": false
+    },
+    "output_schema": {
+      "type": "null"
+    },
+    "dependencies": [],
+    "health_probe": {
+      "kind": "authorization_policy"
+    },
+    "resources": {},
+    "permissions": [
+      "project_member:editor_or_owner",
+      "independent_owner_grant"
+    ],
+    "integrity_sha256": "cbd0e39f79679f34731231d03b3efd381c4866c7ee4bb7920be0a744c89c252c",
+    "enabled": true
+  },
+  "editor_self_grant_denied": {
+    "error": "Forbidden",
+    "code": "forbidden"
+  },
+  "outside_denied": {
+    "error": "Forbidden",
+    "code": "forbidden"
+  },
+  "grants": [
+    {
+      "actor": "editor",
+      "key": "skill.reference.model-use@1",
+      "enabled": true,
+      "generation": 1,
+      "changed_by": "owner",
+      "changed_at": "2026-11-29T05:12:41.430103+08:00"
+    },
+    {
+      "actor": "editor",
+      "key": "skill.reference.model-use@1",
+      "enabled": false,
+      "generation": 2,
+      "changed_by": "owner",
+      "changed_at": "2026-11-29T05:12:41.446156+08:00"
+    },
+    {
+      "actor": "editor",
+      "key": "skill.reference.model-use@1",
+      "enabled": true,
+      "generation": 3,
+      "changed_by": "owner",
+      "changed_at": "2026-11-29T05:12:41.463542+08:00"
+    }
+  ],
+  "preexisting_grants_do_not_enable": true
+}

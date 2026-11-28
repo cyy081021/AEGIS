@@ -1,0 +1,33 @@
+{
+  "exit_code": 1,
+  "stdout": "",
+  "stderr": "2026/11/29 05:32:32 check schema (run migrate): unsupported AEGIS schema version 13 (want 12)\n",
+  "listening": false,
+  "base_commit": "d7c7727b7449bb8e860c7133ea5a8710d6bc7340",
+  "binary_sha256": "f10ebae9e4b46756ba877cbf0c3aa3ea41ebf0d6a6505011f45c0d66201ea2a6",
+  "schema": 13,
+  "test_only_marker": true,
+  "ordinary_accepted_id": 2,
+  "state_before": "accepted",
+  "state_after": "accepted",
+  "new_model_sends": 0,
+  "counts_before": {
+    "projects": 1,
+    "materials": 2,
+    "audit_events": 15,
+    "jobs": 0,
+    "executions": 0,
+    "coreb_invocations": 2,
+    "coreb_provider_dispatches": 0
+  },
+  "counts_after": {
+    "projects": 1,
+    "materials": 2,
+    "audit_events": 15,
+    "jobs": 0,
+    "executions": 0,
+    "coreb_invocations": 2,
+    "coreb_provider_dispatches": 0
+  },
+  "scheduler_and_resume": "startup exited before either call site"
+}

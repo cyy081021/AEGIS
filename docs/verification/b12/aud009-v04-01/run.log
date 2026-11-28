@@ -1,0 +1,11 @@
+Traceback (most recent call last):
+  File "/mnt/c/Users/11279/Documents/Codex/2026-11-25/referenced-chatgpt-conversation-this-is-an/outputs/AEGIS-B12-Signed-Reference/integration/b12_deployment_fence.py", line 182, in <module>
+    main()
+    ~~~~^^
+  File "/mnt/c/Users/11279/Documents/Codex/2026-11-25/referenced-chatgpt-conversation-this-is-an/outputs/AEGIS-B12-Signed-Reference/integration/b12_deployment_fence.py", line 178, in main
+    exercise(args.out, old, env, dsn, sql, tokens, calls)
+    ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/c/Users/11279/Documents/Codex/2026-11-25/referenced-chatgpt-conversation-this-is-an/outputs/AEGIS-B12-Signed-Reference/integration/b12_deployment_fence.py", line 116, in exercise
+    assert pending["invocation_id"] == expected and pending["state"] == "accepted"
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError

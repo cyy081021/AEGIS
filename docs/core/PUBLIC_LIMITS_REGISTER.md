@@ -71,3 +71,5 @@ C01–C09 保持开放。新增约束在实施时登记，解除约束须引用�
 | AUD007-L04 | LIM-05、LIM-09、LIM-11 | 固定签名发布、原件和片段身份及当前信任复核是产品完整性与授权要求。[共享契约](B12_AUD007_COORDINATION.md) |
 | AUD008-L01、L02 | LIM-05、LIM-08、LIM-18、LIM-19 | 附加 `skill.reference.model-use@1` 约束签名资料消费。保留原能力、普通 Artifact 权限和模型调用独立 grant。受控工程构建之外的写路径关闭。 |
 | AUD008-L03、L04 | LIM-09–LIM-11 | 新旧服务混合同库的保护须实证。原发布 revision 不符时拒绝固定选择，当前发布及密钥状态由权威记录判断。 |
+| AUD-009，V04／V05 | LIM-09–LIM-11 | 分别验证部署级版本兼容与逐 Invocation 派发契约。Registry-only 原 V04 未通过；只改 Schema 标记无法阻止已运行旧实例写入。候选停写、身份隔离、版本升级、恢复及出站边界由 B12 与 Track-C 复核，正式迁移与启用仍需独立批准。[专项与证据](B12_AUD009_DEPLOYMENT_FENCE.md) |
+| AUD-009，Workflow 来源范围 | LIM-12、LIM-18、LIM-19 | 首批签名参考资料为本机直接分析候选，Workflow v3/v4 对签名绑定在权威入口明确拒绝。同一 Artifact 的普通绑定走原契约。后续支持需有明确来源、权限和归档合同，由 Track-C 与固定来源负责人联合验收。[本轮验收](../VERIFICATION-B12-AUD009.md) |

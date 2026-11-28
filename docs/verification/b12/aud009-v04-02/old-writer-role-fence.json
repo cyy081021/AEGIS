@@ -1,0 +1,18 @@
+{
+  "old_process_alive_during_probe": true,
+  "sessions_before": 2,
+  "sessions_after": 0,
+  "write_http": 500,
+  "response": {
+    "error": "Internal Server Error",
+    "code": "internal_error"
+  },
+  "business_counts_unchanged": true,
+  "new_model_sends": 0,
+  "pending_invocation": {
+    "invocation_id": 2,
+    "state": "accepted",
+    "conversation_state": "open"
+  },
+  "comparison_with_cutover": "database layer only"
+}
