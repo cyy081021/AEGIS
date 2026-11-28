@@ -1,0 +1,419 @@
+{
+  "run": {
+    "actor": "editor",
+    "block_reason": "",
+    "choice_decisions": [
+      {
+        "case": "differs",
+        "port": "matches",
+        "step": "compare",
+        "choice": "comparison_route",
+        "attempt": 1
+      }
+    ],
+    "contract_version": 4,
+    "definition_id": 1,
+    "definition_version": 1,
+    "fingerprint": "f66ff879c5f737354a5bf2e5ceced706c771c6d50e28e121d998e5917dc28e4b",
+    "id": "1",
+    "request_key": "78b9fd65-2e7b-4283-9bde-e19b45725071",
+    "revision": 6,
+    "state": "succeeded"
+  },
+  "steps": [
+    {
+      "attempt": 1,
+      "attempt_count": 1,
+      "attempts": [
+        {
+          "state": "succeeded",
+          "job_id": null,
+          "attempt": 1,
+          "error_code": null,
+          "started_at": "2026-11-29T03:23:11.983649+08:00",
+          "finished_at": "2026-11-29T03:23:12.182799+08:00",
+          "job_attempt": null
+        }
+      ],
+      "block_reason": "",
+      "checkpoint": {
+        "attempt": 1,
+        "created_at": "2026-11-29T03:23:12.182169+08:00",
+        "schema_version": 1
+      },
+      "contract_version": 4,
+      "decisions": [],
+      "kind": "model.analyze@1",
+      "needs": {
+        "approval": {
+          "from": {
+            "port": "approval",
+            "step": "approval"
+          }
+        },
+        "observed": {
+          "from": {
+            "port": "fixed_source",
+            "step": "verify_observed"
+          }
+        },
+        "reference": {
+          "from": {
+            "port": "fixed_source",
+            "step": "verify_reference"
+          }
+        }
+      },
+      "output_types": {
+        "result": "analysis.accepted_result_ref@1"
+      },
+      "revision": 4,
+      "state": "succeeded",
+      "step_key": "analyze"
+    },
+    {
+      "attempt": 1,
+      "attempt_count": 1,
+      "attempts": [
+        {
+          "state": "succeeded",
+          "job_id": null,
+          "attempt": 1,
+          "error_code": null,
+          "started_at": "2026-11-29T03:23:11.270955+08:00",
+          "finished_at": "2026-11-29T03:23:11.271702+08:00",
+          "job_attempt": null
+        }
+      ],
+      "block_reason": "",
+      "checkpoint": {
+        "attempt": 1,
+        "created_at": "2026-11-29T03:23:11.514574+08:00",
+        "schema_version": 1
+      },
+      "contract_version": 4,
+      "decisions": [
+        {
+          "id": "1",
+          "actor": "owner",
+          "decision": "accept",
+          "rationale": "Checked the two fixed inventory records.",
+          "review_id": null,
+          "recorded_at": "2026-11-29T03:23:11.5111+08:00",
+          "expected_revision": 3
+        }
+      ],
+      "kind": "human.confirm@1",
+      "needs": {
+        "prepared": {
+          "from": {
+            "port": "report",
+            "step": "selected"
+          }
+        }
+      },
+      "output_types": {
+        "approval": "workflow.approval@1"
+      },
+      "revision": 5,
+      "state": "succeeded",
+      "step_key": "approval"
+    },
+    {
+      "attempt": 1,
+      "attempt_count": 1,
+      "attempts": [
+        {
+          "state": "succeeded",
+          "job_id": null,
+          "attempt": 1,
+          "error_code": null,
+          "started_at": "2026-11-29T03:23:10.870954+08:00",
+          "finished_at": "2026-11-29T03:23:10.876863+08:00",
+          "job_attempt": null
+        }
+      ],
+      "block_reason": "",
+      "checkpoint": {
+        "attempt": 1,
+        "created_at": "2026-11-29T03:23:10.87632+08:00",
+        "schema_version": 1
+      },
+      "contract_version": 4,
+      "decisions": [],
+      "kind": "inventory.compare@1",
+      "needs": {
+        "observed": {
+          "from": {
+            "port": "fixed_source",
+            "step": "verify_observed"
+          }
+        },
+        "reference": {
+          "from": {
+            "port": "fixed_source",
+            "step": "verify_reference"
+          }
+        }
+      },
+      "output_types": {
+        "matches": "primitive.boolean@1",
+        "comparison": "inventory.comparison@1"
+      },
+      "revision": 4,
+      "state": "succeeded",
+      "step_key": "compare"
+    },
+    {
+      "attempt": 1,
+      "attempt_count": 1,
+      "attempts": [
+        {
+          "state": "succeeded",
+          "job_id": null,
+          "attempt": 1,
+          "error_code": null,
+          "started_at": "2026-11-29T03:23:10.973252+08:00",
+          "finished_at": "2026-11-29T03:23:10.97743+08:00",
+          "job_attempt": null
+        }
+      ],
+      "block_reason": "",
+      "checkpoint": {
+        "attempt": 1,
+        "created_at": "2026-11-29T03:23:10.976926+08:00",
+        "schema_version": 1
+      },
+      "contract_version": 4,
+      "decisions": [],
+      "kind": "inventory.normalize_record@1",
+      "needs": {
+        "comparison": {
+          "from": {
+            "port": "comparison",
+            "step": "compare"
+          }
+        }
+      },
+      "output_types": {
+        "item": "inventory.record@1"
+      },
+      "revision": 4,
+      "state": "succeeded",
+      "step_key": "differs_record"
+    },
+    {
+      "attempt": 1,
+      "attempt_count": 1,
+      "attempts": [
+        {
+          "state": "succeeded",
+          "job_id": null,
+          "attempt": 1,
+          "error_code": null,
+          "started_at": "2026-11-29T03:23:12.270471+08:00",
+          "finished_at": "2026-11-29T03:23:12.280714+08:00",
+          "job_attempt": null
+        }
+      ],
+      "block_reason": "",
+      "checkpoint": {
+        "attempt": 1,
+        "created_at": "2026-11-29T03:23:12.280262+08:00",
+        "schema_version": 1
+      },
+      "contract_version": 4,
+      "decisions": [],
+      "kind": "analysis.archive@1",
+      "needs": {
+        "result": {
+          "from": {
+            "port": "result",
+            "step": "analyze"
+          }
+        }
+      },
+      "output_types": {
+        "archive": "analysis.draft_record@1"
+      },
+      "revision": 4,
+      "state": "succeeded",
+      "step_key": "record"
+    },
+    {
+      "attempt": 0,
+      "attempt_count": 0,
+      "attempts": [],
+      "block_reason": "branch_not_selected",
+      "checkpoint": null,
+      "contract_version": 4,
+      "decisions": [],
+      "kind": "inventory.normalize_record@1",
+      "needs": {
+        "comparison": {
+          "from": {
+            "port": "comparison",
+            "step": "compare"
+          }
+        }
+      },
+      "output_types": {
+        "item": "inventory.record@1"
+      },
+      "revision": 2,
+      "state": "skipped",
+      "step_key": "same_record"
+    },
+    {
+      "attempt": 1,
+      "attempt_count": 1,
+      "attempts": [
+        {
+          "state": "succeeded",
+          "job_id": null,
+          "attempt": 1,
+          "error_code": null,
+          "started_at": "2026-11-29T03:23:11.170252+08:00",
+          "finished_at": "2026-11-29T03:23:11.175048+08:00",
+          "job_attempt": null
+        }
+      ],
+      "block_reason": "",
+      "checkpoint": {
+        "attempt": 1,
+        "created_at": "2026-11-29T03:23:11.174546+08:00",
+        "schema_version": 1
+      },
+      "contract_version": 4,
+      "decisions": [],
+      "kind": "inventory.present@1",
+      "needs": {
+        "item": {
+          "join": {
+            "cases": {
+              "same": {
+                "port": "item",
+                "step": "same_record"
+              },
+              "differs": {
+                "port": "item",
+                "step": "differs_record"
+              }
+            },
+            "choice": "comparison_route"
+          }
+        }
+      },
+      "output_types": {
+        "report": "inventory.report@1"
+      },
+      "revision": 4,
+      "state": "succeeded",
+      "step_key": "selected"
+    },
+    {
+      "attempt": 1,
+      "attempt_count": 1,
+      "attempts": [
+        {
+          "state": "succeeded",
+          "job_id": null,
+          "attempt": 1,
+          "error_code": null,
+          "started_at": "2026-11-29T03:23:10.671409+08:00",
+          "finished_at": "2026-11-29T03:23:10.677381+08:00",
+          "job_attempt": null
+        }
+      ],
+      "block_reason": "",
+      "checkpoint": {
+        "attempt": 1,
+        "created_at": "2026-11-29T03:23:10.676527+08:00",
+        "schema_version": 1
+      },
+      "contract_version": 4,
+      "decisions": [],
+      "kind": "source.verify@1",
+      "needs": {
+        "source": {
+          "run_slot": "observed"
+        }
+      },
+      "output_types": {
+        "fixed_source": "context.source_binding@2"
+      },
+      "revision": 4,
+      "state": "succeeded",
+      "step_key": "verify_observed"
+    },
+    {
+      "attempt": 1,
+      "attempt_count": 1,
+      "attempts": [
+        {
+          "state": "succeeded",
+          "job_id": null,
+          "attempt": 1,
+          "error_code": null,
+          "started_at": "2026-11-29T03:23:10.771605+08:00",
+          "finished_at": "2026-11-29T03:23:10.775621+08:00",
+          "job_attempt": null
+        }
+      ],
+      "block_reason": "",
+      "checkpoint": {
+        "attempt": 1,
+        "created_at": "2026-11-29T03:23:10.775134+08:00",
+        "schema_version": 1
+      },
+      "contract_version": 4,
+      "decisions": [],
+      "kind": "source.verify@1",
+      "needs": {
+        "source": {
+          "run_slot": "reference"
+        }
+      },
+      "output_types": {
+        "fixed_source": "context.source_binding@2"
+      },
+      "revision": 4,
+      "state": "succeeded",
+      "step_key": "verify_reference"
+    }
+  ],
+  "actor_result": {
+    "archive_checkpoint_outputs": {
+      "archive": {
+        "summary": "Record B reports the observed sample and the reference value.",
+        "citations": [
+          1,
+          2
+        ],
+        "result_ref": {
+          "step": "analyze",
+          "schema": {
+            "key": "archive-draft",
+            "sha256": "0518d84d3857d7259bbb33e81cc659927d171149762512c28d1accdecbe552b9",
+            "version": 1
+          },
+          "attempt": 1,
+          "message_seq": 2,
+          "snapshot_id": "2",
+          "invocation_id": "1",
+          "content_sha256": "41fedb05f0f767baa9fd0520c9992b6ab914e6f5b023c147298af4b4f2d39c74",
+          "context_sha256": "49c7717b8d8b6d67115e30a4cc1f5bf7c6d98b10cfeed66de6b35f5ce43b81d7",
+          "conversation_id": "1",
+          "actual_input_sha256": "6a493fb691b76677d06ffed10c85c20ef3bacf59625ed52d1edaee5d1354e711"
+        }
+      }
+    },
+    "assistant_message_seq": 2,
+    "attempt": 1,
+    "conversation_id": 1,
+    "invocation_id": 1,
+    "state": "succeeded"
+  },
+  "viewer_private_status": 403,
+  "viewer_write_status": 403
+}

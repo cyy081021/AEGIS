@@ -1,0 +1,14 @@
+Traceback (most recent call last):
+  File "/mnt/c/Users/11279/Documents/Codex/2026-11-25/referenced-chatgpt-conversation-this-is-an/outputs/AEGIS-B10-Track-C02-Joint/integration/joint_migration_b10.py", line 209, in <module>
+    main()
+    ~~~~^^
+  File "/mnt/c/Users/11279/Documents/Codex/2026-11-25/referenced-chatgpt-conversation-this-is-an/outputs/AEGIS-B10-Track-C02-Joint/integration/joint_migration_b10.py", line 203, in main
+    result = exercise(tmp, dsn, sql, args, proxy, cert, frames, local)
+  File "/mnt/c/Users/11279/Documents/Codex/2026-11-25/referenced-chatgpt-conversation-this-is-an/outputs/AEGIS-B10-Track-C02-Joint/integration/joint_migration_b10.py", line 129, in exercise
+    assert_fenced(new, "migrate", settings, args.collision)
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/c/Users/11279/Documents/Codex/2026-11-25/referenced-chatgpt-conversation-this-is-an/outputs/AEGIS-B10-Track-C02-Joint/integration/joint_migration_b09.py", line 106, in assert_fenced
+    assert result.returncode != 0 and marker in result.stderr, result.stderr
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 2026/11/29 03:16:02 typed workflow invocation extension is incomplete
+

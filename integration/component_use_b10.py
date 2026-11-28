@@ -146,12 +146,13 @@ def run_cases(api, tmp, sql):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("--target-schema", type=int, choices=(11, 12), default=11)
     args = parser.parse_args()
     with TemporaryDirectory(prefix="aegis-b10-skills-", dir="/tmp") as folder:
         tmp = Path(folder)
         with database(tmp) as (dsn, sql, _):
             binary, env, tokens = environment(tmp, dsn)
-            assert sql("SELECT version FROM aegis_version") == "11"
+            assert sql("SELECT version FROM aegis_version") == str(args.target_schema)
             for key in ("OPENAI_API_KEY", "DEEPSEEK_API_KEY", "AEGIS_CLOUD_PROVIDER_FILE", "AEGIS_MODEL_ENDPOINT",
                         "AEGIS_MODEL_ID", "AEGIS_MODEL_CAPACITY_FILE"):
                 env.pop(key, None)
@@ -162,7 +163,7 @@ def main():
                 result = run_cases(Client(base, tokens), tmp, sql)
             bundle = tmp / "pair"
             pair = blob_backup.backup(dsn, blobs, bundle)
-            assert pair["schema"] == 11
+            assert pair["schema"] == args.target_schema
             sql("CREATE DATABASE b10_restore")
             restored_dsn = dsn.replace("dbname=postgres", "dbname=b10_restore")
             restored_blobs = tmp / "restored-blobs"
@@ -183,9 +184,10 @@ def main():
                 assert sorted(restored_audit) == sorted(result["committed_audit"])
             result["restored"] = dict(schema=pair["schema"], db_sha256=pair["db_sha256"],
                                       historical_reads=2, additional_analysis_events=0)
-    evidence = dict(schema=11, external_provider_calls=0, **result)
+    evidence = dict(schema=args.target_schema, external_provider_calls=0, **result)
     args.out.write_text(json.dumps(evidence, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    print(f"PASS signed Skill use: {len(result['consumed'])} versions, {len(result['denied'])} denials, restored v11 history")
+    print(f"PASS signed Skill use: {len(result['consumed'])} versions, {len(result['denied'])} denials, "
+          f"restored v{args.target_schema} history")
 
 
 if __name__ == "__main__":

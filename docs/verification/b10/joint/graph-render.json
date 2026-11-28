@@ -1,0 +1,39 @@
+{
+  "browser": "158.0.8127.37",
+  "os": "win32",
+  "graph_nodes": 10000,
+  "asset_nodes": 5000,
+  "exploration_nodes": 5000,
+  "graph_edges": 9998,
+  "viewport": [
+    1440,
+    1000
+  ],
+  "method": "Browser wall time from navigation or click to 50 rendered node controls, and from opening a fixed-version node to a directed SVG edge with two endpoints. Includes localhost network and rendering waits.",
+  "samples": [
+    {
+      "round": 1,
+      "load_ms": 24.96270000000004,
+      "next_page_ms": 59.31739999999991,
+      "adjacency_ms": 57.490200000000186,
+      "rows": 50,
+      "svg_nodes": 2
+    },
+    {
+      "round": 2,
+      "load_ms": 45.264499999999316,
+      "next_page_ms": 34.05499999999847,
+      "adjacency_ms": 42.909200000000055,
+      "rows": 50,
+      "svg_nodes": 2
+    },
+    {
+      "round": 3,
+      "load_ms": 47.90300000000025,
+      "next_page_ms": 44.066899999999805,
+      "adjacency_ms": 50.25920000000042,
+      "rows": 50,
+      "svg_nodes": 2
+    }
+  ]
+}
