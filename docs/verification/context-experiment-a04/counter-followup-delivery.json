@@ -1,0 +1,157 @@
+{
+  "archive": "counter-followup.json",
+  "run_state": "blocked",
+  "reason": "duplicate_control",
+  "finding_model_scope": "fixed synthetic experiment with independent program checks",
+  "requests": [
+    {
+      "invocation": 1,
+      "state": "succeeded",
+      "input_sha256": "87eabdcb38f87a71afbdaefb57e46c713bb4c8425e9ece62b3f7f76451b72e6d",
+      "bytes_by_category": {
+        "system": 2255,
+        "research_state": 3635,
+        "current_sources": 977,
+        "current_question": 2197,
+        "array_framing": 5
+      },
+      "capacity": {
+        "model": "aegis-synthetic",
+        "build_info": "b12681-d141011c2",
+        "count_mode": "exact",
+        "input_tokens": 2161,
+        "model_sha256": "74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db",
+        "safety_margin": 64,
+        "tokenizer_ref": "gguf-embedded@sha256:74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db",
+        "context_window": 12288,
+        "output_reserve": 700,
+        "contract_sha256": "ad19f587506ce98b4dd908bfa15c62103dbd1fffaa1b9a5ee8f0c992ed48c6c2",
+        "messages_sha256": "87eabdcb38f87a71afbdaefb57e46c713bb4c8425e9ece62b3f7f76451b72e6d",
+        "rendered_sha256": "09d876b8d260cdee547043e7e26c1cbc16b5d1e6ddf97180cdbb72394dbce110",
+        "template_sha256": "4e9918361c284a93880606d182d64da6a9fe97cdc1f5c5a78c1c8840444246fc",
+        "remaining_tokens": 9363,
+        "token_ids_sha256": "3041ce2e4cb699f91d93c5bdc67b7dbf89e17d72b5bb055eb1915d1cbcd944f8",
+        "available_input_tokens": 11524,
+        "template_boundary_tokens": 23
+      },
+      "wire_mode": "fixture",
+      "wire_request_sha256": "fb2876196959e580f4a7da9cad79ec1fa7d778a53bb47c4dbf5b64c59f9b9f24",
+      "model_or_fixture_response": "{\"schema_version\":1,\"judgment\":\"pending\",\"hypothesis\":\"The fixed counter preserves frequency.\",\"observations\":[],\"conditions\":[\"Pinned sample and build only.\"],\"unresolved\":[],\"recommendation\":{\"action\":\"compare_reference\",\"rationale\":\"The fixed reference includes a repeated color and can test the frequency property.\",\"source_indices\":[1]}}",
+      "experiments": []
+    },
+    {
+      "invocation": 2,
+      "state": "succeeded",
+      "input_sha256": "69f8637432c448465e489bcdac5e507584b05d90830c1c25ed078f5187d7015b",
+      "bytes_by_category": {
+        "system": 2255,
+        "working_history": 2742,
+        "research_state": 7138,
+        "current_sources": 3684,
+        "current_question": 2216,
+        "array_framing": 10
+      },
+      "capacity": {
+        "model": "aegis-synthetic",
+        "build_info": "b12681-d141011c2",
+        "count_mode": "exact",
+        "input_tokens": 5056,
+        "model_sha256": "74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db",
+        "safety_margin": 64,
+        "tokenizer_ref": "gguf-embedded@sha256:74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db",
+        "context_window": 12288,
+        "output_reserve": 700,
+        "contract_sha256": "ad19f587506ce98b4dd908bfa15c62103dbd1fffaa1b9a5ee8f0c992ed48c6c2",
+        "messages_sha256": "69f8637432c448465e489bcdac5e507584b05d90830c1c25ed078f5187d7015b",
+        "rendered_sha256": "3850fbe173a33896e6b2fdcc7f6b2be9e24eaf9e4fbcd0f5b310f458bb84b232",
+        "template_sha256": "4e9918361c284a93880606d182d64da6a9fe97cdc1f5c5a78c1c8840444246fc",
+        "remaining_tokens": 6468,
+        "token_ids_sha256": "83763c479f1834e1507259ac61521f6fd6059715b0a180cc3a72ad2c535dfece",
+        "available_input_tokens": 11524,
+        "template_boundary_tokens": 48
+      },
+      "wire_mode": "native",
+      "wire_request_sha256": "797789c206f7b345bac485a1ca5457383fe5f2415df117e7d6ebb35e2d765f8c",
+      "model_or_fixture_response": "{\"conditions\":[\"Pinned sample and build only.\"],\"hypothesis\":\"The fixed counter preserves frequency.\",\"judgment\":\"pending\",\"observations\":[],\"recommendation\":{\"action\":\"compare_reference\",\"rationale\":\"The fixed reference includes a repeated color and can test the frequency property.\",\"source_indices\":[1]},\"schema_version\":1,\"unresolved\":[\"The fixed counter preserves frequency.\"]}",
+      "experiments": [
+        {
+          "execution_id": "1",
+          "environment_id": "2",
+          "observation_id": 3,
+          "members": [
+            {
+              "direction": "input",
+              "role": "program",
+              "ordinal": 0,
+              "coverage": "reference_only",
+              "locator": {
+                "id": "2",
+                "version": 1,
+                "original_sha256": "0dad3ba951f104292dfc5c4b5f27612cca11bbc4f04e3b1004de6bb13fd8d162"
+              },
+              "byte_length": 2437246,
+              "sent_text": null
+            },
+            {
+              "direction": "input",
+              "role": "protocol",
+              "ordinal": 1,
+              "coverage": "reference_only",
+              "locator": {
+                "id": "3",
+                "version": 1,
+                "original_sha256": "1bd4b22de33a06efe9e36fe3028023d9415e0b271d3718a39a59a596f2296184"
+              },
+              "byte_length": 203,
+              "sent_text": null
+            },
+            {
+              "direction": "input",
+              "role": "fixture-input",
+              "ordinal": 2,
+              "current_citation": 4,
+              "coverage": "full_text",
+              "byte_length": 14,
+              "sent_text": "red\nblue\nblue\n"
+            },
+            {
+              "direction": "output",
+              "role": "stdout",
+              "ordinal": 0,
+              "current_citation": 1,
+              "coverage": "full_text",
+              "byte_length": 19,
+              "sent_text": "{\"blue\":2,\"red\":1}\n"
+            },
+            {
+              "direction": "output",
+              "role": "stderr",
+              "ordinal": 0,
+              "coverage": "empty_verified",
+              "locator": {
+                "id": "7",
+                "version": 1,
+                "original_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+              },
+              "byte_length": 0,
+              "sent_text": null
+            },
+            {
+              "direction": "output",
+              "role": "parsed",
+              "ordinal": 0,
+              "coverage": "reference_only",
+              "locator": {
+                "id": "8",
+                "version": 1,
+                "original_sha256": "4b73a95a91fab39bd410a34c5c18fcdb8493ff4f9f83a6bd339a1704e0b02968"
+              },
+              "byte_length": 18,
+              "sent_text": null
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

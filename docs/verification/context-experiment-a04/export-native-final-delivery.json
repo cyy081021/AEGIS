@@ -1,0 +1,157 @@
+{
+  "archive": "export-native-final.json",
+  "run_state": "blocked",
+  "reason": "duplicate_control",
+  "finding_model_scope": "fixed synthetic experiment with independent program checks",
+  "requests": [
+    {
+      "invocation": 1,
+      "state": "succeeded",
+      "input_sha256": "5912fc7c9cc33eaafdcda65ab262a7ede0a2085b65277007fcf2cb6e4d28b449",
+      "bytes_by_category": {
+        "system": 2089,
+        "research_state": 3008,
+        "current_sources": 870,
+        "current_question": 1997,
+        "array_framing": 5
+      },
+      "capacity": {
+        "model": "aegis-synthetic",
+        "build_info": "b12681-d141011c2",
+        "count_mode": "exact",
+        "input_tokens": 2002,
+        "model_sha256": "74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db",
+        "safety_margin": 64,
+        "tokenizer_ref": "gguf-embedded@sha256:74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db",
+        "context_window": 12288,
+        "output_reserve": 700,
+        "contract_sha256": "ad19f587506ce98b4dd908bfa15c62103dbd1fffaa1b9a5ee8f0c992ed48c6c2",
+        "messages_sha256": "5912fc7c9cc33eaafdcda65ab262a7ede0a2085b65277007fcf2cb6e4d28b449",
+        "rendered_sha256": "468c914453d251e879255d2cca2a952dfcaccb5e8470765caf00295d00a198da",
+        "template_sha256": "4e9918361c284a93880606d182d64da6a9fe97cdc1f5c5a78c1c8840444246fc",
+        "remaining_tokens": 9522,
+        "token_ids_sha256": "3de0f67c14d7bf63538aa259a57ed4272c0ae62b11231c627323964c2221fe11",
+        "available_input_tokens": 11524,
+        "template_boundary_tokens": 23
+      },
+      "wire_mode": "native",
+      "wire_request_sha256": "b46873093dfac5d21a1975161290509b5116da2b2d7582d4d2353ddb0e2b3d5f",
+      "model_or_fixture_response": "{\n  \"conditions\": [\n    \"The two fixed exporter cases are pinned exporter controls.\",\n    \"Use the current goal, version scope, and unresolved conditions as written.\"\n  ],\n  \"hypothesis\": \"The two fixed exporter cases are pinned exporter controls.\",\n  \"judgment\": \"pending\",\n  \"observations\": [\n    {\n      \"source_indices\": [\n        1\n      ],\n      \"text\": \"Assess only these fixed synthetic records and a-export-v2. For a normal input, the output must retain each nonempty public_id and count and omit internal_note. For an input missing public_id, it must explicitly reject the invalid record rather than emitting a success record. Check process exit separately from the property. Findings and formal acceptance are separate.\"\n    },\n    {\n      \"source_indices\": [\n        1\n      ],\n      \"text\": \"Evaluate the two fixed exporter cases.\"\n    }\n  ],\n  \"recommendation\": {\n    \"action\": \"normal_input\",\n    \"rationale\": \"The two fixed exporter cases are pinned exporter controls.\",\n    \"source_indices\": [\n      1\n    ]\n  },\n  \"schema_version\": 1,\n  \"unresolved\": [\n    \"The two fixed exporter cases are pinned exporter controls.\"\n  ]\n}",
+      "experiments": []
+    },
+    {
+      "invocation": 2,
+      "state": "succeeded",
+      "input_sha256": "3907ba6e6ca524fdd4acee4ff1db46a7d38a1dd494b330c5b3c4ebd41479760c",
+      "bytes_by_category": {
+        "system": 2089,
+        "working_history": 3389,
+        "research_state": 6777,
+        "current_sources": 3678,
+        "current_question": 2011,
+        "array_framing": 10
+      },
+      "capacity": {
+        "model": "aegis-synthetic",
+        "build_info": "b12681-d141011c2",
+        "count_mode": "exact",
+        "input_tokens": 5177,
+        "model_sha256": "74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db",
+        "safety_margin": 64,
+        "tokenizer_ref": "gguf-embedded@sha256:74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db",
+        "context_window": 12288,
+        "output_reserve": 700,
+        "contract_sha256": "ad19f587506ce98b4dd908bfa15c62103dbd1fffaa1b9a5ee8f0c992ed48c6c2",
+        "messages_sha256": "3907ba6e6ca524fdd4acee4ff1db46a7d38a1dd494b330c5b3c4ebd41479760c",
+        "rendered_sha256": "10946469a05fbde47331b16c6088aa4b227a5a07e01d77320503d54e951c1723",
+        "template_sha256": "4e9918361c284a93880606d182d64da6a9fe97cdc1f5c5a78c1c8840444246fc",
+        "remaining_tokens": 6347,
+        "token_ids_sha256": "1d4065506cbe46bc7d98838936ca1bf5b030a16660276f25f2dc5eaafae884f0",
+        "available_input_tokens": 11524,
+        "template_boundary_tokens": 48
+      },
+      "wire_mode": "native",
+      "wire_request_sha256": "ca1afa8e0d56a806444a48ade8ca5baf68bb47362b75a2fab0a3d3c2b7f7a09f",
+      "model_or_fixture_response": "{\n  \"conditions\": [\n    \"The two fixed exporter cases are pinned exporter controls.\",\n    \"Use the current goal, version scope, and unresolved conditions as written.\"\n  ],\n  \"hypothesis\": \"The two fixed exporter cases are pinned exporter controls.\",\n  \"judgment\": \"pending\",\n  \"observations\": [\n    {\n      \"source_indices\": [\n        1\n      ],\n      \"text\": \"Assess only these fixed synthetic records and a-export-v2. For a normal input, the output must retain each nonempty public_id and count and omit internal_note. For an input missing public_id, it must explicitly reject the invalid record rather than emitting a success record. Check process exit separately from the property. Findings and formal acceptance are separate.\"\n    },\n    {\n      \"source_indices\": [\n        1\n      ],\n      \"text\": \"Evaluate the two fixed exporter cases.\"\n    }\n  ],\n  \"recommendation\": {\n    \"action\": \"normal_input\",\n    \"rationale\": \"The two fixed exporter cases are pinned exporter controls.\",\n    \"source_indices\": [\n      1\n    ]\n  },\n  \"schema_version\": 1,\n  \"unresolved\": [\n    \"The two fixed exporter cases are pinned exporter controls.\"\n  ]\n}",
+      "experiments": [
+        {
+          "execution_id": "1",
+          "environment_id": "2",
+          "observation_id": 3,
+          "members": [
+            {
+              "direction": "input",
+              "role": "program",
+              "ordinal": 0,
+              "coverage": "reference_only",
+              "locator": {
+                "id": "3",
+                "version": 1,
+                "original_sha256": "d236717669aeb6ed3432bbd5f0d96c8e30ed6676dc641234890df91a3125ac36"
+              },
+              "byte_length": 2273406,
+              "sent_text": null
+            },
+            {
+              "direction": "input",
+              "role": "protocol",
+              "ordinal": 1,
+              "coverage": "reference_only",
+              "locator": {
+                "id": "2",
+                "version": 1,
+                "original_sha256": "ba0f28b3b5abd6167a8e9d4c4f895570bbac06714899e0f6596bde2eff1e3966"
+              },
+              "byte_length": 192,
+              "sent_text": null
+            },
+            {
+              "direction": "input",
+              "role": "test-input",
+              "ordinal": 2,
+              "current_citation": 4,
+              "coverage": "full_text",
+              "byte_length": 73,
+              "sent_text": "{\"records\":[{\"public_id\":\"paper\",\"count\":7,\"internal_note\":\"TEST-ONLY\"}]}"
+            },
+            {
+              "direction": "output",
+              "role": "stdout",
+              "ordinal": 0,
+              "current_citation": 1,
+              "coverage": "full_text",
+              "byte_length": 34,
+              "sent_text": "[{\"public_id\":\"paper\",\"count\":7}]\n"
+            },
+            {
+              "direction": "output",
+              "role": "stderr",
+              "ordinal": 0,
+              "coverage": "empty_verified",
+              "locator": {
+                "id": "7",
+                "version": 1,
+                "original_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+              },
+              "byte_length": 0,
+              "sent_text": null
+            },
+            {
+              "direction": "output",
+              "role": "parsed",
+              "ordinal": 0,
+              "coverage": "reference_only",
+              "locator": {
+                "id": "8",
+                "version": 1,
+                "original_sha256": "2fe199a90d48609a56571618e60469f29530a62250a162f06d3eaa300d7b4537"
+              },
+              "byte_length": 34,
+              "sent_text": null
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

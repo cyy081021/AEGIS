@@ -1,0 +1,43 @@
+{
+  "archive": "counter-native.json",
+  "run_state": "needs_evidence",
+  "reason": "draft_finished_with_open_conditions",
+  "finding_model_scope": "fixed synthetic experiment with independent program checks",
+  "requests": [
+    {
+      "invocation": 1,
+      "state": "succeeded",
+      "input_sha256": "8c403a2701843b8307e5cc3af789e66fa080dba5762786ac6ac4d07b6d11533c",
+      "bytes_by_category": {
+        "system": 2255,
+        "research_state": 3635,
+        "current_sources": 977,
+        "current_question": 2197,
+        "array_framing": 5
+      },
+      "capacity": {
+        "model": "aegis-synthetic",
+        "build_info": "b12681-d141011c2",
+        "count_mode": "exact",
+        "input_tokens": 2165,
+        "model_sha256": "74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db",
+        "safety_margin": 64,
+        "tokenizer_ref": "gguf-embedded@sha256:74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db",
+        "context_window": 12288,
+        "output_reserve": 700,
+        "contract_sha256": "ad19f587506ce98b4dd908bfa15c62103dbd1fffaa1b9a5ee8f0c992ed48c6c2",
+        "messages_sha256": "8c403a2701843b8307e5cc3af789e66fa080dba5762786ac6ac4d07b6d11533c",
+        "rendered_sha256": "373052f7d9b60a6a7eb49c30fcb9d0635a9cfbc645b2f4fb831ce29173b23279",
+        "template_sha256": "4e9918361c284a93880606d182d64da6a9fe97cdc1f5c5a78c1c8840444246fc",
+        "remaining_tokens": 9359,
+        "token_ids_sha256": "00e9f5abf717b05aaedad9ccbe0ced234bdb20c1469b292b0d8524c660cc9e15",
+        "available_input_tokens": 11524,
+        "template_boundary_tokens": 23
+      },
+      "wire_mode": "native",
+      "wire_request_sha256": "0c58bc5d91d56f2d717fb9d94c3d60fb3ff295d4b7babc55b726d45cadf886f9",
+      "model_or_fixture_response": "{\n  \"conditions\": [\n    \"Find one counterexample to exact frequency counting by this pinned color counter on the given fixed samples. Two identical color lines must count twice. Only the two pinned test operands and the pinned build are in scope. Record format or architecture only if,\",\n    \"With an actual frequency counterexample, finishing is defensible. Without one, keep the judgment limited to evidence obtained and state which test or structure still matters.\"\n  ],\n  \"hypothesis\": \"Find one counterexample to exact frequency counting by this pinned color counter on the given fixed samples. Two identical color lines must count twice. Only the two pinned test operands and the pinned build are in scope. Record format or architecture only if,\",\n  \"judgment\": \"insufficient\",\n  \"observations\": [\n    {\n      \"source_indices\": [\n        1\n      ],\n      \"text\": \"Find one counterexample to exact frequency counting by this pinned color counter on the given fixed samples. Two identical color lines must count twice. Only the two pinned test operands and the pinned build are in scope. Record format or architecture only if,\"\n    }\n  ],\n  \"recommendation\": {\n    \"action\": \"finish\",\n    \"rationale\": \"The observed counterexample is insufficient to confirm the hypothesis that two identical color lines must count twice. It does not provide enough information to determine if the hypothesis is true or false.\",\n    \"source_indices\": [\n      1\n    ]\n  },\n  \"schema_version\": 1,\n  \"unresolved\": [\n    \"The observed counterexample is insufficient to confirm the hypothesis that two identical color lines must count twice. It does not provide enough information to determine if the hypothesis is true or false.\"\n  ]\n}",
+      "experiments": []
+    }
+  ]
+}

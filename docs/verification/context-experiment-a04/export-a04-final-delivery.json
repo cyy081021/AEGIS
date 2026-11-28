@@ -1,0 +1,348 @@
+{
+  "archive": "export-a04-final.json",
+  "run_state": "finished",
+  "reason": "bounded_model_stop",
+  "finding_model_scope": "fixed synthetic experiment with independent program checks",
+  "requests": [
+    {
+      "invocation": 1,
+      "state": "succeeded",
+      "input_sha256": "73c58b58d1b6d0c5829c29cd2c27dd06d6a885a8e5a7ce6e505c55e261ee5e50",
+      "bytes_by_category": {
+        "system": 2089,
+        "research_state": 3008,
+        "current_sources": 870,
+        "current_question": 1997,
+        "array_framing": 5
+      },
+      "capacity": {
+        "model": "aegis-synthetic",
+        "build_info": "b12681-d141011c2",
+        "count_mode": "exact",
+        "input_tokens": 1998,
+        "model_sha256": "74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db",
+        "safety_margin": 64,
+        "tokenizer_ref": "gguf-embedded@sha256:74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db",
+        "context_window": 12288,
+        "output_reserve": 700,
+        "contract_sha256": "ad19f587506ce98b4dd908bfa15c62103dbd1fffaa1b9a5ee8f0c992ed48c6c2",
+        "messages_sha256": "73c58b58d1b6d0c5829c29cd2c27dd06d6a885a8e5a7ce6e505c55e261ee5e50",
+        "rendered_sha256": "3ae78abe0d2db9e084111f6bf4a5e516f70a13c67317181f668c2c339c0b47db",
+        "template_sha256": "4e9918361c284a93880606d182d64da6a9fe97cdc1f5c5a78c1c8840444246fc",
+        "remaining_tokens": 9526,
+        "token_ids_sha256": "1997f062b1fd1295799b7b429863f54f24a4dad02e5a7d51ccfad4f707d713eb",
+        "available_input_tokens": 11524,
+        "template_boundary_tokens": 23
+      },
+      "wire_mode": "fixture",
+      "wire_request_sha256": "aa165a22642e445536ebff8a6f9bc5e7429a011720f1b0cb978630095fc89f4d",
+      "model_or_fixture_response": "{\"schema_version\":1,\"judgment\":\"pending\",\"hypothesis\":\"The pinned exporter follows the declared public-field protocol.\",\"observations\":[],\"conditions\":[\"Only pinned inputs and the pinned executable were assessed.\"],\"unresolved\":[],\"recommendation\":{\"action\":\"normal_input\",\"rationale\":\"Continue the fixed export-field controls using current evidence.\",\"source_indices\":[1]}}",
+      "experiments": []
+    },
+    {
+      "invocation": 2,
+      "state": "succeeded",
+      "input_sha256": "8c38e7cdf85f450b69442e7a347d31b31306ed4521fe94b5228519e6995b7ff6",
+      "bytes_by_category": {
+        "system": 2089,
+        "working_history": 2574,
+        "research_state": 6543,
+        "current_sources": 3678,
+        "current_question": 2011,
+        "array_framing": 10
+      },
+      "capacity": {
+        "model": "aegis-synthetic",
+        "build_info": "b12681-d141011c2",
+        "count_mode": "exact",
+        "input_tokens": 4939,
+        "model_sha256": "74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db",
+        "safety_margin": 64,
+        "tokenizer_ref": "gguf-embedded@sha256:74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db",
+        "context_window": 12288,
+        "output_reserve": 700,
+        "contract_sha256": "ad19f587506ce98b4dd908bfa15c62103dbd1fffaa1b9a5ee8f0c992ed48c6c2",
+        "messages_sha256": "8c38e7cdf85f450b69442e7a347d31b31306ed4521fe94b5228519e6995b7ff6",
+        "rendered_sha256": "f3dcd7100efe92a815ce9a337a8dd2055aee8e8b7cddfaadde26d365d3bf115f",
+        "template_sha256": "4e9918361c284a93880606d182d64da6a9fe97cdc1f5c5a78c1c8840444246fc",
+        "remaining_tokens": 6585,
+        "token_ids_sha256": "4fb3333a138ff2cc80e29fb80e9c09c94555fc797c58f1d559cc65b09596251f",
+        "available_input_tokens": 11524,
+        "template_boundary_tokens": 48
+      },
+      "wire_mode": "fixture",
+      "wire_request_sha256": "8fe6f17959d4838da0b3ede6dcd394f1badccda31cf01aa4a41e62b23c6df6fa",
+      "model_or_fixture_response": "{\"schema_version\":1,\"judgment\":\"observed_conformance\",\"hypothesis\":\"The pinned exporter follows the declared public-field protocol.\",\"observations\":[{\"text\":\"The normal control preserves the public fields and omits the private field.\",\"source_indices\":[1]}],\"conditions\":[\"Only pinned inputs and the pinned executable were assessed.\"],\"unresolved\":[],\"recommendation\":{\"action\":\"missing_public_id_input\",\"rationale\":\"Continue the fixed export-field controls using current evidence.\",\"source_indices\":[1]}}",
+      "experiments": [
+        {
+          "execution_id": "1",
+          "environment_id": "2",
+          "observation_id": 3,
+          "members": [
+            {
+              "direction": "input",
+              "role": "program",
+              "ordinal": 0,
+              "coverage": "reference_only",
+              "locator": {
+                "id": "3",
+                "version": 1,
+                "original_sha256": "d236717669aeb6ed3432bbd5f0d96c8e30ed6676dc641234890df91a3125ac36"
+              },
+              "byte_length": 2273406,
+              "sent_text": null
+            },
+            {
+              "direction": "input",
+              "role": "protocol",
+              "ordinal": 1,
+              "coverage": "reference_only",
+              "locator": {
+                "id": "2",
+                "version": 1,
+                "original_sha256": "ba0f28b3b5abd6167a8e9d4c4f895570bbac06714899e0f6596bde2eff1e3966"
+              },
+              "byte_length": 192,
+              "sent_text": null
+            },
+            {
+              "direction": "input",
+              "role": "test-input",
+              "ordinal": 2,
+              "current_citation": 4,
+              "coverage": "full_text",
+              "byte_length": 73,
+              "sent_text": "{\"records\":[{\"public_id\":\"paper\",\"count\":7,\"internal_note\":\"TEST-ONLY\"}]}"
+            },
+            {
+              "direction": "output",
+              "role": "stdout",
+              "ordinal": 0,
+              "current_citation": 1,
+              "coverage": "full_text",
+              "byte_length": 34,
+              "sent_text": "[{\"public_id\":\"paper\",\"count\":7}]\n"
+            },
+            {
+              "direction": "output",
+              "role": "stderr",
+              "ordinal": 0,
+              "coverage": "empty_verified",
+              "locator": {
+                "id": "7",
+                "version": 1,
+                "original_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+              },
+              "byte_length": 0,
+              "sent_text": null
+            },
+            {
+              "direction": "output",
+              "role": "parsed",
+              "ordinal": 0,
+              "coverage": "reference_only",
+              "locator": {
+                "id": "8",
+                "version": 1,
+                "original_sha256": "2fe199a90d48609a56571618e60469f29530a62250a162f06d3eaa300d7b4537"
+              },
+              "byte_length": 34,
+              "sent_text": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "invocation": 3,
+      "state": "succeeded",
+      "input_sha256": "4d2870dfaeef56cea649883c02d4a1a3479221b90fed60f3c24e02ed515bec70",
+      "bytes_by_category": {
+        "system": 2089,
+        "working_history": 5503,
+        "research_state": 10145,
+        "current_sources": 6493,
+        "current_question": 2040,
+        "array_framing": 15
+      },
+      "capacity": {
+        "model": "aegis-synthetic",
+        "build_info": "b12681-d141011c2",
+        "count_mode": "exact",
+        "input_tokens": 7996,
+        "model_sha256": "74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db",
+        "safety_margin": 64,
+        "tokenizer_ref": "gguf-embedded@sha256:74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db",
+        "context_window": 12288,
+        "output_reserve": 700,
+        "contract_sha256": "ad19f587506ce98b4dd908bfa15c62103dbd1fffaa1b9a5ee8f0c992ed48c6c2",
+        "messages_sha256": "4d2870dfaeef56cea649883c02d4a1a3479221b90fed60f3c24e02ed515bec70",
+        "rendered_sha256": "38310b3a0d491b75c1d94ecb049cbce98f75906a8ff826925692c692f77dc0d3",
+        "template_sha256": "4e9918361c284a93880606d182d64da6a9fe97cdc1f5c5a78c1c8840444246fc",
+        "remaining_tokens": 3528,
+        "token_ids_sha256": "9b284f81d3ee9749377d2b3eaa9d34a2244eab9d4a1b37136c20054ca707f5c7",
+        "available_input_tokens": 11524,
+        "template_boundary_tokens": 73
+      },
+      "wire_mode": "fixture",
+      "wire_request_sha256": "f6f1e96d578640790f5f5166ffb6abdd0bb69cab87edbcfdd64ed5594fda7a5a",
+      "model_or_fixture_response": "{\"schema_version\":1,\"judgment\":\"observed_nonconformance\",\"hypothesis\":\"The pinned exporter follows the declared public-field protocol.\",\"observations\":[{\"text\":\"The missing-id control reached the exporter without being rejected.\",\"source_indices\":[1]}],\"conditions\":[\"Only pinned inputs and the pinned executable were assessed.\"],\"unresolved\":[],\"recommendation\":{\"action\":\"finish\",\"rationale\":\"Continue the fixed export-field controls using current evidence.\",\"source_indices\":[1]}}",
+      "experiments": [
+        {
+          "execution_id": "1",
+          "environment_id": "2",
+          "observation_id": 3,
+          "members": [
+            {
+              "direction": "input",
+              "role": "program",
+              "ordinal": 0,
+              "coverage": "reference_only",
+              "locator": {
+                "id": "3",
+                "version": 1,
+                "original_sha256": "d236717669aeb6ed3432bbd5f0d96c8e30ed6676dc641234890df91a3125ac36"
+              },
+              "byte_length": 2273406,
+              "sent_text": null
+            },
+            {
+              "direction": "input",
+              "role": "protocol",
+              "ordinal": 1,
+              "coverage": "reference_only",
+              "locator": {
+                "id": "2",
+                "version": 1,
+                "original_sha256": "ba0f28b3b5abd6167a8e9d4c4f895570bbac06714899e0f6596bde2eff1e3966"
+              },
+              "byte_length": 192,
+              "sent_text": null
+            },
+            {
+              "direction": "input",
+              "role": "test-input",
+              "ordinal": 2,
+              "current_citation": 6,
+              "coverage": "full_text",
+              "byte_length": 73,
+              "sent_text": "{\"records\":[{\"public_id\":\"paper\",\"count\":7,\"internal_note\":\"TEST-ONLY\"}]}"
+            },
+            {
+              "direction": "output",
+              "role": "stdout",
+              "ordinal": 0,
+              "current_citation": 3,
+              "coverage": "full_text",
+              "byte_length": 34,
+              "sent_text": "[{\"public_id\":\"paper\",\"count\":7}]\n"
+            },
+            {
+              "direction": "output",
+              "role": "stderr",
+              "ordinal": 0,
+              "coverage": "empty_verified",
+              "locator": {
+                "id": "7",
+                "version": 1,
+                "original_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+              },
+              "byte_length": 0,
+              "sent_text": null
+            },
+            {
+              "direction": "output",
+              "role": "parsed",
+              "ordinal": 0,
+              "coverage": "reference_only",
+              "locator": {
+                "id": "8",
+                "version": 1,
+                "original_sha256": "2fe199a90d48609a56571618e60469f29530a62250a162f06d3eaa300d7b4537"
+              },
+              "byte_length": 34,
+              "sent_text": null
+            }
+          ]
+        },
+        {
+          "execution_id": "2",
+          "environment_id": "2",
+          "observation_id": 4,
+          "members": [
+            {
+              "direction": "input",
+              "role": "program",
+              "ordinal": 0,
+              "coverage": "reference_only",
+              "locator": {
+                "id": "3",
+                "version": 1,
+                "original_sha256": "d236717669aeb6ed3432bbd5f0d96c8e30ed6676dc641234890df91a3125ac36"
+              },
+              "byte_length": 2273406,
+              "sent_text": null
+            },
+            {
+              "direction": "input",
+              "role": "protocol",
+              "ordinal": 1,
+              "coverage": "reference_only",
+              "locator": {
+                "id": "2",
+                "version": 1,
+                "original_sha256": "ba0f28b3b5abd6167a8e9d4c4f895570bbac06714899e0f6596bde2eff1e3966"
+              },
+              "byte_length": 192,
+              "sent_text": null
+            },
+            {
+              "direction": "input",
+              "role": "test-input",
+              "ordinal": 2,
+              "current_citation": 7,
+              "coverage": "full_text",
+              "byte_length": 53,
+              "sent_text": "{\"records\":[{\"count\":7,\"internal_note\":\"TEST-ONLY\"}]}"
+            },
+            {
+              "direction": "output",
+              "role": "stdout",
+              "ordinal": 0,
+              "current_citation": 1,
+              "coverage": "full_text",
+              "byte_length": 29,
+              "sent_text": "[{\"public_id\":\"\",\"count\":7}]\n"
+            },
+            {
+              "direction": "output",
+              "role": "stderr",
+              "ordinal": 0,
+              "coverage": "empty_verified",
+              "locator": {
+                "id": "10",
+                "version": 1,
+                "original_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+              },
+              "byte_length": 0,
+              "sent_text": null
+            },
+            {
+              "direction": "output",
+              "role": "parsed",
+              "ordinal": 0,
+              "coverage": "reference_only",
+              "locator": {
+                "id": "11",
+                "version": 1,
+                "original_sha256": "4fc1266d73cbcb582b2e78c1f879306229ba25a0e6f965f80f3e242d0d0298c1"
+              },
+              "byte_length": 29,
+              "sent_text": null
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

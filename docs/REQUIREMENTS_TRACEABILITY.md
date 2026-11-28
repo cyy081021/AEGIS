@@ -150,3 +150,7 @@ C04/C08 增加同题 A/B1 的 300 次官方真实回执。完整资料 A 的 76/
 | C08/C09 | 原 Provider 账本保留真实模型回执，正式 API 提供新旧状态。 | 指定云配置的新 Profile 与 A04 工作台联合未验。 |
 
 A03 旧库和 B04 新状态完成独立 PostgreSQL／Blob 恢复，unknown 与实际回执一致。Core-C、Core-D、专业签收和延期长稳按原门槛维护。[B04 验收](VERIFICATION-B04.md)
+
+## C04 / C09 · A04 实验上下文
+
+固定导出任务与自制计数器共享显式 `experiment-evidence@1`。真实执行成员、原始输出、Observation 和续轮输入完成账本复算。实测模型状态使用失败，资料正文覆盖、引用身份与模型正确使用分别追踪。仍开放自动选材、跨会话 unknown 续接、运行内目标修订和独立人工签收。复用原权威执行与研究状态。见 [A04 实际验收](VERIFICATION-CONTEXT-A04.md)。

@@ -27,6 +27,38 @@ def projection(ledger, messages):
     return state, current
 
 
+def byte_groups(ledger):
+    raw = ledger["effective_messages_utf8"]
+    messages, count = ledger["effective_messages"], len(ledger["source_refs"])
+    groups = {}
+    for i, (msg, text) in enumerate(raw_values(raw, 1, "]")):
+        category = classify(i, len(messages), count, msg)
+        groups[category] = groups.get(category, 0) + size(text)
+    groups["array_framing"] = len(messages) + 1
+    assert sum(groups.values()) == size(raw)
+    return groups
+
+
+def compare_export(legacy, adapted):
+    old, new = (json.loads(p.read_bytes())["invocation_ledgers"][-1] for p in (legacy, adapted))
+    capacity_keys = ("count_mode", "model_sha256", "tokenizer_ref", "template_sha256",
+                     "context_window", "available_input_tokens", "output_reserve", "safety_margin")
+    assert all(old["capacity"][key] == new["capacity"][key] for key in capacity_keys)
+    assert old["capacity_status"] == "verified" and new["capacity_status"] == "budget_exceeded"
+    source_keys = ("kind", "id", "version", "role", "range", "original_sha256", "excerpt_sha256", "output")
+    ordered_pins = [[tuple(ref.get(key) for key in source_keys) for ref in row["source_refs"]] for row in (old, new)]
+    assert ordered_pins[0] == ordered_pins[1]
+    old_groups, new_groups = byte_groups(old), byte_groups(new)
+    return {
+        "same_ordered_current_source_pins": True,
+        "input_limit_tokens": old["capacity"]["available_input_tokens"],
+        "legacy_input_tokens": old["capacity"]["input_tokens"],
+        "new_input_tokens": new["capacity"]["input_tokens"],
+        "legacy_serialized_bytes": old_groups, "new_serialized_bytes": new_groups,
+        "new_minus_legacy_bytes": {key: new_groups[key] - old_groups[key] for key in new_groups},
+    }
+
+
 def check(path):
     p = json.loads(path.read_bytes())
     if "first_terminal" in p:
@@ -57,12 +89,7 @@ def check(path):
             assert sha(frame["request_utf8"]) == frame["request_sha256"]
             assert json.loads(frame["request_utf8"])["messages"] == messages
         state, sources = projection(ledger, messages)
-        groups = {}
-        for i, (msg, text) in enumerate(raw_values(raw, 1, "]")):
-            category = classify(i, len(messages), len(sources), msg)
-            groups[category] = groups.get(category, 0) + size(text)
-        groups["array_framing"] = len(messages) + 1
-        assert sum(groups.values()) == size(raw)
+        groups = byte_groups(ledger)
         experiments = []
         for projected in state["experiment_evidence"]["runs"]:
             execution = str(projected["execution_id"])
@@ -125,5 +152,9 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("archive", type=Path)
     parser.add_argument("output", type=Path)
+    parser.add_argument("--legacy", type=Path, help="compare a legacy 8K exporter run with a rejected A04 8K run")
     args = parser.parse_args()
-    args.output.write_text(json.dumps(check(args.archive), indent=2, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
+    result = check(args.archive)
+    if args.legacy:
+        result["capacity_pair"] = compare_export(args.legacy, args.archive)
+    args.output.write_text(json.dumps(result, indent=2, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")

@@ -29,9 +29,11 @@ A04 在 `research-working-state@1` 中加入可选的 `experiment-evidence@1`。
 
 ## 接入与兼容
 
-`internal/exportcheck` 是第一处适配。它通过既有回路绑定固定输入、stdout、stderr、已登记派生产物及 Observation。适配器按 Profile 指定正文需求，公共 Context 无导出字段或测试值字典。
+`internal/exportcheck` 承载两种固定适配。用现有研究请求字段 `"context_evidence":"experiment-evidence@1"` 显式启用。允许省略，省略时保持原 A03 视图和消息预算。未知版本在派发前拒绝。选项纳入原有计划的幂等身份。适配通过既有回路绑定固定输入、stdout、stderr、已登记派生产物及 Observation。适配器按 Profile 指定正文需求，公共 Context 无导出字段或测试值字典。
 
 第二个受控 Profile 采用 B04 的自制颜色计数器。实验适配只引用该轮实际记录的输入成员、结构记录、stdout 与 Observation。二进制程序保留原件定位。已转换的结构说明保留原始出处，只有真正送进有效消息的表示才记为正文已送达。
+
+旧路径的本地 8,192 窗口通过回归。显式启用实验投影超过该窗口时沿用容量拒绝。联合验收用单独配置的 12,288 窗口，未修改服务默认部署。采集到的非空 stderr 可以通过固定文本 pin 交付。当前两个集成夹具实际记录的 stderr 为空，非空 stderr 的真实执行送达仍待测。
 
 无数据库写入和迁移。未启用扩展的旧工作视图按原结构散列。程序重建派发前 Fence 时根据账本中的扩展版本选择重建方式。历史调用、提示词、容量记录和原始请求继续由既有账本解释。前端在既有 Inspector 的应用保留位置读取交付说明。
 
