@@ -46,6 +46,8 @@ func ResultContract(key string) (ContractPin, json.RawMessage, bool) {
 		src = documentReviewSchema
 	case ExportFieldCheck:
 		src = exportFieldCheckSchema
+	case CounterComparison:
+		src = counterComparisonSchema
 	case DocumentFeedback:
 		src, _ = json.Marshal(feedbackSchema(documentReviewSchema, 16, nil))
 	case ContextSelection:
@@ -114,7 +116,7 @@ func (p *localModel) PrepareContract(messages json.RawMessage, pin ContractPin, 
 		wire = feedbackSchema(documentReviewSchema, count, feedbackAllowed(messages))
 	} else if pin.Key == DocumentReview {
 		documentWireSchema(wire, count)
-	} else if pin.Key == ExportFieldCheck {
+	} else if IsFixedResearchResult(pin.Key) {
 		exportFieldWireSchema(wire, count)
 	} else if pin.Key != ContextSelection && pin.Key != ContextSelectionV2 {
 		props := wire["properties"].(map[string]any)
@@ -375,8 +377,8 @@ func validateContractResult(pin ContractPin, raw string, count int) (json.RawMes
 		}
 		return json.RawMessage(raw), nil
 	}
-	if pin.Key == ExportFieldCheck {
-		if !validExportFieldCheck(json.RawMessage(raw), count) {
+	if IsFixedResearchResult(pin.Key) {
+		if !validFixedResearchDraft(json.RawMessage(raw), count, pin.Key) {
 			return nil, errOutput
 		}
 		return json.RawMessage(raw), nil

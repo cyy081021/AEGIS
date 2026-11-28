@@ -71,12 +71,8 @@ func (s *Service) fence(ctx context.Context, r run) error {
 		return err
 	}
 	defer tx.Rollback()
-	current, err := s.Execution.ExportFence(ctx, tx, r.project, r.plan.Tool)
-	if err != nil {
+	if err := s.checkFixtureFences(ctx, tx, r); err != nil {
 		return err
-	}
-	if current != r.Fence {
-		return platform.ErrForbidden
 	}
 	epoch, err := agentcap.GrantEpoch(ctx, tx, r.project, agentcap.ModelInvokeKey)
 	if err != nil {
@@ -166,6 +162,9 @@ func roundMessage(r run) (string, error) {
 	if err != nil {
 		return "", err
 	}
+	if r.plan.Counter != nil {
+		return "Review only the study of the pinned synthetic color counter. Eligible fixed operations: inspect_structure examines the program format only; compare_reference and compare_boundary run their already pinned input artifacts. Use the actual observations to decide whether another controlled observation is informative. The task material defines the stopping conditions. Finish with a scoped result, or request_evidence and describe a concrete gap. An execution receipt does not attest conformance. Use exact schema fields and cite the current sources. State and constraints: " + string(data), nil
+	}
 	return "Evaluate only the pinned exporter field-handling controls. Use normal_input to inspect a normal public identifier and missing_public_id_input to inspect a missing identifier. " +
 		"You may finish with a bounded judgment when supported or request_evidence when the supplied observations are insufficient. " +
 		"Choose among the eligible cases based on the observations rather than a fixed order. A zero process exit is not a conformance judgment. " +
@@ -247,7 +246,7 @@ func (s *Service) readDecision(ctx context.Context, r *run) error {
 	if !isCurrent {
 		return s.transition(ctx, r, "blocked", "conversation_revision_changed")
 	}
-	draft, ok := agentruntime.DecodeExportDecision(raw, count)
+	draft, ok := agentruntime.DecodeFixedResearchDecision(raw, count, r.plan.resultProfile())
 	if !ok {
 		return s.transition(ctx, r, "blocked", "unreadable_recorded_draft")
 	}
@@ -256,7 +255,6 @@ func (s *Service) readDecision(ctx context.Context, r *run) error {
 	proposal.References, proposal.Unresolved = draft.References, draft.Unresolved
 	proposal.Conditions = draft.Conditions
 	r.ConversationRevision = revision
-	var testInput workflow.ArtifactBinding
 	switch draft.Action {
 	case "finish":
 		if len(r.Actions) == 0 || draft.Judgment == "pending" || draft.Judgment == "insufficient" {
@@ -265,11 +263,15 @@ func (s *Service) readDecision(ctx context.Context, r *run) error {
 		return s.transition(ctx, r, "finished", "bounded_model_stop")
 	case "request_evidence":
 		return s.transition(ctx, r, "needs_evidence", "model_requested_evidence")
-	case "normal_input":
-		testInput = r.plan.Normal
-	case "missing_public_id_input":
-		testInput = r.plan.Missing
-	default:
+	}
+	var selected *fixedControl
+	for _, control := range r.plan.controls() {
+		if control.name == draft.Action {
+			selected = &control
+			break
+		}
+	}
+	if selected == nil {
 		return s.transition(ctx, r, "blocked", "unregistered_action")
 	}
 	for _, action := range r.Actions {
@@ -282,10 +284,12 @@ func (s *Service) readDecision(ctx context.Context, r *run) error {
 	}
 	r.Actions = append(r.Actions, Action{
 		Ordinal: len(r.Actions) + 1, InvocationID: proposal.ID, Revision: r.revision,
-		Capability: r.plan.Tool, Version: "r1@1", Operation: "run_fixed_export_check",
+		Capability: selected.capability, Version: selected.version, Operation: selected.operation,
 		Control: draft.Action, Rationale: draft.Rationale, Hypothesis: draft.Hypothesis, References: draft.References,
 		Conditions: draft.Conditions,
-		Inputs:     []workflow.ArtifactBinding{r.plan.Program, r.plan.Protocol, testInput}, State: "admitted",
+		Inputs:     selected.inputs, State: "admitted",
+		Environment:  &ActionEnvironment{"linux/amd64", r.fixtureFence(selected.capability).Deployment, toolTimeout.Milliseconds()},
+		ExecutionKey: r.key("execution", len(r.Actions)+1), RetryPolicy: "new_run_only_no_unknown_replay", Admission: "accepted",
 	})
 	return s.transition(ctx, r, "pending_work", "")
 }
@@ -375,7 +379,7 @@ func (s *Service) admitExecution(ctx context.Context, r *run) error {
 		WHERE e.project_id=$1 AND e.actor=$2 AND e.request_key=$3`, r.project, r.actor, r.key("execution", a.Ordinal)).
 		Scan(&existing, &boundRun, &tool, &deployment)
 	if err == nil {
-		if boundRun != a.WorkflowRunID || tool != a.Capability || deployment != r.Fence.Deployment {
+		if boundRun != a.WorkflowRunID || tool != a.Capability || deployment != r.fixtureFence(a.Capability).Deployment {
 			return s.transition(ctx, r, "blocked", "execution_receipt_mismatch")
 		}
 		a.ExecutionID, a.State = existing, "executing"
@@ -387,9 +391,10 @@ func (s *Service) admitExecution(ctx context.Context, r *run) error {
 	if time.Until(r.deadline) < toolTimeout {
 		return s.transition(ctx, r, "budget_exhausted", "tool_deadline")
 	}
+	fence := r.fixtureFence(a.Capability)
 	id, err := s.Execution.StartFixture(ctx, r.project, execution.FixtureRequest{
 		Run: platform.DecimalID(a.WorkflowRunID), Tool: a.Capability, Key: r.key("execution", a.Ordinal),
-		Timeout: int(toolTimeout.Milliseconds()), Expected: &r.Fence,
+		Timeout: int(toolTimeout.Milliseconds()), Expected: &fence,
 		Scope: &execution.FixtureScope{Check: r.id, Revision: r.revision, Goal: r.plan.GoalID, GoalVersion: r.plan.GoalVersion,
 			Conversation: r.ConversationID, ConversationRevision: r.ConversationRevision, ModelEpoch: r.ModelEpoch,
 			CapabilityEpoch: r.CapabilityEpoch, ModelCapability: r.ModelCapability},
@@ -412,12 +417,12 @@ func (s *Service) readExecution(ctx context.Context, r *run) error {
 	case "running", "cancel_requested":
 		return nil
 	case "interrupted":
-		a.State = state
+		a.State, a.Failure = state, "execution_interrupted"
 		return s.transition(ctx, r, "unknown", "execution_interrupted")
 	case "succeeded":
 		return s.observe(ctx, r)
 	default:
-		a.State = state
+		a.State, a.Failure = state, "execution_"+state
 		return s.transition(ctx, r, "blocked", "execution_"+state)
 	}
 }
@@ -428,15 +433,14 @@ func (s *Service) observe(ctx context.Context, r *run) error {
 		return err
 	}
 	defer tx.Rollback()
-	current, err := s.Execution.ExportFence(ctx, tx, r.project, r.plan.Tool)
-	if err != nil || current != r.Fence {
-		if err != nil && !errors.Is(err, platform.ErrForbidden) {
+	if err := s.checkFixtureFences(ctx, tx, *r); err != nil {
+		if !errors.Is(err, platform.ErrForbidden) {
 			return err
 		}
 		return s.saveAndCommit(ctx, tx, r, "blocked", "execution_grant_changed")
 	}
 	a := &r.Actions[len(r.Actions)-1]
-	obs, err := research.RecordExportObservationTx(ctx, tx, r.project, a.ExecutionID)
+	obs, err := research.RecordFixedExecutionObservationTx(ctx, tx, r.project, a.ExecutionID, a.Capability)
 	if err != nil {
 		_ = tx.Rollback()
 		return s.admissionError(ctx, r, err, "execution_observation_rejected")
@@ -477,7 +481,9 @@ func (s *Service) observe(ctx context.Context, r *run) error {
 		if err != nil {
 			return err
 		}
-		pins = append(pins, input)
+		if input != nil {
+			pins = append(pins, *input)
+		}
 	}
 	snap, err := contextmanager.FreezeV2(ctx, tx, r.project, contextmanager.PinRequestV2{ContractVersion: 2, Sources: pins}, s.Conversation.Blobs)
 	if err != nil {

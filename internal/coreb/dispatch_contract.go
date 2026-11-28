@@ -90,7 +90,7 @@ func (s Store) preflight(ctx context.Context, tx *sql.Tx, p pending, input []byt
 			d.selectionJSONObject = true
 		}
 	}
-	if agentruntime.IsContextSelection(registered.Key) || registered.Key == agentruntime.ExportFieldCheck {
+	if agentruntime.IsContextSelection(registered.Key) || agentruntime.IsFixedResearchResult(registered.Key) {
 		var messages []agentruntime.Message
 		if json.Unmarshal(input, &messages) != nil {
 			return d, "input_changed", nil

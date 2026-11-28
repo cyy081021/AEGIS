@@ -22,9 +22,10 @@ def check(actual, expected):
         raise AssertionError((actual, expected))
 
 
-def environment(tmp, dsn):
-    binary = tmp / "aegis"
-    run(["go", "build", "-o", binary, "./cmd/aegis"], cwd=ROOT)
+def environment(tmp, dsn, binary=None):
+    if binary is None:
+        binary = tmp / "aegis"
+        run(["go", "build", "-o", binary, "./cmd/aegis"], cwd=ROOT)
     tokens = {a: secrets.token_urlsafe(32) for a in ("owner","editor","viewer","outside")}
     identities = tmp / "actors.json"
     identities.write_text(json.dumps({k:hashlib.sha256(v.encode()).hexdigest() for k,v in tokens.items()}))

@@ -147,7 +147,7 @@ func (s Store) prepareTurn(ctx context.Context, tx *sql.Tx, p, conv, seq int64, 
 	}
 	// The exporter profile uses turn-local citations. Keep the raw C.2 summary,
 	// cross-conversation import, and legacy/other profile paths as pinned.
-	if m.Contracts != nil && m.Contracts.Result.Key == agentruntime.ExportFieldCheck && h.local == nil && h.imported == nil {
+	if m.Contracts != nil && agentruntime.IsFixedResearchResult(m.Contracts.Result.Key) && h.local == nil && h.imported == nil {
 		h.projectWorking = exporterTaskAndDraftAliases
 	}
 	if b.ResearchState != nil {

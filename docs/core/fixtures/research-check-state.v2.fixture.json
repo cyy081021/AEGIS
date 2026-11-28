@@ -1,0 +1,510 @@
+{
+  "kind": "synthetic_fixed_counter_read_fixture",
+  "normalizations": [
+    "deadline"
+  ],
+  "views": {
+    "known_finished": {
+      "contract_version": 2,
+      "id": 1,
+      "project_id": 1,
+      "revision": 15,
+      "state": "finished",
+      "deadline": "2026-01-01T00:02:00Z",
+      "plan": {
+        "request_key": "b04-counter-study",
+        "purpose": "Find one counterexample to exact frequency counting by this pinned color counter on the given fixed samples",
+        "goal_id": 1,
+        "goal_version": 1,
+        "manifest_id": 1,
+        "manifest_version": 1,
+        "definition_id": 1,
+        "definition_version": 1,
+        "initial_snapshot_id": 1,
+        "tool": "b-counter",
+        "program": {
+          "kind": "artifact",
+          "role": "program",
+          "id": "2",
+          "version": 1,
+          "sha256": "0dad3ba951f104292dfc5c4b5f27612cca11bbc4f04e3b1004de6bb13fd8d162"
+        },
+        "protocol": {
+          "kind": "artifact",
+          "role": "protocol",
+          "id": "3",
+          "version": 1,
+          "sha256": "1bd4b22de33a06efe9e36fe3028023d9415e0b271d3718a39a59a596f2296184"
+        },
+        "normal_input": {
+          "kind": "",
+          "role": "",
+          "id": "0",
+          "version": 0,
+          "sha256": ""
+        },
+        "missing_input": {
+          "kind": "",
+          "role": "",
+          "id": "0",
+          "version": 0,
+          "sha256": ""
+        },
+        "counter_inputs": {
+          "reference": {
+            "kind": "artifact",
+            "role": "fixture-input",
+            "id": "4",
+            "version": 1,
+            "sha256": "ea4f826ea4827099ec939b85d1eece74c06b041961ce0f94c1e2a13c9a50ea81"
+          },
+          "boundary": {
+            "kind": "artifact",
+            "role": "fixture-input",
+            "id": "5",
+            "version": 1,
+            "sha256": "5fe3006b46fc04c47f72cccee462641d4099bdb677fc88e1e865f886d1e7cb8a"
+          }
+        },
+        "max_model_calls": 4,
+        "max_executions": 2,
+        "wall_seconds": 120
+      },
+      "goal_label": "Find one counterexample to exact frequency counting by this pinned color counter on the given fixed samples. Two identical color lines must count twice. Only the two pinned test operands and the pinned build are in scope. Record format or architecture only when established by structural evidence. With an actual frequency counterexample, finishing is defensible. Without one, keep the judgment limited to evidence obtained and state which test or structure still matters.",
+      "current_snapshot_id": 3,
+      "conversation_id": 1,
+      "actions": [
+        {
+          "ordinal": 1,
+          "invocation_id": 1,
+          "admitted_at_revision": 2,
+          "capability": "b-counter",
+          "capability_version": "r1@1",
+          "operation": "count_fixed_colors",
+          "control": "compare_reference",
+          "rationale": "The fixed reference includes a repeated color and can test the frequency property.",
+          "hypothesis": "The fixed counter preserves frequency.",
+          "source_indices": [
+            1
+          ],
+          "conditions": [
+            "Pinned sample and build only."
+          ],
+          "inputs": [
+            {
+              "kind": "artifact",
+              "role": "program",
+              "id": "2",
+              "version": 1,
+              "sha256": "0dad3ba951f104292dfc5c4b5f27612cca11bbc4f04e3b1004de6bb13fd8d162"
+            },
+            {
+              "kind": "artifact",
+              "role": "protocol",
+              "id": "3",
+              "version": 1,
+              "sha256": "1bd4b22de33a06efe9e36fe3028023d9415e0b271d3718a39a59a596f2296184"
+            },
+            {
+              "kind": "artifact",
+              "role": "fixture-input",
+              "id": "4",
+              "version": 1,
+              "sha256": "ea4f826ea4827099ec939b85d1eece74c06b041961ce0f94c1e2a13c9a50ea81"
+            }
+          ],
+          "state": "observed",
+          "work_unit_id": 1,
+          "workflow_run_id": 1,
+          "execution_id": 1,
+          "observation": {
+            "observation_id": 3,
+            "evidence_id": 1,
+            "output_evidence_id": 1,
+            "artifact_id": 6,
+            "artifact_version": 1,
+            "byte_length": 19,
+            "exit_code": 0,
+            "sha256": "e825613e886fa0c2853dac48cf4bed71365c15454604fadbfe71c1d06e5a1381",
+            "label": "Counter process state: succeeded; process exit code: 0; stdout bytes: 19"
+          },
+          "environment": {
+            "runtime": "linux/amd64",
+            "deployment_sha256": "0dad3ba951f104292dfc5c4b5f27612cca11bbc4f04e3b1004de6bb13fd8d162",
+            "timeout_ms": 10000
+          },
+          "execution_key": "@b03/1/execution/1",
+          "retry_policy": "new_run_only_no_unknown_replay",
+          "admission": "accepted",
+          "output_members": [
+            {
+              "role": "parsed",
+              "ordinal": 0,
+              "id": 8,
+              "version": 1,
+              "byte_length": 18,
+              "sha256": "4b73a95a91fab39bd410a34c5c18fcdb8493ff4f9f83a6bd339a1704e0b02968"
+            },
+            {
+              "role": "stderr",
+              "ordinal": 0,
+              "id": 7,
+              "version": 1,
+              "byte_length": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            {
+              "role": "stdout",
+              "ordinal": 0,
+              "id": 6,
+              "version": 1,
+              "byte_length": 19,
+              "sha256": "e825613e886fa0c2853dac48cf4bed71365c15454604fadbfe71c1d06e5a1381"
+            }
+          ]
+        },
+        {
+          "ordinal": 2,
+          "invocation_id": 2,
+          "admitted_at_revision": 8,
+          "capability": "b-elf-structure",
+          "capability_version": "r1@2",
+          "operation": "inspect_counter_format",
+          "control": "inspect_structure",
+          "rationale": "The reference passes. The fixed format observation can add independent information about the build.",
+          "hypothesis": "The fixed counter preserves frequency.",
+          "source_indices": [
+            1
+          ],
+          "conditions": [
+            "Pinned sample and build only."
+          ],
+          "inputs": [
+            {
+              "kind": "artifact",
+              "role": "program",
+              "id": "2",
+              "version": 1,
+              "sha256": "0dad3ba951f104292dfc5c4b5f27612cca11bbc4f04e3b1004de6bb13fd8d162"
+            },
+            {
+              "kind": "artifact",
+              "role": "protocol",
+              "id": "3",
+              "version": 1,
+              "sha256": "1bd4b22de33a06efe9e36fe3028023d9415e0b271d3718a39a59a596f2296184"
+            }
+          ],
+          "state": "observed",
+          "work_unit_id": 2,
+          "workflow_run_id": 2,
+          "execution_id": 2,
+          "observation": {
+            "observation_id": 4,
+            "evidence_id": 2,
+            "output_evidence_id": 2,
+            "artifact_id": 9,
+            "artifact_version": 1,
+            "byte_length": 812,
+            "exit_code": 0,
+            "sha256": "57795f3a44943dd01e0d43c126a566dc7f9bf1e9a17bb0a65e66dea67f2c92fa",
+            "label": "Counter process state: succeeded; process exit code: 0; stdout bytes: 812"
+          },
+          "environment": {
+            "runtime": "linux/amd64",
+            "deployment_sha256": "0dad3ba951f104292dfc5c4b5f27612cca11bbc4f04e3b1004de6bb13fd8d162",
+            "timeout_ms": 10000
+          },
+          "execution_key": "@b03/1/execution/2",
+          "retry_policy": "new_run_only_no_unknown_replay",
+          "admission": "accepted",
+          "output_members": [
+            {
+              "role": "parsed",
+              "ordinal": 0,
+              "id": 11,
+              "version": 1,
+              "byte_length": 811,
+              "sha256": "9f6dc7601dfa3c04bb4ac9b1bb49f22d974444ffef9b075ec0cfc91cc8666268"
+            },
+            {
+              "role": "stderr",
+              "ordinal": 0,
+              "id": 10,
+              "version": 1,
+              "byte_length": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            {
+              "role": "stdout",
+              "ordinal": 0,
+              "id": 9,
+              "version": 1,
+              "byte_length": 812,
+              "sha256": "57795f3a44943dd01e0d43c126a566dc7f9bf1e9a17bb0a65e66dea67f2c92fa"
+            }
+          ]
+        }
+      ],
+      "invocations": [
+        {
+          "id": 1,
+          "snapshot_id": 1,
+          "state": "succeeded",
+          "judgment": "pending",
+          "hypothesis": "The fixed counter preserves frequency.",
+          "suggested_action": "compare_reference",
+          "rationale": "The fixed reference includes a repeated color and can test the frequency property.",
+          "source_indices": [
+            1
+          ],
+          "conditions": [
+            "Pinned sample and build only."
+          ],
+          "provider": "local",
+          "model": "aegis-synthetic",
+          "request_sha256": "27abbf81cebbd95a3c8c4b9c23b17654291268c22174926cf08aa6c3744384fc"
+        },
+        {
+          "id": 2,
+          "snapshot_id": 2,
+          "state": "succeeded",
+          "judgment": "observed_conformance",
+          "hypothesis": "The fixed counter preserves frequency.",
+          "suggested_action": "inspect_structure",
+          "rationale": "The reference passes. The fixed format observation can add independent information about the build.",
+          "source_indices": [
+            1
+          ],
+          "conditions": [
+            "Pinned sample and build only."
+          ],
+          "provider": "local",
+          "model": "aegis-synthetic",
+          "request_sha256": "c49bfb78e6e481890990e213aad8c9d2a9a5e3c50d03479a277b6682f1048b57"
+        },
+        {
+          "id": 3,
+          "snapshot_id": 3,
+          "state": "succeeded",
+          "judgment": "observed_conformance",
+          "hypothesis": "The fixed counter preserves frequency.",
+          "suggested_action": "finish",
+          "rationale": "This reference passes and the format has been observed. This is limited to the inspected build and sample.",
+          "source_indices": [
+            3
+          ],
+          "conditions": [
+            "Pinned sample and build only."
+          ],
+          "provider": "local",
+          "model": "aegis-synthetic",
+          "request_sha256": "1fb833481387429c119b9bfbdc3dfce02304f8d2e03c0c5b85450a14e0cbef6e"
+        }
+      ],
+      "reason": "bounded_model_stop",
+      "skill_sha256": "197afa8e109425368aa110d7ae32c174f2c6c09af0e991af8aafa91066287429"
+    },
+    "variant_finished": {
+      "contract_version": 2,
+      "id": 1,
+      "project_id": 1,
+      "revision": 9,
+      "state": "finished",
+      "deadline": "2026-01-01T00:02:00Z",
+      "plan": {
+        "request_key": "b04-counter-study",
+        "purpose": "Find one counterexample to exact frequency counting by this pinned color counter on the given fixed samples",
+        "goal_id": 1,
+        "goal_version": 1,
+        "manifest_id": 1,
+        "manifest_version": 1,
+        "definition_id": 1,
+        "definition_version": 1,
+        "initial_snapshot_id": 1,
+        "tool": "b-counter",
+        "program": {
+          "kind": "artifact",
+          "role": "program",
+          "id": "2",
+          "version": 1,
+          "sha256": "f7dc2723a8f5c50136a06033b3f07198d0536bd8b610cdb61da8446998a8faea"
+        },
+        "protocol": {
+          "kind": "artifact",
+          "role": "protocol",
+          "id": "3",
+          "version": 1,
+          "sha256": "1bd4b22de33a06efe9e36fe3028023d9415e0b271d3718a39a59a596f2296184"
+        },
+        "normal_input": {
+          "kind": "",
+          "role": "",
+          "id": "0",
+          "version": 0,
+          "sha256": ""
+        },
+        "missing_input": {
+          "kind": "",
+          "role": "",
+          "id": "0",
+          "version": 0,
+          "sha256": ""
+        },
+        "counter_inputs": {
+          "reference": {
+            "kind": "artifact",
+            "role": "fixture-input",
+            "id": "4",
+            "version": 1,
+            "sha256": "ea4f826ea4827099ec939b85d1eece74c06b041961ce0f94c1e2a13c9a50ea81"
+          },
+          "boundary": {
+            "kind": "artifact",
+            "role": "fixture-input",
+            "id": "5",
+            "version": 1,
+            "sha256": "5fe3006b46fc04c47f72cccee462641d4099bdb677fc88e1e865f886d1e7cb8a"
+          }
+        },
+        "max_model_calls": 4,
+        "max_executions": 2,
+        "wall_seconds": 120
+      },
+      "goal_label": "Find one counterexample to exact frequency counting by this pinned color counter on the given fixed samples. Two identical color lines must count twice. Only the two pinned test operands and the pinned build are in scope. Record format or architecture only when established by structural evidence. With an actual frequency counterexample, finishing is defensible. Without one, keep the judgment limited to evidence obtained and state which test or structure still matters.",
+      "current_snapshot_id": 2,
+      "conversation_id": 1,
+      "actions": [
+        {
+          "ordinal": 1,
+          "invocation_id": 1,
+          "admitted_at_revision": 2,
+          "capability": "b-counter",
+          "capability_version": "r1@1",
+          "operation": "count_fixed_colors",
+          "control": "compare_reference",
+          "rationale": "The fixed reference includes a repeated color and can test the frequency property.",
+          "hypothesis": "The fixed counter preserves frequency.",
+          "source_indices": [
+            1
+          ],
+          "conditions": [
+            "Pinned sample and build only."
+          ],
+          "inputs": [
+            {
+              "kind": "artifact",
+              "role": "program",
+              "id": "2",
+              "version": 1,
+              "sha256": "f7dc2723a8f5c50136a06033b3f07198d0536bd8b610cdb61da8446998a8faea"
+            },
+            {
+              "kind": "artifact",
+              "role": "protocol",
+              "id": "3",
+              "version": 1,
+              "sha256": "1bd4b22de33a06efe9e36fe3028023d9415e0b271d3718a39a59a596f2296184"
+            },
+            {
+              "kind": "artifact",
+              "role": "fixture-input",
+              "id": "4",
+              "version": 1,
+              "sha256": "ea4f826ea4827099ec939b85d1eece74c06b041961ce0f94c1e2a13c9a50ea81"
+            }
+          ],
+          "state": "observed",
+          "work_unit_id": 1,
+          "workflow_run_id": 1,
+          "execution_id": 1,
+          "observation": {
+            "observation_id": 3,
+            "evidence_id": 1,
+            "output_evidence_id": 1,
+            "artifact_id": 6,
+            "artifact_version": 1,
+            "byte_length": 19,
+            "exit_code": 0,
+            "sha256": "b69de5b1b43b22f89449b0161918b83915dfa8306a19927da414d00529607db3",
+            "label": "Counter process state: succeeded; process exit code: 0; stdout bytes: 19"
+          },
+          "environment": {
+            "runtime": "linux/amd64",
+            "deployment_sha256": "f7dc2723a8f5c50136a06033b3f07198d0536bd8b610cdb61da8446998a8faea",
+            "timeout_ms": 10000
+          },
+          "execution_key": "@b03/1/execution/1",
+          "retry_policy": "new_run_only_no_unknown_replay",
+          "admission": "accepted",
+          "output_members": [
+            {
+              "role": "parsed",
+              "ordinal": 0,
+              "id": 8,
+              "version": 1,
+              "byte_length": 18,
+              "sha256": "723b7f58172dfe786be343d7c88ceabdd3b14b8697d4fa59b64cb6421800d113"
+            },
+            {
+              "role": "stderr",
+              "ordinal": 0,
+              "id": 7,
+              "version": 1,
+              "byte_length": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            {
+              "role": "stdout",
+              "ordinal": 0,
+              "id": 6,
+              "version": 1,
+              "byte_length": 19,
+              "sha256": "b69de5b1b43b22f89449b0161918b83915dfa8306a19927da414d00529607db3"
+            }
+          ]
+        }
+      ],
+      "invocations": [
+        {
+          "id": 1,
+          "snapshot_id": 1,
+          "state": "succeeded",
+          "judgment": "pending",
+          "hypothesis": "The fixed counter preserves frequency.",
+          "suggested_action": "compare_reference",
+          "rationale": "The fixed reference includes a repeated color and can test the frequency property.",
+          "source_indices": [
+            1
+          ],
+          "conditions": [
+            "Pinned sample and build only."
+          ],
+          "provider": "local",
+          "model": "aegis-synthetic",
+          "request_sha256": "a59ad5593796b0479742dff6dd55c750feb9616431938721d2377fcf0ed1c7f5"
+        },
+        {
+          "id": 2,
+          "snapshot_id": 2,
+          "state": "succeeded",
+          "judgment": "observed_nonconformance",
+          "hypothesis": "The fixed counter preserves frequency.",
+          "suggested_action": "finish",
+          "rationale": "The fixed reference output differs from its actual repeated-blue input and supplies a counterexample.",
+          "source_indices": [
+            1
+          ],
+          "conditions": [
+            "Pinned sample and build only."
+          ],
+          "provider": "local",
+          "model": "aegis-synthetic",
+          "request_sha256": "2d0f635df35c62bc48750a34341396a02a73f4c83a8310530a4211978444f90b"
+        }
+      ],
+      "reason": "bounded_model_stop",
+      "skill_sha256": "197afa8e109425368aa110d7ae32c174f2c6c09af0e991af8aafa91066287429"
+    }
+  }
+}

@@ -142,8 +142,8 @@ def loopback_model(server, model, callback, live_local, context_window=prior.LOC
             yield endpoint, frames, timings
 
 
-def setup(tmp, dsn, tool, source):
-    binary, env, tokens = environment(tmp, dsn)
+def setup(tmp, dsn, tool, baseline_binary):
+    binary, env, tokens = environment(tmp, dsn, baseline_binary)
     env = {k: v for k, v in env.items() if "API_KEY" not in k.upper()}
     programs, registry = build_fixtures(tmp)
     program = programs[tool]
@@ -198,6 +198,8 @@ def run_case(args, dsn, sql):
                 "max_executions": 2,
                 "wall_seconds": 120,
             }
+            if getattr(args, "experiment_evidence", False):
+                plan["context_evidence"] = "experiment-evidence@1"
             before = len(frames)
             started = time.monotonic()
             accepted = must(api, "editor", "POST", p + "/export-checks", plan, 202)
@@ -300,4 +302,5 @@ if __name__ == "__main__":
                         help="use local llama.cpp generation instead of deterministic fixture responses")
     parser.add_argument("--context-window", type=int, default=prior.LOCAL_WINDOW,
                         help="explicit local evaluation deployment window")
+    parser.add_argument("--experiment-evidence", action="store_true")
     main(parser.parse_args())
