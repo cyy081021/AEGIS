@@ -485,6 +485,21 @@ func (s *Service) observe(ctx context.Context, r *run) error {
 			pins = append(pins, *input)
 		}
 	}
+	if r.plan.ContextStderr {
+		for _, action := range r.Actions {
+			if action.Observation == nil {
+				continue
+			}
+			stderr, err := observedStderrPin(ctx, tx, r.project, action, s.Conversation.Blobs)
+			if err != nil {
+				_ = tx.Rollback()
+				return s.admissionError(ctx, r, err, "stderr_context_rejected")
+			}
+			if stderr != nil {
+				pins = append(pins, *stderr)
+			}
+		}
+	}
 	snap, err := contextmanager.FreezeV2(ctx, tx, r.project, contextmanager.PinRequestV2{ContractVersion: 2, Sources: pins}, s.Conversation.Blobs)
 	if err != nil {
 		_ = tx.Rollback()
