@@ -1,0 +1,22 @@
+=== RUN   TestCompactSealedResearchContext
+=== RUN   TestCompactSealedResearchContext/export-capacity-8192
+=== RUN   TestCompactSealedResearchContext/export-native-final
+=== RUN   TestCompactSealedResearchContext/counter-formal
+=== RUN   TestCompactSealedResearchContext/counter-followup
+=== RUN   TestCompactSealedResearchContext/counter-followup-variant
+--- PASS: TestCompactSealedResearchContext (0.10s)
+    --- PASS: TestCompactSealedResearchContext/export-capacity-8192 (0.02s)
+    --- PASS: TestCompactSealedResearchContext/export-native-final (0.01s)
+    --- PASS: TestCompactSealedResearchContext/counter-formal (0.03s)
+    --- PASS: TestCompactSealedResearchContext/counter-followup (0.02s)
+    --- PASS: TestCompactSealedResearchContext/counter-followup-variant (0.02s)
+=== RUN   TestCompactAcceptanceQuotesOnlyTheExactCurrentSource
+--- PASS: TestCompactAcceptanceQuotesOnlyTheExactCurrentSource (0.00s)
+=== RUN   TestCompactPresentationKeepsExperimentCoverageAndIdentity
+--- PASS: TestCompactPresentationKeepsExperimentCoverageAndIdentity (0.00s)
+PASS
+ok  	github.com/cyy081021/AEGIS/internal/contextmanager	0.108s
+=== RUN   TestCompactStateFenceKeepsRecordedPresentation
+--- PASS: TestCompactStateFenceKeepsRecordedPresentation (0.00s)
+PASS
+ok  	github.com/cyy081021/AEGIS/internal/coreb	0.014s
