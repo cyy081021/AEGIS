@@ -12,6 +12,7 @@ import (
 	"os"
 	"os/signal"
 	"strconv"
+	"strings"
 	"syscall"
 	"time"
 
@@ -197,7 +198,8 @@ func run() error {
 		return err
 	}
 	defer archive.Close()
-	options := server.Deployment{AutomaticJobs: workers > 0, LocalModel: providers["local"] != nil, LocalVerifier: runner != nil, CloudProviders: agentruntime.CloudStatuses(providers)}
+	options := server.Deployment{AutomaticJobs: workers > 0, LocalModel: providers["local"] != nil, LocalVerifier: runner != nil, CloudProviders: agentruntime.CloudStatuses(providers),
+		SkillTrustAdmins: strings.Fields(os.Getenv("AEGIS_SKILL_TRUST_ADMINS"))}
 	coreWorkflow := workflow.NewCore(db, blobs)
 	var reconcile []func(context.Context) error
 	if os.Getenv("AEGIS_EXPORT_CHECK") == "1" {

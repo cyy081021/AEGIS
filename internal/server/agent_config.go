@@ -10,6 +10,7 @@ import (
 	"strings"
 
 	"github.com/cyy081021/AEGIS/internal/agentconfig"
+	"github.com/cyy081021/AEGIS/internal/componentgraph"
 	"github.com/cyy081021/AEGIS/internal/platform"
 )
 
@@ -23,8 +24,9 @@ func registerAgentConfigs(add routeAdder, db *sql.DB) {
 			return nil, platform.ErrInvalid
 		}
 		var v struct {
-			Revision int64           `json:"revision"`
-			Value    json.RawMessage `json:"value"`
+			Revision int64                     `json:"revision"`
+			Value    json.RawMessage           `json:"value"`
+			Rules    agentconfig.AssemblyRules `json:"assembly_rules"`
 		}
 		if err := decode(r, &v); err != nil {
 			return nil, err
@@ -52,6 +54,14 @@ func registerAgentConfigs(add routeAdder, db *sql.DB) {
 			return nil, err
 		}
 		next := current + 1
+		ref := componentgraph.Ref{Identity: componentgraph.Identity{Kind: kind, Key: key}, Version: next}
+		if err = v.Rules.Validate(ref); err != nil {
+			return nil, err
+		}
+		rules, err := json.Marshal(v.Rules)
+		if err != nil {
+			return nil, err
+		}
 		actor := platform.Actor(r.Context())
 		if current == 0 {
 			if _, err = tx.ExecContext(r.Context(), `INSERT INTO agent_config_components(project_id,kind,component_key,current_version,created_by) VALUES($1,$2,$3,$4,$5)`, p, kind, key, next, actor); err != nil {
@@ -60,7 +70,7 @@ func registerAgentConfigs(add routeAdder, db *sql.DB) {
 		} else if _, err = tx.ExecContext(r.Context(), `UPDATE agent_config_components SET current_version=$4 WHERE project_id=$1 AND kind=$2 AND component_key=$3`, p, kind, key, next); err != nil {
 			return nil, err
 		}
-		if _, err = tx.ExecContext(r.Context(), `INSERT INTO agent_config_component_versions(project_id,kind,component_key,version,value,created_by) VALUES($1,$2,$3,$4,$5,$6)`, p, kind, key, next, v.Value, actor); err != nil {
+		if _, err = tx.ExecContext(r.Context(), `INSERT INTO agent_config_component_versions(project_id,kind,component_key,version,value,created_by,assembly_rules) VALUES($1,$2,$3,$4,$5,$6,$7)`, p, kind, key, next, v.Value, actor, rules); err != nil {
 			return nil, err
 		}
 		if err = platform.Audit(r.Context(), tx, p, "agent_config.component", p); err != nil {
@@ -82,19 +92,24 @@ func registerAgentConfigs(add routeAdder, db *sql.DB) {
 			return nil, err
 		}
 		v := queryInt(r, "version", 0)
-		query := `SELECT version,value,created_by,created_at FROM agent_config_component_versions WHERE project_id=$1 AND kind=$2 AND component_key=$3 AND ($4=0 OR version=$4)`
+		query := `SELECT version,value,created_by,created_at,assembly_rules FROM agent_config_component_versions WHERE project_id=$1 AND kind=$2 AND component_key=$3 AND ($4=0 OR version=$4)`
 		var version int64
 		var value json.RawMessage
+		var rules json.RawMessage
 		var actor string
 		var at any
-		err = tx.QueryRowContext(r.Context(), query, p, r.PathValue("kind"), r.PathValue("key"), v).Scan(&version, &value, &actor, &at)
+		err = tx.QueryRowContext(r.Context(), query, p, r.PathValue("kind"), r.PathValue("key"), v).Scan(&version, &value, &actor, &at, &rules)
 		if err != nil {
 			return nil, platform.ErrInvalid
 		}
 		if err = tx.Commit(); err != nil {
 			return nil, err
 		}
-		return map[string]any{"kind": r.PathValue("kind"), "key": r.PathValue("key"), "version": version, "value": value, "created_by": actor, "created_at": at}, nil
+		out := map[string]any{"kind": r.PathValue("kind"), "key": r.PathValue("key"), "version": version, "value": value, "created_by": actor, "created_at": at}
+		if string(rules) != "{}" {
+			out["assembly_rules"] = rules
+		}
+		return out, nil
 	})
 	add("GET "+root, 200, func(r *http.Request) (any, error) {
 		tx, err := db.BeginTx(r.Context(), nil)

@@ -40,6 +40,12 @@ func registerCoreB(add routeAdder, store coreb.Store) {
 		}
 		return store.ReadManifest(r.Context(), pathID(r, "project"), id)
 	})
+	add("GET "+root+"/agent-manifests/{manifest}/assembly", 200, func(r *http.Request) (any, error) {
+		if pathID(r, "manifest") <= 0 {
+			return nil, platform.ErrInvalid
+		}
+		return store.InspectManifestAssembly(r.Context(), pathID(r, "project"), pathID(r, "manifest"))
+	})
 	add("POST "+root+"/conversations", 201, func(r *http.Request) (any, error) {
 		var q coreb.CreateRequest
 		if e := decode(r, &q); e != nil {

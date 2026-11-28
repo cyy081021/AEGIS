@@ -108,7 +108,7 @@ def exercise(tmp,dsn,sql):
         check([must(api,"viewer","GET",x) for x in paths],old_reads)
     run([new,"migrate"],env=env)
     run([new,"migrate"],env=env)
-    check(sql("SELECT version FROM aegis_version"),"9")
+    check(sql("SELECT version FROM aegis_version"),"10")
     check(history(sql),before)
     root=tmp/"source-blobs";root.mkdir(mode=0o700)
     env["AEGIS_BLOB_DIR"]=str(root)

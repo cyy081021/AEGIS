@@ -87,7 +87,7 @@ def exercise(tmp, dsn, sql):
     run([pg / "psql", "-XAt", "-v", "ON_ERROR_STOP=1", dsn, "-c", "DROP TABLE collision"])
     run([new, "migrate"], env=env)
     run([new, "init"], env=env)
-    check(sql("SELECT version FROM aegis_version"), "9")
+    check(sql("SELECT version FROM aegis_version"), "10")
     check(snapshot(sql), before)
     revisions = json.loads(sql("SELECT json_agg(json_build_object('id',id,'revision',revision) ORDER BY id) FROM jobs"))
     check(revisions, [{"id": int(blocked), "revision": 1}, {"id": int(queued), "revision": 0}])

@@ -66,7 +66,7 @@ def exercise(tmp,dsn,sql):
         check(execution.raw(api,"viewer","GET",p+f"/artifacts/{item['id']}/versions/1/content"),body)
     run([new,"migrate"],env=env)
     run([new,"migrate"],env=env)
-    check(sql("SELECT version FROM aegis_version"),"9")
+    check(sql("SELECT version FROM aegis_version"),"10")
     check(history(),before)
     sql("ALTER TABLE members DISABLE TRIGGER invalidate_agent_capability_role")
     guarded=subprocess.run([new,"serve"],env=env,capture_output=True,text=True,timeout=8)

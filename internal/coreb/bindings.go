@@ -3,11 +3,11 @@ package coreb
 import (
 	"context"
 	"database/sql"
-	"github.com/cyy081021/AEGIS/internal/agentruntime"
-	"github.com/cyy081021/AEGIS/internal/platform"
 
 	"github.com/cyy081021/AEGIS/internal/agentconfig"
+	"github.com/cyy081021/AEGIS/internal/agentruntime"
 	"github.com/cyy081021/AEGIS/internal/contextmanager"
+	"github.com/cyy081021/AEGIS/internal/platform"
 )
 
 func validSourceChoice(snapshot int64, refs []agentconfig.Ref) bool {
@@ -38,8 +38,11 @@ type boundTurn struct {
 }
 
 func (s Store) bindTurn(ctx context.Context, tx *sql.Tx, p int64, m Manifest, refs []agentconfig.Ref, fixedID int64) (boundTurn, error) {
+	if err := agentconfig.CheckAssembly(ctx, tx, p, m.Snapshot.Assembly); err != nil {
+		return boundTurn{}, err
+	}
 	sel := agentconfig.Selector{Profile: m.Profile, Version: m.Version}
-	base, err := agentconfig.Build(ctx, tx, p, sel, refs)
+	base, err := agentconfig.BuildPinned(ctx, tx, p, sel, refs, m.Snapshot.Assembly)
 	if err != nil {
 		return boundTurn{}, err
 	}
@@ -99,6 +102,7 @@ func (s Store) bindTurn(ctx context.Context, tx *sql.Tx, p int64, m Manifest, re
 		})
 	}
 	snap, err := agentconfig.Compile(base.Config, sel.Profile, sel.Version, refs, sources)
+	snap.Assembly = base.Assembly
 	return boundTurn{Snapshot: snap}, err
 }
 

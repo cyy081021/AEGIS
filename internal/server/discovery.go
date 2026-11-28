@@ -15,11 +15,12 @@ import (
 
 // Deployment contains public switches captured after startup validation. It carries no credentials or locations.
 type Deployment struct {
-	AutomaticJobs  bool
-	LocalModel     bool
-	LocalVerifier  bool
-	CloudProviders []agentruntime.ProviderStatus
-	ExportChecks   *exportcheck.Service
+	AutomaticJobs    bool
+	LocalModel       bool
+	LocalVerifier    bool
+	CloudProviders   []agentruntime.ProviderStatus
+	ExportChecks     *exportcheck.Service
+	SkillTrustAdmins []string
 }
 
 func noQuery(r *http.Request) error {

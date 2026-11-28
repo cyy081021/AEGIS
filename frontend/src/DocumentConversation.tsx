@@ -9,7 +9,8 @@ type ID=number|string;
 type Profile={profile:string;version:number};
 type Material={id:ID;name:string};
 type Manifest={id:ID;version:number;digest:string;profile:string;contract_version?:number;
- effective?:{config?:{goal:string}};contracts?:{result_schema_ref?:{key:string;version:number}}};
+ effective?:{provider?:string;model?:string;system?:string;budget?:number;config?:{goal?:string;provider?:string;model?:string;system?:string;budget?:number};assembly?:{version:number;sha256:string;components:{ref?:{kind:string;key:string;version:number};kind?:string;key?:string;version?:number;sha256?:string;source?:string}[]}};contracts?:{result_schema_ref?:{key:string;version:number}}};
+type AssemblyView={manifest:Manifest;reconstruction:string;configuration:string;reason?:string};
 
 const documentStatuses:Record<string,string>={complete:"完整回答",partial:"部分回答",insufficient_sources:"资料不足",conflicting_sources:"资料冲突"};
 const historyProfiles=new Set(["archive-draft","document-review","experiment-draft"]);
@@ -63,7 +64,6 @@ export function DocumentConversation({profiles,materials}:{profiles:Profile[];ma
  const data=detail.data;
  const catalog=useRead<{items:Manifest[]}>(project && !id?root+"/agent-manifests?limit=100":null);
  const recent=useRead<{items:{id:ID;state:string}[]}>(project?root+"/conversations?limit=100":null,"private");
- const selectedManifest=useRead<Manifest>(data?.manifest_id?root+"/agent-manifests/"+data.manifest_id:null,"private");
  const [source,setSource]=useState("");
  const [sourceMode,setSourceMode]=useState(params.get("snapshot")?"snapshot":"material");
  const [snapshot,setSnapshot]=useState(params.get("snapshot")??"");
@@ -72,6 +72,9 @@ export function DocumentConversation({profiles,materials}:{profiles:Profile[];ma
  const [profile,setProfile]=useState("material-analysis");
  const [manifest,setManifest]=useState("");
  const [version,setVersion]=useState("1");
+ const selectedManifestID=data?.manifest_id??(!id && /^\d+$/.test(manifest)?manifest:"");
+ const selectedManifest=useRead<Manifest>(selectedManifestID?root+"/agent-manifests/"+selectedManifestID:null,"private");
+ const assembly=useRead<AssemblyView>(selectedManifestID?root+"/agent-manifests/"+selectedManifestID+"/assembly":null);
  const [content,setContent]=useState("");
  const [error,setError]=useState("");
  const [busy,setBusy]=useState(false);
@@ -117,6 +120,19 @@ export function DocumentConversation({profiles,materials}:{profiles:Profile[];ma
    <div className="grid2"><label>实例清单 ID<input inputMode="numeric" value={manifest} onChange={e=>setManifest(e.target.value)}/></label>
     <label>清单版本<input type="number" min={1} value={version} onChange={e=>setVersion(e.target.value)}/></label></div>
    {notice && <p>清单摘要 <code>{notice}</code></p>}
+   {selectedManifest.data && <details><summary>固定清单装配与就绪度</summary>
+    {assembly.error && <p role="alert" aria-live="polite">{assembly.error}</p>}
+    {assembly.loading && !assembly.data && <p role="status">正在检查固定清单装配…</p>}
+    {assembly.data && <><p><strong>重建：</strong>{assembly.data.reconstruction} · <strong>当前配置：</strong>{assembly.data.configuration}{assembly.data.reason?` · ${assembly.data.reason}`:""}</p>
+     <dl className="record-list"><dt>Profile</dt><dd>{assembly.data.manifest.effective?.config?.goal?`${assembly.data.manifest.profile} · ${assembly.data.manifest.effective.config.goal}`:assembly.data.manifest.profile}</dd>
+      <dt>Provider / 模型</dt><dd>{assembly.data.manifest.effective?.config?.provider??assembly.data.manifest.effective?.provider??"未记录"} / {assembly.data.manifest.effective?.config?.model??assembly.data.manifest.effective?.model??"未记录"}</dd>
+      <dt>固定提示词</dt><dd>{assembly.data.manifest.effective?.config?.system??assembly.data.manifest.effective?.system?"已固定在清单快照":"未记录"}</dd>
+      <dt>结果契约</dt><dd>{assembly.data.manifest.contracts?.result_schema_ref?`${assembly.data.manifest.contracts.result_schema_ref.key} v${assembly.data.manifest.contracts.result_schema_ref.version}`:"未声明"}</dd>
+      <dt>预算</dt><dd>{assembly.data.manifest.effective?.config?.budget??assembly.data.manifest.effective?.budget??"未记录"}</dd>
+      <dt>装配摘要</dt><dd><code>{assembly.data.manifest.effective?.assembly?.sha256??assembly.data.manifest.digest}</code></dd></dl>
+      {assembly.data.manifest.effective?.assembly?.components?.length ? <div className="table-wrap"><table><thead><tr>{["组件", "版本", "来源", "SHA-256"].map(x=><th key={x}>{x}</th>)}</tr></thead><tbody>{assembly.data.manifest.effective.assembly.components.map((c,i)=>{const ref=c.ref??c;return <tr key={`${ref.kind}:${ref.key}@${ref.version}:${i}`}><th scope="row">{ref.kind}:{ref.key}</th><td>{ref.version}</td><td>{c.source??"—"}</td><td><code>{c.sha256??"—"}</code></td></tr>;})}</tbody></table></div>:<p className="muted">该清单使用旧版装配格式，未记录固定组件列表。</p>}
+    </>}
+   </details>}
   </div>}
   {data && <div className="stack"><p>会话 #{data.id} · {invocationStatus(data.state)} · 清单 #{data.manifest_id} v{data.manifest_version}</p>
    {selectedManifest.data?.effective?.config?.goal && <p>当前任务 · {selectedManifest.data.effective.config.goal}</p>}

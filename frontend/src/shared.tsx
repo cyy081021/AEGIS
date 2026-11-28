@@ -3,6 +3,7 @@ import {
   useCallback,
   useContext,
   useEffect,
+  useId,
   useState,
   type ReactNode,
 } from "react";
@@ -92,11 +93,12 @@ export function Panel({
   action?: ReactNode;
   children: ReactNode;
 }) {
+  const titleId = useId();
   return (
-    <section className="panel">
+    <section className="panel" aria-labelledby={title ? titleId : undefined}>
       {(title || action) && (
         <header className="panel-head">
-          <h2>{title}</h2>
+          {title && <h2 id={titleId}>{title}</h2>}
           {action}
         </header>
       )}

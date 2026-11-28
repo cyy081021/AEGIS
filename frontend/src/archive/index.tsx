@@ -7,6 +7,7 @@ import {
   CapabilityStatus,
   type HealthResponse,
 } from "../CapabilityManagement";
+import { CapabilityReleaseWorkbench, SkillReleaseWorkbench } from "../ReleaseWorkbench";
 import {
   useEffect,
   useMemo,
@@ -1527,6 +1528,8 @@ function CapabilityPage() {
           )}/>
         ) : <p className="muted">部署 Provider 状态未知或未提供。</p>}
       </Panel>
+      <CapabilityReleaseWorkbench key={project} />
+      <SkillReleaseWorkbench key={project} />
     </main>
   );
 }

@@ -18,7 +18,8 @@ var steps = [...][]string{{"migrations/001_initial.sql"}, {"migrations/002_jobs_
 	{"migrations/003a_artifact.sql", "migrations/003b_graph.sql", "migrations/003c_findings.sql"},
 	{"migrations/004a_blob.sql", "migrations/004b_execution.sql", "migrations/004c_review.sql"},
 	{"migrations/005a_agent_config.sql", "migrations/005b_agent_caps.sql", "migrations/005c_agent_sessions.sql"},
-	{"migrations/006a_members.sql", "migrations/006b_workflow.sql", "migrations/006c_context.sql", "migrations/006d_version.sql"}, {"migrations/007_context_quality.sql"}, {"migrations/008_multilingual.sql"}, {"migrations/009_r1.sql", "migrations/009b_r1_runtime.sql"}}
+	{"migrations/006a_members.sql", "migrations/006b_workflow.sql", "migrations/006c_context.sql", "migrations/006d_version.sql"}, {"migrations/007_context_quality.sql"}, {"migrations/008_multilingual.sql"}, {"migrations/009_r1.sql", "migrations/009b_r1_runtime.sql"},
+	{"migrations/010a_component_assembly.sql", "migrations/010b_skill_trust.sql"}}
 
 // CurrentVersion is the last migration supported by this binary.
 func CurrentVersion() int { return len(steps) }
@@ -69,16 +70,18 @@ func InitWith(ctx context.Context, db *sql.DB, install func(context.Context, *sq
 			return fmt.Errorf("unsupported AEGIS schema version %d", version)
 		}
 	}
-	// Version 8 predates a live writer-generation fence. Require an offline
-	// cutover in the dedicated database; never terminate another client.
-	if version == 8 {
+	// Require a single writer generation during the dedicated database cutover.
+	if version == 8 || version == 9 {
 		var occupied bool
 		if err = tx.QueryRowContext(ctx, `SELECT EXISTS(SELECT FROM pg_stat_activity
 			WHERE datname=current_database() AND pid<>pg_backend_pid() AND backend_type='client backend')`).Scan(&occupied); err != nil {
 			return err
 		}
 		if occupied {
-			return errors.New("R1 offline upgrade requires all other database clients to disconnect")
+			if version == 8 {
+				return errors.New("R1 offline upgrade requires all other database clients to disconnect")
+			}
+			return errors.New("offline schema upgrade requires all other database clients to disconnect")
 		}
 	}
 	if err = applyMigrations(ctx, tx, version); err != nil {
@@ -190,6 +193,8 @@ func checkSchema(ctx context.Context, q queryRower) error {
 		AND to_regclass('artifact_blob_store_identity') IS NOT NULL
 		AND to_regclass('agent_sessions') IS NOT NULL AND to_regclass('agent_sessions_active') IS NOT NULL
 		AND to_regclass('agent_profiles') IS NOT NULL AND to_regclass('agent_config_components') IS NOT NULL
+		AND to_regclass('agent_capability_releases') IS NOT NULL AND to_regclass('agent_capability_release_events') IS NOT NULL
+		AND to_regclass('skill_trust_keys') IS NOT NULL AND to_regclass('skill_releases') IS NOT NULL AND to_regclass('skill_release_events') IS NOT NULL
 		AND to_regclass('agent_capabilities') IS NOT NULL AND to_regclass('agent_capability_grants') IS NOT NULL
 		AND to_regclass('agent_capability_grant_events') IS NOT NULL
 		AND to_regclass('agent_tool_executions') IS NOT NULL AND to_regclass('agent_model_invocations') IS NOT NULL
@@ -201,6 +206,8 @@ func checkSchema(ctx context.Context, q queryRower) error {
 				('artifact_blob_versions','retain_artifact_blob_version'), ('artifact_blob_chunks','retain_artifact_blob_chunk'),
 				('finding_evidence_sets','retain_finding_evidence_set'), ('finding_evidence_set_items','retain_finding_evidence_set_item'),
 				('agent_profile_versions','retain_agent_profile_version'), ('agent_config_component_versions','retain_agent_config_component_version'),
+				('agent_capability_releases','retain_capability_release'), ('agent_capability_release_events','retain_capability_release_event'),
+				('skill_release_events','skill_release_events_immutable'), ('skill_releases','skill_release_identity_immutable'), ('skill_trust_keys','skill_trust_identity_immutable'),
 				('workflow_definition_versions','retain_workflow_definition_version'), ('workflow_gate_decisions','retain_workflow_gate_decision'),
 				('workflow_step_attempts','retain_workflow_step_attempt'), ('workflow_checkpoints','retain_workflow_checkpoint'),
 				('context_snapshots','retain_context_snapshot'), ('context_snapshot_items','retain_context_snapshot_item'),

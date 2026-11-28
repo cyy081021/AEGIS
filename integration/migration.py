@@ -90,7 +90,7 @@ def exercise(tmp, dsn, sql):
     sql("DROP TABLE collision")
     run([new,"migrate"],env=env)
     run([new,"init"],env=env)
-    check(sql("SELECT version FROM aegis_version"),"9")
+    check(sql("SELECT version FROM aegis_version"),"10")
     check(history(sql,v2=True),before)
     check(sql("SELECT count(*) FROM jobs WHERE revision=0 AND request_key IS NULL AND request_actor IS NULL"),"3")
     with service(new,env) as url:
