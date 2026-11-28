@@ -2,6 +2,7 @@ package server
 
 import (
 	"bytes"
+	"context"
 	"crypto/ed25519"
 	"crypto/sha256"
 	"database/sql"
@@ -228,6 +229,7 @@ func registerSkillReleases(add routeAdder, db *sql.DB, blobs artifact.Store, tru
 	add("GET "+releaseRoot+"/events", 200, func(r *http.Request) (any, error) { return listSkillReleaseEvents(r, db) })
 	add("POST "+releaseRoot+"/{release}/withdraw", 204, func(r *http.Request) (any, error) { return withdrawSkillRelease(r, db) })
 	add("GET "+releaseRoot+"/{release}", 200, func(r *http.Request) (any, error) { return getSkillRelease(r, db, blobs) })
+	add("POST "+releaseRoot+"/{release}/analyze-lines", 200, skillLineAnalysis(db, blobs))
 }
 
 func listSkillReleaseEvents(r *http.Request, db *sql.DB) (any, error) {
@@ -424,47 +426,74 @@ func getSkillRelease(r *http.Request, db *sql.DB, blobs artifact.Store) (any, er
 	if e = platform.Authorize(ctx, tx, p, "viewer"); e != nil {
 		return nil, e
 	}
-	var v skillReleaseDTO
-	var sig []byte
-	var pub []byte
-	var state string
-	var expires *time.Time
-	e = tx.QueryRowContext(ctx, `SELECT r.id,r.project_id,r.logical_id,r.version,r.media_type,r.artifact_id,r.artifact_version,encode(r.sha256,'hex'),r.byte_length,r.key_id,r.state,r.imported_by,r.imported_at,r.revision,r.signature,k.public_key,k.state,k.expires_at FROM skill_releases r JOIN skill_trust_keys k USING(project_id,key_id) WHERE r.project_id=$1 AND r.id=$2 FOR SHARE OF r,k`, p, id).Scan(&v.ID, &v.ProjectID, &v.LogicalID, &v.Version, &v.MediaType, &v.ArtifactID, &v.ArtifactVersion, &v.SHA256, &v.ByteLength, &v.KeyID, &v.State, &v.ImportedBy, &v.ImportedAt, &v.Revision, &sig, &pub, &state, &expires)
+	document, e := readSkillDocument(ctx, tx, blobs, p, id, historical)
 	if e != nil {
 		return nil, e
 	}
-	keyState := currentSkillKeyState(state, expires)
-	if !historical && (v.State != "active" || (keyState != "active" && keyState != "retired")) {
-		return nil, platform.Reason(platform.ErrConflict, "skill_release_unavailable")
-	}
-	var b limitedSkillBuffer
-	b.max = agentcap.MaxSkillBytes
-	meta, e := blobs.StreamToTx(ctx, tx, p, v.ArtifactID, v.ArtifactVersion, &b)
-	if e != nil {
-		return nil, e
-	}
-	sum := sha256.Sum256(b.Bytes())
-	if meta.ByteLength != int(v.ByteLength) || hex.EncodeToString(sum[:]) != v.SHA256 {
-		return nil, artifact.ErrIntegrity
-	}
-	payload := agentcap.SkillReleasePayload{ProjectID: p, LogicalID: v.LogicalID, Version: v.Version, MediaType: v.MediaType, ArtifactID: v.ArtifactID, ArtifactVersion: v.ArtifactVersion, SHA256: v.SHA256, ByteLength: v.ByteLength, KeyID: v.KeyID}
-	if agentcap.VerifySkillSignature(payload, ed25519.PublicKey(pub), sig) != nil {
-		return nil, artifact.ErrIntegrity
-	}
-	if agentcap.ValidateSkillDocument(v.MediaType, b.Bytes()) != nil {
-		return nil, artifact.ErrIntegrity
-	}
-	keyState = currentSkillKeyState(state, expires)
-	available := v.State == "active" && (keyState == "active" || keyState == "retired")
+	keyState := document.keyState()
+	available := document.available(keyState)
 	if !historical && !available {
 		return nil, platform.Reason(platform.ErrConflict, "skill_release_unavailable")
 	}
 	if e = tx.Commit(); e != nil {
 		return nil, e
 	}
-	return map[string]any{"release": v, "content_base64": base64.StdEncoding.EncodeToString(b.Bytes()),
-		"signature_base64": base64.StdEncoding.EncodeToString(sig), "public_key_base64": base64.StdEncoding.EncodeToString(pub),
+	return map[string]any{"release": document.release, "content_base64": base64.StdEncoding.EncodeToString(document.content),
+		"signature_base64": base64.StdEncoding.EncodeToString(document.signature), "public_key_base64": base64.StdEncoding.EncodeToString(document.publicKey),
 		"key_state": keyState, "available_for_use": available, "historical": historical, "verification": "signature_verified", "contract_version": 1}, nil
+}
+
+type verifiedSkillDocument struct {
+	release   skillReleaseDTO
+	content   []byte
+	signature []byte
+	publicKey []byte
+	state     string
+	expires   *time.Time
+}
+
+func (d verifiedSkillDocument) keyState() string {
+	return currentSkillKeyState(d.state, d.expires)
+}
+
+func (d verifiedSkillDocument) available(state string) bool {
+	return d.release.State == "active" && (state == "active" || state == "retired")
+}
+
+// The caller authorizes the subject before opening the document. Release and
+// key locks keep these pins valid through the caller's read or consumption.
+func readSkillDocument(ctx context.Context, tx *sql.Tx, blobs artifact.Store, p, id int64, historical bool) (verifiedSkillDocument, error) {
+	var document verifiedSkillDocument
+	v := &document.release
+	e := tx.QueryRowContext(ctx, `SELECT r.id,r.project_id,r.logical_id,r.version,r.media_type,r.artifact_id,r.artifact_version,encode(r.sha256,'hex'),r.byte_length,r.key_id,r.state,r.imported_by,r.imported_at,r.revision,r.signature,k.public_key,k.state,k.expires_at FROM skill_releases r JOIN skill_trust_keys k USING(project_id,key_id) WHERE r.project_id=$1 AND r.id=$2 FOR SHARE OF r,k`, p, id).Scan(&v.ID, &v.ProjectID, &v.LogicalID, &v.Version, &v.MediaType, &v.ArtifactID, &v.ArtifactVersion, &v.SHA256, &v.ByteLength, &v.KeyID, &v.State, &v.ImportedBy, &v.ImportedAt, &v.Revision, &document.signature, &document.publicKey, &document.state, &document.expires)
+	if e != nil {
+		return document, e
+	}
+	if !historical && !document.available(document.keyState()) {
+		return document, platform.Reason(platform.ErrConflict, "skill_release_unavailable")
+	}
+	var b limitedSkillBuffer
+	b.max = agentcap.MaxSkillBytes
+	meta, e := blobs.StreamToTx(ctx, tx, p, v.ArtifactID, v.ArtifactVersion, &b)
+	if e != nil {
+		return document, e
+	}
+	sum := sha256.Sum256(b.Bytes())
+	if meta.ByteLength != int(v.ByteLength) || hex.EncodeToString(sum[:]) != v.SHA256 {
+		return document, artifact.ErrIntegrity
+	}
+	payload := agentcap.SkillReleasePayload{ProjectID: p, LogicalID: v.LogicalID, Version: v.Version, MediaType: v.MediaType, ArtifactID: v.ArtifactID, ArtifactVersion: v.ArtifactVersion, SHA256: v.SHA256, ByteLength: v.ByteLength, KeyID: v.KeyID}
+	if agentcap.VerifySkillSignature(payload, ed25519.PublicKey(document.publicKey), document.signature) != nil {
+		return document, artifact.ErrIntegrity
+	}
+	if agentcap.ValidateSkillDocument(v.MediaType, b.Bytes()) != nil {
+		return document, artifact.ErrIntegrity
+	}
+	if !historical && !document.available(document.keyState()) {
+		return document, platform.Reason(platform.ErrConflict, "skill_release_unavailable")
+	}
+	document.content = b.Bytes()
+	return document, nil
 }
 
 type limitedSkillBuffer struct {
