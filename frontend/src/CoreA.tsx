@@ -1,7 +1,7 @@
 import { useState } from "react";
 import documentCheck from "../../docs/core/contracts/document-check.v1.json";
 import { Badge, JsonView, Pager, Panel, useRead, useWorkbench, type RowPage } from "./shared";
-import { WorkflowAnalysis, WorkflowInputs, type InputSlots } from "./TypedWorkflow";
+import { WorkflowAnalysis, WorkflowInputs, WorkflowSourcePins, type InputSlots } from "./TypedWorkflow";
 
 type Identifier = number | string;
 type Definition = { id: Identifier; key: string; latest_version: number; revision: number };
@@ -136,6 +136,7 @@ function Workflow() {
       {contextWorkflow && <small id="workflow-v3-input-help">使用当前身份创建的固定上下文快照。</small>}
       {contract === 4 && <WorkflowInputs slots={slots} values={slotValues}
         update={(name,value) => setSlotValues(prev => ({...prev, [name]:value}))} />}
+      {contract === 4 && <WorkflowSourcePins id={snapshotID} />}
       {canEdit && <button disabled={action.busy || !fixed.data || contract === 2 || (contract === 4 && !bindingsValid) ||
         (contextWorkflow ? !/^[1-9][0-9]*$/.test(snapshotID) : !material[0])} onClick={() => action.submit(async () => {
         const payload = contextWorkflow
@@ -177,7 +178,7 @@ function Workflow() {
       </tbody></table>
       {typedRun && canEdit && run.data.actor === actor && steps.data?.items.filter(s => s.kind === "model.analyze@1").map(s =>
         <WorkflowAnalysis key={runID + ":" + s.step_key} url={runPath + "/steps/" + encodeURIComponent(s.step_key) + "/invocation"}
-          ready={s.state === "ready" && !["cancelled","failed","succeeded","blocked"].includes(run.data!.state)}
+          ready={s.state === "ready" && run.data!.state === "running"}
           attempt={s.attempt} runRevision={run.data!.revision} stepRevision={s.revision}
           knownSnapshot={launched && launched.run === runID ? launched.snapshot : ""}/>)}
       {canEdit && <div className="toolbar"><label>操作或复核理由<input value={reason} onChange={e => setReason(e.target.value)}/></label>

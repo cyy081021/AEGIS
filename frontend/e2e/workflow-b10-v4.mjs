@@ -52,6 +52,8 @@ try {
   await definitions.locator("option").filter({ hasText: config.definition_key }).waitFor({ state: "attached" });
   await definitions.selectOption({ label: config.definition_key });
   await page.getByLabel("固定上下文快照编号").fill(config.snapshot);
+  await page.getByText("查看所选快照来源", { exact: true }).click();
+  await page.getByText(/Inventory manual · reference · material #/).waitFor();
   await page.getByLabel(/^reference ·/).fill("1");
   await page.getByLabel(/^observed ·/).fill("2");
   await button("启动 V4 类型化工作流").click();
@@ -94,6 +96,8 @@ try {
   assert.deepEqual(result.citations, [1, 2]);
   await page.getByText("后继步骤消费及结果出处", { exact: true }).click();
   await page.getByText(/Record B reports the observed sample/).first().waitFor();
+  await page.getByText("本次分析的固定来源", { exact: true }).click();
+  await page.getByText(/mismatch · observed · artifact #/).waitFor();
   await screenshot("workflow-v4.png");
   await button("查看 Invocation #" + privateRead.body.invocation_id).click();
   await page.getByText("模型调用 #" + privateRead.body.invocation_id, { exact: true }).waitFor();
@@ -129,7 +133,7 @@ try {
     viewer_private_status: hidden.status, viewer_write_status: deniedWrite,
   }, null, 2) + "\n");
   assert.deepEqual(errors, []);
-  console.log("PASS browser v4 fixed inputs, named gate, explicit attention, valid attempt, archive consumption and service-side access");
+  console.log("PASS browser v4 fixed sources, named gate, explicit activation, valid attempt, archive consumption and service-side access");
 } catch (err) {
   await screenshot("workflow-v4-failure.png").catch(() => {});
   console.error(page.url(), (await page.locator("#content").innerText().catch(() => "")).slice(0, 1800));

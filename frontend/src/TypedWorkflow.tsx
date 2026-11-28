@@ -5,6 +5,32 @@ type Identifier = number | string | bigint;
 
 export type InputSlots = Record<string, { type_ref: string; role: string; min: number; max: number }>;
 
+type SourceSnapshot = {
+  digest: string;
+  fixed_sources?: {
+    name: string; kind: string; id: Identifier; version: number; role: string;
+    original_sha256: string; range?: { start: number; end: number };
+  }[];
+};
+
+export function WorkflowSourcePins({ id, digest }: { id: string; digest?: string }) {
+  const { project } = useWorkbench();
+  const read = useRead<SourceSnapshot>(/^[1-9]\d*$/.test(id) ? `/projects/${project}/fixed-context-snapshots/${id}` : null, "private");
+  const snapshot = read.data;
+  if (read.error) return <p role="alert" className="notice error">{read.error}</p>;
+  if (!snapshot?.fixed_sources?.length) return null;
+  if (digest && snapshot.digest !== digest) return <p role="alert" className="notice error">原快照摘要不匹配。</p>;
+  return <details>
+    <summary>{digest ? "本次分析的固定来源" : "查看所选快照来源"}</summary>
+    <p>快照 #{id} · {snapshot.fixed_sources.length} 项</p>
+    <ol>{snapshot.fixed_sources.map(source => <li key={JSON.stringify([source.kind, String(source.id), source.role, source.range])}>
+      {source.name} · {source.role} · {source.kind} #{String(source.id)} v{source.version}
+      {source.range && ` · 字节 [${source.range.start}, ${source.range.end})`}
+      <div><code>{source.original_sha256}</code></div>
+    </li>)}</ol>
+  </details>;
+}
+
 export function WorkflowInputs({ slots, values, update }: {
   slots: InputSlots;
   values: Record<string, string>;
@@ -25,7 +51,7 @@ type PrivateStep = {
   attempt: number;
   state: string;
   assistant_message_seq?: Identifier;
-  archive_checkpoint_outputs?: unknown;
+  archive_checkpoint_outputs?: {archive?: {result_ref?: { snapshot_id: Identifier; context_sha256: string }}};
 };
 
 export function WorkflowAnalysis({ url, ready, attempt, runRevision, stepRevision, knownSnapshot }: {
@@ -62,6 +88,7 @@ export function WorkflowAnalysis({ url, ready, attempt, runRevision, stepRevisio
     }
   }
   const receipt = recorded.data;
+  const origin = receipt?.archive_checkpoint_outputs?.archive?.result_ref;
   return <section className="notice" aria-label="流程内模型分析">
     {ready && <form onSubmit={e => { e.preventDefault(); void activate(); }}>
       <div className="toolbar">
@@ -83,6 +110,7 @@ export function WorkflowAnalysis({ url, ready, attempt, runRevision, stepRevisio
         </button>
       </p>
       {receipt.assistant_message_seq != null && <p>已提交结果 · 消息 #{String(receipt.assistant_message_seq)}</p>}
+      {origin && <WorkflowSourcePins id={String(origin.snapshot_id)} digest={origin.context_sha256} />}
       {receipt.archive_checkpoint_outputs != null && <details>
         <summary>后继步骤消费及结果出处</summary>
         <JsonView value={receipt.archive_checkpoint_outputs} />

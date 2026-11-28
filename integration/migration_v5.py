@@ -66,7 +66,7 @@ def exercise(tmp,dsn,sql):
         check(execution.raw(api,"viewer","GET",p+f"/artifacts/{item['id']}/versions/1/content"),body)
     run([new,"migrate"],env=env)
     run([new,"migrate"],env=env)
-    check(sql("SELECT version FROM aegis_version"),"11")
+    check(sql("SELECT version FROM aegis_version"),"12")
     check(history(),before)
     sql("ALTER TABLE members DISABLE TRIGGER invalidate_agent_capability_role")
     guarded=subprocess.run([new,"serve"],env=env,capture_output=True,text=True,timeout=8)
@@ -93,7 +93,7 @@ def exercise(tmp,dsn,sql):
         check(start(api,p,key),sid)
         check(execution.raw(api,"viewer","GET",p+f"/artifacts/{item['id']}/versions/1/content"),body)
     print(f"PASS e846c25 v4 real execution/legacy review/file, {len(tables)} historical tables compared, late DDL rollback")
-    print("PASS missing role-revocation guard blocks startup; separate v4 restore with old binary; v11 paired restore with exact archive snapshot, invocation and draft")
+    print("PASS missing role-revocation guard blocks startup; separate v4 restore with old binary; v12 paired restore with exact archive snapshot, invocation and draft")
 
 
 if __name__=="__main__":
