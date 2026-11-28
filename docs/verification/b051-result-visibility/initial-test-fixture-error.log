@@ -1,0 +1,7 @@
+--- FAIL: TestCounterPromptVersionsExposeExistingSchema (0.00s)
+    counter_prompt_test.go:51: json: cannot unmarshal number into Go struct field .properties.enum of type string
+FAIL
+FAIL	github.com/cyy081021/AEGIS/internal/coreb	0.360s
+ok  	github.com/cyy081021/AEGIS/internal/agentruntime	1.195s
+ok  	github.com/cyy081021/AEGIS/internal/server	1.023s
+FAIL
