@@ -52,7 +52,7 @@ async function checkpoint(id, stage) {
   assert.equal(r.body.analysis.stage, stage);
   assert.equal(r.body.original_integrity, "not_rechecked");
   const counts = await fixture("COUNTS");
-  evidence.stages[stage] = { ...r, counts };
+  evidence.stages[stage] ??= { ...r, counts };
   return r.body;
 }
 function noLeak(value) {
@@ -98,6 +98,7 @@ async function holdPrivate(id) {
   const {promise: arrived, resolve: received, reject: failed} = Promise.withResolvers();
   const {promise: gate, resolve: release} = Promise.withResolvers();
   const {promise: done, resolve: result} = Promise.withResolvers();
+  const timeout = setTimeout(() => failed(new Error("Private read did not reach the controlled response barrier")), 15000);
   await page.route(config.origin + privatePath(id), async r => {
     try {
       const real = await r.fetch({timeout:12000});
@@ -115,11 +116,11 @@ async function holdPrivate(id) {
     }
   }, {times:1});
   await button("刷新步骤状态").click();
-  const captured = await arrived;
+  const captured = await arrived.finally(() => clearTimeout(timeout));
   assert.equal(captured.status, 200);
   return {captured, release, done};
 }
-async function race(name, id, change, assertCurrent, forbiddenStage) {
+async function race(name, id, change, assertCurrent) {
   const held = await holdPrivate(id);
   try {
     const after = await change();
@@ -132,7 +133,7 @@ async function race(name, id, change, assertCurrent, forbiddenStage) {
       };
       window.b11Observer = new MutationObserver(inspect);
       window.b11Observer.observe(document.querySelector("#content"), {childList:true, subtree:true});
-    }, forbiddenStage);
+    }, held.captured.stage);
     held.release();
     const disposition = await held.done;
     await assertCurrent();
@@ -177,9 +178,9 @@ try {
 
   await race("switch_project", config.run, async () => {
     await page.getByLabel("当前项目").selectOption(config.other);
-    await page.getByLabel("当前项目").locator("option:checked").waitFor();
     await page.waitForURL(url => url.hash.includes("project=" + config.other));
-  }, absent, "awaiting_confirmation");
+    assert.equal(await page.getByLabel("当前项目").inputValue(), config.other);
+  }, absent);
   await route(config.run);
   await checkpoint(config.run, "awaiting_confirmation");
 
@@ -191,7 +192,7 @@ try {
     assert.equal(denial.status, 404);
     noLeak(denial.body);
     return denial.status;
-  }, absent, "awaiting_confirmation");
+  }, absent);
   await button("断开连接").click();
   await sign("owner");
   await route(config.run);
@@ -222,7 +223,7 @@ try {
   const result = await checkpoint(config.run, "result_committed");
   assert(result.analysis.result_committed);
   await page.getByText("后继步骤消费及结果出处", {exact:true}).click();
-  await page.getByText(/Record B reports the observed sample/).waitFor();
+  await page.getByText(/Record B reports the observed sample/).first().waitFor();
   await page.getByText("本次分析的固定来源", {exact:true}).click();
   await page.getByText(/mismatch · observed · artifact #/).waitFor();
   await screenshot("committed-provenance");
@@ -237,6 +238,7 @@ try {
   await activate("unknown Compare the two fixed inventory samples.", config.unknown);
   const retained = await checkpoint(config.unknown, "invocation_unknown");
   const beforeUnknown = await fixture("COUNTS");
+  evidence.unknown_restart = await fixture("RESTART");
   await page.reload();
   assert.deepEqual(await checkpoint(config.unknown, "invocation_unknown"), retained);
   assert.equal(await activation.count(), 0);
@@ -259,10 +261,12 @@ try {
     assert.equal(data.status, 200);
     noLeak(data.body);
     const events = Array.isArray(data.body) ? data.body : data.body.items;
-    const privateEvents = events.filter(e => /^(context\.freeze|coreb\.)/.test(e.action));
+    const privateEvents = events.filter(e => e.action === "context.freeze" ||
+      /^(coreb\.invocation\.|coreb\.conversation\.)/.test(e.action));
     assert(privateEvents.some(e => e.action.startsWith("context.freeze")));
     assert(privateEvents.some(e => e.action.startsWith("coreb.")));
-    assert(privateEvents.every(e => Number(e.object_id) === 0));
+    assert(privateEvents.every(e => Number(e.object_id) === 0), JSON.stringify(privateEvents));
+    assert(events.some(e => e.action === "coreb.manifest.publish" && Number(e.object_id) > 0));
     assert(events.some(e => e.action === "gate.accept" && String(e.object_id) === config.run));
     evidence.public_rendering[suffix] = data.body;
   }
@@ -272,6 +276,17 @@ try {
   noLeak(denied.body);
   evidence.public_rendering.viewer_private_error = denied;
   assert.equal((await reply(invocation(config.run))).status, 403);
+  const viewerActivation = await page.evaluate(async ({url, manifest, binding}) => {
+    const r = await fetch(url, {method:"POST", cache:"no-store",
+      headers:{"Content-Type":"application/json","X-AEGIS-Workbench":"1"},
+      body:JSON.stringify({request_key:"b11-viewer-write-denied", manifest:{id:manifest.id,version:manifest.version},
+        expected_run_revision:binding.run_revision, expected_step_revision:binding.analysis.step_revision,
+        message:"Read-only viewer must not activate this fixture."})});
+    return {status:r.status, cache:r.headers.get("cache-control"), body:await r.json()};
+  }, {url:invocation(config.run), manifest:config.manifest, binding:ready});
+  assert([403,404].includes(viewerActivation.status));
+  noLeak(viewerActivation.body);
+  evidence.public_rendering.viewer_activation_denied = viewerActivation;
   await absent();
 
   await button("断开连接").click();
@@ -290,7 +305,7 @@ try {
     await page.locator('[data-analysis-stage="unavailable"]').waitFor();
     assert.equal(await activation.count(), 0);
     assert.equal(await page.getByRole("button", {name:/查看 Invocation #/}).count(), 0);
-  }, "invocation_unknown");
+  });
   await fixture("REGRANT");
 
   await route(config.run);
@@ -306,7 +321,7 @@ try {
     const now = (await fixture("MEMBER_EPOCH")).generation;
     assert(now > prior);
     return {before:prior, after:now, private_status:(await reply(privatePath(config.run))).status};
-  }, assertUnavailable, "result_committed");
+  }, assertUnavailable);
 
   await fixture("RESTORE_MEMBER");
   await route(config.run);
@@ -324,10 +339,9 @@ try {
     await fixture("RESTORE_MEMBER");
     const after = (await fixture("MEMBER_EPOCH")).generation;
     assert(after > beforeRegrant);
-    await route(current);
-    await page.reload();
+    if (!page.url().includes("run=" + current)) await route(current);
     return {before:beforeRegrant, after, absent_member_status:denied.status};
-  }, assertUnavailable, "awaiting_confirmation");
+  }, assertUnavailable);
   await page.reload();
   await assertUnavailable();
   evidence.stages.permission_unavailable = await reply(privatePath(current));
@@ -335,6 +349,11 @@ try {
   evidence.member_removal_regrant = {before:beforeRegrant, after:(await fixture("MEMBER_EPOCH")).generation,
     old_binding_after_regrant:404};
   assert.equal((await fixture("COUNTS")).sends, 2);
+  const browserStorage = await page.evaluate(() =>
+    [localStorage,sessionStorage].flatMap(s => Object.keys(s).map(k => [k,s.getItem(k)])));
+  assert(!JSON.stringify(browserStorage).includes(first.snapshot_digest));
+  assert(browserStorage.every(([key]) => key.startsWith("aegis.cursor.")));
+  evidence.storage_keys = browserStorage.map(([key]) => key);
   assert.deepEqual(errors, []);
   await writeFile(path.join(config.out, "recovery-browser.json"), JSON.stringify(evidence, null, 2) + "\n");
   console.log("PASS six-stage Workflow recovery, fixed member integrity labels, obsolete browser responses and public DTO boundaries");

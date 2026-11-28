@@ -1,4 +1,5 @@
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, vi } from "vitest";
+import { ApiClient } from "./api";
 import { parse, stringify } from "./codec";
 import { mergeEvents } from "./events";
 import { pages } from "./navigation";
@@ -26,5 +27,21 @@ describe("public client contracts", () => {
   });
   it("exposes 17 distinct deep-linkable destinations", () => {
     expect(new Set(pages.map((p) => p.id)).size).toBe(17);
+  });
+  it("does not invalidate a new session from the reply to an aborted read", async () => {
+    let resolve!: (response: Response) => void;
+    const promise = new Promise<Response>(done => { resolve = done; });
+    vi.stubGlobal("fetch", vi.fn(() => promise));
+    try {
+      const denied = vi.fn();
+      const controller = new AbortController();
+      const old = new ApiClient(denied).get("/projects/1/workflow-runs/2/fixed-inputs", controller.signal);
+      controller.abort();
+      resolve(new Response('{"code":"unauthenticated"}', {status:401}));
+      await expect(old).rejects.toMatchObject({name:"AbortError"});
+      expect(denied).not.toHaveBeenCalled();
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 });

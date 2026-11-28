@@ -28,9 +28,10 @@ test("withholds an in-flight private fixed-input response after session replacem
       res.end(JSON.stringify({ actor: req.headers.authorization.split(" ")[1] }));
       return;
     }
+    res.writeHead(200, { "Content-Type": "application/json" });
+    res.flushHeaders();
     entered();
     await released;
-    res.writeHead(200, { "Content-Type": "application/json" });
     res.end(JSON.stringify({ context_snapshot_id: "42" }));
   });
   const handle = gateway(go);

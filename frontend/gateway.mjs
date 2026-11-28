@@ -118,8 +118,8 @@ export function gateway(address = "http://127.0.0.1:8701") {
         Object.assign(options, { body: req, duplex: "half" });
       const response = await fetch(url, options);
       const fixedInputs = /^\/v1\/projects\/[^/]+\/workflow-runs\/[^/]+\/fixed-inputs$/.test(url.pathname);
+      const fixedBody = fixedInputs ? Buffer.from(await response.arrayBuffer()) : null;
       if (fixedInputs && (sessions.get(cookie) !== s || s.until <= Date.now())) {
-        await response.body?.cancel();
         return fail(401, "unauthenticated");
       }
       if (response.status === 401) sessions.delete(cookie);
@@ -131,7 +131,8 @@ export function gateway(address = "http://127.0.0.1:8701") {
         if (response.headers.has(key))
           outgoing[key] = response.headers.get(key);
       res.writeHead(response.status, outgoing);
-      if (response.body) await pipeline(Readable.fromWeb(response.body), res);
+      if (fixedBody) res.end(fixedBody);
+      else if (response.body) await pipeline(Readable.fromWeb(response.body), res);
       else res.end();
     } catch {
       if (!res.headersSent && !res.destroyed) fail(503, "unavailable");
