@@ -65,6 +65,10 @@ func (s Store) verifyResearchStateFence(ctx context.Context, tx *sql.Tx, project
 	if _, err := hex.DecodeString(stamp.StateSHA); err != nil {
 		return "input_changed", nil
 	}
+	if stamp.Presentation != "" && (stamp.Presentation != contextmanager.CompactResearchPresentation ||
+		stamp.ExperimentEvidence == nil || stamp.ExperimentEvidence.Contract != contextmanager.ExperimentEvidenceContract) {
+		return "input_changed", nil
+	}
 	err := s.ResearchStateFence(ctx, tx, project, stamp)
 	if invalidHistoryInput(err) {
 		return "input_changed", nil

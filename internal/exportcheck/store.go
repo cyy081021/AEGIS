@@ -66,25 +66,26 @@ type Service struct {
 }
 
 type Plan struct {
-	RequestKey        string                   `json:"request_key"`
-	Purpose           string                   `json:"purpose"`
-	GoalID            int64                    `json:"goal_id"`
-	GoalVersion       int64                    `json:"goal_version"`
-	ManifestID        int64                    `json:"manifest_id"`
-	ManifestVersion   int64                    `json:"manifest_version"`
-	DefinitionID      int64                    `json:"definition_id"`
-	DefinitionVersion int64                    `json:"definition_version"`
-	InitialSnapshotID int64                    `json:"initial_snapshot_id"`
-	Tool              string                   `json:"tool"`
-	Program           workflow.ArtifactBinding `json:"program"`
-	Protocol          workflow.ArtifactBinding `json:"protocol"`
-	Normal            workflow.ArtifactBinding `json:"normal_input"`
-	Missing           workflow.ArtifactBinding `json:"missing_input"`
-	Counter           *CounterInputs           `json:"counter_inputs,omitempty"`
-	ContextEvidence   string                   `json:"context_evidence,omitempty"`
-	MaxCalls          int                      `json:"max_model_calls"`
-	MaxExecutions     int                      `json:"max_executions"`
-	WallSeconds       int                      `json:"wall_seconds"`
+	RequestKey          string                   `json:"request_key"`
+	Purpose             string                   `json:"purpose"`
+	GoalID              int64                    `json:"goal_id"`
+	GoalVersion         int64                    `json:"goal_version"`
+	ManifestID          int64                    `json:"manifest_id"`
+	ManifestVersion     int64                    `json:"manifest_version"`
+	DefinitionID        int64                    `json:"definition_id"`
+	DefinitionVersion   int64                    `json:"definition_version"`
+	InitialSnapshotID   int64                    `json:"initial_snapshot_id"`
+	Tool                string                   `json:"tool"`
+	Program             workflow.ArtifactBinding `json:"program"`
+	Protocol            workflow.ArtifactBinding `json:"protocol"`
+	Normal              workflow.ArtifactBinding `json:"normal_input"`
+	Missing             workflow.ArtifactBinding `json:"missing_input"`
+	Counter             *CounterInputs           `json:"counter_inputs,omitempty"`
+	ContextEvidence     string                   `json:"context_evidence,omitempty"`
+	ContextPresentation string                   `json:"context_presentation,omitempty"`
+	MaxCalls            int                      `json:"max_model_calls"`
+	MaxExecutions       int                      `json:"max_executions"`
+	WallSeconds         int                      `json:"wall_seconds"`
 }
 
 type Action struct {
@@ -200,6 +201,10 @@ func (r run) view() View {
 func validatePlan(p Plan) error {
 	if p.ContextEvidence != "" && p.ContextEvidence != contextmanager.ExperimentEvidenceContract {
 		return platform.Reason(platform.ErrInvalid, "unsupported_experiment_evidence")
+	}
+	if p.ContextPresentation != "" && (p.ContextPresentation != contextmanager.CompactResearchPresentation ||
+		p.ContextEvidence != contextmanager.ExperimentEvidenceContract) {
+		return platform.Reason(platform.ErrInvalid, "unsupported_research_presentation")
 	}
 	if !workflow.IsRequestKey(p.RequestKey) || strings.TrimSpace(p.Purpose) == "" ||
 		utf8.RuneCountInString(p.Purpose) > 240 || p.GoalID <= 0 || p.GoalVersion <= 0 ||

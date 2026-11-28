@@ -1,0 +1,20 @@
+Traceback (most recent call last):
+  File "/mnt/c/Users/11279/Documents/Codex/2026-11-25/referenced-chatgpt-conversation-this-is-an/outputs/AEGIS-Context-A05/../../work/a04-b03-entry.py", line 7, in <module>
+    runpy.run_path("integration/export_check_b03.py", run_name="__main__")
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<frozen runpy>", line 287, in run_path
+  File "<frozen runpy>", line 98, in _run_module_code
+  File "<frozen runpy>", line 88, in _run_code
+  File "integration/export_check_b03.py", line 309, in <module>
+    main(parser.parse_args())
+    ~~~~^^^^^^^^^^^^^^^^^^^^^
+  File "integration/export_check_b03.py", line 291, in main
+    report = run_case(args, dsn, sql)
+  File "integration/export_check_b03.py", line 271, in run_case
+    require(current["state"] == "finished",
+    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+            f"v2 exporter check did not finish: {current['state']} ({current.get('reason')})")
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "integration/export_check_b03.py", line 31, in require
+    raise AssertionError(message)
+AssertionError: v2 exporter check did not finish: blocked (invocation_input_rejected)

@@ -1,0 +1,146 @@
+{
+  "mode": "offline rendering of a sealed actual execution artifact; no model request",
+  "full_text_source": {
+    "citation_index": 1,
+    "kind": "execution_output",
+    "id": "6",
+    "version": 1,
+    "origin": "explicit",
+    "role": "stderr-capture",
+    "representation": "original_excerpt",
+    "original_sha256": "15db01a9242d5e8edaad537974432a100a57fae2c88ba9d4dce3c5c63b5ecd98",
+    "range": {
+      "start": 0,
+      "end": 52
+    },
+    "excerpt_sha256": "15db01a9242d5e8edaad537974432a100a57fae2c88ba9d4dce3c5c63b5ecd98",
+    "name": "",
+    "original_byte_length": 52,
+    "content": "B05.2 synthetic counter diagnostic: input processed\n",
+    "output": {
+      "execution_id": "1",
+      "role": "stderr",
+      "ordinal": 0
+    }
+  },
+  "full_text_state": {
+    "contract": "research-working-state@1",
+    "state_sha256": "0ff5d15f310d675a6ec2b31bbc71d70ff52564e660aab5997f9016edd2fe2fb4",
+    "interpretation": "Current state: null means unknown. Apply current scope and gaps. Earlier drafts are tentative; execution status does not confirm a hypothesis. Cite current sources. An acceptance citation supplies its text.",
+    "project_id": "1",
+    "revision": {
+      "kind": "sealed_replay",
+      "id": "1",
+      "revision": 1
+    },
+    "goal": null,
+    "user_amendments": null,
+    "applicable_versions": null,
+    "hypotheses": null,
+    "experiments": null,
+    "unresolved": null,
+    "budget": null,
+    "stop_conditions": null,
+    "available_capabilities": null,
+    "experiment_evidence": {
+      "contract": "experiment-evidence@1",
+      "interpretation": "Use current citations. Locators, gaps and unknown results do not establish unobserved facts.",
+      "runs": [
+        {
+          "action": {
+            "kind": "execution",
+            "id": "1",
+            "revision": 1
+          },
+          "execution_id": "1",
+          "environment": {
+            "id": "2",
+            "tool_version": "r1@1",
+            "digest": "a61aa3e3217ca80a2a8ed91dbcdbdb2999e75d37841a7a161603d3683d2913c6",
+            "os": "linux",
+            "arch": "amd64"
+          },
+          "state": "succeeded",
+          "purpose": "Verify recorded stderr delivery",
+          "exit_code": 0,
+          "members": [
+            {
+              "direction": "output",
+              "role": "stderr",
+              "ordinal": 0,
+              "current_citation": 1,
+              "coverage": "full_text",
+              "byte_length": 52
+            }
+          ]
+        }
+      ]
+    },
+    "presentation": "research-view-compact@1",
+    "acceptance_conditions": null,
+    "observations": null
+  },
+  "locator_only_state": {
+    "contract": "research-working-state@1",
+    "state_sha256": "5ec1da247c1f9045ccf35e18832108188002100801cf749c9bc0b5b15160a2e5",
+    "interpretation": "Current state: null means unknown. Apply current scope and gaps. Earlier drafts are tentative; execution status does not confirm a hypothesis. Cite current sources. An acceptance citation supplies its text.",
+    "project_id": "1",
+    "revision": {
+      "kind": "sealed_replay",
+      "id": "1",
+      "revision": 1
+    },
+    "goal": null,
+    "user_amendments": null,
+    "applicable_versions": null,
+    "hypotheses": null,
+    "experiments": null,
+    "unresolved": null,
+    "budget": null,
+    "stop_conditions": null,
+    "available_capabilities": null,
+    "experiment_evidence": {
+      "contract": "experiment-evidence@1",
+      "interpretation": "Use current citations. Locators, gaps and unknown results do not establish unobserved facts.",
+      "runs": [
+        {
+          "action": {
+            "kind": "execution",
+            "id": "1",
+            "revision": 1
+          },
+          "execution_id": "1",
+          "environment": {
+            "id": "2",
+            "tool_version": "r1@1",
+            "digest": "a61aa3e3217ca80a2a8ed91dbcdbdb2999e75d37841a7a161603d3683d2913c6",
+            "os": "linux",
+            "arch": "amd64"
+          },
+          "state": "succeeded",
+          "purpose": "Verify recorded stderr delivery",
+          "exit_code": 0,
+          "members": [
+            {
+              "direction": "output",
+              "role": "stderr",
+              "ordinal": 0,
+              "content_need": "full_text",
+              "coverage": "reference_only",
+              "gap": "required_content_missing",
+              "locator": {
+                "id": "6",
+                "version": 1,
+                "original_sha256": "15db01a9242d5e8edaad537974432a100a57fae2c88ba9d4dce3c5c63b5ecd98"
+              },
+              "byte_length": 52
+            }
+          ]
+        }
+      ]
+    },
+    "presentation": "research-view-compact@1",
+    "acceptance_conditions": null,
+    "observations": null
+  }
+}

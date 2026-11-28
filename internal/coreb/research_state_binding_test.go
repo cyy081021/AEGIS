@@ -4,6 +4,7 @@ import (
 	"context"
 	"database/sql"
 	"encoding/json"
+	"strings"
 	"testing"
 
 	"github.com/cyy081021/AEGIS/internal/agentruntime"
@@ -51,5 +52,41 @@ func TestResearchStateDispatchRequiresCurrentAuthority(t *testing.T) {
 	}
 	if reason, _ := s.verifyResearchStateFence(ctx, nil, 20, input, 0); reason != "input_changed" || calls != 2 {
 		t.Fatal("foreign projection reached the state authority")
+	}
+}
+
+func TestCompactStateFenceKeepsRecordedPresentation(t *testing.T) {
+	state := contextmanager.ResearchState{
+		ProjectID: 9, Revision: contextmanager.ResearchRecordRef{Kind: "run", ID: "4", Revision: 2},
+		Presentation:       contextmanager.CompactResearchPresentation,
+		ExperimentEvidence: &contextmanager.ExperimentEvidence{Contract: contextmanager.ExperimentEvidenceContract},
+	}
+	raw, err := contextmanager.RenderResearchState(9, state, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	calls := 0
+	s := Store{ResearchStateFence: func(_ context.Context, _ *sql.Tx, _ int64, stamp contextmanager.ResearchStateStamp) error {
+		calls++
+		if stamp.Presentation != state.Presentation {
+			t.Fatal("presentation not supplied to the authority")
+		}
+		return platform.ErrForbidden
+	}}
+	for _, projection := range []string{string(raw),
+		strings.Replace(string(raw), state.Presentation, "unknown-renderer@9", 1),
+		strings.Replace(string(raw), contextmanager.ExperimentEvidenceContract, "unknown-evidence@9", 1),
+	} {
+		input, err := json.Marshal([]agentruntime.Message{{Role: "system", Content: "System"},
+			{Role: "user", Content: projection}, {Role: "user", Content: "Question"}})
+		if err != nil {
+			t.Fatal(err)
+		}
+		if reason, err := s.verifyResearchStateFence(context.Background(), nil, 9, input, 0); err != nil || reason != "input_changed" {
+			t.Fatalf("projection not rejected: %q %v", reason, err)
+		}
+	}
+	if calls != 1 {
+		t.Fatalf("only the known presentation should reach the revoking authority: %d calls", calls)
 	}
 }

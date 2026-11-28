@@ -11,6 +11,7 @@ import (
 )
 
 const ResearchStateContract = "research-working-state@1"
+const CompactResearchPresentation = "research-view-compact@1"
 
 // ResearchRecordRef identifies a committed row revision in the already
 // authorised project. The producer owns the row, revision and access fence.
@@ -69,6 +70,7 @@ type ResearchState struct {
 	Stop               []ResearchNote        `json:"stop_conditions"`
 	Capabilities       []ResearchNote        `json:"available_capabilities"`
 	ExperimentEvidence *ExperimentEvidence   `json:"experiment_evidence,omitempty"`
+	Presentation       string                `json:"-"`
 }
 
 type ResearchStateStamp struct {
@@ -76,6 +78,7 @@ type ResearchStateStamp struct {
 	StateSHA           string            `json:"state_sha256"`
 	ProjectID          int64             `json:"project_id,string"`
 	Revision           ResearchRecordRef `json:"revision"`
+	Presentation       string            `json:"presentation,omitempty"`
 	ExperimentEvidence *struct {
 		Contract string `json:"contract"`
 	} `json:"experiment_evidence,omitempty"`
@@ -102,6 +105,17 @@ type researchObservationView struct {
 	ResearchObservation
 	Citation      int `json:"current_citation"`
 	InputCitation int `json:"input_citation,omitempty"`
+}
+
+const researchStateInstructions = "This is the current recorded research state. Null means unknown. Use the current goal, version scope and unresolved conditions as written. Earlier turns retain their historical meaning; earlier assistant drafts are tentative. Do not treat an execution status as confirmation of a hypothesis. Cite only current source numbers for evidence."
+
+type researchStateView struct {
+	Contract     string `json:"contract"`
+	StateSHA     string `json:"state_sha256"`
+	Instructions string `json:"interpretation"`
+	ResearchState
+	Observations       []researchObservationView `json:"observations"`
+	ExperimentEvidence *experimentEvidenceView   `json:"experiment_evidence,omitempty"`
 }
 
 // RenderResearchState verifies the evidence binding against the actual selected
@@ -151,18 +165,19 @@ func RenderResearchState(project int64, state ResearchState, sources []ResearchC
 	if err != nil {
 		return nil, err
 	}
-	return json.Marshal(struct {
-		Contract     string `json:"contract"`
-		StateSHA     string `json:"state_sha256"`
-		Instructions string `json:"interpretation"`
-		ResearchState
-		Observations       []researchObservationView `json:"observations"`
-		ExperimentEvidence *experimentEvidenceView   `json:"experiment_evidence,omitempty"`
-	}{
-		Contract: ResearchStateContract, StateSHA: sha,
-		Instructions:  "This is the current recorded research state. Null means unknown. Use the current goal, version scope and unresolved conditions as written. Earlier turns retain their historical meaning; earlier assistant drafts are tentative. Do not treat an execution status as confirmation of a hypothesis. Cite only current source numbers for evidence.",
+	full := researchStateView{
+		Contract: ResearchStateContract, StateSHA: sha, Instructions: researchStateInstructions,
 		ResearchState: state, Observations: observations, ExperimentEvidence: evidence,
-	})
+	}
+	switch state.Presentation {
+	case "":
+		return json.Marshal(full)
+	case CompactResearchPresentation:
+		if evidence != nil {
+			return json.Marshal(compactResearchState(full, sources))
+		}
+	}
+	return nil, fmt.Errorf("unsupported research presentation")
 }
 
 func researchObservationCitation(ref FixedSourceV2, execution *ResearchRecordRef, sources []ResearchCitation) (int, error) {

@@ -67,6 +67,20 @@ func TestResearchStateDeliversLatestScopeAndPinsCounterevidence(t *testing.T) {
 	if _, err := RenderResearchState(9, foreign, []ResearchCitation{{3, source}}); err == nil {
 		t.Fatal("foreign project accepted")
 	}
+	state.Presentation = CompactResearchPresentation
+	state.ExperimentEvidence = &ExperimentEvidence{Contract: ExperimentEvidenceContract}
+	compact, err := RenderResearchState(9, state, []ResearchCitation{{3, source}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	var short compactResearchView
+	if err = json.Unmarshal(compact, &short); err != nil || short.Goal.Text != target.Text ||
+		short.Amendments[0].Text != state.Amendments[0].Text ||
+		short.Hypotheses[0].Conditions[0] != state.Hypotheses[0].Conditions[0] ||
+		short.Observations[0].Citation != 3 || short.Observations[0].Relation != "refutes" ||
+		short.Open[0].Text != state.Open[0].Text {
+		t.Fatalf("compact loss of current scope, counterevidence or unknown conditions: %s %v", compact, err)
+	}
 	for _, name := range []string{"wrong version", "wrong execution", "corrupt content", "optional", "wrong range", "missing", "ambiguous"} {
 		t.Run(name, func(t *testing.T) {
 			changed := source

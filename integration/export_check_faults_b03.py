@@ -101,6 +101,8 @@ def test(tmp, dsn, sql, args, paired_restore=None, baseline_binary=None):
                         initial_snapshot_id=int(snap["id"]), tool=tool, program=reg["program"], protocol=reg["protocol"],
                         normal_input=reg["inputs"]["normal_input"], missing_input=reg["inputs"]["missing_public_id_input"],
                         max_model_calls=4, max_executions=2, wall_seconds=120)
+            if getattr(args, "compact_context", False):
+                plan.update(context_evidence="experiment-evidence@1", context_presentation="research-view-compact@1")
             base = p + "/export-checks"
 
             def read(check):
@@ -233,6 +235,8 @@ def test(tmp, dsn, sql, args, paired_restore=None, baseline_binary=None):
             first = must(api, "editor", "GET", f"{p}/invocations/{next_result['invocations'][0]['id']}")
             state = json.loads(first["effective_messages"][-len(first["source_refs"])-2]["content"])
             assert state["contract"] == "research-working-state@1" and state["goal"]["text"] == amendment
+            if getattr(args, "compact_context", False):
+                assert state["presentation"] == "research-view-compact@1"
             assert state["goal"]["record"]["revision"] == updated_goal["version"]
             assert must(api, "viewer", "GET", goal_path+"?version=1") == prior_goal
             cases["goal_revision"] = dict(previous=stopped, next=next_result, latest_goal=state["goal"], input_sha256=first["input_sha256"],
@@ -249,6 +253,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("server", "model", "out"):
         parser.add_argument("--" + name, type=Path, required=True)
+    parser.add_argument("--compact-context", action="store_true")
     args = parser.parse_args()
     with TemporaryDirectory(prefix="b03-fault-pg-", dir="/tmp") as pg, TemporaryDirectory(
             prefix="b03-fault-app-", dir="/tmp") as app:

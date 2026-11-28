@@ -200,6 +200,8 @@ def run_case(args, dsn, sql):
             }
             if getattr(args, "experiment_evidence", False):
                 plan["context_evidence"] = "experiment-evidence@1"
+            if getattr(args, "compact_context", False):
+                plan.update(context_evidence="experiment-evidence@1", context_presentation="research-view-compact@1")
             before = len(frames)
             started = time.monotonic()
             accepted = must(api, "editor", "POST", p + "/export-checks", plan, 202)
@@ -303,4 +305,5 @@ if __name__ == "__main__":
     parser.add_argument("--context-window", type=int, default=prior.LOCAL_WINDOW,
                         help="explicit local evaluation deployment window")
     parser.add_argument("--experiment-evidence", action="store_true")
+    parser.add_argument("--compact-context", action="store_true")
     main(parser.parse_args())

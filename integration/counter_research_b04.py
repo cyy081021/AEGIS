@@ -230,6 +230,8 @@ def exercise(tmp, dsn, sql, args):
             project, plan, finding = prepare_check(api, program)
             if args.experiment_evidence:
                 plan["context_evidence"] = "experiment-evidence@1"
+            if args.compact_context:
+                plan.update(context_evidence="experiment-evidence@1", context_presentation="research-view-compact@1")
             if args.native_followup:
                 plan["max_model_calls"] = 2
             route = project+"/research-checks"
@@ -288,6 +290,7 @@ if __name__ == "__main__":
     model_mode.add_argument("--native-followup",action="store_true")
     parser.add_argument("--context-window", type=int, default=prior.LOCAL_WINDOW)
     parser.add_argument("--experiment-evidence", action="store_true")
+    parser.add_argument("--compact-context", action="store_true")
     args = parser.parse_args()
     assert not args.out.exists()
     with TemporaryDirectory(prefix="b04-counter-pg-",dir="/tmp") as pg, TemporaryDirectory(

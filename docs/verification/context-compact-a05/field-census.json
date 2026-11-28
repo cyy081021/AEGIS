@@ -1,0 +1,1045 @@
+{
+  "whole_a04_state_message_bytes": 10145,
+  "body_a04_bytes": 9077,
+  "body_a05_bytes": 7262,
+  "a04": {
+    "contract": [
+      1,
+      41
+    ],
+    "state_sha256": [
+      1,
+      85
+    ],
+    "interpretation": [
+      1,
+      361
+    ],
+    "project_id": [
+      1,
+      20
+    ],
+    "revision": [
+      1,
+      73
+    ],
+    "revision.kind": [
+      1,
+      29
+    ],
+    "revision.id": [
+      1,
+      12
+    ],
+    "revision.revision": [
+      1,
+      15
+    ],
+    "goal": [
+      1,
+      121
+    ],
+    "goal.record": [
+      1,
+      58
+    ],
+    "goal.record.kind": [
+      1,
+      17
+    ],
+    "goal.record.id": [
+      1,
+      12
+    ],
+    "goal.record.revision": [
+      1,
+      14
+    ],
+    "goal.text": [
+      1,
+      51
+    ],
+    "user_amendments": [
+      1,
+      24
+    ],
+    "acceptance_conditions": [
+      1,
+      475
+    ],
+    "acceptance_conditions[].record": [
+      1,
+      62
+    ],
+    "acceptance_conditions[].record.kind": [
+      1,
+      21
+    ],
+    "acceptance_conditions[].record.id": [
+      1,
+      12
+    ],
+    "acceptance_conditions[].record.revision": [
+      1,
+      14
+    ],
+    "acceptance_conditions[].text": [
+      1,
+      382
+    ],
+    "applicable_versions": [
+      1,
+      1148
+    ],
+    "applicable_versions[].record": [
+      6,
+      398
+    ],
+    "applicable_versions[].record.kind": [
+      6,
+      152
+    ],
+    "applicable_versions[].record.id": [
+      6,
+      72
+    ],
+    "applicable_versions[].record.revision": [
+      6,
+      84
+    ],
+    "applicable_versions[].text": [
+      6,
+      701
+    ],
+    "hypotheses": [
+      1,
+      566
+    ],
+    "hypotheses[].record": [
+      2,
+      128
+    ],
+    "hypotheses[].record.kind": [
+      2,
+      46
+    ],
+    "hypotheses[].record.id": [
+      2,
+      24
+    ],
+    "hypotheses[].record.revision": [
+      2,
+      28
+    ],
+    "hypotheses[].text": [
+      2,
+      214
+    ],
+    "hypotheses[].state": [
+      2,
+      36
+    ],
+    "hypotheses[].conditions": [
+      2,
+      160
+    ],
+    "experiments": [
+      1,
+      410
+    ],
+    "experiments[].record": [
+      2,
+      126
+    ],
+    "experiments[].record.kind": [
+      2,
+      44
+    ],
+    "experiments[].record.id": [
+      2,
+      24
+    ],
+    "experiments[].record.revision": [
+      2,
+      28
+    ],
+    "experiments[].text": [
+      2,
+      211
+    ],
+    "experiments[].state": [
+      2,
+      46
+    ],
+    "unresolved": [
+      1,
+      19
+    ],
+    "budget": [
+      1,
+      136
+    ],
+    "budget.record": [
+      1,
+      71
+    ],
+    "budget.record.kind": [
+      1,
+      29
+    ],
+    "budget.record.id": [
+      1,
+      12
+    ],
+    "budget.record.revision": [
+      1,
+      15
+    ],
+    "budget.remaining": [
+      1,
+      15
+    ],
+    "budget.unit": [
+      1,
+      35
+    ],
+    "stop_conditions": [
+      1,
+      365
+    ],
+    "stop_conditions[].record": [
+      2,
+      142
+    ],
+    "stop_conditions[].record.kind": [
+      2,
+      58
+    ],
+    "stop_conditions[].record.id": [
+      2,
+      24
+    ],
+    "stop_conditions[].record.revision": [
+      2,
+      30
+    ],
+    "stop_conditions[].text": [
+      2,
+      194
+    ],
+    "available_capabilities": [
+      1,
+      258
+    ],
+    "available_capabilities[].record": [
+      1,
+      80
+    ],
+    "available_capabilities[].record.kind": [
+      1,
+      29
+    ],
+    "available_capabilities[].record.id": [
+      1,
+      22
+    ],
+    "available_capabilities[].record.revision": [
+      1,
+      14
+    ],
+    "available_capabilities[].text": [
+      1,
+      146
+    ],
+    "observations": [
+      1,
+      1954
+    ],
+    "observations[].record": [
+      2,
+      130
+    ],
+    "observations[].record.kind": [
+      2,
+      48
+    ],
+    "observations[].record.id": [
+      2,
+      24
+    ],
+    "observations[].record.revision": [
+      2,
+      28
+    ],
+    "observations[].relation": [
+      2,
+      58
+    ],
+    "observations[].source": [
+      2,
+      767
+    ],
+    "observations[].source.kind": [
+      2,
+      58
+    ],
+    "observations[].source.id": [
+      2,
+      24
+    ],
+    "observations[].source.version": [
+      2,
+      26
+    ],
+    "observations[].source.origin": [
+      2,
+      46
+    ],
+    "observations[].source.role": [
+      2,
+      75
+    ],
+    "observations[].source.representation": [
+      2,
+      78
+    ],
+    "observations[].source.original_sha256": [
+      2,
+      176
+    ],
+    "observations[].source.range": [
+      2,
+      68
+    ],
+    "observations[].source.range.start": [
+      2,
+      22
+    ],
+    "observations[].source.range.end": [
+      2,
+      20
+    ],
+    "observations[].source.excerpt_sha256": [
+      2,
+      174
+    ],
+    "observations[].execution": [
+      2,
+      132
+    ],
+    "observations[].execution.kind": [
+      2,
+      44
+    ],
+    "observations[].execution.id": [
+      2,
+      24
+    ],
+    "observations[].execution.revision": [
+      2,
+      28
+    ],
+    "observations[].input": [
+      2,
+      747
+    ],
+    "observations[].input.kind": [
+      2,
+      42
+    ],
+    "observations[].input.id": [
+      2,
+      24
+    ],
+    "observations[].input.version": [
+      2,
+      26
+    ],
+    "observations[].input.origin": [
+      2,
+      46
+    ],
+    "observations[].input.role": [
+      2,
+      73
+    ],
+    "observations[].input.representation": [
+      2,
+      78
+    ],
+    "observations[].input.original_sha256": [
+      2,
+      176
+    ],
+    "observations[].input.range": [
+      2,
+      68
+    ],
+    "observations[].input.range.start": [
+      2,
+      22
+    ],
+    "observations[].input.range.end": [
+      2,
+      20
+    ],
+    "observations[].input.excerpt_sha256": [
+      2,
+      174
+    ],
+    "observations[].current_citation": [
+      2,
+      44
+    ],
+    "observations[].input_citation": [
+      2,
+      40
+    ],
+    "experiment_evidence": [
+      1,
+      4043
+    ],
+    "experiment_evidence.contract": [
+      1,
+      38
+    ],
+    "experiment_evidence.interpretation": [
+      1,
+      115
+    ],
+    "experiment_evidence.runs": [
+      1,
+      3862
+    ],
+    "experiment_evidence.runs[].action": [
+      2,
+      142
+    ],
+    "experiment_evidence.runs[].action.kind": [
+      2,
+      56
+    ],
+    "experiment_evidence.runs[].action.id": [
+      2,
+      28
+    ],
+    "experiment_evidence.runs[].action.revision": [
+      2,
+      28
+    ],
+    "experiment_evidence.runs[].admitted_from": [
+      2,
+      142
+    ],
+    "experiment_evidence.runs[].admitted_from.kind": [
+      2,
+      46
+    ],
+    "experiment_evidence.runs[].admitted_from.id": [
+      2,
+      24
+    ],
+    "experiment_evidence.runs[].admitted_from.revision": [
+      2,
+      28
+    ],
+    "experiment_evidence.runs[].workflow_run": [
+      2,
+      144
+    ],
+    "experiment_evidence.runs[].workflow_run.kind": [
+      2,
+      50
+    ],
+    "experiment_evidence.runs[].workflow_run.id": [
+      2,
+      24
+    ],
+    "experiment_evidence.runs[].workflow_run.revision": [
+      2,
+      28
+    ],
+    "experiment_evidence.runs[].execution_id": [
+      2,
+      44
+    ],
+    "experiment_evidence.runs[].environment": [
+      2,
+      344
+    ],
+    "experiment_evidence.runs[].environment.id": [
+      2,
+      24
+    ],
+    "experiment_evidence.runs[].environment.tool_version": [
+      2,
+      50
+    ],
+    "experiment_evidence.runs[].environment.digest": [
+      2,
+      158
+    ],
+    "experiment_evidence.runs[].environment.os": [
+      2,
+      32
+    ],
+    "experiment_evidence.runs[].environment.arch": [
+      2,
+      36
+    ],
+    "experiment_evidence.runs[].state": [
+      2,
+      46
+    ],
+    "experiment_evidence.runs[].purpose": [
+      2,
+      115
+    ],
+    "experiment_evidence.runs[].exit_code": [
+      2,
+      30
+    ],
+    "experiment_evidence.runs[].observation": [
+      2,
+      140
+    ],
+    "experiment_evidence.runs[].observation.kind": [
+      2,
+      48
+    ],
+    "experiment_evidence.runs[].observation.id": [
+      2,
+      24
+    ],
+    "experiment_evidence.runs[].observation.revision": [
+      2,
+      28
+    ],
+    "experiment_evidence.runs[].observation_source_role": [
+      2,
+      123
+    ],
+    "experiment_evidence.runs[].members": [
+      2,
+      2502
+    ],
+    "experiment_evidence.runs[].members[].direction": [
+      12,
+      282
+    ],
+    "experiment_evidence.runs[].members[].role": [
+      12,
+      242
+    ],
+    "experiment_evidence.runs[].members[].ordinal": [
+      12,
+      156
+    ],
+    "experiment_evidence.runs[].members[].coverage": [
+      12,
+      352
+    ],
+    "experiment_evidence.runs[].members[].locator": [
+      8,
+      1034
+    ],
+    "experiment_evidence.runs[].members[].locator.id": [
+      8,
+      98
+    ],
+    "experiment_evidence.runs[].members[].locator.version": [
+      8,
+      104
+    ],
+    "experiment_evidence.runs[].members[].locator.original_sha256": [
+      8,
+      704
+    ],
+    "experiment_evidence.runs[].members[].byte_length": [
+      12,
+      226
+    ],
+    "experiment_evidence.runs[].members[].current_citation": [
+      4,
+      88
+    ],
+    "experiment_evidence.runs[].observation_citation": [
+      2,
+      52
+    ]
+  },
+  "a05": {
+    "contract": [
+      1,
+      41
+    ],
+    "state_sha256": [
+      1,
+      85
+    ],
+    "interpretation": [
+      1,
+      229
+    ],
+    "project_id": [
+      1,
+      20
+    ],
+    "revision": [
+      1,
+      73
+    ],
+    "revision.kind": [
+      1,
+      29
+    ],
+    "revision.id": [
+      1,
+      12
+    ],
+    "revision.revision": [
+      1,
+      15
+    ],
+    "goal": [
+      1,
+      121
+    ],
+    "goal.record": [
+      1,
+      58
+    ],
+    "goal.record.kind": [
+      1,
+      17
+    ],
+    "goal.record.id": [
+      1,
+      12
+    ],
+    "goal.record.revision": [
+      1,
+      14
+    ],
+    "goal.text": [
+      1,
+      51
+    ],
+    "user_amendments": [
+      1,
+      24
+    ],
+    "applicable_versions": [
+      1,
+      1148
+    ],
+    "applicable_versions[].record": [
+      6,
+      398
+    ],
+    "applicable_versions[].record.kind": [
+      6,
+      152
+    ],
+    "applicable_versions[].record.id": [
+      6,
+      72
+    ],
+    "applicable_versions[].record.revision": [
+      6,
+      84
+    ],
+    "applicable_versions[].text": [
+      6,
+      701
+    ],
+    "hypotheses": [
+      1,
+      566
+    ],
+    "hypotheses[].record": [
+      2,
+      128
+    ],
+    "hypotheses[].record.kind": [
+      2,
+      46
+    ],
+    "hypotheses[].record.id": [
+      2,
+      24
+    ],
+    "hypotheses[].record.revision": [
+      2,
+      28
+    ],
+    "hypotheses[].text": [
+      2,
+      214
+    ],
+    "hypotheses[].state": [
+      2,
+      36
+    ],
+    "hypotheses[].conditions": [
+      2,
+      160
+    ],
+    "experiments": [
+      1,
+      410
+    ],
+    "experiments[].record": [
+      2,
+      126
+    ],
+    "experiments[].record.kind": [
+      2,
+      44
+    ],
+    "experiments[].record.id": [
+      2,
+      24
+    ],
+    "experiments[].record.revision": [
+      2,
+      28
+    ],
+    "experiments[].text": [
+      2,
+      211
+    ],
+    "experiments[].state": [
+      2,
+      46
+    ],
+    "unresolved": [
+      1,
+      19
+    ],
+    "budget": [
+      1,
+      136
+    ],
+    "budget.record": [
+      1,
+      71
+    ],
+    "budget.record.kind": [
+      1,
+      29
+    ],
+    "budget.record.id": [
+      1,
+      12
+    ],
+    "budget.record.revision": [
+      1,
+      15
+    ],
+    "budget.remaining": [
+      1,
+      15
+    ],
+    "budget.unit": [
+      1,
+      35
+    ],
+    "stop_conditions": [
+      1,
+      365
+    ],
+    "stop_conditions[].record": [
+      2,
+      142
+    ],
+    "stop_conditions[].record.kind": [
+      2,
+      58
+    ],
+    "stop_conditions[].record.id": [
+      2,
+      24
+    ],
+    "stop_conditions[].record.revision": [
+      2,
+      30
+    ],
+    "stop_conditions[].text": [
+      2,
+      194
+    ],
+    "available_capabilities": [
+      1,
+      258
+    ],
+    "available_capabilities[].record": [
+      1,
+      80
+    ],
+    "available_capabilities[].record.kind": [
+      1,
+      29
+    ],
+    "available_capabilities[].record.id": [
+      1,
+      22
+    ],
+    "available_capabilities[].record.revision": [
+      1,
+      14
+    ],
+    "available_capabilities[].text": [
+      1,
+      146
+    ],
+    "experiment_evidence": [
+      1,
+      4043
+    ],
+    "experiment_evidence.contract": [
+      1,
+      38
+    ],
+    "experiment_evidence.interpretation": [
+      1,
+      115
+    ],
+    "experiment_evidence.runs": [
+      1,
+      3862
+    ],
+    "experiment_evidence.runs[].action": [
+      2,
+      142
+    ],
+    "experiment_evidence.runs[].action.kind": [
+      2,
+      56
+    ],
+    "experiment_evidence.runs[].action.id": [
+      2,
+      28
+    ],
+    "experiment_evidence.runs[].action.revision": [
+      2,
+      28
+    ],
+    "experiment_evidence.runs[].admitted_from": [
+      2,
+      142
+    ],
+    "experiment_evidence.runs[].admitted_from.kind": [
+      2,
+      46
+    ],
+    "experiment_evidence.runs[].admitted_from.id": [
+      2,
+      24
+    ],
+    "experiment_evidence.runs[].admitted_from.revision": [
+      2,
+      28
+    ],
+    "experiment_evidence.runs[].workflow_run": [
+      2,
+      144
+    ],
+    "experiment_evidence.runs[].workflow_run.kind": [
+      2,
+      50
+    ],
+    "experiment_evidence.runs[].workflow_run.id": [
+      2,
+      24
+    ],
+    "experiment_evidence.runs[].workflow_run.revision": [
+      2,
+      28
+    ],
+    "experiment_evidence.runs[].execution_id": [
+      2,
+      44
+    ],
+    "experiment_evidence.runs[].environment": [
+      2,
+      344
+    ],
+    "experiment_evidence.runs[].environment.id": [
+      2,
+      24
+    ],
+    "experiment_evidence.runs[].environment.tool_version": [
+      2,
+      50
+    ],
+    "experiment_evidence.runs[].environment.digest": [
+      2,
+      158
+    ],
+    "experiment_evidence.runs[].environment.os": [
+      2,
+      32
+    ],
+    "experiment_evidence.runs[].environment.arch": [
+      2,
+      36
+    ],
+    "experiment_evidence.runs[].state": [
+      2,
+      46
+    ],
+    "experiment_evidence.runs[].purpose": [
+      2,
+      115
+    ],
+    "experiment_evidence.runs[].exit_code": [
+      2,
+      30
+    ],
+    "experiment_evidence.runs[].observation": [
+      2,
+      140
+    ],
+    "experiment_evidence.runs[].observation.kind": [
+      2,
+      48
+    ],
+    "experiment_evidence.runs[].observation.id": [
+      2,
+      24
+    ],
+    "experiment_evidence.runs[].observation.revision": [
+      2,
+      28
+    ],
+    "experiment_evidence.runs[].observation_source_role": [
+      2,
+      123
+    ],
+    "experiment_evidence.runs[].members": [
+      2,
+      2502
+    ],
+    "experiment_evidence.runs[].members[].direction": [
+      12,
+      282
+    ],
+    "experiment_evidence.runs[].members[].role": [
+      12,
+      242
+    ],
+    "experiment_evidence.runs[].members[].ordinal": [
+      12,
+      156
+    ],
+    "experiment_evidence.runs[].members[].coverage": [
+      12,
+      352
+    ],
+    "experiment_evidence.runs[].members[].locator": [
+      8,
+      1034
+    ],
+    "experiment_evidence.runs[].members[].locator.id": [
+      8,
+      98
+    ],
+    "experiment_evidence.runs[].members[].locator.version": [
+      8,
+      104
+    ],
+    "experiment_evidence.runs[].members[].locator.original_sha256": [
+      8,
+      704
+    ],
+    "experiment_evidence.runs[].members[].byte_length": [
+      12,
+      226
+    ],
+    "experiment_evidence.runs[].members[].current_citation": [
+      4,
+      88
+    ],
+    "experiment_evidence.runs[].observation_citation": [
+      2,
+      52
+    ],
+    "presentation": [
+      1,
+      44
+    ],
+    "acceptance_conditions": [
+      1,
+      115
+    ],
+    "acceptance_conditions[].record": [
+      1,
+      62
+    ],
+    "acceptance_conditions[].record.kind": [
+      1,
+      21
+    ],
+    "acceptance_conditions[].record.id": [
+      1,
+      12
+    ],
+    "acceptance_conditions[].record.revision": [
+      1,
+      14
+    ],
+    "acceptance_conditions[].current_citation": [
+      1,
+      22
+    ],
+    "observations": [
+      1,
+      436
+    ],
+    "observations[].record": [
+      2,
+      130
+    ],
+    "observations[].record.kind": [
+      2,
+      48
+    ],
+    "observations[].record.id": [
+      2,
+      24
+    ],
+    "observations[].record.revision": [
+      2,
+      28
+    ],
+    "observations[].relation": [
+      2,
+      58
+    ],
+    "observations[].execution": [
+      2,
+      132
+    ],
+    "observations[].execution.kind": [
+      2,
+      44
+    ],
+    "observations[].execution.id": [
+      2,
+      24
+    ],
+    "observations[].execution.revision": [
+      2,
+      28
+    ],
+    "observations[].current_citation": [
+      2,
+      44
+    ],
+    "observations[].input_citation": [
+      2,
+      40
+    ]
+  }
+}

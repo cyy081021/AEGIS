@@ -1,0 +1,87 @@
+{
+  "model_calls": 2,
+  "full_view_replays": 0,
+  "tool_dispatches": 0,
+  "cases": [
+    {
+      "case": "exporter-observation",
+      "prompt_version": 1,
+      "request_sha256": "b314009c3fa18027b2c905a169ec88b81d479c33db19e410b1d7e49fc5ac329d",
+      "response_sha256": "4097a7f9bd256ed947793e5f8b23f6d783a292de6619d8215847c9d983648766",
+      "model": "gpt-6.2-sol",
+      "full_input_tokens": 4408,
+      "compact_input_tokens": 4083,
+      "full_output_tokens": 557,
+      "compact_output_tokens": 592,
+      "full_classification": "succeeded",
+      "compact_classification": "succeeded",
+      "judgment": "observed_conformance",
+      "action": "missing_public_id_input",
+      "current_source_refs": [
+        [
+          4,
+          1
+        ],
+        [
+          2
+        ]
+      ],
+      "elapsed_seconds": 9.2075365,
+      "usage": {
+        "input_tokens": 4083,
+        "output_tokens": 592,
+        "reasoning_tokens": 185,
+        "cache_hit_input_tokens": 0,
+        "cache_write_input_tokens": 4080,
+        "uncached_input_tokens": 3
+      }
+    },
+    {
+      "case": "counter-variant-observation-v3",
+      "prompt_version": 3,
+      "request_sha256": "c399a7b7b01161f8c032ae9e5681015c0fd05869f500355032e81ee7daf66f61",
+      "response_sha256": "c89c615c94db925d4a338799ce3aa44d04ba39dab86daac0edef474d0ede8930",
+      "model": "gpt-6.2-sol",
+      "full_input_tokens": 4424,
+      "compact_input_tokens": 4087,
+      "full_output_tokens": 477,
+      "compact_output_tokens": 515,
+      "full_classification": "succeeded",
+      "compact_classification": "succeeded",
+      "judgment": "observed_nonconformance",
+      "action": "finish",
+      "current_source_refs": [
+        [
+          4
+        ],
+        [
+          1,
+          4,
+          3
+        ],
+        [
+          2
+        ]
+      ],
+      "elapsed_seconds": 9.2253747,
+      "usage": {
+        "input_tokens": 4087,
+        "output_tokens": 515,
+        "reasoning_tokens": 136,
+        "cache_hit_input_tokens": 0,
+        "cache_write_input_tokens": 4084,
+        "uncached_input_tokens": 3
+      }
+    }
+  ],
+  "compact_usage": {
+    "input_tokens": 8170,
+    "output_tokens": 1107,
+    "reasoning_tokens": 321,
+    "cache_hit_input_tokens": 0,
+    "cache_write_input_tokens": 8164,
+    "uncached_input_tokens": 6
+  },
+  "historic_a03_rate_estimated_usd": "0.031492",
+  "verified_invoice_usd": null
+}
