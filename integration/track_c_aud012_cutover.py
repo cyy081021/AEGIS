@@ -8,6 +8,7 @@ from pathlib import Path
 import shutil
 import socket
 import subprocess
+import sys
 import threading
 from tempfile import TemporaryDirectory
 import urllib.request
@@ -25,6 +26,9 @@ from track_c01 import watch
 from track_c02 import analysis_payload, approve, begin, deploy, hold_dispatch, submit, trace
 from track_c021_atomic import checkpoint_gate, witness
 from track_c021_lifecycle import barrier, clear_barrier
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "ops"))
+import blob_backup
 
 TERMINAL = {"succeeded", "input_rejected", "revoked", "cancelled", "unknown",
             "invalid_output", "provider_error", "timed_out", "refused"}
@@ -61,7 +65,7 @@ def independent_receiver():
             self.send_header("Content-Length", str(len(response)))
             self.end_headers()
             self.wfile.write(response)
-            record.update(responded=True, response_sha256=hashlib.sha256(response).hexdigest())
+            record.update(responded=True, response_utf8=response.decode(), response_sha256=hashlib.sha256(response).hexdigest())
 
         def log_message(self, *_args):
             pass
@@ -126,6 +130,44 @@ def observe_old_exit(app, sql):
             "old_database_sessions": 0}
 
 
+def recover_fixed_inputs(api, route):
+    path = route + "/fixed-inputs"
+    view = must(api, "editor", "GET", path)
+    for actor, status in (("viewer", 404), ("owner", 404), ("outside", 403)):
+        must(api, actor, "GET", path, expected=status)
+    return view
+
+
+def reconcile_rollback(tmp, sql, dsn, blobs, submissions, prior, after, received):
+    post_bundle = tmp / "v13-after-use"
+    post_manifest = blob_backup.backup(dsn, blobs, post_bundle)
+    bundles = ((12, tmp / "v12-before-upgrade", prior), (13, post_bundle, after))
+    count = len(received)
+    restored = {}
+    for schema, directory, expected in bundles:
+        database_name = f"tc_v{schema}_isolated_restore"
+        sql(f"CREATE DATABASE {database_name}")
+        target = dsn.replace("dbname=postgres", f"dbname={database_name}")
+        target_blobs = tmp / f"restored-v{schema}-blobs"
+        manifest = blob_backup.restore(target, directory, target_blobs)
+        assert manifest["schema"] == schema
+        assert blob_backup.once(target, "SELECT version FROM aegis_version") == str(schema)
+        assert target_blobs.is_dir()
+        def restored_sql(statement):
+            return blob_backup.once(target, statement)
+        actual = {name: durable(restored_sql, row["invocation_id"]) for name, row in submissions.items()}
+        assert actual == expected
+        restored[str(schema)] = {"manifest": manifest, "ledgers": actual, "service_started": False}
+    assert restored["13"]["manifest"] == post_manifest
+    accepted = after["accepted"]["invocation"]
+    assert prior["accepted"]["invocation"]["state"] == "accepted"
+    assert accepted["state"] == "succeeded"
+    assert [row["case"] for row in received].count("accepted") == 1
+    assert len(received) == count
+    return {"restored": restored, "matched_invocation_id": submissions["accepted"]["invocation_id"],
+            "v13_dispatch_sha256": accepted["wire_request_sha256"], "additional_sends": 0}
+
+
 def experiment(tmp, env, tokens, sql, dsn, old_path, new_path, relay_calls, receiver, evidence):
     _, received, relay_waiting, arrived, cutover = receiver
     old = Service(old_path, dict(env, AEGIS_DSN=dsn+" application_name=tc_aud012_old"))
@@ -143,6 +185,7 @@ def experiment(tmp, env, tokens, sql, dsn, old_path, new_path, relay_calls, rece
         assert completion(api, project, e, TERMINAL)["state"] == "succeeded"
         watch(api, route, {"succeeded"})
         committed = trace(api, sql, project, route, relay_calls[0], e)
+        committed_fixed = recover_fixed_inputs(api, route)
         submissions["committed"] = e
         projects["committed"] = project
         prior["committed"] = durable(sql, e["invocation_id"])
@@ -196,6 +239,9 @@ def experiment(tmp, env, tokens, sql, dsn, old_path, new_path, relay_calls, rece
     before_migration = {key: durable(sql, val["invocation_id"]) for key, val in submissions.items()}
     assert before_migration == prior
     assert sql("SELECT version FROM aegis_version") == "12"
+    blobs = Path(env["AEGIS_BLOB_DIR"])
+    v12_manifest = blob_backup.backup(dsn, blobs, tmp / "v12-before-upgrade")
+    evidence["preupgrade_pair"] = v12_manifest
     try:
         migrated = run([new_path, "migrate"], env=env)
     except subprocess.CalledProcessError as exc:
@@ -228,6 +274,7 @@ def experiment(tmp, env, tokens, sql, dsn, old_path, new_path, relay_calls, rece
         reread = trace(api, sql, projects["committed"], route, relay_calls[0], submissions["committed"])
         for part in ("run", "public_steps", "private", "checkpoints", "ledger", "lifecycle"):
             assert committed[part] == reread[part], part
+        assert recover_fixed_inputs(api, route) == committed_fixed
         after = {key: durable(sql, val["invocation_id"]) for key, val in submissions.items()}
         for key in ("delivery_unconfirmed", "delivered_waiting", "received_uncommitted"):
             assert after[key]["receipt"] is None
@@ -236,8 +283,10 @@ def experiment(tmp, env, tokens, sql, dsn, old_path, new_path, relay_calls, rece
         assert len(relay_calls) == 5 and len(received) == 4
         assert [row["case"] for row in received].count("accepted") == 1
         assert after["accepted"]["receipt"]["receipt"] == "complete"
-        evidence["after_cutover"] = {"ledgers": after, "committed_workflow": reread,
+        evidence["after_cutover"] = {"ledgers": after, "committed_workflow": reread, "private_fixed_inputs": committed_fixed,
                                       "new_sends": 1, "replayed_uncertain_sends": 0}
+    evidence["rollback_reconciliation"] = reconcile_rollback(tmp, sql, dsn, blobs, submissions, prior, after, received)
+    assert evidence["rollback_reconciliation"]["restored"]["12"]["manifest"] == v12_manifest
 
 
 def main():

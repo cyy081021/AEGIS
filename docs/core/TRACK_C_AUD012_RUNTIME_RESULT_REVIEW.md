@@ -25,6 +25,8 @@ B12 持有 v13 迁移和配对恢复入口。Track-C 按已启动进程及接收
 
 如果恢复后的 `accepted` 在 v13 已派发且旧版无法识别这一历史，直接启动旧版恢复可能重复发送。保留 v13 为权威历史，先按稳定 Invocation／派发身份和请求摘要对照，确认无重叠或有经评审的隔离与处置，再允许旧版服务接纳。无法确认的结果留待对账和必要人工决定。回退未经验证时保持恢复环境隔离。[配对备份入口](../../ops/blob_backup.py) · [恢复逻辑](../../internal/coreb/invoke.go#L39)
 
+隔离实测在 v12 停机后封存配对备份。正式迁移至 v13 后，该 `accepted` 实际送达一次并提交结果。停机后分别恢复升级前和已使用的新版配对备份。旧独立库仍为 `accepted`，新版独立库保留 `succeeded`、派发摘要和回执。恢复库均未启服务，全程零新增发送。该对照明确了需要对账的窗口。 [R02／R04 原始轨迹](../verification/track-c-aud012/r02-d04-006/runtime-cutover.json)
+
 ## R05–R07 逐调用兼容验收
 
 本地兼容标记 `local-chat-json-signed-reference@1` 属于持久化 Invocation 到既有 Manifest 的派发约束。Provider HTTP 路径、真实消息、输出 Schema 和原必要能力继续使用既有契约。旧版实际执行的检查位于 [v2 本机预检](../../internal/coreb/dispatch_contract.go#L71)。真实签名调用必须通过正式隔离 API 接纳，检查 Manifest、当前签名发布身份、旧分析能力、模型 grant、签名消费 grant 和持久代次。两条同条件的 accepted 分别跑旧拒绝和新合法恢复，保持旧拒绝终态。经批准的 v12 工程对照只用于验证旧 worker 确实进入内部处理，v13 正式候选对照由强制启动检查阻断精确旧服。对照不启用生产签名写路径。旧逻辑、实际接收计数、恢复和有效条件分别覆盖 F01–F07。
