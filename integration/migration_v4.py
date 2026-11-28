@@ -219,7 +219,7 @@ def exercise(tmp,dsn,sql):
     check(blob_backup.once(refused_dsn,"SELECT to_regclass('aegis_version') IS NULL"),"t")
     check((tmp/"unpublished-store").exists(),False)
     print("PASS ab2c7a7 populated v3, failed v4 DDL rolls back, independent pre-upgrade restore readable by old binary")
-    print("PASS v3-to-v9 full historical row projection, legacy API and review acceptance preserved")
+    print("PASS v3-to-v10 full historical row projection, legacy API and review acceptance preserved")
     print("PASS bundle blocked on active upload, restore pair committed, competing restore published no losing directory, corrupted backup refused")
 
 

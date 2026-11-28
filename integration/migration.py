@@ -102,7 +102,7 @@ def exercise(tmp, dsn, sql):
         must(api,"editor","POST",f"{p}/jobs/{jobs[0]}/claim")
         new_id=must(api,"editor","POST",p+"/jobs",{"material_id":m},201)["id"]
         if new_id<=max(jobs):raise AssertionError("sequence failed to advance")
-    print("PASS legacy v1 API data, rollback on late DDL failure, v1-to-v9 upgrade/replay, migrated roles and new writes")
+    print("PASS legacy v1 API data, rollback on late DDL failure, v1-to-v10 upgrade/replay, migrated roles and new writes")
 
     sql("CREATE DATABASE restored")
     restored=dsn.replace("dbname=postgres","dbname=restored")
@@ -119,7 +119,7 @@ def exercise(tmp, dsn, sql):
     print("PASS separate v1 backup restore including old service, evidence, jobs, roles and audit history")
 
     sql("ALTER TABLE jobs DROP CONSTRAINT jobs_project_id_material_id_fkey")
-    rejected([new,"serve"],env,"schema version 9 is incomplete")
+    rejected([new,"serve"],env,"schema version 10 is incomplete")
     sql("ALTER TABLE aegis_version DROP CONSTRAINT aegis_version_version_check; UPDATE aegis_version SET version=99")
     for cmd in ("serve","migrate"):
         rejected([new,cmd],env,"unsupported AEGIS schema version 99")

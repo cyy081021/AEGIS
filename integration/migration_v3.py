@@ -121,7 +121,7 @@ def exercise(tmp, dsn, sql):
 
     sql("ALTER TABLE finding_reviews DISABLE TRIGGER retain_review")
     refused = subprocess.run([new, "serve"], env=env, text=True, capture_output=True, timeout=8)
-    if refused.returncode == 0 or "schema version 9 is incomplete" not in refused.stderr:
+    if refused.returncode == 0 or "schema version 10 is incomplete" not in refused.stderr:
         raise AssertionError(("disabled review history guard", refused.stderr))
     print("PASS service refuses v9 with disabled review history guard")
 
