@@ -1,0 +1,34 @@
+{
+  "suite": "AUD-004-TC021-R01/R03",
+  "external_generations": 0,
+  "audit_rollback_restart": {
+    "run_id": 1,
+    "checkpoint_counts": "3|3|1",
+    "attempt_counts": "3|3|3",
+    "checkpoint_audits": "3",
+    "comparison": {
+      "label": "blue",
+      "expected": 12,
+      "observed": 12
+    },
+    "final_state": "succeeded",
+    "db_restarted": true
+  },
+  "duplicate_start": {
+    "requests": 16,
+    "run_id": 34,
+    "state": "succeeded",
+    "run_start_audits": "1",
+    "checkpoint_count": "3"
+  },
+  "legacy_workunit_lease": {
+    "status": "separate_suite",
+    "entrypoint": "integration/acceptance.py"
+  },
+  "scope_limits": [
+    "no independent typed-step lease",
+    "no cross-transaction pure-handler late completion",
+    "pure cancel versus revision race not separately injected"
+  ],
+  "completed": true
+}

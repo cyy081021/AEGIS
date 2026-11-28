@@ -1,0 +1,14 @@
+Traceback (most recent call last):
+  File "/mnt/c/Users/11279/Documents/Codex/2026-11-25/referenced-chatgpt-conversation-this-is-an/outputs/AEGIS-Track-C02-1/integration/track_c021_fixed_inputs.py", line 280, in <module>
+    main()
+    ~~~~^^
+  File "/mnt/c/Users/11279/Documents/Codex/2026-11-25/referenced-chatgpt-conversation-this-is-an/outputs/AEGIS-Track-C02-1/integration/track_c021_fixed_inputs.py", line 267, in main
+    exercise(app,api,sql,env,tokens,calls,gate,evidence)
+    ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/c/Users/11279/Documents/Codex/2026-11-25/referenced-chatgpt-conversation-this-is-an/outputs/AEGIS-Track-C02-1/integration/track_c021_fixed_inputs.py", line 110, in exercise
+    get(api,"viewer",p+"/artifacts/"+slots["observed"]["members"][0]["id"])
+    ~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/c/Users/11279/Documents/Codex/2026-11-25/referenced-chatgpt-conversation-this-is-an/outputs/AEGIS-Track-C02-1/integration/track_c021_fixed_inputs.py", line 33, in get
+    assert response.status == expected, (actor, uri, response.status, body)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ('viewer', '/1/artifacts/3', 404, {'error': 'Not Found', 'code': 'not_found'})

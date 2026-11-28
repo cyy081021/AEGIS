@@ -1,0 +1,10 @@
+PASS schema initialization and replay
+ok  	github.com/cyy081021/AEGIS/integration	0.460s
+PASS authentication, project roles, evidence provenance and project isolation
+PASS audit failure rolls back the business write
+PASS concurrent claims admit one active attempt
+PASS service kill, PostgreSQL immediate restart, expired lease and stale-worker fencing
+PASS replay, ordered audit and deterministic result
+PASS scoped keyed submission, operator revisions, failure audit rollback, cancel fencing
+PASS automatic scan after restart, expired reclaim, project membership and parked jobs
+{"attempt": 2, "events": 9, "result": "sha256:93723cf03e3116bdf2b8b16a649de30683050f5afd72eb0a8bd22e84a7c8be97", "state": "succeeded"}
