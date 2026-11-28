@@ -10,14 +10,14 @@
 | `applicable_versions` | 已绑定的构建 Artifact、协议、材料、执行环境及其固定版本；各条保留对象身份。 |
 | `hypotheses`、`unresolved` | 已记录假设及适用条件，含待定、支持或反驳，不借旧模型草稿制造已证实状态。关键缺口来自状态原始记录。 |
 | `experiments` | Workflow / WorkUnit / Execution 的持久状态，包括 pending、failed 和 unknown。退出 0、成功执行和研究性质成立各有独立含义。 |
-| `observations` | 已提交观察及支持／反驳关系，明确对应当前固定证据。观察投影只绑定当前有效消息中的精确版本、表示、字节范围、正文摘要及可核对的执行身份。 |
+| `observations` | 已提交观察及支持／反驳关系，明确对应当前固定证据。观察投影只绑定当前有效消息中的精确版本、表示、字节范围、正文摘要及可核对的执行身份。需要输入与输出比较时，按实际 Execution 输入成员绑定原始正文和 `input_citation`，不能用工件摘要代替输入内容。 |
 | `budget`、`stop_conditions`、`available_capabilities` | 已提交运行预算与停止条件，已授权且在本次运行可用的能力版本和简明说明。若只有预算上限而无使用量记录，剩余量为未知。 |
 
 所有文字记录需有稳定 `kind/id/revision`。`null` 表示没有记录，`[]` 表示已经核对记录为空。`state_sha256` 覆盖原始读模型，独立于本轮证据位置。模型实际消息摘要仍由 Core-B 计算。当前来源实收位置记录为 `current_citation`，被剔除、缩短、缺字节或有歧义的证据不能形成有效研究状态输入。
 
 ## B 线接线点
 
-1. B 运行调用现有 Create／Append 前用 `coreb.WithResearchStateReader` 注入进程内读回调。Core-B 在已有项目和 Manifest 校验及固定源读取之后调用它，传入同一事务和已授权快照。此入口仅对 `export-field-check` 启用，没有 HTTP 可伪造参数。B 回调按项目、主体、成员代次和固定状态版本读入已提交事实。推荐在 `exportcheck` 侧转换，保持现有 Workflow、Execution 和授权流程。
+1. B 运行调用现有 Create／Append 前用 `coreb.WithResearchStateReader` 注入进程内读回调。Core-B 在已有项目和 Manifest 校验及固定源读取之后调用它，传入同一事务和已授权快照。此入口仅对 `export-field-check` 启用，没有 HTTP 可伪造参数。`exportcheck` 回调按项目、主体、成员代次和固定状态版本读入已提交事实。正常和缺标识两个控制的输入从实际 Execution 成员读取，要求唯一、长度有界并与既有入参绑定相同。
 2. 正式服务装配时登记 `Store.ResearchStateFence`，含恢复后的进程。派发事务调用回调前核对账本位置、版本字段、项目和 SHA。B 按同一授权读回适用修订并重算 `contextmanager.ResearchStateSHA`。目标修订、权限变化或依据变化应拒绝使用旧状态。仅有内部投影、缺少正式 Fence 时不可启用。对有高频 bookkeeping 的状态，Fence 要核对业务快照修订，明确哪些变化使状态不可再派发，例如用户接受新构建或提交新观察。
 3. Context 先按 Invocation 最终选择绑定当前证据，再写入一条可直接阅读的 JSON 资料消息。它位于当前来源之前，最终用户要求和当前来源顺序保留。调用 Provider 之前仍以完整消息进行本地 Token 或云端消息字节准入。供应商 usage 和 Provider 收据继续由 B 线保存。
 4. View 不缓存跨成员代次或跨项目派生记录。源、摘要或授权丢失时，失败语义归原 Runtime。读取现有账本可显示状态修订、输入摘要、证据顺序和派发回执，权限复用已有私有 Invocation 检查。A03 不增加持久表。

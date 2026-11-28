@@ -1,0 +1,40 @@
+=== RUN   TestResearchStateDeliversLatestScopeAndPinsCounterevidence
+=== RUN   TestResearchStateDeliversLatestScopeAndPinsCounterevidence/wrong_version
+=== RUN   TestResearchStateDeliversLatestScopeAndPinsCounterevidence/wrong_execution
+=== RUN   TestResearchStateDeliversLatestScopeAndPinsCounterevidence/corrupt_content
+=== RUN   TestResearchStateDeliversLatestScopeAndPinsCounterevidence/optional
+=== RUN   TestResearchStateDeliversLatestScopeAndPinsCounterevidence/wrong_range
+=== RUN   TestResearchStateDeliversLatestScopeAndPinsCounterevidence/missing
+=== RUN   TestResearchStateDeliversLatestScopeAndPinsCounterevidence/ambiguous
+--- PASS: TestResearchStateDeliversLatestScopeAndPinsCounterevidence (0.00s)
+    --- PASS: TestResearchStateDeliversLatestScopeAndPinsCounterevidence/wrong_version (0.00s)
+    --- PASS: TestResearchStateDeliversLatestScopeAndPinsCounterevidence/wrong_execution (0.00s)
+    --- PASS: TestResearchStateDeliversLatestScopeAndPinsCounterevidence/corrupt_content (0.00s)
+    --- PASS: TestResearchStateDeliversLatestScopeAndPinsCounterevidence/optional (0.00s)
+    --- PASS: TestResearchStateDeliversLatestScopeAndPinsCounterevidence/wrong_range (0.00s)
+    --- PASS: TestResearchStateDeliversLatestScopeAndPinsCounterevidence/missing (0.00s)
+    --- PASS: TestResearchStateDeliversLatestScopeAndPinsCounterevidence/ambiguous (0.00s)
+PASS
+ok  	github.com/cyy081021/AEGIS/internal/contextmanager	1.045s
+=== RUN   TestResearchStateDispatchRequiresCurrentAuthority
+--- PASS: TestResearchStateDispatchRequiresCurrentAuthority (0.00s)
+=== RUN   TestWorkingHistoryPreservesCurrentCitationAndHistoricalMeaning
+=== RUN   TestWorkingHistoryPreservesCurrentCitationAndHistoricalMeaning/exact_identity
+=== RUN   TestWorkingHistoryPreservesCurrentCitationAndHistoricalMeaning/different_immutable_version
+=== RUN   TestWorkingHistoryPreservesCurrentCitationAndHistoricalMeaning/different_execution_with_byte-identical_output
+=== RUN   TestWorkingHistoryPreservesCurrentCitationAndHistoricalMeaning/different_source_role
+--- PASS: TestWorkingHistoryPreservesCurrentCitationAndHistoricalMeaning (0.00s)
+    --- PASS: TestWorkingHistoryPreservesCurrentCitationAndHistoricalMeaning/exact_identity (0.00s)
+    --- PASS: TestWorkingHistoryPreservesCurrentCitationAndHistoricalMeaning/different_immutable_version (0.00s)
+    --- PASS: TestWorkingHistoryPreservesCurrentCitationAndHistoricalMeaning/different_execution_with_byte-identical_output (0.00s)
+    --- PASS: TestWorkingHistoryPreservesCurrentCitationAndHistoricalMeaning/different_source_role (0.00s)
+=== RUN   TestWorkingHistoryOrdinaryDocumentViewPreservesDistinctVersionAndPriorDraft
+--- PASS: TestWorkingHistoryOrdinaryDocumentViewPreservesDistinctVersionAndPriorDraft (0.00s)
+=== RUN   TestWorkingHistoryReplaysSealedExporterPair
+--- PASS: TestWorkingHistoryReplaysSealedExporterPair (0.02s)
+=== RUN   TestSharedTaskEndingIsLosslessAndRetainsDistinctState
+--- PASS: TestSharedTaskEndingIsLosslessAndRetainsDistinctState (0.00s)
+=== RUN   TestResearchWorkingHistoryScopesNonIdenticalCitationsAndKeepsChineseGoal
+--- PASS: TestResearchWorkingHistoryScopesNonIdenticalCitationsAndKeepsChineseGoal (0.00s)
+PASS
+ok  	github.com/cyy081021/AEGIS/internal/coreb	1.059s

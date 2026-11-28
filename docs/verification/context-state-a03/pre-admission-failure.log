@@ -1,0 +1,15 @@
+Traceback (most recent call last):
+  File "/mnt/c/Users/11279/Documents/Codex/2026-11-25/referenced-chatgpt-conversation-this-is-an/outputs/AEGIS-Context-A03/../../work/a03-live-entry.py", line 23, in <module>
+    runpy.run_path("integration/context_state_live_a03.py",run_name="__main__")
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<frozen runpy>", line 287, in run_path
+  File "<frozen runpy>", line 98, in _run_module_code
+  File "<frozen runpy>", line 88, in _run_code
+  File "integration/context_state_live_a03.py", line 171, in <module>
+    exercise(tmp, dsn, sql, args)
+    ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^
+  File "integration/context_state_live_a03.py", line 120, in exercise
+    accepted = must(api, "editor", "POST", p+"/export-checks", plan, 202)
+  File "/mnt/c/Users/11279/Documents/Codex/2026-11-25/referenced-chatgpt-conversation-this-is-an/outputs/AEGIS-Context-A03/integration/http_fixture.py", line 31, in must
+    raise RuntimeError(f"{method} {path}: got HTTP {status}, expected {expected}: {body}")
+RuntimeError: POST /1/export-checks: got HTTP 400, expected 202: {'error': 'Bad Request', 'code': 'invalid_request'}
