@@ -746,6 +746,14 @@ form {
 .toolbar small {
   margin-left: auto;
 }
+.history-range-toggle {
+  flex-direction: row;
+  align-items: center;
+  justify-self: start;
+}
+.history-source > button {
+  justify-self: start;
+}
 .pager {
   justify-content: flex-end;
 }

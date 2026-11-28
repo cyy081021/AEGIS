@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { ExperimentEvidenceView } from "./ExperimentEvidence";
 import { LifecycleView, type LifecycleDetail } from "./InvocationLifecycle";
-import { Panel, useRead, useWorkbench } from "./shared";
+import { JsonView, Panel, useRead, useWorkbench } from "./shared";
+import { invocationStatus } from "./RuntimeStatus";
 
 type Span = { start: number; end: number };
 type Choice = {
@@ -20,6 +21,20 @@ export type CapacityDetail = LifecycleDetail & {
   effective_messages?: {role:string;content:string}[] | null;
   action_review?: ResearchActionReview;
 };
+type SourceReference = {
+  id: string | number; version: number; role: string; kind: string; name?: string; citation_index?: number;
+  snapshot_ordinal: number; representation: string; range?: Span; original_sha256: string; excerpt_sha256?: string;
+  output?: { execution_id: string | number; role:string; ordinal:number };
+  historical_origin?: { source_conversation_id: string | number; invocation_id: string | number;
+    historical_citation: number; summary_version: number; source_snapshot_id: string | number;
+    historical_range?: Span; delivery: string };
+};
+export type InvocationDetail = CapacityDetail & {
+  state: string; input_sha256: string; input_evidence: string;
+  context_snapshot_id?: string | number; context_snapshot_digest?: string;
+  source_refs?: SourceReference[]; provider_dispatch?: ProviderDispatch;
+  provider_outcome?: {status:string; draft?:unknown; result_schema_ref?:{key:string;version:number}};
+};
 type ResearchActionReview = {
   status: "pending";
   model_action: string;
@@ -29,7 +44,7 @@ type ResearchActionReview = {
 type ProviderUsage = {input_tokens?:number|null;output_tokens?:number|null;reasoning_tokens?:number|null;cache_hit_input_tokens?:number|null;cache_write_input_tokens?:number|null;uncached_input_tokens?:number|null}|null;
 type ProviderReceipt = {stage:string;http_status?:number;request_id?:string;response_model?:string;usage_status:string;usage:ProviderUsage;credential_redacted?:boolean};
 export type ProviderDispatch = {deployment:{provider:string;model:string;protocol:string;reasoning_effort?:string;max_input_bytes:number;provider_max_generation_tokens:number;timeout_seconds:number};request_sha256:string;receipt?:ProviderReceipt|null;request_body_utf8:string};
-const tokenValue=(n?:number|null)=>n==null||n===0?"未报告":`${n} tokens`;
+const tokenValue=(n?:number|null)=>n==null?"未报告":`${n} tokens`;
 const usageValue=(n?:number|null)=>n==null?"未报告":`${n} tokens`;
 const span = (s?: Span) => s ? `[${s.start}, ${s.end})` : "—";
 const statusNames: Record<string,string> = {prepared:"已计数",verified:"派发前已核对",budget_exceeded:"必要资料超出预算",expired:"已过期",
@@ -105,17 +120,58 @@ export function ProviderDispatchView({dispatch}:{dispatch?:ProviderDispatch}) {
   </section>;
 }
 
+export function InvocationRecord({record}:{record:InvocationDetail}) {
+  const {project,navigate}=useWorkbench();
+  const refs=record.source_refs ?? [];
+  const current=refs.filter(item=>!item.historical_origin);
+  const historical=refs.filter(item=>Boolean(item.historical_origin));
+  function renderSource(item:SourceReference) {
+    const origin=item.historical_origin;
+    return <li key={`${item.citation_index ?? item.snapshot_ordinal}/${item.id}`}>
+      {item.citation_index != null && <>当前引用 #{item.citation_index} · </>}{item.name || item.role} · {item.kind} #{item.id} v{item.version}
+      <div>{item.representation} · 实际字节 {span(item.range)} · 原件 SHA-256 <code>{item.original_sha256}</code></div>
+      {item.excerpt_sha256 && item.excerpt_sha256!==item.original_sha256 && <div>送达片段 SHA-256 <code>{item.excerpt_sha256}</code></div>}
+      {origin && <div>历史会话 #{origin.source_conversation_id} · 调用 #{origin.invocation_id} · 原引用 #{origin.historical_citation}
+        {` · 摘要 v${origin.summary_version} · 原快照 #${origin.source_snapshot_id} · 原范围 ${span(origin.historical_range)} · ${origin.delivery}`}
+      </div>}
+      {item.output && <button type="button" onClick={()=>navigate("executions",{id:String(item.output!.execution_id),receipt:"research"})}>
+        执行 #{item.output.execution_id} · {item.output.role}[{item.output.ordinal}]
+      </button>}
+      {item.kind==="observation" && <button type="button" onClick={()=>navigate("exploration",{id:String(item.id),version:String(item.version)})}>查看 Observation #{item.id}</button>}
+    </li>;
+  }
+  return <div className="stack">
+    <p role="status">{invocationStatus(record.state,record.capacity_status)}</p>
+    <p>输入 SHA-256 <code>{record.input_sha256}</code></p>
+    <p>输入证据 · {({prepared:"已准备",dispatch_checkpoint:"已登记派发",response_recorded:"已记录响应"} as Record<string,string>)[record.input_evidence] ?? record.input_evidence}</p>
+    {record.context_snapshot_id && <p>本轮快照 #{record.context_snapshot_id} · <code>{record.context_snapshot_digest}</code></p>}
+    <ResearchActionReviewView review={record.action_review}/>
+    {record.provider_outcome && <section aria-label="正式结果">
+      <p>正式结果 · {invocationStatus(record.provider_outcome.status,record.capacity_status)}
+        {record.provider_outcome.result_schema_ref && ` · ${record.provider_outcome.result_schema_ref.key}@${record.provider_outcome.result_schema_ref.version}`}</p>
+      {record.provider_outcome.draft != null && <details><summary>已接纳的原始草稿</summary><JsonView value={record.provider_outcome.draft}/></details>}
+    </section>}
+    {!!current.length && <details><summary>当前任务来源（{current.length}）</summary><ul>{current.map(renderSource)}</ul></details>}
+    {!!historical.length && <details><summary>已送达历史资料（{historical.length}）</summary><ul>{historical.map(renderSource)}</ul></details>}
+    <CapacityView record={record} project={project}/>
+    <ProviderDispatchView dispatch={record.provider_dispatch}/>
+    {record.effective_messages===null && <p role="alert">调用记录中的消息未能解析。</p>}
+    {record.effective_messages && <details><summary>实际输入消息</summary>{record.effective_messages.map((m,i)=><details key={i}><summary>消息 {i+1} · {m.role}</summary><pre>{m.content}</pre></details>)}</details>}
+  </div>;
+}
+
 export function InvocationInspector() {
   const {project,params,navigate}=useWorkbench();
   const id=params.get("invocation")??"";
   const [input,setInput]=useState(id);
-  const record=useRead<CapacityDetail & {input_sha256:string;input_evidence:string;provider_dispatch?:ProviderDispatch}>(/^\d+$/.test(id)&&project?`/projects/${project}/invocations/${id}`:null,"private");
+  const record=useRead<InvocationDetail>(/^\d+$/.test(id)&&project?`/projects/${project}/invocations/${id}`:null,"private");
   return <Panel title="模型调用输入">
     <form className="row" onSubmit={e=>{e.preventDefault();if (/^\d+$/.test(input)) navigate("context",{invocation:input});}}>
       <label>模型调用编号<input inputMode="numeric" required pattern="[0-9]+" value={input} onChange={e=>setInput(e.target.value)}/></label>
       <button>查看输入预算</button>
     </form>
     {record.error && <p role="alert">{record.error}</p>}
-    {record.data && <><p>调用 #{id} · 输入 SHA-256 <code>{record.data.input_sha256}</code></p><ResearchActionReviewView review={record.data.action_review}/><CapacityView record={record.data} project={project}/><ProviderDispatchView dispatch={record.data.provider_dispatch}/></>}
+    {record.loading && <p role="status">正在读取模型调用…</p>}
+    {record.data && <><p>模型调用 #{id}</p><InvocationRecord record={record.data}/></>}
   </Panel>;
 }

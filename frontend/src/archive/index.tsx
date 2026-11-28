@@ -2,6 +2,7 @@ import { CorePanel } from "../CoreA";
 import { SemanticInspector } from "../SemanticInspector";
 import { DocumentConversation } from "../DocumentConversation";
 import { InvocationInspector } from "../InvocationCapacity";
+import { ResearchReceiptDetails, ResearchRunDiagnostics } from "../ResearchRunDiagnostics";
 import {
   CapabilityStatus,
   type HealthResponse,
@@ -1532,7 +1533,10 @@ function CapabilityPage() {
 
 function ExecutionPage() {
   const { project, role, params } = useWorkbench();
-  const [selected, setSelected] = useState(params.get("id") ?? "");
+  const routed = params.get("id") ?? "";
+  const [selection, setSelection] = useState({ route: routed, id: routed });
+  const selected=selection.route===routed ? selection.id : routed;
+  const setSelected=(id:string)=>setSelection({route:routed,id});
   const [after, setAfter] = useState("");
   const [filter, setFilter] = useState("");
   const [artifactID, setArtifactID] = useState("");
@@ -1606,8 +1610,10 @@ function ExecutionPage() {
     <main className="stack">
       <PageHeader
         title="执行中心"
-        subtitle="既有本机功能只提供固定制品 SHA-256 校验。页面不会授予执行权限；授权、项目角色和环境状态由服务端逐次复核。"
+        subtitle="查看固定验证的运行、收据和证据出处，或提交已有授权的制品校验。"
       />
+      <ResearchRunDiagnostics key={project+":"+params.get("researchRun")}/>
+      {selected && selected===routed && params.get("receipt")==="research" && <ResearchReceiptDetails key={project+":"+selected} id={selected}/>}
       <Panel title="本机环境">
         <PageError error={environment.error} />
         {environment.data && (
