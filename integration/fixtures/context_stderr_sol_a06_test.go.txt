@@ -1,0 +1,114 @@
+package agentruntime
+
+import (
+	"bytes"
+	"context"
+	"encoding/json"
+	"errors"
+	"os"
+	"path/filepath"
+	"testing"
+	"time"
+)
+
+// Diagnostic overlay. It uses the product Provider and result decoder without
+// running a Conversation, action scheduler or local experiment.
+func TestA06ArchivedStderrSol(t *testing.T) {
+	dir, mode := os.Getenv("AEGIS_A06_DIR"), os.Getenv("AEGIS_A06_MODE")
+	if dir == "" || (mode != "preflight" && mode != "live") {
+		t.Fatal("missing diagnostic directory or mode")
+	}
+	raw, err := os.ReadFile(filepath.Join(dir, "protocol.json"))
+	if err != nil || hash(raw) != os.Getenv("AEGIS_A06_PROTOCOL_SHA256") {
+		t.Fatal("sealed diagnostic protocol unavailable or changed")
+	}
+	var spec struct {
+		Case         string      `json:"case"`
+		Calls        int         `json:"authorized_calls"`
+		SourceCount  int         `json:"source_count"`
+		MessageBytes int         `json:"messages_bytes"`
+		MessageSHA   string      `json:"messages_sha256"`
+		Request      string      `json:"request_body_utf8"`
+		RequestSHA   string      `json:"request_sha256"`
+		CapacitySHA  string      `json:"capacity_sha256"`
+		Version      int         `json:"prompt_profile_version"`
+		Schema       ContractPin `json:"schema"`
+	}
+	if json.Unmarshal(raw, &spec) != nil || spec.Case != "compact-counter-stderr" || spec.Calls != 1 ||
+		spec.SourceCount != 5 || spec.Version != 3 || spec.Schema.Key != CounterComparison {
+		t.Fatal("invalid sealed scope")
+	}
+	providers := Providers{}
+	key := os.Getenv("OPENAI_API_KEY")
+	credentials := os.Getenv
+	if mode == "preflight" {
+		// PrepareContract requires a configured credential even for offline assembly.
+		credentials = func(string) string { return "a06-offline-fixture-credential" }
+	}
+	if err = ConfigureCloud(providers, filepath.Join(dir, "deployment.json"), credentials); err != nil {
+		t.Fatal(err)
+	}
+	d, ok := CloudInfo(providers["openai"])
+	if !ok || d.Digest() != spec.CapacitySHA || d.MaxInputBytes != 32768 || d.MaxOutput != 2048 || d.Reasoning != "high" {
+		t.Fatal("deployment differs from sealed configuration")
+	}
+	provider := providers["openai"].(ContractProvider)
+	var wire struct{ Messages json.RawMessage }
+	if json.Unmarshal([]byte(spec.Request), &wire) != nil {
+		t.Fatal("invalid request")
+	}
+	capacity, err := d.Check(context.Background(), wire.Messages)
+	if err != nil || capacity.MessagesSHA256 != spec.MessageSHA || capacity.InputBytes != spec.MessageBytes {
+		t.Fatal("capacity preflight differs from sealed messages")
+	}
+	request, err := provider.PrepareContract(wire.Messages, spec.Schema, 2048, 1, spec.SourceCount)
+	if err != nil || string(request) != spec.Request || hash(request) != spec.RequestSHA {
+		t.Fatal("Provider did not assemble the sealed request")
+	}
+	if mode == "preflight" {
+		t.Logf("capacity and exact Provider serialization verified: %d bytes, %s", capacity.InputBytes, spec.RequestSHA)
+		return
+	}
+	if !CloudReady(providers["openai"]) {
+		t.Fatal("live Provider credential unavailable")
+	}
+	start := time.Now()
+	lock, err := os.OpenFile(filepath.Join(dir, "live-attempt.lock"), os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0600)
+	if err != nil {
+		t.Fatal("attempt already reserved or unavailable")
+	}
+	_, writeErr := lock.WriteString(start.UTC().Format(time.RFC3339Nano) + " " + spec.RequestSHA + "\n")
+	if closeErr := lock.Close(); writeErr != nil || closeErr != nil {
+		t.Fatal("could not record the attempt before dispatch")
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 80*time.Second)
+	reply, err := provider.Exchange(ctx, 1, request, spec.Schema, spec.SourceCount, MaxResponseBytes)
+	cancel()
+	classification := "succeeded"
+	switch {
+	case errors.Is(err, errProviderInputRejected):
+		classification = "input_rejected"
+	case errors.Is(err, errTransportUnknown):
+		classification = "unknown"
+	case errors.Is(err, errRefused):
+		classification = "refused"
+	case errors.Is(err, errOutput):
+		classification = "invalid_output"
+	case err != nil:
+		classification = "provider_error"
+	}
+	record, err := json.MarshalIndent(map[string]any{
+		"case": spec.Case, "mode": "sealed_input_provider_diagnostic", "classification": classification,
+		"started_utc": start.UTC().Format(time.RFC3339Nano), "elapsed_seconds": time.Since(start).Seconds(),
+		"schema": spec.Schema, "capacity": capacity, "request_body_utf8": string(request), "request_sha256": hash(request),
+		"provider_response_utf8": string(reply.Envelope), "response_sha256": hash(reply.Envelope), "draft": reply.Draft,
+		"receipt": reply.Cloud, "transport_receipt": reply.Receipt, "model_finish": reply.ModelFinish, "tool_dispatches": 0,
+	}, "", "  ")
+	if err != nil || bytes.Contains(record, []byte(key)) {
+		t.Fatal("could not archive a redacted Provider receipt")
+	}
+	if err = os.WriteFile(filepath.Join(dir, "live-compact-counter-stderr.json"), append(record, '\n'), 0600); err != nil {
+		t.Fatal(err)
+	}
+	t.Logf("provider classification: %s", classification)
+}

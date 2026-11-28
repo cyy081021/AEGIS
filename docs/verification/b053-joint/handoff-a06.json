@@ -55,7 +55,16 @@
       "request_sha256": "0507e1cdac8d95532d44f8529cb8907d38311fa426431a783012a79dab59be43",
       "external_model_calls": 0,
       "identifiers_are_scoped_to_the_joint_disposable_database": true,
-      "compact_research_state_stderr_delivery": "unmeasured"
+      "compact_research_state_stderr_delivery": "verified_in_a06_product_with_local_provider_fixture"
     }
+  },
+  "sealed_sol_diagnostic": {
+    "a06_evidence_sha": "6f37e778125d89a21f6dcfe049415bb172b7254d",
+    "receipt": "../a06-sol-stderr/live-compact-counter-stderr.json",
+    "stderr_citation_index": 5,
+    "sample_interpretation": "passed",
+    "structured_result": "succeeded",
+    "action_consistency": "request_evidence_mentions_registered_compare_boundary",
+    "new_tool_dispatches": 0
   }
 }
