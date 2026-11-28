@@ -1,0 +1,426 @@
+{
+  "suite": "track-c02-preparation@1",
+  "data": {
+    "reference": "Manual revision 1. The expected count for the blue sample is twelve.\n",
+    "match": "{\"label\":\"blue\",\"observed_count\":12}\n",
+    "mismatch": "{\"label\":\"blue\",\"observed_count\":9}\n",
+    "roles": [
+      "reference",
+      "observed"
+    ],
+    "fixture_reply": {
+      "summary": "The manual expects 12 and the inventory records 9.",
+      "citations": [
+        1,
+        2
+      ]
+    }
+  },
+  "definition": {
+    "contract_version": 4,
+    "key": "compare-inventory",
+    "profile_ref": "fixture.inventory-analysis@1",
+    "input_slots": {
+      "reference": {
+        "type_ref": "context.source_binding@2",
+        "role": "reference",
+        "min": 1,
+        "max": 1
+      },
+      "observed": {
+        "type_ref": "context.source_binding@2",
+        "role": "observed",
+        "min": 1,
+        "max": 1
+      }
+    },
+    "steps": {
+      "verify_reference": {
+        "handler": "source.verify@1",
+        "inputs": {
+          "source": {
+            "run_slot": "reference"
+          }
+        },
+        "outputs": {
+          "fixed_source": "context.source_binding@2"
+        }
+      },
+      "verify_observed": {
+        "handler": "source.verify@1",
+        "inputs": {
+          "source": {
+            "run_slot": "observed"
+          }
+        },
+        "outputs": {
+          "fixed_source": "context.source_binding@2"
+        }
+      },
+      "compare": {
+        "handler": "inventory.compare@1",
+        "inputs": {
+          "reference": {
+            "from": {
+              "step": "verify_reference",
+              "port": "fixed_source"
+            }
+          },
+          "observed": {
+            "from": {
+              "step": "verify_observed",
+              "port": "fixed_source"
+            }
+          }
+        },
+        "outputs": {
+          "matches": "primitive.boolean@1",
+          "comparison": "inventory.comparison@1"
+        }
+      },
+      "same_record": {
+        "handler": "inventory.normalize_record@1",
+        "inputs": {
+          "comparison": {
+            "from": {
+              "step": "compare",
+              "port": "comparison"
+            }
+          }
+        },
+        "outputs": {
+          "item": "inventory.record@1"
+        },
+        "when": {
+          "choice": "comparison_route",
+          "case": "same"
+        }
+      },
+      "differs_record": {
+        "handler": "inventory.normalize_record@1",
+        "inputs": {
+          "comparison": {
+            "from": {
+              "step": "compare",
+              "port": "comparison"
+            }
+          }
+        },
+        "outputs": {
+          "item": "inventory.record@1"
+        },
+        "when": {
+          "choice": "comparison_route",
+          "case": "differs"
+        }
+      },
+      "selected": {
+        "handler": "inventory.present@1",
+        "inputs": {
+          "item": {
+            "join": {
+              "choice": "comparison_route",
+              "cases": {
+                "same": {
+                  "step": "same_record",
+                  "port": "item"
+                },
+                "differs": {
+                  "step": "differs_record",
+                  "port": "item"
+                }
+              }
+            }
+          }
+        },
+        "outputs": {
+          "report": "inventory.report@1"
+        }
+      },
+      "approval": {
+        "handler": "human.confirm@1",
+        "inputs": {
+          "prepared": {
+            "from": {
+              "step": "selected",
+              "port": "report"
+            }
+          }
+        },
+        "outputs": {
+          "approval": "workflow.approval@1"
+        }
+      },
+      "analyze": {
+        "handler": "model.analyze@1",
+        "inputs": {
+          "approval": {
+            "from": {
+              "step": "approval",
+              "port": "approval"
+            }
+          },
+          "reference": {
+            "from": {
+              "step": "verify_reference",
+              "port": "fixed_source"
+            }
+          },
+          "observed": {
+            "from": {
+              "step": "verify_observed",
+              "port": "fixed_source"
+            }
+          }
+        },
+        "outputs": {
+          "result": "analysis.accepted_result_ref@1"
+        }
+      },
+      "record": {
+        "handler": "analysis.archive@1",
+        "inputs": {
+          "result": {
+            "from": {
+              "step": "analyze",
+              "port": "result"
+            }
+          }
+        },
+        "outputs": {
+          "archive": "analysis.draft_record@1"
+        }
+      }
+    },
+    "choices": {
+      "comparison_route": {
+        "from": {
+          "step": "compare",
+          "port": "matches"
+        },
+        "cases": {
+          "same": true,
+          "differs": false
+        }
+      }
+    },
+    "exports": {
+      "archive": {
+        "step": "record",
+        "port": "archive"
+      }
+    }
+  },
+  "nominal": [
+    {
+      "id": "WF-02-match",
+      "input": "match",
+      "choice": "same",
+      "expected_active": "same_record",
+      "expected_skipped": "differs_record",
+      "expected_terminal": "succeeded"
+    },
+    {
+      "id": "WF-02-differs",
+      "input": "mismatch",
+      "choice": "differs",
+      "expected_active": "differs_record",
+      "expected_skipped": "same_record",
+      "expected_terminal": "succeeded"
+    }
+  ],
+  "definition_mutations": [
+    {
+      "id": "WF-02-missing-target-port",
+      "op": "remove",
+      "path": "/definition/steps/compare/inputs/observed",
+      "shape": "valid",
+      "expected": "required_input_missing"
+    },
+    {
+      "id": "WF-02-wrong-source-type",
+      "op": "replace",
+      "path": "/definition/steps/same_record/inputs/comparison/from/port",
+      "value": "matches",
+      "shape": "valid",
+      "expected": "port_type_mismatch"
+    },
+    {
+      "id": "WF-02-cycle",
+      "op": "replace",
+      "path": "/definition/steps/verify_reference/inputs/source",
+      "value": {
+        "from": {
+          "step": "compare",
+          "port": "comparison"
+        }
+      },
+      "shape": "valid",
+      "expected": "cycle"
+    },
+    {
+      "id": "WF-02-unreachable",
+      "op": "add",
+      "path": "/definition/steps/unreachable",
+      "value": {
+        "handler": "source.verify@1",
+        "inputs": {
+          "source": {
+            "run_slot": "reference"
+          }
+        },
+        "outputs": {
+          "fixed_source": "context.source_binding@2"
+        }
+      },
+      "shape": "valid",
+      "expected": "no_path_to_export"
+    },
+    {
+      "id": "WF-02-unknown-source",
+      "op": "replace",
+      "path": "/definition/steps/compare/inputs/reference/from/step",
+      "value": "missing_node",
+      "shape": "valid",
+      "expected": "edge_target_missing"
+    },
+    {
+      "id": "WF-02-incomplete-choice",
+      "op": "remove",
+      "path": "/definition/choices/comparison_route/cases/differs",
+      "shape": "invalid",
+      "expected": "choice_incomplete"
+    },
+    {
+      "id": "WF-02-crossed-join",
+      "op": "replace",
+      "path": "/definition/steps/selected/inputs/item/join/cases/same/step",
+      "value": "differs_record",
+      "shape": "valid",
+      "expected": "join_arm_unavailable"
+    },
+    {
+      "id": "WF-02-duplicate-predicate",
+      "op": "replace",
+      "path": "/definition/choices/comparison_route/cases/differs",
+      "value": true,
+      "shape": "valid",
+      "expected": "choice_not_exclusive"
+    },
+    {
+      "id": "WF-02-unapproved-analysis",
+      "op": "replace",
+      "path": "/definition/steps/analyze/inputs/approval",
+      "value": {
+        "from": {
+          "step": "selected",
+          "port": "report"
+        }
+      },
+      "shape": "valid",
+      "expected": "required_approval_missing"
+    },
+    {
+      "id": "WF-02-injected-command",
+      "op": "add",
+      "path": "/definition/steps/analyze/command",
+      "value": "fixture-only",
+      "shape": "invalid",
+      "expected": "field_not_declared"
+    }
+  ],
+  "execution": [
+    {
+      "id": "WF-02-multi-input",
+      "control": "Use two versioned roles and same-named output ports",
+      "expect": "Both input locators and role order are preserved"
+    },
+    {
+      "id": "WF-02-concurrent-create",
+      "control": "16 same-key submissions then change one source version",
+      "expect": "1 Run, 1 start audit, changed fingerprint rejected"
+    },
+    {
+      "id": "WF-02-checkpoint-rollback",
+      "control": "Fail audit after checkpoint INSERT before commit, restart after replacing expired attempt",
+      "expect": "No partial checkpoint, one valid rerun"
+    },
+    {
+      "id": "WF-02-race-branches",
+      "control": "Reverse readiness order of source verification",
+      "expect": "One route recorded, one skipped branch, same join payload digest"
+    },
+    {
+      "id": "WF-02-late-finish",
+      "control": "Pause a pure step, cancel or revoke the initiating member, then release it",
+      "expect": "No late checkpoint and no downstream readiness"
+    },
+    {
+      "id": "WF-02-history",
+      "control": "Seed v1/v2/v3 histories with exact joint baseline, change definition and compare manifests after restart",
+      "expect": "Legacy request fingerprints, fixed refs and read schemas compare equal"
+    },
+    {
+      "id": "WF-02-recovery-pair",
+      "control": "Inject migration failure and restore PostgreSQL/Blob backup in an isolated pair",
+      "expect": "No partial DDL or output, verified old and new projections, no additional dispatch"
+    },
+    {
+      "id": "WF-02-missing-predicate-value",
+      "control": "Inject an invalid persisted value after a valid predicate step reaches its recovery boundary",
+      "expect": "No route, branch or join released, blocked with predicate_invalid"
+    }
+  ],
+  "runtime": [
+    {
+      "id": "AUD002-RT-01",
+      "control": "Confirm gate then explicitly admit analysis within a running workflow using local model",
+      "expect": "Invocation commit before send, accepted schema, record transforms actual accepted content, final workflow checkpoint"
+    },
+    {
+      "id": "AUD002-RT-02",
+      "control": "Reject same key with changed manifest, concurrent same-key admit",
+      "expect": "One Invocation and one send, stable step binding"
+    },
+    {
+      "id": "AUD002-RT-03",
+      "control": "Receive structured result with missing or invalid required fields",
+      "expect": "invalid_output and no archive output"
+    },
+    {
+      "id": "AUD002-RT-04",
+      "control": "Prepare fixed inputs above pinned window",
+      "expect": "input_rejected, zero sends, no result port"
+    },
+    {
+      "id": "AUD002-RT-05",
+      "control": "Cancel before dispatch, then release a separate late receiver after cancellation in flight",
+      "expect": "No late result accepted, record step fenced"
+    },
+    {
+      "id": "AUD002-RT-06",
+      "control": "Revoke model/capability grant after admission in separate cases and release the result",
+      "expect": "No accepted result for revoked scope, no generated record"
+    },
+    {
+      "id": "AUD002-RT-07",
+      "control": "Kill after commit before dispatch; then separately after send before trustworthy response",
+      "expect": "Accepted dispatch at most once, running becomes unknown, archive step stays unreleased for unknown"
+    },
+    {
+      "id": "AUD002-RT-08",
+      "control": "Kill after accepted result is committed and before consumer checkpoint commit",
+      "expect": "Reconcile by linked Invocation, one downstream checkpoint, no duplicate model call"
+    },
+    {
+      "id": "AUD002-RT-09",
+      "control": "Race explicit admission with Workflow cancel and grant revoke in both commit orders",
+      "expect": "No lock inversion or duplicate send; authoritative committed revisions determine the outcome"
+    },
+    {
+      "id": "AUD002-RT-10",
+      "control": "Fence a step after its Invocation succeeds but before accepting its checkpoint; separately release a late result after that fence",
+      "expect": "Historical outcome preserved; neither prior completed result nor blocked late response satisfies a newer attempt"
+    }
+  ]
+}

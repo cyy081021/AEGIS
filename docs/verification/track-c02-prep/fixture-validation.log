@@ -1,0 +1,11 @@
+WF-02-missing-target-port: draft_shape=valid; runtime_result=not_run
+WF-02-wrong-source-type: draft_shape=valid; runtime_result=not_run
+WF-02-cycle: draft_shape=valid; runtime_result=not_run
+WF-02-unreachable: draft_shape=valid; runtime_result=not_run
+WF-02-unknown-source: draft_shape=valid; runtime_result=not_run
+WF-02-incomplete-choice: draft_shape=invalid; runtime_result=not_run
+WF-02-crossed-join: draft_shape=valid; runtime_result=not_run
+WF-02-duplicate-predicate: draft_shape=valid; runtime_result=not_run
+WF-02-unapproved-analysis: draft_shape=valid; runtime_result=not_run
+WF-02-injected-command: draft_shape=invalid; runtime_result=not_run
+PASS JSON Schema, 30 unique case IDs and 10 reproducible mutations

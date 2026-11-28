@@ -1,0 +1,259 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Track-C02 draft workflow definition",
+  "description": "Preparation schema. Graph, type compatibility, permissions and checkpoint semantics require deployment validation.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "contract_version",
+    "key",
+    "profile_ref",
+    "input_slots",
+    "steps",
+    "exports"
+  ],
+  "properties": {
+    "contract_version": {
+      "const": 4
+    },
+    "key": {
+      "$ref": "#/$defs/key"
+    },
+    "profile_ref": {
+      "$ref": "#/$defs/versioned"
+    },
+    "input_slots": {
+      "type": "object",
+      "minProperties": 1,
+      "maxProperties": 16,
+      "propertyNames": {
+        "$ref": "#/$defs/key"
+      },
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "type_ref",
+          "role",
+          "min",
+          "max"
+        ],
+        "properties": {
+          "type_ref": {
+            "$ref": "#/$defs/versioned"
+          },
+          "role": {
+            "$ref": "#/$defs/key"
+          },
+          "min": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 16
+          },
+          "max": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 16
+          }
+        }
+      }
+    },
+    "steps": {
+      "type": "object",
+      "minProperties": 1,
+      "maxProperties": 32,
+      "propertyNames": {
+        "$ref": "#/$defs/key"
+      },
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "handler",
+          "inputs",
+          "outputs"
+        ],
+        "properties": {
+          "handler": {
+            "$ref": "#/$defs/versioned"
+          },
+          "inputs": {
+            "type": "object",
+            "minProperties": 0,
+            "maxProperties": 8,
+            "propertyNames": {
+              "$ref": "#/$defs/key"
+            },
+            "additionalProperties": {
+              "$ref": "#/$defs/binding"
+            }
+          },
+          "outputs": {
+            "type": "object",
+            "minProperties": 1,
+            "maxProperties": 8,
+            "propertyNames": {
+              "$ref": "#/$defs/key"
+            },
+            "additionalProperties": {
+              "$ref": "#/$defs/versioned"
+            }
+          },
+          "when": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "choice",
+              "case"
+            ],
+            "properties": {
+              "choice": {
+                "$ref": "#/$defs/key"
+              },
+              "case": {
+                "$ref": "#/$defs/key"
+              }
+            }
+          }
+        }
+      }
+    },
+    "choices": {
+      "type": "object",
+      "minProperties": 0,
+      "maxProperties": 16,
+      "propertyNames": {
+        "$ref": "#/$defs/key"
+      },
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "from",
+          "cases"
+        ],
+        "properties": {
+          "from": {
+            "$ref": "#/$defs/output_ref"
+          },
+          "cases": {
+            "type": "object",
+            "minProperties": 2,
+            "maxProperties": 16,
+            "propertyNames": {
+              "$ref": "#/$defs/key"
+            },
+            "additionalProperties": {
+              "oneOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "$ref": "#/$defs/key"
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    "exports": {
+      "type": "object",
+      "minProperties": 1,
+      "maxProperties": 8,
+      "propertyNames": {
+        "$ref": "#/$defs/key"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/output_ref"
+      }
+    }
+  },
+  "$defs": {
+    "key": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+    },
+    "versioned": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_.-]{0,95}@[1-9][0-9]{0,5}$"
+    },
+    "output_ref": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "step",
+        "port"
+      ],
+      "properties": {
+        "step": {
+          "$ref": "#/$defs/key"
+        },
+        "port": {
+          "$ref": "#/$defs/key"
+        }
+      }
+    },
+    "binding": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "run_slot"
+          ],
+          "properties": {
+            "run_slot": {
+              "$ref": "#/$defs/key"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "from"
+          ],
+          "properties": {
+            "from": {
+              "$ref": "#/$defs/output_ref"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "join"
+          ],
+          "properties": {
+            "join": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "choice",
+                "cases"
+              ],
+              "properties": {
+                "choice": {
+                  "$ref": "#/$defs/key"
+                },
+                "cases": {
+                  "type": "object",
+                  "minProperties": 2,
+                  "maxProperties": 16,
+                  "propertyNames": {
+                    "$ref": "#/$defs/key"
+                  },
+                  "additionalProperties": {
+                    "$ref": "#/$defs/output_ref"
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}
