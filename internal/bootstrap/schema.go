@@ -19,7 +19,8 @@ var steps = [...][]string{{"migrations/001_initial.sql"}, {"migrations/002_jobs_
 	{"migrations/004a_blob.sql", "migrations/004b_execution.sql", "migrations/004c_review.sql"},
 	{"migrations/005a_agent_config.sql", "migrations/005b_agent_caps.sql", "migrations/005c_agent_sessions.sql"},
 	{"migrations/006a_members.sql", "migrations/006b_workflow.sql", "migrations/006c_context.sql", "migrations/006d_version.sql"}, {"migrations/007_context_quality.sql"}, {"migrations/008_multilingual.sql"}, {"migrations/009_r1.sql", "migrations/009b_r1_runtime.sql"},
-	{"migrations/010a_component_assembly.sql", "migrations/010b_skill_trust.sql"}, {"migrations/011_workflow_context.sql"}}
+	{"migrations/010a_component_assembly.sql", "migrations/010b_skill_trust.sql"}, {"migrations/011_workflow_context.sql"},
+	{"migrations/012_workflow_typed.sql"}}
 
 // CurrentVersion is the last migration supported by this binary.
 func CurrentVersion() int { return len(steps) }
@@ -71,7 +72,7 @@ func InitWith(ctx context.Context, db *sql.DB, install func(context.Context, *sq
 		}
 	}
 	// Require a single writer generation during the dedicated database cutover.
-	if version == 8 || version == 9 || version == 10 {
+	if version >= 8 && version < len(steps) {
 		var occupied bool
 		if err = tx.QueryRowContext(ctx, `SELECT EXISTS(SELECT FROM pg_stat_activity
 			WHERE datname=current_database() AND pid<>pg_backend_pid() AND backend_type='client backend')`).Scan(&occupied); err != nil {
@@ -229,6 +230,17 @@ func checkSchema(ctx context.Context, q queryRower) error {
 	}
 	if !valid {
 		return fmt.Errorf("AEGIS schema version %d is incomplete", version)
+	}
+	err = q.QueryRowContext(ctx, `SELECT NOT EXISTS (
+		SELECT FROM (VALUES ('workflow_typed_inputs','retain_workflow_typed_input'),
+			('workflow_choice_decisions','retain_workflow_choice_decision')) required(tbl,trig)
+		WHERE NOT EXISTS (SELECT FROM pg_trigger WHERE tgrelid=to_regclass(required.tbl)
+			AND tgname=required.trig AND tgenabled IN ('O','A')))`).Scan(&valid)
+	if err == nil && !valid {
+		err = errors.New("typed workflow base schema is incomplete")
+	}
+	if err != nil {
+		return err
 	}
 	return nil
 }

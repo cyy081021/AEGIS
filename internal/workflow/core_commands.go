@@ -16,15 +16,19 @@ func (c *Core) StartRun(ctx context.Context, p int64, contract int, definition, 
 	if contract != 1 {
 		return nil, platform.ErrInvalid
 	}
-	return c.start(ctx, p, contract, definition, version, material, key, nil, 0)
+	return c.start(ctx, p, contract, definition, version, material, key, nil, 0, nil)
 }
 func (c *Core) StartBoundRun(ctx context.Context, p, definition, version int64, key string, inputs []ArtifactBinding) (any, error) {
 	if e := contextmanager.ValidateArtifactBindings(inputs); e != nil {
 		return nil, e
 	}
-	return c.start(ctx, p, 2, definition, version, 0, key, inputs, 0)
+	return c.start(ctx, p, 2, definition, version, 0, key, inputs, 0, nil)
 }
-func (c *Core) start(ctx context.Context, p int64, contract int, definition, version, material int64, key string, inputs []ArtifactBinding, snapshotID int64) (any, error) {
+func (c *Core) StartTypedRun(ctx context.Context, p, definition, version, snapshotID int64, key string, bindings map[string][]int) (any, error) {
+	return c.start(ctx, p, 4, definition, version, 0, key, nil, snapshotID, bindings)
+}
+
+func (c *Core) start(ctx context.Context, p int64, contract int, definition, version, material int64, key string, inputs []ArtifactBinding, snapshotID int64, typed map[string][]int) (any, error) {
 	if p <= 0 || definition <= 0 || version <= 0 || contract == 1 && material <= 0 || !IsRequestKey(key) {
 		return nil, platform.ErrInvalid
 	}
@@ -57,6 +61,9 @@ func (c *Core) start(ctx context.Context, p int64, contract int, definition, ver
 	var materialArg, shaArg any
 	var sha string
 	var snapshot contextmanager.FixedSnapshot
+	var typedDef TypedDefinition
+	var typedOrder []string
+	var members map[string][]typedMember
 	switch contract {
 	case 1:
 		sha, e = sumMaterial(ctx, tx, p, material)
@@ -65,6 +72,16 @@ func (c *Core) start(ctx context.Context, p int64, contract int, definition, ver
 		e = contextmanager.VerifyArtifactBindings(ctx, tx, p, inputs)
 	case 3:
 		snapshot, e = c.loadContext(ctx, tx, p, snapshotID)
+	case 4:
+		if e = json.Unmarshal(stepsRaw, &typedDef); e != nil {
+			return nil, e
+		}
+		if typedOrder, e = CompileTyped(typedDef); e != nil {
+			return nil, e
+		}
+		if snapshot, e = c.loadTypedSnapshot(ctx, tx, p, snapshotID); e == nil {
+			members, e = bindTypedSlots(typedDef, snapshot, typed)
+		}
 	}
 	if e != nil {
 		return nil, e
@@ -78,6 +95,12 @@ func (c *Core) start(ctx context.Context, p int64, contract int, definition, ver
 	}
 	if contract == 3 {
 		fp, e = fingerprint([]any{contract, p, definition, version, snapshot.ID, snapshot.Digest})
+		if e != nil {
+			return nil, e
+		}
+	}
+	if contract == 4 {
+		fp, e = fingerprint([]any{contract, p, definition, version, snapshot.ID, snapshot.Digest, members})
 		if e != nil {
 			return nil, e
 		}
@@ -108,7 +131,7 @@ func (c *Core) start(ctx context.Context, p int64, contract int, definition, ver
 	if e != nil {
 		return nil, e
 	}
-	if contract == 3 {
+	if contract >= 3 {
 		if _, e = tx.ExecContext(ctx, `INSERT INTO workflow_context_runs(project_id,run_id,snapshot_id,snapshot_digest) VALUES($1,$2,$3,$4)`, p, id, snapshot.ID, snapshot.Digest); e != nil {
 			return nil, e
 		}
@@ -123,20 +146,27 @@ func (c *Core) start(ctx context.Context, p int64, contract int, definition, ver
 			return nil, e
 		}
 	}
-	var steps []StepSpec
-	if e = json.Unmarshal(stepsRaw, &steps); e != nil {
-		return nil, e
-	}
-	for _, s := range steps {
-		st := "pending"
-		if len(s.Needs) == 0 {
-			st = "ready"
-		}
-		needs, _ := json.Marshal(s.Needs)
-		outs, _ := json.Marshal(s.Outputs)
-		if _, e = tx.ExecContext(ctx, `INSERT INTO workflow_steps(project_id,run_id,definition_id,definition_version,step_key,kind,needs,outputs,state) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9)`, p, id, definition, version, s.Key, s.Kind, needs, outs, st); e != nil {
+	if contract == 4 {
+		e = insertTypedSteps(ctx, tx, p, id, definition, version, typedDef, typedOrder, members)
+	} else {
+		var steps []StepSpec
+		if e = json.Unmarshal(stepsRaw, &steps); e != nil {
 			return nil, e
 		}
+		for _, s := range steps {
+			st := "pending"
+			if len(s.Needs) == 0 {
+				st = "ready"
+			}
+			needs, _ := json.Marshal(s.Needs)
+			outs, _ := json.Marshal(s.Outputs)
+			if _, e = tx.ExecContext(ctx, `INSERT INTO workflow_steps(project_id,run_id,definition_id,definition_version,step_key,kind,needs,outputs,state) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9)`, p, id, definition, version, s.Key, s.Kind, needs, outs, st); e != nil {
+				break
+			}
+		}
+	}
+	if e != nil {
+		return nil, e
 	}
 	if e = platform.Audit(ctx, tx, p, "run.start", id); e != nil {
 		return nil, e
@@ -205,6 +235,15 @@ func (c *Core) ActOnRun(ctx context.Context, p, id int64, action string, expecte
 	}
 	if rev != expected {
 		return nil, platform.ErrConflict
+	}
+	if action != "cancel" {
+		var v4 bool
+		if e = tx.QueryRowContext(ctx, `SELECT EXISTS(SELECT 1 FROM workflow_typed_inputs WHERE project_id=$1 AND run_id=$2)`, p, id).Scan(&v4); e != nil {
+			return nil, e
+		}
+		if v4 {
+			return nil, platform.Reason(platform.ErrConflict, "typed_run_restart_requires_new_request")
+		}
 	}
 	next := state
 	switch action {
@@ -320,7 +359,7 @@ func (c *Core) DecideGate(ctx context.Context, p, id int64, step, decision strin
 		return nil, platform.ErrConflict
 	}
 	if reviewID != 0 {
-		if kind == contextGateKind {
+		if kind == contextGateKind || kind == "human.confirm@1" {
 			return nil, platform.ErrInvalid
 		}
 		if e = checkGateReview(ctx, tx, p, id, step, reviewID); e != nil {
@@ -336,7 +375,11 @@ func (c *Core) DecideGate(ctx context.Context, p, id int64, step, decision strin
 	if e != nil {
 		return nil, e
 	}
-	if decision == "accept" {
+	if decision == "accept" && kind == "human.confirm@1" {
+		if e = commitTypedApproval(ctx, tx, p, id, step, actor, decisionID); e != nil {
+			return nil, e
+		}
+	} else if decision == "accept" {
 		output, err := json.Marshal(map[string]any{"gate_decision": map[string]any{"id": strconv.FormatInt(decisionID, 10), "actor": actor, "decision": decision}})
 		if err != nil {
 			return nil, err

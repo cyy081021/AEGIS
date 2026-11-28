@@ -20,7 +20,7 @@ func (s Store) CreateWorkflowDraft(ctx context.Context, p int64, link WorkflowDr
 		q.ContextSnapshotID <= 0 || len(q.Refs) != 0 || q.Selection != nil || q.Feedback != nil {
 		return CreateResult{}, platform.ErrInvalid
 	}
-	return s.create(ctx, p, q, &link)
+	return s.create(ctx, p, q, &link, nil)
 }
 
 func lockWorkflowDraft(ctx context.Context, tx *sql.Tx, p int64, link WorkflowDraft, snapshotID int64) error {
@@ -28,7 +28,8 @@ func lockWorkflowDraft(ctx context.Context, tx *sql.Tx, p int64, link WorkflowDr
 	var generation, revision, snapshot int64
 	err := tx.QueryRowContext(ctx, `SELECT r.actor,r.actor_generation,r.state,r.revision,b.snapshot_id
 		FROM workflow_runs r JOIN workflow_context_runs b ON (b.project_id,b.run_id)=(r.project_id,r.id)
-		WHERE r.project_id=$1 AND r.id=$2 FOR UPDATE OF r`, p, link.RunID).Scan(&actor, &generation, &state, &revision, &snapshot)
+		WHERE r.project_id=$1 AND r.id=$2 AND NOT EXISTS(SELECT 1 FROM workflow_typed_inputs t
+			WHERE (t.project_id,t.run_id)=(r.project_id,r.id)) FOR UPDATE OF r`, p, link.RunID).Scan(&actor, &generation, &state, &revision, &snapshot)
 	if err != nil {
 		return err
 	}
@@ -74,7 +75,8 @@ func (s Store) ReadWorkflowDraft(ctx context.Context, p, runID int64) (any, erro
 		JOIN workflow_runs r ON (r.project_id,r.id)=(b.project_id,b.run_id)
 		LEFT JOIN workflow_invocation_links a ON (a.project_id,a.run_id)=(b.project_id,b.run_id)
 		LEFT JOIN coreb_invocations i ON (i.project_id,i.id)=(a.project_id,a.invocation_id)
-		WHERE b.project_id=$1 AND b.run_id=$2 AND r.actor=$3 AND r.actor_generation=$4`,
+		WHERE b.project_id=$1 AND b.run_id=$2 AND r.actor=$3 AND r.actor_generation=$4
+		AND NOT EXISTS(SELECT 1 FROM workflow_typed_inputs t WHERE (t.project_id,t.run_id)=(r.project_id,r.id))`,
 		p, runID, actor, generation).Scan(&snapshot, &state, &revision, &invocation, &conversation, &installedState, &evidence)
 	if err != nil {
 		return nil, err

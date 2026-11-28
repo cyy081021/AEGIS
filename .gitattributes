@@ -10,6 +10,11 @@ docs/verification/v0.6-preview/*.json text eol=lf
 docs/verification/v0.6-preview/*.png binary
 integration/*.sh text eol=lf
 
+# Keep Track-C02 preparation receipts byte-exact across checkouts.
+docs/verification/track-c02-prep/** -text whitespace=trailing-space,cr-at-eol
+integration/track_c02*.py text eol=lf
+integration/fixtures/track_c02/** text eol=lf
+
 # Keep Core-A evidence and reproducibility hashes stable across checkouts.
 docs/verification/core-a/**/*.json -text whitespace=trailing-space,cr-at-eol
 docs/verification/core-a/**/*.log -text -whitespace

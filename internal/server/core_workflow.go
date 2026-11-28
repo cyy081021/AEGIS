@@ -17,30 +17,11 @@ import (
 func registerCoreWorkflow(add routeAdder, db *sql.DB, blobs artifact.Store) {
 	core := workflow.NewCore(db, blobs)
 	const p = "/v1/projects/{project}"
-	type versionRequest struct {
-		workflow.DefinitionRequest
-		ExpectedRevision int64 `json:"expected_revision"`
-	}
 	add("POST "+p+"/workflow-definitions", 201, func(r *http.Request) (any, error) {
-		var v workflow.DefinitionRequest
-		if e := decode(r, &v); e != nil {
-			return nil, e
-		}
-		return core.Publish(r.Context(), pathID(r, "project"), v, 0)
+		return publishCoreDefinition(r, core, false)
 	})
 	add("POST "+p+"/workflow-definitions/{definition}/versions", 201, func(r *http.Request) (any, error) {
-		var v versionRequest
-		if e := decode(r, &v); e != nil {
-			return nil, e
-		}
-		id := pathID(r, "definition")
-		if id <= 0 || v.ExpectedRevision <= 0 {
-			return nil, platform.ErrInvalid
-		}
-		if err := definitionMatches(r.Context(), db, pathID(r, "project"), id, v.Key); err != nil {
-			return nil, err
-		}
-		return core.Publish(r.Context(), pathID(r, "project"), v.DefinitionRequest, v.ExpectedRevision)
+		return publishCoreDefinition(r, core, true)
 	})
 	add("GET "+p+"/workflow-definitions", 200, func(r *http.Request) (any, error) {
 		after, limit, e := pageArgs(r)
@@ -67,6 +48,13 @@ func registerCoreWorkflow(add routeAdder, db *sql.DB, blobs artifact.Store) {
 		}
 		if v.Contract == 3 && v.MaterialID == 0 && v.Inputs == nil {
 			return core.StartContextRun(r.Context(), pathID(r, "project"), int64(v.DefinitionID), v.Version, int64(v.SnapshotID), v.RequestKey)
+		}
+		if v.Contract == 4 && v.MaterialID == 0 && v.SnapshotID > 0 {
+			var bindings map[string][]int
+			if e := json.Unmarshal(v.Inputs, &bindings); e != nil || len(bindings) == 0 {
+				return nil, platform.ErrInvalid
+			}
+			return core.StartTypedRun(r.Context(), pathID(r, "project"), int64(v.DefinitionID), v.Version, int64(v.SnapshotID), v.RequestKey, bindings)
 		}
 		if v.SnapshotID != 0 {
 			return nil, platform.ErrInvalid
@@ -244,16 +232,25 @@ func getCoreDefinition(ctx context.Context, db *sql.DB, p, id, v int64) (any, er
 	}
 	var key, digest string
 	var rev int64
+	var contract int
 	var active bool
 	var steps json.RawMessage
-	e = tx.QueryRowContext(ctx, `SELECT d.key,d.revision,d.active,v.digest,v.steps FROM workflow_definitions d JOIN workflow_definition_versions v ON (v.project_id,v.definition_id)=(d.project_id,d.id) WHERE d.project_id=$1 AND d.id=$2 AND v.version=$3`, p, id, v).Scan(&key, &rev, &active, &digest, &steps)
+	e = tx.QueryRowContext(ctx, `SELECT d.key,d.revision,d.active,v.digest,v.steps,v.contract_version FROM workflow_definitions d JOIN workflow_definition_versions v ON (v.project_id,v.definition_id)=(d.project_id,d.id) WHERE d.project_id=$1 AND d.id=$2 AND v.version=$3`, p, id, v).Scan(&key, &rev, &active, &digest, &steps, &contract)
 	if e != nil {
 		return nil, e
 	}
 	if e = tx.Commit(); e != nil {
 		return nil, e
 	}
-	return map[string]any{"id": strconv.FormatInt(id, 10), "version": v, "revision": rev, "key": key, "active": active, "digest": digest, "steps": steps}, nil
+	out := map[string]any{"id": strconv.FormatInt(id, 10), "version": v, "revision": rev, "key": key, "active": active, "digest": digest, "steps": steps, "contract_version": contract}
+	if contract == 4 {
+		var def workflow.TypedDefinition
+		if err := json.Unmarshal(steps, &def); err != nil {
+			return nil, err
+		}
+		out["steps"], out["profile_ref"], out["input_slots"], out["choices"], out["exports"] = def.Steps, def.ProfileRef, def.InputSlots, def.Choices, def.Exports
+	}
+	return out, nil
 }
 
 func listCoreRuns(ctx context.Context, db *sql.DB, p, after int64, limit int) (any, error) {
@@ -265,7 +262,9 @@ func listCoreRuns(ctx context.Context, db *sql.DB, p, after int64, limit int) (a
 	if e = platform.Authorize(ctx, tx, p, "viewer"); e != nil {
 		return nil, e
 	}
-	rows, e := tx.QueryContext(ctx, `SELECT id,state,revision,definition_id,definition_version,actor,request_key,created_at FROM workflow_runs WHERE project_id=$1 AND id>$2 ORDER BY id LIMIT $3`, p, after, limit+1)
+	rows, e := tx.QueryContext(ctx, `SELECT r.id,r.state,r.revision,r.definition_id,r.definition_version,r.actor,r.request_key,r.created_at,v.contract_version
+		FROM workflow_runs r JOIN workflow_definition_versions v ON (v.project_id,v.definition_id,v.version)=(r.project_id,r.definition_id,r.definition_version)
+		WHERE r.project_id=$1 AND r.id>$2 ORDER BY r.id LIMIT $3`, p, after, limit+1)
 	if e != nil {
 		return nil, e
 	}
@@ -275,10 +274,11 @@ func listCoreRuns(ctx context.Context, db *sql.DB, p, after int64, limit int) (a
 		var id, rev, d, v int64
 		var state, actor, key string
 		var created any
-		if e = rows.Scan(&id, &state, &rev, &d, &v, &actor, &key, &created); e != nil {
+		var contract int
+		if e = rows.Scan(&id, &state, &rev, &d, &v, &actor, &key, &created, &contract); e != nil {
 			return nil, e
 		}
-		items = append(items, map[string]any{"id": strconv.FormatInt(id, 10), "state": state, "revision": rev, "definition_id": d, "definition_version": v, "actor": actor, "request_key": key, "created_at": created})
+		items = append(items, map[string]any{"id": strconv.FormatInt(id, 10), "state": state, "revision": rev, "definition_id": d, "definition_version": v, "actor": actor, "request_key": key, "created_at": created, "contract_version": contract})
 	}
 	if e = rows.Err(); e != nil {
 		return nil, e
@@ -304,9 +304,22 @@ func getCoreRun(ctx context.Context, db *sql.DB, p, id int64) (any, error) {
 	}
 	var state, actor, key, digest, sha, cause string
 	var rev, d, v, m int64
-	e = tx.QueryRowContext(ctx, `SELECT state,revision,definition_id,definition_version,actor,request_key,fingerprint,coalesce(material_id,0),coalesce(material_sha256,''),coalesce(block_reason,'') FROM workflow_runs WHERE project_id=$1 AND id=$2`, p, id).Scan(&state, &rev, &d, &v, &actor, &key, &digest, &m, &sha, &cause)
+	var contract int
+	e = tx.QueryRowContext(ctx, `SELECT r.state,r.revision,r.definition_id,r.definition_version,r.actor,r.request_key,r.fingerprint,coalesce(r.material_id,0),coalesce(r.material_sha256,''),coalesce(r.block_reason,''),v.contract_version
+		FROM workflow_runs r JOIN workflow_definition_versions v ON (v.project_id,v.definition_id,v.version)=(r.project_id,r.definition_id,r.definition_version)
+		WHERE r.project_id=$1 AND r.id=$2`, p, id).Scan(&state, &rev, &d, &v, &actor, &key, &digest, &m, &sha, &cause, &contract)
 	if e != nil {
 		return nil, e
+	}
+	if contract == 4 {
+		var choices json.RawMessage
+		e = tx.QueryRowContext(ctx, `SELECT coalesce(jsonb_agg(jsonb_build_object('choice',choice_key,'case',case_key,'step',predicate_step,'attempt',predicate_attempt,'port',predicate_port) ORDER BY choice_key),'[]')
+			FROM workflow_choice_decisions WHERE project_id=$1 AND run_id=$2`, p, id).Scan(&choices)
+		if e != nil {
+			return nil, e
+		}
+		return map[string]any{"id": strconv.FormatInt(id, 10), "state": state, "revision": rev, "definition_id": d, "definition_version": v,
+			"actor": actor, "request_key": key, "fingerprint": digest, "contract_version": 4, "block_reason": cause, "choice_decisions": choices}, tx.Commit()
 	}
 	if m == 0 {
 		var isContext bool
@@ -339,11 +352,16 @@ func listCoreSteps(ctx context.Context, db *sql.DB, p, id int64, after string, l
 	}
 	rows, e := tx.QueryContext(ctx, `SELECT s.step_key,s.kind,s.state,s.revision,s.current_attempt,coalesce(s.block_reason,''),s.needs,
 	 (SELECT count(*) FROM workflow_step_attempts a WHERE a.project_id=s.project_id AND a.run_id=s.run_id AND a.step_key=s.step_key),
-	 (SELECT jsonb_build_object('attempt',c.attempt,'schema_version',c.schema_version,'input_digest',c.input_digest,'output_digest',c.output_digest,'outputs',c.outputs,'created_at',c.created_at) FROM workflow_checkpoints c WHERE c.project_id=s.project_id AND c.run_id=s.run_id AND c.step_key=s.step_key ORDER BY c.attempt DESC LIMIT 1),
+	 (SELECT CASE WHEN v.contract_version=4 THEN jsonb_build_object('attempt',c.attempt,'schema_version',c.schema_version,'created_at',c.created_at)
+	  ELSE jsonb_build_object('attempt',c.attempt,'schema_version',c.schema_version,'input_digest',c.input_digest,'output_digest',c.output_digest,'outputs',c.outputs,'created_at',c.created_at)
+	  END FROM workflow_checkpoints c WHERE c.project_id=s.project_id AND c.run_id=s.run_id AND c.step_key=s.step_key
+	  AND (v.contract_version<>4 OR (c.attempt=s.current_attempt AND s.state='succeeded')) ORDER BY c.attempt DESC LIMIT 1),
 	 COALESCE((SELECT jsonb_agg(jsonb_build_object('attempt',a.attempt,'state',a.state,'job_id',a.job_id,'job_attempt',a.job_attempt,'error_code',a.error_code,'started_at',a.started_at,'finished_at',a.finished_at) ORDER BY a.attempt) FROM workflow_step_attempts a WHERE a.project_id=s.project_id AND a.run_id=s.run_id AND a.step_key=s.step_key),'[]'::jsonb)
 	,coalesce((SELECT jsonb_agg(jsonb_build_object('id',d.id::text,'actor',d.actor,'decision',d.decision,'rationale',d.rationale,'review_id',d.review_id::text,'expected_revision',d.expected_revision,'recorded_at',d.created_at) ORDER BY d.id)
 			 FROM workflow_gate_decisions d WHERE d.project_id=s.project_id AND d.run_id=s.run_id AND d.step_key=s.step_key),'[]'::jsonb)
-	 FROM workflow_steps s WHERE s.project_id=$1 AND s.run_id=$2 AND s.step_key>$3 ORDER BY s.step_key LIMIT $4`, p, id, after, limit+1)
+	 ,v.contract_version,s.outputs
+	 FROM workflow_steps s JOIN workflow_definition_versions v ON (v.project_id,v.definition_id,v.version)=(s.project_id,s.definition_id,s.definition_version)
+	 WHERE s.project_id=$1 AND s.run_id=$2 AND s.step_key>$3 ORDER BY s.step_key LIMIT $4`, p, id, after, limit+1)
 	if e != nil {
 		return nil, e
 	}
@@ -354,10 +372,16 @@ func listCoreSteps(ctx context.Context, db *sql.DB, p, id int64, after string, l
 		var rev, attempt int64
 		var needs, checkpoint, attempts, decisions []byte
 		var count int64
-		if e = rows.Scan(&key, &kind, &state, &rev, &attempt, &reason, &needs, &count, &checkpoint, &attempts, &decisions); e != nil {
+		var contract int
+		var outTypes json.RawMessage
+		if e = rows.Scan(&key, &kind, &state, &rev, &attempt, &reason, &needs, &count, &checkpoint, &attempts, &decisions, &contract, &outTypes); e != nil {
 			return nil, e
 		}
-		items = append(items, map[string]any{"step_key": key, "kind": kind, "state": state, "revision": rev, "attempt": attempt, "attempt_count": count, "needs": json.RawMessage(needs), "attempts": json.RawMessage(attempts), "decisions": json.RawMessage(decisions), "block_reason": reason, "checkpoint": json.RawMessage(checkpoint)})
+		item := map[string]any{"step_key": key, "kind": kind, "state": state, "revision": rev, "attempt": attempt, "attempt_count": count, "needs": json.RawMessage(needs), "attempts": json.RawMessage(attempts), "decisions": json.RawMessage(decisions), "block_reason": reason, "checkpoint": json.RawMessage(checkpoint)}
+		if contract == 4 {
+			item["contract_version"], item["output_types"] = 4, outTypes
+		}
+		items = append(items, item)
 	}
 	if e = rows.Err(); e != nil {
 		return nil, e
