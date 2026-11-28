@@ -27,10 +27,67 @@ import (
 var protocols embed.FS
 
 type FixtureRequest struct {
-	Run     platform.DecimalID `json:"run_id"`
-	Tool    string             `json:"tool"`
-	Key     string             `json:"request_key"`
-	Timeout int                `json:"timeout_ms"`
+	Run      platform.DecimalID `json:"run_id"`
+	Tool     string             `json:"tool"`
+	Key      string             `json:"request_key"`
+	Timeout  int                `json:"timeout_ms"`
+	Expected *FixtureFence      `json:"-"`
+	Scope    *FixtureScope      `json:"-"`
+}
+
+// FixtureFence pins the authorizations and deployment used to accept a fixed
+// property check. A caller of the existing HTTP execution API cannot set it.
+type FixtureFence struct {
+	Member, Tool, Execution int64
+	Deployment              string
+}
+
+type FixtureScope struct {
+	Check, Revision, Goal, GoalVersion, Conversation, ConversationRevision int64
+	ModelEpoch, CapabilityEpoch                                            int64
+	ModelCapability                                                        string
+}
+
+func checkFixtureScope(ctx context.Context, q interface {
+	QueryRowContext(context.Context, string, ...any) *sql.Row
+},
+	project int64, actor string, scope *FixtureScope) (bool, error) {
+	if scope == nil {
+		return true, nil
+	}
+	var valid bool
+	err := q.QueryRowContext(ctx, `SELECT EXISTS(
+		SELECT 1 FROM export_check_runs r
+		JOIN coreb_conversations c ON c.project_id=r.project_id AND c.actor=r.actor AND c.id=$7
+		JOIN graph_nodes n ON n.project_id=r.project_id AND n.id=$5
+		JOIN agent_capability_grants m ON (m.project_id,m.actor,m.capability_key)=(r.project_id,r.actor,'model.invoke@1')
+		JOIN agent_capability_grants t ON (t.project_id,t.actor,t.capability_key)=(r.project_id,r.actor,$11)
+		JOIN agent_capabilities k ON k.capability_key=t.capability_key AND k.enabled
+		WHERE r.project_id=$1 AND r.actor=$2 AND r.id=$3 AND
+		     ((r.state='awaiting_workflow' AND r.revision=$4) OR (r.state='awaiting_execution' AND r.revision=$4+1))
+		     AND r.deadline>clock_timestamp() AND c.state='open' AND c.revision=$8
+		     AND n.kind='goal' AND n.archived_at IS NULL
+		     AND $6=(SELECT max(v.version) FROM graph_node_versions v WHERE v.project_id=n.project_id AND v.node_id=n.id)
+		     AND m.enabled AND m.generation=$9 AND t.enabled AND t.generation=$10)`,
+		project, actor, scope.Check, scope.Revision, scope.Goal, scope.GoalVersion, scope.Conversation, scope.ConversationRevision,
+		scope.ModelEpoch, scope.CapabilityEpoch, scope.ModelCapability).Scan(&valid)
+	return valid, err
+}
+
+func (m *Manager) ExportFence(ctx context.Context, tx *sql.Tx, p int64, tool string) (FixtureFence, error) {
+	if tool != r1fixture.ToolAExportV1 && tool != r1fixture.ToolAExportV2 {
+		return FixtureFence{}, platform.ErrInvalid
+	}
+	cfg, ok := m.fixtures[tool]
+	if !ok {
+		return FixtureFence{}, ErrUnavailable
+	}
+	execution, err := allowed(ctx, tx, p)
+	if err != nil {
+		return FixtureFence{}, err
+	}
+	toolEpoch, member, err := m.fixtureEpoch(ctx, tx, p, tool)
+	return FixtureFence{Member: member, Tool: toolEpoch, Execution: execution, Deployment: cfg.SHA256}, err
 }
 
 func protocol(tool string) ([]byte, error) {
@@ -159,6 +216,17 @@ func (m *Manager) prepareFixture(ctx context.Context, tx *sql.Tx, a *attempt) er
 	a.toolEpoch, a.memberEpoch, e = m.fixtureEpoch(ctx, tx, a.project, q.Tool)
 	if e != nil {
 		return e
+	}
+	if q.Expected != nil && (q.Expected.Member != a.memberEpoch || q.Expected.Tool != a.toolEpoch ||
+		q.Expected.Execution != a.generation || q.Expected.Deployment != m.fixtures[q.Tool].SHA256) {
+		return platform.ErrForbidden
+	}
+	withinScope, e := checkFixtureScope(ctx, tx, a.project, a.actor, q.Scope)
+	if e != nil {
+		return e
+	}
+	if !withinScope {
+		return platform.ErrForbidden
 	}
 	var usable bool
 	e = tx.QueryRowContext(ctx, `SELECT EXISTS(SELECT FROM workflow_runs WHERE project_id=$1 AND id=$2 AND state='succeeded' AND actor=$3 AND actor_generation=$4 AND material_id IS NULL)`, a.project, q.Run, a.actor, a.memberEpoch).Scan(&usable)

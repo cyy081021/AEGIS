@@ -41,6 +41,12 @@ func (m *Manager) guard(ctx context.Context, conn *sql.Conn, a attempt) error {
 		if err != nil {
 			return errFenced
 		}
+		if authorized {
+			authorized, err = checkFixtureScope(ctx, conn, a.project, a.actor, a.fixture.Scope)
+			if err != nil {
+				return errFenced
+			}
+		}
 	}
 	if !authorized {
 		return errRevoked
@@ -185,6 +191,15 @@ func (m *Manager) finish(ctx context.Context, conn *sql.Conn, a attempt, state, 
 		}
 		if e != nil || gen != a.toolEpoch || member != a.memberEpoch {
 			state, reason = "revoked", "fixture permission changed"
+		}
+		if state != "revoked" {
+			present, e := checkFixtureScope(ctx, tx, a.project, a.actor, a.fixture.Scope)
+			if e != nil {
+				return e
+			}
+			if !present {
+				state, reason = "revoked", "fixed property check scope changed"
+			}
 		}
 	}
 	if cur == "cancel_requested" {

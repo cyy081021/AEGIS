@@ -25,6 +25,7 @@ import (
 	"github.com/cyy081021/AEGIS/internal/checktool"
 	"github.com/cyy081021/AEGIS/internal/coreb"
 	"github.com/cyy081021/AEGIS/internal/execution"
+	"github.com/cyy081021/AEGIS/internal/exportcheck"
 	"github.com/cyy081021/AEGIS/internal/modelcapacity"
 	"github.com/cyy081021/AEGIS/internal/platform"
 	"github.com/cyy081021/AEGIS/internal/server"
@@ -68,7 +69,10 @@ func run() error {
 			if err := coreb.EnsureContextSelectionTx(ctx, tx); err != nil {
 				return err
 			}
-			return coreb.EnsureProviderLedgerTx(ctx, tx)
+			if err := coreb.EnsureProviderLedgerTx(ctx, tx); err != nil {
+				return err
+			}
+			return exportcheck.EnsureTx(ctx, tx)
 		})
 	}
 	if err = bootstrap.Check(ctx, db); err != nil {
@@ -191,6 +195,18 @@ func run() error {
 	}
 	defer archive.Close()
 	options := server.Deployment{AutomaticJobs: workers > 0, LocalModel: providers["local"] != nil, LocalVerifier: runner != nil, CloudProviders: agentruntime.CloudStatuses(providers)}
+	coreWorkflow := workflow.NewCore(db, blobs)
+	var reconcile []func(context.Context) error
+	if os.Getenv("AEGIS_EXPORT_CHECK") == "1" {
+		if workers == 0 {
+			return errors.New("AEGIS_EXPORT_CHECK requires automatic workflow workers")
+		}
+		if err = exportcheck.CheckSchema(ctx, db); err != nil {
+			return err
+		}
+		options.ExportChecks = &exportcheck.Service{DB: db, Conversation: coreBStore, Workflow: coreWorkflow, Execution: manager}
+		reconcile = append(reconcile, options.ExportChecks.Reconcile)
+	}
 	api := server.New(catalog.Store{DB: db}, workflow.Store{DB: db}, func(ctx context.Context, p, a int64) ([]platform.Event, error) { return platform.Events(ctx, db, p, a) }, ids, db, manager, blobs, archive, options, coreBStore)
 	srv := http.Server{Addr: addr, Handler: api, ReadHeaderTimeout: 5 * time.Second, ReadTimeout: 15 * time.Second, WriteTimeout: 25 * time.Second, IdleTimeout: 30 * time.Second, MaxHeaderBytes: 32 << 10}
 	listener, err := net.Listen("tcp", addr)
@@ -209,7 +225,7 @@ func run() error {
 	go func() {
 		defer close(coreJoined)
 		if workers > 0 {
-			workflow.NewCore(db, blobs).Dispatch(stop, workers)
+			coreWorkflow.Dispatch(stop, workers, reconcile...)
 		}
 	}()
 	defer func() { done(); <-joined; <-coreJoined }()

@@ -1,0 +1,456 @@
+// Package exportcheck coordinates fixed, read-only exporter property checks
+// through the existing conversation, workflow, and execution services.
+package exportcheck
+
+import (
+	"context"
+	"database/sql"
+	"database/sql/driver"
+	_ "embed"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"strings"
+	"time"
+	"unicode/utf8"
+
+	"github.com/cyy081021/AEGIS/internal/agentcap"
+	"github.com/cyy081021/AEGIS/internal/agentruntime"
+	"github.com/cyy081021/AEGIS/internal/contextmanager"
+	"github.com/cyy081021/AEGIS/internal/coreb"
+	"github.com/cyy081021/AEGIS/internal/execution"
+	"github.com/cyy081021/AEGIS/internal/platform"
+	"github.com/cyy081021/AEGIS/internal/research"
+	"github.com/cyy081021/AEGIS/internal/workflow"
+)
+
+//go:embed schema.sql
+var schema string
+
+func EnsureTx(ctx context.Context, tx *sql.Tx) error {
+	_, err := tx.ExecContext(ctx, schema)
+	return err
+}
+
+func CheckSchema(ctx context.Context, db *sql.DB) error {
+	var table bool
+	if err := db.QueryRowContext(ctx, "SELECT to_regclass('export_check_runs') IS NOT NULL").Scan(&table); err != nil {
+		return err
+	}
+	if !table {
+		return errors.New("export check database component is missing (run migrate)")
+	}
+	return nil
+}
+
+type Service struct {
+	DB           *sql.DB
+	Conversation coreb.Store
+	Workflow     *workflow.Core
+	Execution    *execution.Manager
+}
+
+type Plan struct {
+	RequestKey        string                   `json:"request_key"`
+	Purpose           string                   `json:"purpose"`
+	GoalID            int64                    `json:"goal_id"`
+	GoalVersion       int64                    `json:"goal_version"`
+	ManifestID        int64                    `json:"manifest_id"`
+	ManifestVersion   int64                    `json:"manifest_version"`
+	DefinitionID      int64                    `json:"definition_id"`
+	DefinitionVersion int64                    `json:"definition_version"`
+	InitialSnapshotID int64                    `json:"initial_snapshot_id"`
+	Tool              string                   `json:"tool"`
+	Program           workflow.ArtifactBinding `json:"program"`
+	Protocol          workflow.ArtifactBinding `json:"protocol"`
+	Normal            workflow.ArtifactBinding `json:"normal_input"`
+	Missing           workflow.ArtifactBinding `json:"missing_input"`
+	MaxCalls          int                      `json:"max_model_calls"`
+	MaxExecutions     int                      `json:"max_executions"`
+	WallSeconds       int                      `json:"wall_seconds"`
+}
+
+type Action struct {
+	Ordinal       int                         `json:"ordinal"`
+	InvocationID  int64                       `json:"invocation_id"`
+	Revision      int64                       `json:"admitted_at_revision"`
+	Capability    string                      `json:"capability"`
+	Version       string                      `json:"capability_version"`
+	Operation     string                      `json:"operation"`
+	Control       string                      `json:"control"`
+	Rationale     string                      `json:"rationale"`
+	Hypothesis    string                      `json:"hypothesis"`
+	References    []int                       `json:"source_indices"`
+	Conditions    []string                    `json:"conditions"`
+	Inputs        []workflow.ArtifactBinding  `json:"inputs"`
+	State         string                      `json:"state"`
+	WorkUnitID    int64                       `json:"work_unit_id,omitempty"`
+	WorkflowRunID int64                       `json:"workflow_run_id,omitempty"`
+	ExecutionID   int64                       `json:"execution_id,omitempty"`
+	Observation   *research.ExportObservation `json:"observation,omitempty"`
+}
+
+type Round struct {
+	ID         int64           `json:"id"`
+	Snapshot   int64           `json:"snapshot_id"`
+	State      string          `json:"state"`
+	Judgment   string          `json:"judgment,omitempty"`
+	Hypothesis string          `json:"hypothesis,omitempty"`
+	Action     string          `json:"suggested_action,omitempty"`
+	Rationale  string          `json:"rationale,omitempty"`
+	References []int           `json:"source_indices,omitempty"`
+	Unresolved []string        `json:"unresolved,omitempty"`
+	Conditions []string        `json:"conditions,omitempty"`
+	Provider   string          `json:"provider,omitempty"`
+	Model      string          `json:"model,omitempty"`
+	WireSHA256 string          `json:"request_sha256,omitempty"`
+	Receipt    json.RawMessage `json:"provider_receipt,omitempty"`
+}
+
+type checkpoint struct {
+	GoalLabel            string                 `json:"goal_label"`
+	CurrentSnapshot      int64                  `json:"current_snapshot_id"`
+	ConversationID       int64                  `json:"conversation_id,omitempty"`
+	ConversationRevision int64                  `json:"conversation_revision,omitempty"`
+	Actions              []Action               `json:"actions"`
+	Invocations          []Round                `json:"invocations"`
+	Reason               string                 `json:"reason,omitempty"`
+	Fence                execution.FixtureFence `json:"fixture_fence"`
+	ModelEpoch           int64                  `json:"model_epoch"`
+	ModelCapability      string                 `json:"model_capability"`
+	CapabilityEpoch      int64                  `json:"capability_epoch"`
+	Skill                agentcap.SkillResource `json:"skill"`
+}
+
+type View struct {
+	ContractVersion int       `json:"contract_version"`
+	ID              int64     `json:"id"`
+	ProjectID       int64     `json:"project_id"`
+	Revision        int64     `json:"revision"`
+	State           string    `json:"state"`
+	Deadline        time.Time `json:"deadline"`
+	Plan            Plan      `json:"plan"`
+	GoalLabel       string    `json:"goal_label"`
+	CurrentSnapshot int64     `json:"current_snapshot_id"`
+	ConversationID  int64     `json:"conversation_id,omitempty"`
+	Actions         []Action  `json:"actions"`
+	Invocations     []Round   `json:"invocations"`
+	Reason          string    `json:"reason,omitempty"`
+	SkillSHA256     string    `json:"skill_sha256"`
+}
+
+type run struct {
+	id, project, revision, epoch int64
+	actor, state                 string
+	deadline                     time.Time
+	plan                         Plan
+	checkpoint
+}
+
+type rowScanner interface{ Scan(...any) error }
+
+func scanRun(row rowScanner) (run, error) {
+	var r run
+	var plan, cp []byte
+	err := row.Scan(&r.id, &r.project, &r.actor, &r.epoch, &r.revision, &r.state, &r.deadline, &plan, &cp)
+	if err != nil {
+		return r, err
+	}
+	if err = json.Unmarshal(plan, &r.plan); err != nil {
+		return r, err
+	}
+	return r, json.Unmarshal(cp, &r.checkpoint)
+}
+
+const fields = "id,project_id,actor,member_generation,revision,state,deadline,plan,checkpoint"
+
+func (r run) view() View {
+	return View{1, r.id, r.project, r.revision, r.state, r.deadline, r.plan, r.GoalLabel, r.CurrentSnapshot,
+		r.ConversationID, r.Actions, r.Invocations, r.Reason, r.Skill.SHA256}
+}
+
+func validatePlan(p Plan) error {
+	if !workflow.IsRequestKey(p.RequestKey) || strings.TrimSpace(p.Purpose) == "" ||
+		utf8.RuneCountInString(p.Purpose) > 240 || p.GoalID <= 0 || p.GoalVersion <= 0 ||
+		p.ManifestID <= 0 || p.ManifestVersion <= 0 || p.DefinitionID <= 0 || p.DefinitionVersion <= 0 ||
+		p.InitialSnapshotID <= 0 || p.MaxCalls < 1 || p.MaxCalls > 4 ||
+		p.MaxExecutions < 1 || p.MaxExecutions > 2 || p.WallSeconds < 20 || p.WallSeconds > 300 {
+		return platform.ErrInvalid
+	}
+	if p.Program.Role != "program" || p.Protocol.Role != "protocol" || p.Normal.Role != "test-input" ||
+		p.Missing.Role != "test-input" || p.Normal.SHA256 == p.Missing.SHA256 {
+		return platform.ErrInvalid
+	}
+	for _, input := range []workflow.ArtifactBinding{p.Normal, p.Missing} {
+		if err := contextmanager.ValidateArtifactBindings([]workflow.ArtifactBinding{p.Program, p.Protocol, input}); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+func (s *Service) Start(ctx context.Context, project int64, p Plan) (View, error) {
+	if err := validatePlan(p); err != nil {
+		return View{}, err
+	}
+	manifest, err := s.Conversation.ReadManifest(ctx, project, p.ManifestID)
+	if err != nil {
+		return View{}, err
+	}
+	if manifest.Version != p.ManifestVersion || manifest.Contracts == nil || manifest.Contracts.Result.Key != agentruntime.ExportFieldCheck {
+		return View{}, platform.Reason(platform.ErrInvalid, "export_check_profile_required")
+	}
+	tx, err := s.DB.BeginTx(ctx, nil)
+	if err != nil {
+		return View{}, err
+	}
+	defer tx.Rollback()
+	fence, err := s.Execution.ExportFence(ctx, tx, project, p.Tool)
+	if err != nil {
+		return View{}, err
+	}
+	if p.Program.SHA256 != fence.Deployment {
+		return View{}, platform.Reason(platform.ErrInvalid, "export_program_not_pinned")
+	}
+	modelEpoch, err := agentcap.GrantEpoch(ctx, tx, project, agentcap.ModelInvokeKey)
+	if err != nil {
+		return View{}, err
+	}
+	capabilityEpoch, err := agentcap.GrantEpoch(ctx, tx, project, manifest.Snapshot.Capability)
+	if err != nil {
+		return View{}, err
+	}
+	if err = platform.Authorize(platform.WithActor(ctx, workflow.SchedulerActor), tx, project, "editor"); err != nil {
+		return View{}, platform.Reason(platform.ErrForbidden, "project_scheduler_unavailable")
+	}
+	label, err := checkedGoal(ctx, tx, project, p)
+	if err != nil {
+		return View{}, err
+	}
+	if err = validateBindings(ctx, tx, project, p); err != nil {
+		return View{}, err
+	}
+	snapshot, err := s.loadInitial(ctx, tx, project, p)
+	if err != nil {
+		return View{}, err
+	}
+	// The fixed resource is fetched from the same verified local MCP adapter as
+	// B02; it documents integrity checks, and carries no execution grant.
+	resource, err := agentcap.ReadDigestSkill(ctx)
+	if err != nil {
+		return View{}, execution.ErrUnavailable
+	}
+	cp := checkpoint{GoalLabel: label, CurrentSnapshot: snapshot.ID, Fence: fence, Skill: resource,
+		ModelEpoch: modelEpoch, ModelCapability: manifest.Snapshot.Capability, CapabilityEpoch: capabilityEpoch,
+		Actions: []Action{}, Invocations: []Round{}}
+	planRaw, err := json.Marshal(p)
+	if err != nil {
+		return View{}, err
+	}
+	cpRaw, err := json.Marshal(cp)
+	if err != nil {
+		return View{}, err
+	}
+	out, err := scanRun(tx.QueryRowContext(ctx, `INSERT INTO export_check_runs
+		(project_id,actor,member_generation,request_key,plan,checkpoint,state,deadline)
+		VALUES($1,$2,$3,$4,$5::jsonb,$6::jsonb,'pending_model',clock_timestamp()+$7*interval '1 second')
+		ON CONFLICT(project_id,actor,request_key) DO NOTHING RETURNING `+fields,
+		project, platform.Actor(ctx), fence.Member, p.RequestKey, string(planRaw), string(cpRaw), p.WallSeconds))
+	if errors.Is(err, sql.ErrNoRows) {
+		var equal bool
+		err = tx.QueryRowContext(ctx, `SELECT plan=$4::jsonb FROM export_check_runs WHERE project_id=$1 AND actor=$2 AND request_key=$3 AND member_generation=$5`,
+			project, platform.Actor(ctx), p.RequestKey, string(planRaw), fence.Member).Scan(&equal)
+		if err != nil {
+			return View{}, err
+		}
+		if !equal {
+			return View{}, platform.Reason(platform.ErrConflict, "idempotency_conflict")
+		}
+		out, err = scanRun(tx.QueryRowContext(ctx, "SELECT "+fields+" FROM export_check_runs WHERE project_id=$1 AND actor=$2 AND request_key=$3",
+			project, platform.Actor(ctx), p.RequestKey))
+		if err != nil {
+			return View{}, err
+		}
+		return out.view(), tx.Commit()
+	}
+	if err != nil {
+		return View{}, err
+	}
+	if err = platform.Audit(ctx, tx, project, "export_check.start", out.id); err != nil {
+		return View{}, err
+	}
+	return out.view(), tx.Commit()
+}
+
+func checkedGoal(ctx context.Context, tx *sql.Tx, project int64, p Plan) (string, error) {
+	var label string
+	var version int64
+	err := tx.QueryRowContext(ctx, `SELECT v.label,v.version FROM graph_nodes n JOIN graph_node_versions v ON (n.project_id,n.id)=(v.project_id,v.node_id)
+		WHERE n.project_id=$1 AND n.id=$2 AND n.kind='goal' AND n.archived_at IS NULL ORDER BY v.version DESC LIMIT 1 FOR SHARE OF n`,
+		project, p.GoalID).Scan(&label, &version)
+	if err != nil {
+		return "", err
+	}
+	if version != p.GoalVersion {
+		return "", platform.Reason(platform.ErrConflict, "goal_version_changed")
+	}
+	return label, nil
+}
+
+func validateBindings(ctx context.Context, tx *sql.Tx, project int64, p Plan) error {
+	var active bool
+	err := tx.QueryRowContext(ctx, `SELECT d.active FROM workflow_definitions d JOIN workflow_definition_versions v
+		ON (d.project_id,d.id)=(v.project_id,v.definition_id) WHERE d.project_id=$1 AND d.id=$2 AND v.version=$3 AND v.contract_version=2`,
+		project, p.DefinitionID, p.DefinitionVersion).Scan(&active)
+	if err != nil {
+		return err
+	}
+	if !active {
+		return platform.ErrConflict
+	}
+	for _, input := range []workflow.ArtifactBinding{p.Normal, p.Missing} {
+		if err = contextmanager.VerifyArtifactBindings(ctx, tx, project, []workflow.ArtifactBinding{p.Program, p.Protocol, input}); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+func (s *Service) loadInitial(ctx context.Context, tx *sql.Tx, project int64, p Plan) (contextmanager.FixedSnapshot, error) {
+	out, err := contextmanager.LoadFixed(ctx, tx, project, p.InitialSnapshotID, s.Conversation.Blobs)
+	if err != nil {
+		return out, err
+	}
+	if out.ContractVersion != 2 || out.Search != 0 || len(out.TypedSources) == 0 || len(out.TypedSources) > 4 {
+		return out, platform.ErrInvalid
+	}
+	for _, src := range out.TypedSources {
+		if src.Kind != "material" || src.Origin != "explicit" || src.Optional || src.Representation != "original_excerpt" {
+			return out, platform.ErrInvalid
+		}
+	}
+	return out, nil
+}
+
+func (s *Service) Read(ctx context.Context, project, id int64) (View, error) {
+	tx, err := s.DB.BeginTx(ctx, nil)
+	if err != nil {
+		return View{}, err
+	}
+	defer tx.Rollback()
+	actor := platform.Actor(ctx)
+	epoch, err := platform.MemberEpoch(ctx, tx, project, actor, "editor")
+	if err != nil {
+		return View{}, err
+	}
+	out, err := scanRun(tx.QueryRowContext(ctx, "SELECT "+fields+
+		" FROM export_check_runs WHERE project_id=$1 AND id=$2 AND actor=$3 AND member_generation=$4", project, id, actor, epoch))
+	if err != nil {
+		return View{}, err
+	}
+	for i := range out.Invocations {
+		round := &out.Invocations[i]
+		err = tx.QueryRowContext(ctx, `SELECT i.provider,i.model,coalesce(i.wire_request_sha256,''),coalesce(d.receipt,'null'::jsonb)
+			FROM coreb_invocations i LEFT JOIN coreb_provider_dispatches d ON (d.project_id,d.invocation_id)=(i.project_id,i.id)
+			WHERE i.project_id=$1 AND i.conversation_id=$2 AND i.id=$3 AND i.actor_generation=$4`,
+			project, out.ConversationID, round.ID, epoch).Scan(&round.Provider, &round.Model, &round.WireSHA256, &round.Receipt)
+		if err != nil {
+			return View{}, err
+		}
+		if string(round.Receipt) == "null" {
+			round.Receipt = nil
+		}
+	}
+	return out.view(), tx.Commit()
+}
+
+func (s *Service) save(ctx context.Context, tx *sql.Tx, r *run, state, reason string) error {
+	r.Reason = reason
+	cp, err := json.Marshal(r.checkpoint)
+	if err != nil {
+		return err
+	}
+	err = tx.QueryRowContext(ctx, `UPDATE export_check_runs SET state=$4,checkpoint=$5::jsonb,revision=revision+1,updated_at=clock_timestamp()
+		WHERE project_id=$1 AND id=$2 AND revision=$3 RETURNING revision`, r.project, r.id, r.revision, state, string(cp)).Scan(&r.revision)
+	if errors.Is(err, sql.ErrNoRows) {
+		return platform.ErrConflict
+	}
+	if err != nil {
+		return err
+	}
+	r.state = state
+	return platform.Audit(ctx, tx, r.project, "export_check."+state, r.id)
+}
+
+func (s *Service) transition(ctx context.Context, r *run, state, reason string) error {
+	tx, err := s.DB.BeginTx(ctx, nil)
+	if err != nil {
+		return err
+	}
+	defer tx.Rollback()
+	if err = s.save(ctx, tx, r, state, reason); err != nil {
+		return err
+	}
+	return tx.Commit()
+}
+
+// The connection owns this lock across service transactions. Recovering a
+// checkpoint never overrides the independent invocation or tool owner lock.
+func (s *Service) withRun(ctx context.Context, project, id int64, fn func(run) error) error {
+	conn, err := s.DB.Conn(ctx)
+	if err != nil {
+		return err
+	}
+	defer conn.Close()
+	var locked bool
+	lockKey := fmt.Sprintf("aegis:export-check/%d", id)
+	err = conn.QueryRowContext(ctx, "SELECT pg_try_advisory_lock(hashtextextended($1,0))", lockKey).Scan(&locked)
+	if err != nil || !locked {
+		if err != nil {
+			_ = conn.Raw(func(any) error { return driver.ErrBadConn })
+			return err
+		}
+		return platform.ErrConflict
+	}
+	defer func() {
+		unlock, cancel := context.WithTimeout(context.Background(), time.Second)
+		defer cancel()
+		var ok bool
+		if err := conn.QueryRowContext(unlock, "SELECT pg_advisory_unlock(hashtextextended($1,0))", lockKey).Scan(&ok); err != nil || !ok {
+			_ = conn.Raw(func(any) error { return driver.ErrBadConn })
+		}
+	}()
+	out, err := scanRun(conn.QueryRowContext(ctx, "SELECT "+fields+" FROM export_check_runs WHERE project_id=$1 AND id=$2", project, id))
+	if err != nil {
+		return err
+	}
+	return fn(out)
+}
+
+func active(state string) bool {
+	switch state {
+	case "pending_model", "awaiting_model", "pending_work", "awaiting_work", "awaiting_workflow", "awaiting_execution", "cancelling":
+		return true
+	default:
+		return false
+	}
+}
+
+func (s *Service) Cancel(ctx context.Context, project, id, revision int64) error {
+	if revision <= 0 {
+		return platform.ErrInvalid
+	}
+	return s.withRun(ctx, project, id, func(r run) error {
+		view, err := s.Read(ctx, project, id)
+		if err != nil {
+			return err
+		}
+		if (r.state == "cancelled" || r.state == "cancelling") && revision+1 == view.Revision {
+			return nil
+		}
+		if revision != view.Revision || !active(r.state) || r.state == "cancelling" {
+			return platform.ErrConflict
+		}
+		return s.transition(ctx, &r, "cancelling", "actor_requested_stop")
+	})
+}

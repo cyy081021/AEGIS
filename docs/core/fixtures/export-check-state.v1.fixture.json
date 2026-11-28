@@ -1,0 +1,440 @@
+{
+  "kind": "synthetic_work_view_fixture",
+  "normalizations": [
+    "deadline"
+  ],
+  "views": {
+    "finished": {
+      "contract_version": 1,
+      "id": 1,
+      "project_id": 1,
+      "revision": 15,
+      "state": "finished",
+      "deadline": "2026-01-01T00:05:00Z",
+      "plan": {
+        "request_key": "b03-a-export-v2-b65752ab2bae8686",
+        "purpose": "Bounded local integration acceptance of a pinned exporter revision.",
+        "goal_id": 1,
+        "goal_version": 1,
+        "manifest_id": 1,
+        "manifest_version": 1,
+        "definition_id": 1,
+        "definition_version": 1,
+        "initial_snapshot_id": 1,
+        "tool": "a-export-v2",
+        "program": {
+          "kind": "artifact",
+          "role": "program",
+          "id": "3",
+          "version": 1,
+          "sha256": "d236717669aeb6ed3432bbd5f0d96c8e30ed6676dc641234890df91a3125ac36"
+        },
+        "protocol": {
+          "kind": "artifact",
+          "role": "protocol",
+          "id": "2",
+          "version": 1,
+          "sha256": "ba0f28b3b5abd6167a8e9d4c4f895570bbac06714899e0f6596bde2eff1e3966"
+        },
+        "normal_input": {
+          "kind": "artifact",
+          "role": "test-input",
+          "id": "4",
+          "version": 1,
+          "sha256": "1b814da6507e0c47a1bf96377ee47e9477cee7e59565fee8f5b8b6a213bec9eb"
+        },
+        "missing_input": {
+          "kind": "artifact",
+          "role": "test-input",
+          "id": "5",
+          "version": 1,
+          "sha256": "cd043de2d1d4061ad3e93f65b985444cf7f9a157e64c640a3f72f5b065f6e96c"
+        },
+        "max_model_calls": 4,
+        "max_executions": 2,
+        "wall_seconds": 120
+      },
+      "goal_label": "Evaluate the two fixed exporter cases.",
+      "current_snapshot_id": 3,
+      "conversation_id": 1,
+      "actions": [
+        {
+          "ordinal": 1,
+          "invocation_id": 1,
+          "admitted_at_revision": 2,
+          "capability": "a-export-v2",
+          "capability_version": "r1@1",
+          "operation": "run_fixed_export_check",
+          "control": "normal_input",
+          "rationale": "Continue the fixed export-field controls using current evidence.",
+          "hypothesis": "The pinned exporter follows the declared public-field protocol.",
+          "source_indices": [
+            1
+          ],
+          "conditions": [
+            "Only pinned inputs and the pinned executable were assessed."
+          ],
+          "inputs": [
+            {
+              "kind": "artifact",
+              "role": "program",
+              "id": "3",
+              "version": 1,
+              "sha256": "d236717669aeb6ed3432bbd5f0d96c8e30ed6676dc641234890df91a3125ac36"
+            },
+            {
+              "kind": "artifact",
+              "role": "protocol",
+              "id": "2",
+              "version": 1,
+              "sha256": "ba0f28b3b5abd6167a8e9d4c4f895570bbac06714899e0f6596bde2eff1e3966"
+            },
+            {
+              "kind": "artifact",
+              "role": "test-input",
+              "id": "4",
+              "version": 1,
+              "sha256": "1b814da6507e0c47a1bf96377ee47e9477cee7e59565fee8f5b8b6a213bec9eb"
+            }
+          ],
+          "state": "observed",
+          "work_unit_id": 1,
+          "workflow_run_id": 1,
+          "execution_id": 1,
+          "observation": {
+            "observation_id": 3,
+            "evidence_id": 1,
+            "output_evidence_id": 1,
+            "artifact_id": 6,
+            "artifact_version": 1,
+            "byte_length": 34,
+            "exit_code": 0,
+            "sha256": "2fe199a90d48609a56571618e60469f29530a62250a162f06d3eaa300d7b4537",
+            "label": "Exporter process state: succeeded; process exit code: 0; stdout bytes: 34"
+          }
+        },
+        {
+          "ordinal": 2,
+          "invocation_id": 2,
+          "admitted_at_revision": 8,
+          "capability": "a-export-v2",
+          "capability_version": "r1@1",
+          "operation": "run_fixed_export_check",
+          "control": "missing_public_id_input",
+          "rationale": "Continue the fixed export-field controls using current evidence.",
+          "hypothesis": "The pinned exporter follows the declared public-field protocol.",
+          "source_indices": [
+            2
+          ],
+          "conditions": [
+            "Only pinned inputs and the pinned executable were assessed."
+          ],
+          "inputs": [
+            {
+              "kind": "artifact",
+              "role": "program",
+              "id": "3",
+              "version": 1,
+              "sha256": "d236717669aeb6ed3432bbd5f0d96c8e30ed6676dc641234890df91a3125ac36"
+            },
+            {
+              "kind": "artifact",
+              "role": "protocol",
+              "id": "2",
+              "version": 1,
+              "sha256": "ba0f28b3b5abd6167a8e9d4c4f895570bbac06714899e0f6596bde2eff1e3966"
+            },
+            {
+              "kind": "artifact",
+              "role": "test-input",
+              "id": "5",
+              "version": 1,
+              "sha256": "cd043de2d1d4061ad3e93f65b985444cf7f9a157e64c640a3f72f5b065f6e96c"
+            }
+          ],
+          "state": "observed",
+          "work_unit_id": 2,
+          "workflow_run_id": 2,
+          "execution_id": 2,
+          "observation": {
+            "observation_id": 4,
+            "evidence_id": 2,
+            "output_evidence_id": 2,
+            "artifact_id": 9,
+            "artifact_version": 1,
+            "byte_length": 29,
+            "exit_code": 0,
+            "sha256": "4fc1266d73cbcb582b2e78c1f879306229ba25a0e6f965f80f3e242d0d0298c1",
+            "label": "Exporter process state: succeeded; process exit code: 0; stdout bytes: 29"
+          }
+        }
+      ],
+      "invocations": [
+        {
+          "id": 1,
+          "snapshot_id": 1,
+          "state": "succeeded",
+          "judgment": "pending",
+          "hypothesis": "The pinned exporter follows the declared public-field protocol.",
+          "suggested_action": "normal_input",
+          "rationale": "Continue the fixed export-field controls using current evidence.",
+          "source_indices": [
+            1
+          ],
+          "conditions": [
+            "Only pinned inputs and the pinned executable were assessed."
+          ],
+          "provider": "local",
+          "model": "aegis-synthetic",
+          "request_sha256": "50a7a26ed4805f36a89a2cb79a45373a6d0fc36793e0105b8c533adacc870046"
+        },
+        {
+          "id": 2,
+          "snapshot_id": 2,
+          "state": "succeeded",
+          "judgment": "observed_conformance",
+          "hypothesis": "The pinned exporter follows the declared public-field protocol.",
+          "suggested_action": "missing_public_id_input",
+          "rationale": "Continue the fixed export-field controls using current evidence.",
+          "source_indices": [
+            2
+          ],
+          "conditions": [
+            "Only pinned inputs and the pinned executable were assessed."
+          ],
+          "provider": "local",
+          "model": "aegis-synthetic",
+          "request_sha256": "1cc4ecdb70530bb1c33552c0b1473b477cbb5b23ddc9c900cf1ac4009cd8eb36"
+        },
+        {
+          "id": 3,
+          "snapshot_id": 3,
+          "state": "succeeded",
+          "judgment": "observed_nonconformance",
+          "hypothesis": "The pinned exporter follows the declared public-field protocol.",
+          "suggested_action": "finish",
+          "rationale": "Continue the fixed export-field controls using current evidence.",
+          "source_indices": [
+            4
+          ],
+          "conditions": [
+            "Only pinned inputs and the pinned executable were assessed."
+          ],
+          "provider": "local",
+          "model": "aegis-synthetic",
+          "request_sha256": "2d9a1c03f87f145114b1dc585f9a8a8c07f34a7d9dbfc9b37b07e9d626038bf7"
+        }
+      ],
+      "reason": "bounded_model_stop",
+      "skill_sha256": "197afa8e109425368aa110d7ae32c174f2c6c09af0e991af8aafa91066287429"
+    },
+    "unknown": {
+      "contract_version": 1,
+      "id": 3,
+      "project_id": 1,
+      "revision": 9,
+      "state": "unknown",
+      "deadline": "2026-01-01T00:05:00Z",
+      "plan": {
+        "request_key": "boundary-unknown",
+        "purpose": "Independent B03 boundary control unknown",
+        "goal_id": 1,
+        "goal_version": 1,
+        "manifest_id": 1,
+        "manifest_version": 1,
+        "definition_id": 1,
+        "definition_version": 1,
+        "initial_snapshot_id": 1,
+        "tool": "a-export-v2",
+        "program": {
+          "kind": "artifact",
+          "role": "program",
+          "id": "3",
+          "version": 1,
+          "sha256": "d236717669aeb6ed3432bbd5f0d96c8e30ed6676dc641234890df91a3125ac36"
+        },
+        "protocol": {
+          "kind": "artifact",
+          "role": "protocol",
+          "id": "2",
+          "version": 1,
+          "sha256": "ba0f28b3b5abd6167a8e9d4c4f895570bbac06714899e0f6596bde2eff1e3966"
+        },
+        "normal_input": {
+          "kind": "artifact",
+          "role": "test-input",
+          "id": "4",
+          "version": 1,
+          "sha256": "1b814da6507e0c47a1bf96377ee47e9477cee7e59565fee8f5b8b6a213bec9eb"
+        },
+        "missing_input": {
+          "kind": "artifact",
+          "role": "test-input",
+          "id": "5",
+          "version": 1,
+          "sha256": "cd043de2d1d4061ad3e93f65b985444cf7f9a157e64c640a3f72f5b065f6e96c"
+        },
+        "max_model_calls": 4,
+        "max_executions": 2,
+        "wall_seconds": 120
+      },
+      "goal_label": "Evaluate the two fixed exporter cases.",
+      "current_snapshot_id": 3,
+      "conversation_id": 3,
+      "actions": [
+        {
+          "ordinal": 1,
+          "invocation_id": 4,
+          "admitted_at_revision": 2,
+          "capability": "a-export-v2",
+          "capability_version": "r1@1",
+          "operation": "run_fixed_export_check",
+          "control": "normal_input",
+          "rationale": "Continue the fixed export-field controls using current evidence.",
+          "hypothesis": "The pinned exporter follows the declared public-field protocol.",
+          "source_indices": [
+            1
+          ],
+          "conditions": [
+            "Only pinned inputs and the pinned executable were assessed."
+          ],
+          "inputs": [
+            {
+              "kind": "artifact",
+              "role": "program",
+              "id": "3",
+              "version": 1,
+              "sha256": "d236717669aeb6ed3432bbd5f0d96c8e30ed6676dc641234890df91a3125ac36"
+            },
+            {
+              "kind": "artifact",
+              "role": "protocol",
+              "id": "2",
+              "version": 1,
+              "sha256": "ba0f28b3b5abd6167a8e9d4c4f895570bbac06714899e0f6596bde2eff1e3966"
+            },
+            {
+              "kind": "artifact",
+              "role": "test-input",
+              "id": "4",
+              "version": 1,
+              "sha256": "1b814da6507e0c47a1bf96377ee47e9477cee7e59565fee8f5b8b6a213bec9eb"
+            }
+          ],
+          "state": "observed",
+          "work_unit_id": 2,
+          "workflow_run_id": 2,
+          "execution_id": 2,
+          "observation": {
+            "observation_id": 4,
+            "evidence_id": 2,
+            "output_evidence_id": 2,
+            "artifact_id": 9,
+            "artifact_version": 1,
+            "byte_length": 34,
+            "exit_code": 0,
+            "sha256": "2fe199a90d48609a56571618e60469f29530a62250a162f06d3eaa300d7b4537",
+            "label": "Exporter process state: succeeded; process exit code: 0; stdout bytes: 34"
+          }
+        }
+      ],
+      "invocations": [
+        {
+          "id": 4,
+          "snapshot_id": 1,
+          "state": "succeeded",
+          "judgment": "pending",
+          "hypothesis": "The pinned exporter follows the declared public-field protocol.",
+          "suggested_action": "normal_input",
+          "rationale": "Continue the fixed export-field controls using current evidence.",
+          "source_indices": [
+            1
+          ],
+          "conditions": [
+            "Only pinned inputs and the pinned executable were assessed."
+          ],
+          "provider": "local",
+          "model": "aegis-synthetic",
+          "request_sha256": "50a7a26ed4805f36a89a2cb79a45373a6d0fc36793e0105b8c533adacc870046"
+        },
+        {
+          "id": 5,
+          "snapshot_id": 3,
+          "state": "unknown",
+          "provider": "local",
+          "model": "aegis-synthetic",
+          "request_sha256": "8ef901dfe988aff4681a8f3831c533a4a23777012854e44fcc23ea0cce6c4a73"
+        }
+      ],
+      "reason": "invocation_unknown",
+      "skill_sha256": "197afa8e109425368aa110d7ae32c174f2c6c09af0e991af8aafa91066287429"
+    },
+    "cancelled": {
+      "contract_version": 1,
+      "id": 9,
+      "project_id": 1,
+      "revision": 4,
+      "state": "cancelled",
+      "deadline": "2026-01-01T00:05:00Z",
+      "plan": {
+        "request_key": "boundary-cancel",
+        "purpose": "Independent B03 boundary control cancel",
+        "goal_id": 1,
+        "goal_version": 1,
+        "manifest_id": 1,
+        "manifest_version": 1,
+        "definition_id": 1,
+        "definition_version": 1,
+        "initial_snapshot_id": 1,
+        "tool": "a-export-v2",
+        "program": {
+          "kind": "artifact",
+          "role": "program",
+          "id": "3",
+          "version": 1,
+          "sha256": "d236717669aeb6ed3432bbd5f0d96c8e30ed6676dc641234890df91a3125ac36"
+        },
+        "protocol": {
+          "kind": "artifact",
+          "role": "protocol",
+          "id": "2",
+          "version": 1,
+          "sha256": "ba0f28b3b5abd6167a8e9d4c4f895570bbac06714899e0f6596bde2eff1e3966"
+        },
+        "normal_input": {
+          "kind": "artifact",
+          "role": "test-input",
+          "id": "4",
+          "version": 1,
+          "sha256": "1b814da6507e0c47a1bf96377ee47e9477cee7e59565fee8f5b8b6a213bec9eb"
+        },
+        "missing_input": {
+          "kind": "artifact",
+          "role": "test-input",
+          "id": "5",
+          "version": 1,
+          "sha256": "cd043de2d1d4061ad3e93f65b985444cf7f9a157e64c640a3f72f5b065f6e96c"
+        },
+        "max_model_calls": 4,
+        "max_executions": 2,
+        "wall_seconds": 120
+      },
+      "goal_label": "Evaluate the two fixed exporter cases.",
+      "current_snapshot_id": 1,
+      "conversation_id": 9,
+      "actions": [],
+      "invocations": [
+        {
+          "id": 13,
+          "snapshot_id": 1,
+          "state": "unknown",
+          "provider": "local",
+          "model": "aegis-synthetic",
+          "request_sha256": "50a7a26ed4805f36a89a2cb79a45373a6d0fc36793e0105b8c533adacc870046"
+        }
+      ],
+      "reason": "actor_requested_stop",
+      "skill_sha256": "197afa8e109425368aa110d7ae32c174f2c6c09af0e991af8aafa91066287429"
+    }
+  }
+}

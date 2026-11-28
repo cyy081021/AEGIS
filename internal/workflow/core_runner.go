@@ -20,7 +20,7 @@ import (
 // Dispatch advances durable Core-A runs. It contains no autonomous tool or
 // provider calls; document checks are delegated to the existing fenced Job
 // worker, and context extraction is delegated to ContextManager.
-func (c *Core) Dispatch(ctx context.Context, slots int) error {
+func (c *Core) Dispatch(ctx context.Context, slots int, reconcile ...func(context.Context) error) error {
 	if c == nil || c.DB == nil || slots < 1 || slots > MaxWorkers {
 		return platform.ErrInvalid
 	}
@@ -28,7 +28,7 @@ func (c *Core) Dispatch(ctx context.Context, slots int) error {
 	var wg sync.WaitGroup
 	for i := 0; i < slots; i++ {
 		wg.Add(1)
-		go func() {
+		go func(slot int) {
 			defer wg.Done()
 			ticker := time.NewTicker(100 * time.Millisecond)
 			defer ticker.Stop()
@@ -36,13 +36,20 @@ func (c *Core) Dispatch(ctx context.Context, slots int) error {
 				if err := c.RunOnce(ctx); err != nil && !errors.Is(err, platform.ErrConflict) && !errors.Is(err, sql.ErrNoRows) {
 					log.Printf("workflow coordinator: %v", err)
 				}
+				if slot == 0 {
+					for _, update := range reconcile {
+						if err := update(ctx); err != nil && ctx.Err() == nil {
+							log.Printf("workflow reconciliation: %v", err)
+						}
+					}
+				}
 				select {
 				case <-ctx.Done():
 					return
 				case <-ticker.C:
 				}
 			}
-		}()
+		}(i)
 	}
 	wg.Wait()
 	return nil

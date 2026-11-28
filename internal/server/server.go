@@ -96,6 +96,9 @@ func New(c Catalog, jobs Workflows, events EventReader, actors Identities, db *s
 		coreStore.Init()
 	}
 	registerCoreB(add, coreStore)
+	if deployment.ExportChecks != nil {
+		registerExportChecks(add, deployment.ExportChecks)
+	}
 	registerC2History(add, coreStore)
 	registerHistoryReuse(add, coreStore)
 	registerLifecycleOutputs(add, db, blobs)
