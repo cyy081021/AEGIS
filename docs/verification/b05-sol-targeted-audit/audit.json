@@ -1,0 +1,123 @@
+{
+  "historical_b04": [
+    {
+      "case": "known",
+      "formal_result": "invalid_output",
+      "rationale_code_points": 601,
+      "schema_errors": [
+        {
+          "field": "recommendation.rationale",
+          "validator": "maxLength",
+          "limit": 360
+        }
+      ],
+      "length_limit_in_wire": false,
+      "finish_reason": "stop",
+      "action": "request_evidence",
+      "action_named_in_rationale": "compare_boundary",
+      "judgment": "pending",
+      "archived_exact_source_count": 1,
+      "sources_present": [
+        "objective"
+      ],
+      "exact_input_or_stdout_delivered": false,
+      "pinned_operand_digests_delivered": true,
+      "available_capabilities": [
+        {
+          "record": {
+            "kind": "fixed_capability",
+            "id": "b-elf-structure",
+            "revision": 2
+          },
+          "text": "Read only the pinned counter's format and declared sections."
+        },
+        {
+          "record": {
+            "kind": "fixed_capability",
+            "id": "b-counter",
+            "revision": 1
+          },
+          "text": "Count colors using one of the two pinned sample artifacts."
+        }
+      ],
+      "recorded_execution_count": 0
+    },
+    {
+      "case": "variant",
+      "formal_result": "invalid_output",
+      "rationale_code_points": 379,
+      "schema_errors": [
+        {
+          "field": "recommendation.rationale",
+          "validator": "maxLength",
+          "limit": 360
+        }
+      ],
+      "length_limit_in_wire": false,
+      "finish_reason": "stop",
+      "action": "request_evidence",
+      "action_named_in_rationale": "compare_boundary",
+      "judgment": "pending",
+      "archived_exact_source_count": 1,
+      "sources_present": [
+        "objective"
+      ],
+      "exact_input_or_stdout_delivered": false,
+      "pinned_operand_digests_delivered": true,
+      "available_capabilities": [
+        {
+          "record": {
+            "kind": "fixed_capability",
+            "id": "b-elf-structure",
+            "revision": 2
+          },
+          "text": "Read only the pinned counter's format and declared sections."
+        },
+        {
+          "record": {
+            "kind": "fixed_capability",
+            "id": "b-counter",
+            "revision": 1
+          },
+          "text": "Count colors using one of the two pinned sample artifacts."
+        }
+      ],
+      "recorded_execution_count": 0
+    }
+  ],
+  "frozen_observations": [
+    {
+      "case": "exporter-observation",
+      "effective_messages_sha256": "3907ba6e6ca524fdd4acee4ff1db46a7d38a1dd494b330c5b3c4ebd41479760c",
+      "preflight_request_sha256": "f1c1b5fcb2ce0ab8efa6baa07167bc1e2e91e96641c898e232e8ff6c53567dc3",
+      "bytes": 17954,
+      "available_bytes": 32768,
+      "read_only_check": "pass",
+      "previous_status": "401/invalid_api_key",
+      "model_semantics": "not_scored"
+    },
+    {
+      "case": "counter-known-observation",
+      "effective_messages_sha256": "69f8637432c448465e489bcdac5e507584b05d90830c1c25ed078f5187d7015b",
+      "preflight_request_sha256": "e7a4d2a0bc174bcf8e7acd7061cf28a5c107cfd5dffc9c932510129539194c6b",
+      "bytes": 18045,
+      "available_bytes": 32768,
+      "read_only_check": "pass",
+      "previous_status": "not_dispatched",
+      "model_semantics": "not_scored"
+    },
+    {
+      "case": "counter-variant-observation",
+      "effective_messages_sha256": "24e57e94e2da5f0e5bfd2d102351f411dc15e31a0a3fa6075f12f122307cc33e",
+      "preflight_request_sha256": "34b2b27ed10183f50370a2dfa0c1a907707c9bb0991cccd5a8f5f9f6f1ce2168",
+      "bytes": 18045,
+      "available_bytes": 32768,
+      "read_only_check": "pass",
+      "previous_status": "not_dispatched",
+      "model_semantics": "not_scored"
+    }
+  ],
+  "new_provider_requests": 0,
+  "new_model_generations": 0,
+  "new_tool_executions": 0
+}
