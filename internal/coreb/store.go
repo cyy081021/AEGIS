@@ -237,6 +237,10 @@ func (s Store) ReadManifest(ctx context.Context, p, id int64) (Manifest, error) 
 }
 
 func (s Store) Create(ctx context.Context, p int64, q CreateRequest) (CreateResult, error) {
+	return s.create(ctx, p, q, nil)
+}
+
+func (s Store) create(ctx context.Context, p int64, q CreateRequest, workflow *WorkflowDraft) (CreateResult, error) {
 	validSources := validSourceChoice(q.ContextSnapshotID, q.Refs)
 	if q.Selection != nil {
 		validSources = q.ContextSnapshotID == 0 && len(q.Refs) == 0 && q.Feedback == nil
@@ -244,7 +248,14 @@ func (s Store) Create(ctx context.Context, p int64, q CreateRequest) (CreateResu
 	if p <= 0 || !validKey(q.RequestKey) || q.Manifest.ID <= 0 || q.Manifest.Version <= 0 || strings.TrimSpace(q.Message) == "" || len([]rune(q.Message)) > 20000 || !validSources {
 		return CreateResult{}, platform.ErrInvalid
 	}
-	fp, _, e := digest(q)
+	var request any = q
+	if workflow != nil {
+		request = struct {
+			Request  CreateRequest
+			Workflow WorkflowDraft
+		}{q, *workflow}
+	}
+	fp, _, e := digest(request)
 	if e != nil {
 		return CreateResult{}, e
 	}
@@ -273,6 +284,11 @@ func (s Store) Create(ctx context.Context, p int64, q CreateRequest) (CreateResu
 	if _, e = agentcap.GrantEpoch(ctx, tx, p, pinned.Capability); e != nil {
 		return CreateResult{}, e
 	}
+	if workflow != nil {
+		if e = lockWorkflowDraft(ctx, tx, p, *workflow, q.ContextSnapshotID); e != nil {
+			return CreateResult{}, e
+		}
+	}
 	var oldFP string
 	var oldID int64
 	e = tx.QueryRowContext(ctx, `SELECT id,fingerprint FROM coreb_conversations WHERE project_id=$1 AND actor=$2 AND request_key=$3 FOR UPDATE`, p, platform.Actor(ctx), q.RequestKey).Scan(&oldID, &oldFP)
@@ -285,9 +301,22 @@ func (s Store) Create(ctx context.Context, p int64, q CreateRequest) (CreateResu
 	if !errors.Is(e, sql.ErrNoRows) {
 		return CreateResult{}, e
 	}
+	if workflow != nil {
+		var linked bool
+		if e = tx.QueryRowContext(ctx, `SELECT EXISTS (SELECT 1 FROM workflow_invocation_links
+			WHERE project_id=$1 AND run_id=$2)`, p, workflow.RunID).Scan(&linked); e != nil {
+			return CreateResult{}, e
+		}
+		if linked {
+			return CreateResult{}, platform.Reason(platform.ErrConflict, "workflow_draft_already_linked")
+		}
+	}
 	manifest, e := readManifest(ctx, tx, p, q.Manifest.ID)
 	if e != nil {
 		return CreateResult{}, e
+	}
+	if workflow != nil && (manifest.ContractVersion != 2 || manifest.Contracts == nil || manifest.Contracts.Result.Key != "archive-draft") {
+		return CreateResult{}, platform.Reason(platform.ErrInvalid, "workflow_draft_profile_required")
 	}
 	isFeedback := manifest.Contracts != nil && manifest.Contracts.Result.Key == agentruntime.DocumentFeedback
 	isSelection := manifest.Contracts != nil && agentruntime.IsContextSelection(manifest.Contracts.Result.Key)
@@ -338,6 +367,15 @@ func (s Store) Create(ctx context.Context, p int64, q CreateRequest) (CreateResu
 	}
 	if e = recordBinding(ctx, tx, p, inv, q.ContextSnapshotID); e != nil {
 		return CreateResult{}, e
+	}
+	if workflow != nil {
+		if _, e = tx.ExecContext(ctx, `INSERT INTO workflow_invocation_links(project_id,run_id,snapshot_id,invocation_id,run_revision,evidence_id)
+			VALUES($1,$2,$3,$4,$5,NULLIF($6::bigint,0))`, p, workflow.RunID, q.ContextSnapshotID, inv, workflow.Revision, workflow.EvidenceID); e != nil {
+			return CreateResult{}, e
+		}
+		if e = platform.Audit(ctx, tx, p, "workflow.draft.link", workflow.RunID); e != nil {
+			return CreateResult{}, e
+		}
 	}
 	if _, e = tx.ExecContext(ctx, `UPDATE coreb_conversations SET next_seq=2,revision=2 WHERE project_id=$1 AND id=$2`, p, id); e != nil {
 		return CreateResult{}, e

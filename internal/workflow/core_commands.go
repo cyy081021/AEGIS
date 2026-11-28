@@ -13,16 +13,19 @@ import (
 )
 
 func (c *Core) StartRun(ctx context.Context, p int64, contract int, definition, version, material int64, key string) (any, error) {
-	return c.start(ctx, p, contract, definition, version, material, key, nil)
+	if contract != 1 {
+		return nil, platform.ErrInvalid
+	}
+	return c.start(ctx, p, contract, definition, version, material, key, nil, 0)
 }
 func (c *Core) StartBoundRun(ctx context.Context, p, definition, version int64, key string, inputs []ArtifactBinding) (any, error) {
 	if e := contextmanager.ValidateArtifactBindings(inputs); e != nil {
 		return nil, e
 	}
-	return c.start(ctx, p, 2, definition, version, 0, key, inputs)
+	return c.start(ctx, p, 2, definition, version, 0, key, inputs, 0)
 }
-func (c *Core) start(ctx context.Context, p int64, contract int, definition, version, material int64, key string, inputs []ArtifactBinding) (any, error) {
-	if (inputs == nil && contract != 1) || p <= 0 || definition <= 0 || version <= 0 || (inputs == nil && material <= 0) || !IsRequestKey(key) {
+func (c *Core) start(ctx context.Context, p int64, contract int, definition, version, material int64, key string, inputs []ArtifactBinding, snapshotID int64) (any, error) {
+	if p <= 0 || definition <= 0 || version <= 0 || contract == 1 && material <= 0 || !IsRequestKey(key) {
 		return nil, platform.ErrInvalid
 	}
 	actor := platform.Actor(ctx)
@@ -53,11 +56,15 @@ func (c *Core) start(ctx context.Context, p int64, contract int, definition, ver
 	}
 	var materialArg, shaArg any
 	var sha string
-	if inputs == nil {
+	var snapshot contextmanager.FixedSnapshot
+	switch contract {
+	case 1:
 		sha, e = sumMaterial(ctx, tx, p, material)
 		materialArg, shaArg = material, sha
-	} else {
+	case 2:
 		e = contextmanager.VerifyArtifactBindings(ctx, tx, p, inputs)
+	case 3:
+		snapshot, e = c.loadContext(ctx, tx, p, snapshotID)
 	}
 	if e != nil {
 		return nil, e
@@ -65,6 +72,12 @@ func (c *Core) start(ctx context.Context, p int64, contract int, definition, ver
 	fp := workflowFingerprint(p, definition, version, material, sha)
 	if inputs != nil {
 		fp, e = fingerprint([]any{contract, p, definition, version, inputs})
+		if e != nil {
+			return nil, e
+		}
+	}
+	if contract == 3 {
+		fp, e = fingerprint([]any{contract, p, definition, version, snapshot.ID, snapshot.Digest})
 		if e != nil {
 			return nil, e
 		}
@@ -94,6 +107,11 @@ func (c *Core) start(ctx context.Context, p int64, contract int, definition, ver
 	}
 	if e != nil {
 		return nil, e
+	}
+	if contract == 3 {
+		if _, e = tx.ExecContext(ctx, `INSERT INTO workflow_context_runs(project_id,run_id,snapshot_id,snapshot_digest) VALUES($1,$2,$3,$4)`, p, id, snapshot.ID, snapshot.Digest); e != nil {
+			return nil, e
+		}
 	}
 	if inputs != nil {
 		if _, e = tx.ExecContext(ctx, `INSERT INTO r1_workflow_input_sets(project_id,run_id,input_count) VALUES($1,$2,$3)`, p, id, len(inputs)); e != nil {
@@ -298,10 +316,13 @@ func (c *Core) DecideGate(ctx context.Context, p, id int64, step, decision strin
 	if e != nil {
 		return nil, e
 	}
-	if kind != "human.review_gate@1" || stepState != "waiting_review" {
+	if !isReviewGate(kind) || stepState != "waiting_review" {
 		return nil, platform.ErrConflict
 	}
 	if reviewID != 0 {
+		if kind == contextGateKind {
+			return nil, platform.ErrInvalid
+		}
 		if e = checkGateReview(ctx, tx, p, id, step, reviewID); e != nil {
 			return nil, e
 		}

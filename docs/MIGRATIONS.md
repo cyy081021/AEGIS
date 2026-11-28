@@ -100,6 +100,12 @@ aegis serve
 
 在同一基础版本 9 内，固定输入长度组件通过附加 SQL 安装。它在工作流绑定阶段记录不可变 Artifact 版本的字节长度，读取执行回执时不再等待 Blob 元数据表。已有 v9 绑定仅从其原有外键指向的确切目标读取长度。旧 v9 写者仍会触发同一数据库登记逻辑；C.0 的 v8 程序继续受基础版本围栏约束。[旧 v9 实际执行与失败恢复](verification/core-r1/input-size-migration.json)
 
+## Track-C01 基础版本 11 候选
+
+共同基线 `3587a127` 保持 v10。Track-C01 独立分支的 `011_workflow_context.sql` 扩展 Workflow Definition 版本约束。现有 Core-B 和固定快照结构就绪后，同一事务安装不可变的 run 快照与 Invocation 关联表。v1 单材料、v2 R.1 固定 Artifact 清单及既有 Manifest 无需回填。
+
+升级使用独立测试库执行，旧服务在线时拒绝 v10→v11。升级前按原流程配对备份 PostgreSQL 与 Blob。失败保留 v10。新版能够读取旧 Workflow 及 Manifest，旧二进制拒绝进入 v11。恢复旧程序时配套使用独立恢复的 v10 数据与 Blob。共同分支采用编号前由 B08 与 Track-C 核对迁移顺序。[Track-C01 契约](core/TRACK_C01_WORKFLOW_RUNTIME.md)
+
 ## B07 基础版本 10
 
 在 A08、B06 联合基础上，`010a_component_assembly.sql` 与 `010b_skill_trust.sql` 在同一迁移事务中增加组件依赖规则、能力发布事件、项目 Skill 信任键与固定制品签名。已有 Profile、Manifest、Invocation、身份授权和 Artifact 版本沿用各自的原记录。

@@ -190,7 +190,7 @@ func canonical(v any) ([]byte, string, error) {
 }
 
 func (c *Core) Publish(ctx context.Context, p int64, req DefinitionRequest, expected int64) (DefinitionReceipt, error) {
-	if c == nil || c.DB == nil || p <= 0 || (req.ContractVersion != 1 && req.ContractVersion != 2) || !keyOK(req.Key) || !validReqKey(req.RequestKey) || expected < 0 {
+	if c == nil || c.DB == nil || p <= 0 || req.ContractVersion < 1 || req.ContractVersion > 3 || !keyOK(req.Key) || !validReqKey(req.RequestKey) || expected < 0 {
 		return DefinitionReceipt{}, platform.ErrInvalid
 	}
 	steps, e := validateProfileSteps(req.ContractVersion, req.Steps)
