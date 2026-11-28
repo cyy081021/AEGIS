@@ -74,14 +74,15 @@ type CreateResult struct {
 	InvocationID    int64  `json:"invocation_id"`
 }
 type AppendRequest struct {
-	AdvanceFeedback       bool              `json:"-"`
-	HistoryGrantID        int64             `json:"history_grant_id,omitempty"`
-	RequestKey            string            `json:"request_key"`
-	Revision              int64             `json:"revision"`
-	Content               string            `json:"content"`
-	HistorySummaryVersion int64             `json:"history_summary_version,omitempty"`
-	Refs                  []agentconfig.Ref `json:"refs"`
-	ContextSnapshotID     int64             `json:"context_snapshot_id,omitempty"`
+	AdvanceFeedback       bool                  `json:"-"`
+	HistoryGrantID        int64                 `json:"history_grant_id,omitempty"`
+	HistorySources        *HistorySourceRequest `json:"history_sources,omitempty"`
+	RequestKey            string                `json:"request_key"`
+	Revision              int64                 `json:"revision"`
+	Content               string                `json:"content"`
+	HistorySummaryVersion int64                 `json:"history_summary_version,omitempty"`
+	Refs                  []agentconfig.Ref     `json:"refs"`
+	ContextSnapshotID     int64                 `json:"context_snapshot_id,omitempty"`
 }
 type AppendResult struct {
 	ContractVersion int    `json:"contract_version"`
@@ -554,7 +555,12 @@ func (s Store) Append(ctx context.Context, p, id int64, q AppendRequest) (Append
 	if q.HistoryGrantID < 0 || (q.HistoryGrantID != 0 && manifest.ContractVersion != 2) {
 		return AppendResult{}, platform.ErrInvalid
 	}
+	if q.HistorySources != nil && (q.HistoryGrantID < 1 || manifest.Contracts == nil ||
+		!supportsHistorySources(manifest.Contracts.Result.Key)) {
+		return AppendResult{}, platform.Reason(platform.ErrInvalid, "history_source_profile_unavailable")
+	}
 	bound.HistoryGrantID = q.HistoryGrantID
+	bound.HistorySources = q.HistorySources
 	if e = checkHistoryDependencies(ctx, tx, conversationHistoryIDs+" AND i.state='succeeded'", p, id, platform.Actor(ctx), seq-1); e != nil {
 		return AppendResult{}, e
 	}

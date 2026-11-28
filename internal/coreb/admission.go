@@ -31,6 +31,7 @@ type citation struct {
 	Ordinal  int `json:"snapshot_ordinal"`
 	Citation int `json:"citation_index"`
 	contextmanager.ResolvedFixedSource
+	Historical *historicalOrigin `json:"historical_origin,omitempty"`
 }
 
 func selectFixed(sources []contextmanager.ResolvedFixedSource, limits map[int]int) ([]citation, []sourceChoice) {
@@ -53,7 +54,7 @@ func selectFixed(sources []contextmanager.ResolvedFixedSource, limits map[int]in
 			choice.Citation = len(selected) + 1
 			choice.Retained = src.Range
 			choice.RetainedBytes = len(src.Content)
-			selected = append(selected, citation{i + 1, choice.Citation, src})
+			selected = append(selected, citation{Ordinal: i + 1, Citation: choice.Citation, ResolvedFixedSource: src})
 		}
 		plan = append(plan, choice)
 	}
@@ -145,6 +146,10 @@ func (s Store) prepareTurn(ctx context.Context, tx *sql.Tx, p, conv, seq int64, 
 	if err != nil {
 		return result, err
 	}
+	fixed := h.selected.withSources(b.Fixed)
+	if len(fixed) > 16 {
+		return result, platform.Reason(platform.ErrInvalid, "history_source_count_exceeded")
+	}
 	// The exporter profile uses turn-local citations. Keep the raw C.2 summary,
 	// cross-conversation import, and legacy/other profile paths as pinned.
 	if m.Contracts != nil && agentruntime.IsFixedResearchResult(m.Contracts.Result.Key) && h.local == nil && h.imported == nil {
@@ -164,7 +169,8 @@ func (s Store) prepareTurn(ctx context.Context, tx *sql.Tx, p, conv, seq int64, 
 	}
 	evaluate := func(limits map[int]int) (prepared, error) {
 		result := prepared{state: "accepted"}
-		selected, plan := selectFixed(b.Fixed, limits)
+		selected, plan := selectFixed(fixed, limits)
+		h.selected.annotate(selected, len(b.Fixed))
 		data, e := json.Marshal(selected)
 		if e != nil {
 			return result, e
@@ -241,7 +247,7 @@ func (s Store) prepareTurn(ctx context.Context, tx *sql.Tx, p, conv, seq int64, 
 		return result, nil
 	}
 
-	v, err := chooseOptional(b.Fixed, evaluate)
+	v, err := chooseOptional(fixed, evaluate)
 	if err != nil {
 		return v, err
 	}

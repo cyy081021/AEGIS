@@ -29,6 +29,7 @@ func validSourceChoice(snapshot int64, refs []agentconfig.Ref) bool {
 type boundTurn struct {
 	HistorySummaryVersion int64
 	HistoryGrantID        int64
+	HistorySources        *HistorySourceRequest
 	agentconfig.Snapshot
 	Fixed               []contextmanager.ResolvedFixedSource
 	Document            bool

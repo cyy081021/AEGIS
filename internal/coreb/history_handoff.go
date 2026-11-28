@@ -121,25 +121,13 @@ func readHandoffParent(ctx context.Context, tx *sql.Tx, p int64, g HistoryGrant,
 		}
 		return nil, sql.ErrNoRows
 	}
-	var data, raw, resultProfile string
-	var sourceCount int
-	err := tx.QueryRowContext(ctx, `SELECT i.user_data,i.effective_messages,i.source_count,m.result_profile
-		FROM coreb_invocations i JOIN coreb_conversations c ON (c.project_id,c.id)=(i.project_id,i.conversation_id)
-		JOIN coreb_manifests m ON (m.project_id,m.id)=(c.project_id,c.manifest_id)
-		WHERE i.project_id=$1 AND i.conversation_id=$2 AND i.id=$3 AND i.state='succeeded'`,
-		p, g.Source, parent.Invocation).Scan(&data, &raw, &sourceCount, &resultProfile)
+	selected, wire, resultProfile, err := readHandoffSources(ctx, tx, p, g.Source, parent)
 	if err != nil {
 		return nil, err
 	}
-	var selected []citation
-	var wire []agentruntime.Message
-	if requestHash([]byte(raw)) != parent.InputSHA || json.Unmarshal([]byte(raw), &wire) != nil ||
-		json.Unmarshal([]byte(data), &selected) != nil || len(selected) != sourceCount || len(wire) < sourceCount+2 {
-		return nil, platform.ErrConflict
-	}
 	// resolveHistoryGrant already compared user_data with each fixed source and
 	// with the original wire tail. A citation here stays scoped to this parent.
-	sources := make([]handoffSource, 0, sourceCount)
+	sources := make([]handoffSource, 0, len(selected))
 	for _, src := range selected {
 		item := handoffSource{Index: src.Citation, FixedSourceV2: src.FixedSourceV2, Name: src.Name, ByteLength: src.ByteLength,
 			Output: src.Output, Lineage: src.Lineage}
@@ -167,9 +155,9 @@ func readHandoffParent(ctx context.Context, tx *sql.Tx, p int64, g HistoryGrant,
 		}
 	}
 	if agentruntime.IsFixedResearchResult(resultProfile) {
-		position := len(wire) - sourceCount - 2
+		position := len(wire) - len(selected) - 2
 		if wire[position].Role == "user" {
-			out.State, err = contextmanager.ReadHistoricalResearch(p, wire[position].Content, sourceCount)
+			out.State, err = contextmanager.ReadHistoricalResearch(p, wire[position].Content, len(selected))
 			if err != nil {
 				return nil, fmt.Errorf("historical research projection: %w", err)
 			}
@@ -191,4 +179,26 @@ func readHandoffParent(ctx context.Context, tx *sql.Tx, p int64, g HistoryGrant,
 		out.Unknown = &unknown
 	}
 	return out, nil
+}
+
+// The grant has already verified the fixed sources and the invocation's
+// effective tail. The same receipt serves A06 inspection and A07 selection.
+func readHandoffSources(ctx context.Context, tx *sql.Tx, project, source int64, parent historyParent) ([]citation, []agentruntime.Message, string, error) {
+	var data, raw, resultProfile string
+	var sourceCount int
+	err := tx.QueryRowContext(ctx, `SELECT i.user_data,i.effective_messages,i.source_count,m.result_profile
+		FROM coreb_invocations i JOIN coreb_conversations c ON (c.project_id,c.id)=(i.project_id,i.conversation_id)
+		JOIN coreb_manifests m ON (m.project_id,m.id)=(c.project_id,c.manifest_id)
+		WHERE i.project_id=$1 AND i.conversation_id=$2 AND i.id=$3 AND i.state='succeeded'`,
+		project, source, parent.Invocation).Scan(&data, &raw, &sourceCount, &resultProfile)
+	if err != nil {
+		return nil, nil, "", err
+	}
+	var selected []citation
+	var wire []agentruntime.Message
+	if requestHash([]byte(raw)) != parent.InputSHA || json.Unmarshal([]byte(raw), &wire) != nil ||
+		json.Unmarshal([]byte(data), &selected) != nil || len(selected) != sourceCount || len(wire) < sourceCount+2 {
+		return nil, nil, "", platform.ErrConflict
+	}
+	return selected, wire, resultProfile, nil
 }
