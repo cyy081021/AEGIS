@@ -1,0 +1,65 @@
+package agentruntime
+
+import (
+	"bytes"
+	"context"
+	"encoding/json"
+	"os"
+	"testing"
+)
+
+// The overlay exercises serialization, byte admission and the result decoder.
+// It does not construct a Provider connection or dispatch any action.
+func TestA051WirePreflight(t *testing.T) {
+	type wire struct {
+		Request string `json:"request_body_utf8"`
+		Digest  string `json:"messages_sha256"`
+		Bytes   int    `json:"messages_bytes"`
+		Draft   string `json:"draft_utf8"`
+	}
+	var plan struct {
+		Pairs []struct {
+			Case     string
+			Pin      ContractPin       `json:"result_contract"`
+			Capacity string            `json:"provider_capacity_contract_sha256"`
+			Evidence []json.RawMessage `json:"current_evidence"`
+			Full     wire
+			Compact  wire
+		}
+	}
+	raw, err := os.ReadFile(os.Getenv("AEGIS_A051_PREFLIGHT"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err = json.Unmarshal(raw, &plan); err != nil || len(plan.Pairs) != 2 {
+		t.Fatalf("invalid pair plan: %v", err)
+	}
+	deployment := CloudDeployment{Provider: "openai", Model: "gpt-6.2-sol",
+		Endpoint: "https://api.openai.com/v1/chat/completions", Protocol: OpenAIProtocol,
+		Reasoning: "high", MaxInputBytes: 32768, MaxOutput: 700, TimeoutSeconds: 75}
+	for _, pair := range plan.Pairs {
+		t.Run(pair.Case, func(t *testing.T) {
+			expected, _, ok := ResultContract(pair.Pin.Key)
+			if !ok || expected != pair.Pin || deployment.Digest() != pair.Capacity {
+				t.Fatal("result contract or deployment does not match the archived pin")
+			}
+			if _, ok = DecodeFixedResearchDecision(json.RawMessage(pair.Full.Draft), len(pair.Evidence), pair.Pin.Key); !ok {
+				t.Fatal("archived full-view draft failed the product result validator")
+			}
+			for _, input := range []wire{pair.Full, pair.Compact} {
+				var request struct{ Messages json.RawMessage }
+				if err := json.Unmarshal([]byte(input.Request), &request); err != nil {
+					t.Fatal(err)
+				}
+				report, err := deployment.Check(context.Background(), request.Messages)
+				if err != nil || report.InputBytes != input.Bytes || report.MessagesSHA256 != input.Digest {
+					t.Fatalf("product byte preflight mismatched: %v", err)
+				}
+				assembled, err := deployment.payload(request.Messages, pair.Pin)
+				if err != nil || !bytes.Equal(assembled, []byte(input.Request)) {
+					t.Fatalf("product serialization differs from prepared bytes: %v", err)
+				}
+			}
+		})
+	}
+}

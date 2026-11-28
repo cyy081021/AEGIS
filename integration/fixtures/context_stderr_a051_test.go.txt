@@ -1,0 +1,116 @@
+package contextmanager
+
+import (
+	"encoding/json"
+	"os"
+	"strconv"
+	"testing"
+)
+
+func TestA051CapturedStderrPresentation(t *testing.T) {
+	var pair struct {
+		Delivery struct {
+			Actual struct {
+				Member struct {
+					Role        string
+					SHA256      string
+					Ordinal     int
+					ProjectID   int64 `json:"project_id"`
+					ArtifactID  int64 `json:"artifact_id"`
+					Version     int64 `json:"artifact_version"`
+					ExecutionID int64 `json:"execution_id"`
+					ByteLength  int64 `json:"byte_length"`
+				}
+				Content     string         `json:"content_utf8"`
+				Range       ByteRange      `json:"range"`
+				Environment EnvironmentPin `json:"environment"`
+				ExitCode    int            `json:"exit_code"`
+			} `json:"nonempty_actual"`
+		} `json:"stderr_delivery"`
+	}
+	raw, err := os.ReadFile(os.Getenv("AEGIS_A051_PREFLIGHT"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err = json.Unmarshal(raw, &pair); err != nil {
+		t.Fatal(err)
+	}
+	capture := pair.Delivery.Actual
+	member := capture.Member
+	if member.Role != "stderr" || member.ByteLength <= 0 || int64(len(capture.Content)) != member.ByteLength ||
+		sumHex([]byte(capture.Content)) != member.SHA256 {
+		t.Fatal("captured stderr does not match the registered artifact")
+	}
+	pin := FixedSourceV2{Kind: "execution_output", ID: member.ArtifactID, Version: member.Version,
+		Origin: "explicit", Role: "stderr-capture", Representation: "original_excerpt",
+		OriginalSHA256: member.SHA256, Range: &capture.Range, ExcerptSHA256: member.SHA256}
+	source := ResolvedFixedSource{FixedSourceV2: pin, Content: capture.Content, ByteLength: member.ByteLength,
+		Output: &FixedOutputRef{ExecutionID: member.ExecutionID, Role: member.Role, Ordinal: member.Ordinal}}
+	locator := pin
+	locator.Representation, locator.Range, locator.ExcerptSHA256 = "metadata", nil, ""
+	state := ResearchState{ProjectID: member.ProjectID,
+		Revision:     ResearchRecordRef{Kind: "sealed_replay", ID: strconv.FormatInt(member.ExecutionID, 10), Revision: 1},
+		Presentation: CompactResearchPresentation}
+	run := ExperimentContextRun{Action: experimentExecutionRef(member.ExecutionID), ExecutionID: member.ExecutionID,
+		Environment: &capture.Environment, State: "succeeded", Purpose: "Verify recorded stderr delivery", ExitCode: &capture.ExitCode}
+	report := struct {
+		Mode          string          `json:"mode"`
+		SourceMessage json.RawMessage `json:"full_text_source"`
+		FullText      json.RawMessage `json:"full_text_state"`
+		Locator       json.RawMessage `json:"locator_only_state"`
+	}{Mode: "offline rendering of a sealed actual execution artifact; no model request"}
+	for _, tc := range []struct {
+		name, sourceRole, coverage, gap string
+		pin                             FixedSourceV2
+		sources                         []ResearchCitation
+		citation                        int
+		target                          *json.RawMessage
+	}{
+		{"full_text", pin.Role, "full_text", "", pin, []ResearchCitation{{Index: 1, Source: source}}, 1, &report.FullText},
+		{"locator_only", "", "reference_only", "required_content_missing", locator, nil, 0, &report.Locator},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			run.Members = []ExperimentMember{{ExperimentDelivery: ExperimentDelivery{
+				ExperimentSlot: ExperimentSlot{Direction: "output", Role: member.Role, Ordinal: member.Ordinal},
+				ContentNeed:    "full_text", SourceRole: tc.sourceRole}, Source: &tc.pin, ByteLength: member.ByteLength}}
+			state.ExperimentEvidence = &ExperimentEvidence{Contract: ExperimentEvidenceContract, Runs: []ExperimentContextRun{run}}
+			body, err := RenderResearchState(member.ProjectID, state, tc.sources)
+			if err != nil {
+				t.Fatal(err)
+			}
+			var view compactResearchView
+			if err = json.Unmarshal(body, &view); err != nil {
+				t.Fatal(err)
+			}
+			shown := view.ExperimentEvidence.Runs[0].Members[0]
+			if shown.Coverage != tc.coverage || shown.Gap != tc.gap || shown.Citation != tc.citation ||
+				shown.ByteLength == nil || *shown.ByteLength != member.ByteLength {
+				t.Fatalf("incorrect delivery: %+v", shown)
+			}
+			if tc.citation == 0 && (shown.Locator == nil || shown.Locator.ID != member.ArtifactID ||
+				shown.Locator.Version != member.Version || shown.Locator.SHA256 != member.SHA256) {
+				t.Fatal("locator drift")
+			}
+			*tc.target = body
+		})
+	}
+	report.SourceMessage, err = json.Marshal(struct {
+		Citation int `json:"citation_index"`
+		ResolvedFixedSource
+	}{1, source})
+	if err != nil {
+		t.Fatal(err)
+	}
+	var delivered ResolvedFixedSource
+	if err = json.Unmarshal(report.SourceMessage, &delivered); err != nil || delivered.Content != capture.Content ||
+		delivered.Output == nil || *delivered.Output != *source.Output || sumHex([]byte(delivered.Content)) != member.SHA256 {
+		t.Fatalf("rendered source did not preserve captured bytes and identity: %v", err)
+	}
+	encoded, err := json.MarshalIndent(report, "", "  ")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err = os.WriteFile(os.Getenv("AEGIS_A051_STDERR_REPLAY"), append(encoded, '\n'), 0600); err != nil {
+		t.Fatal(err)
+	}
+}

@@ -1,0 +1,13 @@
+Traceback (most recent call last):
+  File "/mnt/c/Users/11279/Documents/Codex/2026-11-25/referenced-chatgpt-conversation-this-is-an/outputs/AEGIS-Context-A05/integration/context_quality_a051.py", line 217, in <module>
+    main()
+    ~~~~^^
+  File "/mnt/c/Users/11279/Documents/Codex/2026-11-25/referenced-chatgpt-conversation-this-is-an/outputs/AEGIS-Context-A05/integration/context_quality_a051.py", line 205, in main
+    pairs = [pair(args.b05, *case, compact) for case in CASES]
+             ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/c/Users/11279/Documents/Codex/2026-11-25/referenced-chatgpt-conversation-this-is-an/outputs/AEGIS-Context-A05/integration/context_quality_a051.py", line 136, in pair
+    draft = baseline_response(baseline, ROOT / f"internal/agentruntime/{schema_key}.schema.json", len(refs))
+  File "/mnt/c/Users/11279/Documents/Codex/2026-11-25/referenced-chatgpt-conversation-this-is-an/outputs/AEGIS-Context-A05/integration/context_quality_a051.py", line 94, in baseline_response
+    assert hashlib.sha256(schema_raw).hexdigest() == receipt["schema"]["sha256"]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError
