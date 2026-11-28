@@ -1,0 +1,14 @@
+Last PostgreSQL error: 2026-11-29 03:05:54.356 CST [2296] ERROR:  new row for relation "audit_events" violates check constraint "tc02_fault"
+Traceback (most recent call last):
+  File "/mnt/c/Users/11279/Documents/Codex/2026-11-25/referenced-chatgpt-conversation-this-is-an/outputs/AEGIS-Track-C02/integration/track_c02.py", line 288, in <module>
+    main()
+    ~~~~^^
+  File "/mnt/c/Users/11279/Documents/Codex/2026-11-25/referenced-chatgpt-conversation-this-is-an/outputs/AEGIS-Track-C02/integration/track_c02.py", line 273, in main
+    engineering(app,api,sql,env,tokens,p,d,man,snaps,calls,gate,evidence)
+    ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/c/Users/11279/Documents/Codex/2026-11-25/referenced-chatgpt-conversation-this-is-an/outputs/AEGIS-Track-C02/integration/track_c02.py", line 176, in engineering
+    watch(api, route, {"succeeded"})
+    ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/c/Users/11279/Documents/Codex/2026-11-25/referenced-chatgpt-conversation-this-is-an/outputs/AEGIS-Track-C02/integration/track_c01.py", line 45, in watch
+    raise AssertionError((route,states,view))
+AssertionError: ('/1/workflow-runs/2', {'succeeded'}, {'actor': 'editor', 'block_reason': 'input_rejected', 'choice_decisions': [{'case': 'same', 'port': 'matches', 'step': 'compare', 'choice': 'comparison_route', 'attempt': 1}], 'contract_version': 4, 'definition_id': 1, 'definition_version': 1, 'fingerprint': 'e9cbe68690845a5b664caf9eef786d877e72c7604927ca9ed3937f772eef0dd5', 'id': '2', 'request_key': 'first', 'revision': 6, 'state': 'blocked'})

@@ -1,0 +1,13 @@
+Last PostgreSQL error: 2026-11-29 03:15:01.124 CST [14924] ERROR:  new row for relation "audit_events" violates check constraint "tc02_fault"
+Traceback (most recent call last):
+  File "/mnt/c/Users/11279/Documents/Codex/2026-11-25/referenced-chatgpt-conversation-this-is-an/outputs/AEGIS-Track-C02/integration/track_c02.py", line 427, in <module>
+    main()
+    ~~~~^^
+  File "/mnt/c/Users/11279/Documents/Codex/2026-11-25/referenced-chatgpt-conversation-this-is-an/outputs/AEGIS-Track-C02/integration/track_c02.py", line 412, in main
+    engineering(tmp,app,api,sql,env,tokens,p,d,man,snaps,calls,gate,evidence)
+    ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/c/Users/11279/Documents/Codex/2026-11-25/referenced-chatgpt-conversation-this-is-an/outputs/AEGIS-Track-C02/integration/track_c02.py", line 243, in engineering
+    manifest=blob_backup.backup(env["AEGIS_DSN"],Path(env["AEGIS_BLOB_DIR"]),bundle)
+  File "/mnt/c/Users/11279/Documents/Codex/2026-11-25/referenced-chatgpt-conversation-this-is-an/outputs/AEGIS-Track-C02/ops/blob_backup.py", line 131, in backup
+    raise ValueError("bundle command requires schema 4 through 11")
+ValueError: bundle command requires schema 4 through 11

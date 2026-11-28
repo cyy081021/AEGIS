@@ -1,0 +1,38 @@
+{
+  "phase": "engineering",
+  "external_generations": 0,
+  "missing_input": {
+    "error": "Bad Request",
+    "code": "invalid_request",
+    "reason": "input_slot_cardinality"
+  },
+  "checkpoint_rollback": {
+    "actor": "editor",
+    "block_reason": "",
+    "choice_decisions": [
+      {
+        "case": "same",
+        "port": "matches",
+        "step": "compare",
+        "choice": "comparison_route",
+        "attempt": 1
+      }
+    ],
+    "contract_version": 4,
+    "definition_id": 1,
+    "definition_version": 1,
+    "fingerprint": "e9cbe68690845a5b664caf9eef786d877e72c7604927ca9ed3937f772eef0dd5",
+    "id": "1",
+    "request_key": "rollback-checkpoint",
+    "revision": 3,
+    "state": "waiting_review"
+  },
+  "actual_requests": [],
+  "transport_timings": [
+    {
+      "path": "/props",
+      "elapsed_ms": 2.7414019999696393,
+      "status": 200
+    }
+  ]
+}

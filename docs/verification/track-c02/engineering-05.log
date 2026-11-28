@@ -1,0 +1,14 @@
+Traceback (most recent call last):
+  File "/mnt/c/Users/11279/Documents/Codex/2026-11-25/referenced-chatgpt-conversation-this-is-an/outputs/AEGIS-Track-C02/integration/track_c02.py", line 424, in <module>
+    main()
+    ~~~~^^
+  File "/mnt/c/Users/11279/Documents/Codex/2026-11-25/referenced-chatgpt-conversation-this-is-an/outputs/AEGIS-Track-C02/integration/track_c02.py", line 409, in main
+    engineering(tmp,app,api,sql,env,tokens,p,d,man,snaps,calls,gate,evidence)
+    ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/c/Users/11279/Documents/Codex/2026-11-25/referenced-chatgpt-conversation-this-is-an/outputs/AEGIS-Track-C02/integration/track_c02.py", line 191, in engineering
+    api = Client(app.start(), tokens)
+                 ~~~~~~~~~^^
+  File "/mnt/c/Users/11279/Documents/Codex/2026-11-25/referenced-chatgpt-conversation-this-is-an/outputs/AEGIS-Track-C02/integration/core_r1_faults.py", line 48, in start
+    raise RuntimeError(f"service did not become ready: {line}")
+RuntimeError: service did not become ready: 2026/11/29 03:13:58 resume Core-B conversations: context deadline exceeded
+
