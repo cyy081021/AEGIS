@@ -1,0 +1,10 @@
+{
+  "fault": "BEFORE UPDATE trigger raises during aegis_version version bump",
+  "migration_exit_code": 1,
+  "stderr": "2026/11/29 06:27:37 apply migrations/013_compatibility.sql: pq: AUD012 injected migration version failure",
+  "schema_after_failure": 12,
+  "all_v12_row_digests_equal": true,
+  "business_counts_equal": true,
+  "unapproved_signed_consumption_table_absent": true,
+  "original_v12_blob_pair": "../../work/b12-evidence/aud012-cutover-11/pre-v13-v12-pair"
+}

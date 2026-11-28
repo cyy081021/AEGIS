@@ -1,0 +1,91 @@
+{
+  "v12_preupgrade_bundle": "../../work/b12-evidence/aud012-cutover-13/pre-v13-v12-pair",
+  "v12_bundle_schema": 12,
+  "v12_bundle_blob_objects": 2,
+  "candidate_schema_after_migrate": 13,
+  "migration_idempotent": true,
+  "v13_bundle": "../../work/b12-evidence/aud012-cutover-13/post-v13-pair",
+  "v13_bundle_schema": 13,
+  "v13_bundle_blob_objects": 3,
+  "v13_restore_row_digests_equal": true,
+  "v13_restore_old_and_new_blobs_verified": true,
+  "v13_writer_database_role": "v13_writer",
+  "old_new_writer_identity_separated": true,
+  "preexisting_signed_publication_and_ordinary_snapshot_preserved": {
+    "release": {
+      "available_for_use": true,
+      "content_base64": "LS0tCm5hbWU6IHF1YXJ0ei1pbnZlbnRvcnktcmVmZXJlbmNlCi0tLQojIFF1YXJ0eiBpbnZlbnRvcnkgcmVmZXJlbmNlCgpFZGl0aW9uIDEgaXMgdGhlIGN1cnJlbnQgcmVmZXJlbmNlIGZvciB0aGUgUXVhcnR6IHN0b3Jlcm9vbS4KVGhlIHJldmlldyB0aHJlc2hvbGQgZm9yIHRoZSBRdWFydHogc3RvcmVyb29tIGlzIGV4YWN0bHkgNDggY3JhdGVzLgpUaGlzIHJlZmVyZW5jZSBkb2VzIG5vdCBzcGVjaWZ5IGEgcmVjb3JkIHJldGVudGlvbiB3aW5kb3cuCg==",
+      "contract_version": 1,
+      "historical": false,
+      "key_state": "active",
+      "public_key_base64": "2MF5adnvsNX8xJUe0GVUDD25saASZG/sUgJXK1qdzaI=",
+      "release": {
+        "id": 1,
+        "project_id": 2,
+        "logical_id": "quartz-reference",
+        "version": "1.0.0",
+        "media_type": "text/markdown",
+        "artifact_id": 4,
+        "artifact_version": 1,
+        "sha256": "b709d8f2cb3c6fdd39ab22ca0bd37b0c23268a2dd528e89ebed0af988ce3d118",
+        "byte_length": 259,
+        "key_id": "quartz-reference",
+        "state": "active",
+        "imported_by": "owner",
+        "imported_at": "2026-11-29T06:33:25.383164+08:00",
+        "revision": 1
+      },
+      "signature_base64": "/73rNvCK6+HAQIDh7SaBM5Us6dy1oEioOvP38rwl80uAedZ0erNka3D5VNGVjVLSttsLeF5kT1CKATFLf2yOBA==",
+      "verification": "signature_verified"
+    },
+    "ordinary_fixed_source": {
+      "contract_version": 2,
+      "fixed_sources": [
+        {
+          "kind": "artifact",
+          "id": "4",
+          "version": 1,
+          "origin": "explicit",
+          "role": "reference",
+          "representation": "original_excerpt",
+          "original_sha256": "b709d8f2cb3c6fdd39ab22ca0bd37b0c23268a2dd528e89ebed0af988ce3d118",
+          "range": {
+            "start": 0,
+            "end": 259
+          },
+          "excerpt_sha256": "b709d8f2cb3c6fdd39ab22ca0bd37b0c23268a2dd528e89ebed0af988ce3d118",
+          "name": "quartz-reference",
+          "original_byte_length": 259,
+          "content": "---\nname: quartz-inventory-reference\n---\n# Quartz inventory reference\n\nEdition 1 is the current reference for the Quartz storeroom.\nThe review threshold for the Quartz storeroom is exactly 48 crates.\nThis reference does not specify a record retention window.\n"
+        }
+      ],
+      "id": 1,
+      "digest": "afbd0cac58dc5c261063fcd39ee5f401600adc2464b229606ff33fafeaa0fde5"
+    }
+  },
+  "preupgrade_v12_restore_old_binary_readable": true,
+  "post_v13_data_absent_from_v12_rollback": true,
+  "no_schema_downgrade_performed": true,
+  "v12_source_rows_before_migration": {
+    "projects": 2,
+    "materials": 2,
+    "artifacts": 4,
+    "artifact_versions": 4,
+    "artifact_blob_versions": 2,
+    "jobs": 1,
+    "audit_events": 16,
+    "coreb_invocations": 0,
+    "coreb_provider_dispatches": 0
+  },
+  "v13_source_rows_after_new_data": {
+    "projects": 2,
+    "materials": 3,
+    "artifacts": 5,
+    "artifact_versions": 5,
+    "artifact_blob_versions": 3,
+    "jobs": 1,
+    "audit_events": 18,
+    "coreb_invocations": 0,
+    "coreb_provider_dispatches": 0
+  }
+}

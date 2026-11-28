@@ -1,0 +1,8 @@
+{
+  "exception": "old service cold start failed under v12_writer: permission denied for table aegis_version",
+  "next_action": "grant target-database schema tables and sequences, rerun in a fresh evidence directory",
+  "exception_type": "RuntimeError",
+  "cause": "GRANT statements were issued against the cluster default database instead of the target aud012_v12 database",
+  "stage": "R01 role setup",
+  "classification": "harness setup failure, not a product migration result"
+}

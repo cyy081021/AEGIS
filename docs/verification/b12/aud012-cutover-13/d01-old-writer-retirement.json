@@ -1,0 +1,40 @@
+{
+  "legacy_commit": "d7c7727b7449bb8e860c7133ea5a8710d6bc7340",
+  "old_process_alive_after_login_fence": true,
+  "role_sessions_terminated": [
+    "t"
+  ],
+  "role_sessions_after": 0,
+  "write_after_fence_http": 500,
+  "write_after_fence_body": {
+    "error": "Internal Server Error",
+    "code": "internal_error"
+  },
+  "business_counts_unchanged": true,
+  "process_stopped": true,
+  "listener_after_stop": false,
+  "relaunch_with_retired_database_identity": {
+    "exit_code": 1,
+    "listening": false,
+    "stderr": "2026/11/29 06:33:25 check schema (run migrate): pq: role \"v12_writer\" is not permitted to log in",
+    "database_identity": "v12_writer NOLOGIN"
+  },
+  "read_only_blob_namespace_probe": {
+    "write_denied": true,
+    "stderr": "Traceback (most recent call last):\n  File \"<string>\", line 1, in <module>\n    from pathlib import Path; Path('/tmp/b12-aud012-cutover-0j1r2_yd/blobs-v12/aud012-readonly-retirement-probe').write_bytes(b'x')\n                              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^\n  File \"/usr/lib/python3.14/pathlib/__init__.py\", line 797, in write_bytes\n    with self.open(mode='wb') as f:\n         ~~~~~~~~~^^^^^^^^^^^\n  File \"/usr/lib/python3.14/pathlib/__init__.py\", line 772, in open\n    return io.open(self, mode, buffering, encoding, errors, newline)\n           ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nOSError: [Errno 30] Read-only file system: '/tmp/b12-aud012-cutover-0j1r2_yd/blobs-v12/aud012-readonly-retirement-probe'",
+    "boundary": "same-user read-only namespace; not an OS identity or live-service ACL proof"
+  },
+  "isolated_egress_probe": {
+    "positive_control_requests": 1,
+    "retired_namespace_requests": 0,
+    "stderr": "Traceback (most recent call last):\n  File \"<string>\", line 1, in <module>\n    from http.client import HTTPConnection; c=HTTPConnection('127.0.0.1', 40623, timeout=3); c.request('POST','/retired-namespace'); c.getresponse()\n                                                                                             ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.14/http/client.py\", line 1367, in request\n    self._send_request(method, url, body, headers, encode_chunked)\n    ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.14/http/client.py\", line 1413, in _send_request\n    self.endheaders(body, encode_chunked=encode_chunked)\n    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.14/http/client.py\", line 1362, in endheaders\n    self._send_output(message_body, encode_chunked=encode_chunked)\n    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.14/http/client.py\", line 1122, in _send_output\n    self.send(msg)\n    ~~~~~~~~~^^^^^\n  File \"/usr/lib/python3.14/http/client.py\", line 1066, in send\n    self.connect()\n    ~~~~~~~~~~~~^^\n  File \"/usr/lib/python3.14/http/client.py\", line 1032, in connect\n    self.sock = self._create_connection(\n                ~~~~~~~~~~~~~~~~~~~~~~~^\n        (self.host,self.port), self.timeout, self.source_address)\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.14/socket.py\", line 870, in create_connection\n    raise exceptions[0]\n  File \"/usr/lib/python3.14/socket.py\", line 855, in create_connection\n    sock.connect(sa)\n    ~~~~~~~~~~~~^^^^\nConnectionRefusedError: [Errno 111] Connection refused"
+  },
+  "scheduler_workers_configured": 0,
+  "queued_job_state": "queued",
+  "job_still_queued_after_retirement": true,
+  "provider_configured": false,
+  "provider_calls": 0,
+  "automatic_restart": "no external supervisor is present; same-role relaunch denied before listener",
+  "blob_process_access_after_stop": "not tested under a distinct OS identity",
+  "evidence_scope": "disposable process, DB role and namespace probes; live deployment pending"
+}

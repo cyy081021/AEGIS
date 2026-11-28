@@ -1,0 +1,16 @@
+{
+  "expiry": "2026-11-28T22:12:49.102232+00:00",
+  "post_wait": "2026-11-28T22:12:49.193723+00:00",
+  "postgres_wait": {
+    "pid": 15078,
+    "wait_event": "advisory",
+    "query": "SELECT pg_advisory_xact_lock($1)"
+  },
+  "new_sends": 0,
+  "response": {
+    "error": "Conflict",
+    "code": "conflict",
+    "reason": "signed_reference_expired"
+  },
+  "rows_unchanged": true
+}

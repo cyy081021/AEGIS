@@ -1,0 +1,6 @@
+{
+  "exception_type": "RuntimeError",
+  "exception": "GET /1/artifacts/2/versions/1: got HTTP 400, expected 200: {'error': 'Bad Request', 'code': 'invalid_request'}",
+  "traceback": "Traceback (most recent call last):\n  File \"/mnt/c/Users/11279/Documents/Codex/2026-11-25/referenced-chatgpt-conversation-this-is-an/outputs/AEGIS-B12-Signed-Reference/integration/b12_v13_cutover.py\", line 331, in main\n    exercise(tmp, args.out, dsn, sql)\n    ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/mnt/c/Users/11279/Documents/Codex/2026-11-25/referenced-chatgpt-conversation-this-is-an/outputs/AEGIS-B12-Signed-Reference/integration/b12_v13_cutover.py\", line 181, in exercise\n    \"artifact\": must(api, \"viewer\", \"GET\", f\"{project}/artifacts/{artifact}/versions/1\"),\n                ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/mnt/c/Users/11279/Documents/Codex/2026-11-25/referenced-chatgpt-conversation-this-is-an/outputs/AEGIS-B12-Signed-Reference/integration/http_fixture.py\", line 31, in must\n    raise RuntimeError(f\"{method} {path}: got HTTP {status}, expected {expected}: {body}\")\nRuntimeError: GET /1/artifacts/2/versions/1: got HTTP 400, expected 200: {'error': 'Bad Request', 'code': 'invalid_request'}\n",
+  "classification": "preserved harness failure; no pass claim"
+}

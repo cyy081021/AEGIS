@@ -1,0 +1,6 @@
+{
+  "exception_type": "TypeError",
+  "exception": "'core_r1_faults.Service' object does not support the context manager protocol (missed __exit__ method)",
+  "traceback": "Traceback (most recent call last):\n  File \"/mnt/c/Users/11279/Documents/Codex/2026-11-25/referenced-chatgpt-conversation-this-is-an/outputs/AEGIS-B12-Signed-Reference/integration/b12_v13_cutover.py\", line 331, in main\n    exercise(tmp, args.out, dsn, sql)\n    ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/mnt/c/Users/11279/Documents/Codex/2026-11-25/referenced-chatgpt-conversation-this-is-an/outputs/AEGIS-B12-Signed-Reference/integration/b12_v13_cutover.py\", line 258, in exercise\n    with Service(candidate, new_env) as current:\n         ~~~~~~~^^^^^^^^^^^^^^^^^^^^\nTypeError: 'core_r1_faults.Service' object does not support the context manager protocol (missed __exit__ method)\n",
+  "classification": "preserved harness failure; no pass claim"
+}

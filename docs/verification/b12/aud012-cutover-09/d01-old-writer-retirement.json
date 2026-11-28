@@ -1,0 +1,24 @@
+{
+  "legacy_commit": "d7c7727b7449bb8e860c7133ea5a8710d6bc7340",
+  "old_process_alive_after_login_fence": true,
+  "role_sessions_terminated": [
+    "t"
+  ],
+  "role_sessions_after": 0,
+  "write_after_fence_http": 500,
+  "write_after_fence_body": {
+    "error": "Internal Server Error",
+    "code": "internal_error"
+  },
+  "business_counts_unchanged": true,
+  "process_stopped": true,
+  "listener_after_stop": false,
+  "scheduler_workers_configured": 0,
+  "queued_job_state": "queued",
+  "job_still_queued_after_retirement": true,
+  "provider_configured": false,
+  "provider_calls": 0,
+  "automatic_restart": "not exercised: fixture launches the legacy child directly and no external supervisor is present",
+  "blob_process_access_after_stop": "not tested under a distinct OS identity",
+  "evidence_scope": "disposable PostgreSQL role/process only; not full deployment retirement"
+}
