@@ -1,0 +1,498 @@
+{
+  "contract": "context-history-catalog@1",
+  "status": "passed",
+  "rejections": {
+    "cross_project": 404,
+    "other_member": 404,
+    "outside": 403,
+    "invalid_limit": 400,
+    "oversized_limit": 400,
+    "partial_cursor": 400,
+    "non_numeric_cursor": 400,
+    "negative_cursor": 400,
+    "missing_original_on_page": 500,
+    "corrupt_original_on_page": 500,
+    "revoked_grant_later_page": 403,
+    "downgraded_member": 404,
+    "old_generation_after_regrant": 404
+  },
+  "pages": [
+    {
+      "contract": "context-history-catalog@1",
+      "grant": {
+        "id": 1,
+        "destination_id": 2,
+        "source_conversation_id": 1,
+        "summary_version": 1,
+        "summary_sha256": "5de2d0c01da7a1bee52024b2ffb52bc88e2745f0887371a9e1fb06e8f2b91a4d",
+        "revoked": false
+      },
+      "items": [
+        {
+          "turn_seq": 1,
+          "ordinal": 1,
+          "origin": {
+            "grant_id": 1,
+            "source_conversation_id": 1,
+            "summary_version": 1,
+            "summary_sha256": "5de2d0c01da7a1bee52024b2ffb52bc88e2745f0887371a9e1fb06e8f2b91a4d",
+            "invocation_id": 1,
+            "input_sha256": "c012a6dd577116a2b0b008b2abb7824f6d39bd60f6d2613b9f5c75be4c95c1ea"
+          },
+          "record_type": "artifact",
+          "body_availability": "verified_range",
+          "applicability": "superseded",
+          "current_version": 2,
+          "recorded_at": "2026-11-29T00:40:48.535847+08:00",
+          "object_updated_at": "2026-11-29T00:40:48.375849+08:00",
+          "source": {
+            "historical_citation": 1,
+            "kind": "artifact",
+            "id": "2",
+            "version": 1,
+            "origin": "explicit",
+            "role": "inventory-v1",
+            "representation": "original_excerpt",
+            "original_sha256": "566da63699444b86815ea1b14b2874b30741454a83a2f8f2feab0785efccb7f0",
+            "range": {
+              "start": 17,
+              "end": 115
+            },
+            "excerpt_sha256": "565bd4fc38b5221c6116f51f22aa190c620bbb9351e5244aa6c654457ba9a773",
+            "name": "inventory",
+            "original_bytes": 115
+          }
+        },
+        {
+          "turn_seq": 1,
+          "ordinal": 2,
+          "origin": {
+            "grant_id": 1,
+            "source_conversation_id": 1,
+            "summary_version": 1,
+            "summary_sha256": "5de2d0c01da7a1bee52024b2ffb52bc88e2745f0887371a9e1fb06e8f2b91a4d",
+            "invocation_id": 1,
+            "input_sha256": "c012a6dd577116a2b0b008b2abb7824f6d39bd60f6d2613b9f5c75be4c95c1ea"
+          },
+          "record_type": "artifact",
+          "body_availability": "locator_only",
+          "applicability": "superseded",
+          "current_version": 2,
+          "recorded_at": "2026-11-29T00:40:48.535847+08:00",
+          "object_updated_at": "2026-11-29T00:40:48.375849+08:00",
+          "source": {
+            "historical_citation": 2,
+            "kind": "artifact",
+            "id": "2",
+            "version": 1,
+            "origin": "explicit",
+            "role": "locator",
+            "representation": "metadata",
+            "original_sha256": "566da63699444b86815ea1b14b2874b30741454a83a2f8f2feab0785efccb7f0",
+            "name": "inventory",
+            "original_bytes": 115
+          }
+        }
+      ],
+      "next": {
+        "turn_seq": 1,
+        "ordinal": 2
+      }
+    },
+    {
+      "contract": "context-history-catalog@1",
+      "grant": {
+        "id": 1,
+        "destination_id": 2,
+        "source_conversation_id": 1,
+        "summary_version": 1,
+        "summary_sha256": "5de2d0c01da7a1bee52024b2ffb52bc88e2745f0887371a9e1fb06e8f2b91a4d",
+        "revoked": false
+      },
+      "items": [
+        {
+          "turn_seq": 1,
+          "ordinal": 3,
+          "origin": {
+            "grant_id": 1,
+            "source_conversation_id": 1,
+            "summary_version": 1,
+            "summary_sha256": "5de2d0c01da7a1bee52024b2ffb52bc88e2745f0887371a9e1fb06e8f2b91a4d",
+            "invocation_id": 1,
+            "input_sha256": "c012a6dd577116a2b0b008b2abb7824f6d39bd60f6d2613b9f5c75be4c95c1ea"
+          },
+          "record_type": "material",
+          "body_availability": "verified_range",
+          "applicability": "current",
+          "current_version": 1,
+          "recorded_at": "2026-11-29T00:40:48.535847+08:00",
+          "source": {
+            "historical_citation": 3,
+            "kind": "material",
+            "id": "1",
+            "version": 1,
+            "origin": "explicit",
+            "role": "inventory-reference",
+            "representation": "original_excerpt",
+            "original_sha256": "086daf0587efb3dfbcae896c7dbea1c405cfb3825935f2814cce61e246133a59",
+            "range": {
+              "start": 0,
+              "end": 47
+            },
+            "excerpt_sha256": "086daf0587efb3dfbcae896c7dbea1c405cfb3825935f2814cce61e246133a59",
+            "name": "Widget manual",
+            "original_bytes": 47
+          }
+        },
+        {
+          "turn_seq": 1,
+          "ordinal": 4,
+          "origin": {
+            "grant_id": 1,
+            "source_conversation_id": 1,
+            "summary_version": 1,
+            "summary_sha256": "5de2d0c01da7a1bee52024b2ffb52bc88e2745f0887371a9e1fb06e8f2b91a4d",
+            "invocation_id": 1,
+            "input_sha256": "c012a6dd577116a2b0b008b2abb7824f6d39bd60f6d2613b9f5c75be4c95c1ea"
+          },
+          "record_type": "recorded_observation",
+          "body_availability": "verified_range",
+          "applicability": "current",
+          "current_version": 1,
+          "recorded_at": "2026-11-29T00:40:48.535847+08:00",
+          "object_updated_at": "2026-11-29T00:40:48.40117+08:00",
+          "source": {
+            "historical_citation": 4,
+            "kind": "observation",
+            "id": "3",
+            "version": 1,
+            "origin": "explicit",
+            "role": "recorded-observation",
+            "representation": "original_excerpt",
+            "original_sha256": "1798bdf930ac3ce0e65ce5dffbfe215d8ebfc8b334c1e45016ad1fba4608d679",
+            "range": {
+              "start": 0,
+              "end": 66
+            },
+            "excerpt_sha256": "1798bdf930ac3ce0e65ce5dffbfe215d8ebfc8b334c1e45016ad1fba4608d679",
+            "name": "catalog-observation",
+            "original_bytes": 66,
+            "lineage": [
+              {
+                "kind": "artifact",
+                "id": "2",
+                "version": 1,
+                "sha256": "566da63699444b86815ea1b14b2874b30741454a83a2f8f2feab0785efccb7f0",
+                "relation": "registered_source",
+                "role": "source",
+                "ordinal": 0
+              }
+            ]
+          }
+        }
+      ],
+      "next": {
+        "turn_seq": 1,
+        "ordinal": 4
+      }
+    },
+    {
+      "contract": "context-history-catalog@1",
+      "grant": {
+        "id": 1,
+        "destination_id": 2,
+        "source_conversation_id": 1,
+        "summary_version": 1,
+        "summary_sha256": "5de2d0c01da7a1bee52024b2ffb52bc88e2745f0887371a9e1fb06e8f2b91a4d",
+        "revoked": false
+      },
+      "items": [
+        {
+          "turn_seq": 1,
+          "ordinal": 5,
+          "origin": {
+            "grant_id": 1,
+            "source_conversation_id": 1,
+            "summary_version": 1,
+            "summary_sha256": "5de2d0c01da7a1bee52024b2ffb52bc88e2745f0887371a9e1fb06e8f2b91a4d",
+            "invocation_id": 1,
+            "input_sha256": "c012a6dd577116a2b0b008b2abb7824f6d39bd60f6d2613b9f5c75be4c95c1ea"
+          },
+          "record_type": "named_review",
+          "body_availability": "verified_range",
+          "applicability": "current",
+          "current_version": 2,
+          "recorded_at": "2026-11-29T00:40:48.535847+08:00",
+          "object_updated_at": "2026-11-29T00:40:48.444805+08:00",
+          "source": {
+            "historical_citation": 5,
+            "kind": "review",
+            "id": "1",
+            "version": 2,
+            "origin": "explicit",
+            "role": "named-review",
+            "representation": "original_excerpt",
+            "original_sha256": "116066b4694427f2207ead5dfc21e1cd37d9fd4c907cc4dbe060845f7db65c00",
+            "range": {
+              "start": 0,
+              "end": 76
+            },
+            "excerpt_sha256": "116066b4694427f2207ead5dfc21e1cd37d9fd4c907cc4dbe060845f7db65c00",
+            "name": "Recorded review",
+            "original_bytes": 76
+          },
+          "review": {
+            "actor": "owner",
+            "status": "confirmed",
+            "finding_id": "1",
+            "evidence": [
+              {
+                "evidence_id": "1",
+                "material_id": "1",
+                "link_id": "1",
+                "edge_id": "1",
+                "relation": "supports",
+                "observation_id": "3",
+                "observation_version": 1,
+                "artifact_id": "2",
+                "artifact_version": 1,
+                "artifact_sha256": "566da63699444b86815ea1b14b2874b30741454a83a2f8f2feab0785efccb7f0"
+              }
+            ]
+          }
+        },
+        {
+          "turn_seq": 1,
+          "ordinal": 6,
+          "origin": {
+            "grant_id": 1,
+            "source_conversation_id": 1,
+            "summary_version": 1,
+            "summary_sha256": "5de2d0c01da7a1bee52024b2ffb52bc88e2745f0887371a9e1fb06e8f2b91a4d",
+            "invocation_id": 1,
+            "input_sha256": "c012a6dd577116a2b0b008b2abb7824f6d39bd60f6d2613b9f5c75be4c95c1ea"
+          },
+          "record_type": "model_draft",
+          "body_availability": "retained_message",
+          "applicability": "historical",
+          "recorded_at": "2026-11-29T00:40:48.535847+08:00",
+          "message": {
+            "seq": 2,
+            "role": "assistant_draft",
+            "entry": 7,
+            "start": 0,
+            "end": 98,
+            "sha256": "db82678c671f3ebfc99354d39203a3bd2ac47ce5c83d5e398f1575fa868a0af1"
+          }
+        }
+      ],
+      "next": {
+        "turn_seq": 1,
+        "ordinal": 6
+      }
+    },
+    {
+      "contract": "context-history-catalog@1",
+      "grant": {
+        "id": 1,
+        "destination_id": 2,
+        "source_conversation_id": 1,
+        "summary_version": 1,
+        "summary_sha256": "5de2d0c01da7a1bee52024b2ffb52bc88e2745f0887371a9e1fb06e8f2b91a4d",
+        "revoked": false
+      },
+      "items": [
+        {
+          "turn_seq": 3,
+          "ordinal": 1,
+          "origin": {
+            "grant_id": 1,
+            "source_conversation_id": 1,
+            "summary_version": 1,
+            "summary_sha256": "5de2d0c01da7a1bee52024b2ffb52bc88e2745f0887371a9e1fb06e8f2b91a4d",
+            "invocation_id": 2,
+            "input_sha256": "f77cd6e9c8750d6eab8c7380cb845975da34f9081bb48f120c997191538a1308"
+          },
+          "record_type": "artifact",
+          "body_availability": "verified_range",
+          "applicability": "current",
+          "current_version": 2,
+          "recorded_at": "2026-11-29T00:40:48.661238+08:00",
+          "object_updated_at": "2026-11-29T00:40:48.375849+08:00",
+          "source": {
+            "historical_citation": 1,
+            "kind": "artifact",
+            "id": "2",
+            "version": 2,
+            "origin": "explicit",
+            "role": "inventory-v2",
+            "representation": "original_excerpt",
+            "original_sha256": "f574554ecbe633f039bbcd55c1a8419e8f8f75f0a488bd32acdd0dd3d8bdaf79",
+            "range": {
+              "start": 0,
+              "end": 85
+            },
+            "excerpt_sha256": "f574554ecbe633f039bbcd55c1a8419e8f8f75f0a488bd32acdd0dd3d8bdaf79",
+            "name": "inventory",
+            "original_bytes": 85
+          }
+        },
+        {
+          "turn_seq": 3,
+          "ordinal": 2,
+          "origin": {
+            "grant_id": 1,
+            "source_conversation_id": 1,
+            "summary_version": 1,
+            "summary_sha256": "5de2d0c01da7a1bee52024b2ffb52bc88e2745f0887371a9e1fb06e8f2b91a4d",
+            "invocation_id": 2,
+            "input_sha256": "f77cd6e9c8750d6eab8c7380cb845975da34f9081bb48f120c997191538a1308"
+          },
+          "record_type": "model_draft",
+          "body_availability": "retained_message",
+          "applicability": "historical",
+          "recorded_at": "2026-11-29T00:40:48.661238+08:00",
+          "message": {
+            "seq": 4,
+            "role": "assistant_draft",
+            "entry": 10,
+            "start": 0,
+            "end": 68,
+            "sha256": "1dd87b6e50f5a1acc740b5dc97f85ce8a0a493cae251f35a3f3ac911d9b4d017"
+          }
+        }
+      ]
+    }
+  ],
+  "original_draft": {
+    "content": "{\"summary\":\"Unreviewed draft: the proposed July stocking trial was not verified.\",\"citations\":[1]}",
+    "contract": "context-history-handoff@1",
+    "message": {
+      "seq": 2,
+      "role": "assistant_draft",
+      "entry": 7,
+      "start": 0,
+      "end": 98,
+      "sha256": "db82678c671f3ebfc99354d39203a3bd2ac47ce5c83d5e398f1575fa868a0af1"
+    },
+    "origin": {
+      "grant_id": 1,
+      "source_conversation_id": 1,
+      "summary_version": 1,
+      "summary_sha256": "5de2d0c01da7a1bee52024b2ffb52bc88e2745f0887371a9e1fb06e8f2b91a4d",
+      "invocation_id": 1,
+      "input_sha256": "c012a6dd577116a2b0b008b2abb7824f6d39bd60f6d2613b9f5c75be4c95c1ea"
+    },
+    "scope": "historical_unreviewed"
+  },
+  "lifecycle_transitions": {
+    "superseded_review": {
+      "turn_seq": 1,
+      "ordinal": 5,
+      "origin": {
+        "grant_id": 1,
+        "source_conversation_id": 1,
+        "summary_version": 1,
+        "summary_sha256": "5de2d0c01da7a1bee52024b2ffb52bc88e2745f0887371a9e1fb06e8f2b91a4d",
+        "invocation_id": 1,
+        "input_sha256": "c012a6dd577116a2b0b008b2abb7824f6d39bd60f6d2613b9f5c75be4c95c1ea"
+      },
+      "record_type": "named_review",
+      "body_availability": "verified_range",
+      "applicability": "superseded",
+      "current_version": 3,
+      "recorded_at": "2026-11-29T00:40:48.535847+08:00",
+      "object_updated_at": "2026-11-29T00:40:49.395579+08:00",
+      "source": {
+        "historical_citation": 5,
+        "kind": "review",
+        "id": "1",
+        "version": 2,
+        "origin": "explicit",
+        "role": "named-review",
+        "representation": "original_excerpt",
+        "original_sha256": "116066b4694427f2207ead5dfc21e1cd37d9fd4c907cc4dbe060845f7db65c00",
+        "range": {
+          "start": 0,
+          "end": 76
+        },
+        "excerpt_sha256": "116066b4694427f2207ead5dfc21e1cd37d9fd4c907cc4dbe060845f7db65c00",
+        "name": "Recorded review",
+        "original_bytes": 76
+      },
+      "review": {
+        "actor": "owner",
+        "status": "confirmed",
+        "finding_id": "1",
+        "evidence": [
+          {
+            "evidence_id": "1",
+            "material_id": "1",
+            "link_id": "1",
+            "edge_id": "1",
+            "relation": "supports",
+            "observation_id": "3",
+            "observation_version": 1,
+            "artifact_id": "2",
+            "artifact_version": 1,
+            "artifact_sha256": "566da63699444b86815ea1b14b2874b30741454a83a2f8f2feab0785efccb7f0"
+          }
+        ]
+      }
+    },
+    "archived_observation": {
+      "turn_seq": 1,
+      "ordinal": 4,
+      "origin": {
+        "grant_id": 1,
+        "source_conversation_id": 1,
+        "summary_version": 1,
+        "summary_sha256": "5de2d0c01da7a1bee52024b2ffb52bc88e2745f0887371a9e1fb06e8f2b91a4d",
+        "invocation_id": 1,
+        "input_sha256": "c012a6dd577116a2b0b008b2abb7824f6d39bd60f6d2613b9f5c75be4c95c1ea"
+      },
+      "record_type": "recorded_observation",
+      "body_availability": "verified_range",
+      "applicability": "archived",
+      "current_version": 1,
+      "recorded_at": "2026-11-29T00:40:48.535847+08:00",
+      "object_updated_at": "2026-11-29T00:40:49.403846+08:00",
+      "source": {
+        "historical_citation": 4,
+        "kind": "observation",
+        "id": "3",
+        "version": 1,
+        "origin": "explicit",
+        "role": "recorded-observation",
+        "representation": "original_excerpt",
+        "original_sha256": "1798bdf930ac3ce0e65ce5dffbfe215d8ebfc8b334c1e45016ad1fba4608d679",
+        "range": {
+          "start": 0,
+          "end": 66
+        },
+        "excerpt_sha256": "1798bdf930ac3ce0e65ce5dffbfe215d8ebfc8b334c1e45016ad1fba4608d679",
+        "name": "catalog-observation",
+        "original_bytes": 66,
+        "lineage": [
+          {
+            "kind": "artifact",
+            "id": "2",
+            "version": 1,
+            "sha256": "566da63699444b86815ea1b14b2874b30741454a83a2f8f2feab0785efccb7f0",
+            "relation": "registered_source",
+            "role": "source",
+            "ordinal": 0
+          }
+        ]
+      }
+    }
+  },
+  "a07_selection": {
+    "invocation_id": 6,
+    "wire_sha256": "1ebc4469806d4f05812f68d4f253ebe3f630d910d69a49a8f46f3c7bc985a81b"
+  },
+  "items": 8,
+  "receiver_requests": 6,
+  "real_model_generations": 0,
+  "tool_executions": 0
+}

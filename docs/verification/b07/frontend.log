@@ -1,0 +1,43 @@
+
+> aegis-research-workbench@0.6.0-preview.1 lint
+> eslint src
+
+
+> aegis-research-workbench@0.6.0-preview.1 test
+> vitest run && node --test gateway.test.mjs
+
+
+ RUN  v3.2.7 /home/cyc/aegis-b07-ui-build/frontend
+
+ ✓ src/RuntimeStatus.test.ts (2 tests) 5ms
+ ✓ src/core.test.ts (3 tests) 4ms
+ ✓ src/DocumentConversation.test.ts (6 tests) 14ms
+
+ Test Files  3 passed (3)
+      Tests  11 passed (11)
+   Start at  00:40:35
+   Duration  762ms (transform 293ms, setup 0ms, collect 588ms, tests 22ms, environment 1ms, prepare 544ms)
+
+✔ only a loopback Go origin may receive the platform credential (1.018995ms)
+✔ validates identity, protects writes, rotates the cookie and invalidates logout (53.184887ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 141.443547
+
+> aegis-research-workbench@0.6.0-preview.1 build
+> tsc --noEmit && vite build
+
+vite v7.3.8 building client environment for production...
+transforming...
+✓ 1705 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                   0.47 kB │ gzip:   0.33 kB
+dist/assets/index-UgeDYWiZ.css   14.16 kB │ gzip:   4.31 kB
+dist/assets/index-C_JxKdC-.js   414.58 kB │ gzip: 125.43 kB
+✓ built in 1.97s

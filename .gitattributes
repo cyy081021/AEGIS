@@ -149,3 +149,7 @@ integration/context_history_a07.py text eol=lf
 docs/verification/context-history-a08/** -text whitespace=trailing-space,cr-at-eol
 docs/verification/context-history-a08/*.log -whitespace
 integration/context_history_a08*.py text eol=lf
+
+# Byte-exact B07 product and migration evidence.
+docs/verification/b07/** -text whitespace=trailing-space,cr-at-eol
+docs/verification/b07/*.log -whitespace
