@@ -95,6 +95,9 @@ func AdmitTypedAnalysis(ctx context.Context, tx *sql.Tx, p int64, link TypedAnal
 	}
 	for _, members := range plan.members {
 		for _, member := range members {
+			if member.Identity.SignedReference != nil {
+				return admitted, platform.Reason(platform.ErrInvalid, workflowSignedReferenceUnsupported)
+			}
 			_, stored, err := canonical(member)
 			if err != nil {
 				return admitted, err

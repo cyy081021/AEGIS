@@ -12,6 +12,7 @@ import (
 const contextBindKind = "context.bind_snapshot@1"
 const contextGateKind = "human.confirm_inputs@1"
 const contextBindingPort = "context_binding"
+const workflowSignedReferenceUnsupported = "workflow_signed_reference_unsupported"
 
 func isReviewGate(kind string) bool {
 	return kind == "human.review_gate@1" || kind == contextGateKind || kind == "human.confirm@1"
@@ -39,12 +40,23 @@ func (c *Core) StartContextRun(ctx context.Context, p, definition, version, snap
 	return c.start(ctx, p, 3, definition, version, 0, key, nil, snapshotID, nil)
 }
 
-func (c *Core) loadContext(ctx context.Context, tx *sql.Tx, p, id int64) (contextmanager.FixedSnapshot, error) {
+func (c *Core) loadWorkflowSnapshot(ctx context.Context, tx *sql.Tx, p, id int64) (contextmanager.FixedSnapshot, error) {
 	blobs, ok := c.Artifacts.(artifact.Store)
 	if !ok {
 		return contextmanager.FixedSnapshot{}, platform.ErrInvalid
 	}
 	snap, err := contextmanager.LoadFixed(ctx, tx, p, id, blobs)
+	if err != nil {
+		return snap, err
+	}
+	if contextmanager.HasSignedReferences(snap.TypedSources) {
+		return contextmanager.FixedSnapshot{}, platform.Reason(platform.ErrInvalid, workflowSignedReferenceUnsupported)
+	}
+	return snap, nil
+}
+
+func (c *Core) loadContext(ctx context.Context, tx *sql.Tx, p, id int64) (contextmanager.FixedSnapshot, error) {
+	snap, err := c.loadWorkflowSnapshot(ctx, tx, p, id)
 	if err != nil {
 		return snap, err
 	}

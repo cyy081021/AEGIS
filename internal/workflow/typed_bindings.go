@@ -5,17 +5,12 @@ import (
 	"database/sql"
 	"encoding/json"
 
-	"github.com/cyy081021/AEGIS/internal/artifact"
 	"github.com/cyy081021/AEGIS/internal/contextmanager"
 	"github.com/cyy081021/AEGIS/internal/platform"
 )
 
 func (c *Core) loadTypedSnapshot(ctx context.Context, tx *sql.Tx, p, id int64) (contextmanager.FixedSnapshot, error) {
-	blobs, ok := c.Artifacts.(artifact.Store)
-	if !ok {
-		return contextmanager.FixedSnapshot{}, platform.ErrInvalid
-	}
-	snap, err := contextmanager.LoadFixed(ctx, tx, p, id, blobs)
+	snap, err := c.loadWorkflowSnapshot(ctx, tx, p, id)
 	if err != nil {
 		return snap, err
 	}
