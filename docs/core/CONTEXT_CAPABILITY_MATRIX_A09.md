@@ -1,4 +1,4 @@
-# A09 Context Manager 核心能力矩阵
+# Context Manager 核心能力矩阵 · A09.1
 
 盘点以 A08 验收 `1b82471e4302985d918a2118460c5b45db2abdb9` 为起点，覆盖普通文档与固定合成材料。辨别候选、用户选定或确认的范围、已验证原件、实际发送输入与可交付的模型判断。各项质量数字按原实验及分母记录。A09 的确定性接收端用于工程核对。[A08 验收](../VERIFICATION-CONTEXT-A08.md) · [Core-C 收口复审](../CORE_C_CLOSURE_REVIEW.md)
 
@@ -11,14 +11,14 @@
 | 精确／全文／结构化版本检索及 G8 | 已实现，工程通过；自动选材质量未通过 | 版本过滤、候选排名、最终选集、范围和拒选证据均可查。独立 120 题 G8 前五宏 Recall 100%，规范必要来源最终遗漏 59/110，无答案误选 16/40，后两项超过冻结门槛。候选命中不能填补未送达的正文。[G8 排序与拒选](../../internal/server/semantic_rank.go) · [独立留出](../CORE_C_FINAL_HOLDOUT_REVIEW.md) |
 | LLM Selector | 已实现，显式启用；总体质量未通过 | 既有选择 Profile、候选、必要项、结构化缺口和目标容量预检可复核。合规 `partial` 仍可发布有依据的片段。独立取舍组完整证据覆盖 30/30，整批「充分且完整发布」31/36，低于 90%。选集仍依赖目标会话重新准入。历史 Selector 的结果契约保留 `read_requests: []`。[选材契约](CONTEXT_SELECTOR.md) · [真实取舍成绩](../VERIFICATION-CONTEXT-SELECTOR-TRADEOFF-LIVE.md) · [充分性语义](../VERIFICATION-CONTEXT-SELECTOR-SUFFICIENCY.md) |
 | 现有普通文档反馈 | 已实现，限定工程通过；泛化质量未通过 | `document-feedback@1` 能在已批准的固定片段目录按标题搜索、选择和有界续轮，记录原请求、读入句柄、拒绝及无新增信息。它依赖预登记片段，现有模型合规 `read` 由客户端调用推进接口消费。同题较强模型完整资料 A 为 76/80，旧 B1 为 36/80，64 份读取动作因超出原两句柄契约被拒收。保留失败和原分母。[工程及恢复](../VERIFICATION-DOCUMENT-FEEDBACK.md) · [同题真实对照](../CORE_C_FINAL_AB1_LIVE.md) |
-| A09 渐进读取确认 | 已实现，工程通过；缺少真实模型质量证据 | v2 文档反馈显式设置 `document_feedback.mode=confirmed-ranges@1`，沿用原模型 `read` 句柄与结果 Schema。会话所有者通过 `/document-feedback/advance` 提交 `confirm_read`，固定提议 Invocation、句柄、版本、原件摘要和起止字节。服务按授权目录交付确认范围。仅定位条目仍无正文。相同固定来源复用 A05 精确别名。两次送达、重启续接、旧写进程拒绝推进及容量负例已有实测。[A09 契约](CONTEXT_PROGRESSIVE_READ_A09.md) · [验收](../VERIFICATION-CONTEXT-A09.md) |
+| A09 渐进读取确认与 A09.1 工作台 | 已实现，工程验收；真实提议质量待验 | v2 文档反馈显式启用 `confirmed-ranges@1`。Agent Console 读取已保存提议与目录，预览所选 UTF-8 范围，通过既有 `confirm_read` 明确提交。Context Inspector 显示固定身份、范围、装配、派发、响应和容量。目录定位和本地预览保留独立状态。历史及当前同一片段复用 A05 精确别名。[A09 契约](CONTEXT_PROGRESSIVE_READ_A09.md) · [A09.1 验收](../VERIFICATION-CONTEXT-A09.1.md) |
 | C.2 历史摘要与原件恢复 | 已实现，限定工程通过 | `exact-dictionary/v1` 对已保存的成功前缀保留父版本、角色与来源，可重建和复核。固定题保留 12/12 项，3,161 → 1,171 输入 Token，两臂均漏答。另有短前缀压缩增加 Token 的反例。已登记私有响应支持范围复原与配对备份；完成接收但归档失败的响应可能缺正文。[C.2 设计](CORE_C2_DESIGN.md) · [原件与实测](../VERIFICATION-CORE-C2.md) |
 | 跨会话授权与 A06 历史交接 | 已实现，工程通过 | C.2 允许显式导入授权摘要。A06 同项目、同一私有所有者在固定授权前缀内按轮查看来源或原始消息，按既有许可单独查看 unknown 状态。历史助手原文仍标为 `assistant_draft`。授权需验证来源会话、目的会话、成员代次、摘要及传递依赖。[A06 契约](CONTEXT_LIFECYCLE_A06.md) · [A08 原文恢复回归](../VERIFICATION-CONTEXT-A08.md) |
 | A07 显式跨会话选择 | 已实现，工程通过 | `history-source-selection@1` 通过当前直接 HistoryGrant 选入某轮某条历史引用的固定正文或范围，保留历史 Invocation、旧编号、版本与新轮定位。仅定位的条目不占新正文引用。同轮已选正文的再装配受显式选择和账本约束。撤权、原件损坏和超限均有拒绝证据。[选择契约](CONTEXT_HISTORY_REUSE_A07.md) · [A07 验收](../VERIFICATION-CONTEXT-A07.md) |
 | A08 历史目录、生命周期及事务内复用 | 已实现，工程通过 | `context-history-catalog@1` 提供元数据分页、当前头和固定历史版本、已登记观察、未复核草稿及具名复核。验证范围、仅定位、原始消息记录和状态元数据分别标记。复验中复用已验证快照及引用；各目录页、接纳和派发仍分别核验完整授权前缀。已有 128 轮交替快照降低 Blob 调用的局部性能证据。[目录契约](CONTEXT_HISTORY_LIFECYCLE_A08.md) · [A08 实测](../VERIFICATION-CONTEXT-A08.md) |
 | A01–A05 派生工作视图及实验出处 | 已实现，限定工程与模型证据 | 精确来源别名、当前引用重映射和显式 `research-view-compact@1` 保留原历史。工作视图从已授权修订及产物得出，支持观察、反证及未决状态。A04 的真实 Qwen 续轮建议重复已执行控制，Runtime 拦截；A05.1 Sol High 仅两个封存配对检查点通过。A06 记录的 stderr 非空、已验证为空、截断、未知和仅定位继续分别解释。[A04](../VERIFICATION-CONTEXT-A04.md) · [A05.1 配对](../VERIFICATION-CONTEXT-A05.1-LIVE.md) · [A06](../VERIFICATION-CONTEXT-A06.md) |
 | 容量与派发准入 | 已实现，限定部署工程通过 | 本地固定 tokenizer 与模板计算实际 Token、输出预留和安全余量。云端 `cloud_message_bytes@1` 校验有效消息字节，供应商生成上限和实际 usage 单列。可省略项记录原因，必要范围超限时输出拒绝状态。同部署的工程接入证据适用特定模型配置和 Profile。[本地容量](CORE_C1_MODEL_CAPACITY.md) · [B05.3 联合](../VERIFICATION-B05.3-JOINT.md) |
-| Invocation 实际输入与检查器 | 已实现，限定工程通过 | 保存有效消息、请求摘要、来源范围、正文状态、容量和收据。目录及 prepared 快照与已派发调用分别展示。未知结果保留原状态和审计，派发前复核版本及授权。A07 和 A08 可独立复算相同有效消息和请求摘要。新版确认面板与错误呈现需按 B06 实际工作台组合验收。[Invocation 账本](../../internal/server/core_b_ledger.go) · [A08 配对](../VERIFICATION-CONTEXT-A08.md) |
+| Invocation 实际输入与检查器 | 已实现，限定工程通过 | 保存有效消息、请求摘要、来源范围、正文状态、容量和收据。A09.1 通过同一账本分别呈现 `prepared`、`dispatch_checkpoint` 和 `response_recorded`。未知结果保留原状态和审计，派发前复核版本及授权。[Invocation 账本](../../internal/server/core_b_ledger.go) · [A08 配对](../VERIFICATION-CONTEXT-A08.md) · [A09.1 浏览器证据](../VERIFICATION-CONTEXT-A09.1.md) |
 | 自动策略路由与更广资料组合 | 尚未实现 | 现有显式直供、G8、Selector、固定目录补读可分步组合。A09 确认模式暂无自动 A08 历史目录路由或旧 C.2 摘要组合。跨目录选材与自主切换策略仍属于后续交互；任何新读入都继续使用独立权限、版本和容量契约。[策略路线](../ROADMAP.md#context-selector-与后续上下文工程) |
 | 跨前缀归档索引与可验证随机范围 | 尚未实现 | 当前继承授权成功前缀，按范围返回仍可需要整件校验。可按真实负载评估独立的可撤销前缀清单、事务外索引和经核验的分块证明，逐项保持现有失败关闭语义。[范围与版本设计](CONTEXT_MANAGER_DESIGN.md) · [A08 基线](../VERIFICATION-CONTEXT-A08.md) |
 | 长期记忆及多 Agent | 后续专题 | 跨会话的检索编排、可撤销长期知识索引、人工知识编目与多 Agent 共享上下文调度均需另外设计和验收。历史草稿留其原作者类型；具名复核及失效状态沿现有记录解释。[Context 设计](CONTEXT_MANAGER_DESIGN.md) · [归档生命周期](CONTEXT_HISTORY_LIFECYCLE_A08.md) |
@@ -37,10 +37,12 @@
 | 256 条源会话消息 | C.2 已验证连续成功前缀最多 128 对，限制原件和依赖复验的工作。A08 通用目录分页独立于该上界，每页仍校验授予前缀。规模与延迟已测至现有上界，尚无扩大界限的证据。 |
 | 16 项来源 | 当前调用的固定来源与结果引用契约共同上限。目录可分页展示更多条目。出现在目录或引用计数中不能推导当轮已经收到正文。 |
 | 单直接授权及连续成功前缀 | A07 当轮只接纳一个直接 HistoryGrant；C.2 仍检查其传递依赖。描述 unknown 的显式状态读取保持既有前缀及读权限。跨授权组合、跨前缀索引属于待验证的规模和交互扩展。 |
-| 工作台产品交互 | A08 和 B06 验收在 `df9a28a3` 联合，本轮验证了共享 API 与公共容量。启用专用确认面板时仍需对人工预览、确认、失败解释、重试与恢复做组合验收。 |
+| 工作台产品交互 | A09.1 基于 `2330770`，沿用 `df9a28a3` 中的 B06 Gateway 与工作台。浏览器确认复用 v1 会话与 Invocation 接口。确认表单绑定当前修订和提议，重启时从服务端读回。待合并的 B07 功能以实际新提交复验。 |
 
 ## 公共内核验收与后续负载
 
-公共内核验收须覆盖固定版本与实际交付、目录与正文状态准确、显式确认与幂等边界、撤权和损坏拒绝、必要资料超限拒绝及原始账本不变。工作台路径启用时，应在共同基线上验证状态展示、人工确认、失败和恢复。未通过的自动选材、模型判断与正式质量门槛继续开放。
+公共内核验收须覆盖固定版本与实际交付、目录与正文状态准确、显式确认与幂等边界、撤权和损坏拒绝、必要资料超限拒绝及原始账本不变。A09.1 将该约束延续到 B06 工作台。B07 联合复验关注会话读取附加字段 `document_feedback`、原有 `confirm_read`、Invocation 账本、项目私有访问代次及公共容量状态。B07 的 Agent Factory、Capability 与 Skills 信任与接纳按其独立工作流建设。
+
+限定真实模型证据仍以 A05.1 的两个固定检查点、既有 Selector 取舍组和固定资料对照为准。C04 的自动选材、总体充分发布、真实补读提议质量和综合模型使用质量继续开放。256 条历史消息、16 项固定来源、单直接授权与成功前缀属于当前部署和实现范围。未来产品负载可单独评估归档范围索引、授权前缀核验成本、动态选材编排及长期记忆。
 
 跨目录组合、更大规模索引、冷缓存与并发性能、实际供应商计量及合格留出题泛化可随实际负载独立推进。长期记忆及多 Agent 调度保留原专题。**Core-C 综合质量仍未通过，Core-D 正式准入暂缓。** C01–C09、独立专业签收及延期长稳保持各自原记录。[需求追踪](../REQUIREMENTS_TRACEABILITY.md) · [最终质量核查](../CORE_C_FINAL_HOLDOUT_REVIEW.md)
