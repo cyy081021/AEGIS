@@ -18,7 +18,7 @@ import (
 type historySelection struct {
 	local          *HistorySummary
 	imported       *agentruntime.Message
-	projectWorking bool
+	projectWorking workingHistoryStyle
 }
 
 func (s Store) selectHistory(ctx context.Context, tx *sql.Tx, p, c, seq int64, b boundTurn) (historySelection, error) {

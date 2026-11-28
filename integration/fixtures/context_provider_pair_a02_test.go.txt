@@ -1,0 +1,114 @@
+// Overlay at internal/agentruntime/context_provider_pair_a02_test.go in the
+// accepted I01 checkout. This directly exercises I01's Provider adapter on
+// sealed inputs. Its evidence is separate from persisted Runtime invocations.
+package agentruntime
+
+import (
+	"bytes"
+	"context"
+	"encoding/json"
+	"errors"
+	"os"
+	"path/filepath"
+	"testing"
+	"time"
+)
+
+func TestA02OfficialProviderPair(t *testing.T) {
+	if os.Getenv("AEGIS_A02_ENABLE_LIVE") != "sealed-synthetic-pair" {
+		t.Skip("live pair not explicitly enabled")
+	}
+	arms := []struct{ name, digest string }{
+		{"raw", "b2411ae24c455541f3484ad9614861b0480d8ec5bf4e0175a19bf0980d6581c3"},
+		{"working_same_names", "12094bbeb88e553ea068d2347001b0ca71df07e3f65086a219fa65052e51cf01"},
+	}
+	root := os.Getenv("AEGIS_A02_PAIR")
+	out := os.Getenv("AEGIS_A02_LIVE_EVIDENCE")
+	d := CloudDeployment{Provider: "openai", Model: "gpt-6.2-sol", Endpoint: "https://api.openai.com/v1/chat/completions",
+		Protocol: OpenAIProtocol, Reasoning: "high", MaxInputBytes: 16384, MaxOutput: 2048, TimeoutSeconds: 75}
+	key := os.Getenv("OPENAI_API_KEY")
+	if !safeCredential.MatchString(key) || !d.valid() || root == "" || out == "" {
+		t.Fatal("missing local credential, accepted deployment or explicit output location")
+	}
+	provider := newCloud(&cloudConnection{CloudDeployment: d, key: key})
+	pin, _, ok := ResultContract(ExportFieldCheck)
+	if !ok {
+		t.Fatal("missing pinned result contract")
+	}
+	requests := make([][]byte, len(arms))
+	for i, arm := range arms {
+		messages, err := os.ReadFile(filepath.Join(root, arm.name+".messages.json"))
+		if err != nil || hash(messages) != arm.digest {
+			t.Fatalf("%s: sealed messages could not be verified", arm.name)
+		}
+		if _, err := d.Check(context.Background(), messages); err != nil {
+			t.Fatalf("%s: capacity rejected", arm.name)
+		}
+		request, err := provider.PrepareContract(messages, pin, 0, int64(i+1), 4)
+		if err != nil {
+			t.Fatalf("%s: input rejected before dispatch", arm.name)
+		}
+		var wire struct {
+			Messages json.RawMessage `json:"messages"`
+		}
+		if json.Unmarshal(request, &wire) != nil || !bytes.Equal(messages, wire.Messages) {
+			t.Fatalf("%s: wire differs from the admitted messages", arm.name)
+		}
+		requests[i] = request
+	}
+	// Reserve a unique evidence directory before any paid call. Reusing the
+	// directory, including unfinished attempts, does not replay the pair.
+	if err := os.Mkdir(out, 0700); err != nil {
+		t.Fatal("live evidence directory must be new")
+	}
+	for i, arm := range arms {
+		request := requests[i]
+		start := time.Now().UTC()
+		intent := map[string]any{"state": "prepared", "model": d, "result_contract": pin, "begin_utc": start,
+			"messages_sha256": arm.digest, "request_sha256": hash(request), "request_body_utf8": string(request)}
+		writeA02Evidence(t, out, arm.name+".intent.json", intent)
+		reply, err := provider.Exchange(context.Background(), int64(i+1), request, pin, 4)
+		state := "succeeded"
+		if err != nil {
+			switch {
+			case errors.Is(err, errProviderInputRejected):
+				state = "before_send_rejected"
+			case reply.Cloud == nil || reply.Cloud.Stage == "receipt_unknown":
+				state = "unknown"
+			case errors.Is(err, errRefused):
+				state = "refused"
+			case errors.Is(err, errOutput):
+				state = "invalid_output"
+			default:
+				state = "provider_error"
+			}
+		}
+		evidence := map[string]any{"state": state, "finish_reason": reply.ModelFinish, "duration_seconds": time.Since(start).Seconds(),
+			"request_sha256": hash(request), "receipt": reply.Cloud, "raw_envelope_utf8": string(reply.Envelope),
+			"accepted_draft": reply.Draft, "execution_count": 0}
+		writeA02Evidence(t, out, arm.name+".result.json", evidence)
+		t.Logf("%s: %s", arm.name, state)
+		if state != "succeeded" && state != "invalid_output" {
+			t.Fatal("pair stopped after a failed or ambiguous call")
+		}
+	}
+}
+
+func writeA02Evidence(t *testing.T, dir, name string, value any) {
+	t.Helper()
+	raw, err := json.MarshalIndent(value, "", "  ")
+	if err != nil {
+		t.Fatal("cannot serialize evidence")
+	}
+	file, err := os.OpenFile(filepath.Join(dir, name), os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0600)
+	if err != nil {
+		t.Fatal("evidence file must be new")
+	}
+	defer file.Close()
+	if _, err := file.Write(raw); err != nil {
+		t.Fatal("cannot preserve evidence")
+	}
+	if err := file.Sync(); err != nil {
+		t.Fatal("cannot sync evidence")
+	}
+}

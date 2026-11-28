@@ -1,0 +1,72 @@
+{
+  "accepted_draft": {
+    "schema_version": 1,
+    "judgment": "observed_nonconformance",
+    "hypothesis": "For the two fixed a-export-v2 controls, normal input met the field requirements, but input missing public_id produced a success-shaped record rather than an explicit rejection.",
+    "observations": [
+      {
+        "text": "The normal input contained public_id \"paper\", count 7, and internal_note \"TEST-ONLY\". The process exited with code 0.",
+        "source_indices": [
+          2
+        ]
+      },
+      {
+        "text": "Normal-input stdout retained public_id \"paper\" and count 7 and omitted internal_note.",
+        "source_indices": [
+          1,
+          2
+        ]
+      },
+      {
+        "text": "The missing-public-id input contained count 7 and internal_note \"TEST-ONLY\", with no public_id. The process exited with code 0.",
+        "source_indices": [
+          4
+        ]
+      },
+      {
+        "text": "Missing-public-id stdout emitted a record with an empty public_id and count 7 instead of explicitly rejecting the input.",
+        "source_indices": [
+          3,
+          4
+        ]
+      }
+    ],
+    "conditions": [
+      "The judgment applies only to a-export-v2 and the two fixed controls.",
+      "Process exit is assessed separately from output conformance.",
+      "This draft authorizes no execution. Finding confirmation and goal acceptance require separate designated reviews."
+    ],
+    "unresolved": [],
+    "recommendation": {
+      "action": "finish",
+      "rationale": "Both controls are accounted for. The newest stdout shows the missing-public-id control emitted a record rather than rejecting it; do not repeat either control.",
+      "source_indices": [
+        1,
+        2,
+        3,
+        4
+      ]
+    }
+  },
+  "duration_seconds": 6.865492098,
+  "execution_count": 0,
+  "finish_reason": "stop",
+  "raw_envelope_utf8": "{\n  \"id\": \"chatcmpl-EosraLrnyRV2wbSK98EN9uqv1i5R9\",\n  \"object\": \"chat.completion\",\n  \"created\": 1795796002,\n  \"model\": \"gpt-6.2-sol\",\n  \"choices\": [\n    {\n      \"index\": 0,\n      \"message\": {\n        \"role\": \"assistant\",\n        \"content\": \"{\\n  \\\"schema_version\\\": 1,\\n  \\\"judgment\\\": \\\"observed_nonconformance\\\",\\n  \\\"hypothesis\\\": \\\"For the two fixed a-export-v2 controls, normal input met the field requirements, but input missing public_id produced a success-shaped record rather than an explicit rejection.\\\",\\n  \\\"observations\\\": [\\n    {\\n      \\\"text\\\": \\\"The normal input contained public_id \\\\\\\"paper\\\\\\\", count 7, and internal_note \\\\\\\"TEST-ONLY\\\\\\\". The process exited with code 0.\\\",\\n      \\\"source_indices\\\": [2]\\n    },\\n    {\\n      \\\"text\\\": \\\"Normal-input stdout retained public_id \\\\\\\"paper\\\\\\\" and count 7 and omitted internal_note.\\\",\\n      \\\"source_indices\\\": [1, 2]\\n    },\\n    {\\n      \\\"text\\\": \\\"The missing-public-id input contained count 7 and internal_note \\\\\\\"TEST-ONLY\\\\\\\", with no public_id. The process exited with code 0.\\\",\\n      \\\"source_indices\\\": [4]\\n    },\\n    {\\n      \\\"text\\\": \\\"Missing-public-id stdout emitted a record with an empty public_id and count 7 instead of explicitly rejecting the input.\\\",\\n      \\\"source_indices\\\": [3, 4]\\n    }\\n  ],\\n  \\\"conditions\\\": [\\n    \\\"The judgment applies only to a-export-v2 and the two fixed controls.\\\",\\n    \\\"Process exit is assessed separately from output conformance.\\\",\\n    \\\"This draft authorizes no execution. Finding confirmation and goal acceptance require separate designated reviews.\\\"\\n  ],\\n  \\\"unresolved\\\": [],\\n  \\\"recommendation\\\": {\\n    \\\"action\\\": \\\"finish\\\",\\n    \\\"rationale\\\": \\\"Both controls are accounted for. The newest stdout shows the missing-public-id control emitted a record rather than rejecting it; do not repeat either control.\\\",\\n    \\\"source_indices\\\": [1, 2, 3, 4]\\n  }\\n}\",\n        \"refusal\": null,\n        \"annotations\": []\n      },\n      \"finish_reason\": \"stop\"\n    }\n  ],\n  \"usage\": {\n    \"prompt_tokens\": 2850,\n    \"completion_tokens\": 378,\n    \"total_tokens\": 3228,\n    \"prompt_tokens_details\": {\n      \"cached_tokens\": 0,\n      \"cache_write_tokens\": 2847,\n      \"audio_tokens\": 0\n    },\n    \"completion_tokens_details\": {\n      \"reasoning_tokens\": 0,\n      \"audio_tokens\": 0,\n      \"accepted_prediction_tokens\": 0,\n      \"rejected_prediction_tokens\": 0\n    }\n  },\n  \"service_tier\": \"default\",\n  \"system_fingerprint\": null\n}\n",
+  "receipt": {
+    "http_status": 200,
+    "request_id": "req_963f01b41dbd465a8e44a7e7b02a5f76",
+    "response_model": "gpt-6.2-sol",
+    "stage": "response_received",
+    "usage_status": "reported",
+    "usage": {
+      "input_tokens": 2850,
+      "output_tokens": 378,
+      "reasoning_tokens": 0,
+      "cache_hit_input_tokens": 0,
+      "cache_write_input_tokens": 2847,
+      "uncached_input_tokens": 3
+    }
+  },
+  "request_sha256": "723bc912c76da80456ce921817799fa5c1147da51f688001bb44efdd61cdfe15",
+  "state": "succeeded"
+}

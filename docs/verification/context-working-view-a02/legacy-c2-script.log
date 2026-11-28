@@ -1,0 +1,15 @@
+Last PostgreSQL error: 2026-11-28 00:05:48.397 CST [26431] ERROR:  injected C2 marker failure
+Traceback (most recent call last):
+  File "/mnt/c/Users/11279/Documents/Codex/2026-11-25/referenced-chatgpt-conversation-this-is-an/outputs/AEGIS-Context-A02/../../work/a02-c2-entry.py", line 6, in <module>
+    runpy.run_path("integration/core_c2_joint.py", run_name="__main__")
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<frozen runpy>", line 287, in run_path
+  File "<frozen runpy>", line 98, in _run_module_code
+  File "<frozen runpy>", line 88, in _run_code
+  File "integration/core_c2_joint.py", line 218, in <module>
+    exercise(tmp,dsn,sql,restart,args)
+    ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "integration/core_c2_joint.py", line 81, in exercise
+    assert sql("SELECT version FROM fixed_context_schema")=="3" and sql("SELECT version FROM aegis_version")=="9"
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError

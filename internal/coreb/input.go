@@ -35,14 +35,14 @@ func prepareMessages(ctx context.Context, tx *sql.Tx, p, conversation, userSeq i
 		}
 		if sourceData != "" {
 			// Historical citation numbers resolve against that turn's fixed source list.
-			start := len(msgs)
-			msgs, err = appendTurnSources(msgs, sourceData, v2, document, "historical")
+			var block historySourceBlock
+			msgs, err = appendHistorySources(msgs, sourceData, v2, document, "historical", h.projectWorking != noWorkingHistory, &block)
 			if err != nil {
 				rows.Close()
 				return nil, "", err
 			}
-			if h.projectWorking && len(msgs) > start {
-				blocks = append(blocks, historySourceBlock{start, len(msgs)})
+			if len(block.sources) > 0 {
+				blocks = append(blocks, block)
 			}
 		}
 		msgs = append(msgs, m)
@@ -55,9 +55,9 @@ func prepareMessages(ctx context.Context, tx *sql.Tx, p, conversation, userSeq i
 	if h.imported != nil {
 		msgs = append(msgs, *h.imported)
 	}
-	currentStart := len(msgs)
+	current := historySourceBlock{start: len(msgs)}
 	if userData != "" {
-		msgs, err = appendTurnSources(msgs, userData, v2, document, "current")
+		msgs, err = appendHistorySources(msgs, userData, v2, document, "current", h.projectWorking != noWorkingHistory, &current)
 		if err != nil {
 			return nil, "", err
 		}
@@ -67,8 +67,8 @@ func prepareMessages(ctx context.Context, tx *sql.Tx, p, conversation, userSeq i
 		return nil, "", err
 	}
 	msgs = append(msgs, agentruntime.Message{Role: "user", Content: question})
-	if h.projectWorking {
-		msgs = projectWorkingHistory(msgs, blocks, currentStart)
+	if h.projectWorking != noWorkingHistory {
+		msgs = projectWorkingHistory(msgs, blocks, current, h.projectWorking)
 	}
 	raw, err := json.Marshal(msgs)
 	if err != nil {
@@ -96,12 +96,28 @@ func appendSourceData(messages []agentruntime.Message, data string, v2 bool) ([]
 }
 
 func appendTurnSources(msgs []agentruntime.Message, data string, v2, document bool, scope string) ([]agentruntime.Message, error) {
+	return appendHistorySources(msgs, data, v2, document, scope, false, nil)
+}
+
+// Only the application supplies the fixed pins. Keep them alongside the display
+// messages so profiles can vary their source encoding without changing identity.
+func appendHistorySources(msgs []agentruntime.Message, data string, v2, document bool, scope string, capture bool, block *historySourceBlock) ([]agentruntime.Message, error) {
+	if capture && v2 {
+		block.start = len(msgs)
+		if err := json.Unmarshal([]byte(data), &block.sources); err != nil {
+			return nil, err
+		}
+	}
 	if !document {
 		return appendSourceData(msgs, data, v2)
 	}
 	var pins []citation
-	if err := json.Unmarshal([]byte(data), &pins); err != nil {
-		return nil, err
+	if capture && v2 {
+		pins = block.sources
+	} else {
+		if err := json.Unmarshal([]byte(data), &pins); err != nil {
+			return nil, err
+		}
 	}
 	for _, src := range pins {
 		var index int

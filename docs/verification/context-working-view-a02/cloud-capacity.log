@@ -1,0 +1,12 @@
+=== RUN   TestA02SealedCloudMessageBytes
+    cloud_capacity_a02_test.go:57: raw limit=8192 effective=14971 remaining=-6779 outcome=budget_exceeded
+    cloud_capacity_a02_test.go:68: raw limit=16384 effective=14971 http_body=15131 remaining=1413 max_completion_tokens=2048 outcome=local_preflight_pass
+    cloud_capacity_a02_test.go:57: working_same_names limit=8192 effective=11996 remaining=-3804 outcome=budget_exceeded
+    cloud_capacity_a02_test.go:68: working_same_names limit=16384 effective=11996 http_body=12156 remaining=4388 max_completion_tokens=2048 outcome=local_preflight_pass
+--- PASS: TestA02SealedCloudMessageBytes (0.03s)
+=== RUN   TestA02ReplayExportResults
+    cloud_capacity_a02_test.go:97: raw passes pinned structure and current citation bounds
+    cloud_capacity_a02_test.go:97: working_same_names passes pinned structure and current citation bounds
+--- PASS: TestA02ReplayExportResults (0.02s)
+PASS
+ok  	github.com/cyy081021/AEGIS/internal/agentruntime	0.064s

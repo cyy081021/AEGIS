@@ -146,8 +146,9 @@ func (s Store) prepareTurn(ctx context.Context, tx *sql.Tx, p, conv, seq int64, 
 	}
 	// The exporter profile uses turn-local citations. Keep the raw C.2 summary,
 	// cross-conversation import, and legacy/other profile paths as pinned.
-	h.projectWorking = m.Contracts != nil && m.Contracts.Result.Key == agentruntime.ExportFieldCheck &&
-		h.local == nil && h.imported == nil
+	if m.Contracts != nil && m.Contracts.Result.Key == agentruntime.ExportFieldCheck && h.local == nil && h.imported == nil {
+		h.projectWorking = exporterTaskAndDraftAliases
+	}
 	evaluate := func(limits map[int]int) (prepared, error) {
 		result := prepared{state: "accepted"}
 		selected, plan := selectFixed(b.Fixed, limits)

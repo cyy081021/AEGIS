@@ -1,0 +1,99 @@
+// Overlay this file at internal/agentruntime/cloud_capacity_a02_test.go
+// in a pinned B01 checkout. Neither the test nor Check accesses the network.
+package agentruntime
+
+import (
+	"context"
+	"encoding/json"
+	"errors"
+	"os"
+	"path/filepath"
+	"testing"
+
+	"github.com/cyy081021/AEGIS/internal/modelcapacity"
+)
+
+func TestA02SealedCloudMessageBytes(t *testing.T) {
+	fixtures := os.Getenv("AEGIS_A02_PAIR")
+	var baseline struct {
+		Ledger struct {
+			Dispatch struct {
+				Deployment CloudDeployment `json:"deployment"`
+			} `json:"provider_dispatch"`
+		} `json:"ledger"`
+	}
+	raw, err := os.ReadFile(os.Getenv("AEGIS_A02_B01_RECEIPT"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := json.Unmarshal(raw, &baseline); err != nil {
+		t.Fatal(err)
+	}
+	d := baseline.Ledger.Dispatch.Deployment
+	if !d.valid() || d.MaxInputBytes != 8192 {
+		t.Fatal("unexpected sealed B01 deployment")
+	}
+	resultPin, _, ok := ResultContract(ExportFieldCheck)
+	if !ok {
+		t.Fatal("missing sealed result contract")
+	}
+	for _, arm := range []string{"raw", "working_same_names"} {
+		input, err := os.ReadFile(filepath.Join(fixtures, arm+".messages.json"))
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, cap := range []int{8192, 16384} {
+			d.MaxInputBytes = cap
+			report, checkErr := d.Check(context.Background(), input)
+			if report.CountMode != "cloud_message_bytes@1" || report.InputBytes != len(input) ||
+				report.MessagesSHA256 != hash(input) || report.ContractSHA256 != d.Digest() {
+				t.Fatal("capacity report disagrees with the archived message bytes")
+			}
+			wire, wireErr := d.payload(input, resultPin)
+			if len(input) > cap {
+				if !errors.Is(checkErr, modelcapacity.ErrBudgetExceeded) || wireErr == nil || wire != nil {
+					t.Fatalf("%s: over-capacity messages accepted", arm)
+				}
+				t.Logf("%s limit=%d effective=%d remaining=%d outcome=budget_exceeded", arm, cap, len(input), cap-len(input))
+				continue
+			}
+			var payload struct {
+				Messages  json.RawMessage `json:"messages"`
+				MaxOutput int             `json:"max_completion_tokens"`
+			}
+			if checkErr != nil || wireErr != nil || json.Unmarshal(wire, &payload) != nil ||
+				string(payload.Messages) != string(input) || payload.MaxOutput != d.MaxOutput {
+				t.Fatalf("%s: actual Provider serialization differs from the admitted bytes", arm)
+			}
+			t.Logf("%s limit=%d effective=%d http_body=%d remaining=%d max_completion_tokens=%d outcome=local_preflight_pass",
+				arm, cap, len(input), len(wire), cap-len(input), payload.MaxOutput)
+		}
+	}
+}
+
+func TestA02ReplayExportResults(t *testing.T) {
+	pin, _, ok := ResultContract(ExportFieldCheck)
+	if !ok {
+		t.Fatal("missing sealed result contract")
+	}
+	for _, arm := range []string{"raw", "working_same_names"} {
+		raw, err := os.ReadFile(filepath.Join(os.Getenv("AEGIS_A02_LOCAL"), arm+".local-response.json"))
+		if err != nil {
+			t.Fatal(err)
+		}
+		var response struct {
+			Choices []struct {
+				Finish  string  `json:"finish_reason"`
+				Message Message `json:"message"`
+			} `json:"choices"`
+		}
+		if json.Unmarshal(raw, &response) != nil || len(response.Choices) != 1 || response.Choices[0].Finish != "stop" {
+			t.Fatalf("%s: incomplete local response", arm)
+		}
+		_, err = validateContractResult(pin, response.Choices[0].Message.Content, 4)
+		if err != nil {
+			t.Fatalf("%s: draft rejected by original application validator: %v", arm, err)
+		}
+		t.Logf("%s passes pinned structure and current citation bounds", arm)
+	}
+}
