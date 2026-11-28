@@ -75,15 +75,17 @@ type CreateResult struct {
 	InvocationID    int64  `json:"invocation_id"`
 }
 type AppendRequest struct {
-	AdvanceFeedback       bool                  `json:"-"`
-	HistoryGrantID        int64                 `json:"history_grant_id,omitempty"`
-	HistorySources        *HistorySourceRequest `json:"history_sources,omitempty"`
-	RequestKey            string                `json:"request_key"`
-	Revision              int64                 `json:"revision"`
-	Content               string                `json:"content"`
-	HistorySummaryVersion int64                 `json:"history_summary_version,omitempty"`
-	Refs                  []agentconfig.Ref     `json:"refs"`
-	ContextSnapshotID     int64                 `json:"context_snapshot_id,omitempty"`
+	AdvanceFeedback       bool                      `json:"-"`
+	ConfirmRead           *FeedbackReadConfirmation `json:"-"`
+	ProgressiveFeedback   bool                      `json:"-"`
+	HistoryGrantID        int64                     `json:"history_grant_id,omitempty"`
+	HistorySources        *HistorySourceRequest     `json:"history_sources,omitempty"`
+	RequestKey            string                    `json:"request_key"`
+	Revision              int64                     `json:"revision"`
+	Content               string                    `json:"content"`
+	HistorySummaryVersion int64                     `json:"history_summary_version,omitempty"`
+	Refs                  []agentconfig.Ref         `json:"refs"`
+	ContextSnapshotID     int64                     `json:"context_snapshot_id,omitempty"`
 }
 type AppendResult struct {
 	ContractVersion int    `json:"contract_version"`
@@ -318,6 +320,7 @@ func (s Store) Create(ctx context.Context, p int64, q CreateRequest) (CreateResu
 			return CreateResult{}, e
 		}
 		bound.FeedbackTokenBudget = feedbackTokens
+		bound.ProgressiveFeedback = q.Feedback.Mode == confirmedRangesMode
 	}
 	if e = tx.QueryRowContext(ctx, `INSERT INTO coreb_messages(project_id,conversation_id,seq,role,content) VALUES($1,$2,1,'user',$3) RETURNING seq`, p, id, content).Scan(&msg); e != nil {
 		return CreateResult{}, e
@@ -458,7 +461,13 @@ func (s Store) Append(ctx context.Context, p, id int64, q AppendRequest) (Append
 	}
 	var fp string
 	var e error
-	if q.AdvanceFeedback {
+	if q.AdvanceFeedback && q.ConfirmRead != nil {
+		fp, _, e = digest(struct {
+			Action            string
+			Revision, Summary int64
+			Confirm           *FeedbackReadConfirmation
+		}{"document-feedback-confirm-read@1", q.Revision, q.HistorySummaryVersion, q.ConfirmRead})
+	} else if q.AdvanceFeedback {
 		fp, _, e = digest(struct {
 			Action            string
 			Revision, Summary int64
@@ -553,6 +562,7 @@ func (s Store) Append(ctx context.Context, p, id int64, q AppendRequest) (Append
 		return AppendResult{}, e
 	}
 	bound.FeedbackTokenBudget = remaining
+	bound.ProgressiveFeedback = q.ProgressiveFeedback
 	if q.HistoryGrantID < 0 || (q.HistoryGrantID != 0 && manifest.ContractVersion != 2) {
 		return AppendResult{}, platform.ErrInvalid
 	}

@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
@@ -28,9 +29,10 @@ type FeedbackStart struct {
 }
 
 type FeedbackAdvance struct {
-	RequestKey            string `json:"request_key"`
-	Revision              int64  `json:"revision"`
-	HistorySummaryVersion int64  `json:"history_summary_version,omitempty"`
+	RequestKey            string                    `json:"request_key"`
+	Revision              int64                     `json:"revision"`
+	HistorySummaryVersion int64                     `json:"history_summary_version,omitempty"`
+	ConfirmRead           *FeedbackReadConfirmation `json:"confirm_read,omitempty"`
 }
 
 type feedbackConfig struct {
@@ -42,20 +44,26 @@ type feedbackConfig struct {
 }
 
 type feedbackCandidate struct {
-	Handle  string `json:"handle"`
-	Title   string `json:"title"`
-	Version int64  `json:"version"`
-	Kind    string `json:"kind"`
-	Read    bool   `json:"read"`
+	Handle        string                        `json:"handle"`
+	Title         string                        `json:"title"`
+	Version       int64                         `json:"version"`
+	Kind          string                        `json:"kind"`
+	Read          bool                          `json:"read"`
+	Source        *contextmanager.FixedSourceV2 `json:"source,omitempty"`
+	OriginalBytes *int64                        `json:"original_bytes,omitempty"`
+	Availability  string                        `json:"body_availability,omitempty"`
+	Delivery      string                        `json:"delivery,omitempty"`
+	Covered       []contextmanager.ByteRange    `json:"covered_ranges,omitempty"`
 }
 
 type feedbackTool struct {
-	ID      string                    `json:"call_id"`
-	Request agentruntime.DocumentStep `json:"request"`
-	Status  string                    `json:"status"`
-	Matches []feedbackCandidate       `json:"matches,omitempty"`
-	Reads   []string                  `json:"read_handles,omitempty"`
-	Cost    int                       `json:"tool_calls"`
+	ID        string                    `json:"call_id"`
+	Request   agentruntime.DocumentStep `json:"request"`
+	Status    string                    `json:"status"`
+	Matches   []feedbackCandidate       `json:"matches,omitempty"`
+	Reads     []string                  `json:"read_handles,omitempty"`
+	Cost      int                       `json:"tool_calls"`
+	Confirmed []confirmedFeedbackRange  `json:"confirmed_ranges,omitempty"`
 }
 
 type feedbackProjection struct {
@@ -75,13 +83,16 @@ type feedbackProjection struct {
 
 func (s Store) AdvanceFeedback(ctx context.Context, p, id int64, q FeedbackAdvance) (AppendResult, error) {
 	return s.Append(ctx, p, id, AppendRequest{RequestKey: q.RequestKey, Revision: q.Revision,
-		HistorySummaryVersion: q.HistorySummaryVersion, AdvanceFeedback: true})
+		HistorySummaryVersion: q.HistorySummaryVersion, AdvanceFeedback: true, ConfirmRead: q.ConfirmRead})
 }
 
 func feedbackRun(ctx context.Context, tx *sql.Tx, p, c int64) (feedbackConfig, error) {
 	var f feedbackConfig
-	err := tx.QueryRowContext(ctx, `SELECT catalog_snapshot_id,coalesce(work_unit_id,0),mode,task,expires_at
-		FROM coreb_document_feedback WHERE (project_id,conversation_id)=($1,$2)`, p, c).
+	err := tx.QueryRowContext(ctx, `SELECT f.catalog_snapshot_id,coalesce(f.work_unit_id,0),
+		CASE WHEN f.mode='single' AND (u.content::jsonb->>'mode')=$3 THEN $3 ELSE f.mode END,f.task,f.expires_at
+		FROM coreb_document_feedback f JOIN coreb_messages u
+		ON (u.project_id,u.conversation_id,u.seq,u.role)=(f.project_id,f.conversation_id,1,'user')
+		WHERE (f.project_id,f.conversation_id)=($1,$2)`, p, c, confirmedRangesMode).
 		Scan(&f.catalog, &f.job, &f.mode, &f.task, &f.expires)
 	return f, err
 }
@@ -94,9 +105,12 @@ func keySource(s contextmanager.ResolvedFixedSource) string {
 	return key
 }
 
-func (s Store) loadFeedbackCatalog(ctx context.Context, tx *sql.Tx, p, id int64) (contextmanager.FixedSnapshot, error) {
+func (s Store) loadFeedbackCatalog(ctx context.Context, tx *sql.Tx, p, id int64, progressive bool) (contextmanager.FixedSnapshot, error) {
 	catalog, e := contextmanager.LoadFixed(ctx, tx, p, id, s.Blobs)
 	if e != nil {
+		if progressive {
+			e = feedbackReadSourceError(e)
+		}
 		return catalog, e
 	}
 	if catalog.ContractVersion != 2 || len(catalog.TypedSources) == 0 {
@@ -109,8 +123,9 @@ func (s Store) loadFeedbackCatalog(ctx context.Context, tx *sql.Tx, p, id int64)
 		default:
 			return catalog, platform.ErrInvalid
 		}
-		if item.Optional || item.Representation == "metadata" || strings.TrimSpace(item.Content) == "" ||
-			len(item.Content) > 8192 || unique[keySource(item)] {
+		text := item.Representation != "metadata" && strings.TrimSpace(item.Content) != "" && len(item.Content) <= 8192
+		locator := progressive && item.Representation == "metadata"
+		if item.Optional || (!text && !locator) || unique[keySource(item)] {
 			return catalog, platform.ErrInvalid
 		}
 		unique[keySource(item)] = true
@@ -133,7 +148,8 @@ func feedbackCandidates(catalog, read []contextmanager.ResolvedFixedSource) ([]f
 	}
 	result := make([]feedbackCandidate, 0, len(catalog))
 	for i, item := range catalog {
-		result = append(result, feedbackCandidate{fmt.Sprintf("h%d", i+1), item.Name, item.Version, item.Kind, present[keySource(item)]})
+		result = append(result, feedbackCandidate{Handle: fmt.Sprintf("h%d", i+1), Title: item.Name, Version: item.Version,
+			Kind: item.Kind, Read: present[keySource(item)]})
 	}
 	return result, nil
 }
@@ -152,10 +168,18 @@ func feedbackProjectionJSON(ctx context.Context, tx *sql.Tx, p int64, f feedback
 		v.WorkUnit = map[string]any{"state": state, "revision": revision}
 	}
 	if f.mode != "single" && turns > 0 && tools > 0 && (result == nil || result.Status == "ok") {
-		v.Available = append(v.Available, "search", "read")
+		v.Available = append(v.Available, "search")
+		if f.mode != confirmedRangesMode || slices.ContainsFunc(items, func(item feedbackCandidate) bool {
+			return item.Availability == "bounded_range" && !item.Read
+		}) {
+			v.Available = append(v.Available, "read")
+		}
 	}
 	if f.mode == "feedback-hints" {
 		v.Hint = "Compare the task with the current passages. If a requested part or version is missing, consider an unread relevant handle. Preserve unverified alternatives and prior tool outcomes."
+	}
+	if f.mode == confirmedRangesMode {
+		v.Hint = "Catalog entries describe authorized bounds. A locator contains no text. Propose a read handle only when its text would help. A human must confirm exact bytes. Partial coverage applies to the pinned bound; request another unread span when needed. Report insufficiency or conflict when the supplied text cannot answer."
 	}
 	raw, e := json.Marshal(v)
 	return string(raw), e
@@ -164,26 +188,40 @@ func feedbackProjectionJSON(ctx context.Context, tx *sql.Tx, p int64, f feedback
 func (s Store) beginFeedback(ctx context.Context, tx *sql.Tx, p, c int64, q CreateRequest, b boundTurn) (string, error) {
 	f := q.Feedback
 	if f.CatalogSnapshotID < 1 || f.WorkUnitID < 0 || len([]rune(q.Message)) > 4000 ||
-		(f.Mode != "single" && f.Mode != "feedback" && f.Mode != "feedback-hints") {
+		(f.Mode != "single" && f.Mode != "feedback" && f.Mode != "feedback-hints" && f.Mode != confirmedRangesMode) {
 		return "", platform.ErrInvalid
 	}
-	catalog, err := s.loadFeedbackCatalog(ctx, tx, p, f.CatalogSnapshotID)
+	progressive := f.Mode == confirmedRangesMode
+	catalog, err := s.loadFeedbackCatalog(ctx, tx, p, f.CatalogSnapshotID, progressive)
 	if err != nil {
 		return "", err
 	}
-	items, err := feedbackCandidates(catalog.TypedSources, b.Fixed)
+	items, err := feedbackItems(catalog, b.Fixed, progressive)
 	if err != nil {
 		return "", err
 	}
 	var expires time.Time
+	storedMode := f.Mode
+	if progressive {
+		// Existing writers still see a single-turn session. Only this version
+		// recognizes the opt-in recorded in the application's first message.
+		storedMode = "single"
+	}
 	err = tx.QueryRowContext(ctx, `INSERT INTO coreb_document_feedback
 		(project_id,conversation_id,catalog_snapshot_id,work_unit_id,mode,task)
-		VALUES ($1,$2,$3,nullif($4::bigint,0),$5,$6) RETURNING expires_at`, p, c, f.CatalogSnapshotID, f.WorkUnitID, f.Mode, q.Message).Scan(&expires)
+		VALUES ($1,$2,$3,nullif($4::bigint,0),$5,$6) RETURNING expires_at`, p, c, f.CatalogSnapshotID, f.WorkUnitID, storedMode, q.Message).Scan(&expires)
 	if err != nil {
 		return "", err
 	}
 	return feedbackProjectionJSON(ctx, tx, p, feedbackConfig{f.CatalogSnapshotID, f.WorkUnitID, f.Mode, q.Message, expires}, items,
 		feedbackTokens, feedbackModels-1, feedbackTools, nil)
+}
+
+func feedbackItems(catalog contextmanager.FixedSnapshot, read []contextmanager.ResolvedFixedSource, progressive bool) ([]feedbackCandidate, error) {
+	if progressive {
+		return progressiveCandidates(catalog.TypedSources, read)
+	}
+	return feedbackCandidates(catalog.TypedSources, read)
 }
 
 func chooseFeedback(step agentruntime.DocumentStep, items []feedbackCandidate, tools int, previous *feedbackTool) (feedbackTool, []int) {
@@ -242,6 +280,13 @@ func (s Store) applyFeedback(ctx context.Context, tx *sql.Tx, p, c int64, m Mani
 	if f.mode == "single" {
 		return 0, platform.Reason(platform.ErrConflict, "feedback_disabled")
 	}
+	progressive := f.mode == confirmedRangesMode
+	if progressive {
+		if q.HistorySummaryVersion != 0 {
+			return 0, platform.Reason(platform.ErrInvalid, "feedback_uses_exact_history_aliases")
+		}
+		q.ProgressiveFeedback = true
+	}
 	if !time.Now().Before(f.expires) {
 		return 0, platform.Reason(platform.ErrConflict, "feedback_deadline")
 	}
@@ -271,6 +316,12 @@ func (s Store) applyFeedback(ctx context.Context, tx *sql.Tx, p, c int64, m Mani
 	if step.Action == "finish" {
 		return 0, platform.Reason(platform.ErrConflict, "feedback_finished")
 	}
+	if q.ConfirmRead != nil && (!progressive || step.Action != "read") {
+		return 0, platform.Reason(platform.ErrInvalid, "feedback_confirmation_unexpected")
+	}
+	if progressive && step.Action == "read" && q.ConfirmRead == nil {
+		return 0, platform.Reason(platform.ErrConflict, "feedback_read_confirmation_required")
+	}
 	err = tx.QueryRowContext(ctx, `SELECT count(*),
 		coalesce(sum((capacity->>'input_tokens')::int+(capacity->>'output_reserve')::int),0),
 		coalesce(sum((u.content::jsonb->'tool_result'->>'tool_calls')::int),0)
@@ -284,15 +335,18 @@ func (s Store) applyFeedback(ctx context.Context, tx *sql.Tx, p, c int64, m Mani
 	if calls >= feedbackModels || remaining < 1 || spent >= feedbackTokens {
 		return 0, platform.Reason(platform.ErrConflict, "feedback_budget_exceeded")
 	}
-	catalog, err := s.loadFeedbackCatalog(ctx, tx, p, f.catalog)
+	catalog, err := s.loadFeedbackCatalog(ctx, tx, p, f.catalog, progressive)
 	if err != nil {
 		return 0, err
 	}
 	fixed, err := contextmanager.LoadFixed(ctx, tx, p, snapshotID, s.Blobs)
 	if err != nil {
+		if progressive {
+			err = feedbackReadSourceError(err)
+		}
 		return 0, err
 	}
-	items, err := feedbackCandidates(catalog.TypedSources, fixed.TypedSources)
+	items, err := feedbackItems(catalog, fixed.TypedSources, progressive)
 	if err != nil {
 		return 0, err
 	}
@@ -300,13 +354,20 @@ func (s Store) applyFeedback(ctx context.Context, tx *sql.Tx, p, c int64, m Mani
 	if err = json.Unmarshal([]byte(priorRequest), &prev); err != nil {
 		return 0, err
 	}
-	if len(prev.Available) == 1 {
+	if len(prev.Available) == 1 || progressive && !slices.Contains(prev.Available, step.Action) {
 		return 0, platform.Reason(platform.ErrConflict, "feedback_stop_required")
 	}
 	receipt, read := chooseFeedback(step, items, remaining, prev.Result)
-	receipt.ID = fmt.Sprintf("t%d", calls)
 	q.ContextSnapshotID = snapshotID
-	if len(read) > 0 {
+	if progressive && step.Action == "read" {
+		if prev.Result != nil && prev.Result.Status != "ok" {
+			return 0, platform.Reason(platform.ErrConflict, "feedback_stop_required")
+		}
+		q.ContextSnapshotID, items, receipt, err = s.confirmFeedbackRanges(ctx, tx, p, inv, step, catalog, fixed, items, remaining, q.ConfirmRead)
+		if err != nil {
+			return 0, err
+		}
+	} else if len(read) > 0 {
 		pins := make([]contextmanager.FixedSourceV2, 0, len(fixed.TypedSources)+len(read))
 		for _, item := range fixed.TypedSources {
 			pins = append(pins, item.FixedSourceV2)
@@ -325,6 +386,7 @@ func (s Store) applyFeedback(ctx context.Context, tx *sql.Tx, p, c int64, m Mani
 		}
 		q.ContextSnapshotID = frozen.ID
 	}
+	receipt.ID = fmt.Sprintf("t%d", calls)
 	q.Content, err = feedbackProjectionJSON(ctx, tx, p, f, items, feedbackTokens-spent, feedbackModels-calls-1, remaining-receipt.Cost, &receipt)
 	if err != nil {
 		return 0, err

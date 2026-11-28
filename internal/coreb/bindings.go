@@ -34,6 +34,7 @@ type boundTurn struct {
 	Fixed               []contextmanager.ResolvedFixedSource
 	Document            bool
 	FeedbackTokenBudget int
+	ProgressiveFeedback bool
 	ResearchState       *contextmanager.ResearchState
 }
 

@@ -158,6 +158,9 @@ func (s Store) prepareTurn(ctx context.Context, tx *sql.Tx, p, conv, seq int64, 
 	if b.ResearchState != nil {
 		h.projectWorking = researchSourceAliases
 	}
+	if b.ProgressiveFeedback {
+		h.projectWorking = exactSourceAliases
+	}
 	if h.projectWorking != noWorkingHistory {
 		var after int64
 		if h.local != nil {

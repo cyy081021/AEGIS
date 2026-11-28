@@ -80,10 +80,14 @@ func (s Store) verifyRawWorkingDispatch(ctx context.Context, tx *sql.Tx, p pendi
 	WHERE (i.project_id,i.id,i.conversation_id)=($1,$2,$3)`, p.project, p.invocation, p.conversation).Scan(&seq, &count, &profile); err != nil {
 		return "", err
 	}
-	if !agentruntime.IsFixedResearchResult(profile) {
+	if profile == agentruntime.DocumentFeedback {
+		f, err := feedbackRun(ctx, tx, p.project, p.conversation)
+		if err != nil || f.mode != confirmedRangesMode {
+			return "", err
+		}
+	} else if !agentruntime.IsFixedResearchResult(profile) {
 		return "", nil
-	}
-	if reason, err := s.verifyResearchStateFence(ctx, tx, p.project, input, count); reason != "" || err != nil {
+	} else if reason, err := s.verifyResearchStateFence(ctx, tx, p.project, input, count); reason != "" || err != nil {
 		return reason, err
 	}
 	err := s.verifyWorkingHistoryParents(ctx, tx, p.project, p.conversation, seq, after)
