@@ -23,18 +23,18 @@ func TestSummaryParentChecksDeliveredBytesAndRestoredPins(t *testing.T) {
 		t.Fatal(err)
 	}
 	turn := originalTurn{contextSHA: "snapshot", user: "Read beide.", data: string(data), plan: planJSON, tail: append(messages, agentruntime.Message{Role: "user", Content: "Read beide."})}
-	values, verified, err := checkHistorySources(turn, fixed)
+	values, verified, err := checkHistorySources(&turn, fixed)
 	if err != nil || len(values) != 1 || len(verified) != 2 || verified[1].Status != "omitted_optional_budget" {
 		t.Fatal(values, verified, err)
 	}
 	wrong := turn
 	wrong.tail = append([]agentruntime.Message(nil), turn.tail...)
 	wrong.tail[0].Content = "other message"
-	if _, _, err = checkHistorySources(wrong, fixed); err == nil {
+	if _, _, err = checkHistorySources(&wrong, fixed); err == nil {
 		t.Fatal("accepted changed original model input")
 	}
 	fixed.TypedSources[0].Version = 3
-	if _, _, err = checkHistorySources(turn, fixed); err == nil {
+	if _, _, err = checkHistorySources(&turn, fixed); err == nil {
 		t.Fatal("accepted changed version")
 	}
 }

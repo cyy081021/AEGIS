@@ -63,7 +63,7 @@ func (s Store) verifyWorkingHistoryParents(ctx context.Context, tx *sql.Tx, p, c
 				return err
 			}
 		}
-		if _, _, err := checkHistorySources(turn, fixed); err != nil {
+		if _, _, err := checkHistorySources(&turn, fixed); err != nil {
 			return platform.Reason(platform.ErrConflict, "history_source_unavailable")
 		}
 	}

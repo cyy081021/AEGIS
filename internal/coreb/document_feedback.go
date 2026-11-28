@@ -369,7 +369,7 @@ func (s Store) verifyTurnSourceSet(ctx context.Context, tx *sql.Tx, p pending, m
 	if err != nil {
 		return "", err
 	}
-	if _, _, err = checkHistorySources(t, fixed); err != nil {
+	if _, _, err = checkHistorySources(&t, fixed); err != nil {
 		return "input_changed", nil
 	}
 	return "", nil
