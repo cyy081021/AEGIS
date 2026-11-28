@@ -46,6 +46,11 @@ def observe_ledger(row, deployment, run):
         record = next(action for action in run["actions"] if action["execution_id"] == execution)
         assert str(record["observation"]["observation_id"]) == observation["record"]["id"]
         assert record["observation"]["sha256"] == observation["source"]["excerpt_sha256"]
+        bound_input = current[observation["input_citation"]-1]
+        assert all(bound_input[key] == value for key, value in observation["input"].items())
+        binding = next(item for item in record["inputs"] if item["role"] == "test-input")
+        assert int(bound_input["id"]) == int(binding["id"]) and bound_input["version"] == binding["version"]
+        assert sha(bound_input["content"].encode()) == binding["sha256"]
     receipt = row["provider_dispatch"]["receipt"]
     return {"revision":state["revision"]["revision"], "state_sha256":state["state_sha256"],
             "input_sha256":row["input_sha256"], "wire_sha256":row["wire_request_sha256"],

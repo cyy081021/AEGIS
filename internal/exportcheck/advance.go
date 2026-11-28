@@ -466,6 +466,19 @@ func (s *Service) observe(ctx context.Context, r *run) error {
 	for _, record := range seed.TypedSources {
 		pins = append(pins, record.FixedSourceV2)
 	}
+	for _, action := range r.Actions {
+		if action.Observation == nil {
+			continue
+		}
+		input, err := observedInputPin(ctx, tx, r.project, action)
+		if errors.Is(err, platform.ErrInvalid) || errors.Is(err, platform.ErrConflict) || errors.Is(err, sql.ErrNoRows) {
+			return s.saveAndCommit(ctx, tx, r, "blocked", "execution_input_context_unavailable")
+		}
+		if err != nil {
+			return err
+		}
+		pins = append(pins, input)
+	}
 	snap, err := contextmanager.FreezeV2(ctx, tx, r.project, contextmanager.PinRequestV2{ContractVersion: 2, Sources: pins}, s.Conversation.Blobs)
 	if err != nil {
 		_ = tx.Rollback()

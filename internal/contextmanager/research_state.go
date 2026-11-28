@@ -41,6 +41,7 @@ type ResearchObservation struct {
 	Relation  string             `json:"relation"`
 	Source    FixedSourceV2      `json:"source"`
 	Execution *ResearchRecordRef `json:"execution,omitempty"`
+	Input     *FixedSourceV2     `json:"input,omitempty"`
 }
 
 type ResearchBudget struct {
@@ -95,7 +96,8 @@ type ResearchCitation struct {
 
 type researchObservationView struct {
 	ResearchObservation
-	Citation int `json:"current_citation"`
+	Citation      int `json:"current_citation"`
+	InputCitation int `json:"input_citation,omitempty"`
 }
 
 // RenderResearchState verifies the evidence binding against the actual selected
@@ -124,11 +126,18 @@ func RenderResearchState(project int64, state ResearchState, sources []ResearchC
 			(observation.Execution != nil && !validResearchRef(*observation.Execution)) {
 			return nil, fmt.Errorf("invalid research observation")
 		}
-		index, err := researchObservationCitation(observation, sources)
+		index, err := researchObservationCitation(observation.Source, observation.Execution, sources)
 		if err != nil {
 			return nil, err
 		}
-		observations = append(observations, researchObservationView{observation, index})
+		view := researchObservationView{ResearchObservation: observation, Citation: index}
+		if observation.Input != nil {
+			view.InputCitation, err = researchObservationCitation(*observation.Input, nil, sources)
+			if err != nil {
+				return nil, fmt.Errorf("recorded experiment input: %w", err)
+			}
+		}
+		observations = append(observations, view)
 	}
 	sha, err := ResearchStateSHA(state)
 	if err != nil {
@@ -147,20 +156,20 @@ func RenderResearchState(project int64, state ResearchState, sources []ResearchC
 	})
 }
 
-func researchObservationCitation(observation ResearchObservation, sources []ResearchCitation) (int, error) {
+func researchObservationCitation(ref FixedSourceV2, execution *ResearchRecordRef, sources []ResearchCitation) (int, error) {
 	match := 0
 	found := false
 	for _, selected := range sources {
 		src := selected.Source
-		if !reflect.DeepEqual(src.FixedSourceV2, observation.Source) {
+		if !reflect.DeepEqual(src.FixedSourceV2, ref) {
 			continue
 		}
 		if found {
 			return 0, fmt.Errorf("ambiguous research observation citation")
 		}
 		found = true
-		if observation.Execution != nil && src.Output != nil &&
-			(observation.Execution.Kind != "execution" || observation.Execution.ID != strconv.FormatInt(src.Output.ExecutionID, 10)) {
+		if execution != nil && src.Output != nil &&
+			(execution.Kind != "execution" || execution.ID != strconv.FormatInt(src.Output.ExecutionID, 10)) {
 			return 0, fmt.Errorf("research observation execution mismatch")
 		}
 		if src.Content != "" && src.Range != nil && !src.Optional && utf8.ValidString(src.Content) &&

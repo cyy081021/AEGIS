@@ -33,7 +33,7 @@ func TestResearchStateDeliversLatestScopeAndPinsCounterevidence(t *testing.T) {
 			{note("execution", "78", 1, "尚无回执。"), "unknown"},
 			{note("job", "91", 1, "待处理。"), "pending"},
 		},
-		Observations: []ResearchObservation{{ref("observation", "90", 2), "refutes", source.FixedSourceV2, &second}},
+		Observations: []ResearchObservation{{Record: ref("observation", "90", 2), Relation: "refutes", Source: source.FixedSourceV2, Execution: &second}},
 		Open:         []ResearchNote{note("goal", "42", 4, "仍缺环境 D。")},
 		Stop:         []ResearchNote{},
 	}

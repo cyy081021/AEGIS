@@ -163,8 +163,12 @@ func researchView(ctx context.Context, tx *sql.Tx, r run, fixed contextmanager.F
 		if pinned == nil {
 			return out, platform.ErrConflict
 		}
+		input, err := observedInputPin(ctx, tx, r.project, action)
+		if err != nil {
+			return out, err
+		}
 		out.Observations = append(out.Observations, contextmanager.ResearchObservation{
-			Record: researchRef("observation", obs.ObservationID, 1), Relation: "unclassified", Source: *pinned, Execution: &execution,
+			Record: researchRef("observation", obs.ObservationID, 1), Relation: "unclassified", Source: *pinned, Execution: &execution, Input: &input,
 		})
 	}
 	for _, prior := range r.Invocations[:past] {
@@ -182,4 +186,31 @@ func researchView(ctx context.Context, tx *sql.Tx, r run, fixed contextmanager.F
 		}
 	}
 	return out, nil
+}
+
+func observedInputPin(ctx context.Context, tx *sql.Tx, project int64, action Action) (contextmanager.FixedSourceV2, error) {
+	var artifactID, version, length int64
+	var digest string
+	var matches int
+	err := tx.QueryRowContext(ctx, `SELECT i.artifact_id,i.artifact_version,coalesce(b.byte_length,octet_length(v.content)),encode(v.sha256,'hex'),count(*) OVER ()
+		FROM execution_input_members i
+		JOIN artifact_versions v ON (v.project_id,v.artifact_id,v.version)=(i.project_id,i.artifact_id,i.artifact_version)
+		LEFT JOIN artifact_blob_versions b ON (b.project_id,b.artifact_id,b.version)=(v.project_id,v.artifact_id,v.version)
+		WHERE i.project_id=$1 AND i.execution_id=$2 AND i.role='test-input' ORDER BY i.ordinal LIMIT 1`,
+		project, action.ExecutionID).Scan(&artifactID, &version, &length, &digest, &matches)
+	if err != nil {
+		return contextmanager.FixedSourceV2{}, err
+	}
+	if matches != 1 {
+		return contextmanager.FixedSourceV2{}, platform.ErrConflict
+	}
+	for _, binding := range action.Inputs {
+		if binding.Role == "test-input" && binding.ID == artifactID && binding.Version == version && binding.SHA256 == digest {
+			if length < 1 || length > contextmanager.MaxItemBytes {
+				return contextmanager.FixedSourceV2{}, platform.Reason(platform.ErrInvalid, "export_input_exceeds_context_bound")
+			}
+			return sourcePin("artifact", artifactID, version, action.Control+"-input", length, digest), nil
+		}
+	}
+	return contextmanager.FixedSourceV2{}, platform.ErrConflict
 }

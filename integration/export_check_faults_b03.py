@@ -203,6 +203,36 @@ def test(tmp, dsn, sql, args):
             assert cancelled["state"] == "cancelled"
             assert cancelled["invocations"][0]["state"] == "unknown" and counts() == before
             cases["cancel"] = dict(view=cancelled, execution_delta=0)
+
+            mode = "regular"
+            before = counts()
+            audit_failure(sql, "export_check.pending_work")
+            check = start_plan(api, base, plan, "superseded-goal")
+            until(lambda: sql(f"""SELECT i.state FROM coreb_invocations i JOIN coreb_conversations c
+                  ON (c.project_id,c.id)=(i.project_id,i.conversation_id)
+                  WHERE c.request_key='@b03/{check}/round/1'""") == "succeeded")
+            goal_path = p + f"/graphs/exploration/nodes/{plan['goal_id']}"
+            prior_goal = must(api, "viewer", "GET", goal_path)
+            amendment = "修订目标：只评估当前构建和执行环境；不扩展到其他输入。"
+            updated_goal = must(api, "editor", "PUT", goal_path, {
+                "revision": prior_goal["version"], "label": amendment,
+                "artifact_id": prior_goal["artifact_id"], "artifact_version": prior_goal["artifact_version"],
+            })
+            restore_audit(sql)
+            stopped = terminal(check)
+            assert (stopped["state"], stopped["reason"]) == ("blocked", "authorization_or_goal_changed")
+            assert counts() == before
+            next_check = start_plan(api, base, plan, "revised-goal", goal_version=updated_goal["version"],
+                                    max_model_calls=1)
+            next_result = terminal(next_check)
+            assert next_result["state"] == "budget_exhausted" and counts() == before
+            first = must(api, "editor", "GET", f"{p}/invocations/{next_result['invocations'][0]['id']}")
+            state = json.loads(first["effective_messages"][-len(first["source_refs"])-2]["content"])
+            assert state["contract"] == "research-working-state@1" and state["goal"]["text"] == amendment
+            assert state["goal"]["record"]["revision"] == updated_goal["version"]
+            assert must(api, "viewer", "GET", goal_path+"?version=1") == prior_goal
+            cases["goal_revision"] = dict(previous=stopped, next=next_result, latest_goal=state["goal"], input_sha256=first["input_sha256"],
+                                          execution_delta=0, boundary="new authorised run pins current stored goal")
             return cases
         finally:
             release.set()
