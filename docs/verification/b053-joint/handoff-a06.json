@@ -1,0 +1,42 @@
+{
+  "contract_version": 1,
+  "joint_baseline_sha": "daa00f7cd1f104546b7282c658327b692d60a60a",
+  "verified_engineering_sha": "6b640eb189f3a4ec2c0350406860a11072ce59b5",
+  "context": {
+    "working_state": "research-working-state@1",
+    "presentation": "research-view-compact@1",
+    "experiment_evidence": "experiment-evidence@1"
+  },
+  "counter_profile": {
+    "prompt_profile_version": 3,
+    "result_contract": "counter-comparison@1",
+    "provider_protocol": "openai-chat-completions-json-object@1",
+    "model": "gpt-6.2-sol",
+    "reasoning_effort": "high",
+    "generation_tokens": 2048,
+    "cloud_input_bytes": 32768,
+    "capacity_sha256": "0689944828cdc9486884324dc5a9b84743c7933b84d97073949c3d07336ae96c",
+    "full_view_origin": "../b052-sol-2048/live-counter-known-observation-v3-2048.json",
+    "compact_normal_counter_2048_quality": "unmeasured"
+  },
+  "stderr": {
+    "kind": "historical_actual_local_execution_of_synthetic_fixture",
+    "receipt_file": "../b052-budget-contract/stderr-capture.json",
+    "fixture_runner": "../../../integration/stderr_fixture_b052.py",
+    "tool": "b-counter",
+    "adapter_version": "r1@1",
+    "program_sha256": "a61aa3e3217ca80a2a8ed91dbcdb2999e75d37841a7a161603d3683d2913c6",
+    "project_id": 1,
+    "execution_id": 1,
+    "artifact_id": 6,
+    "artifact_version": 1,
+    "role": "stderr",
+    "ordinal": 0,
+    "range": {"start": 0, "end": 52},
+    "sha256": "15db01a9242d5e8edaad537974432a100a57fae2c88ba9d4dce3c5c63b5ecd98",
+    "content_utf8": "B05.2 synthetic counter diagnostic: input processed\n",
+    "identifiers_are_scoped_to_the_original_disposable_database": true,
+    "offline_render_replay": "stderr-render-replay.json",
+    "joint_product_dispatch": "pending_explicit_local_control_confirmation"
+  }
+}

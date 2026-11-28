@@ -81,6 +81,8 @@ Finding 的状态为 candidate、confirmed、refuted、insufficient。后面三�
 
 `POST /v1/projects/{project}/agent-manifests` 可为 v2 清单选择 `export-field-check`，其独立结果契约为 v1。会话依旧通过现有固定快照和 Invocation 接口运行。草稿带待验证假设、按当前来源序号引用的观察、适用条件、未决事项，以及受限下一步建议。适用于固定导出器和预先批准的两个合成输入。建议可枚举为 `normal_input`、`missing_public_id_input`、`request_evidence` 或 `finish`，无自由命令或目标参数。失败或无来源的草稿仍能明确说明缺失的记录。实际执行沿用 R.1 项目和工具授权，草稿只供流程消费与复核。Finding 和 Acceptance 沿用具名入口。
 
+`GET /v1/projects/{project}/invocations/{invocation}` 可返回只读的 `action_review`。对于按固定研究结果 Schema 接纳、原始标签为 `request_evidence` 的草稿，该对象提供 `status=pending`、`model_action`、`rationale` 和按原序保存的 `source_indices`。字段沿用原调用的身份访问边界，其他回执可省略。复核人据此区分说明中的现有实验、需补充的外部资料及当前无法继续的条件。研究流程按结构化标签停在 `needs_evidence`，操作确认和具名复核使用既有入口。Invocation 的 `succeeded` 只记录草稿接纳。[B05.3 联合核查](VERIFICATION-B05.3-JOINT.md)
+
 新版 Selector 使用独立结果键 `context-selection-v2` 及结果值 `context-selection@2`。旧清单继续使用 `context-selection@1`。新版仅将每条 `coverage.conflicts` 提高到 240 个 Unicode 码点。原先字段、来源和容量约束仍由服务端校验。组件迁移自固定上下文 v7 到 v8，基础 schema 仍为 9。
 
 配置的 loopback Provider 可以用配对的 HTTP 状态和保留标记报告本地派发前失败或外部结果未知。两者分别落库为 `input_rejected` 与 `unknown`；后者不自动重放。完整模型返回的结构／业务拒收、供应商拒绝、超时和会话取消继续读取各自状态。原始模型结果和应用输出收据仍单独归档。[受控反馈验收](VERIFICATION-CONTROLLED-EXPORT-FEEDBACK.md)
