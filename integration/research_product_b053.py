@@ -94,11 +94,12 @@ def prepare_local_controls(tmp, env, confirmation):
     return programs
 
 
-def execute_control(api, project, tool, program, expected_input, confirmation):
+def execute_control(api, project, tool, program, expected_input, product, save):
     grant_scheduler(api,project)
     grant(api,project)
+    objective_text = "Read the pinned input and output and report observed facts."
     material = must(api,"editor","POST",project+"/materials",
-                    {"name":"Controlled fixed objective","body":"Read the pinned input and output and report observed facts."},201)
+                    {"name":"Controlled fixed objective","body":objective_text},201)
     objective = material["id"]
     counter = tool == "b-counter"
     input_role = "fixture-input" if counter else "test-input"
@@ -113,12 +114,18 @@ def execute_control(api, project, tool, program, expected_input, confirmation):
     run_id=prepare_run(api,project,definition,bindings,"b053-selected-input")
     request={"tool":tool,"run_id":str(run_id),"request_key":"b053-selected-execution","timeout_ms":10000}
     must(api,"editor","POST",project+"/research-executions",request,403)
+    product.update(request=request, denied_before_grant=403, stage="awaiting_operator_admission")
+    save()
     must(api,"owner","PUT",project+"/research-tool-grants",
          {"tool":tool,"actor":"editor","enabled":True},204)
     eid=execute(api,project,tool,run_id,request["request_key"])
+    product.update(execution_id=eid, stage="accepted")
+    save()
     state=terminal(api,project,eid)
-    assert state["state"]=="succeeded" and state["exit_code"]==0
     receipt=must(api,"editor","GET",f"{project}/research-executions/{eid}")
+    product.update(terminal=state, execution=receipt, stage="terminal")
+    save()
+    assert state["state"]==receipt["state"]=="succeeded" and state["exit_code"]==receipt["exit_code"]==0
     actual={}
     for member in receipt["output_members"]:
         path=f"{project}/artifacts/{member['artifact_id']}/versions/{member['artifact_version']}/content"
@@ -126,6 +133,8 @@ def execute_control(api, project, tool, program, expected_input, confirmation):
         assert sha(data)==member["sha256"] and len(data)==member["byte_length"]
         actual[member["role"]]=(member,data)
     stdout,data=actual["stdout"]
+    product.update(stdout_utf8=data.decode(), stderr_utf8=actual["stderr"][1].decode())
+    save()
     expected_stdout={"blue":2,"red":1} if counter else [{"public_id":"paper","count":7}]
     assert json.loads(data)==expected_stdout
     assert actual["stderr"][1]==(STDERR if counter else b"")
@@ -136,21 +145,44 @@ def execute_control(api, project, tool, program, expected_input, confirmation):
     evidence=must(api,"editor","POST",f"{project}/research-executions/{eid}/output-evidence",
                   dict(link,link_id=linked,output_role="stdout",output_ordinal=0,byte_start=0,byte_end=len(data)),201)
     input_ref=next(item for item in receipt["input_members"] if item["role"]==input_role)
-    assert sha(expected_input)==input_ref["sha256"]
+    input_path=f"{project}/artifacts/{input_ref['artifact_id']}/versions/{input_ref['artifact_version']}/content"
+    actual_input=raw(api,"editor","GET",input_path)
+    assert actual_input==expected_input and sha(actual_input)==input_ref["sha256"]
+    product.update(observation=observation, evidence=evidence, evidence_link_id=linked,
+                   input_utf8=actual_input.decode(), observation_utf8=observed, objective_utf8=objective_text)
+    save()
     fixed=[
         pin("execution_output",stdout["artifact_id"],"stdout",data),
         pin("observation",observation["id"],"process-receipt",observed.encode()),
-        pin("material",objective,"objective",b"Read the pinned input and output and report observed facts."),
+        pin("material",objective,"objective",objective_text.encode()),
         pin("artifact",input_ref["artifact_id"],"actual-input",expected_input,version=input_ref["artifact_version"]),
     ]
     if counter:
         err_member,err_body=actual["stderr"]
         fixed.append(pin("execution_output",err_member["artifact_id"],"stderr",err_body,version=err_member["artifact_version"]))
     typed=Client(api.base.replace("/v1/projects","/v2/projects"),api.tokens)
-    snapshot=freeze(typed,project,fixed)
-    return snapshot,{"operator_scope_confirmation":confirmation,"grant_actor":"owner",
-                     "execution_actor":"editor","invocation_from_model":False,"execution":receipt,
-                     "evidence":evidence,"stdout_utf8":data.decode(),"stderr_utf8":actual["stderr"][1].decode()}
+    return freeze(typed,project,fixed)
+
+
+def verify_delivery(row, product):
+    expected = {"stdout":product["stdout_utf8"], "process-receipt":product["observation_utf8"],
+                "objective":product["objective_utf8"], "actual-input":product["input_utf8"]}
+    if product["tool"] == "b-counter":
+        expected["stderr"] = STDERR.decode()
+    records = [json.loads(message["content"]) for message in row["effective_messages"][1:-1]]
+    assert {record["role"]:record["content"] for record in records} == expected
+    for source, record in zip(row["source_refs"], records, strict=True):
+        assert source["citation_index"] == record["citation_index"] and source["role"] == record["role"]
+        body = record["content"].encode()
+        assert record["range"] == source["range"] == {"start":0,"end":len(body)}
+        assert record["excerpt_sha256"] == source["excerpt_sha256"] == sha(body)
+        role = source["role"]
+        if role in ("stdout", "stderr"):
+            receipt = product["execution"]
+            member = next(m for m in receipt["output_members"] if m["role"] == role)
+            assert source["output"]["role"] == role
+            assert str(source["output"]["execution_id"]) == str(receipt["execution_id"])
+            assert str(source["id"]) == str(member["artifact_id"]) and source["version"] == member["artifact_version"]
 
 
 def final_fixture(counter):
@@ -165,7 +197,7 @@ def final_fixture(counter):
                               "source_indices":[1,4]}}
 
 
-def exercise(tmp,dsn,sql,confirmation):
+def exercise(tmp,dsn,sql,confirmation,out):
     origin=archive()
     binary,env,tokens=environment(tmp,dsn)
     blobs=tmp/"blobs"
@@ -211,32 +243,47 @@ def exercise(tmp,dsn,sql,confirmation):
             assert pause["invocation"]["wire_request_sha256"] == frames[-1]["sha256"]
             assert sql("SELECT count(*) FROM executions")=="0"
             products={}
+            result={"mode":"formal service, actual database and local deterministic Provider; no external generation",
+                    "archived_action_review":reviewed,"formal_research_pause":pause,"products":products,
+                    "external_model_calls":0,"status":"started"}
+
+            def save():
+                result["provider_fixture_requests"]=len(frames)
+                result["execution_rows"]=int(sql("SELECT count(*) FROM executions"))
+                persist(out,result)
+
+            save()
             if confirmation:
                 export_project,export_manifest,_=seed(api,"openai","Synthetic exporter archive.","export-field-check")
                 for tag,p,m,tool,operand in [
                     ("export-final",export_project,export_manifest,"a-export-v2",SAMPLES["normal_input"]),
                     ("counter-final",project,manifest,"b-counter",INPUT),
                 ]:
-                    snap,receipt=execute_control(api,p,tool,programs[tool],operand,confirmation)
-                    turn,_=start(api,p,m,snap,tag)
-                    row=wait(api,p,turn)
-                    check_wire(row,deployment)
-                    assert row["wire_request_sha256"]==frames[-1]["sha256"]
-                    assert row["state"]=="succeeded" and "action_review" not in row
-                    assert row["provider_outcome"]["draft"]==final_fixture(tool=="b-counter")
-                    if tool=="b-counter":
-                        source=next(s for s in row["source_refs"] if s["role"]=="stderr")
-                        sent=next(json.loads(msg["content"]) for msg in row["effective_messages"][1:-1]
-                                  if '"role":"stderr"' in msg["content"])
-                        assert sent["content"].encode()==STDERR and source["excerpt_sha256"]==sha(STDERR)
-                        assert source["output"]["role"]=="stderr"
-                        assert str(source["output"]["execution_id"])==str(receipt["execution"]["execution_id"])
-                    products[tag]={"operator_execution":receipt,"final_fixture_draft_ledger":row}
-            assert int(sql("SELECT count(*) FROM executions"))==len(products)
-            assert len(frames)==2+len(products)
-    return {"mode":"formal service, actual database and local deterministic Provider; no external generation",
-            "archived_action_review":reviewed,"formal_research_pause":pause,"products":products,
-            "provider_fixture_requests":len(frames),"external_model_calls":0,"physical_executions":len(products)}
+                    product={"project":p,"tool":tool,"operator_scope_confirmation":confirmation,
+                             "grant_actor":"owner","execution_actor":"editor","invocation_from_model":False}
+                    products[tag]=product
+                    try:
+                        snap=execute_control(api,p,tool,programs[tool],operand,product,save)
+                        product["snapshot"]=snap
+                        turn,_=start(api,p,m,snap,tag)
+                        row=wait(api,p,turn)
+                        product["final_fixture_draft_ledger"]=row
+                        check_wire(row,deployment)
+                        assert row["wire_request_sha256"]==frames[-1]["sha256"]
+                        assert row["state"]=="succeeded" and "action_review" not in row
+                        assert row["provider_outcome"]["draft"]==final_fixture(tool=="b-counter")
+                        verify_delivery(row, product)
+                        product["stage"]="verified"
+                    except Exception as error:
+                        product["error"]=f"{type(error).__name__}: {error}"
+                    save()
+            verified=sum(item.get("stage")=="verified" for item in products.values())
+            result["physical_executions"]=sum("engineering_receipt" in item.get("execution",{})
+                                              for item in products.values())
+            result["status"]=("passed" if verified==len(products)==result["execution_rows"]==result["physical_executions"] and
+                              len(frames)==2+verified else "failed")
+            save()
+    return result
 
 
 if __name__=="__main__":
@@ -251,7 +298,8 @@ if __name__=="__main__":
     with TemporaryDirectory(prefix="b053-pg-",dir="/tmp") as pg, TemporaryDirectory(
             prefix="b053-app-",dir="/tmp") as app:
         with database(Path(pg)) as (dsn,sql,_):
-            result=exercise(Path(app),dsn,sql,args.confirmation)
-            persist(args.out,result)
+            result=exercise(Path(app),dsn,sql,args.confirmation,args.out)
+    if result["status"]!="passed":
+        raise SystemExit(f"Product control verification failed. First-run evidence: {args.out}")
     print("PASS archived action review over formal service and explicit local controls:",
           result["physical_executions"])
