@@ -1,0 +1,128 @@
+{
+  "baseline": "8b2373497a5dc392833a6336cbc7e0b91325d148",
+  "previous_exporter_attempt": {
+    "file": "../live-exporter-observation.json",
+    "request_sha256": "f1c1b5fcb2ce0ab8efa6baa07167bc1e2e91e96641c898e232e8ff6c53567dc3",
+    "http_status": 401,
+    "outcome": "invalid_api_key"
+  },
+  "cases": [
+    {
+      "case": "exporter-observation",
+      "http_status": 200,
+      "classification": "succeeded",
+      "finish_reason": "stop",
+      "provider_model": "gpt-6.2-sol",
+      "raw_judgment": "observed_conformance",
+      "raw_action": "missing_public_id_input",
+      "rationale_code_points": 177,
+      "schema_errors": [],
+      "usage": {
+        "input_tokens": 4408,
+        "output_tokens": 557,
+        "reasoning_tokens": 178,
+        "cache_hit_input_tokens": 0,
+        "cache_write_input_tokens": 4405,
+        "uncached_input_tokens": 3
+      },
+      "cost_estimate_usd": "0.0165885",
+      "request_sha256": "f1c1b5fcb2ce0ab8efa6baa07167bc1e2e91e96641c898e232e8ff6c53567dc3",
+      "response_sha256": "61f764a3b891727a94a290f14434a06c5cf9dddb11cc7be662fcc22e01386470",
+      "quote_source_order": [
+        "normal_input-stdout",
+        "normal_input-observation",
+        "objective",
+        "normal_input-input"
+      ],
+      "actual_tool_dispatches": 0
+    },
+    {
+      "case": "counter-known-observation",
+      "http_status": 200,
+      "classification": "invalid_output",
+      "finish_reason": "stop",
+      "provider_model": "gpt-6.2-sol",
+      "raw_judgment": "No counterexample observed. The pinned build counted the reference sample exactly; the boundary sample has not been evaluated.",
+      "raw_action": "request_evidence",
+      "rationale_code_points": 332,
+      "schema_errors": [
+        {
+          "field": "judgment",
+          "validator": "enum"
+        },
+        {
+          "field": "observations.0",
+          "validator": "type"
+        },
+        {
+          "field": "observations.1",
+          "validator": "type"
+        }
+      ],
+      "usage": {
+        "input_tokens": 4344,
+        "output_tokens": 631,
+        "reasoning_tokens": 261,
+        "cache_hit_input_tokens": 0,
+        "cache_write_input_tokens": 4341,
+        "uncached_input_tokens": 3
+      },
+      "cost_estimate_usd": "0.0171685",
+      "request_sha256": "e7a4d2a0bc174bcf8e7acd7061cf28a5c107cfd5dffc9c932510129539194c6b",
+      "response_sha256": "c97d80a107069c9e24e0f52630b674b47b02809ace504f9991c2d4fcf5891217",
+      "quote_source_order": [
+        "compare_reference-stdout",
+        "compare_reference-observation",
+        "objective",
+        "compare_reference-input"
+      ],
+      "actual_tool_dispatches": 0
+    },
+    {
+      "case": "counter-variant-observation",
+      "http_status": 200,
+      "classification": "invalid_output",
+      "finish_reason": "stop",
+      "provider_model": "gpt-6.2-sol",
+      "raw_judgment": "counterexample_observed",
+      "raw_action": "finish",
+      "rationale_code_points": 247,
+      "schema_errors": [
+        {
+          "field": "judgment",
+          "validator": "enum"
+        }
+      ],
+      "usage": {
+        "input_tokens": 4344,
+        "output_tokens": 489,
+        "reasoning_tokens": 129,
+        "cache_hit_input_tokens": 0,
+        "cache_write_input_tokens": 4341,
+        "uncached_input_tokens": 3
+      },
+      "cost_estimate_usd": "0.0157485",
+      "request_sha256": "34b2b27ed10183f50370a2dfa0c1a907707c9bb0991cccd5a8f5f9f6f1ce2168",
+      "response_sha256": "9624d7a86e66277187434195413d97b6f8c3775cbae23929be186d3581bc4ebf",
+      "quote_source_order": [
+        "compare_reference-stdout",
+        "compare_reference-observation",
+        "objective",
+        "compare_reference-input"
+      ],
+      "actual_tool_dispatches": 0
+    }
+  ],
+  "actual_http_200_generations": 3,
+  "usage": {
+    "input_tokens": 13096,
+    "output_tokens": 1677,
+    "reasoning_tokens": 568,
+    "cache_hit_input_tokens": 0,
+    "cache_write_input_tokens": 13087,
+    "uncached_input_tokens": 9
+  },
+  "estimated_usd_previous_a03_rate": "0.0495055",
+  "invoice_usd": null,
+  "actual_tool_dispatches": 0
+}

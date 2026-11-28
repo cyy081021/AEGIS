@@ -1,0 +1,4 @@
+exporter-observation succeeded [] {'input_tokens': 4408, 'output_tokens': 557, 'reasoning_tokens': 178, 'cache_hit_input_tokens': 0, 'cache_write_input_tokens': 4405, 'uncached_input_tokens': 3}
+counter-known-observation invalid_output [{'field': 'judgment', 'validator': 'enum'}, {'field': 'observations.0', 'validator': 'type'}, {'field': 'observations.1', 'validator': 'type'}] {'input_tokens': 4344, 'output_tokens': 631, 'reasoning_tokens': 261, 'cache_hit_input_tokens': 0, 'cache_write_input_tokens': 4341, 'uncached_input_tokens': 3}
+counter-variant-observation invalid_output [{'field': 'judgment', 'validator': 'enum'}] {'input_tokens': 4344, 'output_tokens': 489, 'reasoning_tokens': 129, 'cache_hit_input_tokens': 0, 'cache_write_input_tokens': 4341, 'uncached_input_tokens': 3}
+PASS frozen requests, raw receipts, schema rejection paths and usage 0.0495055
