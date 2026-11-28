@@ -48,6 +48,41 @@ def setup_reference(api, tmp, body):
     return project, artifact, release["id"], statement
 
 
+def old_digest_fixture(typed, sql, path, project, snap, relation):
+    """A hypothetical future metadata row in this disposable database only."""
+    project_id = int(project[1:])
+    snap_id = int(snap["id"])
+    generation = int(sql(f"SELECT generation FROM fixed_context_snapshots WHERE id={snap_id}"))
+    original = snap["fixed_sources"]
+    envelope = dict(Format="fixed-source@2", Project=project_id, Generation=generation,
+                    Actor="editor", Search=0, Sources=original)
+
+    def canonical(value):
+        return json.dumps(value, ensure_ascii=False, separators=(",", ":"))
+
+    assert hashlib.sha256(canonical(envelope).encode()).hexdigest() == snap["digest"]
+    marked = [dict(original[0], signed_reference=relation)]
+    digest = hashlib.sha256(canonical(dict(envelope, Sources=marked)).encode()).hexdigest()
+    encoded = canonical(marked).replace("'", "''")
+    marked_id = int(sql(f"""WITH stamp AS (
+      INSERT INTO fixed_context_snapshots(project_id,actor,generation,search_id,digest,sources,contract_version)
+      SELECT project_id,actor,generation,search_id,'{digest}','{encoded}'::jsonb,contract_version
+      FROM fixed_context_snapshots WHERE id={snap_id} RETURNING id,project_id
+    ), bound AS (
+      INSERT INTO fixed_context_source_members(project_id,snapshot_id,ordinal,artifact_id,artifact_version)
+      SELECT stamp.project_id,stamp.id,m.ordinal,m.artifact_id,m.artifact_version
+      FROM stamp JOIN fixed_context_source_members m ON m.project_id=stamp.project_id AND m.snapshot_id={snap_id}
+      RETURNING snapshot_id
+    ) SELECT snapshot_id FROM bound"""))
+    status, rejected = typed.request("editor", "GET", path+f"/{marked_id}")
+    assert status == 409 and "fixed_sources" not in rejected
+    known = must(typed, "editor", "GET", path+f"/{snap_id}")
+    assert known["digest"] == snap["digest"] and known["fixed_sources"] == original
+    return dict(fixture_kind="hypothetical_stored_source_metadata", default_origin_digest=snap["digest"],
+                marked_source_digest=digest, old_read_status=status, old_error=rejected,
+                ordinary_digest_preserved=True)
+
+
 def baseline_gap(out, api, sql, tmp, body):
     p, aid, rid, signed_statement = setup_reference(api, tmp, body)
     pinned = pin("artifact", aid, "reference", body)
@@ -57,12 +92,14 @@ def baseline_gap(out, api, sql, tmp, body):
     trusted = must(api, "viewer", "GET", release_path)
     assert trusted["available_for_use"] and base64.b64decode(trusted["content_base64"]) == body
     before = sql("SELECT count(*) FROM fixed_context_snapshots")
-    proposed = dict(contract_version=2, sources=[dict(pinned, signed_reference={
+    relation = {
         "contract_version":1, "release_id":str(rid), "version":signed_statement["version"], "revision":1,
-    })])
+    }
+    proposed = dict(contract_version=2, sources=[dict(pinned, signed_reference=relation)])
     status, result = typed.request("editor", "POST", path, proposed)
     assert status == 400 and sql("SELECT count(*) FROM fixed_context_snapshots") == before
     unsigned = must(typed, "editor", "POST", path, dict(contract_version=2, sources=[pinned]), 201)
+    old_reader = old_digest_fixture(typed, sql, path, p, unsigned, relation)
     must(api, "owner", "POST", release_path+"/withdraw",
          {"revision":1,"reason":"Exercise independent signed and ordinary document paths."}, 204)
     denied = must(api, "viewer", "GET", release_path, expected=409)
@@ -74,7 +111,7 @@ def baseline_gap(out, api, sql, tmp, body):
     save(out, "gap", dict(schema=12, before_withdrawal=trusted, client_proposed=proposed, actual_status=status,
                           actual_error=result, snapshots_added_by_rejected_request=0,
                           withdrawal_error=denied, historic_release=historic, ordinary_snapshot=ordinary,
-                          model_dispatches=0))
+                          old_reader=old_reader, model_dispatches=0))
     print("PASS baseline rejects release-binding field; historical signed review and ordinary content retain independent access")
 
 
@@ -84,7 +121,8 @@ def plain_controls(out, api, tmp, protocol, body, calls):
     cfg.update(provider="local", model=ALIAS, budget=64000, goal="Answer the ordinary inventory question using current reference data.")
     must(api, "owner", "POST", p+"/agent-configs", dict(profile="b12-reference", config=cfg), 201)
     m = must(api, "owner", "POST", p+"/agent-manifests", dict(request_key="b12-reference-manifest", profile="b12-reference",
-             version=1, contract_version=2, result_profile="document-review", prompt_profile_version=1), 201)
+             version=1, contract_version=2, result_profile="document-review"), 201)
+    assert m["contracts"]["profile_ref"]["version"] == protocol["profile"]["profile_version"]
     for key in ("model.invoke@1", m["effective"]["capability"]):
         must(api, "owner", "PUT", p+"/agent-capability-grants", dict(actor="editor", key=key, enabled=True), 204)
     save(out, "manifest", m)

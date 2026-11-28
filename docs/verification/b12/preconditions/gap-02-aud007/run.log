@@ -1,0 +1,29 @@
+ERROR:  incomplete fixed source membership
+CONTEXT:  PL/pgSQL function aegis_check_fixed_member_count() line 5 at RAISE
+Last PostgreSQL error: 2026-11-29 05:02:10.793 CST [943] ERROR:  incomplete fixed source membership
+Traceback (most recent call last):
+  File "/mnt/c/Users/11279/Documents/Codex/2026-11-25/referenced-chatgpt-conversation-this-is-an/outputs/AEGIS-B12-Signed-Reference/integration/b12_reference_baseline.py", line 191, in <module>
+    main()
+    ~~~~^^
+  File "/mnt/c/Users/11279/Documents/Codex/2026-11-25/referenced-chatgpt-conversation-this-is-an/outputs/AEGIS-B12-Signed-Reference/integration/b12_reference_baseline.py", line 174, in main
+    baseline_gap(args.out, Client(base, tokens), sql, tmp, body)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/c/Users/11279/Documents/Codex/2026-11-25/referenced-chatgpt-conversation-this-is-an/outputs/AEGIS-B12-Signed-Reference/integration/b12_reference_baseline.py", line 95, in baseline_gap
+    old_reader = old_digest_fixture(typed, sql, path, p, unsigned, relation)
+  File "/mnt/c/Users/11279/Documents/Codex/2026-11-25/referenced-chatgpt-conversation-this-is-an/outputs/AEGIS-B12-Signed-Reference/integration/b12_reference_baseline.py", line 67, in old_digest_fixture
+    marked_id = int(sql(f"""INSERT INTO fixed_context_snapshots(project_id,actor,generation,search_id,digest,sources,contract_version)
+                    ~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        SELECT project_id,actor,generation,search_id,'{digest}','{encoded}'::jsonb,contract_version
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        FROM fixed_context_snapshots WHERE id={snap_id} RETURNING id""").splitlines()[0])
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/c/Users/11279/Documents/Codex/2026-11-25/referenced-chatgpt-conversation-this-is-an/outputs/AEGIS-B12-Signed-Reference/integration/acceptance.py", line 47, in sql
+    return run([pg / "psql", "-XAt", "-v", "ON_ERROR_STOP=1", "-c", statement], env=env).stdout.strip()
+           ~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/c/Users/11279/Documents/Codex/2026-11-25/referenced-chatgpt-conversation-this-is-an/outputs/AEGIS-B12-Signed-Reference/integration/acceptance.py", line 23, in run
+    return subprocess.run(args, check=True, text=True, capture_output=True, **opts)
+           ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/subprocess.py", line 578, in run
+    raise CalledProcessError(retcode, process.args,
+                             output=stdout, stderr=stderr)
+subprocess.CalledProcessError: Command '[PosixPath('/usr/lib/postgresql/18/bin/psql'), '-XAt', '-v', 'ON_ERROR_STOP=1', '-c', 'INSERT INTO fixed_context_snapshots(project_id,actor,generation,search_id,digest,sources,contract_version)\n        SELECT project_id,actor,generation,search_id,\'234c5e0dc39ffdda0c330b0e39acf99242eabf6d417146a4152eb89313cbd423\',\'[{"kind":"artifact","id":"2","version":1,"origin":"explicit","role":"reference","representation":"original_excerpt","original_sha256":"b709d8f2cb3c6fdd39ab22ca0bd37b0c23268a2dd528e89ebed0af988ce3d118","range":{"start":0,"end":259},"excerpt_sha256":"b709d8f2cb3c6fdd39ab22ca0bd37b0c23268a2dd528e89ebed0af988ce3d118","name":"quartz-reference","original_byte_length":259,"content":"---\\nname: quartz-inventory-reference\\n---\\n# Quartz inventory reference\\n\\nEdition 1 is the current reference for the Quartz storeroom.\\nThe review threshold for the Quartz storeroom is exactly 48 crates.\\nThis reference does not specify a record retention window.\\n","signed_reference":{"contract_version":1,"release_id":"1","version":"1.0.0","revision":1}}]\'::jsonb,contract_version\n        FROM fixed_context_snapshots WHERE id=1 RETURNING id']' returned non-zero exit status 1.

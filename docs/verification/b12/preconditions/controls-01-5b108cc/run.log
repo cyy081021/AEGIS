@@ -1,0 +1,13 @@
+Traceback (most recent call last):
+  File "/mnt/c/Users/11279/Documents/Codex/2026-11-25/referenced-chatgpt-conversation-this-is-an/outputs/AEGIS-B12-Signed-Reference/integration/b12_reference_baseline.py", line 160, in <module>
+    main()
+    ~~~~^^
+  File "/mnt/c/Users/11279/Documents/Codex/2026-11-25/referenced-chatgpt-conversation-this-is-an/outputs/AEGIS-B12-Signed-Reference/integration/b12_reference_baseline.py", line 154, in main
+    plain_controls(args.out, Client(base, tokens), tmp, protocol, body, calls)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/c/Users/11279/Documents/Codex/2026-11-25/referenced-chatgpt-conversation-this-is-an/outputs/AEGIS-B12-Signed-Reference/integration/b12_reference_baseline.py", line 86, in plain_controls
+    m = must(api, "owner", "POST", p+"/agent-manifests", dict(request_key="b12-reference-manifest", profile="b12-reference",
+             version=1, contract_version=2, result_profile="document-review", prompt_profile_version=1), 201)
+  File "/mnt/c/Users/11279/Documents/Codex/2026-11-25/referenced-chatgpt-conversation-this-is-an/outputs/AEGIS-B12-Signed-Reference/integration/http_fixture.py", line 31, in must
+    raise RuntimeError(f"{method} {path}: got HTTP {status}, expected {expected}: {body}")
+RuntimeError: POST /1/agent-manifests: got HTTP 400, expected 201: {'error': 'Bad Request', 'code': 'invalid_request', 'reason': 'unsupported_prompt_profile_version'}

@@ -1,0 +1,127 @@
+{
+  "schema": 12,
+  "before_withdrawal": {
+    "available_for_use": true,
+    "content_base64": "LS0tCm5hbWU6IHF1YXJ0ei1pbnZlbnRvcnktcmVmZXJlbmNlCi0tLQojIFF1YXJ0eiBpbnZlbnRvcnkgcmVmZXJlbmNlCgpFZGl0aW9uIDEgaXMgdGhlIGN1cnJlbnQgcmVmZXJlbmNlIGZvciB0aGUgUXVhcnR6IHN0b3Jlcm9vbS4KVGhlIHJldmlldyB0aHJlc2hvbGQgZm9yIHRoZSBRdWFydHogc3RvcmVyb29tIGlzIGV4YWN0bHkgNDggY3JhdGVzLgpUaGlzIHJlZmVyZW5jZSBkb2VzIG5vdCBzcGVjaWZ5IGEgcmVjb3JkIHJldGVudGlvbiB3aW5kb3cuCg==",
+    "contract_version": 1,
+    "historical": false,
+    "key_state": "active",
+    "public_key_base64": "I7D6HZ2/GttS/PW21hS4sd74UpJg44siREeeDf3tkkw=",
+    "release": {
+      "id": 1,
+      "project_id": 1,
+      "logical_id": "quartz-reference",
+      "version": "1.0.0",
+      "media_type": "text/markdown",
+      "artifact_id": 2,
+      "artifact_version": 1,
+      "sha256": "b709d8f2cb3c6fdd39ab22ca0bd37b0c23268a2dd528e89ebed0af988ce3d118",
+      "byte_length": 259,
+      "key_id": "quartz-reference",
+      "state": "active",
+      "imported_by": "owner",
+      "imported_at": "2026-11-29T05:03:26.531717+08:00",
+      "revision": 1
+    },
+    "signature_base64": "Cz9aBhex6YFFfI5ydvgXxGO9S/D2PzC6NlmS1ChtVZuYaWaiLaKD6wIezAKshevkQ/N3XUVn49XyUddA0kbQDQ==",
+    "verification": "signature_verified"
+  },
+  "client_proposed": {
+    "contract_version": 2,
+    "sources": [
+      {
+        "kind": "artifact",
+        "id": "2",
+        "version": 1,
+        "role": "reference",
+        "origin": "explicit",
+        "representation": "original_excerpt",
+        "original_sha256": "b709d8f2cb3c6fdd39ab22ca0bd37b0c23268a2dd528e89ebed0af988ce3d118",
+        "range": {
+          "start": 0,
+          "end": 259
+        },
+        "excerpt_sha256": "b709d8f2cb3c6fdd39ab22ca0bd37b0c23268a2dd528e89ebed0af988ce3d118",
+        "signed_reference": {
+          "contract_version": 1,
+          "release_id": "1",
+          "version": "1.0.0",
+          "revision": 1
+        }
+      }
+    ]
+  },
+  "actual_status": 400,
+  "actual_error": {
+    "error": "Bad Request",
+    "code": "invalid_request"
+  },
+  "snapshots_added_by_rejected_request": 0,
+  "withdrawal_error": {
+    "error": "Conflict",
+    "code": "conflict",
+    "reason": "skill_release_unavailable"
+  },
+  "historic_release": {
+    "available_for_use": false,
+    "content_base64": "LS0tCm5hbWU6IHF1YXJ0ei1pbnZlbnRvcnktcmVmZXJlbmNlCi0tLQojIFF1YXJ0eiBpbnZlbnRvcnkgcmVmZXJlbmNlCgpFZGl0aW9uIDEgaXMgdGhlIGN1cnJlbnQgcmVmZXJlbmNlIGZvciB0aGUgUXVhcnR6IHN0b3Jlcm9vbS4KVGhlIHJldmlldyB0aHJlc2hvbGQgZm9yIHRoZSBRdWFydHogc3RvcmVyb29tIGlzIGV4YWN0bHkgNDggY3JhdGVzLgpUaGlzIHJlZmVyZW5jZSBkb2VzIG5vdCBzcGVjaWZ5IGEgcmVjb3JkIHJldGVudGlvbiB3aW5kb3cuCg==",
+    "contract_version": 1,
+    "historical": true,
+    "key_state": "active",
+    "public_key_base64": "I7D6HZ2/GttS/PW21hS4sd74UpJg44siREeeDf3tkkw=",
+    "release": {
+      "id": 1,
+      "project_id": 1,
+      "logical_id": "quartz-reference",
+      "version": "1.0.0",
+      "media_type": "text/markdown",
+      "artifact_id": 2,
+      "artifact_version": 1,
+      "sha256": "b709d8f2cb3c6fdd39ab22ca0bd37b0c23268a2dd528e89ebed0af988ce3d118",
+      "byte_length": 259,
+      "key_id": "quartz-reference",
+      "state": "withdrawn",
+      "imported_by": "owner",
+      "imported_at": "2026-11-29T05:03:26.531717+08:00",
+      "revision": 2
+    },
+    "signature_base64": "Cz9aBhex6YFFfI5ydvgXxGO9S/D2PzC6NlmS1ChtVZuYaWaiLaKD6wIezAKshevkQ/N3XUVn49XyUddA0kbQDQ==",
+    "verification": "signature_verified"
+  },
+  "ordinary_snapshot": {
+    "contract_version": 2,
+    "fixed_sources": [
+      {
+        "kind": "artifact",
+        "id": "2",
+        "version": 1,
+        "origin": "explicit",
+        "role": "reference",
+        "representation": "original_excerpt",
+        "original_sha256": "b709d8f2cb3c6fdd39ab22ca0bd37b0c23268a2dd528e89ebed0af988ce3d118",
+        "range": {
+          "start": 0,
+          "end": 259
+        },
+        "excerpt_sha256": "b709d8f2cb3c6fdd39ab22ca0bd37b0c23268a2dd528e89ebed0af988ce3d118",
+        "name": "quartz-reference",
+        "original_byte_length": 259,
+        "content": "---\nname: quartz-inventory-reference\n---\n# Quartz inventory reference\n\nEdition 1 is the current reference for the Quartz storeroom.\nThe review threshold for the Quartz storeroom is exactly 48 crates.\nThis reference does not specify a record retention window.\n"
+      }
+    ],
+    "id": 1,
+    "digest": "4b12feaa62f80c80eec7cec64af4b53affa6a8f2fd125dfd955ba39ab8d0327d"
+  },
+  "old_reader": {
+    "fixture_kind": "hypothetical_stored_source_metadata",
+    "default_origin_digest": "4b12feaa62f80c80eec7cec64af4b53affa6a8f2fd125dfd955ba39ab8d0327d",
+    "marked_source_digest": "234c5e0dc39ffdda0c330b0e39acf99242eabf6d417146a4152eb89313cbd423",
+    "old_read_status": 409,
+    "old_error": {
+      "error": "Conflict",
+      "code": "conflict"
+    },
+    "ordinary_digest_preserved": true
+  },
+  "model_dispatches": 0
+}

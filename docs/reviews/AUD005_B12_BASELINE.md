@@ -14,6 +14,8 @@ B11 与 Track-C02.1 限定阶段收口。原验收与历史失败文件保持当
 
 Track-C02.1 早期事务夹具试运行曾修正 Invocation 序列起点和观察的阻塞语句。早期输出使用与复跑相同的文件名，后续记录覆盖了部分早期原件。当前 Git 中的 `transaction-orders.json` 与 `lifecycle-01.json` 为执行侧最终封存记录。B11 的两轮浏览器修正前失败日志仍分别留在 B11 证据目录。
 
-执行侧复算 B11 共 23 份及 Track-C02.1 共 20 份摘要。该结果只说明当前归档与其清单一致。历史试运行能否恢复依留存副本决定。新的试运行使用唯一目录并单独保存调用、失败、拒绝、取消及修订后的结果。不可取得的原件不以重新运行替代。
+B 线和 Track-C 各自复算 B11 共 23 份及 Track-C02.1 共 20 份摘要。该结果仅属于两条执行线的核验。Track-C03 已核对共享归档与残留目录，早期覆盖的事务试跑原件未找到。现有通过记录无法重建原始失败，登记为不可取得。已分别留存的 `atomic.json`、`atomic-02.json` 及 `fixed-01` 等不计入遗失范围。最终事务证据对应 `05cb3c0` 的 Go 工程，并以 Track-C02.1 验收 `eda2627` 入共同树 `ca63e4a`。B11 联合工程与最终归档 `d7c7727` 的生产树一致。
 
-[B11 清单](../verification/b11/SHA256SUMS) · [Track-C02.1 清单](../verification/track-c021/SHA256SUMS)
+新的试运行使用唯一目录并单独保存调用、失败、拒绝、取消及修订后的结果。不可取得的原件不以重新运行替代。
+
+[Track-C 核定原文](../core/AUD005_E01_TRACK_C021_EVIDENCE.md)源自 Track-C03 的 `09403e7af6cbfe7ea57be510df9fe5b48424ca29`，本线以受控拾取归档。[B11 清单](../verification/b11/SHA256SUMS) · [Track-C02.1 清单](../verification/track-c021/SHA256SUMS)
