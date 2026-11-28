@@ -1,0 +1,220 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "AEGIS B03 export check state v1",
+  "type": "object",
+  "required": [
+    "contract_version",
+    "id",
+    "project_id",
+    "revision",
+    "state",
+    "deadline",
+    "plan",
+    "goal_label",
+    "current_snapshot_id",
+    "actions",
+    "invocations",
+    "skill_sha256"
+  ],
+  "properties": {
+    "contract_version": {
+      "const": 1
+    },
+    "id": {
+      "$ref": "#/$defs/id"
+    },
+    "project_id": {
+      "$ref": "#/$defs/id"
+    },
+    "revision": {
+      "$ref": "#/$defs/id"
+    },
+    "state": {
+      "enum": [
+        "pending_model",
+        "awaiting_model",
+        "pending_work",
+        "awaiting_work",
+        "awaiting_workflow",
+        "awaiting_execution",
+        "cancelling",
+        "finished",
+        "needs_evidence",
+        "blocked",
+        "unknown",
+        "budget_exhausted",
+        "cancelled"
+      ]
+    },
+    "deadline": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "goal_label": {
+      "type": "string",
+      "minLength": 1
+    },
+    "current_snapshot_id": {
+      "$ref": "#/$defs/id"
+    },
+    "conversation_id": {
+      "$ref": "#/$defs/id"
+    },
+    "skill_sha256": {
+      "$ref": "#/$defs/digest"
+    },
+    "reason": {
+      "type": "string"
+    },
+    "plan": {
+      "type": "object",
+      "required": [
+        "request_key",
+        "purpose",
+        "goal_id",
+        "goal_version",
+        "manifest_id",
+        "manifest_version",
+        "definition_id",
+        "definition_version",
+        "initial_snapshot_id",
+        "tool",
+        "program",
+        "protocol",
+        "normal_input",
+        "missing_input",
+        "max_model_calls",
+        "max_executions",
+        "wall_seconds"
+      ],
+      "properties": {
+        "goal_id": {
+          "$ref": "#/$defs/id"
+        },
+        "goal_version": {
+          "$ref": "#/$defs/id"
+        },
+        "tool": {
+          "enum": [
+            "a-export-v1",
+            "a-export-v2"
+          ]
+        },
+        "max_model_calls": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 4
+        },
+        "max_executions": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2
+        },
+        "wall_seconds": {
+          "type": "integer",
+          "minimum": 20,
+          "maximum": 300
+        }
+      }
+    },
+    "actions": {
+      "type": "array",
+      "maxItems": 2,
+      "items": {
+        "type": "object",
+        "required": [
+          "ordinal",
+          "invocation_id",
+          "admitted_at_revision",
+          "capability",
+          "capability_version",
+          "operation",
+          "inputs",
+          "state"
+        ],
+        "properties": {
+          "ordinal": {
+            "$ref": "#/$defs/id"
+          },
+          "invocation_id": {
+            "$ref": "#/$defs/id"
+          },
+          "admitted_at_revision": {
+            "$ref": "#/$defs/id"
+          },
+          "capability_version": {
+            "const": "r1@1"
+          },
+          "operation": {
+            "const": "run_fixed_export_check"
+          },
+          "work_unit_id": {
+            "$ref": "#/$defs/id"
+          },
+          "workflow_run_id": {
+            "$ref": "#/$defs/id"
+          },
+          "execution_id": {
+            "$ref": "#/$defs/id"
+          },
+          "observation": {
+            "type": "object",
+            "required": [
+              "observation_id",
+              "output_evidence_id",
+              "artifact_id",
+              "artifact_version",
+              "byte_length",
+              "sha256"
+            ],
+            "properties": {
+              "sha256": {
+                "$ref": "#/$defs/digest"
+              }
+            }
+          }
+        }
+      }
+    },
+    "invocations": {
+      "type": "array",
+      "maxItems": 4,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "snapshot_id",
+          "state"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/$defs/id"
+          },
+          "snapshot_id": {
+            "$ref": "#/$defs/id"
+          },
+          "state": {
+            "type": "string",
+            "minLength": 1
+          },
+          "request_sha256": {
+            "$ref": "#/$defs/digest"
+          },
+          "provider_receipt": {
+            "type": "object"
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "id": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  }
+}

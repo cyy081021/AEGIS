@@ -36,6 +36,30 @@ type exportCheckDraft struct {
 	Recommendation json.RawMessage   `json:"recommendation"`
 }
 
+// ExportDecision extracts the already scoped recommendation from a version-one
+// draft. Binding it to a concrete operation is the application's responsibility.
+type ExportDecision struct {
+	Judgment   string
+	Hypothesis string
+	Action     string
+	Rationale  string
+	References []int
+	Conditions []string
+	Unresolved []string
+}
+
+func DecodeExportDecision(raw json.RawMessage, count int) (ExportDecision, bool) {
+	if !validExportFieldCheck(raw, count) {
+		return ExportDecision{}, false
+	}
+	var draft exportCheckDraft
+	var next exportCheckRecommendation
+	if json.Unmarshal(raw, &draft) != nil || json.Unmarshal(draft.Recommendation, &next) != nil {
+		return ExportDecision{}, false
+	}
+	return ExportDecision{draft.Judgment, draft.Hypothesis, next.Action, next.Rationale, next.Refs, draft.Conditions, draft.Unresolved}, true
+}
+
 func exportText(s string, limit int) bool {
 	return strings.TrimSpace(s) != "" && utf8.RuneCountInString(s) <= limit
 }

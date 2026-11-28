@@ -9,6 +9,7 @@ import (
 
 	"github.com/cyy081021/AEGIS/internal/agentruntime"
 	"github.com/cyy081021/AEGIS/internal/bootstrap"
+	"github.com/cyy081021/AEGIS/internal/exportcheck"
 	"github.com/cyy081021/AEGIS/internal/platform"
 )
 
@@ -18,6 +19,7 @@ type Deployment struct {
 	LocalModel     bool
 	LocalVerifier  bool
 	CloudProviders []agentruntime.ProviderStatus
+	ExportChecks   *exportcheck.Service
 }
 
 func noQuery(r *http.Request) error {

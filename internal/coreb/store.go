@@ -140,6 +140,19 @@ func validKey(s string) bool {
 	return true
 }
 
+type invocationAuthorityKey struct{}
+
+type InvocationAuthority struct {
+	Project, Member, Model, CapabilityEpoch int64
+	Actor, Capability                       string
+}
+
+// WithInvocationAuthority carries an internal admission fence. HTTP request
+// bodies never supply these values.
+func WithInvocationAuthority(ctx context.Context, authority InvocationAuthority) context.Context {
+	return context.WithValue(ctx, invocationAuthorityKey{}, authority)
+}
+
 func currentEpochs(ctx context.Context, tx *sql.Tx, p int64, actor, capability string) (int64, int64, int64, error) {
 	model, e := agentcap.GrantEpoch(ctx, tx, p, agentcap.ModelInvokeKey)
 	if e != nil {
@@ -151,6 +164,10 @@ func currentEpochs(ctx context.Context, tx *sql.Tx, p int64, actor, capability s
 	}
 	var member int64
 	e = tx.QueryRowContext(ctx, `SELECT generation FROM project_member_epochs WHERE project_id=$1 AND actor=$2 AND present`, p, actor).Scan(&member)
+	if expected, ok := ctx.Value(invocationAuthorityKey{}).(InvocationAuthority); e == nil && ok &&
+		expected != (InvocationAuthority{p, member, model, cap, actor, capability}) {
+		e = platform.ErrForbidden
+	}
 	return member, model, cap, e
 }
 
