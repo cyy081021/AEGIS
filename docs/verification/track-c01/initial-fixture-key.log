@@ -1,0 +1,19 @@
+Last PostgreSQL error: 2026-11-29 01:07:04.189 CST [1779] ERROR:  new row for relation "audit_events" violates check constraint "track_fault"
+Traceback (most recent call last):
+  File "/mnt/c/Users/11279/Documents/Codex/2026-11-25/referenced-chatgpt-conversation-this-is-an/outputs/AEGIS-Track-C01/integration/track_c01.py", line 323, in <module>
+    main()
+    ~~~~^^
+  File "/mnt/c/Users/11279/Documents/Codex/2026-11-25/referenced-chatgpt-conversation-this-is-an/outputs/AEGIS-Track-C01/integration/track_c01.py", line 317, in main
+    result=exercise(tmp,dsn,sql,args.baseline.resolve(),proxy,cert,frames,release)
+  File "/mnt/c/Users/11279/Documents/Codex/2026-11-25/referenced-chatgpt-conversation-this-is-an/outputs/AEGIS-Track-C01/integration/track_c01.py", line 243, in exercise
+    case_run,case_view=gate_passed(api,p,d,mixed,case+"-run")
+                       ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/c/Users/11279/Documents/Codex/2026-11-25/referenced-chatgpt-conversation-this-is-an/outputs/AEGIS-Track-C01/integration/track_c01.py", line 62, in gate_passed
+    receipt=start(api,p,d,snapshot,key)
+  File "/mnt/c/Users/11279/Documents/Codex/2026-11-25/referenced-chatgpt-conversation-this-is-an/outputs/AEGIS-Track-C01/integration/track_c01.py", line 33, in start
+    return must(api,"editor","POST",p+"/workflow-runs",dict(
+        contract_version=3,definition_id=d["id"],version=d["version"],
+        request_key=key,context_snapshot_id=str(snapshot["id"])),expected)
+  File "/mnt/c/Users/11279/Documents/Codex/2026-11-25/referenced-chatgpt-conversation-this-is-an/outputs/AEGIS-Track-C01/integration/http_fixture.py", line 31, in must
+    raise RuntimeError(f"{method} {path}: got HTTP {status}, expected {expected}: {body}")
+RuntimeError: POST /1/workflow-runs: got HTTP 409, expected 202: {'error': 'Conflict', 'code': 'conflict', 'reason': 'idempotency_conflict'}

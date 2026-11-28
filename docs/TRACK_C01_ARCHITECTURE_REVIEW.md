@@ -8,7 +8,7 @@
 
 本方案存在一个需要显式承认的来源契约差距：C.0 `Fixed Context Snapshot` 只接收从检索收据中选定的材料摘录；要绑定混合材料与 Artifact 的私有、类型化不可变快照，v3 必须使用已经定义的 C.1 固定来源契约及其可用来源类型，或先满足相应来源注册条件，不能把 C.0 的材料-only 入口假定成支持 Artifact。C.1 规格确实列有 `material`、`artifact`、`execution_output`、`observation` 四类及版本、角色、表示、摘要和字节范围约束，但它不因此证明本 Track 的工作流接入或全套 C.04/C.02 验收已完成。[C.0 快照边界](core/CORE_C0_FIXED_CONTEXT.md#L14)、[C.1 类型化固定来源](core/CORE_C1_FIXED_CONVERSATION.md#L5)。
 
-## 命名与编号：Track-C01 不等于 Core-C 的 C01
+## Track-C01 与公共内核 C01 的编号
 
 “Track-C01”在本文中是本次普通档案流程工作轨的名称；Core Completion 中的“C01”是 `Workflow Definition / Run / Step / Checkpoint` 的通用工作流内核验收项（WF-01）。不得以名称相似将两者合并追踪：本 Track 只提出一个受约束的工作流 Profile 和一次人工批准后的显式模型草稿调用；它不能关闭 C01/WF-01，也不能关闭 Core-C 的其他 C02、C04 或跨模块验收。[Core-C01 追踪定义](REQUIREMENTS_TRACEABILITY.md#L31)、[C01 工作流设计的实现边界](core/WORKFLOW_ENGINE_DESIGN.md#L57)、[整体 C01–C09 均开放](REQUIREMENTS_TRACEABILITY.md#L3)。
 
@@ -20,7 +20,7 @@
 | Workflow Run | 记录一次具名请求、输入摘要、actor/成员代次、定义版本、状态和 revision。 | Workflow Core 的 run。幂等键相同且请求指纹相同才读回原 run；同键异参冲突。其成功只表示流程完成。[Run 与操作契约](core/WORKFLOW_ENGINE_DESIGN.md#L15) |
 | Workflow Step / Attempt / Checkpoint | 记录步骤状态、尝试代次、绑定对象、已提交输出及恢复点。 | 每步由其 checkpoint 固定输入输出摘要和类型化引用；不得用 Job 状态、Invocation 回执或文件草稿代替 checkpoint。未知副作用保持阻塞并要求对账。[步骤与检查点对象](core/WORKFLOW_ENGINE_DESIGN.md#L17)、[恢复规则](core/WORKFLOW_ENGINE_DESIGN.md#L41) |
 | Scheduler / WorkUnit (Job) | Scheduler 对持久工作单元排队、领取、租约与 attempt 负责；WorkUnit 执行现有确定性单材料摘要工作。 | Job/attempt 是 Workflow 某步骤可绑定的调度对象，不等同 Workflow Run/Step。事务接缝及恢复绑定必须遵循既有设计；不应重建一个并行队列或将模型调用塞进 Job。[当前基础职责](ARCHITECTURE.md#L7)、[旧 Scheduler/WorkUnit 接缝及风险](core/WORKFLOW_ENGINE_DESIGN.md#L5) |
-| Core-B Manifest | 固定应用策略、Profile、模型别名、能力与版本闭包。 | 复用一个既有私有 Manifest；`archive-draft` 明确是固定结果契约。Manifest 描述配置，不是已获授权的调用，也不是 Workflow 定义。[Manifest 与 Conversation API](core/CORE_B_FIXED_SESSIONS.md#L7)、[清单语义](core/CORE_B_FIXED_SESSIONS.md#L17) |
+| Core-B Manifest | 固定应用策略、Profile、模型别名、能力与版本闭包。 | 草稿使用项目内已发布的 Manifest 和 `archive-draft` 结果契约。调用前仍须单独校验当前 grant、成员代次与部署。[Manifest 与 Conversation API](core/CORE_B_FIXED_SESSIONS.md#L7)、[清单语义](core/CORE_B_FIXED_SESSIONS.md#L17) |
 | Core-B Conversation / Invocation | Conversation 承载固定清单下的会话；Invocation 是一次接纳及实际派发/响应生命周期。 | Run succeeded 且命名门由 owner 接受后，只有一个显式用户操作可创建一次首轮 Invocation。记账、拒绝、取消、失败、未知和晚到响应沿用 Core-B 原规则。无后台自动补发、无工具链。[接纳与调用详情](core/CORE_B_FIXED_SESSIONS.md#L10)、[生命周期与恢复](core/CORE_B_FIXED_SESSIONS.md#L19) |
 | Execution / Validation | Execution 是独立授权的本机执行对象；Validation 是针对固定输入、协议和输出的显式校验。 | 本 Track v3 不启动 Execution。未来若新增，只能由独立授权和独立工作流设计接入，不能由门禁通过或模型文本触发。[架构中 Execution 分界](ARCHITECTURE.md#L19)、[Core-R1 对执行与校验的记录](VERIFICATION-CORE-R1.md#L21) |
 | Evidence / Finding / Review / Acceptance | 证据固定出处；Finding 表达研究判断；具名 Review 和目标 Acceptance 是独立人工决策。 | Workflow 仅可产生带出处的档案草稿或经批准的流程检查点；模型草稿与流程完成不改写 Finding、Review、GoalAcceptance。证据、检查点、研究复核分属不同语义。[领域权威状态](DOMAIN_MODEL.md#L7)、[C01 门禁不替代 Finding/Accept](core/WORKFLOW_ENGINE_DESIGN.md#L22) |
