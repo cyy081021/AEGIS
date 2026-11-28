@@ -73,6 +73,25 @@ def exercise(tmp, dsn, sql, restart):
             assert sum(body.decode() in m["content"].replace("\\n", "\n") for m in row["effective_messages"]) == 1
             assert row["effective_messages"][-1]["content"] == append["content"]
             assert row["provider_dispatch"]["request_sha256"] == frames[-1]["sha256"]
+            extra = must(api, "editor", "POST", project+"/materials",
+                         {"name":"control note", "body":"Keep the revised version scope explicit."}, 201)
+            reordered = freeze(typed, project, [
+                pin("material", material, "fixed-evidence", b"Current target uses only the designated revised fixture."),
+                pin("material", extra["id"], "note", b"Keep the revised version scope explicit."),
+                pin("artifact", artifact["id"], "history", body, version=artifact["version"]),
+            ])
+            head = must(api, "editor", "GET", history_route)
+            turn = must(api, "editor", "POST", history_route+"/messages",
+                        {"request_key":"reordered", "revision":head["revision"], "context_snapshot_id":reordered["id"],
+                         "content":"Synthetic provider control reordered. Read the current version and historical comparison."}, 202)
+            reindexed = wait(api, project, turn)
+            assert reindexed["state"] == "succeeded" and len(frames) == 3
+            current_third = json.loads(reindexed["effective_messages"][-2]["content"])
+            assert json.loads(first_ledger["effective_messages"][-2]["content"]) == dict(
+                current_third, citation_index=1, snapshot_ordinal=1)
+            assert any(m["content"].startswith('{"history_to_current_citations":{"1":3}}\n')
+                       for m in reindexed["effective_messages"])
+            assert reindexed["provider_dispatch"]["request_sha256"] == frames[-1]["sha256"]
             must(api, "owner", "PUT", project + "/members", {"member": "editor", "role": "viewer"}, 204)
             downgrade = api.request("editor", "GET", history_route)[0]
             must(api, "owner", "PUT", project + "/members", {"member": "editor", "role": "editor"}, 204)
@@ -84,6 +103,7 @@ def exercise(tmp, dsn, sql, restart):
                     "restart_snapshot_unchanged": True, "missing_historical_blob": blocked, "dispatches_while_missing": 0,
                     "resumed_invocation": row, "downgraded_read_status": downgrade, "regranted_read_status": after_regrant,
                     "regranted_snapshot_status": snapshot_regrant,
+                    "reindexed_invocation": reindexed, "reindexed_historical_source": {"1":3},
                     "new_experiments": 0, "vendor_calls": 0}
         finally:
             app.kill()

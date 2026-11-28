@@ -176,7 +176,8 @@ func researchObservationCitation(observation ResearchObservation, sources []Rese
 }
 
 func validResearchRef(ref ResearchRecordRef) bool {
-	return strings.TrimSpace(ref.Kind) != "" && strings.TrimSpace(ref.ID) != "" && ref.Revision > 0
+	return utf8.ValidString(ref.Kind) && utf8.ValidString(ref.ID) &&
+		strings.TrimSpace(ref.Kind) != "" && strings.TrimSpace(ref.ID) != "" && ref.Revision > 0
 }
 
 func validResearchNote(note ResearchNote) bool {
