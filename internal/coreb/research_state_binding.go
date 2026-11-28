@@ -53,11 +53,11 @@ func (s Store) verifyResearchStateFence(ctx context.Context, tx *sql.Tx, project
 	msg := messages[len(messages)-sourceCount-2]
 	// This position is immediately before the retained current sources and
 	// final question. Only the application puts a research projection here.
-	if msg.Role != "user" || !strings.HasPrefix(msg.Content, "{\"contract\":\""+contextmanager.ResearchStateContract+"\",") {
+	if msg.Role != "user" || !strings.HasPrefix(msg.Content, "{\"contract\":\"research-working-state@") {
 		return "", nil
 	}
 	var stamp contextmanager.ResearchStateStamp
-	if json.Unmarshal([]byte(msg.Content), &stamp) != nil || stamp.ProjectID != project ||
+	if json.Unmarshal([]byte(msg.Content), &stamp) != nil || stamp.Contract != contextmanager.ResearchStateContract || stamp.ProjectID != project ||
 		len(stamp.StateSHA) != 64 || stamp.Revision.Kind == "" || stamp.Revision.ID == "" ||
 		stamp.Revision.Revision < 1 || s.ResearchStateFence == nil {
 		return "input_changed", nil
