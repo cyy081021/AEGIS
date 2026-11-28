@@ -97,6 +97,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     for key in ("server", "model", "out"):
         parser.add_argument("--"+key, type=Path, required=True)
+    parser.add_argument("--expect-schema", type=int, choices=(12,13), default=12)
     args = parser.parse_args()
     args.out.mkdir(parents=True, exist_ok=False)
     evidence = {"schema": None, "test_provider": "deterministic_loopback", "paid_requests": 0}
@@ -118,7 +119,7 @@ def main():
             env.update(AEGIS_BLOB_DIR=str(tmp/"blobs"), AEGIS_WORKERS="2", AEGIS_SKILL_TRUST_ADMINS="owner",
                        AEGIS_MODEL_ENDPOINT=relay, AEGIS_MODEL_ID=ALIAS, AEGIS_MODEL_CAPACITY_FILE=str(contract))
             evidence["schema"] = int(sql("SELECT version FROM aegis_version"))
-            assert evidence["schema"] == 12
+            assert evidence["schema"] == args.expect_schema
             api = Client(stack.enter_context(service(binary, env)), tokens)
             exercise(tmp, api, sql, calls, gate, evidence)
             evidence["completed"] = True

@@ -337,7 +337,10 @@ func FreezeV2(ctx context.Context, tx *sql.Tx, p int64, q PinRequestV2, blobs ar
         DO NOTHING RETURNING id`, p, actor, g, q.Search, snap.Digest, string(data)).Scan(&snap.ID)
 	if errors.Is(err, sql.ErrNoRows) {
 		err = tx.QueryRowContext(ctx, `SELECT id FROM fixed_context_snapshots WHERE project_id=$1 AND actor=$2 AND generation=$3 AND digest=$4 AND contract_version=2`, p, actor, g, snap.Digest).Scan(&snap.ID)
-		return snap, err
+		if err != nil {
+			return snap, err
+		}
+		return snap, CheckSignedReferencesCurrent(ctx, tx, p, sources)
 	}
 	if err != nil {
 		return FixedSnapshot{}, err
@@ -394,5 +397,5 @@ func loadTypedFixed(ctx context.Context, tx *sql.Tx, p, g int64, actor string, s
 	if !reflect.DeepEqual(current, snap.TypedSources) {
 		return FixedSnapshot{}, platform.Reason(platform.ErrConflict, "fixed_source_changed")
 	}
-	return snap, nil
+	return snap, CheckSignedReferencesCurrent(ctx, tx, p, current)
 }

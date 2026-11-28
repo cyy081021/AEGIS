@@ -133,6 +133,36 @@ def reject_stale_grant(out, app, api, tokens, sql, dsn, p, manifests, snapshot, 
     return api
 
 
+def reject_withdrawn(tmp, out, app, api, tokens, sql, dsn, body, question, calls):
+    p, aid, rid, statement = setup_reference(api,tmp,body)
+    manifests = prepare_manifests(api,p)
+    for key in {manifests["signed"]["effective"]["capability"],"model.invoke@1",KEY}:
+        set_grant(api,p,key,True)
+    plain_ref = pin("artifact",aid,"reference",body)
+    ref = dict(plain_ref,signed_reference=dict(contract_version=1,release_id=str(rid),version=statement["version"],revision=1))
+    snapshot = pin_snapshot(api,p,ref)
+    ordinary = pin_snapshot(api,p,plain_ref)
+    before = len(calls)
+    invocation, accepted = queue(app,api,sql,dsn,p,manifests,snapshot,"withdrawal-before-recovery",question)
+    with hold_dispatch(dsn, invocation):
+        api = Client(app.start(),tokens)
+        must(api,"owner","POST",p+f"/skill-releases/{rid}/withdraw",dict(revision=1,reason="Verify new use is blocked."),204)
+        app.kill()
+    api = Client(app.start(),tokens)
+    rejected = wait_for(api,p,invocation)
+    audit = sql(f"SELECT action FROM audit_events WHERE object_id={invocation} AND action LIKE 'coreb.invocation.%' ORDER BY id")
+    assert rejected["state"]=="input_rejected" and len(calls)==before, rejected
+    assert audit == "coreb.invocation.signed_reference_withdrawn"
+    assert pin_snapshot(api,p,plain_ref)==ordinary
+    historic = must(api,"editor","GET",p+f"/skill-releases/{rid}?history=1")
+    assert not historic["available_for_use"] and historic["verification"]=="signature_verified"
+    fresh = wait_for(api,p,create(api,p,manifests,"ordinary",ordinary,"ordinary-after-withdrawal",question)["invocation_id"])
+    assert fresh["state"]=="succeeded" and len(calls)==before+1
+    save(out,"withdrawal",{"accepted":accepted,"rejected":rejected,"audit":audit,"ordinary":fresh,
+                           "historic_release":historic,"signed_sends":0,"ordinary_sends":1})
+    return api
+
+
 @contextmanager
 def hold_project_audit(dsn, project):
     psql = Path(os.environ["PGBIN"])/"psql"
@@ -275,6 +305,7 @@ def exercise(tmp, out, app, old, env, tokens, sql, dsn, body, question, calls, g
     api = reject_stale_grant(out,app,api,tokens,sql,dsn,p,manifests,snapshot,question,calls)
     api = expires_while_waiting(tmp,out,app,api,tokens,sql,dsn,body,question,calls,"admission")
     api = expires_while_waiting(tmp,out,app,api,tokens,sql,dsn,body,question,calls,"dispatch")
+    api = reject_withdrawn(tmp,out,app,api,tokens,sql,dsn,body,question,calls)
 
     gate["entered"].clear()
     gate["release"].clear()
