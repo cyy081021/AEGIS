@@ -25,7 +25,7 @@ try {
   await page.getByLabel("已发布定义").selectOption({label:"ordinary-document-check"});
   await page.getByLabel("固定来源材料").selectOption(String(fixture.material));
   await click("启动固定版本");
-  await status("waiting_review");
+  await status("等待人工确认");
   await click("刷新步骤状态");
   await page.getByRole("button",{name:"通过文档门禁"}).waitFor();
   await page.getByLabel("附上具名复核").selectOption(String(fixture.review));

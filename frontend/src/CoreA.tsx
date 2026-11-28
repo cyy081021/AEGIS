@@ -113,9 +113,9 @@ function Workflow() {
     <label>运行实例<select value={runID ?? ""} onChange={e => navigate("workflows",{project,run:e.target.value})}>
       <option value="">选择运行实例</option>{runs.rows.map(r => <option key={String(r.id)} value={String(r.id)}>#{String(r.id)} · v{r.definition_version} · {r.state}</option>)}
     </select></label>{runs.pager}
-    {run.data && <><p>运行 #{runID} · 定义 v{run.data.definition_version} · <Badge>{run.data.state}</Badge> {run.data.block_reason && (runReasons[run.data.block_reason] ?? run.data.block_reason)}</p>
+    {run.data && <><p>运行 #{runID} · 定义 v{run.data.definition_version} · <Badge>{run.data.state==="waiting_review"?"等待人工确认":run.data.state}</Badge> {run.data.block_reason && (runReasons[run.data.block_reason] ?? run.data.block_reason)}</p>
       <table><thead><tr><th>步骤</th><th>状态</th><th>尝试</th><th>检查点</th></tr></thead><tbody>
-        {steps.data?.items.map(s => <tr key={s.step_key}><td>{s.step_key}<small> {s.kind}</small></td><td>{s.state} {s.block_reason}</td>
+        {steps.data?.items.map(s => <tr key={s.step_key}><td>{s.step_key}<small> {s.kind}</small></td><td>{s.state==="waiting_review"?"等待人工确认":s.state} {s.block_reason}</td>
           <td>{s.attempt_count}</td><td>{s.checkpoint ? <details><summary>查看检查点</summary><JsonView value={s.checkpoint}/></details> : "—"}{s.decisions?.map(d=><p key={d.id}>{d.actor} · {d.decision} · {d.rationale}{d.review_id && ` · 复核 #${d.review_id}`}</p>)}</td></tr>)}
       </tbody></table>
       {canEdit && <div className="toolbar"><label>操作或复核理由<input value={reason} onChange={e => setReason(e.target.value)}/></label>

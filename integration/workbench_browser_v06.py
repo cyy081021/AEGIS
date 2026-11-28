@@ -64,7 +64,7 @@ def seeds(api, sql):
                 job=job,session=sid,link=link,edge=eid,execution=run,large=large[1:],largeFirst=large_nodes[0])
 
 
-def exercise(out,windows,core_a=False,extra_script=None,after_seed=None):
+def exercise(out,windows,core_a=False,extra_script=None,after_seed=None,service_env=None):
     out=out.resolve()
     out.mkdir(parents=True,exist_ok=True)
     with tempfile.TemporaryDirectory(prefix="aegis-ui-",dir="/tmp") as d:
@@ -73,6 +73,8 @@ def exercise(out,windows,core_a=False,extra_script=None,after_seed=None):
             binary,env,tokens=local.setup(tmp,dsn)
             if core_a:
                 env["AEGIS_WORKERS"] = "2"
+            if service_env:
+                env.update(service_env)
             with service(binary,env) as base:
                 api=Client(base,tokens)
                 seed=seeds(api,sql)
@@ -118,7 +120,7 @@ def exercise(out,windows,core_a=False,extra_script=None,after_seed=None):
                         with subprocess.Popen([node_browser,script],cwd=web,stdin=subprocess.PIPE,stdout=subprocess.PIPE,text=True) as browser:
                             def reply(msg):
                                 browser.stdin.write(json.dumps(msg)+"\n");browser.stdin.flush()
-                            reply(dict(seed,origin=origin,out=target,keys={a:tokens[a] for a in ("owner","viewer")}))
+                            reply(dict(seed,origin=origin,out=target,keys={a:tokens[a] for a in ("owner","editor","viewer")}))
                             try:
                                 for line in browser.stdout:
                                     command=line.rstrip()

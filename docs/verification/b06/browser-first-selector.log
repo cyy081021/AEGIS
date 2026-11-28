@@ -1,0 +1,27 @@
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+locator.selectOption: Timeout 14000ms exceeded.
+Call log:
+[2m  - waiting for getByRole('region', { name: '历史授权与来源选择' }).getByLabel('源会话', { exact: true })[22m
+
+    at C:\Users\11279\Documents\Codex\2026-11-25\referenced-chatgpt-conversation-this-is-an\outputs\AEGIS-B06-Integration\frontend\e2e\product-b06.mjs:36:48 {
+  log: [
+    "  - waiting for getByRole('region', { name: '历史授权与来源选择' }).getByLabel('源会话', { exact: true })"
+  ],
+  name: 'TimeoutError'
+}
+
+Node.js v24.22.3
+Traceback (most recent call last):
+  File "/mnt/c/Users/11279/Documents/Codex/2026-11-25/referenced-chatgpt-conversation-this-is-an/outputs/AEGIS-B06-Integration/integration/browser_product_b06.py", line 116, in <module>
+    main(parser.parse_args())
+    ~~~~^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/c/Users/11279/Documents/Codex/2026-11-25/referenced-chatgpt-conversation-this-is-an/outputs/AEGIS-B06-Integration/integration/browser_product_b06.py", line 106, in main
+    exercise(args.out,args.windows_browser,extra_script="e2e/product-b06.mjs",after_seed=seed,service_env=env)
+    ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/c/Users/11279/Documents/Codex/2026-11-25/referenced-chatgpt-conversation-this-is-an/outputs/AEGIS-B06-Integration/integration/workbench_browser_v06.py", line 142, in exercise
+    if browser.wait(timeout=20)!=0: raise RuntimeError("browser assertions failed")
+                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+RuntimeError: browser assertions failed

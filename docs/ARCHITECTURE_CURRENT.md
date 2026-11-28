@@ -52,3 +52,7 @@ Context Manager 在同一快照身份和成员代次上接纳 Material、Artifac
 ## Core-C.2 会话资料生命周期
 
 普通文档会话可选择有原始父消息及固定版本出处的抽取式历史摘要。跨会话使用绑定来源所有者、目的会话及成员代次，派发与结果提交分别复查。私有的大响应进入已有 Blob Store；调用账本保留完整接收状态及读取权限。[生命周期接口](core/CORE_C2_API.md)
+
+## B06 公共内核产品集成
+
+Agent Console 使用同一浏览器会话建立 C.2 历史授权，在 A06 交接中查看原文，并用 A07 显式选择固定版本及字节范围。Context Inspector 使用既有 Invocation 投影区分历史和当前正文、正式结果、原始行动、容量及供应商回执。Execution Center 连接固定研究运行、Invocation、R.1 输出及 Observation，Capability Center 保留独立健康与授权。人工门禁继续使用 Workflow 的具名决定入口。 [产品验收](VERIFICATION-B06.md) · [公共内核差距](B06_PUBLIC_CORE_MATRIX.md)
