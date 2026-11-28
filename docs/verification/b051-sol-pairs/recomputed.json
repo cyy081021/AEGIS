@@ -1,0 +1,138 @@
+{
+  "baseline": "450479fc3bbd577cfddf57e630abe4a49063d414",
+  "cases": [
+    {
+      "case": "counter-known-observation-v2",
+      "prompt_version": 2,
+      "prior_v1_result": "invalid_output",
+      "http_status": 200,
+      "stage": "response_received",
+      "classification": "succeeded",
+      "finish_reason": "stop",
+      "request_sha256": "30599976fa015d71757ed89c2030a94c1a41b99a64e340968639f92493eb08fb",
+      "response_sha256": "6b4fe59e9e2342fc4cc31519bd5d0a1125ccfbc360d02d868013ca483a050db3",
+      "actual_tool_dispatches": 0,
+      "usage": {
+        "input_tokens": 4369,
+        "output_tokens": 622,
+        "reasoning_tokens": 265,
+        "cache_hit_input_tokens": 0,
+        "cache_write_input_tokens": 4366,
+        "uncached_input_tokens": 3
+      },
+      "est_usd": "0.017141",
+      "actual_model": "gpt-6.2-sol",
+      "schema_errors": [],
+      "raw_judgment": "observed_conformance",
+      "observations_are_objects": true,
+      "raw_action": "compare_boundary",
+      "rationale_code_points": 267
+    },
+    {
+      "case": "counter-variant-observation-v2",
+      "prompt_version": 2,
+      "prior_v1_result": "invalid_output",
+      "http_status": 200,
+      "stage": "response_received",
+      "classification": "invalid_output",
+      "finish_reason": "stop",
+      "request_sha256": "7194d9616112e6bdb19209593094c67fb2009882d30030fd050b012f489b93bf",
+      "response_sha256": "25d7ebe9b3127b2f9c2ea7f759d10b482d46d0c91c48fc115bbe66ef20829e89",
+      "actual_tool_dispatches": 0,
+      "usage": {
+        "input_tokens": 4369,
+        "output_tokens": 689,
+        "reasoning_tokens": 310,
+        "cache_hit_input_tokens": 0,
+        "cache_write_input_tokens": 4366,
+        "uncached_input_tokens": 3
+      },
+      "est_usd": "0.017811",
+      "actual_model": "gpt-6.2-sol",
+      "schema_errors": [
+        {
+          "field": "observations.0",
+          "validator": "type"
+        },
+        {
+          "field": "observations.1",
+          "validator": "type"
+        },
+        {
+          "field": "observations.2",
+          "validator": "type"
+        }
+      ],
+      "raw_judgment": "observed_nonconformance",
+      "observations_are_objects": false,
+      "raw_action": "finish",
+      "rationale_code_points": 250
+    },
+    {
+      "case": "counter-known-observation-v3",
+      "prompt_version": 3,
+      "prior_v1_result": "invalid_output",
+      "http_status": 200,
+      "stage": "response_received",
+      "classification": "invalid_output",
+      "finish_reason": "length",
+      "request_sha256": "690c2d14b8a2984cf119b888051e5a0476a09113c22b9d14f02cb505f828a26e",
+      "response_sha256": "80713702573273e6e892604b098fc33f8ccabf9937d0ee2b581e75bba923eff3",
+      "actual_tool_dispatches": 0,
+      "usage": {
+        "input_tokens": 4424,
+        "output_tokens": 700,
+        "reasoning_tokens": 700,
+        "cache_hit_input_tokens": 0,
+        "cache_write_input_tokens": 4421,
+        "uncached_input_tokens": 3
+      },
+      "est_usd": "0.0180585",
+      "actual_model": "gpt-6.2-sol",
+      "schema_errors": [
+        {
+          "field": "",
+          "validator": "json_decode"
+        }
+      ]
+    },
+    {
+      "case": "counter-variant-observation-v3",
+      "prompt_version": 3,
+      "prior_v1_result": "invalid_output",
+      "http_status": 200,
+      "stage": "response_received",
+      "classification": "succeeded",
+      "finish_reason": "stop",
+      "request_sha256": "c918d9efbf9ea345aad4ee53456080e1e6149a43cd27499e232d258c5aecf1ba",
+      "response_sha256": "e3595affe3a9c6662b6a0dd9aa5150552da349a8edb768e19af8f336b17732ed",
+      "actual_tool_dispatches": 0,
+      "usage": {
+        "input_tokens": 4424,
+        "output_tokens": 477,
+        "reasoning_tokens": 111,
+        "cache_hit_input_tokens": 0,
+        "cache_write_input_tokens": 4421,
+        "uncached_input_tokens": 3
+      },
+      "est_usd": "0.0158285",
+      "actual_model": "gpt-6.2-sol",
+      "schema_errors": [],
+      "raw_judgment": "observed_nonconformance",
+      "observations_are_objects": true,
+      "raw_action": "finish",
+      "rationale_code_points": 277
+    }
+  ],
+  "usage": {
+    "input_tokens": 17586,
+    "output_tokens": 2488,
+    "reasoning_tokens": 1386,
+    "cache_hit_input_tokens": 0,
+    "cache_write_input_tokens": 17574,
+    "uncached_input_tokens": 12
+  },
+  "cost_estimated_usd_same_historical_a03_rate": "0.0688390",
+  "invoice_usd": null,
+  "tool_executions": 0
+}

@@ -1,0 +1,5 @@
+counter-known-observation-v2 succeeded observed_conformance compare_boundary [] 267
+counter-variant-observation-v2 invalid_output observed_nonconformance finish [{'field': 'observations.0', 'validator': 'type'}, {'field': 'observations.1', 'validator': 'type'}, {'field': 'observations.2', 'validator': 'type'}] 250
+counter-known-observation-v3 invalid_output None None [{'field': '', 'validator': 'json_decode'}] None
+counter-variant-observation-v3 succeeded observed_nonconformance finish [] 277
+PASS matched exact messages, Provider results and usage totals 0.0688390
