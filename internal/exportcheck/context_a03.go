@@ -1,0 +1,185 @@
+package exportcheck
+
+import (
+	"context"
+	"database/sql"
+	"fmt"
+	"strconv"
+	"time"
+
+	"github.com/cyy081021/AEGIS/internal/artifact"
+	"github.com/cyy081021/AEGIS/internal/contextmanager"
+	"github.com/cyy081021/AEGIS/internal/coreb"
+	"github.com/cyy081021/AEGIS/internal/platform"
+)
+
+func researchRef(kind string, id, revision int64) contextmanager.ResearchRecordRef {
+	return contextmanager.ResearchRecordRef{Kind: kind, ID: strconv.FormatInt(id, 10), Revision: revision}
+}
+
+func note(record contextmanager.ResearchRecordRef, text string) contextmanager.ResearchNote {
+	return contextmanager.ResearchNote{Record: record, Text: text}
+}
+
+// withResearchProjection reads only committed B03 state under the Core-B
+// binding transaction; other services cannot select a B03 run over HTTP.
+func withResearchProjection(ctx context.Context, expected run) context.Context {
+	return coreb.WithResearchStateReader(ctx, func(ctx context.Context, tx *sql.Tx, project int64, fixed contextmanager.FixedSnapshot) (contextmanager.ResearchState, error) {
+		r, err := loadResearchRun(ctx, tx, project, expected.id)
+		if err != nil {
+			return contextmanager.ResearchState{}, err
+		}
+		if project != expected.project || r.revision != expected.revision || r.state != "pending_model" || r.CurrentSnapshot != fixed.ID {
+			return contextmanager.ResearchState{}, platform.ErrConflict
+		}
+		return researchView(ctx, tx, r, fixed, r.revision, len(r.Invocations))
+	})
+}
+
+func loadResearchRun(ctx context.Context, tx *sql.Tx, project, id int64) (run, error) {
+	actor := platform.Actor(ctx)
+	epoch, err := platform.MemberEpoch(ctx, tx, project, actor, "editor")
+	if err != nil {
+		return run{}, err
+	}
+	r, err := scanRun(tx.QueryRowContext(ctx, "SELECT "+fields+
+		" FROM export_check_runs WHERE project_id=$1 AND id=$2 AND actor=$3 AND member_generation=$4 FOR SHARE",
+		project, id, actor, epoch))
+	if err != nil {
+		return r, err
+	}
+	label, err := checkedGoal(ctx, tx, project, r.plan)
+	if err != nil {
+		return r, err
+	}
+	if label != r.GoalLabel {
+		return r, platform.ErrConflict
+	}
+	return r, nil
+}
+
+// ContextFence also runs for accepted invocations resumed after service
+// restart. Attaching the just-admitted invocation advances bookkeeping by one
+// revision and does not alter the projected facts or reserved budget.
+func ContextFence(blobs artifact.Store) coreb.ResearchStateFence {
+	return func(ctx context.Context, tx *sql.Tx, project int64, stamp contextmanager.ResearchStateStamp) error {
+		id, err := strconv.ParseInt(stamp.Revision.ID, 10, 64)
+		if err != nil || stamp.Revision.Kind != "export_check_run" || id < 1 {
+			return platform.ErrConflict
+		}
+		r, err := loadResearchRun(ctx, tx, project, id)
+		if err != nil {
+			return err
+		}
+		past := len(r.Invocations)
+		if r.state == "awaiting_model" && r.revision == stamp.Revision.Revision+1 && past > 0 &&
+			r.Invocations[past-1].Snapshot == r.CurrentSnapshot {
+			past--
+		} else if r.state != "pending_model" || r.revision != stamp.Revision.Revision {
+			return platform.ErrConflict
+		}
+		if !time.Now().Before(r.deadline) {
+			return platform.ErrConflict
+		}
+		fixed, err := contextmanager.LoadFixed(ctx, tx, project, r.CurrentSnapshot, blobs)
+		if err != nil {
+			return err
+		}
+		state, err := researchView(ctx, tx, r, fixed, stamp.Revision.Revision, past)
+		if err != nil {
+			return err
+		}
+		sha, err := contextmanager.ResearchStateSHA(state)
+		if err != nil {
+			return err
+		}
+		if sha != stamp.StateSHA {
+			return platform.ErrConflict
+		}
+		return nil
+	}
+}
+
+func researchView(ctx context.Context, tx *sql.Tx, r run, fixed contextmanager.FixedSnapshot, revision int64, past int) (contextmanager.ResearchState, error) {
+	anchor := researchRef("export_check_run", r.id, revision)
+	goal := note(researchRef("goal", r.plan.GoalID, r.plan.GoalVersion), r.GoalLabel)
+	out := contextmanager.ResearchState{ProjectID: r.project, Revision: anchor, Goal: &goal,
+		Budget: &contextmanager.ResearchBudget{Record: anchor, Remaining: int64(r.plan.MaxCalls - past - 1), Unit: "model_calls_after_this"},
+		Stop: []contextmanager.ResearchNote{
+			note(anchor, fmt.Sprintf("Wall deadline %s; %d eligible executions remain.", r.deadline.UTC().Format(time.RFC3339), r.plan.MaxExecutions-len(r.Actions))),
+			note(anchor, "Review only the fixed controls. A model draft, successful process or workflow cannot confirm a Finding."),
+		},
+		Capabilities: []contextmanager.ResearchNote{note(contextmanager.ResearchRecordRef{Kind: "fixed_capability", ID: r.plan.Tool, Revision: 1},
+			"Use the registered r1@1 exporter on either already bound input. Previous controls and authorization still constrain actual execution.")},
+	}
+	var spec *contextmanager.ResolvedFixedSource
+	for _, source := range fixed.TypedSources {
+		if source.Kind == "material" {
+			record := source
+			spec = &record
+			break
+		}
+	}
+	if spec == nil {
+		return out, platform.ErrConflict
+	}
+	out.Acceptance = []contextmanager.ResearchNote{note(researchRef(spec.Kind, spec.ID, spec.Version), spec.Content)}
+	for _, binding := range []contextmanager.ArtifactBinding{r.plan.Program, r.plan.Protocol, r.plan.Normal, r.plan.Missing} {
+		out.Versions = append(out.Versions, note(researchRef(binding.Kind, binding.ID, binding.Version),
+			fmt.Sprintf("%s pinned artifact, SHA-256 %s.", binding.Role, binding.SHA256)))
+	}
+	out.Experiments = []contextmanager.ResearchExperiment{}
+	out.Observations = []contextmanager.ResearchObservation{}
+	for _, action := range r.Actions {
+		if action.State != "observed" || action.Observation == nil {
+			// B03 stops before model dispatch on an interrupted/failed action.
+			return out, platform.ErrConflict
+		}
+		obs := action.Observation
+		execution := researchRef("execution", action.ExecutionID, 1)
+		var environment int64
+		var toolVersion, os, arch, digest string
+		if err := tx.QueryRowContext(ctx, `SELECT e.environment_id,v.tool_version,v.runtime_os,v.arch,v.digest
+			FROM executions e JOIN execution_environments v ON v.id=e.environment_id
+			WHERE e.project_id=$1 AND e.id=$2 AND e.actor=$3 AND e.state='succeeded'`, r.project, action.ExecutionID, r.actor).
+			Scan(&environment, &toolVersion, &os, &arch, &digest); err != nil {
+			return out, err
+		}
+		out.Versions = append(out.Versions, note(researchRef("execution_environment", environment, 1),
+			fmt.Sprintf("Execution %d used %s, %s/%s, deployment %s.", action.ExecutionID, toolVersion, os, arch, digest)))
+		out.Experiments = append(out.Experiments, contextmanager.ResearchExperiment{
+			ResearchNote: note(execution, action.Control+": "+obs.Label), State: "succeeded",
+		})
+		var pinned *contextmanager.FixedSourceV2
+		for _, source := range fixed.TypedSources {
+			if source.Kind == "execution_output" && source.ID == obs.ArtifactID &&
+				source.Version == obs.ArtifactVersion && source.ExcerptSHA256 == obs.SHA256 &&
+				source.Output != nil && source.Output.ExecutionID == action.ExecutionID {
+				exact := source.FixedSourceV2
+				pinned = &exact
+				break
+			}
+		}
+		if pinned == nil {
+			return out, platform.ErrConflict
+		}
+		out.Observations = append(out.Observations, contextmanager.ResearchObservation{
+			Record: researchRef("observation", obs.ObservationID, 1), Relation: "unclassified", Source: *pinned, Execution: &execution,
+		})
+	}
+	for _, prior := range r.Invocations[:past] {
+		if prior.State != "succeeded" || prior.Hypothesis == "" {
+			continue
+		}
+		source := researchRef("invocation", prior.ID, 1)
+		out.Hypotheses = append(out.Hypotheses, contextmanager.ResearchHypothesis{
+			ResearchNote: note(source, "Earlier tentative model draft: "+prior.Hypothesis),
+			State:        "open",
+			Conditions:   prior.Conditions,
+		})
+		for _, unresolved := range prior.Unresolved {
+			out.Open = append(out.Open, note(source, "Earlier draft left open: "+unresolved))
+		}
+	}
+	return out, nil
+}

@@ -178,6 +178,9 @@ func run() error {
 		}
 	}
 	coreBStore := coreb.Store{DB: db, Providers: providers, Blobs: blobs}
+	if os.Getenv("AEGIS_EXPORT_CHECK") == "1" {
+		coreBStore.ResearchStateFence = exportcheck.ContextFence(blobs)
+	}
 	if path := os.Getenv("AEGIS_MODEL_CAPACITY_FILE"); path != "" {
 		coreBStore.Capacity, err = modelcapacity.Load(path, os.Getenv("AEGIS_MODEL_ENDPOINT"), os.Getenv("AEGIS_MODEL_ID"))
 		if err != nil {

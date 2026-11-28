@@ -185,6 +185,7 @@ func (s *Service) sendRound(ctx context.Context, r *run) error {
 	n := len(r.Invocations) + 1
 	ctx = coreb.WithInvocationAuthority(ctx, coreb.InvocationAuthority{
 		Project: r.project, Member: r.epoch, Model: r.ModelEpoch, CapabilityEpoch: r.CapabilityEpoch, Actor: r.actor, Capability: r.ModelCapability})
+	ctx = withResearchProjection(ctx, *r)
 	var id int64
 	if r.ConversationID == 0 {
 		q := coreb.CreateRequest{RequestKey: r.key("round", n), Message: content, ContextSnapshotID: r.CurrentSnapshot}
@@ -449,10 +450,10 @@ func (s *Service) observe(ctx context.Context, r *run) error {
 		return err
 	}
 	var pins []contextmanager.FixedSourceV2
-	for _, record := range seed.TypedSources {
-		pins = append(pins, record.FixedSourceV2)
-	}
-	for _, action := range r.Actions {
+	// Put newly committed observations first. Older source numbers stay in
+	// their own historical scope and are rebound by Context when identical.
+	for i := len(r.Actions) - 1; i >= 0; i-- {
+		action := r.Actions[i]
 		o := action.Observation
 		if o == nil {
 			continue
@@ -461,6 +462,9 @@ func (s *Service) observe(ctx context.Context, r *run) error {
 			sourcePin("execution_output", o.ArtifactID, o.ArtifactVersion, action.Control+"-stdout", o.ByteLength, o.SHA256),
 			sourcePin("observation", o.ObservationID, 1, action.Control+"-observation", int64(len(o.Label)), workflow.SHA256(o.Label)),
 		)
+	}
+	for _, record := range seed.TypedSources {
+		pins = append(pins, record.FixedSourceV2)
 	}
 	snap, err := contextmanager.FreezeV2(ctx, tx, r.project, contextmanager.PinRequestV2{ContractVersion: 2, Sources: pins}, s.Conversation.Blobs)
 	if err != nil {

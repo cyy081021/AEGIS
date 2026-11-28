@@ -111,13 +111,17 @@ def exercise(tmp, dsn, sql, args):
             snap = freeze(typed, p, [reg["objective"]])
             plan = {"request_key":"a03-b03-one-new-run", "purpose":"Check the two fixed synthetic exporter inputs.",
                     "goal_id":int(finding["goal_id"]), "goal_version":int(finding["goal_version"]),
-                    "manifest_id":manifest["id"], "manifest_version":manifest["version"],
-                    "definition_id":reg["definition"]["id"], "definition_version":reg["definition"]["version"],
-                    "initial_snapshot_id":snap["id"], "tool":tool, "program":reg["program"], "protocol":reg["protocol"],
+                    "manifest_id":int(manifest["id"]), "manifest_version":int(manifest["version"]),
+                    "definition_id":int(reg["definition"]["id"]), "definition_version":int(reg["definition"]["version"]),
+                    "initial_snapshot_id":int(snap["id"]), "tool":tool, "program":reg["program"], "protocol":reg["protocol"],
                     "normal_input":reg["inputs"]["normal_input"], "missing_input":reg["inputs"]["missing_public_id_input"],
                     "max_model_calls":3, "max_executions":2, "wall_seconds":120}
             began = time.monotonic()
-            accepted = must(api, "editor", "POST", p+"/export-checks", plan, 202)
+            status, accepted = api.request("editor", "POST", p+"/export-checks", plan)
+            if status != 202:
+                persist(args.out / "admission-rejected.json", {"http_status":status, "result":accepted, "plan":plan,
+                        "recorded_provider_dispatches":int(sql("SELECT count(*) FROM coreb_provider_dispatches"))})
+                raise RuntimeError(f"new synthetic run rejected before scheduling, HTTP {status}")
             route = f"{p}/export-checks/{accepted['id']}"
             current = accepted
             timeline = []
