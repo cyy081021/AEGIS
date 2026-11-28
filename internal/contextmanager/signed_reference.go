@@ -4,6 +4,7 @@ import (
 	"context"
 	"database/sql"
 	"errors"
+	"time"
 
 	"github.com/cyy081021/AEGIS/internal/agentcap"
 	"github.com/cyy081021/AEGIS/internal/platform"
@@ -21,13 +22,17 @@ func (r SignedReference) valid() bool {
 }
 
 func checkSignedIdentity(s FixedSourceV2, doc agentcap.VerifiedSkillDocument) error {
+	return checkSignedIdentityWithState(s, doc, doc.KeyState())
+}
+
+func checkSignedIdentityWithState(s FixedSourceV2, doc agentcap.VerifiedSkillDocument, keyState string) error {
 	if doc.Release.ID == 0 {
 		return platform.Reason(platform.ErrConflict, "signed_reference_unavailable")
 	}
 	if doc.Release.State != "active" {
 		return platform.Reason(platform.ErrConflict, "signed_reference_withdrawn")
 	}
-	switch doc.KeyState() {
+	switch keyState {
 	case "expired":
 		return platform.Reason(platform.ErrConflict, "signed_reference_expired")
 	case "revoked":
@@ -44,6 +49,46 @@ func checkSignedIdentity(s FixedSourceV2, doc agentcap.VerifiedSkillDocument) er
 		return platform.Reason(platform.ErrConflict, "signed_reference_artifact_mismatch")
 	}
 	return nil
+}
+
+// CheckSignedResultReferences locks the frozen releases and keys, then samples
+// PostgreSQL's clock once after the audit cursor. The caller must acquire
+// its other publication locks first and leave the audit cursor to this check.
+func CheckSignedResultReferences(ctx context.Context, tx *sql.Tx, project int64, sources []ResolvedFixedSource) (time.Time, error) {
+	type lockedReference struct {
+		source   ResolvedFixedSource
+		document agentcap.VerifiedSkillDocument
+	}
+	var locked []lockedReference
+	for _, source := range sources {
+		if source.SignedReference == nil {
+			continue
+		}
+		document, err := agentcap.LockSkillDocument(ctx, tx, project, source.SignedReference.ReleaseID)
+		if err != nil && !errors.Is(err, sql.ErrNoRows) {
+			return time.Time{}, err
+		}
+		locked = append(locked, lockedReference{source, document})
+	}
+	if len(locked) == 0 {
+		return time.Time{}, platform.Reason(platform.ErrConflict, "signed_reference_input_changed")
+	}
+	if _, err := tx.ExecContext(ctx, "SELECT pg_advisory_xact_lock($1)", project); err != nil {
+		return time.Time{}, err
+	}
+	var at time.Time
+	if err := tx.QueryRowContext(ctx, "SELECT clock_timestamp()").Scan(&at); err != nil {
+		return time.Time{}, err
+	}
+	for _, ref := range locked {
+		if err := checkSignedIdentityWithState(ref.source.FixedSourceV2, ref.document, ref.document.KeyStateAt(at)); err != nil {
+			return at, err
+		}
+		if ref.source.SignedReferenceKeyID != ref.document.Release.KeyID {
+			return at, platform.Reason(platform.ErrConflict, "signed_reference_key_unavailable")
+		}
+	}
+	return at, nil
 }
 
 // CheckSignedReferencesCurrent refreshes trust and expiry after the operation

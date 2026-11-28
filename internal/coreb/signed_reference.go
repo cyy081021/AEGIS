@@ -7,6 +7,7 @@ import (
 	"errors"
 	"reflect"
 	"strings"
+	"time"
 
 	"github.com/cyy081021/AEGIS/internal/agentcap"
 	"github.com/cyy081021/AEGIS/internal/agentruntime"
@@ -79,4 +80,38 @@ func rejectSignedInputs(ctx context.Context, tx *sql.Tx, p pending, err error) {
 	// Keep the existing terminal vocabulary. Exact, non-capacity reasons are
 	// retained in the audit record rather than inventing a capacity status.
 	_ = rejectPreparedWithAudit(ctx, tx, p, "input_changed", reason)
+}
+
+// signedResultQualification uses only the Invocation's fixed ledger. It
+// rechecks the additional grant without substituting for any original grant.
+// Hold the original authorization locks first. This check acquires the
+// signed grant, releases and keys, and then the project audit cursor.
+func signedResultQualification(ctx context.Context, tx *sql.Tx, p pending, ledger []byte, count int) (time.Time, error) {
+	changed := platform.Reason(platform.ErrConflict, "signed_reference_input_changed")
+	var stored []citation
+	if count < 1 || json.Unmarshal(ledger, &stored) != nil || len(stored) != count {
+		return time.Time{}, changed
+	}
+	generation, grantErr := agentcap.GrantEpoch(ctx, tx, p.project, agentcap.SkillReferenceModelUseKey)
+	if grantErr != nil && !errors.Is(grantErr, platform.ErrForbidden) {
+		return time.Time{}, grantErr
+	}
+	sources := make([]contextmanager.ResolvedFixedSource, 0, count)
+	for _, source := range stored {
+		if source.SignedReference == nil {
+			continue
+		}
+		if source.SignedReferenceGrantGeneration <= 0 {
+			return time.Time{}, changed
+		}
+		if source.SignedReferenceGrantGeneration != generation {
+			grantErr = platform.ErrForbidden
+		}
+		sources = append(sources, source.ResolvedFixedSource)
+	}
+	at, trustErr := contextmanager.CheckSignedResultReferences(ctx, tx, p.project, sources)
+	if at.IsZero() || grantErr == nil {
+		return at, trustErr
+	}
+	return at, platform.Reason(platform.ErrForbidden, "signed_reference_grant_changed")
 }

@@ -41,7 +41,11 @@ type VerifiedSkillDocument struct {
 }
 
 func CurrentSkillKeyState(state string, expiry *time.Time) string {
-	if state != "revoked" && expiry != nil && !expiry.After(time.Now()) {
+	return skillKeyStateAt(state, expiry, time.Now())
+}
+
+func skillKeyStateAt(state string, expiry *time.Time, at time.Time) string {
+	if state != "revoked" && expiry != nil && !expiry.After(at) {
 		return "expired"
 	}
 	return state
@@ -49,6 +53,10 @@ func CurrentSkillKeyState(state string, expiry *time.Time) string {
 
 func (d VerifiedSkillDocument) KeyState() string {
 	return CurrentSkillKeyState(d.state, d.expires)
+}
+
+func (d VerifiedSkillDocument) KeyStateAt(at time.Time) string {
+	return skillKeyStateAt(d.state, d.expires, at)
 }
 
 func (d VerifiedSkillDocument) Available(state string) bool {

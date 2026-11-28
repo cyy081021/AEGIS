@@ -74,6 +74,7 @@ type ContractReply struct {
 	PromptTokens        *int
 	SelectionValidation *SelectionProtocolValidation
 	Cloud               *CloudReceipt
+	SignedHTTP          *SignedHTTPReceipt
 }
 
 type SelectionProtocolValidation struct {
@@ -142,7 +143,7 @@ func (p *localModel) PrepareSelectionJSONObject(messages json.RawMessage, pin Co
 }
 
 func (p *localModel) Exchange(ctx context.Context, invocation int64, payload []byte, pin ContractPin, n int, configured ...int64) (ContractReply, error) {
-	return p.exchange(ctx, invocation, payload, pin, n, false, configured...)
+	return p.exchange(ctx, invocation, payload, pin, n, false, false, configured...)
 }
 
 func (p *localModel) ExchangeSelectionJSONObject(ctx context.Context, invocation int64, payload []byte, pin ContractPin, n int, configured ...int64) (ContractReply, error) {
@@ -156,12 +157,16 @@ func (p *localModel) ExchangeSelectionJSONObject(ctx context.Context, invocation
 		wire.Model != p.model || wire.Stream || len(wire.ResponseFormat) != 1 || wire.ResponseFormat["type"] != "json_object" {
 		return ContractReply{}, errOutput
 	}
-	return p.exchange(ctx, invocation, payload, pin, n, true, configured...)
+	return p.exchange(ctx, invocation, payload, pin, n, true, false, configured...)
 }
 
-func (p *localModel) exchange(ctx context.Context, invocation int64, payload []byte, pin ContractPin, n int, jsonObject bool, configured ...int64) (r ContractReply, err error) {
+func (p *localModel) exchange(ctx context.Context, invocation int64, payload []byte, pin ContractPin, n int, jsonObject, signed bool, configured ...int64) (r ContractReply, err error) {
 	if jsonObject {
 		r.SelectionValidation = &SelectionProtocolValidation{Status: "not_checked"}
+	}
+	if signed {
+		r.SignedHTTP = &SignedHTTPReceipt{BodyStatus: "no_response"}
+		defer func() { r.SignedHTTP.ErrorClass = signedHTTPErrorClass(err) }()
 	}
 	var connection atomic.Bool
 	if p.cloud != nil {
@@ -196,6 +201,10 @@ func (p *localModel) exchange(ctx context.Context, invocation int64, payload []b
 		return r, err
 	}
 	defer resp.Body.Close()
+	if r.SignedHTTP != nil {
+		r.SignedHTTP.StatusCode = resp.StatusCode
+		r.SignedHTTP.BodyStatus = "not_read"
+	}
 	if r.Cloud != nil {
 		r.Cloud.Stage, r.Cloud.HTTPStatus = "response_headers", resp.StatusCode
 		for _, name := range []string{"x-request-id", "x-ds-trace-id"} {
@@ -218,14 +227,18 @@ func (p *localModel) exchange(ctx context.Context, invocation int64, payload []b
 	if r.SelectionValidation != nil {
 		r.SelectionValidation.HTTPStatus = resp.StatusCode
 	}
-	if resp.StatusCode != http.StatusOK && !jsonObject && p.cloud == nil {
-		return r, fmt.Errorf("%w: provider HTTP status %d", errService, resp.StatusCode)
-	}
 	limit := int64(InlineResponseBytes)
 	if len(configured) > 0 {
 		limit = min(MaxResponseBytes, max(limit, configured[0]))
 	}
+	if resp.StatusCode != http.StatusOK && !jsonObject && p.cloud == nil &&
+		(r.SignedHTTP == nil || !readableSignedErrorBody(resp, limit)) {
+		return r, fmt.Errorf("%w: provider HTTP status %d", errService, resp.StatusCode)
+	}
 	body, err := io.ReadAll(io.LimitReader(resp.Body, limit+1))
+	if r.SignedHTTP != nil {
+		r.SignedHTTP.capture(body, limit, err)
+	}
 	if r.Cloud != nil && err == nil && int64(len(body)) <= limit {
 		// Preserve the provider body except for any credential reflected by the upstream.
 		if bytes.Contains(body, []byte(p.cloud.key)) {
@@ -263,6 +276,11 @@ func (p *localModel) exchange(ctx context.Context, invocation int64, payload []b
 	}
 	r.Receipt = "complete"
 	r.Envelope = body
+	return p.decodeContractReply(r, payload, pin, n, jsonObject)
+}
+
+func (p *localModel) decodeContractReply(r ContractReply, payload []byte, pin ContractPin, n int, jsonObject bool) (ContractReply, error) {
+	body := r.Envelope
 	if !utf8.Valid(body) || ((jsonObject || p.cloud != nil) && uniqueKeys(body) != nil) {
 		return r, errOutput
 	}
@@ -323,6 +341,7 @@ func (p *localModel) exchange(ctx context.Context, invocation int64, payload []b
 	if !matches || choice.Finish != "stop" || len(choice.Message.ToolCalls) != 0 {
 		return r, errOutput
 	}
+	var err error
 	if validation := r.SelectionValidation; validation != nil {
 		r.Draft, validation.Change, err = AdaptSelectionJSONObject(pin, SelectionChatJSONObjectV1, json.RawMessage(choice.Message.Content), n)
 		validation.Status = "valid"
