@@ -139,6 +139,10 @@ integration/fixtures/context_selection_tradeoff/** -text whitespace=trailing-spa
 integration/fixtures/controlled_feedback_pair/** text eol=lf
 docs/core/CONTEXT_SELECTOR_TRADEOFF_PROTOCOL.md text eol=lf
 
+# Byte-exact B07 product and migration evidence.
+docs/verification/b07/** -text whitespace=trailing-space,cr-at-eol
+docs/verification/b07/*.log -whitespace
+
 # Preserve A06 original request and verification digests.
 docs/verification/context-lifecycle-a06/** -text whitespace=trailing-space,cr-at-eol
 docs/verification/context-lifecycle-a06/*.log -whitespace
@@ -149,7 +153,3 @@ integration/context_history_a07.py text eol=lf
 docs/verification/context-history-a08/** -text whitespace=trailing-space,cr-at-eol
 docs/verification/context-history-a08/*.log -whitespace
 integration/context_history_a08*.py text eol=lf
-
-# Byte-exact B07 product and migration evidence.
-docs/verification/b07/** -text whitespace=trailing-space,cr-at-eol
-docs/verification/b07/*.log -whitespace
