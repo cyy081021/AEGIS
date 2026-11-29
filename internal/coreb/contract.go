@@ -23,6 +23,16 @@ const policyV4 = sourcePolicy + " Select evidence, record observations, revise h
 const counterJudgmentGuidance = "\nThe judgment field must be exactly one of these JSON strings: pending, observed_conformance, observed_nonconformance, insufficient."
 const counterObservationGuidance = "\nThe observations field is a JSON array of objects, each containing exactly text (a nonempty string) and source_indices (a nonempty array of distinct one-based current citation numbers). Example: {\"text\":\"A statement supported by the cited source.\",\"source_indices\":[1]}."
 
+const exportFieldGuidanceV2 = `
+Return exactly one JSON object with all seven fields and no extras:
+- schema_version: integer 1.
+- judgment: one of pending, observed_conformance, observed_nonconformance, insufficient.
+- hypothesis: a nonblank string of 1 to 320 Unicode code points. Keep it concise.
+- observations: an array of 0 to 6 objects, each with exactly text and source_indices. text is a nonblank string of 1 to 420 Unicode code points. Each observation needs at least one citation. Both observed judgments require at least one observation.
+- conditions and unresolved: each an array of 0 to 4 nonblank strings of 1 to 260 Unicode code points each. insufficient requires at least one unresolved item.
+- recommendation: an object with exactly action, rationale, and source_indices. action is one of normal_input, missing_public_id_input, request_evidence, finish. rationale is a nonblank string of 1 to 360 Unicode code points.
+Every source_indices is an array of distinct one-based integer citation_index values from the current sources, with at most 16 entries and no entry above the current source count. normal_input and missing_public_id_input require at least one citation and a judgment other than insufficient. request_evidence and finish may use an empty citation array. With no current sources, use insufficient, empty observations and recommendation.source_indices, and request_evidence or finish.`
+
 type Contracts struct {
 	Version              int                      `json:"contract_version"`
 	Policy               agentruntime.ContractPin `json:"policy_ref"`
@@ -137,6 +147,10 @@ func v2ProfileAtVersion(snap agentconfig.Snapshot, key string, protocol agentrun
 			profileVersion = 3
 		}
 	}
+	if key == agentruntime.ExportFieldCheck && requestedProfileVersion == 2 {
+		task += exportFieldGuidanceV2
+		profileVersion = 2
+	}
 	if requestedProfileVersion != 0 && requestedProfileVersion != profileVersion {
 		return Contracts{}, "", platform.ErrInvalid
 	}
@@ -188,8 +202,14 @@ func (s Store) createManifest(ctx context.Context, p int64, q ManifestRequest) (
 		return Manifest{}, platform.ErrInvalid
 	}
 	if q.PromptProfileVersion != 0 {
-		if q.ContractVersion != 2 || q.ResultProfile != agentruntime.CounterComparison ||
-			q.PromptProfileVersion < 1 || q.PromptProfileVersion > 3 {
+		maxVersion := 0
+		switch q.ResultProfile {
+		case agentruntime.CounterComparison:
+			maxVersion = 3
+		case agentruntime.ExportFieldCheck:
+			maxVersion = 2
+		}
+		if q.ContractVersion != 2 || q.PromptProfileVersion < 1 || q.PromptProfileVersion > maxVersion {
 			return Manifest{}, platform.Reason(platform.ErrInvalid, "unsupported_prompt_profile_version")
 		}
 		// Explicit v1 and an omitted selector describe the same historical request.
@@ -274,7 +294,7 @@ func (s Store) createManifest(ctx context.Context, p int64, q ManifestRequest) (
 		if m.Contracts == nil || m.Contracts.Protocol != protocol {
 			return Manifest{}, platform.Reason(platform.ErrConflict, "manifest_protocol_changed")
 		}
-		if q.ResultProfile == agentruntime.CounterComparison {
+		if agentruntime.IsFixedResearchResult(q.ResultProfile) {
 			requested := max(1, q.PromptProfileVersion)
 			if m.Contracts.Profile.Version != requested {
 				return Manifest{}, platform.Reason(platform.ErrConflict, "manifest_prompt_profile_changed")

@@ -67,7 +67,40 @@ func TestCounterPromptVersionsExposeExistingSchema(t *testing.T) {
 	if _, _, err := v2ProfileAtVersion(snapshot, agentruntime.CounterComparison, protocol, 4, 4); err == nil {
 		t.Fatal("accepted an unpublished prompt version")
 	}
-	if _, _, err := v2ProfileAtVersion(snapshot, agentruntime.ExportFieldCheck, protocol, 4, 2); err == nil {
+	if _, _, err := v2ProfileAtVersion(snapshot, agentruntime.DocumentReview, protocol, 4, 2); err == nil {
 		t.Fatal("counter guidance leaked to another result profile")
+	}
+}
+
+func TestExportPromptV2KeepsResultAndAuthorityPins(t *testing.T) {
+	snapshot := agentconfig.Snapshot{Profile: "export-assurance", Version: 1}
+	protocol := cloudProtocol(agentruntime.OpenAIProtocol)
+	legacy, before, err := v2ProfileForProtocol(snapshot, agentruntime.ExportFieldCheck, protocol)
+	if err != nil || legacy.Profile.Version != 1 {
+		t.Fatalf("export default changed: %#v %v", legacy, err)
+	}
+	v2, after, err := v2ProfileAtVersion(snapshot, agentruntime.ExportFieldCheck, protocol, 4, 2)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if v2.Profile.Version != 2 || v2.Profile.SHA256 == legacy.Profile.SHA256 ||
+		v2.Result != legacy.Result || v2.Policy != legacy.Policy || v2.Protocol != legacy.Protocol ||
+		v2.SignedReferenceGrant != legacy.SignedReferenceGrant ||
+		strings.Replace(after, exportFieldGuidanceV2, "", 1) != before {
+		t.Fatal("export revision must add only format guidance and a new profile pin")
+	}
+	for _, requirement := range []string{
+		"all seven fields and no extras", "schema_version: integer 1",
+		"pending, observed_conformance, observed_nonconformance, insufficient", "1 to 320 Unicode code points",
+		"0 to 6 objects", "1 to 420 Unicode code points", "0 to 4 nonblank strings",
+		"1 to 260 Unicode code points", "normal_input, missing_public_id_input, request_evidence, finish",
+		"1 to 360 Unicode code points", "at most 16 entries", "no entry above the current source count",
+	} {
+		if !strings.Contains(after, requirement) {
+			t.Errorf("missing guidance %q", requirement)
+		}
+	}
+	if _, _, err := v2ProfileAtVersion(snapshot, agentruntime.ExportFieldCheck, protocol, 4, 3); err == nil {
+		t.Fatal("accepted an unpublished export prompt version")
 	}
 }
