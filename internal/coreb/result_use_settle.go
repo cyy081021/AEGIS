@@ -48,6 +48,16 @@ func classifySignedResponse(r agentruntime.SignedHTTPReceipt) signedResultDecisi
 // While audit or storage is unavailable no terminal write can be claimed.
 func (s Store) settleSignedResult(conn *sql.Conn, p pending) {
 	var retryAt time.Time
+	// The first settlement statement can wait on a Conversation lock. Read the
+	// committed receipt timestamp without that lock so all attempts still have
+	// a deadline even when none can reach the receipt query inside T2.
+	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Second)
+	var capturedAt time.Time
+	if err := conn.QueryRowContext(ctx, `SELECT signed_captured_at FROM corec2_invocation_outputs
+		WHERE project_id=$1 AND invocation_id=$2 AND signed_captured_at IS NOT NULL`, p.project, p.invocation).Scan(&capturedAt); err == nil {
+		retryAt = capturedAt.Add(signedSettlementWindow)
+	}
+	cancel()
 	for attempt := 0; attempt < 3; attempt++ {
 		ctx, cancel := context.WithTimeout(platform.WithActor(context.Background(), p.actor), 10*time.Second)
 		deadline, err := s.settleSignedResultTx(ctx, conn, p)
@@ -62,19 +72,27 @@ func (s Store) settleSignedResult(conn *sql.Conn, p pending) {
 			time.Sleep(100 * time.Millisecond)
 		}
 	}
-	if delay := time.Until(retryAt); delay > 0 && delay <= signedSettlementWindow {
+	if delay := time.Until(retryAt); !retryAt.IsZero() && delay <= signedSettlementWindow {
 		// One final local pass after expiry can release the slot. This path
 		// cannot reach Provider dispatch, even if a bad record changes state.
-		time.AfterFunc(delay+time.Second, func() {
+		s.laterSignedLocal(p, max(delay, 0)+time.Second, func(conn *sql.Conn) {
 			ctx, cancel := context.WithTimeout(platform.WithActor(context.Background(), p.actor), 10*time.Second)
 			defer cancel()
-			conn, release := s.invocationOwner(ctx, p.invocation)
-			if conn != nil {
-				defer release()
-				_, _ = s.settleSignedResultTx(ctx, conn, p)
-			}
+			_, _ = s.settleSignedResultTx(ctx, conn, p)
 		})
 	}
+}
+
+func (s Store) laterSignedLocal(p pending, delay time.Duration, work func(*sql.Conn)) {
+	time.AfterFunc(delay, func() {
+		ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+		defer cancel()
+		conn, release := s.invocationOwner(ctx, p.invocation)
+		if conn != nil {
+			defer release()
+			work(conn)
+		}
+	})
 }
 
 func (s Store) settleSignedResultTx(ctx context.Context, conn *sql.Conn, p pending) (time.Time, error) {
@@ -159,7 +177,11 @@ func (s Store) settleSignedResultTx(ctx context.Context, conn *sql.Conn, p pendi
 		case errors.Is(err, errSignedReceiptIntegrity), errors.Is(err, artifact.ErrIntegrity), errors.Is(err, fs.ErrNotExist):
 			decision = signedResultDecision{state: "provider_error", validation: "not_run", reason: "receipt_unavailable"}
 		default:
-			return deadline, err
+			var now time.Time
+			if timeErr := tx.QueryRowContext(ctx, "SELECT clock_timestamp()").Scan(&now); timeErr != nil || now.Before(deadline) {
+				return deadline, err
+			}
+			decision = signedResultDecision{state: "provider_error", validation: "not_run", reason: "settlement_window_elapsed"}
 		}
 	}
 	if decision.state == "" {

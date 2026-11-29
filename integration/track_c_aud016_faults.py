@@ -1,6 +1,7 @@
 """AUD-016 signed Runtime faults, using only the B12 deterministic receiver."""
 
 import argparse
+import base64
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import ExitStack, contextmanager
 from datetime import datetime
@@ -246,11 +247,63 @@ def late_receipt(api, sql, dsn, root, source, question, calls, reply, output):
     save(output, "late-after-stop", dict(final=final, receiver=calls[-1], views=assert_views(api, p, inv, conv, False)))
 
 
+def consumer_capacity(api, sql, root, source, question, calls, reply, output):
+    p, release, inv, conv, before, manifests, ordinary = start_signed(api, root, source, question, calls, reply, "consumer-capacity")
+    must(api, "owner", "POST", f"{p}/skill-releases/{release}/withdraw", dict(revision=1, reason="isolated capacity fixture"), 204)
+    reply.set()
+    assert wait_for(api, p, inv)["state"] == "completed"
+    view = assert_views(api, p, inv, conv, False)
+    receipt_path = f"{p}/invocations/{inv}/output"
+    raw = must(api, "editor", "GET", receipt_path)
+    assert raw["representation"] == "original"
+    assert sha(base64.b64decode(raw["content_base64"], validate=True)) == raw["sha256"] == calls[-1]["response_sha256"]
+    must(api, "viewer", "GET", receipt_path, expected=404)
+    must(api, "outside", "GET", receipt_path, expected=403)
+    assert sql(f"SELECT count(*) FROM workflow_step_results WHERE invocation_id={int(inv)}") == "0"
+    assert any(e["action"] == "coreb.invocation.completed" and e["object_id"] == 0 for e in view["events"])
+
+    reply.clear()
+    running = [create(api, p, manifests, "ordinary", ordinary, f"capacity-ordinary-{i}", question)
+               for i in (1, 2)]
+    eventual(lambda: len(calls) == before+3, "Both project slots should be available after signed completion")
+    for call in running:
+        row = ledger(sql, call["invocation_id"])
+        assert row["invocation"]["state"] == "running" and row["invocation"]["result_use_contract"] is None
+    reply.set()
+    ordinary_views = [wait_for(api, p, call["invocation_id"]) for call in running]
+    assert all(item["state"] == "succeeded" and "signed_result_use" not in item for item in ordinary_views)
+    assert len(calls) == before + 3
+    save(output, "consumer-capacity", dict(signed=ledger(sql, inv), views=view, signed_receipt=raw,
+         ordinary=ordinary_views, receiver=calls[before:], project_slots_reused=2))
+
+
+def bounded_local_exit(api, sql, dsn, root, source, question, calls, reply, output):
+    p, _, inv, conv, before, _, _ = start_signed(api, root, source, question, calls, reply, "bounded-t2")
+    with hold_settlement(dsn, conv):
+        reply.set()
+        initial = pending_receipt(sql, inv, "inline")
+        # Keep the first T2 statement locked throughout all three 10 s
+        # attempts, while the already-committed T1 remains readable.
+        time.sleep(35)
+        after_initial_attempts = ledger(sql, inv)
+        assert after_initial_attempts == initial
+    eventual(lambda: ledger(sql, inv)["invocation"]["state"] != "running", "bounded local settlement did not exit", 115)
+    final = ledger(sql, inv)
+    assert final["invocation"]["state"] == "provider_error" and not final["assistant"]
+    assert final["publication"]["reason"] == "settlement_window_elapsed"
+    elapsed = (datetime.fromisoformat(final["publication"]["decided_at"]) -
+               datetime.fromisoformat(initial["receipt"]["signed_captured_at"])).total_seconds()
+    assert 120 <= elapsed < 140 and len(calls) == before + 1
+    save(output, "bounded-t2", dict(before=initial, after_initial_attempts=after_initial_attempts, after=final, elapsed_seconds=elapsed,
+         receiver=calls[-1], views=assert_views(api, p, inv, conv, False), additional_sends=0))
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--candidate-commit", required=True)
     parser.add_argument("--approved-schema", type=int, required=True)
     parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("--only", choices=("capacity", "expiry", "late", "bounded"))
     args = parser.parse_args()
     args.out.mkdir(parents=True, exist_ok=False)
     protocol, source = frozen_inputs()
@@ -268,14 +321,22 @@ def main():
             app = Service(new, env)
             try:
                 api = Client(app.start(), tokens)
-                for boundary in ("t1", "t2"):
-                    api = audit_fault(app, api, sql, root, source, protocol["question"], calls, reply, tokens, args.out, boundary)
-                api = receipt_conflict(app, api, sql, dsn, root, source, protocol["question"], calls, reply, tokens, args.out)
-                for change, first in (("withdraw", "change"), ("withdraw", "publication"),
-                                      ("key", "change"), ("key", "publication"), ("grant", "change")):
-                    authority_order(api, sql, root, source, protocol["question"], calls, reply, args.out, change, first)
-                crosses_expiry(api, sql, dsn, root, source, protocol["question"], calls, reply, args.out)
-                late_receipt(api, sql, dsn, root, source, protocol["question"], calls, reply, args.out)
+                question = protocol["question"]
+                if args.only is None:
+                    for boundary in ("t1", "t2"):
+                        api = audit_fault(app, api, sql, root, source, question, calls, reply, tokens, args.out, boundary)
+                    api = receipt_conflict(app, api, sql, dsn, root, source, question, calls, reply, tokens, args.out)
+                    for change, first in (("withdraw", "change"), ("withdraw", "publication"),
+                                          ("key", "change"), ("key", "publication"), ("grant", "change")):
+                        authority_order(api, sql, root, source, question, calls, reply, args.out, change, first)
+                if args.only in (None, "expiry"):
+                    crosses_expiry(api, sql, dsn, root, source, question, calls, reply, args.out)
+                if args.only in (None, "late"):
+                    late_receipt(api, sql, dsn, root, source, question, calls, reply, args.out)
+                if args.only in (None, "capacity"):
+                    consumer_capacity(api, sql, root, source, question, calls, reply, args.out)
+                if args.only == "bounded":
+                    bounded_local_exit(api, sql, dsn, root, source, question, calls, reply, args.out)
             finally:
                 app.kill()
             save(args.out, "source", dict(candidate=args.candidate_commit, old_commit=OLD, old_sha256=sha(old.read_bytes()),

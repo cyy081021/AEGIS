@@ -275,8 +275,17 @@ func (s Store) invoke(ctx context.Context, p pending) {
 	}
 	if signedProvider != nil {
 		reply, _ := signedProvider.ExchangeSignedReference(ctx, p.invocation, dispatch.payload, dispatch.pin, count, s.Blobs.MaxBlobBytes)
-		if s.captureSignedExchange(conn, p, requestHash(dispatch.payload), reply) {
+		request := requestHash(dispatch.payload)
+		if s.captureSignedExchange(conn, p, request, reply) {
 			s.settleSignedResult(conn, p)
+		} else {
+			// A lost COMMIT acknowledgement can also make the owning connection
+			// unusable. Recheck the same local receipt once on a new connection.
+			s.laterSignedLocal(p, time.Second, func(conn *sql.Conn) {
+				if s.captureSignedExchange(conn, p, request, reply) {
+					s.settleSignedResult(conn, p)
+				}
+			})
 		}
 		return
 	}
