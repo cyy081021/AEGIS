@@ -1,0 +1,208 @@
+package exportcheck
+
+import (
+	"context"
+	"database/sql"
+	"encoding/json"
+	"slices"
+
+	"github.com/cyy081021/AEGIS/internal/agentruntime"
+	"github.com/cyy081021/AEGIS/internal/contextmanager"
+	"github.com/cyy081021/AEGIS/internal/coreb"
+	"github.com/cyy081021/AEGIS/internal/platform"
+)
+
+type RunSummary struct {
+	ID              int64  `json:"id"`
+	ContractVersion int    `json:"contract_version"`
+	Revision        int64  `json:"revision"`
+	State           string `json:"state"`
+	GoalID          int64  `json:"goal_id"`
+	GoalVersion     int64  `json:"goal_version"`
+	Reason          string `json:"reason,omitempty"`
+}
+
+type RunPage struct {
+	ContractVersion int          `json:"contract_version"`
+	Items           []RunSummary `json:"items"`
+	NextAfter       *int64       `json:"next_after"`
+}
+
+func (r run) summary() RunSummary {
+	return RunSummary{r.id, r.contractVersion(), r.revision, r.state, r.plan.GoalID, r.plan.GoalVersion, r.Reason}
+}
+
+// List restricts discovery to the same actor and membership generation as Read.
+func (s *Service) List(ctx context.Context, project, after int64, limit int) (RunPage, error) {
+	if after < 0 || limit < 1 || limit > 100 {
+		return RunPage{}, platform.ErrInvalid
+	}
+	tx, err := s.DB.BeginTx(ctx, nil)
+	if err != nil {
+		return RunPage{}, err
+	}
+	defer tx.Rollback()
+	actor := platform.Actor(ctx)
+	epoch, err := platform.MemberEpoch(ctx, tx, project, actor, "editor")
+	if err != nil {
+		return RunPage{}, err
+	}
+	rows, err := tx.QueryContext(ctx, "SELECT "+fields+` FROM export_check_runs
+		WHERE project_id=$1 AND actor=$2 AND member_generation=$3 AND id>$4 ORDER BY id LIMIT $5`,
+		project, actor, epoch, after, limit+1)
+	if err != nil {
+		return RunPage{}, err
+	}
+	defer rows.Close()
+	page := RunPage{ContractVersion: 1, Items: []RunSummary{}}
+	for rows.Next() {
+		r, err := scanRun(rows)
+		if err != nil {
+			return RunPage{}, err
+		}
+		if len(page.Items) == limit {
+			next := page.Items[limit-1].ID
+			page.NextAfter = &next
+			break
+		}
+		page.Items = append(page.Items, r.summary())
+	}
+	if err = rows.Err(); err != nil {
+		return RunPage{}, err
+	}
+	if err = rows.Close(); err != nil {
+		return RunPage{}, err
+	}
+	return page, tx.Commit()
+}
+
+type ReviewBrief struct {
+	ContractVersion int          `json:"contract_version"`
+	Run             RunSummary   `json:"run"`
+	Draft           *ReviewDraft `json:"draft"`
+}
+
+type ReviewDraft struct {
+	InvocationID      int64                            `json:"invocation_id"`
+	SnapshotID        int64                            `json:"snapshot_id"`
+	ResultSchema      agentruntime.ContractPin         `json:"result_schema_ref"`
+	Judgment          string                           `json:"model_judgment"`
+	Hypothesis        string                           `json:"hypothesis"`
+	Statements        []agentruntime.ResearchStatement `json:"model_statements"`
+	Conditions        []string                         `json:"conditions"`
+	Unresolved        []string                         `json:"unresolved"`
+	StopRationale     string                           `json:"stop_rationale"`
+	StopSourceIndices []int                            `json:"stop_source_indices"`
+	Sources           []ReviewSource                   `json:"sources"`
+}
+
+type ReviewSource struct {
+	Citation       int                            `json:"citation_index"`
+	Kind           string                         `json:"kind"`
+	ID             int64                          `json:"id,string"`
+	Version        int64                          `json:"version"`
+	Role           string                         `json:"role"`
+	Representation string                         `json:"representation"`
+	Range          *contextmanager.ByteRange      `json:"range,omitempty"`
+	ExcerptSHA256  string                         `json:"excerpt_sha256,omitempty"`
+	Output         *contextmanager.FixedOutputRef `json:"output,omitempty"`
+}
+
+// ReadReviewBrief reads the final draft for human review. It never creates a Finding or
+// changes the standing of a run, Invocation, or research decision.
+func (s *Service) ReadReviewBrief(ctx context.Context, project, id int64) (ReviewBrief, error) {
+	tx, err := s.DB.BeginTx(ctx, nil)
+	if err != nil {
+		return ReviewBrief{}, err
+	}
+	defer tx.Rollback()
+	r, err := readOwnedRun(ctx, tx, project, id)
+	if err != nil {
+		return ReviewBrief{}, err
+	}
+	brief := ReviewBrief{ContractVersion: 1, Run: r.summary()}
+	if r.state == "finished" {
+		brief.Draft, err = loadReviewDraft(ctx, tx, r)
+		if err != nil {
+			return ReviewBrief{}, err
+		}
+	}
+	return brief, tx.Commit()
+}
+
+func loadReviewDraft(ctx context.Context, tx *sql.Tx, r run) (*ReviewDraft, error) {
+	mismatch := platform.Reason(platform.ErrConflict, "review_draft_mismatch")
+	if len(r.Invocations) == 0 || r.Reason != "bounded_model_stop" {
+		return nil, mismatch
+	}
+	last := r.Invocations[len(r.Invocations)-1]
+	if last.State != "succeeded" || last.Snapshot != r.CurrentSnapshot {
+		return nil, mismatch
+	}
+	var raw, refs, pinRaw []byte
+	var count int
+	err := tx.QueryRowContext(ctx, `SELECT m.content,i.source_count,i.source_refs,b.contracts->'result_schema_ref'
+		FROM coreb_invocations i JOIN coreb_conversations c ON (c.project_id,c.id)=(i.project_id,i.conversation_id)
+		JOIN coreb_manifests b ON (b.project_id,b.id,b.profile_version)=(c.project_id,c.manifest_id,c.manifest_version)
+		JOIN fixed_context_invocations f ON (f.project_id,f.invocation_id)=(i.project_id,i.id)
+		JOIN coreb_messages m ON (m.project_id,m.conversation_id,m.seq,m.role)=(i.project_id,i.conversation_id,i.user_seq+1,'assistant')
+		WHERE i.project_id=$1 AND i.conversation_id=$2 AND i.id=$3 AND i.actor_generation=$4
+			AND i.state='succeeded' AND i.result_use_contract IS NULL AND f.snapshot_id=$5
+			AND c.actor=$6 AND c.actor_generation=$4 AND c.revision=$7 AND c.next_seq=i.user_seq+2
+			AND c.manifest_id=$8 AND c.manifest_version=$9 FOR SHARE OF c`,
+		r.project, r.ConversationID, last.ID, r.epoch, last.Snapshot, r.actor, r.ConversationRevision,
+		r.plan.ManifestID, r.plan.ManifestVersion).Scan(&raw, &count, &refs, &pinRaw)
+	if err == sql.ErrNoRows {
+		return nil, mismatch
+	}
+	if err != nil {
+		return nil, err
+	}
+	if err := coreb.CheckInvocationHistoryAccess(ctx, tx, r.project, last.ID); err != nil {
+		return nil, err
+	}
+	var pin agentruntime.ContractPin
+	expected, _, ok := agentruntime.ResultContract(r.plan.resultProfile())
+	if !ok || json.Unmarshal(pinRaw, &pin) != nil || pin != expected {
+		return nil, mismatch
+	}
+	decision, ok := agentruntime.DecodeFixedResearchDecision(raw, count, pin.Key)
+	if !ok || decision.Action != "finish" || decision.Action != last.Action || decision.Judgment != last.Judgment ||
+		decision.Hypothesis != last.Hypothesis || decision.Rationale != last.Rationale ||
+		!slices.Equal(decision.References, last.References) || !slices.Equal(decision.Conditions, last.Conditions) ||
+		!slices.Equal(decision.Unresolved, last.Unresolved) {
+		return nil, mismatch
+	}
+	sources, ok := citedReviewSources(refs, decision, count)
+	if !ok {
+		return nil, mismatch
+	}
+	return &ReviewDraft{last.ID, last.Snapshot, pin, decision.Judgment, decision.Hypothesis,
+		decision.Statements, decision.Conditions, decision.Unresolved, decision.Rationale, decision.References, sources}, nil
+}
+
+func citedReviewSources(ledger []byte, draft agentruntime.ExportDecision, count int) ([]ReviewSource, bool) {
+	var refs []ReviewSource
+	if count < 1 || count > 16 || json.Unmarshal(ledger, &refs) != nil || len(refs) != count {
+		return nil, false
+	}
+	used := make(map[int]bool)
+	for _, index := range draft.References {
+		used[index] = true
+	}
+	for _, item := range draft.Statements {
+		for _, index := range item.Refs {
+			used[index] = true
+		}
+	}
+	cited := []ReviewSource{}
+	for i, source := range refs {
+		if source.Citation != i+1 || source.ID <= 0 || source.Version <= 0 || source.Kind == "" {
+			return nil, false
+		}
+		if used[source.Citation] {
+			cited = append(cited, source)
+		}
+	}
+	return cited, true
+}

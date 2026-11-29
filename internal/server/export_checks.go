@@ -20,6 +20,23 @@ func registerExportChecks(add routeAdder, s *exportcheck.Service) {
 		return s.Start(r.Context(), pathID(r, "project"), plan)
 	})
 	const researchRoot = "/v1/projects/{project}/research-checks"
+	add("GET "+researchRoot, http.StatusOK, func(r *http.Request) (any, error) {
+		after, limit, err := pageArgs(r)
+		if err != nil {
+			return nil, err
+		}
+		return s.List(r.Context(), pathID(r, "project"), after, limit)
+	})
+	add("GET "+researchRoot+"/{check}/review-brief", http.StatusOK, func(r *http.Request) (any, error) {
+		if err := noQuery(r); err != nil {
+			return nil, err
+		}
+		id := pathID(r, "check")
+		if id <= 0 {
+			return nil, platform.ErrInvalid
+		}
+		return s.ReadReviewBrief(r.Context(), pathID(r, "project"), id)
+	})
 	add("POST "+researchRoot, http.StatusAccepted, func(r *http.Request) (any, error) {
 		var plan exportcheck.Plan
 		if err := decode(r, &plan); err != nil {

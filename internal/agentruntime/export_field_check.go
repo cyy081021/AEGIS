@@ -23,7 +23,8 @@ func IsFixedResearchResult(key string) bool {
 	return key == ExportFieldCheck || key == CounterComparison
 }
 
-type exportCheckNote struct {
+// ResearchStatement is a model claim and its citations in that Invocation.
+type ResearchStatement struct {
 	Text string `json:"text"`
 	Refs []int  `json:"source_indices"`
 }
@@ -54,6 +55,7 @@ type ExportDecision struct {
 	References []int
 	Conditions []string
 	Unresolved []string
+	Statements []ResearchStatement
 }
 
 func DecodeExportDecision(raw json.RawMessage, count int) (ExportDecision, bool) {
@@ -69,7 +71,15 @@ func DecodeFixedResearchDecision(raw json.RawMessage, count int, profile string)
 	if json.Unmarshal(raw, &draft) != nil || json.Unmarshal(draft.Recommendation, &next) != nil {
 		return ExportDecision{}, false
 	}
-	return ExportDecision{draft.Judgment, draft.Hypothesis, next.Action, next.Rationale, next.Refs, draft.Conditions, draft.Unresolved}, true
+	observations := make([]ResearchStatement, len(draft.Observations))
+	for i, raw := range draft.Observations {
+		if json.Unmarshal(raw, &observations[i]) != nil {
+			return ExportDecision{}, false
+		}
+	}
+	return ExportDecision{Judgment: draft.Judgment, Hypothesis: draft.Hypothesis, Action: next.Action,
+		Rationale: next.Rationale, References: next.Refs, Conditions: draft.Conditions,
+		Unresolved: draft.Unresolved, Statements: observations}, true
 }
 
 func exportText(s string, limit int) bool {
@@ -117,7 +127,7 @@ func validFixedResearchDraft(raw json.RawMessage, count int, profile string) boo
 		return false
 	}
 	for _, entry := range draft.Observations {
-		var note exportCheckNote
+		var note ResearchStatement
 		if !exactFields(entry, "text", "source_indices") || json.Unmarshal(entry, &note) != nil ||
 			!exportText(note.Text, 420) || !exportRefs(note.Refs, count, 1) {
 			return false

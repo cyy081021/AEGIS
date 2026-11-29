@@ -1,0 +1,166 @@
+{
+  "source_run_record": {
+    "path": "work/track-c-composable/review-brief-04.json",
+    "sha256": "429427adfef469ae5de82470e58ad96b09da729c077c0dc88f07c8757644227f"
+  },
+  "provider": "deterministic_local_fixture",
+  "provider_responses": 4,
+  "paid_calls": 0,
+  "fixed_executions": 2,
+  "finding_status": "candidate",
+  "needs_evidence_run": 2,
+  "finished_review_brief": {
+    "contract_version": 1,
+    "run": {
+      "id": 1,
+      "contract_version": 2,
+      "revision": 15,
+      "state": "finished",
+      "goal_id": 1,
+      "goal_version": 1,
+      "reason": "bounded_model_stop"
+    },
+    "draft": {
+      "invocation_id": 3,
+      "snapshot_id": 3,
+      "result_schema_ref": {
+        "key": "counter-comparison",
+        "version": 1,
+        "sha256": "5cf0e4f39c9c98d217ef9529a35722c5c48248b3ab887a88f9e08f995b10db78"
+      },
+      "model_judgment": "observed_conformance",
+      "hypothesis": "The fixed counter preserves frequency.",
+      "model_statements": [
+        {
+          "text": "The reference stdout reports blue=2.",
+          "source_indices": [
+            3
+          ]
+        }
+      ],
+      "conditions": [
+        "Pinned sample and build only."
+      ],
+      "unresolved": [],
+      "stop_rationale": "This reference passes and the format has been observed. This is limited to the inspected build and sample.",
+      "stop_source_indices": [
+        3
+      ],
+      "sources": [
+        {
+          "citation_index": 3,
+          "kind": "execution_output",
+          "id": "6",
+          "version": 1,
+          "role": "compare_reference-stdout",
+          "representation": "original_excerpt",
+          "range": {
+            "start": 0,
+            "end": 19
+          },
+          "excerpt_sha256": "e825613e886fa0c2853dac48cf4bed71365c15454604fadbfe71c1d06e5a1381",
+          "output": {
+            "execution_id": "1",
+            "role": "stdout",
+            "ordinal": 0
+          }
+        }
+      ]
+    }
+  },
+  "case_02_prior_capacity_failure": {
+    "log": "work/track-c-composable/review-brief-02.json",
+    "state": "blocked",
+    "reason": "invocation_input_rejected",
+    "frames": 2
+  },
+  "case_03_prior_setup_failure": {
+    "log": "work/track-c-composable/review-brief-03.json",
+    "failure": "direct DELETE conflicts with existing execution-grant membership foreign key",
+    "replaced_with": "public API role change and re-grant"
+  },
+  "negative_results": {
+    "viewer_rejected": true,
+    "other_editor_cannot_read": true,
+    "stale_conversation_conflict": true,
+    "revoked_and_new_generation_rejected": true,
+    "insufficient_has_no_draft": true,
+    "reads_created_no_dispatches": true
+  },
+  "executions": [
+    {
+      "action": "compare_reference",
+      "id": 1,
+      "output_members": [
+        {
+          "role": "parsed",
+          "sha256": "4b73a95a91fab39bd410a34c5c18fcdb8493ff4f9f83a6bd339a1704e0b02968",
+          "ordinal": 0,
+          "project_id": 1,
+          "artifact_id": 8,
+          "byte_length": 18,
+          "execution_id": 1,
+          "artifact_version": 1
+        },
+        {
+          "role": "stderr",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "ordinal": 0,
+          "project_id": 1,
+          "artifact_id": 7,
+          "byte_length": 0,
+          "execution_id": 1,
+          "artifact_version": 1
+        },
+        {
+          "role": "stdout",
+          "sha256": "e825613e886fa0c2853dac48cf4bed71365c15454604fadbfe71c1d06e5a1381",
+          "ordinal": 0,
+          "project_id": 1,
+          "artifact_id": 6,
+          "byte_length": 19,
+          "execution_id": 1,
+          "artifact_version": 1
+        }
+      ],
+      "followup_invocation": 2
+    },
+    {
+      "action": "inspect_structure",
+      "id": 2,
+      "output_members": [
+        {
+          "role": "parsed",
+          "sha256": "9f6dc7601dfa3c04bb4ac9b1bb49f22d974444ffef9b075ec0cfc91cc8666268",
+          "ordinal": 0,
+          "project_id": 1,
+          "artifact_id": 11,
+          "byte_length": 811,
+          "execution_id": 2,
+          "artifact_version": 1
+        },
+        {
+          "role": "stderr",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "ordinal": 0,
+          "project_id": 1,
+          "artifact_id": 10,
+          "byte_length": 0,
+          "execution_id": 2,
+          "artifact_version": 1
+        },
+        {
+          "role": "stdout",
+          "sha256": "57795f3a44943dd01e0d43c126a566dc7f9bf1e9a17bb0a65e66dea67f2c92fa",
+          "ordinal": 0,
+          "project_id": 1,
+          "artifact_id": 9,
+          "byte_length": 812,
+          "execution_id": 2,
+          "artifact_version": 1
+        }
+      ],
+      "followup_invocation": 3
+    }
+  ]
+}

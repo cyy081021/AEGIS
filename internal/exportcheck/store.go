@@ -190,12 +190,15 @@ func scanRun(row rowScanner) (run, error) {
 
 const fields = "id,project_id,actor,member_generation,revision,state,deadline,plan,checkpoint"
 
-func (r run) view() View {
-	version := 1
+func (r run) contractVersion() int {
 	if r.plan.Counter != nil {
-		version = 2
+		return 2
 	}
-	return View{version, r.id, r.project, r.revision, r.state, r.deadline, r.plan, r.GoalLabel, r.CurrentSnapshot,
+	return 1
+}
+
+func (r run) view() View {
+	return View{r.contractVersion(), r.id, r.project, r.revision, r.state, r.deadline, r.plan, r.GoalLabel, r.CurrentSnapshot,
 		r.ConversationID, r.Actions, r.Invocations, r.Reason, r.Skill.SHA256}
 }
 
@@ -380,13 +383,7 @@ func (s *Service) Read(ctx context.Context, project, id int64) (View, error) {
 		return View{}, err
 	}
 	defer tx.Rollback()
-	actor := platform.Actor(ctx)
-	epoch, err := platform.MemberEpoch(ctx, tx, project, actor, "editor")
-	if err != nil {
-		return View{}, err
-	}
-	out, err := scanRun(tx.QueryRowContext(ctx, "SELECT "+fields+
-		" FROM export_check_runs WHERE project_id=$1 AND id=$2 AND actor=$3 AND member_generation=$4", project, id, actor, epoch))
+	out, err := readOwnedRun(ctx, tx, project, id)
 	if err != nil {
 		return View{}, err
 	}
@@ -395,7 +392,7 @@ func (s *Service) Read(ctx context.Context, project, id int64) (View, error) {
 		err = tx.QueryRowContext(ctx, `SELECT i.provider,i.model,coalesce(i.wire_request_sha256,''),coalesce(d.receipt,'null'::jsonb)
 			FROM coreb_invocations i LEFT JOIN coreb_provider_dispatches d ON (d.project_id,d.invocation_id)=(i.project_id,i.id)
 			WHERE i.project_id=$1 AND i.conversation_id=$2 AND i.id=$3 AND i.actor_generation=$4`,
-			project, out.ConversationID, round.ID, epoch).Scan(&round.Provider, &round.Model, &round.WireSHA256, &round.Receipt)
+			project, out.ConversationID, round.ID, out.epoch).Scan(&round.Provider, &round.Model, &round.WireSHA256, &round.Receipt)
 		if err != nil {
 			return View{}, err
 		}
@@ -415,6 +412,17 @@ func (s *Service) Read(ctx context.Context, project, id int64) (View, error) {
 		}
 	}
 	return out.view(), tx.Commit()
+}
+
+func readOwnedRun(ctx context.Context, tx *sql.Tx, project, id int64) (run, error) {
+	actor := platform.Actor(ctx)
+	epoch, err := platform.MemberEpoch(ctx, tx, project, actor, "editor")
+	if err != nil {
+		return run{}, err
+	}
+	return scanRun(tx.QueryRowContext(ctx, "SELECT "+fields+
+		" FROM export_check_runs WHERE project_id=$1 AND id=$2 AND actor=$3 AND member_generation=$4",
+		project, id, actor, epoch))
 }
 
 func (s *Service) save(ctx context.Context, tx *sql.Tx, r *run, state, reason string) error {
