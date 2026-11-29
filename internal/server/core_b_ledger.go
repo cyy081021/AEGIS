@@ -9,6 +9,7 @@ import (
 	"fmt"
 	"net/http"
 	"strconv"
+	"time"
 
 	"github.com/cyy081021/AEGIS/internal/agentruntime"
 	"github.com/cyy081021/AEGIS/internal/coreb"
@@ -71,8 +72,12 @@ func conversationHistory(db *sql.DB, messages bool) endpoint {
 		query := `SELECT id,user_seq,json_build_object('id',id,'user_seq',user_seq,'state',state,'provider',provider,'model',model,'input_sha256',input_sha256,'finished_at',finished_at)
    FROM coreb_invocations WHERE project_id=$1 AND conversation_id=$2 AND id>$3 ORDER BY id LIMIT $4`
 		if messages {
-			query = `SELECT seq,seq,json_build_object('seq',seq,'role',role,'content',content,'created_at',created_at)
-    FROM coreb_messages WHERE project_id=$1 AND conversation_id=$2 AND seq>$3 ORDER BY seq LIMIT $4`
+			query = `SELECT msg.seq,msg.seq,json_build_object('seq',msg.seq,'role',msg.role,'content',msg.content,'created_at',msg.created_at)
+    FROM coreb_messages msg WHERE msg.project_id=$1 AND msg.conversation_id=$2 AND msg.seq>$3
+    AND (msg.role <> 'assistant' OR NOT EXISTS (SELECT FROM coreb_invocations i
+       WHERE (i.project_id,i.conversation_id,i.user_seq)=(msg.project_id,msg.conversation_id,msg.seq-1)
+       AND i.result_use_contract IS NOT NULL AND NOT EXISTS (` + signedPublishedMessage + `)))
+    ORDER BY msg.seq LIMIT $4`
 		}
 		rows, err := tx.QueryContext(ctx, query, project, id, after, limit+1)
 		if err != nil {
@@ -177,18 +182,18 @@ func registerConversationLedger(add routeAdder, db *sql.DB) {
 		}
 		var messages string
 		var refs json.RawMessage
-		var hash, state, provider, model, sourceDigest string
+		var hash, state, provider, model, sourceDigest, signedContract string
 		var conv, seq int64
 		var dispatched bool
 		var snapshotID sql.NullInt64
 		var snapshotDigest sql.NullString
-		err = tx.QueryRowContext(ctx, `SELECT c.id,i.user_seq,i.state,i.input_sha256,i.effective_messages,i.source_refs,i.provider,i.model,i.context_digest,s.id,s.digest,
+		err = tx.QueryRowContext(ctx, `SELECT c.id,i.user_seq,i.state,i.input_sha256,i.effective_messages,i.source_refs,i.provider,i.model,i.context_digest,s.id,s.digest,coalesce(i.result_use_contract,''),
     EXISTS(SELECT FROM audit_events a WHERE a.project_id=i.project_id AND a.object_id=i.id AND a.action='coreb.invocation.dispatch')
   FROM coreb_invocations i JOIN coreb_conversations c ON (c.project_id,c.id)=(i.project_id,i.conversation_id)
   JOIN project_member_epochs e ON (e.project_id,e.actor,e.generation)=(c.project_id,c.actor,i.actor_generation) AND e.present
   LEFT JOIN fixed_context_invocations b ON (b.project_id,b.invocation_id)=(i.project_id,i.id)
   LEFT JOIN fixed_context_snapshots s ON (s.project_id,s.id,s.actor,s.generation)=(b.project_id,b.snapshot_id,c.actor,i.actor_generation)
-  WHERE i.project_id=$1 AND i.id=$2 AND c.actor=$3`, p, id, platform.Actor(ctx)).Scan(&conv, &seq, &state, &hash, &messages, &refs, &provider, &model, &sourceDigest, &snapshotID, &snapshotDigest, &dispatched)
+  WHERE i.project_id=$1 AND i.id=$2 AND c.actor=$3`, p, id, platform.Actor(ctx)).Scan(&conv, &seq, &state, &hash, &messages, &refs, &provider, &model, &sourceDigest, &snapshotID, &snapshotDigest, &signedContract, &dispatched)
 		if err != nil {
 			return nil, err
 		}
@@ -207,13 +212,22 @@ func registerConversationLedger(add routeAdder, db *sql.DB) {
 		if dispatched {
 			stage = "dispatch_checkpoint"
 		}
-		if state == "succeeded" || state == "refused" || state == "invalid_output" {
+		if signedContract == "" && (state == "succeeded" || state == "refused" || state == "invalid_output") {
 			stage = "response_recorded"
 		}
 		out["input_evidence"] = stage
 		if snapshotID.Valid {
 			out["context_snapshot_id"] = snapshotID.Int64
 			out["context_snapshot_digest"] = snapshotDigest.String
+		}
+		formal := state == "succeeded"
+		if signedContract != "" {
+			var view map[string]any
+			view, formal, err = signedResultPublication(ctx, tx, p, id)
+			if err != nil {
+				return nil, err
+			}
+			out["signed_result_use"] = view
 		}
 		var contractVersion, sourceCount int
 		var bindings, capacity, plan, raw, selectorRequest, selectorResult []byte
@@ -258,9 +272,9 @@ func registerConversationLedger(add routeAdder, db *sql.DB) {
 				return nil, err
 			}
 			out["result_schema_ref"] = contract.Result
-			if dispatched && (state == "succeeded" || state == "refused" || state == "invalid_output" || state == "timed_out" || state == "provider_error" || state == "unknown") {
+			if dispatched && (formal || state == "refused" || state == "invalid_output" || state == "timed_out" || state == "provider_error" || state == "unknown") {
 				outcome := map[string]any{"invocation_id": strconv.FormatInt(id, 10), "status": state, "result_schema_ref": contract.Result}
-				if state == "succeeded" {
+				if formal {
 					var draft string
 					if err = tx.QueryRowContext(ctx, `SELECT content FROM coreb_messages
                         WHERE project_id=$1 AND conversation_id=$2 AND seq=$3 AND role='assistant'`, p, conv, seq+1).Scan(&draft); err != nil {
@@ -308,4 +322,45 @@ func registerConversationLedger(add routeAdder, db *sql.DB) {
 		}
 		return out, tx.Commit()
 	})
+}
+
+// The private ledger and transcript share this check. A state or original
+// response alone is insufficient to expose a new signed result as a draft.
+const signedPublishedMessage = `SELECT FROM coreb_signed_result_publications s
+	JOIN corec2_invocation_outputs o ON (o.project_id,o.invocation_id)=(s.project_id,s.invocation_id)
+	JOIN coreb_conversations c ON (c.project_id,c.id)=(i.project_id,i.conversation_id)
+	JOIN coreb_manifests m ON (m.project_id,m.id)=(c.project_id,c.manifest_id)
+	WHERE (s.project_id,s.invocation_id)=(i.project_id,i.id) AND s.contract_version=1
+	AND i.result_use_contract='signed-result-use@1' AND i.state='succeeded' AND s.decision='published' AND s.validation='valid'
+	AND s.request_sha256=i.wire_request_sha256 AND s.request_sha256=o.signed_request_sha256 AND s.input_sha256=i.input_sha256
+	AND s.receipt_sha256=encode(o.sha256,'hex') AND o.receipt='complete' AND o.signed_http->>'http_status'='200'
+	AND s.result_schema=m.contracts->'result_schema_ref'
+	AND (s.conversation_id,s.message_seq)=(msg.conversation_id,msg.seq)
+	AND msg.role='assistant' AND s.result_sha256=encode(sha256(convert_to(msg.content,'UTF8')),'hex')`
+
+func signedResultPublication(ctx context.Context, tx *sql.Tx, project, invocation int64) (map[string]any, bool, error) {
+	view := map[string]any{"contract_version": 1}
+	var validation, decision, reason string
+	var decidedAt time.Time
+	var formal bool
+	err := tx.QueryRowContext(ctx, `SELECT s.validation,s.decision,s.reason,s.decided_at,
+		EXISTS(SELECT FROM coreb_messages msg WHERE (msg.project_id,msg.conversation_id,msg.seq)=(i.project_id,i.conversation_id,i.user_seq+1)
+			AND EXISTS (`+signedPublishedMessage+`))
+		FROM coreb_signed_result_publications s JOIN coreb_invocations i ON (s.project_id,s.invocation_id)=(i.project_id,i.id)
+		JOIN corec2_invocation_outputs o ON (s.project_id,s.invocation_id)=(o.project_id,o.invocation_id)
+		WHERE (s.project_id,s.invocation_id)=($1,$2) AND s.contract_version=1 AND i.result_use_contract='signed-result-use@1'
+		AND s.request_sha256=i.wire_request_sha256 AND s.request_sha256=o.signed_request_sha256 AND s.input_sha256=i.input_sha256
+		AND s.receipt_sha256 IS NOT DISTINCT FROM encode(o.sha256,'hex')`, project, invocation).Scan(&validation, &decision, &reason, &decidedAt, &formal)
+	if errors.Is(err, sql.ErrNoRows) {
+		return view, false, nil
+	}
+	if err != nil {
+		return nil, false, err
+	}
+	if decision == "published" && !formal {
+		view["reason"] = "publication_identity_unverified"
+		return view, false, nil
+	}
+	view["validation"], view["decision"], view["reason"], view["decided_at"] = validation, decision, reason, decidedAt
+	return view, formal, nil
 }

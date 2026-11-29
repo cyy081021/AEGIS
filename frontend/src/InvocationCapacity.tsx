@@ -36,6 +36,8 @@ export type InvocationDetail = CapacityDetail & {
   context_snapshot_id?: string | number; context_snapshot_digest?: string;
   source_refs?: SourceReference[]; provider_dispatch?: ProviderDispatch;
   provider_outcome?: {status:string; draft?:unknown; result_schema_ref?:{key:string;version:number}};
+  signed_result_use?: {contract_version:number; validation?:string; decision?:string; reason?:string; decided_at?:string};
+  output_receipt?: LifecycleDetail["output_receipt"] & {signed_http?:{http_status?:number;body_status:string;error_class?:string;body_bytes:number;bytes_seen:number}};
 };
 type ResearchActionReview = {
   status: "pending";
@@ -122,6 +124,29 @@ export function ProviderDispatchView({dispatch}:{dispatch?:ProviderDispatch}) {
   </section>;
 }
 
+export function SignedResultUseView({record}:{record:Pick<InvocationDetail,"signed_result_use"|"output_receipt">}) {
+  const use=record.signed_result_use, http=record.output_receipt?.signed_http;
+  if (!use && !http) return null;
+  const decision=use?.decision;
+  return <section aria-label="签名结果使用状态">
+    <h4>签名结果处理</h4>
+    {http && <dl><dt>HTTP 接收</dt><dd>{http.http_status == null ? "未报告 HTTP 状态" : `HTTP ${http.http_status}`}</dd>
+      <dt>响应正文状态</dt><dd>{http.body_status}</dd>
+      {http.error_class && <><dt>响应错误类别</dt><dd>{http.error_class}</dd></>}
+      <dt>正文大小</dt><dd>{http.body_bytes} 字节 · 实际读取 {http.bytes_seen} 字节</dd>
+    </dl>}
+    <dl><dt>结构校验</dt><dd>{use?.validation ?? "待核验"}</dd>
+      <dt>发布判定</dt><dd>{decision ?? (http ? "待判定" : "尚无响应回执")}</dd>
+      {use?.reason && <><dt>判定说明</dt><dd>{use.reason}</dd></>}
+      {use?.decided_at && <><dt>判定时间</dt><dd>{use.decided_at}</dd></>}
+    </dl>
+  </section>;
+}
+
+export function signedDraftVisible(record:Pick<InvocationDetail,"signed_result_use"|"output_receipt">) {
+  return !(record.signed_result_use || record.output_receipt?.signed_http) || record.signed_result_use?.decision === "published";
+}
+
 export function InvocationRecord({record}:{record:InvocationDetail}) {
   const {project,navigate}=useWorkbench();
   const refs=record.source_refs ?? [];
@@ -146,6 +171,7 @@ export function InvocationRecord({record}:{record:InvocationDetail}) {
     <p role="status">{invocationStatus(record.state,record.capacity_status)}</p>
     <p>输入 SHA-256 <code>{record.input_sha256}</code></p>
     <p>输入证据 · {({prepared:"已准备",dispatch_checkpoint:"已登记派发",response_recorded:"已记录响应"} as Record<string,string>)[record.input_evidence] ?? record.input_evidence}</p>
+    <SignedResultUseView record={record}/>
     {record.context_snapshot_id && <p>本轮快照 #{record.context_snapshot_id} · <code>{record.context_snapshot_digest}</code></p>}
     <ResearchActionReviewView review={record.action_review}/>
     <ProgressiveReceipts record={record}/>
@@ -153,7 +179,7 @@ export function InvocationRecord({record}:{record:InvocationDetail}) {
     {record.provider_outcome && <section aria-label="正式结果">
       <p>正式结果 · {invocationStatus(record.provider_outcome.status,record.capacity_status)}
         {record.provider_outcome.result_schema_ref && ` · ${record.provider_outcome.result_schema_ref.key}@${record.provider_outcome.result_schema_ref.version}`}</p>
-      {record.provider_outcome.draft != null && <details><summary>已接纳的原始草稿</summary><JsonView value={record.provider_outcome.draft}/></details>}
+      {record.provider_outcome.draft != null && signedDraftVisible(record) && <details><summary>已接纳的原始草稿</summary><JsonView value={record.provider_outcome.draft}/></details>}
     </section>}
     {!!current.length && <details><summary>当前任务来源（{current.length}）</summary><ul>{current.map(renderSource)}</ul></details>}
     {!!historical.length && <details><summary>{record.input_evidence==="prepared" ? "拟装配历史资料" : "已送达历史资料"}（{historical.length}）</summary><ul>{historical.map(renderSource)}</ul></details>}

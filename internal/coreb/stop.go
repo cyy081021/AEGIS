@@ -48,18 +48,21 @@ func (s Store) Stop(ctx context.Context, p, id, revision int64, key string) erro
 	if _, e = tx.ExecContext(ctx, `UPDATE coreb_conversations SET state='closed',revision=revision+1,stop_request_key=$3,stop_fingerprint=$4,updated_at=clock_timestamp() WHERE project_id=$1 AND id=$2`, p, id, key, fp); e != nil {
 		return e
 	}
-	rows, e := tx.QueryContext(ctx, `SELECT id,state FROM coreb_invocations WHERE project_id=$1 AND conversation_id=$2 AND state IN ('accepted','running') FOR UPDATE`, p, id)
+	rows, e := tx.QueryContext(ctx, `SELECT i.id,i.state,EXISTS(SELECT FROM corec2_invocation_outputs o
+		WHERE (o.project_id,o.invocation_id)=(i.project_id,i.id) AND o.signed_http IS NOT NULL)
+		FROM coreb_invocations i WHERE i.project_id=$1 AND i.conversation_id=$2 AND i.state IN ('accepted','running') FOR UPDATE OF i`, p, id)
 	if e != nil {
 		return e
 	}
 	type invState struct {
-		id    int64
-		state string
+		id      int64
+		state   string
+		receipt bool
 	}
 	var affected []invState
 	for rows.Next() {
 		var v invState
-		if e = rows.Scan(&v.id, &v.state); e != nil {
+		if e = rows.Scan(&v.id, &v.state, &v.receipt); e != nil {
 			rows.Close()
 			return e
 		}
@@ -72,7 +75,7 @@ func (s Store) Stop(ctx context.Context, p, id, revision int64, key string) erro
 	rows.Close()
 	for _, v := range affected {
 		next := "cancelled"
-		if v.state == "running" {
+		if v.state == "running" && !v.receipt {
 			next = "unknown"
 		}
 		if _, e = tx.ExecContext(ctx, `UPDATE coreb_invocations SET state=$3,finished_at=clock_timestamp() WHERE project_id=$1 AND id=$2`, p, v.id, next); e != nil {

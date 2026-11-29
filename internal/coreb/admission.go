@@ -334,12 +334,16 @@ func (s Store) admitInvocation(ctx context.Context, tx *sql.Tx, p, conv, seq int
 		return 0, "", err
 	}
 	var id int64
+	var resultUse string
+	if b.SignedReferenceGrant != 0 {
+		resultUse = signedResultUse
+	}
 	err = tx.QueryRowContext(ctx, `INSERT INTO coreb_invocations(
         project_id,conversation_id,request_key,fingerprint,user_seq,source_count,source_refs,state,context_digest,provider,model,prompt,user_data,
-        effective_messages,input_sha256,actor_generation,model_generation,grant_generation,capacity,capacity_status,budget_plan,finished_at)
+        effective_messages,input_sha256,actor_generation,model_generation,grant_generation,capacity,capacity_status,budget_plan,finished_at,result_use_contract)
         VALUES ($1,$2,$3,$4,$5,$6,$7::jsonb,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,NULLIF($20,''),$21,
-            CASE WHEN $8='input_rejected' THEN clock_timestamp() END) RETURNING id`, p, conv, key, fp, seq, v.count, v.refs, v.state, b.Digest, b.Provider, b.Model, b.System, v.data,
-		string(v.messages), v.inputHash, actorGen, modelGen, capGen, v.capacity, v.status, v.plan).Scan(&id)
+            CASE WHEN $8='input_rejected' THEN clock_timestamp() END,NULLIF($22,'')) RETURNING id`, p, conv, key, fp, seq, v.count, v.refs, v.state, b.Digest, b.Provider, b.Model, b.System, v.data,
+		string(v.messages), v.inputHash, actorGen, modelGen, capGen, v.capacity, v.status, v.plan, resultUse).Scan(&id)
 	if err != nil {
 		return 0, "", err
 	}

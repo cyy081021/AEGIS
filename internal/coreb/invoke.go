@@ -3,6 +3,7 @@ package coreb
 import (
 	"context"
 	"crypto/sha256"
+	"database/sql"
 	"encoding/hex"
 	"encoding/json"
 	"errors"
@@ -37,7 +38,8 @@ func (s Store) dispatch(project, conversation, invocation int64, actor string) {
 
 // Resume retries only accepted invocations, whose persisted checkpoint proves
 // that no provider request was dispatched. Running invocations are reconciled
-// under the same process-owned advisory lock and become unknown, never replayed.
+// under the same process-owned advisory lock and never replayed. The marked
+// signed path may settle a committed receipt locally instead of going unknown.
 func (s Store) Resume(ctx context.Context) error {
 	rows, err := s.DB.QueryContext(ctx, `SELECT i.project_id,i.conversation_id,i.id,c.actor FROM coreb_invocations i JOIN coreb_conversations c ON(c.project_id,c.id)=(i.project_id,i.conversation_id) WHERE i.state IN ('accepted','running') ORDER BY i.id`)
 	if err != nil {
@@ -63,26 +65,35 @@ func (s Store) Resume(ctx context.Context) error {
 	return nil
 }
 
-func (s Store) invoke(ctx context.Context, p pending) {
-	ctx = platform.WithActor(ctx, p.actor)
+func (s Store) invocationOwner(ctx context.Context, invocation int64) (*sql.Conn, func()) {
 	conn, err := s.DB.Conn(ctx)
 	if err != nil {
-		return
+		return nil, nil
 	}
-	defer conn.Close()
 	var locked bool
-	if err = conn.QueryRowContext(ctx, `SELECT pg_try_advisory_lock(hashtextextended('coreb:invocation:'||$1::text,0))`, p.invocation).Scan(&locked); err != nil || !locked {
+	if err = conn.QueryRowContext(ctx, `SELECT pg_try_advisory_lock(hashtextextended('coreb:invocation:'||$1::text,0))`, invocation).Scan(&locked); err != nil || !locked {
+		_ = conn.Close()
+		return nil, nil
+	}
+	return conn, func() {
+		_, _ = conn.ExecContext(context.Background(), `SELECT pg_advisory_unlock(hashtextextended('coreb:invocation:'||$1::text,0))`, invocation)
+		_ = conn.Close()
+	}
+}
+
+func (s Store) invoke(ctx context.Context, p pending) {
+	ctx = platform.WithActor(ctx, p.actor)
+	conn, release := s.invocationOwner(ctx, p.invocation)
+	if conn == nil {
 		return
 	}
-	defer func() {
-		_, _ = conn.ExecContext(context.Background(), `SELECT pg_advisory_unlock(hashtextextended('coreb:invocation:'||$1::text,0))`, p.invocation)
-	}()
+	defer release()
 	tx, err := conn.BeginTx(ctx, nil)
 	if err != nil {
 		return
 	}
 	defer tx.Rollback()
-	var convState, state, provider, model, prompt, effective, expectedHash, capability string
+	var convState, state, provider, model, prompt, effective, expectedHash, capability, resultUse string
 	var rawAssembly []byte
 	var assembly *agentconfig.Assembly
 	var capGen, modelGen, actorGen int64
@@ -91,10 +102,15 @@ func (s Store) invoke(ctx context.Context, p pending) {
 	if err = tx.QueryRowContext(ctx, `SELECT state FROM coreb_conversations WHERE project_id=$1 AND id=$2 AND actor=$3 FOR UPDATE`, p.project, p.conversation, p.actor).Scan(&convState); err != nil {
 		return
 	}
-	if err = tx.QueryRowContext(ctx, `SELECT state,provider,model,prompt,effective_messages,input_sha256,source_count,actor_generation,model_generation,grant_generation,capacity_status IS NOT NULL FROM coreb_invocations WHERE project_id=$1 AND conversation_id=$2 AND id=$3 FOR UPDATE`, p.project, p.conversation, p.invocation).Scan(&state, &provider, &model, &prompt, &effective, &expectedHash, &count, &actorGen, &modelGen, &capGen, &metered); err != nil {
+	if err = tx.QueryRowContext(ctx, `SELECT state,provider,model,prompt,effective_messages,input_sha256,source_count,actor_generation,model_generation,grant_generation,capacity_status IS NOT NULL,coalesce(result_use_contract,'') FROM coreb_invocations WHERE project_id=$1 AND conversation_id=$2 AND id=$3 FOR UPDATE`, p.project, p.conversation, p.invocation).Scan(&state, &provider, &model, &prompt, &effective, &expectedHash, &count, &actorGen, &modelGen, &capGen, &metered, &resultUse); err != nil {
 		return
 	}
 	if state == "running" {
+		if resultUse == signedResultUse {
+			_ = tx.Rollback()
+			s.settleSignedResult(conn, p)
+			return
+		}
 		if _, err = tx.ExecContext(ctx, `UPDATE coreb_invocations SET state='unknown',finished_at=clock_timestamp() WHERE project_id=$1 AND id=$2 AND state='running'`, p.project, p.invocation); err != nil {
 			return
 		}
@@ -199,6 +215,20 @@ func (s Store) invoke(ctx context.Context, p pending) {
 		_ = rejectPrepared(ctx, tx, p, reason)
 		return
 	}
+	var signedProvider agentruntime.SignedReceiptProvider
+	if dispatch.signedReference && resultUse != signedResultUse {
+		// An earlier signed experiment may have an unmarked accepted row.
+		// Preserve its pre-dispatch rejection without upgrading or sending it.
+		_ = rejectPrepared(ctx, tx, p, "unsupported_result_contract")
+		return
+	}
+	if resultUse == signedResultUse {
+		signedProvider, _ = dispatch.provider.(agentruntime.SignedReceiptProvider)
+		if !dispatch.signedReference || signedProvider == nil || linked {
+			_ = rejectPrepared(ctx, tx, p, "unsupported_result_contract")
+			return
+		}
+	}
 	if dispatch.signedReference {
 		sources, err := s.verifySignedInputs(ctx, tx, p, messages, count)
 		if err != nil {
@@ -242,6 +272,13 @@ func (s Store) invoke(ctx context.Context, p pending) {
 		var cancel context.CancelFunc
 		ctx, cancel = context.WithDeadline(ctx, deadline)
 		defer cancel()
+	}
+	if signedProvider != nil {
+		reply, _ := signedProvider.ExchangeSignedReference(ctx, p.invocation, dispatch.payload, dispatch.pin, count, s.Blobs.MaxBlobBytes)
+		if s.captureSignedExchange(conn, p, requestHash(dispatch.payload), reply) {
+			s.settleSignedResult(conn, p)
+		}
+		return
 	}
 	prov := s.Providers[provider]
 	var draft agentruntime.Draft

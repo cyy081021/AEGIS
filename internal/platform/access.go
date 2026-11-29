@@ -62,6 +62,7 @@ type Event struct {
 // The durable audit rows and their object identities remain intact.
 const ProjectEventProjection = `SELECT a.project_id,a.id,a.actor,
 	CASE WHEN starts_with(a.action,'coreb.invocation.signed_reference_') THEN 'coreb.invocation.input_rejected'
+		WHEN starts_with(a.action,'coreb.invocation.result_use_') THEN 'coreb.invocation.receipt'
 		ELSE a.action END AS action,
 	CASE WHEN a.action='context.freeze'
 		OR (a.action LIKE 'coreb.invocation.%' AND EXISTS (

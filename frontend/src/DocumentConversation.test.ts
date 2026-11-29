@@ -2,7 +2,7 @@ import {createElement} from "react";
 import {renderToStaticMarkup} from "react-dom/server";
 import {describe,expect,it} from "vitest";
 import {DocumentDraft} from "./DocumentConversation";
-import {ProviderDispatchView, ResearchActionReviewView} from "./InvocationCapacity";
+import {ProviderDispatchView, ResearchActionReviewView, SignedResultUseView, signedDraftVisible} from "./InvocationCapacity";
 import {ExperimentEvidenceView, readExperimentEvidence} from "./ExperimentEvidence";
 
 describe("document result display",()=>{
@@ -55,6 +55,23 @@ describe("document result display",()=>{
   expect(html).toContain("凭证字段已脱敏");
   expect(html).toContain("<details><summary>查看派发请求体</summary>");
   expect(html).not.toContain("<details open>");
+ });
+
+ it("separates signed HTTP receipt from verification and authoritative publication",()=>{
+  const record={output_receipt:{receipt:"complete",storage:"inline",bytes_seen:24,reason:"",model_finish:"stop",
+   signed_http:{http_status:200,body_status:"complete",body_bytes:24,bytes_seen:24}}};
+  const html=renderToStaticMarkup(createElement(SignedResultUseView,{record}));
+  expect(html).toContain("HTTP 200");
+  expect(html).toContain("响应正文状态</dt><dd>complete</dd>");
+  expect(html).toContain("发布判定</dt><dd>待判定</dd>");
+ });
+
+ it("keeps signed drafts hidden until publication while preserving ordinary drafts",()=>{
+  expect(signedDraftVisible({output_receipt:{receipt:"complete",storage:"inline",bytes_seen:3,reason:"",model_finish:"stop",
+   signed_http:{body_status:"complete",body_bytes:3,bytes_seen:3}}})).toBe(false);
+  expect(signedDraftVisible({signed_result_use:{contract_version:1,decision:"not_published"}})).toBe(false);
+  expect(signedDraftVisible({signed_result_use:{contract_version:1,decision:"published"}})).toBe(true);
+  expect(signedDraftVisible({})).toBe(true);
  });
 });
 

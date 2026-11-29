@@ -6,6 +6,7 @@ import (
 	"crypto/sha256"
 	"database/sql"
 	"encoding/hex"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"hash"
@@ -23,9 +24,11 @@ import (
 func describeLifecycleOutput(ctx context.Context, tx *sql.Tx, p, id int64, out map[string]any) error {
 	var receipt, storage, reason, finish string
 	var total int64
-	var digest []byte
-	err := tx.QueryRowContext(ctx, `SELECT receipt,storage,bytes_seen,sha256,reason,model_finish FROM corec2_invocation_outputs WHERE project_id=$1 AND invocation_id=$2`, p, id).
-		Scan(&receipt, &storage, &total, &digest, &reason, &finish)
+	var digest, signedHTTP []byte
+	var signedBytes sql.NullInt64
+	err := tx.QueryRowContext(ctx, `SELECT receipt,storage,bytes_seen,sha256,reason,model_finish,signed_http,signed_body_bytes
+		FROM corec2_invocation_outputs WHERE project_id=$1 AND invocation_id=$2`, p, id).
+		Scan(&receipt, &storage, &total, &digest, &reason, &finish, &signedHTTP, &signedBytes)
 	if errors.Is(err, sql.ErrNoRows) {
 		return nil
 	}
@@ -37,11 +40,22 @@ func describeLifecycleOutput(ctx context.Context, tx *sql.Tx, p, id int64, out m
 		meta["byte_length"] = total
 		meta["sha256"] = hex.EncodeToString(digest)
 	}
+	if signedHTTP != nil {
+		meta["signed_http"] = json.RawMessage(signedHTTP)
+		meta["stored_byte_length"] = signedBytes.Int64
+		if storage != "unavailable" {
+			meta["byte_length"] = signedBytes.Int64
+			meta["sha256"] = hex.EncodeToString(digest)
+		}
+	}
 	if storage != "unavailable" {
 		meta["range_path"] = fmt.Sprintf("/v1/projects/%d/invocations/%d/output", p, id)
 		out["input_evidence"] = "response_recorded"
 	} else {
 		out["input_evidence"] = "dispatch_checkpoint"
+	}
+	if signedHTTP != nil {
+		out["input_evidence"] = "response_recorded"
 	}
 	out["output_receipt"] = meta
 	return nil
@@ -193,7 +207,7 @@ func readPrivateOutput(ctx context.Context, tx *sql.Tx, blobs artifact.Store, p,
 	var length int64
 	var sha, inline []byte
 	var key sql.NullString
-	err := tx.QueryRowContext(ctx, `SELECT coalesce(o.storage,'legacy'),coalesce(o.bytes_seen,octet_length(i.raw_result),0),
+	err := tx.QueryRowContext(ctx, `SELECT coalesce(o.storage,'legacy'),coalesce(o.signed_body_bytes,o.bytes_seen,octet_length(i.raw_result),0),
         o.sha256,o.storage_key,i.raw_result FROM coreb_invocations i LEFT JOIN corec2_invocation_outputs o ON(o.project_id,o.invocation_id)=(i.project_id,i.id)
         WHERE i.project_id=$1 AND i.id=$2`, p, id).Scan(&storage, &length, &sha, &key, &inline)
 	if err != nil {
