@@ -73,8 +73,8 @@ export function ResearchRunDiagnostics({surface="executions"}:{surface?:"executi
       if (!/^[1-9]\d*$/.test(input)) return;
       if (input===id) { reload(); return; }
       const next=surface==="research-workbench" ? Object.fromEntries(params) : {};
-      delete next.id;
-      delete next.receipt;
+      for (const field of ["id", "receipt", "artifact", "version", "offset", "limit", "finding"])
+        delete next[field];
       navigate(surface,{...next,researchRun:input});
     }}>
       <label>固定验证运行编号<input inputMode="numeric" pattern="[1-9][0-9]*" required value={input} onChange={e=>setInput(e.target.value)}/></label>

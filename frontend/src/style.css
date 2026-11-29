@@ -1149,3 +1149,23 @@ form {
 @media (max-width: 1120px) {
   .research-workbench-columns { grid-template-columns: minmax(0, 1fr); }
 }
+
+.research-workbench-runs {
+  list-style: none;
+  padding: 0;
+}
+.research-workbench-runs > li {
+  border-top: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 12px 0;
+  overflow-wrap: anywhere;
+}
+.research-workbench-runs > li p {
+  margin: 0;
+}
+.research-workbench-runs > li span + span {
+  margin-inline-start: 8px;
+}

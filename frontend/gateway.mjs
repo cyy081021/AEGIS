@@ -117,21 +117,24 @@ export function gateway(address = "http://127.0.0.1:8701") {
       if (!["GET", "HEAD"].includes(req.method))
         Object.assign(options, { body: req, duplex: "half" });
       const response = await fetch(url, options);
-      const fixedInputs = /^\/v1\/projects\/[^/]+\/workflow-runs\/[^/]+\/fixed-inputs$/.test(url.pathname);
-      const fixedBody = fixedInputs ? Buffer.from(await response.arrayBuffer()) : null;
-      if (fixedInputs && (sessions.get(cookie) !== s || s.until <= Date.now())) {
+      const privateRead = ["GET", "HEAD"].includes(req.method) && (
+        /^\/v1\/projects\/[^/]+\/workflow-runs\/[^/]+\/fixed-inputs$/.test(url.pathname) ||
+        /^\/v1\/projects\/[^/]+\/research-checks(?:\/[^/]+(?:\/review-brief)?)?$/.test(url.pathname)
+      );
+      const privateBody = privateRead ? Buffer.from(await response.arrayBuffer()) : null;
+      if (privateRead && (sessions.get(cookie) !== s || s.until <= Date.now())) {
         return fail(401, "unauthenticated");
       }
       if (response.status === 401) sessions.delete(cookie);
       const outgoing = {
-        "Cache-Control": fixedInputs ? "private, no-store" : "no-store",
+        "Cache-Control": privateRead ? "private, no-store" : "no-store",
         "X-Content-Type-Options": "nosniff",
       };
       for (const key of ["content-type", "x-aegis-api-version", "allow"])
         if (response.headers.has(key))
           outgoing[key] = response.headers.get(key);
       res.writeHead(response.status, outgoing);
-      if (fixedBody) res.end(fixedBody);
+      if (privateBody) res.end(privateBody);
       else if (response.body) await pipeline(Readable.fromWeb(response.body), res);
       else res.end();
     } catch {
