@@ -29,7 +29,7 @@ OLD = "5acc83cfbbf1179c0716a77d5c10482cf9b43021"
 
 
 @contextmanager
-def receiver(root):
+def receiver(root, response_for=None):
     """HTTP and tokenizer stand-in. No model weights or generation process."""
     fixture = root / "not-a-model.fixture"
     fixture.write_bytes(b"AUD-016 deterministic transport fixture")
@@ -71,20 +71,31 @@ def receiver(root):
             if is_blob:
                 out["fixture_padding"] = "x" * 70000
             response = json.dumps(out).encode()
+            status, media, declared = 200, "application/json", len(response)
+            if response_for is not None:
+                status, media, response, declared = response_for(body["messages"], response)
             requests.append(dict(invocation_id=self.headers["X-AEGIS-Invocation-ID"],
                                  request_sha256=sha(wire), request_utf8=wire.decode(),
-                                 response_sha256=sha(response), response_utf8=response.decode(), status=200))
+                                 response_sha256=sha(response), response_utf8=response.decode(), status=status,
+                                 declared_length=declared))
             if not release.wait(15):
                 return self.send_error(503)
-            self.write_reply(response)
+            if status is None:
+                self.close_connection = True
+                return
+            self.write_reply(response, status, media, declared)
 
-        def write_reply(self, data):
+        def write_reply(self, data, status=200, media="application/json", declared=None):
             wire = data if isinstance(data, bytes) else json.dumps(data).encode()
-            self.send_response(200)
-            self.send_header("Content-Type", "application/json")
-            self.send_header("Content-Length", str(len(wire)))
+            self.send_response(status)
+            self.send_header("Content-Type", media)
+            self.send_header("Content-Length", str(len(wire) if declared is None else declared))
             self.end_headers()
-            self.wfile.write(wire)
+            try:
+                self.wfile.write(wire)
+            except (BrokenPipeError, ConnectionResetError):
+                # The receiver keeps its own observation when the client is retired.
+                pass
 
     with ThreadingHTTPServer(("127.0.0.1", 0), Handler) as server:
         thread = Thread(target=server.serve_forever, daemon=True)
@@ -237,6 +248,34 @@ def reject_bad_bundles(root, out, dsn, sql, bundle, key):
     save(out, "rejected-bundles", checks)
 
 
+def reject_damaged_restores(root, out, new, dsn, sql, bundle, env, tokens, project, invocation, key, calls):
+    checks = {}
+    for defect in ("missing", "damaged"):
+        sql(f"CREATE DATABASE aud016_runtime_{defect}")
+        target = dsn.replace("dbname=postgres", f"dbname=aud016_runtime_{defect}")
+        blobs = root / f"runtime-{defect}"
+        blob_backup.restore(target, bundle, blobs)
+        blob = blob_backup.object_path(blobs, key)
+        if defect == "missing":
+            blob.unlink()
+        else:
+            with blob.open("r+b") as stream:
+                stream.write(bytes([stream.read(1)[0] ^ 1]))
+        app = Service(new, dict(env, AEGIS_DSN=target, AEGIS_BLOB_DIR=str(blobs)))
+        try:
+            api = Client(app.start(), tokens)
+            private = wait_for(api, project, invocation)
+            assert private["state"] == "provider_error"
+            final = ledger(lambda statement: blob_backup.once(target, statement), invocation)
+            assert final["publication"]["decision"] == "not_published"
+            assert final["publication"]["reason"] == "receipt_unavailable" and not final["assistant"]
+            assert len(calls) == 1
+            checks[defect] = dict(ledger=final, private=private, additional_requests=0)
+        finally:
+            app.kill()
+    save(out, "rejected-restored-originals", checks)
+
+
 def inspect_pair(root, out, old, new, schema, protocol, source, mode):
     with receiver(root) as (endpoint, capacity, calls, release), database(root) as (dsn, sql, _):
         try:
@@ -262,6 +301,7 @@ def verify_restore(root, out, old, new, schema, dsn, sql, project, tokens, env, 
         assert receipt["storage_key"] == digest
         assert blob_backup.digest(blob_backup.object_path(bundle / "blobs", digest)) == digest
         reject_bad_bundles(root, out, dsn, sql, bundle, digest)
+        reject_damaged_restores(root, out, new, dsn, sql, bundle, env, tokens, project, invocation, digest, calls)
     else:
         assert sha(bytes.fromhex(original["invocation"]["raw_result"].removeprefix("\\x"))) == digest
     sql("CREATE DATABASE aud016_independent")
@@ -287,8 +327,22 @@ def verify_restore(root, out, old, new, schema, dsn, sql, project, tokens, env, 
     finished = ledger(restored_query, invocation)
     assert finished["publication"]["decision"] == "published" and len(finished["assistant"]) == 1
     assert finished["receipt"] == original["receipt"]
+    complete = out / "t2-pair"
+    complete_manifest = blob_backup.backup(recovered_dsn, recovered_blobs, complete)
+    sql("CREATE DATABASE aud016_completed")
+    completed_dsn = dsn.replace("dbname=postgres", "dbname=aud016_completed")
+    completed_blobs = root / "completed-blobs"
+    assert blob_backup.restore(completed_dsn, complete, completed_blobs) == complete_manifest
+    completed = Service(new, dict(env, AEGIS_DSN=completed_dsn, AEGIS_BLOB_DIR=str(completed_blobs)))
+    try:
+        complete_api = Client(completed.start(), tokens)
+        assert wait_for(complete_api, project, invocation) == readback
+    finally:
+        completed.kill()
+    assert ledger(lambda statement: blob_backup.once(completed_dsn, statement), invocation) == finished
+    assert len(calls) == 1
     save(out, "pair-verification", dict(before=original, after=finished, readback=readback, receiver=calls,
-                                        restored_store_id=manifest["storage_id"], new_requests=0))
+                                        completed_restored_identically=True, restored_store_id=manifest["storage_id"], new_requests=0))
 
 
 def main():
