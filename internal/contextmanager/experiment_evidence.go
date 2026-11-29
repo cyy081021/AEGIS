@@ -2,6 +2,7 @@ package contextmanager
 
 import (
 	"fmt"
+	"reflect"
 	"slices"
 	"unicode/utf8"
 
@@ -214,7 +215,8 @@ func renderExperimentMember(execution int64, member ExperimentMember, sources []
 		}
 		if out.Citation != 0 || src.Kind != pin.Kind || src.ID != pin.ID || src.Version != pin.Version ||
 			src.Origin != pin.Origin || src.Role != pin.Role || src.Representation != pin.Representation ||
-			src.OriginalSHA256 != pin.OriginalSHA256 || src.ByteLength != member.ByteLength {
+			src.OriginalSHA256 != pin.OriginalSHA256 || src.ByteLength != member.ByteLength ||
+			!reflect.DeepEqual(src.SignedReference, pin.SignedReference) {
 			return out, evidenceIntegrity("experiment_member_identity_mismatch")
 		}
 		if member.Direction == "output" && (src.Output == nil || src.Output.ExecutionID != execution ||

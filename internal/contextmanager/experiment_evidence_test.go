@@ -69,6 +69,43 @@ func TestExperimentDeliveryRejectsSameTextWithWrongIdentity(t *testing.T) {
 	}
 }
 
+func TestExperimentDeliveryKeepsOrdinaryAndSignedSourceIdentitiesSeparate(t *testing.T) {
+	const body = "Unrelated inventory protocol."
+	length := int64(len(body))
+	digest := sumHex([]byte(body))
+	ordinary := FixedSourceV2{Kind: "artifact", ID: 55, Version: 3, Origin: "explicit", Role: "protocol",
+		Representation: "original_excerpt", OriginalSHA256: digest, ExcerptSHA256: digest, Range: &ByteRange{0, length}}
+	signed := ordinary
+	signed.SignedReference = &SignedReference{ContractVersion: 1, ReleaseID: 90, Version: "v1", Revision: 1}
+	wrongRelease := signed
+	wrongRelease.SignedReference = &SignedReference{ContractVersion: 1, ReleaseID: 91, Version: "v1", Revision: 1}
+	delivery := ExperimentDelivery{ExperimentSlot: ExperimentSlot{Direction: "input", Role: "protocol"},
+		ContentNeed: "full_text", SourceRole: ordinary.Role}
+	for _, tc := range []struct {
+		name             string
+		pinned, selected FixedSourceV2
+		match            bool
+	}{
+		{"ordinary", ordinary, ordinary, true},
+		{"signed exact binding", signed, signed, true},
+		{"signed cannot replace ordinary", ordinary, signed, false},
+		{"ordinary cannot replace signed", signed, ordinary, false},
+		{"another signed release cannot replace binding", signed, wrongRelease, false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			member := ExperimentMember{ExperimentDelivery: delivery, Source: &tc.pinned, ByteLength: length}
+			source := ResolvedFixedSource{FixedSourceV2: tc.selected, ByteLength: length, Content: body}
+			view, err := renderExperimentMember(7, member, []ResearchCitation{{Index: 2, Source: source}})
+			if tc.match && (err != nil || view.Citation != 2 || view.Coverage != "full_text") {
+				t.Fatalf("exact source did not resolve: %+v %v", view, err)
+			}
+			if !tc.match && err == nil {
+				t.Fatal("mismatched release identity was accepted")
+			}
+		})
+	}
+}
+
 func TestExperimentDeliveryKeepsUnknownAndEmptyDistinct(t *testing.T) {
 	state := ResearchState{ProjectID: 8, Revision: ResearchRecordRef{Kind: "run", ID: "9", Revision: 1}}
 	old, err := RenderResearchState(8, state, nil)
