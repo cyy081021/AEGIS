@@ -1,0 +1,74 @@
+{
+  "base": "70b9d54cf5743884e4dbe602d9355a05ac8b4332",
+  "engineering": "b254bf4a596e27bed97201e9a2e8bdedf4d07341",
+  "raw_trace_sha256": "ab9fab1672d42004e6d50d030ab68a3444e204d041697a944890c39d229deb54",
+  "invocations": [
+    {
+      "invocation_id": 1,
+      "input_sha256": "0ff0cd2d3b877f8f2bca70adbd1a9254e91e03585410e0411f1c5116d5a9aad4",
+      "wire_sha256": "9ee6ab860819b2e4818237710c8000e7e817d2079c0b9fc46c8bc2cd250b17ab",
+      "effective_messages": 4,
+      "input_evidence": "response_recorded"
+    },
+    {
+      "invocation_id": 2,
+      "input_sha256": "1391232dbab7b4919f9cc45ddef019100dcdded947f120c6994ab2eb132b5a71",
+      "wire_sha256": "5edc32e97d4f22f1d0a4f3568a6948d06ae0aff0f196fc2795244780ccb09669",
+      "effective_messages": 10,
+      "input_evidence": "response_recorded"
+    },
+    {
+      "invocation_id": 3,
+      "input_sha256": "46cea7fca124ab35d811d4362ccc367e6030e1f339b21aa22ff7d732d3648f49",
+      "wire_sha256": "a57739688421d420dca9cfb39ec9614c660185fe566c6b20ab584bf3edac7d9f",
+      "effective_messages": 14,
+      "input_evidence": "response_recorded"
+    }
+  ],
+  "captures": [
+    {
+      "execution_id": 1,
+      "followup_invocation": 2,
+      "stderr_bytes": 52,
+      "stderr_coverage": "full_text",
+      "stderr_sha256": "15db01a9242d5e8edaad537974432a100a57fae2c88ba9d4dce3c5c63b5ecd98",
+      "stdout_sha256": "e825613e886fa0c2853dac48cf4bed71365c15454604fadbfe71c1d06e5a1381"
+    },
+    {
+      "execution_id": 2,
+      "followup_invocation": 3,
+      "stderr_bytes": 0,
+      "stderr_coverage": "empty_verified",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "85ce3fad1af7beb075f90e011263de599270bd29a16adb84c15b6d7813be1fd4"
+    }
+  ],
+  "finding": "candidate",
+  "handoff_provider_statuses": [
+    200,
+    200,
+    502,
+    200
+  ],
+  "handoff_rejection_statuses": {
+    "unknown_input_outside_prefix": 404,
+    "other_actor": 404,
+    "other_project": 404,
+    "missing_original": 500,
+    "corrupt_original": 500,
+    "revoked_source": 403,
+    "revoked_message": 403,
+    "revoked_summary": 403,
+    "old_member_generation": 404,
+    "no_project_access_to_original_blob": 403,
+    "regranted_member_old_generation": 404
+  },
+  "restored_without_repeat": {
+    "blob_count": 4,
+    "invocations": 3,
+    "executions": 2,
+    "new_model_requests": 0,
+    "new_execution_records": 0
+  },
+  "real_generations": 0
+}
