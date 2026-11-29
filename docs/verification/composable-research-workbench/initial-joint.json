@@ -1,0 +1,50 @@
+{
+  "application_commit": "897c235d35c399e7666418595394df3e687d5116",
+  "engineering_base": "70b9d54cf5743884e4dbe602d9355a05ac8b4332",
+  "lines": {
+    "A": "7e231dd5695fc527786184e1bdb1e01f031df1f9",
+    "B": "d2ac6ae796c1e580144a3c123b76ae9818959934",
+    "Track-C": "3eeb4801a670c2fdd1d235030b0f3835f1fdeb40"
+  },
+  "tests": {
+    "track_c_public_api": "pass",
+    "track_c_fixed_executions": 2,
+    "track_c_fixture_provider_replies": 4,
+    "frontend_typecheck": "pass",
+    "frontend_vitest": {
+      "passed": 20,
+      "failed": 0
+    },
+    "gateway": {
+      "passed": 3,
+      "failed": 0
+    },
+    "production_frontend_build": "pass",
+    "chromium_fixed_workbench": "pass",
+    "browser_fixed_executions": 1,
+    "browser_invocations": 0,
+    "paid_calls": 0
+  },
+  "artifacts": [
+    {
+      "path": "review-brief-abc-joint.json",
+      "bytes": 255670,
+      "sha256": "68ac53ea6bf7a50f3eba7e28b299de8c39ee74fab8cd315147ecd65c6bfe0c1a"
+    },
+    {
+      "path": "browser-abc-joint/fixed-counter-receipt.json",
+      "bytes": 5096,
+      "sha256": "aff766a0809895ac22459b9603c0eaa171afa12857f6172a0361f5697d2b1ecc"
+    },
+    {
+      "path": "browser-abc-joint/research-workbench-desktop.png",
+      "bytes": 137278,
+      "sha256": "a70b22dc7f155f82147530e2467bcca637ed90c8a2b3fdd5dc419096a13a08c2"
+    },
+    {
+      "path": "browser-abc-joint/research-workbench-mobile.png",
+      "bytes": 52062,
+      "sha256": "263cd5bc10fd1254025579f0b819c60c12d77e5c056e5c44df5d15cae5d2ca80"
+    }
+  ]
+}

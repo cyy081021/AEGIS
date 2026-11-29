@@ -1,0 +1,51 @@
+{
+  "tested_application": "aa0a0928794095cb81e84e626e862924f58af376",
+  "existing_database_schema": 14,
+  "final_b_read_commit": "7b663bd0ecbe2a1d06e91e78264a7fe7a3e0f1c0",
+  "typecheck_lint_build": "pass",
+  "vitest": 23,
+  "gateway_tests": 6,
+  "chromium_fixed_sources_and_review": "pass",
+  "chromium_private_run_and_receipt_brief": "pass",
+  "paid_requests": 0,
+  "external_targets": 0,
+  "artifacts": [
+    {
+      "path": "aegis-final-candidate",
+      "bytes": 15858926,
+      "sha256": "2e86f3b52664de268ed1b22f0c057221b6c2329f05578030eae779447f8d1b0d"
+    },
+    {
+      "path": "browser-final-review/browser-read-evidence.json",
+      "bytes": 1931,
+      "sha256": "390b9d18258e4dbed9744a81f532ded904c28b57ef533886bef439e40eb0c028"
+    },
+    {
+      "path": "browser-final-review/review-brief.png",
+      "bytes": 83674,
+      "sha256": "585204e884f5823a060c5b9cd38296db27f226715dc28c2890f9fce3b8f8010e"
+    },
+    {
+      "path": "browser-final-fixed/fixed-counter-receipt.json",
+      "bytes": 5097,
+      "sha256": "11c8489980fa3e51edf2786e844f1bd5efab761b4e1b856056434a83498fc206"
+    },
+    {
+      "path": "browser-final-fixed/research-workbench-desktop.png",
+      "bytes": 130875,
+      "sha256": "ce01f39c5533e23cb187c739f9e09a1b03e1da8f5e3f4fbebb0782267144c28c"
+    },
+    {
+      "path": "browser-final-fixed/research-workbench-mobile.png",
+      "bytes": 50194,
+      "sha256": "4b4b3e3fd35c403987455e68ab63bc3b156361a188da58de90de0deb906e6399"
+    }
+  ],
+  "browser_seed": {
+    "deterministic_seed_responses": 4,
+    "real_model_generations": 0,
+    "fixed_seed_executions": 2,
+    "additional_dispatches_from_browser": 0,
+    "finding_status": "candidate"
+  }
+}
