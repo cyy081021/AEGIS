@@ -1542,9 +1542,12 @@ function ExecutionPage() {
   const setSelected=(id:string)=>setSelection({route:routed,id});
   const [after, setAfter] = useState("");
   const [filter, setFilter] = useState("");
-  const [artifactID, setArtifactID] = useState("");
-  const [version, setVersion] = useState("1");
-  const [expected, setExpected] = useState("");
+  const artifactParam = params.get("artifact") ?? "";
+  const versionParam = params.get("version") ?? "";
+  const digestParam = params.get("expected") ?? "";
+  const [artifactID, setArtifactID] = useState(/^[1-9]\d*$/.test(artifactParam) ? artifactParam : "");
+  const [version, setVersion] = useState(/^[1-9]\d*$/.test(versionParam) ? versionParam : "1");
+  const [expected, setExpected] = useState(/^[0-9a-f]{64}$/.test(digestParam) ? digestParam : "");
   const [notice, setNotice] = useState("");
   const [busy, setBusy] = useState(false);
   const { api } = useWorkbench();
@@ -2148,7 +2151,7 @@ function TaskPage() {
 }
 
 export default function ArchivePages() {
-  const { page } = useWorkbench();
+  const { page, project, params } = useWorkbench();
   switch (page) {
     case "agent":
       return <SessionPage />;
@@ -2159,7 +2162,7 @@ export default function ArchivePages() {
     case "capabilities":
       return <CapabilityPage />;
     case "executions":
-      return <ExecutionPage />;
+      return <ExecutionPage key={project+":"+params.get("artifact")+":"+params.get("version")+":"+params.get("expected")} />;
     case "workflows":
       return <WorkflowPage />;
     case "tasks":

@@ -11,6 +11,7 @@ import {
   GitFork,
   LayoutDashboard,
   ListChecks,
+  PanelsTopLeft,
   Network,
   ScanText,
   ScrollText,
@@ -49,6 +50,7 @@ export const sections = [
   {
     group: "运行与配置",
     items: [
+      { id: "research-workbench", zh: "研究运行工作台", en: "Research Runs", icon: PanelsTopLeft },
       { id: "tasks", zh: "任务中心", en: "Tasks", icon: ListChecks },
       {
         id: "agent",
@@ -105,6 +107,7 @@ export const projectPages = new Set([
   "findings",
   "reviews",
   "tasks",
+  "research-workbench",
   "agent",
   "prompt",
   "context",

@@ -10,8 +10,10 @@ type Receipt = { execution_id:ID; tool:string; state:string; reason?:string; exi
   input_members:Member[]; output_members:Member[] };
 type Run = {
   id:ID; state:string; reason?:string; goal_label:string; revision:number; conversation_id?:ID;
-  plan:{tool:string; max_model_calls:number; max_executions:number; context_presentation?:string};
-  invocations:{id:ID; state:string; suggested_action?:string; rationale?:string; unresolved?:string[]}[];
+  plan:{tool:string; max_model_calls:number; max_executions:number; context_presentation?:string;
+    goal_id?:ID; goal_version?:ID; manifest_id?:ID; manifest_version?:ID; wall_seconds?:number};
+  invocations:{id:ID; state:string; suggested_action?:string; rationale?:string; unresolved?:string[];
+    judgment?:string; hypothesis?:string; source_indices?:number[]; conditions?:string[]}[];
   actions:{ordinal:number; invocation_id:ID; capability:string; capability_version:string; control:string;
     state:string; admission?:string; execution_id?:ID; failure_category?:string;
     observation?:{observation_id:ID; artifact_version:number; label:string}}[];
@@ -20,7 +22,7 @@ const active = new Set(["pending_model","awaiting_model","pending_work","awaitin
 const range = (entry:Evidence) => entry.byte_start == null || entry.byte_end == null ? "整件" : `[${entry.byte_start}, ${entry.byte_end})`;
 
 export function ResearchReceiptDetails({id}:{id:string}) {
-  const { project, navigate }=useWorkbench();
+  const { project, page, params, navigate }=useWorkbench();
   const base=/^[1-9]\d*$/.test(id) ? `/projects/${project}/research-executions/${id}` : null;
   const receipt=useRead<Receipt>(base,"private");
   const evidence=useRead<{items:Evidence[];next_after:ID|null}>(receipt.data && base ? `${base}/output-evidence?limit=20` : null,"private");
@@ -32,6 +34,10 @@ export function ResearchReceiptDetails({id}:{id:string}) {
       <p>{data.tool} · {data.state} · 环境 #{data.environment_id} · 退出码 {data.exit_code ?? "未报告"}{data.reason && ` · ${data.reason}`}</p>
       <ul>{[...data.input_members,...data.output_members].map(m=><li key={`${m.role}/${m.ordinal}`}>
         {m.role}[{m.ordinal}] · 制品 #{m.artifact_id} v{m.artifact_version} · {m.byte_length} 字节 · <code>{m.sha256}</code>{" "}
+        {page==="research-workbench" && <button type="button" onClick={()=>navigate(page,
+          {...Object.fromEntries(params),artifact:String(m.artifact_id),version:String(m.artifact_version),offset:"0"})}>
+          预览固定字节
+        </button>}{" "}
         <a href={`/v1/projects/${project}/artifacts/${m.artifact_id}/versions/${m.artifact_version}/content`} download>下载固定原件</a>
       </li>)}</ul>
       {evidence.data && <section aria-label="执行观察出处"><h3>执行观察出处</h3>
@@ -48,7 +54,7 @@ export function ResearchReceiptDetails({id}:{id:string}) {
   </Panel>;
 }
 
-export function ResearchRunDiagnostics() {
+export function ResearchRunDiagnostics({surface="executions"}:{surface?:"executions"|"research-workbench"} = {}) {
   const {project,params,navigate}=useWorkbench();
   const id=params.get("researchRun") ?? "";
   const [input,setInput]=useState(id);
@@ -61,10 +67,15 @@ export function ResearchRunDiagnostics() {
     const interval=window.setInterval(reload,1000);
     return ()=>window.clearInterval(interval);
   },[pending,reload]);
-  return <Panel title="固定验证运行诊断">
+  return <Panel title={surface==="research-workbench" ? "研究运行记录" : "固定验证运行诊断"}>
     <form className="toolbar" onSubmit={e=>{
       e.preventDefault();
-      if (/^[1-9]\d*$/.test(input)) {navigate("executions",{researchRun:input});reload();}
+      if (!/^[1-9]\d*$/.test(input)) return;
+      if (input===id) { reload(); return; }
+      const next=surface==="research-workbench" ? Object.fromEntries(params) : {};
+      delete next.id;
+      delete next.receipt;
+      navigate(surface,{...next,researchRun:input});
     }}>
       <label>固定验证运行编号<input inputMode="numeric" pattern="[1-9][0-9]*" required value={input} onChange={e=>setInput(e.target.value)}/></label>
       <button>查看固定验证</button>
@@ -74,6 +85,11 @@ export function ResearchRunDiagnostics() {
     {run && <div className="stack">
       <div><Badge>{researchStatus(run.state,run.reason)}</Badge> · 运行 #{run.id} · revision {run.revision}</div>
       <p>{run.goal_label}</p>
+      {surface==="research-workbench" && <dl className="record-list">
+        {run.plan.goal_id != null && <><dt>固定目标</dt><dd>#{run.plan.goal_id} v{run.plan.goal_version}</dd></>}
+        {run.plan.manifest_id != null && <><dt>固定 Manifest</dt><dd>#{run.plan.manifest_id} v{run.plan.manifest_version}</dd></>}
+        {run.plan.wall_seconds != null && <><dt>时间预算</dt><dd>{run.plan.wall_seconds} 秒</dd></>}
+      </dl>}
       {run.reason && <p>服务状态依据 · <code>{run.reason}</code></p>}
       <p>调用 {run.invocations.length} / {run.plan.max_model_calls} · 已接纳行动 {run.actions.length} / {run.plan.max_executions}{run.plan.context_presentation && ` · ${run.plan.context_presentation}`}</p>
       <div className="toolbar">
@@ -83,13 +99,19 @@ export function ResearchRunDiagnostics() {
       <ol>{run.invocations.map(round=><li key={String(round.id)}>
         <button type="button" onClick={()=>navigate("context",{invocation:String(round.id)})}>Invocation #{round.id}</button>{" · "}{invocationStatus(round.state)}
         {round.suggested_action && <p>模型原始行动 · <code>{round.suggested_action}</code>{round.rationale && ` · ${round.rationale}`}</p>}
+        {surface==="research-workbench" && <>
+          {round.hypothesis && <p>模型假设 · {round.hypothesis}</p>}
+          {round.judgment && <p>模型判断 · <code>{round.judgment}</code></p>}
+          {!!round.conditions?.length && <p>条件 · {round.conditions.join("；")}</p>}
+          {!!round.source_indices?.length && <p>本轮引用 · {round.source_indices.join("、")}</p>}
+        </>}
         {!!round.unresolved?.length && <p>未决事项 · {round.unresolved.join("；")}</p>}
       </li>)}</ol>
       {run.actions.length===0 ? <p>暂无已接纳的操作。</p> : <ul>{run.actions.map(action=><li key={action.ordinal}>
         #{action.ordinal} · {action.control} · {action.capability} {action.capability_version} · {action.state}
         {action.admission && ` · ${action.admission}`}{action.failure_category && ` · ${action.failure_category}`}
         {` · 来源调用 #${action.invocation_id}`}{" "}
-        {action.execution_id && <button type="button" onClick={()=>navigate("executions",{id:String(action.execution_id),receipt:"research",researchRun:String(run.id)})}>Execution #{action.execution_id}</button>}
+        {action.execution_id && <button type="button" onClick={()=>navigate(surface,{...(surface==="research-workbench" ? Object.fromEntries(params) : {}),id:String(action.execution_id),receipt:"research",researchRun:String(run.id)})}>Execution #{action.execution_id}</button>}
         {action.observation && <p>Observation #{action.observation.observation_id} · {action.observation.label}</p>}
       </li>)}</ul>}
     </div>}

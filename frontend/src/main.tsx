@@ -28,6 +28,7 @@ import { useFeed, forgetCursor } from "./events";
 import { Dashboard, Workspace, Timeline, System, Benchmarks } from "./overview";
 import ResearchPages from "./research";
 import ArchivePages from "./archive";
+import ResearchWorkbench from "./ResearchWorkbench";
 import "./style.css";
 
 function route() {
@@ -333,6 +334,8 @@ function Application() {
         );
       case "workspace":
         return <Workspace projects={projects} choose={choice} reload={list} />;
+      case "research-workbench":
+        return <ResearchWorkbench />;
       case "events":
         return <Timeline status={feed.status} />;
       case "system":
