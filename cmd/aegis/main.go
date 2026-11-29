@@ -70,6 +70,9 @@ func run() error {
 			if err := coreb.EnsureContextSelectionTx(ctx, tx); err != nil {
 				return err
 			}
+			if err := coreb.EnsureSignedResultUseTx(ctx, tx); err != nil {
+				return err
+			}
 			if err := coreb.EnsureProviderLedgerTx(ctx, tx); err != nil {
 				return err
 			}
@@ -87,6 +90,9 @@ func run() error {
 	}
 	if err = coreb.CheckContextSelection(ctx, db); err != nil {
 		return fmt.Errorf("check conversation extension schema (run migrate): %w", err)
+	}
+	if err = coreb.CheckSignedResultUse(ctx, db); err != nil {
+		return fmt.Errorf("check signed result-use schema (run migrate): %w", err)
 	}
 	if err = workflow.CheckContextRuns(ctx, db); err != nil {
 		return fmt.Errorf("check workflow context schema (run migrate): %w", err)

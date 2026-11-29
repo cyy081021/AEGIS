@@ -7,7 +7,7 @@ import (
 	"fmt"
 )
 
-const lastCompatibleBase = 13
+const lastCompatibleBase = 14
 
 // EnsureSchema installs prefixed Core-B tables in the base schema. It deliberately
 // does not advance aegis_version, so independently developed extensions coexist.

@@ -1,4 +1,4 @@
-"""Create or restore a schema 4–13 database/Blob Store bundle using PostgreSQL client tools."""
+"""Create or restore a schema 4–14 database/Blob Store bundle using PostgreSQL client tools."""
 import argparse
 from contextlib import contextmanager
 import hashlib
@@ -13,7 +13,7 @@ import uuid
 
 LOCK = 88410302003
 MARKER = ".aegis-blob-store-id"
-SUPPORTED_SCHEMAS = range(4, 14)
+SUPPORTED_SCHEMAS = range(4, 15)
 INVENTORY = """SELECT coalesce(jsonb_agg(jsonb_build_object('key',storage_key,'size',byte_length)
  ORDER BY storage_key),'[]') FROM (SELECT DISTINCT storage_key,byte_length FROM {relation}
  WHERE backend='file_sha256') objects"""
@@ -129,7 +129,7 @@ def backup(dsn, root, output):
         with snapshot(dsn) as query:
             schema=int(query("SELECT version FROM aegis_version"))
             if schema not in SUPPORTED_SCHEMAS:
-                raise ValueError("bundle command requires schema 4 through 13")
+                raise ValueError("bundle command requires schema 4 through 14")
             identity=query("SELECT storage_id FROM artifact_blob_store_identity WHERE singleton")
             if (root/MARKER).read_text().strip()!=identity:
                 raise ValueError("database and blob directory identity differ")
