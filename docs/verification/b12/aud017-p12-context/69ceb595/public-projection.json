@@ -1,0 +1,72 @@
+{
+  "private_event_identity": [
+    {
+      "id": 65,
+      "action": "coreb.invocation.dispatch"
+    },
+    {
+      "id": 66,
+      "action": "coreb.invocation.result_use_receipt"
+    },
+    {
+      "id": 67,
+      "action": "coreb.invocation.succeeded"
+    },
+    {
+      "id": 69,
+      "action": "coreb.invocation.dispatch"
+    },
+    {
+      "id": 71,
+      "action": "coreb.invocation.result_use_receipt"
+    },
+    {
+      "id": 72,
+      "action": "coreb.invocation.completed"
+    }
+  ],
+  "projection": [
+    {
+      "id": 65,
+      "actor": "editor",
+      "action": "coreb.invocation.dispatch",
+      "object_id": 0,
+      "recorded_at": "2026-11-29T08:09:56.22968+08:00"
+    },
+    {
+      "id": 66,
+      "actor": "editor",
+      "action": "coreb.invocation.receipt",
+      "object_id": 0,
+      "recorded_at": "2026-11-29T08:09:56.23443+08:00"
+    },
+    {
+      "id": 67,
+      "actor": "editor",
+      "action": "coreb.invocation.succeeded",
+      "object_id": 0,
+      "recorded_at": "2026-11-29T08:09:56.248314+08:00"
+    },
+    {
+      "id": 69,
+      "actor": "editor",
+      "action": "coreb.invocation.dispatch",
+      "object_id": 0,
+      "recorded_at": "2026-11-29T08:09:56.533845+08:00"
+    },
+    {
+      "id": 71,
+      "actor": "editor",
+      "action": "coreb.invocation.receipt",
+      "object_id": 0,
+      "recorded_at": "2026-11-29T08:09:56.557687+08:00"
+    },
+    {
+      "id": 72,
+      "actor": "editor",
+      "action": "coreb.invocation.completed",
+      "object_id": 0,
+      "recorded_at": "2026-11-29T08:09:56.678202+08:00"
+    }
+  ]
+}
