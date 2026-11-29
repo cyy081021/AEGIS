@@ -1,0 +1,54 @@
+{
+  "project": "AEGIS",
+  "app": "aa0a0928794095cb81e84e626e862924f58af376",
+  "acceptance": "21e00901ae4e13f4a0c3782b36cffe76687e5eb3",
+  "checked_on": "2026-11-29 Asia/Shanghai",
+  "fresh_checkout_build": "pass",
+  "go_vet": "pass",
+  "go_race_full_tree": "pass",
+  "first_go_attempt": {
+    "result": "failed",
+    "cause": "Smoke export omitted integration/fixtures/track_c02/acceptance.json",
+    "source_modified": false,
+    "artifact": "EVIDENCE/checks/go-short.log"
+  },
+  "frontend": {
+    "offline_dependency_install": "pass",
+    "typecheck": "pass",
+    "lint": "pass",
+    "vitest": 23,
+    "gateway": 6,
+    "production_build": "pass"
+  },
+  "empty_database_smoke": {
+    "baseline": "21e00901ae4e13f4a0c3782b36cffe76687e5eb3",
+    "go_build_sha256": "7b1b968c160324942981274867267d78658ac3b06922b6a903985c66750e71a9",
+    "postgres": "PostgreSQL 18.6 (Ubuntu 18.6-0ubuntu0.26.04.1)",
+    "postgres_listen": "new private unix socket, TCP disabled",
+    "scope": "new empty isolated database, no worker or Provider configured",
+    "endpoint": "GET /v1/projects",
+    "authorized_http": 200,
+    "authorized_body": {
+      "items": [],
+      "next_after": null
+    },
+    "without_credential_http": 401,
+    "invocations": 0,
+    "executions": 0,
+    "projects": 0,
+    "pg_restore_used": false
+  },
+  "source_worktrees": 43,
+  "real_model_calls": 0,
+  "paid_calls": 0,
+  "production_changes": 0,
+  "github_verified": {
+    "repo": "cyy081021/AEGIS",
+    "dev/b-research-workbench": "7b663bd0ecbe2a1d06e91e78264a7fe7a3e0f1c0",
+    "main": "88dcca74ac6c4ad87cbd4ebd92296d96f52939ca",
+    "dev/composable-research-workbench-candidate": "not advertised in branch search",
+    "visibility": "public",
+    "anonymous_web_git_raw_file": true
+  },
+  "attribution": "Engineering handoff checks; browser runs and model studies are historical."
+}

@@ -1,0 +1,21 @@
+{
+  "scope": "Additional evidence files, inner zip/gzip payloads, and offline SQL rendering of the five synthetic lab dumps. No database restore or service access for this scan.",
+  "sql_rendered": [
+    "EVIDENCE/isolated-pairs/cutover-03/stopped-v13-pair/db.dump",
+    "EVIDENCE/isolated-pairs/pair-03/blob/t1-pair/db.dump",
+    "EVIDENCE/isolated-pairs/pair-03/blob/t2-pair/db.dump",
+    "EVIDENCE/isolated-pairs/pair-03/inline/t1-pair/db.dump",
+    "EVIDENCE/isolated-pairs/pair-03/inline/t2-pair/db.dump"
+  ],
+  "pattern_classes": [
+    "llm-api-key",
+    "github-access-token",
+    "private-key-envelope",
+    "cloud-identifier",
+    "slack-token",
+    "bearer-header",
+    "credential-in-url",
+    "json-web-token"
+  ],
+  "hits_metadata_only": []
+}

@@ -1,0 +1,64 @@
+{
+  "before": {
+    "id": 1471499193,
+    "full_name": "cyy081021/AEGIS",
+    "visibility": "private",
+    "private": true,
+    "default_branch": "main",
+    "fork": false
+  },
+  "admin": true,
+  "refs_before": {
+    "branches": [
+      {
+        "name": "dev/b-research-workbench",
+        "sha": "7b663bd0ecbe2a1d06e91e78264a7fe7a3e0f1c0"
+      },
+      {
+        "name": "main",
+        "sha": "88dcca74ac6c4ad87cbd4ebd92296d96f52939ca"
+      }
+    ],
+    "tags": []
+  },
+  "unauthenticated_before": 403,
+  "patch_http": 200,
+  "after": {
+    "id": 1471499193,
+    "full_name": "cyy081021/AEGIS",
+    "visibility": "public",
+    "private": false,
+    "default_branch": "main",
+    "fork": false
+  },
+  "anonymous": {
+    "http": 403,
+    "full_name": null,
+    "visibility": null,
+    "private": null
+  },
+  "anonymous_probes": {
+    "repository_web": {
+      "http": 200,
+      "project_named": true,
+      "public_metadata": true
+    },
+    "branch_file": {
+      "http": 200,
+      "exact_blob": true,
+      "sha256": "90ff05ed935ab141840c5beb952551e3f62167d36f31eb9b0b84d0966f3a2172",
+      "comparison": "Git object bytes after distinguishing Windows checkout line endings"
+    },
+    "git_advertisement": {
+      "http": 200,
+      "branch": true,
+      "head": true
+    },
+    "api": {
+      "http": 403,
+      "remaining": "0",
+      "status_message": "API rate limit"
+    }
+  },
+  "scope": "User requested making the existing GitHub repository public. No additional refs or local evidence attached."
+}
