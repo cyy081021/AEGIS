@@ -115,6 +115,17 @@ func (s Store) settleSignedResultTx(ctx context.Context, conn *sql.Conn, p pendi
 		return deadline, err
 	}
 	deadline = r.capturedAt.Add(signedSettlementWindow)
+	if r.request != wireSHA || requestHash([]byte(input)) != inputSHA || wireSHA == "" {
+		// A decision cannot be made against contradictory durable identities.
+		// Record the integrity failure without forging a matching publication.
+		if err = auditSignedReceiptConflict(ctx, tx, p); err != nil {
+			return deadline, err
+		}
+		if err = terminalSignedResult(ctx, tx, p, "provider_error"); err != nil {
+			return deadline, err
+		}
+		return deadline, tx.Commit()
+	}
 	m, err := readManifest(ctx, tx, p.project, manifestID)
 	if err != nil {
 		return deadline, err
@@ -136,7 +147,7 @@ func (s Store) settleSignedResultTx(ctx context.Context, conn *sql.Conn, p pendi
 		return deadline, err
 	}
 	switch {
-	case conflict || r.request != wireSHA || requestHash([]byte(input)) != inputSHA || wireSHA == "":
+	case conflict:
 		decision = signedResultDecision{state: "provider_error", validation: "not_run", reason: "receipt_identity_conflict"}
 	case convState != "open":
 		decision = signedResultDecision{state: "cancelled", validation: "not_run", reason: "conversation_closed"}

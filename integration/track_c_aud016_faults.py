@@ -1,13 +1,18 @@
 """AUD-016 signed Runtime faults, using only the B12 deterministic receiver."""
 
 import argparse
-from contextlib import contextmanager
+from concurrent.futures import ThreadPoolExecutor
+from contextlib import ExitStack, contextmanager
+from datetime import datetime
+import os
 from pathlib import Path
+import select
+import subprocess
 from tempfile import TemporaryDirectory
 import time
 
-from acceptance import database, run
-from b12_aud016_pair import OLD, build, fixture_env, ledger, old_serve_must_reject, receiver
+from acceptance import ROOT, database, run
+from b12_aud016_pair import OLD, build, fixture_env, hold_settlement, ledger, old_serve_must_reject, pending_receipt, receiver
 from b12_authorization import KEY
 from b12_reference_baseline import frozen_inputs, save, setup_reference
 from b12_signed_dispatch import create, pin_snapshot, prepare_manifests, set_grant, wait_for
@@ -15,6 +20,7 @@ from core_c1_joint import pin
 from core_c1_tokenizer import sha
 from core_r1_faults import Service
 from http_fixture import Client, must
+from migration_v4 import blob_backup
 from research_acceptance import environment
 
 
@@ -43,9 +49,9 @@ def reject_audit(sql, action):
         sql("DROP TRIGGER aud016_audit_error ON audit_events; DROP FUNCTION aud016_audit_error()")
 
 
-def signed_inputs(api, root, source):
+def signed_inputs(api, root, source, expiry=None):
     root.mkdir()
-    p, artifact, release, statement = setup_reference(api, root, source)
+    p, artifact, release, statement = setup_reference(api, root, source, expires_at=expiry)
     manifests = prepare_manifests(api, p)
     for key in (manifests["signed"]["effective"]["capability"], "model.invoke@1", KEY):
         set_grant(api, p, key, True)
@@ -55,9 +61,9 @@ def signed_inputs(api, root, source):
     return p, release, manifests, pin_snapshot(api, p, reference), ordinary
 
 
-def start_signed(api, root, source, question, calls, reply, label):
+def start_signed(api, root, source, question, calls, reply, label, expiry=None):
     reply.clear()
-    p, release, manifests, snap, ordinary = signed_inputs(api, root / label, source)
+    p, release, manifests, snap, ordinary = signed_inputs(api, root / label, source, expiry)
     before = len(calls)
     accepted = create(api, p, manifests, "signed", snap, label, question)
     eventual(lambda: len(calls) > before, f"{label}: request was not received")
@@ -107,6 +113,43 @@ def audit_fault(app, api, sql, root, source, question, calls, reply, tokens, out
     return after_api
 
 
+def replay_capture(dsn, invocation, conflict=False):
+    env = dict(os.environ, AEGIS_AUD017_FIXTURE_DSN=dsn, AEGIS_AUD017_FIXTURE_INVOCATION=str(invocation),
+               AEGIS_AUD017_FIXTURE_CONFLICT="1" if conflict else "0")
+    result = run(["go", "test", "-tags", "integration,aegis_b12_fixture", "-count=1", "-run",
+                  "^TestAUD017SignedReceiptReplayFence$", "./internal/coreb"], cwd=ROOT, env=env)
+    return result.stdout
+
+
+def receipt_conflict(app, api, sql, dsn, root, source, question, calls, reply, tokens, output):
+    p, _, inv, conv, before, _, _ = start_signed(api, root, source, question, calls, reply, "duplicate-and-conflict")
+    with reject_audit(sql, "coreb.invocation.succeeded"):
+        reply.set()
+        eventual(lambda: bool(ledger(sql, inv)["receipt"]), "real T1 fixture unavailable")
+        initial = ledger(sql, inv)
+        assert initial["invocation"]["state"] == "running" and not initial["assistant"] and initial["publication"] is None
+        app.kill()
+        actions = "coreb.invocation.result_use_receipt", "coreb.invocation.result_use_receipt_conflict"
+        same = replay_capture(dsn, inv)
+        assert ledger(sql, inv) == initial
+        distinct = replay_capture(dsn, inv, True)
+        assert ledger(sql, inv) == initial
+        for action in actions:
+            assert sql(f"SELECT count(*) FROM audit_events WHERE project_id={int(p[1:])} AND object_id={int(inv)} AND action='{action}'") == "1"
+    after_api = Client(app.start(), tokens)
+    assert wait_for(after_api, p, inv)["state"] == "provider_error"
+    final = ledger(sql, inv)
+    assert final["publication"]["reason"] == "receipt_identity_conflict" and final["receipt"] == initial["receipt"]
+    assert len(calls) == before + 1
+    views = assert_views(after_api, p, inv, conv, False)
+    app.kill()
+    repeated = replay_capture(dsn, inv)
+    assert ledger(sql, inv) == final
+    save(output, "duplicate-and-conflict", dict(before=initial, after=final, views=views, receiver=calls[-1],
+         replay_of_same_receipt=same, conflicting_local_fixture=distinct, repeat_after_terminal=repeated, additional_sends=0))
+    return Client(app.start(), tokens)
+
+
 def authority_order(api, sql, root, source, question, calls, reply, output, change, first):
     label = change + "-" + first
     p, release, inv, conv, before, manifests, ordinary = start_signed(api, root, source, question, calls, reply, label)
@@ -136,6 +179,73 @@ def authority_order(api, sql, root, source, question, calls, reply, output, chan
     save(output, label, dict(final=final, view=view, receiver=calls[-2], ordinary_receiver=calls[-1]))
 
 
+@contextmanager
+def advisory_gate(dsn, numbers):
+    expression = ",".join(str(int(n)) for n in numbers)
+    with subprocess.Popen([blob_backup.program("psql"), "-XAtq", "-v", "ON_ERROR_STOP=1", dsn],
+                          stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True, bufsize=1) as client:
+        try:
+            client.stdin.write(f"SELECT 'ready' FROM pg_advisory_lock({expression});\n")
+            client.stdin.flush()
+            assert select.select([client.stdout], [], [], 10)[0]
+            assert client.stdout.readline().strip() == "ready"
+            yield
+        finally:
+            client.terminate()
+            client.wait(timeout=10)
+
+
+def crosses_expiry(api, sql, dsn, root, source, question, calls, reply, output):
+    expiry = datetime.fromisoformat(sql("SELECT (clock_timestamp()+interval '5 seconds')::text"))
+    p, _, inv, conv, before, _, _ = start_signed(api, root, source, question, calls, reply, "expiry-in-t2", expiry)
+    with ExitStack() as stack:
+        with hold_settlement(dsn, conv):
+            reply.set()
+            initial = pending_receipt(sql, inv, "inline")
+            stack.enter_context(advisory_gate(dsn, (p[1:],)))
+        eventual(lambda: sql("""SELECT EXISTS(SELECT FROM pg_stat_activity WHERE datname=current_database()
+             AND wait_event='advisory' AND query='SELECT pg_advisory_xact_lock($1)')""") == "t", "T2 is not waiting for the audit cursor")
+        before_expiry = datetime.fromisoformat(sql("SELECT clock_timestamp()::text"))
+        assert before_expiry < expiry, (before_expiry, expiry)
+        eventual(lambda: datetime.fromisoformat(sql("SELECT clock_timestamp()::text")) >= expiry, "expiry not reached")
+    assert wait_for(api, p, inv)["state"] == "completed"
+    final = ledger(sql, inv)
+    assert final["publication"]["reason"] == "signed_reference_expired"
+    assert datetime.fromisoformat(final["publication"]["decided_at"]) >= expiry
+    assert final["receipt"] == initial["receipt"] and not final["assistant"] and len(calls) == before + 1
+    save(output, "expiry-in-t2", dict(expiry=expiry.isoformat(), waiting_at=before_expiry.isoformat(), before=initial,
+         after=final, views=assert_views(api, p, inv, conv, False), receiver=calls[-1]))
+
+
+def late_receipt(api, sql, dsn, root, source, question, calls, reply, output):
+    p, _, inv, conv, before, _, _ = start_signed(api, root, source, question, calls, reply, "late-after-stop")
+    path = f"{p}/conversations/{conv}"
+    revision = must(api, "editor", "GET", path)["revision"]
+    sql("""CREATE FUNCTION aud016_stop_gate() RETURNS trigger LANGUAGE plpgsql AS $$
+      BEGIN IF NEW.action='coreb.conversation.stop' THEN PERFORM pg_advisory_xact_lock(617017,1); END IF;
+      RETURN NEW; END $$;
+      CREATE TRIGGER aud016_stop_gate BEFORE INSERT ON audit_events FOR EACH ROW EXECUTE FUNCTION aud016_stop_gate()""")
+    try:
+        with ThreadPoolExecutor(max_workers=1) as thread:
+            with advisory_gate(dsn, (617017, 1)):
+                stop = thread.submit(must, api, "editor", "POST", path+"/actions",
+                                     dict(action="stop", expected_revision=revision, request_key="stop-while-response"))
+                eventual(lambda: sql("""SELECT EXISTS(SELECT FROM pg_stat_activity WHERE datname=current_database()
+                    AND wait_event='advisory' AND query LIKE 'INSERT INTO audit_events%')""") == "t", "Stop not fenced")
+                reply.set()
+                eventual(lambda: sql("""SELECT EXISTS(SELECT FROM pg_stat_activity WHERE datname=current_database()
+                    AND wait_event_type='Lock' AND query LIKE '%FOR UPDATE OF i%' AND query LIKE '%result_use_contract%')""") == "t",
+                    "actual late HTTP response was not waiting at T1")
+            assert stop.result(timeout=12)["state"] == "closed"
+    finally:
+        sql("DROP TRIGGER aud016_stop_gate ON audit_events; DROP FUNCTION aud016_stop_gate()")
+    eventual(lambda: bool(ledger(sql, inv)["receipt"]), "matching late receipt missing")
+    final = ledger(sql, inv)
+    assert final["invocation"]["state"] == "unknown" and final["publication"] is None and not final["assistant"]
+    assert len(calls) == before + 1
+    save(output, "late-after-stop", dict(final=final, receiver=calls[-1], views=assert_views(api, p, inv, conv, False)))
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--candidate-commit", required=True)
@@ -160,9 +270,12 @@ def main():
                 api = Client(app.start(), tokens)
                 for boundary in ("t1", "t2"):
                     api = audit_fault(app, api, sql, root, source, protocol["question"], calls, reply, tokens, args.out, boundary)
+                api = receipt_conflict(app, api, sql, dsn, root, source, protocol["question"], calls, reply, tokens, args.out)
                 for change, first in (("withdraw", "change"), ("withdraw", "publication"),
                                       ("key", "change"), ("key", "publication"), ("grant", "change")):
                     authority_order(api, sql, root, source, protocol["question"], calls, reply, args.out, change, first)
+                crosses_expiry(api, sql, dsn, root, source, protocol["question"], calls, reply, args.out)
+                late_receipt(api, sql, dsn, root, source, protocol["question"], calls, reply, args.out)
             finally:
                 app.kill()
             save(args.out, "source", dict(candidate=args.candidate_commit, old_commit=OLD, old_sha256=sha(old.read_bytes()),
