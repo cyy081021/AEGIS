@@ -25,8 +25,8 @@ describe("public client contracts", () => {
     expect(result[0].id).toBe(rows[104].id);
     expect(result[99].id).toBe(rows[5].id);
   });
-  it("exposes 17 distinct deep-linkable destinations", () => {
-    expect(new Set(pages.map((p) => p.id)).size).toBe(17);
+  it("exposes 18 distinct deep-linkable destinations", () => {
+    expect(new Set(pages.map((p) => p.id)).size).toBe(18);
   });
   it("does not invalidate a new session from the reply to an aborted read", async () => {
     let resolve!: (response: Response) => void;

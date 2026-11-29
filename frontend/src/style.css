@@ -1105,3 +1105,47 @@ form {
     scroll-behavior: auto !important;
   }
 }
+
+.research-workbench-columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
+  align-items: start;
+  gap: 16px;
+}
+.research-workbench-columns > *, .research-workbench .panel {
+  min-width: 0;
+}
+.research-workbench-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: end;
+  gap: 12px;
+}
+.research-workbench-fields button,
+.research-workbench .toolbar button {
+  min-height: 44px;
+}
+.research-workbench-fields input,
+.research-workbench-fields select {
+  width: 100%;
+  min-width: 0;
+}
+.research-workbench-digests {
+  display: grid;
+  grid-template-columns: minmax(100px, auto) minmax(0, 1fr);
+  gap: 6px 12px;
+  margin: 0;
+}
+.research-workbench-digests dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.research-workbench .research-body {
+  max-block-size: 22rem;
+  overflow: auto;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+@media (max-width: 1120px) {
+  .research-workbench-columns { grid-template-columns: minmax(0, 1fr); }
+}
