@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Badge, PageHeader, Panel, useRead, useWorkbench } from "./shared";
 import { ResearchReceiptDetails, ResearchRunDiagnostics } from "./ResearchRunDiagnostics";
+import { ResearchReviewBrief, ResearchRunDiscovery, workbenchPreviewMax } from "./ResearchReviewReads";
 
 type ID = string | number;
 type Range = {
@@ -19,7 +20,8 @@ type Finding = { id: ID; status: string; goal_id: ID; goal_version: ID; conclusi
 
 const decimal = /^[1-9]\d*$/;
 const offsetPattern = /^(0|[1-9]\d*)$/;
-const limits = /^(1024|4096|16384)$/;
+const rangeOptions = ["1024", "4096", String(workbenchPreviewMax)];
+const validLimit = (value: string) => decimal.test(value) && Number(value) <= workbenchPreviewMax;
 
 export function artifactRangePath(project: string, state: URLSearchParams) {
   const id = state.get("artifact") ?? "";
@@ -27,7 +29,7 @@ export function artifactRangePath(project: string, state: URLSearchParams) {
   const offset = state.get("offset") ?? "0";
   const limit = state.get("limit") ?? "4096";
   if (!decimal.test(project) || !decimal.test(id) || !decimal.test(version) ||
-      !offsetPattern.test(offset) || !limits.test(limit)) return null;
+      !offsetPattern.test(offset) || !validLimit(limit)) return null;
   return "/projects/" + project + "/artifacts/" + id + "/versions/" + version +
     "/range?" + new URLSearchParams({ offset, limit }).toString();
 }
@@ -67,6 +69,7 @@ function ArtifactPreview() {
       <label>起始字节<input required inputMode="numeric" pattern="0|[1-9][0-9]*" value={offset} onChange={e => setOffset(e.target.value)} /></label>
       <label>读取上限<select value={limit} onChange={e => setLimit(e.target.value)}>
         <option value="1024">1 KiB</option><option value="4096">4 KiB</option><option value="16384">16 KiB</option>
+        {validLimit(limit) && !rangeOptions.includes(limit) && <option value={limit}>{limit} 字节</option>}
       </select></label>
       <button>读取固定字节</button>
     </form>
@@ -126,7 +129,7 @@ function FindingReview() {
 }
 
 export default function ResearchWorkbench() {
-  const { project, params, navigate } = useWorkbench();
+  const { actor, project, params, navigate, role } = useWorkbench();
   const run = params.get("researchRun") ?? "";
   const execution = params.get("id") ?? "";
   return <main className="research-page research-workbench">
@@ -138,7 +141,10 @@ export default function ResearchWorkbench() {
       </div>} />
     <div className="research-workbench-columns">
       <div className="stack">
-        <ResearchRunDiagnostics key={project + "/" + run} surface="research-workbench" />
+        <ResearchRunDiscovery key={actor + "/" + project + "/" + role} />
+        {(role === "editor" || role === "owner") &&
+          <ResearchRunDiagnostics key={project + "/" + run} surface="research-workbench" />}
+        <ResearchReviewBrief key={actor + "/" + project + "/" + run} run={run} />
         {decimal.test(execution) && <ResearchReceiptDetails key={project + "/" + execution} id={execution} />}
       </div>
       <div className="stack">

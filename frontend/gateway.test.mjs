@@ -19,7 +19,10 @@ test("only a loopback Go origin may receive the platform credential", () => {
     assert.throws(() => gateway(origin));
   }
 });
-test("withholds an in-flight private fixed-input response after session replacement", async (t) => {
+for (const route of ["/projects/1/workflow-runs/2/fixed-inputs",
+  "/projects/1/research-checks?limit=20", "/projects/1/research-checks/2",
+  "/projects/1/research-checks/2/review-brief"]) {
+test("withholds a private response after session replacement: " + route, async (t) => {
   const {promise: arrived, resolve: entered} = Promise.withResolvers();
   const {promise: released, resolve: release} = Promise.withResolvers();
   const go = await listen(t, async (req, res) => {
@@ -41,7 +44,7 @@ test("withholds an in-flight private fixed-input response after session replacem
   });
   const first = await login("fixture-editor");
   const cookie = first.headers.get("set-cookie").split(";")[0];
-  const old = fetch(origin + "/v1/projects/1/workflow-runs/2/fixed-inputs", { headers: { Cookie: cookie } });
+  const old = fetch(origin + "/v1" + route, { headers: { Cookie: cookie } });
   await arrived;
   try {
     assert.equal((await login("fixture-viewer", cookie)).status, 200);
@@ -53,6 +56,7 @@ test("withholds an in-flight private fixed-input response after session replacem
   assert.match(stale.headers.get("cache-control"), /no-store/);
   assert.deepEqual(await stale.json(), { code: "unauthenticated" });
 });
+}
 test("validates identity, protects writes, rotates the cookie and invalidates logout", async (t) => {
   const seen = [];
   const go = await listen(t, (req, res) => {
