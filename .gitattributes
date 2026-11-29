@@ -8,6 +8,8 @@ docs/verification/v0.4.1/*.txt text eol=lf -whitespace
 docs/verification/v0.6-preview/*.txt text eol=lf -whitespace
 docs/verification/v0.6-preview/*.json text eol=lf
 docs/verification/v0.6-preview/*.png binary
+docs/verification/a-composable-research/** -text
+docs/verification/a-composable-research/*.log -whitespace
 integration/*.sh text eol=lf
 
 # Keep Track-C02 preparation receipts byte-exact across checkouts.

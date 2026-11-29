@@ -21,11 +21,13 @@ export type CapacityDetail = LifecycleDetail & {
   capacity?: Report; capacity_status?: string; provider_prompt_tokens?: number | null; budget_plan?: Choice[];
   effective_messages?: {role:string;content:string}[] | null;
   action_review?: ResearchActionReview;
+  source_refs?: SourceReference[];
 };
 type SourceReference = {
   id: string | number; version: number; role: string; kind: string; name?: string; citation_index?: number;
   snapshot_ordinal: number; representation: string; range?: Span; original_sha256: string; excerpt_sha256?: string;
   output?: { execution_id: string | number; role:string; ordinal:number };
+  signed_reference?: unknown;
   historical_origin?: { source_conversation_id: string | number; invocation_id: string | number;
     historical_citation: number; summary_version: number; source_snapshot_id: string | number;
     historical_range?: Span; delivery: string };
@@ -34,7 +36,7 @@ export type InvocationDetail = CapacityDetail & {
   state: string; input_sha256: string; input_evidence: string;
   raw_result?: string; result_schema_ref?: {key:string;version:number};
   context_snapshot_id?: string | number; context_snapshot_digest?: string;
-  source_refs?: SourceReference[]; provider_dispatch?: ProviderDispatch;
+  provider_dispatch?: ProviderDispatch;
   provider_outcome?: {status:string; draft?:unknown; result_schema_ref?:{key:string;version:number}};
   signed_result_use?: {contract_version:number; validation?:string; decision?:string; reason?:string; decided_at?:string};
   output_receipt?: LifecycleDetail["output_receipt"] & {signed_http?:{http_status?:number;body_status:string;error_class?:string;body_bytes:number;bytes_seen:number}};
@@ -96,7 +98,9 @@ export function CapacityView({record,project}:{record:CapacityDetail;project?:st
         #{s.snapshot_ordinal} {s.role} · {s.representation} · {s.required?"必要":"可选"} · {s.status==="selected"?`已选入，引用 ${s.citation_index}`:s.status==="shortened_optional_budget"?`因预算保留前段，引用 ${s.citation_index}`:s.status==="omitted_optional_budget"?"因预算省略":s.status}
         <div>原范围 {span(s.original_range)} · 保留范围 {span(s.retained_range)}</div>
       </li>)}</ul></details>:null}
-    <ExperimentEvidenceView messages={record.effective_messages} sourceCount={record.budget_plan?.filter(row => row.citation_index != null).length} project={project}/>
+    <ExperimentEvidenceView messages={record.effective_messages}
+      sourceCount={record.budget_plan?.filter(row => row.citation_index != null).length}
+      sourceRefs={record.source_refs} inputEvidence={record.input_evidence} project={project}/>
     <LifecycleView record={record}/>
   </section>;
 }
