@@ -179,6 +179,87 @@ func writeModelFindings(b *strings.Builder, findings []ModelFinding) {
 	if len(findings) == 0 {
 		return
 	}
+	hasRevision := false
+	for _, finding := range findings {
+		if finding.Revision != nil && finding.Revision.Contract == FindingRevisionContract {
+			hasRevision = true
+			break
+		}
+	}
+	if !hasRevision {
+		writeLegacyModelFindings(b, findings)
+		return
+	}
+	b.WriteString("## Agent assessment and revision history\n\n")
+	b.WriteString("These are agent assessments bound to fixed evidence. They remain separate from formal independent review and acceptance. Earlier versions are retained as history; only the latest assessment is current, and a latest withdrawal is not a current finding.\n\n")
+	latest := make(map[int64]int, len(findings))
+	for i, finding := range findings {
+		id := finding.Record.FindingID
+		if previous, ok := latest[id]; !ok || findings[previous].Record.ConclusionVersion <= finding.Record.ConclusionVersion {
+			latest[id] = i
+		}
+	}
+	for i, finding := range findings {
+		a := finding.Assessment
+		record := finding.Record
+		isLatest := latest[record.FindingID] == i
+		fmt.Fprintf(b, "### Assessment %d: %s\n\n- Assessment contract: %s\n- Question key: %s\n- Finding ID: %d\n- Conclusion version: %d\n",
+			i+1, plain(a.Title), plain(finding.Contract), plain(a.QuestionKey), record.FindingID, record.ConclusionVersion)
+		if !isLatest {
+			fmt.Fprintf(b, "- Status: superseded by a later assessment for this Finding (latest conclusion version %d).\n", findings[latest[record.FindingID]].Record.ConclusionVersion)
+		} else if finding.Revision != nil && finding.Revision.Contract == FindingRevisionContract && finding.Revision.Disposition == "withdrawn" {
+			b.WriteString("- Status: withdrawn; this assessment is not a current active finding.\n")
+			fmt.Fprintf(b, "- Revision: conclusion version %d → %d; reason: %s\n",
+				finding.Revision.Previous.ConclusionVersion, record.ConclusionVersion, plain(finding.Revision.Reason))
+		} else {
+			b.WriteString("- Status: current Agent assessment; independent review and acceptance remain separate.\n")
+			if finding.Revision != nil && finding.Revision.Contract == FindingRevisionContract && finding.Revision.Disposition == "revised" {
+				fmt.Fprintf(b, "- Revision: conclusion version %d → %d; reason: %s\n",
+					finding.Revision.Previous.ConclusionVersion, record.ConclusionVersion, plain(finding.Revision.Reason))
+			}
+			fmt.Fprintf(b, "- Severity: %s\n- Severity basis: %s\n- Impact: %s\n",
+				plain(a.Severity), plain(a.SeverityBasis), plain(a.Impact))
+		}
+		if !isLatest || (finding.Revision != nil && finding.Revision.Contract == FindingRevisionContract && finding.Revision.Disposition == "withdrawn") {
+			fmt.Fprintf(b, "- Historical assessment identity: conclusion ID %d; assessment Artifact ID %d, version %d; assessment SHA-256 %s.\n\n",
+				record.ConclusionID, record.ArtifactID, record.ArtifactVersion, plain(record.AssessmentSHA256))
+			continue
+		}
+		writeModelFindingList(b, "Conditions", a.Conditions)
+		if finding.Question != nil {
+			fmt.Fprintf(b, "- Original proposition: %s\n- Recorded proposition state: %s\n- Assessment relation to proposition: %s\n\n",
+				plain(finding.Question.Statement), plain(finding.Question.State), plain(a.QuestionOutcome))
+			for _, check := range finding.Question.Checks {
+				fmt.Fprintf(b, "- Recorded check %s: %s; basis: %s\n", plain(check.Kind), plain(check.Outcome), plain(check.Basis))
+				if check.Evidence != nil {
+					e := check.Evidence
+					fmt.Fprintf(b, "  - Evidence: %s #%d v%d; byte range [%d, %d); SHA-256 %s\n", plain(e.Kind), e.ID, e.Version, e.Offset, e.Offset+e.Length, plain(e.SHA256))
+				}
+			}
+			writeModelFindingList(b, "Checks not performed", finding.Question.PendingChecks)
+		}
+		writeModelFindingList(b, "Reproduction", a.Reproduction)
+		fmt.Fprintf(b, "- Remediation: %s\n- Agent Finding ID: %d\n- Conclusion identity: ID %d, version %d\n- Assessment Artifact identity: ID %d, version %d\n- Assessment SHA-256: %s\n- Evidence-set version: %d\n- Source Invocation ID: %d\n- Fixed snapshot ID: %d\n",
+			plain(a.Remediation), record.FindingID, record.ConclusionID, record.ConclusionVersion,
+			record.ArtifactID, record.ArtifactVersion, plain(record.AssessmentSHA256), record.EvidenceSetVersion,
+			finding.InvocationID, finding.SnapshotID)
+		if len(finding.Evidence) == 0 {
+			b.WriteString("- Fixed evidence references: none recorded.\n\n")
+			continue
+		}
+		b.WriteString("- Fixed evidence references:\n")
+		for _, evidence := range finding.Evidence {
+			fmt.Fprintf(b, "  - Kind %s, ID %d, version %d; byte range [%d, %d); source SHA-256 %s; excerpt SHA-256 %s\n",
+				plain(evidence.Kind), evidence.ID, evidence.Version, evidence.Offset, evidence.Offset+evidence.Length,
+				plain(evidence.SHA256), plain(evidence.ExcerptSHA256))
+		}
+		b.WriteString("\n")
+	}
+}
+
+// Keep the established report shape for runs created before Finding revision
+// records existed. This preserves the existing report contract for those runs.
+func writeLegacyModelFindings(b *strings.Builder, findings []ModelFinding) {
 	b.WriteString("## Agent-assessed candidate findings\n\n")
 	b.WriteString("These assessments were recorded by the agent with fixed evidence. Their presence does not mean a formal independent review has confirmed them.\n\n")
 	for i, finding := range findings {

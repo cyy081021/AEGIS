@@ -282,6 +282,12 @@ func (s *Service) applyResearchStep(ctx context.Context, r *run, proposal *Round
 		if step.Action == nil {
 			return s.transition(ctx, r, "blocked", "research_step_malformed")
 		}
+		if r.plan.RevisionContract == ResearchRevisionContract && (step.Action.Tool == ReopenQuestionControl || step.Action.Tool == ReviseFindingControl) {
+			if err := s.applyResearchRevision(ctx, r, step); err != nil {
+				return s.admissionError(ctx, r, err, "research_revision_admission")
+			}
+			return nil
+		}
 		if step.Action.Tool == RecordFindingControl {
 			if err := s.recordModelFinding(ctx, r, step); err != nil {
 				return s.admissionError(ctx, r, err, "finding_admission")

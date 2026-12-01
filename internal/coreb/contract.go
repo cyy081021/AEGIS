@@ -27,6 +27,8 @@ const feedbackReadGuidanceV2 = " When the current task projection supplies read_
 
 const researchStepCheckOutcomeGuidanceV3 = " For check.outcome use exactly one of supports, contradicts or inconclusive. Judge the evidence against the original question statement: supports means it supports that statement; contradicts means it contradicts that statement; inconclusive means this check cannot decide it. Do not substitute synonyms such as refutes for a contract value."
 
+const researchStepLengthGuidanceV4 = " Length limits are Unicode code points: thought at most 1200; finish.summary at most 800; proposal.statement at most 400, proposal.raised_by at most 128 and proposal.rationale at most 600; check.question_key and check.evidence at most 128 each, check.basis at most 400; action.tool at most 64. citations has at most 16 distinct positive current source indices. Keep the entire JSON result within 24000 UTF-8 bytes. These are strict validation limits; write concise evidence-based explanations within them."
+
 const exportFieldGuidanceV2 = `
 Return exactly one JSON object with all seven fields and no extras:
 - schema_version: integer 1.
@@ -132,7 +134,7 @@ func v2ProfileAtVersion(snap agentconfig.Snapshot, key string, protocol agentrun
 	}
 	if key == agentruntime.ResearchStep {
 		proposalGuide := "propose: {statement, raised_by, checks} - one sentence naming a property that could be false, the observations[].id that raised it, and the mechanical checks that could settle it. "
-		if requestedProfileVersion == 2 || requestedProfileVersion == 3 {
+		if requestedProfileVersion == 2 || requestedProfileVersion == 3 || requestedProfileVersion == 4 {
 			proposalGuide = "propose: {statement, raised_by, checks} - name a property that could be false and the checks that could settle it. When the run enables fixed-source-questions@1, raised_by may be the quoted decimal citation_index of an actually delivered ordinary material or artifact, before any tool is run. Otherwise cite an existing observations[].id. A material-grounded question remains unverified; it is not an execution observation. Never invent an obs identifier. "
 		}
 		if requestedProfileVersion == 2 {
@@ -147,9 +149,13 @@ func v2ProfileAtVersion(snap agentconfig.Snapshot, key string, protocol agentrun
 			"It is your decision whether the next step is to ask, to check, to act or to stop; the platform records what you chose and derives the conclusion from the check outcomes. " +
 			"An execution receipt is not a property judgment, and an observation you were not given does not exist. " +
 			"Use the exact schema fields."
-		if requestedProfileVersion == 3 {
+		if requestedProfileVersion == 3 || requestedProfileVersion == 4 {
 			task += researchStepCheckOutcomeGuidanceV3
 			profileVersion = 3
+		}
+		if requestedProfileVersion == 4 {
+			task += researchStepLengthGuidanceV4
+			profileVersion = 4
 		}
 	}
 	if key == agentruntime.QuestionProposal {
@@ -263,7 +269,7 @@ func (s Store) createManifest(ctx context.Context, p int64, q ManifestRequest) (
 		case agentruntime.DocumentFeedback:
 			maxVersion = 2
 		case agentruntime.ResearchStep:
-			maxVersion = 3
+			maxVersion = 4
 		}
 		if q.ContractVersion != 2 || q.PromptProfileVersion < 1 || q.PromptProfileVersion > maxVersion {
 			return Manifest{}, platform.Reason(platform.ErrInvalid, "unsupported_prompt_profile_version")

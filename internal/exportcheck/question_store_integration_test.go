@@ -122,6 +122,17 @@ func TestQuestionLedgerRoundTrip(t *testing.T) {
 		t.Fatalf("cleanup commit: %v", err)
 	}
 
+	partial := build(t, false)
+	first := ref(1)
+	if _, err := partial.Record("q-answered", question.Check{Kind: question.CheckReproduce,
+		Evidence: "obs:1", Outcome: question.Supports, Basis: "two runs agree", Ref: &first}, observed...); err != nil {
+		t.Fatalf("record partial check: %v", err)
+	}
+	save(partial)
+	stalePartial, err := question.Restore(partial.All(), partial.Events())
+	if err != nil {
+		t.Fatalf("copy partial snapshot: %v", err)
+	}
 	original := build(t, true)
 	save(original)
 	back := load()
@@ -155,6 +166,76 @@ func TestQuestionLedgerRoundTrip(t *testing.T) {
 	for _, check := range answered.Checks {
 		if check.Evidence == "" || check.Ref == nil {
 			t.Fatalf("a stale snapshot blanked recorded evidence: %+v", answered.Checks)
+		}
+	}
+
+	// A newly delivered observation reopens the question, preserves all history,
+	// and clears old checks in the authoritative row. The observation is from a
+	// later snapshot/invocation but remains in the same project/run lineage.
+	open := load()
+	newObservation := ref(3)
+	newObservation.SnapshotID, newObservation.InvocationID = 2, 2
+	if err = open.ReopenWithEvidence("q-answered", "new observation challenges the prior result", newObservation, newObservation); err != nil {
+		t.Fatalf("reopen with fixed observation: %v", err)
+	}
+	reopenEvent := open.Events()[len(open.Events())-1]
+	if reopenEvent.EvidenceRef == nil || *reopenEvent.EvidenceRef != newObservation || reopenEvent.Reason == "" {
+		t.Fatalf("reopen evidence was not captured: %+v", reopenEvent)
+	}
+	staleReopened, err := question.Restore(open.All(), open.Events())
+	if err != nil {
+		t.Fatalf("copy historical reopened snapshot: %v", err)
+	}
+	save(open)
+	opened := load()
+	openedQuestion, _ := opened.Get("q-answered")
+	if openedQuestion.State != question.Open || len(opened.Events()) != len(final.Events())+1 {
+		t.Fatalf("reopen state/history did not persist: state=%s events=%d", openedQuestion.State, len(opened.Events()))
+	}
+	for _, check := range openedQuestion.Checks {
+		if check.Evidence != "" || check.Ref != nil || check.Outcome != "" || check.Basis != "" {
+			t.Fatalf("old check remained current after persisted reopen: %+v", check)
+		}
+	}
+	save(original)
+	save(stalePartial)
+	opened = load()
+	openedQuestion, _ = opened.Get("q-answered")
+	if openedQuestion.State != question.Open {
+		t.Fatalf("stale pre-reopen conclusion closed the question again: %s", openedQuestion.State)
+	}
+	for _, check := range openedQuestion.Checks {
+		if check.Evidence != "" || check.Ref != nil || check.Outcome != "" || check.Basis != "" {
+			t.Fatalf("stale pre-reopen conclusion restored an old check: %+v", check)
+		}
+	}
+
+	// The question is checked and concluded again. Re-saving the older reopened
+	// snapshot must not use its already-persisted reopen event to clear this new
+	// conclusion or its checks.
+	ref4, ref5 := ref(4), ref(5)
+	ref4.SnapshotID, ref4.InvocationID = 2, 2
+	ref5.SnapshotID, ref5.InvocationID = 2, 2
+	newBatch := []question.EvidenceRef{ref4, ref5}
+	if _, err := opened.Record("q-answered", question.Check{Kind: question.CheckReproduce, Evidence: "obs:4", Outcome: question.Supports, Basis: "reproduced after reopen", Ref: &ref4}, newBatch...); err != nil {
+		t.Fatalf("record reopened reproduce check: %v", err)
+	}
+	if _, err := opened.Record("q-answered", question.Check{Kind: question.CheckExclude, Evidence: "obs:5", Outcome: question.Supports, Basis: "excluded after reopen", Ref: &ref5}, newBatch...); err != nil {
+		t.Fatalf("record reopened exclude check: %v", err)
+	}
+	if _, err := opened.Close("q-answered", question.Answered, ""); err != nil {
+		t.Fatalf("close reopened question: %v", err)
+	}
+	save(opened)
+	save(staleReopened)
+	latest := load()
+	latestQuestion, _ := latest.Get("q-answered")
+	if latestQuestion.State != question.Answered {
+		t.Fatalf("historical reopen incorrectly undid the later conclusion: %s", latestQuestion.State)
+	}
+	for _, check := range latestQuestion.Checks {
+		if check.Evidence == "" || check.Ref == nil || check.Ref.SnapshotID != 2 || check.Ref.InvocationID != 2 {
+			t.Fatalf("stale reopen altered later check evidence: %+v", check)
 		}
 	}
 }

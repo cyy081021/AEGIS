@@ -79,6 +79,7 @@ type FindingEvidence struct {
 // Only the private owned-run view has invocation/snapshot linkage. The public
 // assessment Artifact contains the assessment and public fixed evidence only.
 type ModelFinding struct {
+	Revision     *FindingRevisionBasis       `json:"revision,omitempty"`
 	Contract     string                      `json:"contract"`
 	Assessment   FindingAssessment           `json:"assessment"`
 	Record       research.AgentFindingRecord `json:"record"`
@@ -89,21 +90,47 @@ type ModelFinding struct {
 }
 
 type findingBrief struct {
-	QuestionKey string `json:"question_key"`
-	Title       string `json:"title"`
-	Severity    string `json:"severity"`
-	FindingID   int64  `json:"finding_id"`
+	ConclusionVersion int64  `json:"conclusion_version,omitempty"`
+	FindingRevision   int64  `json:"finding_revision,omitempty"`
+	Disposition       string `json:"disposition,omitempty"`
+	UnderReassessment bool   `json:"under_reassessment,omitempty"`
+	QuestionKey       string `json:"question_key"`
+	Title             string `json:"title"`
+	Severity          string `json:"severity,omitempty"`
+	FindingID         int64  `json:"finding_id"`
 }
 
 func (r run) findingBriefs() []findingBrief {
 	var out []findingBrief
-	for _, f := range r.ModelFindings {
-		out = append(out, findingBrief{f.Assessment.QuestionKey, f.Assessment.Title, f.Assessment.Severity, f.Record.FindingID})
+	for i, f := range r.ModelFindings {
+		brief := findingBrief{QuestionKey: f.Assessment.QuestionKey, Title: f.Assessment.Title, Severity: f.Assessment.Severity, FindingID: f.Record.FindingID}
+		if r.plan.RevisionContract == ResearchRevisionContract {
+			if hasLaterFinding(r.ModelFindings, i) {
+				continue
+			}
+			brief.ConclusionVersion, brief.FindingRevision = f.Record.ConclusionVersion, f.Record.FindingRevision
+			brief.Disposition = "assessed"
+			if f.Revision != nil {
+				brief.Disposition = f.Revision.Disposition
+				if f.Revision.Disposition == "withdrawn" {
+					brief.Severity = ""
+				}
+			}
+			if r.ledger != nil {
+				if q, ok := r.ledger.Get(f.Assessment.QuestionKey); ok {
+					brief.UnderReassessment = q.State == question.Open
+				}
+			}
+		}
+		out = append(out, brief)
 	}
 	return out
 }
 
 func (p Plan) validateFindings() error {
+	if err := p.validateResearchRevision(); err != nil {
+		return err
+	}
 	if p.FindingsContract == "" {
 		return nil
 	}

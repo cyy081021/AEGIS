@@ -94,6 +94,56 @@ describe("saved agent finding cards", () => {
   });
 });
 
+describe("agent finding revision history", () => {
+  it("marks superseded assessments and keeps a latest withdrawal inactive", () => {
+    const record = (findingID: string, conclusionID: string, version: string, artifactID: string) => ({
+      finding_id: findingID, conclusion_id: conclusionID, conclusion_version: version,
+      artifact_id: artifactID, artifact_version: "1", assessment_sha256: "a".repeat(64), evidence_set_version: "1",
+    });
+    const finding = (findingID: string, title: string, version: string, conclusionID: string, revision?: {
+      contract: string; disposition: "withdrawn" | "revised"; reason: string; previous: ReturnType<typeof record>;
+    }, evidence: { kind: string; id: string; version: string; sha256: string; excerpt_sha256: string; offset: string; length: string }[] = []) => ({
+      contract: "finding-assessment@2",
+      assessment: {
+        question_key: `q-${findingID}`, question_outcome: "contradicts" as const, title,
+        severity: "critical", severity_basis: "A high impact was observed", impact: "Sensitive value may be exposed",
+        conditions: ["Fixed condition"], reproduction: ["Repeat fixed step"], remediation: "Remove exposure",
+      },
+      record: record(findingID, conclusionID, version, `${Number(conclusionID) + 1}`),
+      evidence, invocation_id: "81", snapshot_id: "91", revision,
+    });
+    const markup = renderToStaticMarkup(createElement(AgentModelFindings, { findings: [
+      finding("25", "Old active assessment", "1", "250"),
+      finding("25", "Revised active assessment", "2", "251", {
+        contract: "finding-revision@1", disposition: "revised",
+        reason: "A new fixed observation narrowed the affected condition.",
+        previous: record("25", "250", "1", "252"),
+      }, [{ kind: "observation", id: "46", version: "2", sha256: "b".repeat(64),
+        excerpt_sha256: "c".repeat(64), offset: "14", length: "9" }]),
+      finding("35", "Withdrawn assessment", "1", "350"),
+      finding("35", "Withdrawn assessment", "2", "351", {
+        contract: "finding-revision@1", disposition: "withdrawn",
+        reason: "The earlier result was traced to a malformed synthetic fixture.",
+        previous: record("35", "350", "1", "352"),
+      }),
+    ] }));
+
+    expect(markup).toContain("Old active assessment");
+    expect(markup).toContain("已被后续评估取代");
+    expect(markup).toContain("结论版本 1 → 2");
+    expect(markup).toContain("A new fixed observation narrowed the affected condition.");
+    expect(markup).toContain("#46 v2");
+    expect(markup).toContain("字节偏移 14，长度 9");
+    expect(markup).toContain("当前 Agent 修订评估");
+    expect(markup).toContain("Withdrawn assessment");
+    expect(markup).toContain("已撤回");
+    expect(markup).toContain("不属于当前有效发现");
+    expect(markup).toContain("The earlier result was traced to a malformed synthetic fixture.");
+    const latestWithdrawal = markup.slice(markup.lastIndexOf("<li>"));
+    expect(latestWithdrawal).not.toContain("严重度：critical");
+  });
+});
+
 describe("research review ledger and specialist cards", () => {
   it("renders question outcomes with fixed evidence and keeps unbound outcomes explicit", () => {
     const markup = renderToStaticMarkup(createElement(ReviewQuestions, { questions: [{

@@ -326,6 +326,75 @@ func (l *Ledger) Reopen(key, observation string) (Event, error) {
 	return l.append(Event{Kind: EventReopened, QuestionKey: key, CausedBy: observation}), nil
 }
 
+// ReopenWithEvidence reopens a concluded question only when a newly delivered
+// observation from the same project and run is explicitly supplied. A source
+// object/version/range already used by the question cannot be made new by
+// changing its invocation or snapshot identity.
+func (l *Ledger) ReopenWithEvidence(key, reason string, ref EvidenceRef, observed ...EvidenceRef) error {
+	q, ok := l.questions[key]
+	if !ok {
+		return platform.Reason(platform.ErrConflict, "question_unknown")
+	}
+	if q.State == Open {
+		return platform.Reason(platform.ErrConflict, "question_is_open")
+	}
+	reason = strings.TrimSpace(reason)
+	if reason == "" {
+		return platform.Reason(platform.ErrInvalid, "question_reopen_requires_a_reason")
+	}
+	if ref.Kind != "observation" {
+		return platform.Reason(platform.ErrInvalid, "question_reopen_requires_an_observation")
+	}
+	if q.RaisedRef == nil {
+		return platform.Reason(platform.ErrConflict, "question_reopen_evidence_unbound")
+	}
+	if err := validateBatch(ref, observed); err != nil {
+		return err
+	}
+	if !sameRun(*q.RaisedRef, ref) {
+		return platform.Reason(platform.ErrInvalid, "question_reopen_batch_mismatch")
+	}
+	if sameSourceRange(*q.RaisedRef, ref) {
+		return platform.Reason(platform.ErrConflict, "question_reopen_without_new_evidence")
+	}
+	for _, check := range q.Checks {
+		if check.Ref != nil && sameSourceRange(*check.Ref, ref) {
+			return platform.Reason(platform.ErrConflict, "question_reopen_without_new_evidence")
+		}
+	}
+	for _, event := range l.events {
+		if event.QuestionKey != key {
+			continue
+		}
+		if (event.Kind == EventChecked || event.Kind == EventReopened) && event.EvidenceRef != nil && sameSourceRange(*event.EvidenceRef, ref) {
+			return platform.Reason(platform.ErrConflict, "question_reopen_without_new_evidence")
+		}
+		// Legacy reopen events do not carry a typed EvidenceRef. Still prevent
+		// the common observation label from being reused under a new invocation.
+		if event.Kind == EventReopened && event.CausedBy == "obs:"+fmt.Sprint(ref.ID) {
+			return platform.Reason(platform.ErrConflict, "question_reopen_without_new_evidence")
+		}
+	}
+	for i := range q.Checks {
+		q.Checks[i] = Check{Kind: q.Checks[i].Kind}
+	}
+	q.State = Open
+	q.Reason = ""
+	l.append(Event{
+		Kind: EventReopened, QuestionKey: key,
+		CausedBy: "obs:" + fmt.Sprint(ref.ID), Reason: reason, EvidenceRef: cloneRef(&ref),
+	})
+	return nil
+}
+
+// sameSourceRange deliberately ignores delivery identity. A source excerpt
+// remains the same evidence when it is delivered again in another invocation.
+func sameSourceRange(a, b EvidenceRef) bool {
+	return a.Kind == b.Kind && a.ID == b.ID && a.Version == b.Version &&
+		a.Offset == b.Offset && a.Length == b.Length && a.SHA256 == b.SHA256 &&
+		a.ExcerptSHA256 == b.ExcerptSHA256
+}
+
 // capabilityArrived reports whether an observation is a capability notice. A
 // question suspended for a missing capability may only come back once one exists.
 func capabilityArrived(observation string) bool {

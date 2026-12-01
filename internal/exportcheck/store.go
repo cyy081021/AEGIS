@@ -106,7 +106,9 @@ type CorpusEntry struct {
 }
 
 type Plan struct {
+	RevisionContract        string                   `json:"revision_contract,omitempty"`
 	QuestionSourcesContract string                   `json:"question_sources_contract,omitempty"`
+	ControlInputsContract   string                   `json:"control_inputs_contract,omitempty"`
 	FindingsContract        string                   `json:"findings_contract,omitempty"`
 	DelegationContract      string                   `json:"delegation_contract,omitempty"`
 	Specialists             []SpecialistPlan         `json:"specialists,omitempty"`
@@ -362,6 +364,9 @@ func validatePlan(p Plan) error {
 		return err
 	}
 	if err := p.validateQuestionSources(); err != nil {
+		return err
+	}
+	if err := p.validateControlInputs(); err != nil {
 		return err
 	}
 	return p.validateControls()

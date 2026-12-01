@@ -2,6 +2,7 @@ package exportcheck
 
 import (
 	"encoding/json"
+	"strings"
 	"testing"
 
 	"github.com/cyy081021/AEGIS/internal/question"
@@ -175,10 +176,15 @@ func TestStaleSaveCannotBlankRecordedEvidence(t *testing.T) {
 // New evidence still lands: the merge only protects what was already recorded.
 func TestMergeAcceptsNewEvidence(t *testing.T) {
 	stored, _ := question.EncodeChecks([]question.Check{{Kind: question.CheckExclude}})
+	ref := question.EvidenceRef{Kind: "observation", ID: 12, Version: 1, Length: 1,
+		ProjectID: 1, RunID: 1, SnapshotID: 1, InvocationID: 1,
+		SHA256: strings.Repeat("a", 64), ExcerptSHA256: strings.Repeat("b", 64)}
 	fresh, _ := question.EncodeChecks([]question.Check{
-		{Kind: question.CheckExclude, Evidence: "obs:12", Outcome: question.Contradicts, Basis: "public"},
+		{Kind: question.CheckExclude, Evidence: "obs:12", Outcome: question.Contradicts, Basis: "public", Ref: &ref},
 	})
-	merged, err := mergeChecks(stored, fresh)
+	event := question.Event{Kind: question.EventChecked, Check: question.CheckExclude, CausedBy: "obs:12",
+		Outcome: question.Contradicts, Reason: "public", EvidenceRef: &ref}
+	merged, err := mergeChecks(stored, fresh, event)
 	if err != nil {
 		t.Fatalf("merge: %v", err)
 	}

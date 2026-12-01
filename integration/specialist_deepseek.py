@@ -48,6 +48,7 @@ POLL_SECONDS = 0.5
 ACTIVE = live.ACTIVE
 INITIAL_SOURCE_QUESTIONS = False
 CONTRACT_REPAIR = False
+BINDING_REPAIR = False
 COORDINATOR_ROLE_REPAIR = (
     " You coordinate research. Form questions from the delivered material, select a registered specialist "
     "for actual tool-based analysis and testing, then examine its returned observations before deciding "
@@ -154,7 +155,7 @@ def git_source_stamp():
 
 
 def source_file_hashes():
-    paths = (
+    paths = set((
         "internal/agentruntime/cloud.go",
         "internal/agentruntime/cloud_receipt.go",
         "internal/coreb/invoke.go",
@@ -168,8 +169,12 @@ def source_file_hashes():
 	    "internal/coreb/contract.go",
         "integration/specialist_live.py",
         "integration/specialist_delegation.py",
-    )
-    return {path: file_sha(ROOT / path) for path in paths if (ROOT / path).is_file()}
+    ))
+    paths.update(("go.mod", "go.sum", "integration/specialist_deepseek.py"))
+    for tree in ("cmd", "internal"):
+        paths.update(str(path.relative_to(ROOT)) for path in (ROOT / tree).rglob("*")
+                     if path.is_file() and path.suffix in (".go", ".sql", ".json"))
+    return {path: file_sha(ROOT / path) for path in sorted(paths) if (ROOT / path).is_file()}
 
 
 def create_manifests(api, project, provider):
@@ -195,7 +200,7 @@ def create_manifests(api, project, provider):
             "provider_protocol": provider["protocol"],
         }
         if INITIAL_SOURCE_QUESTIONS:
-            request["prompt_profile_version"] = 3 if CONTRACT_REPAIR else 2
+            request["prompt_profile_version"] = 4 if BINDING_REPAIR else (3 if CONTRACT_REPAIR else 2)
         manifests.append(must(api, "owner", "POST", project + "/agent-manifests", request, 201))
     return manifests
 
@@ -406,6 +411,8 @@ def provider_accounting(rows):
         "provider_usage": usage_rows,
         "usage_complete_for_all_possible_sends": usage_complete and confirmed + uncertain + unsent == len(rows),
         "estimated_cost_usd_from_reported_usage": estimate,
+        "estimated_cost_cny_peak_from_reported_usage": estimate * (2 / 0.30) if estimate is not None else None,
+        "cny_price_source": "https://api-docs.deepseek.com/zh-cn/quick_start/pricing/",
         "estimated_cost_is_invoice": False,
         "planned_cost_ceiling_usd": PLANNING_COST_CEILING_USD,
         "provider_send_budget_ok": confirmed + uncertain <= MAX_MODEL_CALLS,
@@ -510,6 +517,9 @@ def execute(output, credential, credential_source):
                     plan["question_sources_contract"] = "fixed-source-questions@1"
                 if CONTRACT_REPAIR:
                     plan["request_key"] = "specialist-contract-repair-v3"
+                if BINDING_REPAIR:
+                    plan["request_key"] = "specialist-fixed-inputs-v4"
+                    plan["control_inputs_contract"] = "fixed-control-inputs@1"
                 frozen = frozen_record(plan, cases, provider, provider_file, binary, program, protocol)
                 save_json(output / "frozen-plan.json", frozen)
                 save_json(output / "case-materials.json", cases)
@@ -636,7 +646,7 @@ def obtain_credential():
 
 
 def main():
-    global INITIAL_SOURCE_QUESTIONS, CONTRACT_REPAIR, MAX_MODEL_CALLS, MAX_EXECUTIONS, FINDINGS_CONTRACT, PLAN_DOC
+    global INITIAL_SOURCE_QUESTIONS, CONTRACT_REPAIR, BINDING_REPAIR, MAX_MODEL_CALLS, MAX_EXECUTIONS, FINDINGS_CONTRACT, PLAN_DOC
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out", type=Path, required=True)
     group = parser.add_mutually_exclusive_group()
@@ -644,6 +654,8 @@ def main():
                         help="Use the separately frozen material-question repair configuration, at most 11 calls")
     group.add_argument("--contract-repair", action="store_true",
                        help="Separately approved prompt-v3/finding-v2 configuration, at most 7 calls and one execution")
+    group.add_argument("--binding-repair", action="store_true",
+                       help="Independent fixed-input visibility/prompt-v4 trial, at most 10 calls, two executions and CNY 1")
     args = parser.parse_args()
     if args.initial_sources:
         INITIAL_SOURCE_QUESTIONS = True
@@ -660,6 +672,20 @@ def main():
         MAX_MODEL_CALLS, MAX_EXECUTIONS = 7, 1
         FINDINGS_CONTRACT = "finding-assessment@2"
         PLAN_DOC = ROOT / "docs/verification/codex-specialist/SPECIALIST_DEEPSEEK_CONTRACT_REPAIR_PLAN.md"
+    if args.binding_repair:
+        prior = [json.loads((ROOT / "docs/verification/codex-specialist" / name / "result.json").read_text())
+                 for name in ("deepseek-live-002", "deepseek-material-001", "deepseek-contract-repair-001")]
+        if sum(r["model_calls"] for r in prior) != 12 or sum(r["tool_executions"] for r in prior) != 3 or any(r["actual_sends_uncertain"] for r in prior):
+            raise RuntimeError("Prior records differ; stop before credential or service startup.")
+        BINDING_REPAIR = CONTRACT_REPAIR = INITIAL_SOURCE_QUESTIONS = True
+        MAX_MODEL_CALLS, MAX_EXECUTIONS = 10, 2
+        FINDINGS_CONTRACT = "finding-assessment@2"
+        PLAN_DOC = ROOT / "docs/verification/codex-specialist/SPECIALIST_DEEPSEEK_INPUT_BINDING_PLAN.md"
+        # Conservative input allowance: one token per serialized UTF-8 byte
+        # plus 1024 framing tokens. This is planning, not a tokenizer result.
+        peak_cny = MAX_MODEL_CALLS * ((MAX_INPUT_BYTES + 1024) * 2 + MAX_GENERATION_TOKENS * 8) / 1_000_000
+        if peak_cny >= 1:
+            raise RuntimeError("The frozen batch estimate exceeds the user's CNY 1 authorization.")
     credential, credential_source = obtain_credential()
     result = execute(args.out.resolve(), credential, credential_source)
     print(json.dumps({"execution_status": result.get("execution_status"),

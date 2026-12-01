@@ -353,6 +353,9 @@ func (s Store) Object(ctx context.Context, p, id int64, link bool) (json.RawMess
 			projection = "CASE WHEN evidence_set_version IS NULL THEN to_jsonb(t)-'evidence_set_version' ELSE to_jsonb(t) END"
 		}
 		err := tx.QueryRowContext(ctx, "SELECT "+projection+" FROM "+table+" t WHERE project_id=$1 AND id=$2", p, id).Scan(&obj)
+		if err == nil && !link {
+			return projectAgentAssessment(ctx, tx, p, id, obj)
+		}
 		return obj, err
 	})
 }
@@ -437,6 +440,26 @@ func (s Store) List(ctx context.Context, p, id, after int64, limit int, kind str
 			last = key
 			page.Items = append(page.Items, obj)
 		}
-		return page, rows.Err()
+		if err := rows.Err(); err != nil {
+			return Page{}, err
+		}
+		if err := rows.Close(); err != nil {
+			return Page{}, err
+		}
+		if kind == "findings" {
+			for i, obj := range page.Items {
+				var key struct {
+					ID int64 `json:"id"`
+				}
+				if err := json.Unmarshal(obj, &key); err != nil {
+					return Page{}, err
+				}
+				page.Items[i], err = projectAgentAssessment(ctx, tx, p, key.ID, obj)
+				if err != nil {
+					return Page{}, err
+				}
+			}
+		}
+		return page, nil
 	})
 }

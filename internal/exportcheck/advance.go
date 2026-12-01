@@ -156,6 +156,15 @@ func roundMessage(r run) (string, error) {
 		}
 	}
 	callsRemaining, executionsRemaining := r.remainingRoundBudget()
+	controls := r.visibleControls()
+	if r.plan.ControlInputsContract != "" && r.ConversationID != 0 {
+		// These exact immutable input identities were delivered in this
+		// conversation's first turn. Keep the available operation names visible
+		// without repeating the full bindings in every state update.
+		for i := range controls {
+			controls[i].Inputs = nil
+		}
+	}
 	data, err := json.Marshal(struct {
 		Goal                string                 `json:"goal"`
 		GoalVersion         int64                  `json:"goal_version"`
@@ -168,6 +177,7 @@ func roundMessage(r run) (string, error) {
 		Skill               agentcap.SkillResource `json:"verified_integrity_skill"`
 		ResultProfile       string                 `json:"result_profile"`
 		QuestionSources     string                 `json:"question_sources_contract,omitempty"`
+		ControlInputs       string                 `json:"control_inputs_contract,omitempty"`
 		Controls            []ControlBrief         `json:"available_controls,omitempty"`
 		Observations        []ObservationRef       `json:"observations,omitempty"`
 		Questions           []QuestionBrief        `json:"questions,omitempty"`
@@ -178,7 +188,7 @@ func roundMessage(r run) (string, error) {
 	}{
 		r.GoalLabel, r.plan.GoalVersion, r.revision, r.plan.Tool, r.plan.Program.SHA256,
 		complete, callsRemaining, executionsRemaining, r.Skill,
-		r.plan.resultProfile(), r.plan.QuestionSourcesContract, r.visibleControls(), observationRefs(r), questionBriefs(r.ledger),
+		r.plan.resultProfile(), r.plan.QuestionSourcesContract, r.plan.ControlInputsContract, controls, observationRefs(r), questionBriefs(r.ledger),
 		r.visibleSpecialists(), r.assignmentBrief(), r.completedDelegationBriefs(),
 		r.findingBriefs(),
 	})
@@ -211,7 +221,7 @@ func roundMessage(r run) (string, error) {
 			actExample = `{"schema_version":1,"kind":"act","thought":"...","action":{"tool":"...","arguments":{}}}`
 			proposalExample = `{"schema_version":1,"kind":"propose","thought":"...","proposal":{"statement":"...","raised_by":"1","checks":["reproduce"]}}`
 		}
-		delegationGuidance := findingGuidance(r)
+		delegationGuidance := findingGuidance(r) + researchRevisionGuidance(r) + controlInputsGuidance(r)
 		if r.plan.DelegationContract == SpecialistDelegationContract {
 			delegationGuidance += "When an open question needs another specialty, choose act with tool delegate_<specialist name> and arguments {question_key: the open key}. Select by the declared specialty. An assignment uses a separate pinned Agent conversation. If assignment is present, work on that question using only available_controls, then finish with your evidence-backed result and citations. Delegation summaries are attributed interpretations; examine the underlying observations before deciding. "
 			if r.ConversationID != 0 {

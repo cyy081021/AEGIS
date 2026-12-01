@@ -37,6 +37,7 @@ type AgentFindingRecord struct {
 	FindingID          int64  `json:"finding_id"`
 	ConclusionID       int64  `json:"conclusion_id"`
 	ConclusionVersion  int64  `json:"conclusion_version"`
+	FindingRevision    int64  `json:"finding_revision,omitempty"`
 	ArtifactID         int64  `json:"artifact_id"`
 	ArtifactVersion    int64  `json:"artifact_version"`
 	AssessmentSHA256   string `json:"assessment_sha256"`
@@ -148,7 +149,7 @@ func RecordAgentFindingTx(ctx context.Context, tx *sql.Tx, project, goalID, goal
 	}
 
 	return AgentFindingRecord{
-		FindingID: findingID, ConclusionID: conclusionID, ConclusionVersion: 1,
+		FindingID: findingID, ConclusionID: conclusionID, ConclusionVersion: 1, FindingRevision: 1,
 		ArtifactID: meta.ID, ArtifactVersion: meta.Version,
 		AssessmentSHA256: assessmentSHA, EvidenceSetVersion: 1,
 	}, nil
@@ -290,17 +291,21 @@ func readAgentFindingReplay(ctx context.Context, tx *sql.Tx, project, goalID, go
 	if nodeTitle != strings.TrimSpace(title) || materialID != expectedMaterialID || out.AssessmentSHA256 != assessmentSHA || !bytes.Equal(storedJSON, assessmentJSON) {
 		return AgentFindingRecord{}, false, platform.ErrConflict
 	}
-	var storedGoal, storedGoalVersion int64
+	var storedGoal, storedGoalVersion, currentConclusionVersion int64
 	var currentEvidenceSet sql.NullInt64
-	err = tx.QueryRowContext(ctx, `SELECT id,goal_id,goal_version,evidence_set_version FROM findings WHERE project_id=$1 AND conclusion_id=$2 AND conclusion_version=$3`,
-		project, out.ConclusionID, out.ConclusionVersion).Scan(&out.FindingID, &storedGoal, &storedGoalVersion, &currentEvidenceSet)
+	err = tx.QueryRowContext(ctx, `SELECT f.id,f.goal_id,f.goal_version,f.conclusion_version,f.evidence_set_version FROM findings f
+		WHERE f.project_id=$1 AND f.conclusion_id=$2 AND f.goal_id=$3 AND f.goal_version=$4
+		AND EXISTS(SELECT 1 FROM finding_evidence_set_items si JOIN graph_edges se ON (se.project_id,se.id)=(si.project_id,si.edge_id)
+		WHERE si.project_id=f.project_id AND si.finding_id=f.id AND si.version=1
+		AND (se.to_node_id,se.to_version)=(f.conclusion_id,1) AND se.kind='supports')`,
+		project, out.ConclusionID, goalID, goalVersion).Scan(&out.FindingID, &storedGoal, &storedGoalVersion, &currentConclusionVersion, &currentEvidenceSet)
 	if err == sql.ErrNoRows {
 		return AgentFindingRecord{}, false, platform.ErrConflict
 	}
 	if err != nil {
 		return AgentFindingRecord{}, false, err
 	}
-	if storedGoal != goalID || storedGoalVersion != goalVersion || !currentEvidenceSet.Valid {
+	if storedGoal != goalID || storedGoalVersion != goalVersion || currentConclusionVersion < out.ConclusionVersion || !currentEvidenceSet.Valid {
 		return AgentFindingRecord{}, false, platform.ErrConflict
 	}
 	var setExists bool
@@ -310,6 +315,7 @@ func readAgentFindingReplay(ctx context.Context, tx *sql.Tx, project, goalID, go
 	if !setExists {
 		return AgentFindingRecord{}, false, platform.ErrConflict
 	}
+	out.FindingRevision = 1
 	storedLinks, err := readAgentFindingLinks(ctx, tx, project, out.FindingID)
 	if err != nil {
 		return AgentFindingRecord{}, false, err
@@ -332,7 +338,7 @@ func readAgentFindingLinks(ctx context.Context, tx *sql.Tx, project, findingID i
 		WHERE i.project_id=$1 AND i.finding_id=$2 AND i.version=1
 		AND e.graph='exploration' AND e.kind='supports'
 		AND (e.from_node_id,e.from_version)=(l.observation_id,l.observation_version)
-		AND (e.to_node_id,e.to_version)=(f.conclusion_id,f.conclusion_version)
+		AND (e.to_node_id,e.to_version)=(f.conclusion_id,1)
 		ORDER BY l.observation_id,l.observation_version,l.id`, project, findingID)
 	if err != nil {
 		return nil, err

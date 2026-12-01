@@ -2,6 +2,7 @@ package question
 
 import (
 	"errors"
+	"reflect"
 	"strings"
 	"testing"
 
@@ -271,6 +272,133 @@ func TestUnanswerableReopensOnlyOnACapability(t *testing.T) {
 	}
 	if _, err := ledger.Reopen("q1", "capability:decompiler@1"); err != nil {
 		t.Fatalf("a capability notice must reopen it: %v", err)
+	}
+}
+
+func TestReopenWithEvidenceRequiresNewObservedSameRunObservationAndResetsChecks(t *testing.T) {
+	ledger := NewLedger()
+	if _, err := ledger.Raise(base()); err != nil {
+		t.Fatal(err)
+	}
+	_, _ = record(ledger, "q1", Check{Kind: CheckReproduce, Evidence: "obs:1", Outcome: Supports, Basis: "reproduced"})
+	second := testEvidence()
+	second.ID, second.Offset, second.InvocationID, second.SnapshotID = 2, 2, 1, 1
+	if _, err := ledger.Record("q1", Check{Kind: CheckExclude, Evidence: "obs:2", Outcome: Supports, Basis: "excluded", Ref: &second}, second); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := ledger.Close("q1", Answered, ""); err != nil {
+		t.Fatal(err)
+	}
+	before := ledger.Events()
+	newObservation := testEvidence()
+	newObservation.ID, newObservation.SnapshotID, newObservation.InvocationID = 3, 2, 2
+	if err := ledger.ReopenWithEvidence("q1", "new observation contradicts an assumption", newObservation, newObservation); err != nil {
+		t.Fatalf("reopen: %v", err)
+	}
+	events := ledger.Events()
+	event := events[len(events)-1]
+	got, _ := ledger.Get("q1")
+	if got.State != Open || got.Reason != "" || got.RaisedRef == nil || *got.RaisedRef != *base().RaisedRef {
+		t.Fatalf("question identity/state changed unexpectedly: %+v", got)
+	}
+	if len(got.Checks) != 2 {
+		t.Fatalf("declared checks were lost: %+v", got.Checks)
+	}
+	for _, check := range got.Checks {
+		if check.Evidence != "" || check.Ref != nil || check.Outcome != "" || check.Basis != "" {
+			t.Fatalf("old conclusion evidence remained current after reopen: %+v", check)
+		}
+	}
+	if len(ledger.Events()) != len(before)+1 || event.Kind != EventReopened || event.Reason != "new observation contradicts an assumption" ||
+		event.EvidenceRef == nil || *event.EvidenceRef != newObservation || event.CausedBy != "obs:3" {
+		t.Fatalf("reopen event did not retain its fixed evidence and reason: %+v", event)
+	}
+	for i := range before {
+		if !reflect.DeepEqual(ledger.Events()[i], before[i]) {
+			t.Fatalf("prior event %d changed", i)
+		}
+	}
+	if err := ledger.ReopenWithEvidence("q1", "duplicate same source", newObservation, newObservation); !errors.Is(err, platform.ErrConflict) {
+		t.Fatalf("same source/range must not reopen twice: %v", err)
+	}
+	ref4, ref5 := testEvidence(), testEvidence()
+	ref4.ID, ref4.SnapshotID, ref4.InvocationID = 4, 3, 3
+	ref5.ID, ref5.SnapshotID, ref5.InvocationID = 5, 3, 3
+	batch := []EvidenceRef{ref4, ref5}
+	if _, err := ledger.Record("q1", Check{Kind: CheckReproduce, Evidence: "obs:4", Outcome: Supports, Basis: "rechecked", Ref: &ref4}, batch...); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := ledger.Record("q1", Check{Kind: CheckExclude, Evidence: "obs:5", Outcome: Supports, Basis: "rechecked", Ref: &ref5}, batch...); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := ledger.Close("q1", Answered, ""); err != nil {
+		t.Fatal(err)
+	}
+	oldCheckWithNewDeliveryIdentity := second
+	oldCheckWithNewDeliveryIdentity.SnapshotID, oldCheckWithNewDeliveryIdentity.InvocationID = 3, 3
+	if err := ledger.ReopenWithEvidence("q1", "reuse an old check", oldCheckWithNewDeliveryIdentity, oldCheckWithNewDeliveryIdentity); !errors.Is(err, platform.ErrConflict) {
+		t.Fatalf("historically used source range was accepted under another invocation: %v", err)
+	}
+}
+
+func TestReopenWithEvidenceRejectsUnobservedOrReidentifiedEvidence(t *testing.T) {
+	makeClosed := func(t *testing.T) *Ledger {
+		t.Helper()
+		ledger := NewLedger()
+		if _, err := ledger.Raise(base()); err != nil {
+			t.Fatal(err)
+		}
+		if _, err := ledger.Close("q1", Unresolved, "time limit"); err != nil {
+			t.Fatal(err)
+		}
+		return ledger
+	}
+	newRef := testEvidence()
+	newRef.ID, newRef.SnapshotID, newRef.InvocationID = 9, 2, 2
+	wrongRun := newRef
+	wrongRun.RunID++
+	wrongProject := newRef
+	wrongProject.ProjectID++
+	notObserved := newRef
+	notObserved.ExcerptSHA256 = strings.Repeat("c", 64)
+	changedInvocationSameSource := testEvidence()
+	changedInvocationSameSource.SnapshotID, changedInvocationSameSource.InvocationID = 2, 2
+	cases := []struct {
+		name     string
+		ref      EvidenceRef
+		observed []EvidenceRef
+		reason   string
+	}{
+		{name: "missing reason", ref: newRef, observed: []EvidenceRef{newRef}},
+		{name: "not fully observed", ref: notObserved, observed: []EvidenceRef{newRef}, reason: "new"},
+		{name: "cross run", ref: wrongRun, observed: []EvidenceRef{wrongRun}, reason: "new"},
+		{name: "cross project", ref: wrongProject, observed: []EvidenceRef{wrongProject}, reason: "new"},
+		{name: "same source range under another invocation", ref: changedInvocationSameSource, observed: []EvidenceRef{changedInvocationSameSource}, reason: "new"},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			ledger := makeClosed(t)
+			err := ledger.ReopenWithEvidence("q1", tc.reason, tc.ref, tc.observed...)
+			if err == nil {
+				t.Fatal("invalid reopen was accepted")
+			}
+		})
+	}
+	ledger := makeClosed(t)
+	nonObservation := newRef
+	nonObservation.Kind = "artifact"
+	if err := ledger.ReopenWithEvidence("q1", "new", nonObservation, nonObservation); !errors.Is(err, platform.ErrInvalid) {
+		t.Fatalf("non-observation source was accepted: %v", err)
+	}
+	if err := ledger.ReopenWithEvidence("missing", "new", newRef, newRef); !errors.Is(err, platform.ErrConflict) {
+		t.Fatalf("unknown question was accepted: %v", err)
+	}
+	open := NewLedger()
+	if _, err := open.Raise(base()); err != nil {
+		t.Fatal(err)
+	}
+	if err := open.ReopenWithEvidence("q1", "new", newRef, newRef); !errors.Is(err, platform.ErrConflict) {
+		t.Fatalf("open question was reopened again: %v", err)
 	}
 }
 

@@ -53,6 +53,15 @@ type Finding = {
   revision: number;
   evidence_set_version?: number;
   status?: string;
+  agent_assessment?: {
+    contract: string;
+    disposition: string;
+    conclusion_version: number;
+    artifact_id: string | number;
+    artifact_version: number;
+    reason?: string;
+    previous?: { conclusion_version: number };
+  };
 };
 type Link = {
   id: string | number;
@@ -148,6 +157,23 @@ function TextArea(props: React.TextareaHTMLAttributes<HTMLTextAreaElement>) {
 }
 function idOf(x: unknown) {
   return String(x ?? "");
+}
+
+export function AgentAssessmentStatus({ assessment }: { assessment?: Finding["agent_assessment"] }) {
+  if (!assessment) return null;
+  let message: string;
+  if (assessment.disposition === "withdrawn") {
+    message = `Agent 评估已撤回，不属于当前有效候选 · 结论 v${assessment.conclusion_version}`;
+  } else if (assessment.disposition === "revised") {
+    message = `Agent 评估已修订 · 结论 v${assessment.previous?.conclusion_version ?? "?"} → v${assessment.conclusion_version}`;
+  } else {
+    message = `Agent 评估状态：${assessment.disposition} · 结论 v${assessment.conclusion_version}`;
+  }
+  return (
+    <small className="muted" aria-label="Agent 评估状态">
+      {message}{assessment.reason ? ` · 原因：${assessment.reason}` : ""}（与正式独立复核分开）
+    </small>
+  );
 }
 
 type ResearchProps = {
@@ -1274,6 +1300,7 @@ function Findings({ project, api, params, navigate, role }: ResearchProps) {
                     目标 #{idOf(f.goal_id)} v{f.goal_version} → 结论 #
                     {idOf(f.conclusion_id)} v{f.conclusion_version}
                   </small>
+                  <AgentAssessmentStatus assessment={f.agent_assessment} />
                 </button>
               ))}
             </div>
@@ -1292,6 +1319,7 @@ function Findings({ project, api, params, navigate, role }: ResearchProps) {
                 {selectedFinding.data.status || "candidate"}
               </h3>
               <p>修订 {selectedFinding.data.revision}</p>
+              <AgentAssessmentStatus assessment={selectedFinding.data.agent_assessment} />
               <button
                 className="btn"
                 onClick={() =>

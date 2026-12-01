@@ -103,9 +103,10 @@ func (p Plan) actionCatalogue() agentruntime.RedTeamTools {
 
 // ControlBrief is the model-visible description of one allowed action.
 type ControlBrief struct {
-	Control string   `json:"control"`
-	Tool    string   `json:"tool"`
-	Roles   []string `json:"input_roles"`
+	Control string                     `json:"control"`
+	Tool    string                     `json:"tool"`
+	Roles   []string                   `json:"input_roles"`
+	Inputs  []workflow.ArtifactBinding `json:"inputs,omitempty"`
 }
 
 // MaterialReadTool is the capability that turns an authorised artifact into an
@@ -114,6 +115,21 @@ type ControlBrief struct {
 const MaterialReadTool = "material-read"
 
 func (p Plan) controlBriefs() []ControlBrief {
+	if p.ControlInputsContract == FixedControlInputsContract {
+		controls := p.controls()
+		briefs := make([]ControlBrief, 0, len(controls))
+		for _, control := range controls {
+			roles := make([]string, 0, len(control.inputs))
+			for _, input := range control.inputs {
+				roles = append(roles, input.Role)
+			}
+			inputs := append([]workflow.ArtifactBinding(nil), control.inputs...)
+			briefs = append(briefs, ControlBrief{
+				Control: control.name, Tool: control.capability, Roles: roles, Inputs: inputs,
+			})
+		}
+		return briefs
+	}
 	if len(p.Corpus) > 0 {
 		briefs := make([]ControlBrief, 0, len(p.Tools)+len(p.Corpus))
 		for _, control := range p.controls() {

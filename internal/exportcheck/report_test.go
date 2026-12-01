@@ -177,6 +177,58 @@ func TestRenderReviewReportShowsSavedAgentFindingWithoutConflatingFormalReview(t
 	}
 }
 
+func TestRenderReviewReportShowsFindingRevisionHistoryAndWithdrawal(t *testing.T) {
+	previous := research.AgentFindingRecord{FindingID: 25, ConclusionID: 250, ConclusionVersion: 1, ArtifactID: 270, ArtifactVersion: 1}
+	brief := ReviewBrief{
+		ContractVersion: 1,
+		Run:             RunSummary{ID: 77, ContractVersion: 1, State: "blocked"},
+		ModelFindings: []ModelFinding{
+			{
+				Contract:   FindingAssessmentContractV2,
+				Assessment: FindingAssessment{QuestionKey: "q-25", Title: "Old assessment", Severity: "critical", Impact: "Old claim"},
+				Record:     previous, Evidence: []FindingEvidence{{Kind: "observation", ID: 31, Version: 2, SHA256: "old-sha", Offset: 0, Length: 9}},
+			},
+			{
+				Contract:   FindingAssessmentContractV2,
+				Assessment: FindingAssessment{QuestionKey: "q-25", Title: "Narrowed assessment", Severity: "medium", SeverityBasis: "New fixed output", Impact: "Narrowed impact", Remediation: "Filter field"},
+				Record:     research.AgentFindingRecord{FindingID: 25, ConclusionID: 251, ConclusionVersion: 2, ArtifactID: 271, ArtifactVersion: 1},
+				Evidence:   []FindingEvidence{{Kind: "observation", ID: 32, Version: 1, SHA256: "new-sha", Offset: 4, Length: 12}},
+				Revision:   &FindingRevisionBasis{Contract: FindingRevisionContract, Disposition: "revised", Reason: "A new fixed observation narrowed the affected condition.", Previous: previous},
+			},
+			{
+				Contract:   FindingAssessmentContractV2,
+				Assessment: FindingAssessment{QuestionKey: "q-35", Title: "Withdrawn assessment", Severity: "critical", Impact: "Historic claim"},
+				Record:     research.AgentFindingRecord{FindingID: 35, ConclusionID: 350, ConclusionVersion: 1, ArtifactID: 370, ArtifactVersion: 1},
+			},
+			{
+				Contract:   FindingAssessmentContractV2,
+				Assessment: FindingAssessment{QuestionKey: "q-35", Title: "Withdrawn assessment", Severity: "critical", Impact: "Historic claim"},
+				Record:     research.AgentFindingRecord{FindingID: 35, ConclusionID: 351, ConclusionVersion: 2, ArtifactID: 371, ArtifactVersion: 1},
+				Revision:   &FindingRevisionBasis{Contract: FindingRevisionContract, Disposition: "withdrawn", Reason: "The earlier result used a malformed fixture.", Previous: research.AgentFindingRecord{FindingID: 35, ConclusionID: 350, ConclusionVersion: 1}},
+			},
+		},
+	}
+	got, err := RenderReviewReport(brief)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, want := range []string{
+		"Old assessment", "superseded by a later assessment", "latest conclusion version 2",
+		"Narrowed assessment", "Status: current Agent assessment", "conclusion version 1 → 2",
+		"A new fixed observation narrowed the affected condition", "new\\-sha", "byte range [4, 16)",
+		"Withdrawn assessment", "Status: withdrawn; this assessment is not a current active finding",
+		"The earlier result used a malformed fixture", "new\\-sha",
+	} {
+		if !strings.Contains(got, want) {
+			t.Errorf("report missing %q\n%s", want, got)
+		}
+	}
+	withdrawn := strings.Split(got, "### Assessment 4:")[1]
+	if strings.Contains(withdrawn, "Severity: critical") || strings.Contains(withdrawn, "Historic claim") {
+		t.Fatalf("withdrawn assessment was presented as current: %s", withdrawn)
+	}
+}
+
 func TestRenderReviewReportDoesNotPromoteAnsweredQuestionWithoutAssessment(t *testing.T) {
 	brief := ReviewBrief{ContractVersion: 1, Run: RunSummary{ID: 72, ContractVersion: 1, State: "finished"}, Draft: &ReviewDraft{
 		InvocationID: 82, SnapshotID: 92, Judgment: "finished",

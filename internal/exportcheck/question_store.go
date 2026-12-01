@@ -119,10 +119,6 @@ func saveLedger(ctx context.Context, tx *sql.Tx, project, runID int64, ledger *q
 	if ledger == nil {
 		return nil
 	}
-	var lastSeq int
-	if err := tx.QueryRowContext(ctx, "SELECT coalesce(max(seq),0) FROM r1_question_events WHERE project=$1 AND run_id=$2", project, runID).Scan(&lastSeq); err != nil {
-		return err
-	}
 	events := ledger.Events()
 	for _, q := range ledger.All() {
 		raised, err := questionRefValue(q.RaisedRef, project, runID)
@@ -148,9 +144,17 @@ func saveLedger(ctx context.Context, tx *sql.Tx, project, runID int64, ledger *q
 			`SELECT checks, state, reason FROM r1_questions WHERE project=$1 AND run_id=$2 AND key=$3 FOR UPDATE`,
 			project, runID, q.Key).Scan(&stored, &storedState, &storedReason); {
 		case err == nil:
+			// Read the event frontier only after acquiring the question row lock.
+			// A writer that waited behind another reopen must not treat that
+			// already-committed reopen as fresh authority for a stale snapshot.
+			var lastSeq int
+			if err := tx.QueryRowContext(ctx, "SELECT coalesce(max(seq),0) FROM r1_question_events WHERE project=$1 AND run_id=$2", project, runID).Scan(&lastSeq); err != nil {
+				return err
+			}
 			var updates []question.Event
 			for _, event := range events {
-				if event.Seq > lastSeq && event.QuestionKey == q.Key && event.Kind == question.EventChecked {
+				if event.Seq > lastSeq && event.QuestionKey == q.Key &&
+					(event.Kind == question.EventChecked || event.Kind == question.EventReopened) {
 					updates = append(updates, event)
 				}
 			}
@@ -160,13 +164,25 @@ func saveLedger(ctx context.Context, tx *sql.Tx, project, runID int64, ledger *q
 			// A concluded question stays concluded. Only an explicit reopen event
 			// may move it, so a stale snapshot cannot silently undo a conclusion.
 			if storedState != string(question.Open) && string(q.State) != storedState {
-				if !hasReopen(ledger, q.Key) {
+				if !hasReopenAfter(ledger, q.Key, lastSeq) {
 					q.State = question.State(storedState)
 					q.Reason = storedReason
 					if frozen, freezeErr := question.DecodeChecks(stored); freezeErr == nil {
 						if checks, freezeErr = question.EncodeChecks(frozen); freezeErr != nil {
 							return freezeErr
 						}
+					}
+				}
+			}
+			// A stale concluded snapshot cannot close a question that has already
+			// been reopened. Only a conclusion event appended after the database's
+			// current event sequence may close that open row.
+			if storedState == string(question.Open) && q.State != question.Open && !hasConclusionAfter(ledger, q.Key, lastSeq) {
+				q.State = question.Open
+				q.Reason = storedReason
+				if frozen, freezeErr := question.DecodeChecks(stored); freezeErr == nil {
+					if checks, freezeErr = question.EncodeChecks(frozen); freezeErr != nil {
+						return freezeErr
 					}
 				}
 			}
@@ -251,6 +267,13 @@ func mergeChecks(stored, incoming []byte, newEvents ...question.Event) ([]byte, 
 	if err != nil {
 		return nil, err
 	}
+	reopened := false
+	for _, event := range newEvents {
+		if event.Kind == question.EventReopened {
+			reopened = true
+			break
+		}
+	}
 	byKind := map[question.CheckKind]question.Check{}
 	for _, check := range previous {
 		byKind[check.Kind] = check
@@ -258,22 +281,24 @@ func mergeChecks(stored, incoming []byte, newEvents ...question.Event) ([]byte, 
 	for i := range next {
 		old, known := byKind[next[i].Kind]
 		delete(byKind, next[i].Kind)
-		if !known || old.Evidence == "" {
+		if !known {
+			if (next[i].Evidence != "" || next[i].Ref != nil) && !hasCheckEvent(newEvents, next[i]) {
+				return nil, platform.Reason(platform.ErrConflict, "question_check_declared_without_event")
+			}
+			continue
+		}
+		if old.Evidence == "" {
+			if next[i].Evidence != "" && !hasCheckEvent(newEvents, next[i]) {
+				next[i] = old
+			}
 			continue
 		}
 		if next[i].Evidence == "" {
-			next[i] = old
-		} else if !reflect.DeepEqual(next[i], old) {
-			fresh := next[i]
-			allowed := false
-			for _, event := range newEvents {
-				if event.EvidenceRef != nil && fresh.Ref != nil && *event.EvidenceRef == *fresh.Ref &&
-					event.Check == fresh.Kind && event.Outcome == fresh.Outcome && event.CausedBy == fresh.Evidence && event.Reason == fresh.Basis {
-					allowed = true
-					break
-				}
+			if !reopened {
+				next[i] = old
 			}
-			if !allowed {
+		} else if !reflect.DeepEqual(next[i], old) {
+			if !hasCheckEvent(newEvents, next[i]) {
 				return nil, platform.Reason(platform.ErrConflict, "question_check_evidence_changed")
 			}
 		}
@@ -286,11 +311,35 @@ func mergeChecks(stored, incoming []byte, newEvents ...question.Event) ([]byte, 
 	return question.EncodeChecks(next)
 }
 
-// hasReopen reports whether this save carries a reopen event, which is the only
-// thing that may take a concluded question back into research.
-func hasReopen(ledger *question.Ledger, key string) bool {
+func hasCheckEvent(events []question.Event, check question.Check) bool {
+	for _, event := range events {
+		if event.Kind == question.EventChecked && event.EvidenceRef != nil && check.Ref != nil &&
+			*event.EvidenceRef == *check.Ref && event.Check == check.Kind &&
+			event.Outcome == check.Outcome && event.CausedBy == check.Evidence && event.Reason == check.Basis {
+			return true
+		}
+	}
+	return false
+}
+
+// hasReopenAfter reports whether this save carries a newly appended reopen
+// event. An older event already persisted must not authorize a stale snapshot.
+func hasReopenAfter(ledger *question.Ledger, key string, lastSeq int) bool {
 	for _, event := range ledger.Events() {
-		if event.QuestionKey == key && event.Kind == question.EventReopened {
+		if event.Seq > lastSeq && event.QuestionKey == key && event.Kind == question.EventReopened {
+			return true
+		}
+	}
+	return false
+}
+
+func hasConclusionAfter(ledger *question.Ledger, key string, lastSeq int) bool {
+	for _, event := range ledger.Events() {
+		if event.Seq <= lastSeq || event.QuestionKey != key {
+			continue
+		}
+		switch event.Kind {
+		case question.EventAnswered, question.EventRefuted, question.EventUnanswerable, question.EventUnresolved:
 			return true
 		}
 	}

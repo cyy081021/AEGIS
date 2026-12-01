@@ -107,6 +107,12 @@ type AgentFindingRecord = {
   assessment_sha256: string;
   evidence_set_version: ID;
 };
+type AgentFindingRevision = {
+  contract: string;
+  disposition: "withdrawn" | "revised" | string;
+  reason: string;
+  previous: AgentFindingRecord;
+};
 type AgentModelFinding = {
   contract: string;
   assessment: AgentFindingAssessment;
@@ -115,6 +121,7 @@ type AgentModelFinding = {
   invocation_id: ID;
   snapshot_id: ID;
   question?: { statement: string; state: string; pending_checks: string[]; checks: { kind: string; outcome: string; basis: string; evidence?: AgentFindingEvidence }[] };
+  revision?: AgentFindingRevision;
 };
 type ReviewDraft = {
   invocation_id: ID;
@@ -261,13 +268,31 @@ export function SpecialistAssignments({ assignments }: { assignments: Specialist
 
 export function AgentModelFindings({ findings }: { findings: AgentModelFinding[] }) {
   if (!findings.length) return null;
+  const latest = new Map<string, number>();
+  findings.forEach((finding, index) => {
+    const key = String(finding.record.finding_id);
+    const previous = latest.get(key);
+    if (previous === undefined || BigInt(findings[previous].record.conclusion_version) <= BigInt(finding.record.conclusion_version))
+      latest.set(key, index);
+  });
   return <section>
     <h3>模型评估候选</h3>
     <p className="muted">这是模型明确保存、并绑定固定证据的候选评估；不等同于正式独立审查结论。正式审查与研究执行分开，研究执行不会等待人工步骤。</p>
     <ul className="research-workbench-runs">{findings.map((finding, index) => {
       const { assessment, record } = finding;
+      const isLatest = latest.get(String(record.finding_id)) === index;
+      const revision = finding.revision?.contract === "finding-revision@1" ? finding.revision : undefined;
+      const withdrawn = isLatest && revision?.disposition === "withdrawn";
+      const superseding = latest.get(String(record.finding_id));
       return <li key={`${record.finding_id}-${index}`}>
-        <p><strong>{assessment.title}</strong> · <Badge>Agent 评估候选</Badge> · 严重度：{assessment.severity}</p>
+        <p><strong>{assessment.title}</strong> · {withdrawn
+          ? <><Badge>已撤回</Badge> · 不属于当前有效发现</>
+          : !isLatest
+            ? <><Badge>历史评估</Badge> · 已被后续评估取代（结论版本 {record.conclusion_version} → {findings[superseding!].record.conclusion_version}）</>
+            : <><Badge>{revision?.disposition === "revised" ? "当前 Agent 修订评估" : "Agent 评估候选"}</Badge> · 严重度：{assessment.severity}</>}</p>
+        {isLatest && revision && <p>结论版本 {revision.previous.conclusion_version} → {record.conclusion_version} · 修订原因：{revision.reason}</p>}
+        {withdrawn && <dl className="record-list"><dt>历史结论身份</dt><dd>Finding #{record.finding_id} · 结论 #{record.conclusion_id} v{record.conclusion_version} · Artifact #{record.artifact_id} v{record.artifact_version}</dd></dl>}
+        {!withdrawn && <>
         <dl className="record-list">
           <dt>问题记录</dt><dd>{assessment.question_key}</dd>
           {finding.question && <>
@@ -297,6 +322,7 @@ export function AgentModelFindings({ findings }: { findings: AgentModelFinding[]
             <div>原文 SHA-256 <code>{evidence.sha256}</code> · 摘录 SHA-256 <code>{evidence.excerpt_sha256}</code></div>
           </li>)}</ul>
           : <p className="muted">此候选没有固定证据条目。</p>}
+        </>}
       </li>;
     })}</ul>
   </section>;
