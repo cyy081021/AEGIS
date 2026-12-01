@@ -1,0 +1,44 @@
+[
+  {
+    "seq": 1,
+    "kind": "raised",
+    "check_kind": "",
+    "outcome": "",
+    "reason": ""
+  },
+  {
+    "seq": 2,
+    "kind": "checked",
+    "check_kind": "reproduce",
+    "outcome": "supports",
+    "reason": "Sample 2 output contains count 9."
+  },
+  {
+    "seq": 3,
+    "kind": "answered",
+    "check_kind": "",
+    "outcome": "",
+    "reason": ""
+  },
+  {
+    "seq": 4,
+    "kind": "reopened",
+    "check_kind": "",
+    "outcome": "",
+    "reason": "Sample 1 returned 7, challenging the universal claim."
+  },
+  {
+    "seq": 5,
+    "kind": "checked",
+    "check_kind": "reproduce",
+    "outcome": "contradicts",
+    "reason": "Sample 1 output contains 7, contradicting the universal claim."
+  },
+  {
+    "seq": 6,
+    "kind": "refuted",
+    "check_kind": "",
+    "outcome": "",
+    "reason": "contradicted by reproduce"
+  }
+]

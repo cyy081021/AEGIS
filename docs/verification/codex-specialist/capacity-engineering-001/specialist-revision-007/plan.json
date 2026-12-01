@@ -1,0 +1,93 @@
+{
+  "request_key": "specialist-finding-revision-001",
+  "purpose": "Compare two fixed export samples.",
+  "goal_id": 1,
+  "goal_version": 1,
+  "manifest_id": 3,
+  "manifest_version": 3,
+  "definition_id": 1,
+  "definition_version": 1,
+  "initial_snapshot_id": 2,
+  "result_profile": "research-step",
+  "tools": [
+    {
+      "control": "first_sample",
+      "tool": "a-export-v1",
+      "inputs": [
+        {
+          "kind": "artifact",
+          "role": "program",
+          "id": "2",
+          "version": 1,
+          "sha256": "8142542b392fc3de4f5f11320cee864ca8c2037b199d49212b043c4671ba19f0"
+        },
+        {
+          "kind": "artifact",
+          "role": "protocol",
+          "id": "3",
+          "version": 1,
+          "sha256": "ba0f28b3b5abd6167a8e9d4c4f895570bbac06714899e0f6596bde2eff1e3966"
+        },
+        {
+          "kind": "artifact",
+          "role": "test-input",
+          "id": "4",
+          "version": 1,
+          "sha256": "3c8c4fa6ed4a7adb5bb32ce2e0c7e9f9a0153f207e8d58e1616f68a2dcd0dd9a"
+        }
+      ]
+    },
+    {
+      "control": "second_sample",
+      "tool": "a-export-v1",
+      "inputs": [
+        {
+          "kind": "artifact",
+          "role": "program",
+          "id": "2",
+          "version": 1,
+          "sha256": "8142542b392fc3de4f5f11320cee864ca8c2037b199d49212b043c4671ba19f0"
+        },
+        {
+          "kind": "artifact",
+          "role": "protocol",
+          "id": "3",
+          "version": 1,
+          "sha256": "ba0f28b3b5abd6167a8e9d4c4f895570bbac06714899e0f6596bde2eff1e3966"
+        },
+        {
+          "kind": "artifact",
+          "role": "test-input",
+          "id": "5",
+          "version": 1,
+          "sha256": "9d7290121e98e3a4499d168c8036876e8c5801f8b7d5867b059070643dbe5a0c"
+        }
+      ]
+    }
+  ],
+  "budget": {
+    "max_model_calls": 12
+  },
+  "max_model_calls": 12,
+  "max_executions": 2,
+  "wall_seconds": 240,
+  "context_evidence": "experiment-evidence@1",
+  "context_presentation": "research-view-compact@1",
+  "delegation_contract": "specialist-delegation@1",
+  "specialists": [
+    {
+      "name": "output_reader",
+      "description": "Evaluate fixed export observations for the assigned question.",
+      "manifest_id": 4,
+      "manifest_version": 4,
+      "controls": [
+        "second_sample"
+      ],
+      "max_model_calls": 3,
+      "max_executions": 1
+    }
+  ],
+  "revision_contract": "research-revision@1",
+  "findings_contract": "finding-assessment@2",
+  "question_sources_contract": "fixed-source-questions@1"
+}

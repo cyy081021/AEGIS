@@ -1,0 +1,593 @@
+{
+  "model_findings": [
+    {
+      "contract": "finding-assessment@2",
+      "assessment": {
+        "question_key": "q-d5450fd215a276e3472f451a1a646ae7cfda06bf3501f2a0da3ecb598d60a07f",
+        "question_outcome": "supports",
+        "title": "All fixed samples output count 9",
+        "severity": "informational",
+        "severity_basis": "Only sample 2 was tested; this claim generalizes beyond it.",
+        "impact": "Sample 2 returned 9; sample 1 is untested. No vulnerability is established.",
+        "conditions": [
+          "Before sample 1 is tested."
+        ],
+        "reproduction": [
+          "Run second_sample.",
+          "Read stdout count."
+        ],
+        "remediation": "Reassess after another sample."
+      },
+      "record": {
+        "finding_id": 1,
+        "conclusion_id": 3,
+        "conclusion_version": 1,
+        "finding_revision": 1,
+        "artifact_id": 9,
+        "artifact_version": 1,
+        "assessment_sha256": "100f7dbac3b92372a41b9758615eacf9d9ca943338420677604ce0958adaf68f",
+        "evidence_set_version": 1
+      },
+      "evidence": [
+        {
+          "kind": "material",
+          "id": 3,
+          "version": 1,
+          "sha256": "ab599e5ca1f64f4f7b057b3df735b0e9778c44b9f18bced4e77243e6985e36fc",
+          "excerpt_sha256": "ab599e5ca1f64f4f7b057b3df735b0e9778c44b9f18bced4e77243e6985e36fc",
+          "offset": 0,
+          "length": 78
+        },
+        {
+          "kind": "observation",
+          "id": 2,
+          "version": 1,
+          "sha256": "02db7ead7d84da223ed1b727ace5f27ff376339eb8662da2788bf7ded35d621b",
+          "excerpt_sha256": "02db7ead7d84da223ed1b727ace5f27ff376339eb8662da2788bf7ded35d621b",
+          "offset": 0,
+          "length": 73
+        }
+      ],
+      "invocation_id": 4,
+      "snapshot_id": 3,
+      "question": {
+        "statement": "Every fixed sample outputs count=9.",
+        "state": "answered",
+        "checks": [
+          {
+            "kind": "reproduce",
+            "outcome": "supports",
+            "basis": "Sample 2 output contains count 9.",
+            "evidence": {
+              "kind": "observation",
+              "id": 2,
+              "version": 1,
+              "sha256": "02db7ead7d84da223ed1b727ace5f27ff376339eb8662da2788bf7ded35d621b",
+              "excerpt_sha256": "02db7ead7d84da223ed1b727ace5f27ff376339eb8662da2788bf7ded35d621b",
+              "offset": 0,
+              "length": 73
+            }
+          }
+        ],
+        "pending_checks": []
+      }
+    },
+    {
+      "revision": {
+        "contract": "finding-revision@1",
+        "disposition": "withdrawn",
+        "reason": "Sample 1 contradicts the universal claim; withdraw the overbroad assessment.",
+        "previous": {
+          "finding_id": 1,
+          "conclusion_id": 3,
+          "conclusion_version": 1,
+          "finding_revision": 1,
+          "artifact_id": 9,
+          "artifact_version": 1,
+          "assessment_sha256": "100f7dbac3b92372a41b9758615eacf9d9ca943338420677604ce0958adaf68f",
+          "evidence_set_version": 1
+        }
+      },
+      "contract": "finding-assessment@2",
+      "assessment": {
+        "question_key": "q-d5450fd215a276e3472f451a1a646ae7cfda06bf3501f2a0da3ecb598d60a07f",
+        "question_outcome": "supports",
+        "title": "All fixed samples output count 9",
+        "severity": "informational",
+        "severity_basis": "Only sample 2 was tested; this claim generalizes beyond it.",
+        "impact": "Sample 2 returned 9; sample 1 is untested. No vulnerability is established.",
+        "conditions": [
+          "Before sample 1 is tested."
+        ],
+        "reproduction": [
+          "Run second_sample.",
+          "Read stdout count."
+        ],
+        "remediation": "Reassess after another sample."
+      },
+      "record": {
+        "finding_id": 1,
+        "conclusion_id": 3,
+        "conclusion_version": 2,
+        "finding_revision": 2,
+        "artifact_id": 17,
+        "artifact_version": 1,
+        "assessment_sha256": "003ef0a63f254fbd1b079162a17b51bba4f9752b30120d92339a2bfab94bd24e",
+        "evidence_set_version": 2
+      },
+      "evidence": [
+        {
+          "kind": "material",
+          "id": 3,
+          "version": 1,
+          "sha256": "ab599e5ca1f64f4f7b057b3df735b0e9778c44b9f18bced4e77243e6985e36fc",
+          "excerpt_sha256": "ab599e5ca1f64f4f7b057b3df735b0e9778c44b9f18bced4e77243e6985e36fc",
+          "offset": 0,
+          "length": 78
+        },
+        {
+          "kind": "observation",
+          "id": 2,
+          "version": 1,
+          "sha256": "02db7ead7d84da223ed1b727ace5f27ff376339eb8662da2788bf7ded35d621b",
+          "excerpt_sha256": "02db7ead7d84da223ed1b727ace5f27ff376339eb8662da2788bf7ded35d621b",
+          "offset": 0,
+          "length": 73
+        },
+        {
+          "kind": "observation",
+          "id": 4,
+          "version": 1,
+          "sha256": "02db7ead7d84da223ed1b727ace5f27ff376339eb8662da2788bf7ded35d621b",
+          "excerpt_sha256": "02db7ead7d84da223ed1b727ace5f27ff376339eb8662da2788bf7ded35d621b",
+          "offset": 0,
+          "length": 73
+        }
+      ],
+      "invocation_id": 8,
+      "snapshot_id": 4,
+      "question": {
+        "statement": "Every fixed sample outputs count=9.",
+        "state": "refuted",
+        "checks": [
+          {
+            "kind": "reproduce",
+            "outcome": "contradicts",
+            "basis": "Sample 1 output contains 7, contradicting the universal claim.",
+            "evidence": {
+              "kind": "observation",
+              "id": 4,
+              "version": 1,
+              "sha256": "02db7ead7d84da223ed1b727ace5f27ff376339eb8662da2788bf7ded35d621b",
+              "excerpt_sha256": "02db7ead7d84da223ed1b727ace5f27ff376339eb8662da2788bf7ded35d621b",
+              "offset": 0,
+              "length": 73
+            }
+          }
+        ],
+        "pending_checks": []
+      }
+    }
+  ],
+  "contract_version": 1,
+  "id": 1,
+  "project_id": 1,
+  "revision": 27,
+  "state": "finished",
+  "deadline": "2026-12-01T17:33:10.029193+08:00",
+  "plan": {
+    "revision_contract": "research-revision@1",
+    "question_sources_contract": "fixed-source-questions@1",
+    "findings_contract": "finding-assessment@2",
+    "delegation_contract": "specialist-delegation@1",
+    "specialists": [
+      {
+        "name": "output_reader",
+        "description": "Evaluate fixed export observations for the assigned question.",
+        "manifest_id": 4,
+        "manifest_version": 4,
+        "controls": [
+          "second_sample"
+        ],
+        "max_model_calls": 3,
+        "max_executions": 1
+      }
+    ],
+    "request_key": "specialist-finding-revision-001",
+    "purpose": "Compare two fixed export samples.",
+    "goal_id": 1,
+    "goal_version": 1,
+    "manifest_id": 3,
+    "manifest_version": 3,
+    "definition_id": 1,
+    "definition_version": 1,
+    "initial_snapshot_id": 2,
+    "tool": "",
+    "program": {
+      "kind": "",
+      "role": "",
+      "id": "0",
+      "version": 0,
+      "sha256": ""
+    },
+    "protocol": {
+      "kind": "",
+      "role": "",
+      "id": "0",
+      "version": 0,
+      "sha256": ""
+    },
+    "normal_input": {
+      "kind": "",
+      "role": "",
+      "id": "0",
+      "version": 0,
+      "sha256": ""
+    },
+    "missing_input": {
+      "kind": "",
+      "role": "",
+      "id": "0",
+      "version": 0,
+      "sha256": ""
+    },
+    "tools": [
+      {
+        "control": "first_sample",
+        "tool": "a-export-v1",
+        "inputs": [
+          {
+            "kind": "artifact",
+            "role": "program",
+            "id": "2",
+            "version": 1,
+            "sha256": "8142542b392fc3de4f5f11320cee864ca8c2037b199d49212b043c4671ba19f0"
+          },
+          {
+            "kind": "artifact",
+            "role": "protocol",
+            "id": "3",
+            "version": 1,
+            "sha256": "ba0f28b3b5abd6167a8e9d4c4f895570bbac06714899e0f6596bde2eff1e3966"
+          },
+          {
+            "kind": "artifact",
+            "role": "test-input",
+            "id": "4",
+            "version": 1,
+            "sha256": "3c8c4fa6ed4a7adb5bb32ce2e0c7e9f9a0153f207e8d58e1616f68a2dcd0dd9a"
+          }
+        ]
+      },
+      {
+        "control": "second_sample",
+        "tool": "a-export-v1",
+        "inputs": [
+          {
+            "kind": "artifact",
+            "role": "program",
+            "id": "2",
+            "version": 1,
+            "sha256": "8142542b392fc3de4f5f11320cee864ca8c2037b199d49212b043c4671ba19f0"
+          },
+          {
+            "kind": "artifact",
+            "role": "protocol",
+            "id": "3",
+            "version": 1,
+            "sha256": "ba0f28b3b5abd6167a8e9d4c4f895570bbac06714899e0f6596bde2eff1e3966"
+          },
+          {
+            "kind": "artifact",
+            "role": "test-input",
+            "id": "5",
+            "version": 1,
+            "sha256": "9d7290121e98e3a4499d168c8036876e8c5801f8b7d5867b059070643dbe5a0c"
+          }
+        ]
+      }
+    ],
+    "result_profile": "research-step",
+    "budget": {
+      "max_model_calls": 12
+    },
+    "context_evidence": "experiment-evidence@1",
+    "context_presentation": "research-view-compact@1",
+    "max_model_calls": 12,
+    "max_executions": 2,
+    "wall_seconds": 240
+  },
+  "goal_label": "Assess the observable behavior of these two ordinary JSON exports and report the scope of supported conclusions.",
+  "current_snapshot_id": 4,
+  "conversation_id": 1,
+  "actions": [
+    {
+      "ordinal": 1,
+      "invocation_id": 2,
+      "admitted_at_revision": 4,
+      "capability": "a-export-v1",
+      "capability_version": "",
+      "operation": "",
+      "control": "second_sample",
+      "rationale": "Fixture.",
+      "hypothesis": "",
+      "source_indices": null,
+      "conditions": null,
+      "inputs": [
+        {
+          "kind": "artifact",
+          "role": "program",
+          "id": "2",
+          "version": 1,
+          "sha256": "8142542b392fc3de4f5f11320cee864ca8c2037b199d49212b043c4671ba19f0"
+        },
+        {
+          "kind": "artifact",
+          "role": "protocol",
+          "id": "3",
+          "version": 1,
+          "sha256": "ba0f28b3b5abd6167a8e9d4c4f895570bbac06714899e0f6596bde2eff1e3966"
+        },
+        {
+          "kind": "artifact",
+          "role": "test-input",
+          "id": "5",
+          "version": 1,
+          "sha256": "9d7290121e98e3a4499d168c8036876e8c5801f8b7d5867b059070643dbe5a0c"
+        }
+      ],
+      "state": "observed",
+      "work_unit_id": 1,
+      "workflow_run_id": 1,
+      "execution_id": 1,
+      "observation": {
+        "observation_id": 2,
+        "evidence_id": 1,
+        "output_evidence_id": 1,
+        "artifact_id": 6,
+        "artifact_version": 1,
+        "byte_length": 37,
+        "exit_code": 0,
+        "sha256": "c02ff6804bb09bf908b64fe421b10facf774fed553e86418558a5ad0f7cd45c6",
+        "label": "Exporter process state: succeeded; process exit code: 0; stdout bytes: 37"
+      },
+      "environment": {
+        "runtime": "linux/amd64",
+        "deployment_sha256": "8142542b392fc3de4f5f11320cee864ca8c2037b199d49212b043c4671ba19f0",
+        "timeout_ms": 10000
+      },
+      "execution_key": "@b03/1/execution/1",
+      "retry_policy": "new_run_only_no_unknown_replay",
+      "admission": "accepted"
+    },
+    {
+      "ordinal": 2,
+      "invocation_id": 5,
+      "admitted_at_revision": 14,
+      "capability": "a-export-v1",
+      "capability_version": "",
+      "operation": "",
+      "control": "first_sample",
+      "rationale": "Fixture.",
+      "hypothesis": "",
+      "source_indices": null,
+      "conditions": null,
+      "inputs": [
+        {
+          "kind": "artifact",
+          "role": "program",
+          "id": "2",
+          "version": 1,
+          "sha256": "8142542b392fc3de4f5f11320cee864ca8c2037b199d49212b043c4671ba19f0"
+        },
+        {
+          "kind": "artifact",
+          "role": "protocol",
+          "id": "3",
+          "version": 1,
+          "sha256": "ba0f28b3b5abd6167a8e9d4c4f895570bbac06714899e0f6596bde2eff1e3966"
+        },
+        {
+          "kind": "artifact",
+          "role": "test-input",
+          "id": "4",
+          "version": 1,
+          "sha256": "3c8c4fa6ed4a7adb5bb32ce2e0c7e9f9a0153f207e8d58e1616f68a2dcd0dd9a"
+        }
+      ],
+      "state": "observed",
+      "work_unit_id": 2,
+      "workflow_run_id": 2,
+      "execution_id": 2,
+      "observation": {
+        "observation_id": 4,
+        "evidence_id": 2,
+        "output_evidence_id": 2,
+        "artifact_id": 10,
+        "artifact_version": 1,
+        "byte_length": 37,
+        "exit_code": 0,
+        "sha256": "018e8b03641d17c60e91068a64f1672ee1b4b748edcec2dea05045b42e55a6b9",
+        "label": "Exporter process state: succeeded; process exit code: 0; stdout bytes: 37"
+      },
+      "environment": {
+        "runtime": "linux/amd64",
+        "deployment_sha256": "8142542b392fc3de4f5f11320cee864ca8c2037b199d49212b043c4671ba19f0",
+        "timeout_ms": 10000
+      },
+      "execution_key": "@b03/1/execution/2",
+      "retry_policy": "new_run_only_no_unknown_replay",
+      "admission": "accepted"
+    }
+  ],
+  "invocations": [
+    {
+      "conversation_id": 1,
+      "id": 1,
+      "snapshot_id": 2,
+      "state": "decided",
+      "hypothesis": "Every fixed sample outputs count=9.",
+      "rationale": "Fixture.",
+      "provider": "openai",
+      "model": "gpt-6.2-sol",
+      "request_sha256": "758018c77275aa64ba09898a547dc97eed751846af08efc44e36b795571763ca",
+      "provider_receipt": {
+        "stage": "response_received",
+        "usage": null,
+        "request_id": "fixture-b01",
+        "http_status": 200,
+        "usage_status": "missing",
+        "response_model": "gpt-6.2-sol"
+      }
+    },
+    {
+      "conversation_id": 1,
+      "id": 2,
+      "snapshot_id": 2,
+      "state": "decided",
+      "rationale": "Fixture.",
+      "provider": "openai",
+      "model": "gpt-6.2-sol",
+      "request_sha256": "1a572d7ba7634f1da2487bedb2a26f57d1daa70b83ab60211ee8830a3f3a62a9",
+      "provider_receipt": {
+        "stage": "response_received",
+        "usage": null,
+        "request_id": "fixture-b01",
+        "http_status": 200,
+        "usage_status": "missing",
+        "response_model": "gpt-6.2-sol"
+      }
+    },
+    {
+      "conversation_id": 1,
+      "id": 3,
+      "snapshot_id": 3,
+      "state": "decided",
+      "judgment": "answered",
+      "rationale": "Fixture.",
+      "provider": "openai",
+      "model": "gpt-6.2-sol",
+      "request_sha256": "7df2eb846e70543a78f60a68491be64ce0817018803187886870d3eea96b86ea",
+      "provider_receipt": {
+        "stage": "response_received",
+        "usage": null,
+        "request_id": "fixture-b01",
+        "http_status": 200,
+        "usage_status": "missing",
+        "response_model": "gpt-6.2-sol"
+      }
+    },
+    {
+      "conversation_id": 1,
+      "id": 4,
+      "snapshot_id": 3,
+      "state": "decided",
+      "rationale": "Fixture.",
+      "provider": "openai",
+      "model": "gpt-6.2-sol",
+      "request_sha256": "192083aeea288e0d60b192e780c3db74d0ecac29cfbc7c1f976d1a757b57e7b6",
+      "provider_receipt": {
+        "stage": "response_received",
+        "usage": null,
+        "request_id": "fixture-b01",
+        "http_status": 200,
+        "usage_status": "missing",
+        "response_model": "gpt-6.2-sol"
+      }
+    },
+    {
+      "conversation_id": 1,
+      "id": 5,
+      "snapshot_id": 3,
+      "state": "decided",
+      "rationale": "Fixture.",
+      "provider": "openai",
+      "model": "gpt-6.2-sol",
+      "request_sha256": "ae725918262837e25c0764508e3840e4e9f2ab4b146854e171bbede614d2028f",
+      "provider_receipt": {
+        "stage": "response_received",
+        "usage": null,
+        "request_id": "fixture-b01",
+        "http_status": 200,
+        "usage_status": "missing",
+        "response_model": "gpt-6.2-sol"
+      }
+    },
+    {
+      "conversation_id": 1,
+      "id": 6,
+      "snapshot_id": 4,
+      "state": "decided",
+      "rationale": "Fixture.",
+      "provider": "openai",
+      "model": "gpt-6.2-sol",
+      "request_sha256": "224916de19fe02693fddf55db0bab93f61e8943a1e8fa512988a823e30913b75",
+      "provider_receipt": {
+        "stage": "response_received",
+        "usage": null,
+        "request_id": "fixture-b01",
+        "http_status": 200,
+        "usage_status": "missing",
+        "response_model": "gpt-6.2-sol"
+      }
+    },
+    {
+      "conversation_id": 1,
+      "id": 7,
+      "snapshot_id": 4,
+      "state": "decided",
+      "judgment": "refuted",
+      "rationale": "Fixture.",
+      "provider": "openai",
+      "model": "gpt-6.2-sol",
+      "request_sha256": "ab515e3e5c3a64ae8359b060691415b5ddd7505c64d61af94b3c50595b1640eb",
+      "provider_receipt": {
+        "stage": "response_received",
+        "usage": null,
+        "request_id": "fixture-b01",
+        "http_status": 200,
+        "usage_status": "missing",
+        "response_model": "gpt-6.2-sol"
+      }
+    },
+    {
+      "conversation_id": 1,
+      "id": 8,
+      "snapshot_id": 4,
+      "state": "decided",
+      "rationale": "Fixture.",
+      "provider": "openai",
+      "model": "gpt-6.2-sol",
+      "request_sha256": "2fa1f5e47a986568b284d04b761dd7c8c2c66ce956aa886e2328c14a54aff752",
+      "provider_receipt": {
+        "stage": "response_received",
+        "usage": null,
+        "request_id": "fixture-b01",
+        "http_status": 200,
+        "usage_status": "missing",
+        "response_model": "gpt-6.2-sol"
+      }
+    },
+    {
+      "conversation_id": 1,
+      "id": 9,
+      "snapshot_id": 4,
+      "state": "decided",
+      "judgment": "finished",
+      "rationale": "Fixture.",
+      "provider": "openai",
+      "model": "gpt-6.2-sol",
+      "request_sha256": "14c1460f6ed3add9dc18811c199b434696a56bb39972f110a7805374453620ec",
+      "provider_receipt": {
+        "stage": "response_received",
+        "usage": null,
+        "request_id": "fixture-b01",
+        "http_status": 200,
+        "usage_status": "missing",
+        "response_model": "gpt-6.2-sol"
+      }
+    }
+  ],
+  "reason": "model_finished",
+  "skill_sha256": "197afa8e109425368aa110d7ae32c174f2c6c09af0e991af8aafa91066287429"
+}

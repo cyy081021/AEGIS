@@ -1,0 +1,36 @@
+{
+  "finding": {
+    "id": 1,
+    "status": "candidate",
+    "goal_id": 1,
+    "archived": false,
+    "revision": 2,
+    "project_id": 1,
+    "goal_version": 1,
+    "conclusion_id": 3,
+    "conclusion_version": 2,
+    "evidence_set_version": 2
+  },
+  "conclusion_versions": 2,
+  "evidence_sets": 2,
+  "evidence_by_version": {
+    "1": [
+      {
+        "observation_id": 2,
+        "observation_version": 1
+      }
+    ],
+    "2": [
+      {
+        "observation_id": 2,
+        "observation_version": 1
+      },
+      {
+        "observation_id": 4,
+        "observation_version": 1
+      }
+    ]
+  },
+  "reviews": 0,
+  "acceptances": 0
+}

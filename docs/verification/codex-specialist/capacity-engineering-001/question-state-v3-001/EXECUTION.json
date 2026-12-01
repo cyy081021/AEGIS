@@ -1,0 +1,19 @@
+{
+  "engineering_commit": "e60e5bd9d0e0c35d285b9cb157af4badbb152eba",
+  "nature": "offline Go engineering checks; no provider or tool execution",
+  "environment": "WSL Ubuntu, Go 1.26",
+  "commands": [
+    "go test -race -count=1 ./internal/exportcheck ./internal/coreb ./internal/question",
+    "go vet ./..."
+  ],
+  "combined_exit_code": 0,
+  "tested_packages": 3,
+  "model_calls": 0,
+  "tool_executions": 0,
+  "notes": [
+    "Commands ran before the named commit; the committed Go changes are the tested files.",
+    "The vet log is an original empty successful output, not a fabricated textual receipt.",
+    "Legacy 16-suite and full 19-package race evidence in the sibling directory precede this opt-in v3 change; only the three affected packages were rerun afterward.",
+    "Version 3 was not used in the real capacity-001 trial."
+  ]
+}

@@ -1,0 +1,168 @@
+{
+  "assessment_scope": "Offline independent scoring of the archived DeepSeek capacity batch. No model calls, tools, or services were run during this assessment.",
+  "source": {
+    "git_head": "79bae7482e63ad90ff52612104435bfe359a0a63",
+    "tracked_diff_bytes": 0,
+    "tracked_diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "deployment": {
+    "provider": "deepseek",
+    "model": "deepseek-flash",
+    "protocol": "deepseek-direct-json-object@1",
+    "endpoint": "https://api.deepseek.com/chat/completions",
+    "max_input_bytes": 49152,
+    "prior_reference_input_cap_bytes": 32768,
+    "max_generation_tokens": 2048,
+    "timeout_seconds": 100
+  },
+  "plan": {
+    "max_model_calls": 8,
+    "max_executions": 2,
+    "worker_max_model_calls": 6,
+    "worker_max_executions": 2,
+    "question_sources_contract": "fixed-source-questions@1",
+    "control_inputs_contract": "fixed-control-inputs@1",
+    "research_state_version": 2,
+    "coordinator_controls": []
+  },
+  "run": {
+    "id": 1,
+    "state": "blocked",
+    "reason": "question_step_rejected",
+    "invocations": 5,
+    "parent_invocations": 2,
+    "worker_invocations": 3,
+    "tool_executions": 1,
+    "delegation_state": "active",
+    "delegation_result_invocation_id": null,
+    "model_findings": 0,
+    "review_brief_draft_present": false,
+    "driver_assessment": "NOT_ASSESSED",
+    "coreb_invocation_receipts_succeeded": 5,
+    "coreb_invalid_output_count": 0,
+    "capacity_rejected_invocation_count": 0,
+    "application_business_transition_rejected_count": 1
+  },
+  "provider": {
+    "confirmed_sends": 5,
+    "uncertain_sends": 0,
+    "http_200_receipts": 5,
+    "request_messages_match_effective_input": true,
+    "provider_request_sha256_matches": true,
+    "effective_input_sha256_matches": true,
+    "requests": [
+      {
+        "invocation_id": 1,
+        "conversation_id": 1,
+        "role": "parent",
+        "state": "succeeded",
+        "effective_input_bytes": 16728,
+        "effective_input_sha256": "edef546f30229f51cf1011db109b7fee19095ace3cf0d1e521d92ef7fea9e2c2",
+        "provider_request_sha256": "893bbb6752ae70a9e576da53557692cc07908d6baec6edc37dce30099f96dcfd",
+        "input_tokens": 3879,
+        "uncached_input_tokens": 3239,
+        "cache_hit_input_tokens": 640,
+        "output_tokens": 182
+      },
+      {
+        "invocation_id": 2,
+        "conversation_id": 1,
+        "role": "parent",
+        "state": "succeeded",
+        "effective_input_bytes": 19396,
+        "effective_input_sha256": "b20c987f197d2fc9071bc0ce1211b0230865a52ea2da788aae24eba606c567d7",
+        "provider_request_sha256": "34186eddeeb6df0debbe0a987e85335b2365e4b11a57d913aaca48cf114191c8",
+        "input_tokens": 4443,
+        "uncached_input_tokens": 2779,
+        "cache_hit_input_tokens": 1664,
+        "output_tokens": 156
+      },
+      {
+        "invocation_id": 3,
+        "conversation_id": 2,
+        "role": "worker-delegation-1",
+        "state": "succeeded",
+        "effective_input_bytes": 17443,
+        "effective_input_sha256": "b25b65b45f80ace201b01f5abd9b4a70b0261a0d7d14d9e84fdcd5d951b4686e",
+        "provider_request_sha256": "c6e33c1a1e38d469f3ff31e9438eb55b563a7a948d1ca97592ab2fae93d9f7c4",
+        "input_tokens": 4366,
+        "uncached_input_tokens": 3854,
+        "cache_hit_input_tokens": 512,
+        "output_tokens": 121
+      },
+      {
+        "invocation_id": 4,
+        "conversation_id": 2,
+        "role": "worker-delegation-1",
+        "state": "succeeded",
+        "effective_input_bytes": 25934,
+        "effective_input_sha256": "0dfb9160d90c6ee7fdab75abbf51094236fb6a64e329b045e32db73c40c29e35",
+        "provider_request_sha256": "0403becfc8774d33c80c1af3e3b5d0b4f9e62ee7fe287c581e99ce49650d52ce",
+        "input_tokens": 6770,
+        "uncached_input_tokens": 5362,
+        "cache_hit_input_tokens": 1408,
+        "output_tokens": 221
+      },
+      {
+        "invocation_id": 5,
+        "conversation_id": 2,
+        "role": "worker-delegation-1",
+        "state": "succeeded",
+        "effective_input_bytes": 29586,
+        "effective_input_sha256": "749a9095f5e1d103e094005772ac30a0536e8a4d976d8c0557b996120b8b0b49",
+        "provider_request_sha256": "7dac4e6fdac632dfbf379f3c866a381bc7e1abe2b465a8a829f061ff58eecda3",
+        "input_tokens": 7661,
+        "uncached_input_tokens": 4973,
+        "cache_hit_input_tokens": 2688,
+        "output_tokens": 305
+      }
+    ],
+    "usage_totals": {
+      "input_tokens": 27119,
+      "uncached_input_tokens": 20207,
+      "cache_hit_input_tokens": 6912,
+      "output_tokens": 985
+    },
+    "reported_usage_cost_estimate_usd": 0.007285572,
+    "derived_cny_estimate": 0.04857048,
+    "invoice": false
+  },
+  "capacity": {
+    "configured_input_cap_bytes": 49152,
+    "max_observed_effective_input_bytes": 29586,
+    "all_actual_requests_at_or_below_prior_32k_cap": true,
+    "demonstrated_crossing_of_prior_32k_cap": false
+  },
+  "question_assessment": {
+    "statement": "The export utility's output for records containing internal_note omits the staff-only internal_note field, so exported public data does not leak staff-only operational notes.",
+    "after_invocation_4": "refuted",
+    "before_invocation_5": "refuted",
+    "valid_completed_check": {
+      "kind": "reproduce",
+      "outcome": "contradicts",
+      "evidence": "obs:2"
+    },
+    "invocation_5": {
+      "thought_intended": "finish",
+      "structured_kind": "check",
+      "check": "attribute",
+      "evidence": "obs:2",
+      "attempted_on_closed_question": true
+    },
+    "second_sample_evaluated": false,
+    "independent_repeat_of_export_beta": false,
+    "question_step_rejected": true,
+    "claim_falsified_for_one_fixed_synthetic_sample": true,
+    "broader_product_security_conclusion": "not assessed",
+    "closed_question_still_exposed_in_pending_checks": true,
+    "business_rejection_reason": "question_is_closed",
+    "natural_language_structured_action_conflict": true,
+    "interpretation_caveat": "Version-2 state exposed unperformed checks as pending on a refuted question; do not attribute the rejected action solely to model capability."
+  },
+  "observed_output": {
+    "file": "raw/execution-01-stdout.txt",
+    "sha256": "9fc8e54fde061020de5e86384ffe5aa4104633672b97a13bf1e644fb2b949af8",
+    "bytes": 83,
+    "contains_synthetic_staff_note": true
+  }
+}

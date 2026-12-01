@@ -1,0 +1,11 @@
+Last PostgreSQL error: 2026-12-01 17:29:13.247 CST [4972] ERROR:  injected revision audit failure
+Traceback (most recent call last):
+  File "/mnt/c/Users/11279/Documents/Codex/2026-11-25/referenced-chatgpt-conversation-this-is-an/outputs/AEGIS-Codex-Autonomous/integration/specialist_revision.py", line 455, in <module>
+    main()
+    ~~~~^^
+  File "/mnt/c/Users/11279/Documents/Codex/2026-11-25/referenced-chatgpt-conversation-this-is-an/outputs/AEGIS-Codex-Autonomous/integration/specialist_revision.py", line 450, in main
+    summary = exercise(Path(tmp), dsn, sql, args.out.resolve(), max_input_bytes=args.max_input_bytes)
+  File "/mnt/c/Users/11279/Documents/Codex/2026-11-25/referenced-chatgpt-conversation-this-is-an/outputs/AEGIS-Codex-Autonomous/integration/specialist_revision.py", line 400, in exercise
+    raw = initial.read_artifact(api, project, member)
+          ^^^^^^^^^^^^^^^^^^^^^
+AttributeError: module 'specialist_initial_source' has no attribute 'read_artifact'

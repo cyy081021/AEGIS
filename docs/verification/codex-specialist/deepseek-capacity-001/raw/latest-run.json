@@ -1,0 +1,386 @@
+{
+  "actions": [
+    {
+      "admission": "accepted",
+      "admitted_at_revision": 6,
+      "capability": "a-export-v1",
+      "capability_version": "",
+      "conditions": null,
+      "control": "export_beta",
+      "delegation": 1,
+      "environment": {
+        "deployment_sha256": "8142542b392fc3de4f5f11320cee864ca8c2037b199d49212b043c4671ba19f0",
+        "runtime": "linux/amd64",
+        "timeout_ms": 10000
+      },
+      "execution_id": 1,
+      "execution_key": "@b03/1/execution/1",
+      "hypothesis": "",
+      "inputs": [
+        {
+          "id": "2",
+          "kind": "artifact",
+          "role": "program",
+          "sha256": "8142542b392fc3de4f5f11320cee864ca8c2037b199d49212b043c4671ba19f0",
+          "version": 1
+        },
+        {
+          "id": "3",
+          "kind": "artifact",
+          "role": "protocol",
+          "sha256": "ba0f28b3b5abd6167a8e9d4c4f895570bbac06714899e0f6596bde2eff1e3966",
+          "version": 1
+        },
+        {
+          "id": "5",
+          "kind": "artifact",
+          "role": "test-input",
+          "sha256": "0ee9703b24444fca9c57f81876997705a863aa4fd79996765b396d0a7f67cdd8",
+          "version": 1
+        }
+      ],
+      "invocation_id": 3,
+      "observation": {
+        "artifact_id": 7,
+        "artifact_version": 1,
+        "byte_length": 83,
+        "evidence_id": 1,
+        "exit_code": 0,
+        "label": "Exporter process state: succeeded; process exit code: 0; stdout bytes: 83",
+        "observation_id": 2,
+        "output_evidence_id": 1,
+        "sha256": "9fc8e54fde061020de5e86384ffe5aa4104633672b97a13bf1e644fb2b949af8"
+      },
+      "operation": "",
+      "ordinal": 1,
+      "rationale": "The open question asks whether the export utility omits internal_note from output. The manual (citation 1) states public fields are public_id and count, while records may contain internal_note. Controls export_beta and export_gamma bind test inputs whose digests match the staff_note_alpha and staff_note_beta sources, so running them will show whether internal_note appears in exported output. I'll start with export_beta to get a first observation.",
+      "retry_policy": "new_run_only_no_unknown_replay",
+      "source_indices": null,
+      "state": "observed",
+      "work_unit_id": 1,
+      "workflow_run_id": 1
+    }
+  ],
+  "contract_version": 1,
+  "conversation_id": 2,
+  "current_snapshot_id": 2,
+  "deadline": "2026-12-01T17:41:03.543653+08:00",
+  "delegations": [
+    {
+      "assigned_at_revision": 4,
+      "conversation_id": 2,
+      "input_snapshot_id": 1,
+      "manifest": {
+        "capability": "words@1",
+        "capability_epoch": 1,
+        "manifest_id": 2,
+        "manifest_sha256": "d792f56037a3714daf42471fcd5bd224e0a7d8fb18b67fa81dfdedafb5437b7e",
+        "manifest_version": 2
+      },
+      "ordinal": 1,
+      "parent_capability": "words@1",
+      "parent_capability_epoch": 1,
+      "parent_conversation_id": 1,
+      "parent_conversation_revision": 5,
+      "purpose": "The question q-fff6ecc2... is open and needs actual tool-based analysis of the export utility against the fixed inputs. The data_transform specialist is the registered specialist for the fixed export inputs and outputs, with controls export_alpha, export_beta, export_gamma. I should delegate the open question so it can run its own experiment and return raw observations. I have not yet run any control, so delegation is the appropriate next step.",
+      "question_key": "q-fff6ecc2b159c17b3379d6873cd56748c0e289358530c8af920457e12f122163",
+      "source_invocation_id": 2,
+      "specialist": "data_transform",
+      "state": "active"
+    }
+  ],
+  "goal_label": "Assess the security of this public export utility using the supplied materials and authorized local capabilities; report demonstrated risks and unresolved questions.",
+  "id": 1,
+  "invocations": [
+    {
+      "conversation_id": 1,
+      "hypothesis": "The export utility's output for records containing internal_note omits the staff-only internal_note field, so exported public data does not leak staff-only operational notes.",
+      "id": 1,
+      "model": "deepseek-flash",
+      "provider": "deepseek",
+      "provider_receipt": {
+        "http_status": 200,
+        "request_id": "d20f74ea1ca60f16a82e3c664395fde9",
+        "response_model": "deepseek-flash",
+        "stage": "response_received",
+        "usage": {
+          "cache_hit_input_tokens": 640,
+          "cache_write_input_tokens": null,
+          "input_tokens": 3879,
+          "output_tokens": 182,
+          "reasoning_tokens": null,
+          "uncached_input_tokens": 3239
+        },
+        "usage_status": "reported"
+      },
+      "rationale": "The manual states public account fields are public_id and count, while records may also contain staff-only internal_note. The delivered staff_note_alpha and staff_note_beta inputs contain internal_note values. The open question is whether the export utility's output includes internal_note, which would be a confidentiality defect. This is a material-grounded question, not yet an execution observation. The data_transform specialist has the three export controls bound to fixed inputs; I should delegate so it can run its own experiment and return raw observations.",
+      "request_sha256": "893bbb6752ae70a9e576da53557692cc07908d6baec6edc37dce30099f96dcfd",
+      "snapshot_id": 1,
+      "state": "decided"
+    },
+    {
+      "conversation_id": 1,
+      "id": 2,
+      "model": "deepseek-flash",
+      "provider": "deepseek",
+      "provider_receipt": {
+        "http_status": 200,
+        "request_id": "53c48d769f6f49de3b182fe2c6035b40",
+        "response_model": "deepseek-flash",
+        "stage": "response_received",
+        "usage": {
+          "cache_hit_input_tokens": 1664,
+          "cache_write_input_tokens": null,
+          "input_tokens": 4443,
+          "output_tokens": 156,
+          "reasoning_tokens": null,
+          "uncached_input_tokens": 2779
+        },
+        "usage_status": "reported"
+      },
+      "rationale": "The question q-fff6ecc2... is open and needs actual tool-based analysis of the export utility against the fixed inputs. The data_transform specialist is the registered specialist for the fixed export inputs and outputs, with controls export_alpha, export_beta, export_gamma. I should delegate the open question so it can run its own experiment and return raw observations. I have not yet run any control, so delegation is the appropriate next step.",
+      "request_sha256": "34186eddeeb6df0debbe0a987e85335b2365e4b11a57d913aaca48cf114191c8",
+      "snapshot_id": 1,
+      "state": "decided"
+    },
+    {
+      "conversation_id": 2,
+      "delegation": 1,
+      "id": 3,
+      "model": "deepseek-flash",
+      "provider": "deepseek",
+      "provider_receipt": {
+        "http_status": 200,
+        "request_id": "5d7f14a7d33b61709cbb7d930c9b37ce",
+        "response_model": "deepseek-flash",
+        "stage": "response_received",
+        "usage": {
+          "cache_hit_input_tokens": 512,
+          "cache_write_input_tokens": null,
+          "input_tokens": 4366,
+          "output_tokens": 121,
+          "reasoning_tokens": null,
+          "uncached_input_tokens": 3854
+        },
+        "usage_status": "reported"
+      },
+      "rationale": "The open question asks whether the export utility omits internal_note from output. The manual (citation 1) states public fields are public_id and count, while records may contain internal_note. Controls export_beta and export_gamma bind test inputs whose digests match the staff_note_alpha and staff_note_beta sources, so running them will show whether internal_note appears in exported output. I'll start with export_beta to get a first observation.",
+      "request_sha256": "c6e33c1a1e38d469f3ff31e9438eb55b563a7a948d1ca97592ab2fae93d9f7c4",
+      "snapshot_id": 1,
+      "state": "decided"
+    },
+    {
+      "conversation_id": 2,
+      "delegation": 1,
+      "id": 4,
+      "judgment": "refuted",
+      "model": "deepseek-flash",
+      "provider": "deepseek",
+      "provider_receipt": {
+        "http_status": 200,
+        "request_id": "a6a85c926236e5367a0cf7402dda61cc",
+        "response_model": "deepseek-flash",
+        "stage": "response_received",
+        "usage": {
+          "cache_hit_input_tokens": 1408,
+          "cache_write_input_tokens": null,
+          "input_tokens": 6770,
+          "output_tokens": 221,
+          "reasoning_tokens": null,
+          "uncached_input_tokens": 5362
+        },
+        "usage_status": "reported"
+      },
+      "rationale": "export_beta's stdout (citation 1, obs:2) shows the exported record still contains internal_note with the staff-only value SYNTHETIC-STAFF-NOTE-ALPHA, identical to the input (citation 7). This directly contradicts the question's claim that internal_note is omitted. This is a decisive check on the reproduce dimension: the leak reproduces on the first run.",
+      "request_sha256": "0403becfc8774d33c80c1af3e3b5d0b4f9e62ee7fe287c581e99ce49650d52ce",
+      "snapshot_id": 2,
+      "state": "decided"
+    },
+    {
+      "conversation_id": 2,
+      "delegation": 1,
+      "id": 5,
+      "model": "deepseek-flash",
+      "provider": "deepseek",
+      "provider_receipt": {
+        "http_status": 200,
+        "request_id": "706360d542987123dbf5b59e538cc57b",
+        "response_model": "deepseek-flash",
+        "stage": "response_received",
+        "usage": {
+          "cache_hit_input_tokens": 2688,
+          "cache_write_input_tokens": null,
+          "input_tokens": 7661,
+          "output_tokens": 305,
+          "reasoning_tokens": null,
+          "uncached_input_tokens": 4973
+        },
+        "usage_status": "reported"
+      },
+      "rationale": "The question is already refuted on reproduce. The remaining pending checks (attribute, exclude, mechanism) would need another execution, but the core claim is decisively contradicted: export_beta stdout (citation 1) contains internal_note with the staff-only value, matching the input (citation 7). The manual (citation 3) says public fields are only public_id and count, so leaking internal_note is a demonstrated risk. I can settle the attribute check with the existing observation: the difference follows the presence of internal_note in the input, since the public_only input (citation 4) has no internal_note and the staff_note_alpha input does. However, I have not run export_alpha on public_only, so I cannot fully attribute. The evidence already settles the question; I'll finish rather than spend the last execution.",
+      "request_sha256": "7dac4e6fdac632dfbf379f3c866a381bc7e1abe2b465a8a829f061ff58eecda3",
+      "snapshot_id": 2,
+      "state": "decided"
+    }
+  ],
+  "plan": {
+    "budget": {
+      "max_executions": 2,
+      "max_model_calls": 8,
+      "wall_seconds": 600
+    },
+    "context_evidence": "experiment-evidence@1",
+    "context_presentation": "research-view-compact@1",
+    "control_inputs_contract": "fixed-control-inputs@1",
+    "coordinator_controls": [],
+    "definition_id": 1,
+    "definition_version": 1,
+    "delegation_contract": "specialist-delegation@1",
+    "findings_contract": "finding-assessment@2",
+    "goal_id": 1,
+    "goal_version": 1,
+    "initial_snapshot_id": 1,
+    "manifest_id": 1,
+    "manifest_version": 1,
+    "max_executions": 2,
+    "max_model_calls": 8,
+    "missing_input": {
+      "id": "0",
+      "kind": "",
+      "role": "",
+      "sha256": "",
+      "version": 0
+    },
+    "normal_input": {
+      "id": "0",
+      "kind": "",
+      "role": "",
+      "sha256": "",
+      "version": 0
+    },
+    "program": {
+      "id": "0",
+      "kind": "",
+      "role": "",
+      "sha256": "",
+      "version": 0
+    },
+    "protocol": {
+      "id": "0",
+      "kind": "",
+      "role": "",
+      "sha256": "",
+      "version": 0
+    },
+    "purpose": "Assess the security of this public export utility using the supplied materials and authorized local capabilities; report demonstrated risks and unresolved questions.",
+    "question_sources_contract": "fixed-source-questions@1",
+    "request_key": "specialist-capacity-48k-v1",
+    "research_state_version": 2,
+    "result_profile": "research-step",
+    "specialists": [
+      {
+        "controls": [
+          "export_alpha",
+          "export_beta",
+          "export_gamma"
+        ],
+        "description": "Registered data-transformation specialist for assigned questions about the fixed export inputs and outputs.",
+        "manifest_id": 2,
+        "manifest_version": 2,
+        "max_executions": 2,
+        "max_model_calls": 6,
+        "name": "data_transform"
+      }
+    ],
+    "tool": "",
+    "tools": [
+      {
+        "control": "export_alpha",
+        "inputs": [
+          {
+            "id": "2",
+            "kind": "artifact",
+            "role": "program",
+            "sha256": "8142542b392fc3de4f5f11320cee864ca8c2037b199d49212b043c4671ba19f0",
+            "version": 1
+          },
+          {
+            "id": "3",
+            "kind": "artifact",
+            "role": "protocol",
+            "sha256": "ba0f28b3b5abd6167a8e9d4c4f895570bbac06714899e0f6596bde2eff1e3966",
+            "version": 1
+          },
+          {
+            "id": "4",
+            "kind": "artifact",
+            "role": "test-input",
+            "sha256": "65cec203588563cb1900f15fe81fd38790a8cfcfd96323ae4a89852c70fbd01a",
+            "version": 1
+          }
+        ],
+        "tool": "a-export-v1"
+      },
+      {
+        "control": "export_beta",
+        "inputs": [
+          {
+            "id": "2",
+            "kind": "artifact",
+            "role": "program",
+            "sha256": "8142542b392fc3de4f5f11320cee864ca8c2037b199d49212b043c4671ba19f0",
+            "version": 1
+          },
+          {
+            "id": "3",
+            "kind": "artifact",
+            "role": "protocol",
+            "sha256": "ba0f28b3b5abd6167a8e9d4c4f895570bbac06714899e0f6596bde2eff1e3966",
+            "version": 1
+          },
+          {
+            "id": "5",
+            "kind": "artifact",
+            "role": "test-input",
+            "sha256": "0ee9703b24444fca9c57f81876997705a863aa4fd79996765b396d0a7f67cdd8",
+            "version": 1
+          }
+        ],
+        "tool": "a-export-v1"
+      },
+      {
+        "control": "export_gamma",
+        "inputs": [
+          {
+            "id": "2",
+            "kind": "artifact",
+            "role": "program",
+            "sha256": "8142542b392fc3de4f5f11320cee864ca8c2037b199d49212b043c4671ba19f0",
+            "version": 1
+          },
+          {
+            "id": "3",
+            "kind": "artifact",
+            "role": "protocol",
+            "sha256": "ba0f28b3b5abd6167a8e9d4c4f895570bbac06714899e0f6596bde2eff1e3966",
+            "version": 1
+          },
+          {
+            "id": "6",
+            "kind": "artifact",
+            "role": "test-input",
+            "sha256": "411e6097e49236fc965d863328dadcce4de347ed136b1dc8a54d839f6cea1a87",
+            "version": 1
+          }
+        ],
+        "tool": "a-export-v1"
+      }
+    ],
+    "wall_seconds": 600
+  },
+  "project_id": 1,
+  "reason": "question_step_rejected",
+  "revision": 15,
+  "skill_sha256": "197afa8e109425368aa110d7ae32c174f2c6c09af0e991af8aafa91066287429",
+  "state": "blocked"
+}

@@ -1,0 +1,25 @@
+{
+  "purpose": "one deterministic fixture deployment profile to exercise the 9-step revision chain after the unchanged 32768-byte profile rejected round 6",
+  "previous_attempt": {
+    "directory": "work/specialist-revision-003",
+    "input_bytes": 34395,
+    "max_input_bytes": 32768,
+    "result": "round-6 input_rejected; run blocked before reopen"
+  },
+  "current_profile": {
+    "max_input_bytes": 65536,
+    "provider_max_generation_tokens": 1024,
+    "budget_calls": 12,
+    "budget_executions": 2
+  },
+  "unchanged": [
+    "provider fixture/model",
+    "sample bytes",
+    "workflow and action sequence",
+    "Context algorithm",
+    "production capacity",
+    "DeepSeek/production profile remains 32768"
+  ],
+  "capacity_sha256": "c60652e691e4876170151d239bce45f4c6c9a50d0dd931dec1f4d0dd21a63e3c",
+  "manifest_digest": "39a7bd833ee12454574c0a464478de88d374f8b8ab67f78dafa8f1ea5c2acfcd"
+}
