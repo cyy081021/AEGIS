@@ -11,16 +11,22 @@ import (
 // contract with the plan field; widening it silently would turn one chance into a
 // retry loop, so it is asserted rather than assumed.
 func TestCorrectableIssuesAreTheWhitelist(t *testing.T) {
-	cases := map[string]bool{
-		"enum_invalid":     true,
-		"summary_too_long": true,
-		"shape_invalid":    false,
-		"payload_conflict": false,
+	cases := []struct {
+		code, field string
+		want        bool
+	}{
+		{"enum_invalid", "check.outcome", true},
+		{"enum_invalid", "proposal.checks", true},
+		// The model not naming a runnable check is a different mistake.
+		{"enum_invalid", "check", false},
+		{"summary_too_long", "summary", true},
+		{"shape_invalid", "", false},
+		{"payload_conflict", "", false},
 	}
-	for code, want := range cases {
-		issue := &agentruntime.OutputIssue{Code: code}
-		if got := correctableIssue(issue); got != want {
-			t.Fatalf("%s: got %t, want %t", code, got, want)
+	for _, tc := range cases {
+		issue := &agentruntime.OutputIssue{Code: tc.code, Field: tc.field}
+		if got := correctableIssue(issue); got != tc.want {
+			t.Fatalf("%s in %s: got %t, want %t", tc.code, tc.field, got, tc.want)
 		}
 	}
 	if correctableIssue(nil) {
@@ -67,5 +73,14 @@ func TestCorrectionContractIsOptInAndNarrow(t *testing.T) {
 	other := Plan{ResultProfile: "fixed-result", CorrectionContract: CorrectionContract}
 	if other.validateCorrection() == nil {
 		t.Fatalf("the correction turn only applies to the research profile")
+	}
+}
+
+// The citation path spends the run's single chance only when the whole action was
+// otherwise sound, and that cannot be shown yet: the empty-citations check returns
+// before the delivery pairing, body digest, template and duplicate checks run.
+func TestCitationReasonIsNotYetEligible(t *testing.T) {
+	if correctionReasons["response_input_missing_citations"] {
+		t.Fatalf("a reason that cannot prove the rest of the action must not open a turn")
 	}
 }

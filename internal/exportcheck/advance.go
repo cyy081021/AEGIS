@@ -387,6 +387,11 @@ func (s *Service) admissionError(ctx context.Context, r *run, err error, boundar
 	// the local log so an operator can tell a contract mismatch from a missing
 	// grant without re-running the whole check.
 	log.Printf("research run %d: %s rejected: %v", r.id, boundary, err)
+	if code := safeReason(err); correctionReasons[code] {
+		if corrected, cErr := s.startCitationCorrection(ctx, r, code); cErr != nil || corrected {
+			return cErr
+		}
+	}
 	if errors.Is(err, platform.ErrConflict) || errors.Is(err, platform.ErrInvalid) ||
 		errors.Is(err, platform.ErrForbidden) || errors.Is(err, execution.ErrUnavailable) || errors.Is(err, sql.ErrNoRows) {
 		return s.transition(ctx, r, "blocked", boundary)
@@ -431,6 +436,10 @@ func (s *Service) readDecision(ctx context.Context, r *run) error {
 			// The corrective turn was spent and did not produce a usable reply.
 			c.Outcome = "rejected"
 		}
+		// A rejected invocation never became a message, so the conversation is
+		// still at the revision this read returned. Without this the corrective
+		// append carries a stale count and is refused.
+		r.ConversationRevision = revision
 		// One extra turn is allowed, and only for a draft the model can repair
 		// mechanically. Everything else keeps the baseline behaviour: the worker
 		// returns to its parent, the coordinator stops.

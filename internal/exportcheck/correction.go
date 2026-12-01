@@ -2,6 +2,7 @@ package exportcheck
 
 import (
 	"context"
+	"errors"
 	"strings"
 	"unicode/utf8"
 
@@ -62,8 +63,13 @@ func correctableIssue(issue *agentruntime.OutputIssue) bool {
 		return false
 	}
 	switch issue.Code {
-	case "enum_invalid", "summary_too_long":
-		return true
+	case "enum_invalid":
+		// Only the two fields the brief names. A bad check name is a different
+		// mistake: the model did not pick a check we can run, so re-asking would
+		// invite it to guess rather than to correct.
+		return issue.Field == "check.outcome" || issue.Field == "proposal.checks"
+	case "summary_too_long":
+		return issue.Field == "summary"
 	default:
 		return false
 	}
@@ -151,6 +157,58 @@ func (s *Service) startCorrection(ctx context.Context, r *run, proposal *Round, 
 		Reserved:         true,
 	}
 	r.CorrectionNotice = correctionNotice(issue, raw)
+	// The projection guard reads the committed run: sending while it is still
+	// awaiting_model would be refused. Reserve first, then commit the state the
+	// send path expects, so a crash between the two leaves a spent record rather
+	// than a second chance.
+	if err := s.transition(ctx, r, "pending_model", ""); err != nil {
+		return true, err
+	}
+	return true, s.sendRound(ctx, r)
+}
+
+// safeReason reads the public contract identifier attached by platform.Reason.
+func safeReason(err error) string {
+	var reason interface{ SafeReason() string }
+	if errors.As(err, &reason) {
+		return reason.SafeReason()
+	}
+	return ""
+}
+
+// correctionReasons are the action-level rejections worth one more turn.
+//
+// The response-input action is refused when the draft leaves out the citation
+// array even though everything else about it is sound: the tool, the arguments,
+// the observation and its delivered body were all verified before this point. The
+// model can fill that in; it cannot fill in a source it was never given, which is
+// why the other response_input reasons stay where they are.
+// Withdrawn: an empty citations array short-circuits validateResponseInputCitations
+// before the observation pairing, body digest, template and duplicate-request
+// checks run, so "missing citations" does not prove the rest of the action was
+// sound. Offering a turn here could spend the run's single chance on a draft that
+// would fail again for an unrelated reason. The reason code stays listed so the
+// intent is visible, but no path consumes the chance until eligibility can be
+// established from the full admission result.
+var correctionReasons = map[string]bool{}
+
+// startCitationCorrection spends the run's single turn after an action that only
+// lacked its citation declaration. It never invents the citations: the model has to
+// submit them, and they are checked again against the sources delivered then.
+func (s *Service) startCitationCorrection(ctx context.Context, r *run, code string) (bool, error) {
+	if !r.plan.correctionEnabled() || r.Correction != nil || !correctionReasons[code] {
+		return false, nil
+	}
+	r.Correction = &CorrectionRecord{
+		ConversationID: r.ConversationID,
+		Reason:         code,
+		Field:          "citations",
+		Reserved:       true,
+	}
+	r.CorrectionNotice = "Your previous reply was rejected before it was accepted: the action needs its citations.\n" +
+		"Reason: response_input_missing_citations in citations\n" +
+		"A response-input action requires a nonempty top-level citations array. Cite the current source index of the delivered observation and of its complete stdout from THIS turn. An obs:N identity or a JSON Pointer is not a citation index; instructions, templates, other observations and previous-turn indexes do not substitute.\n" +
+		"Nothing else about the action was rejected and no control ran. Reply again with exactly one json object for this turn, keeping the same tool and arguments and adding the citations you can justify from the sources you were given."
 	if err := s.sendRound(ctx, r); err != nil {
 		return true, err
 	}
