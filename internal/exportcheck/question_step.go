@@ -364,7 +364,7 @@ func (s *Service) applyResearchStep(ctx context.Context, r *run, proposal *Round
 		}
 		if r.plan.responseInput(step.Action.Tool) != nil {
 			if err := s.admitControlArguments(ctx, r, step.Action.Tool, step.Thought, "", step.Citations, nil, step.Action.Arguments); err != nil {
-				return s.admissionError(ctx, r, err, "response_input_admission")
+				return s.admissionError(ctx, r, err, responseInputAdmissionReason(err))
 			}
 			return nil
 		}

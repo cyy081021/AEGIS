@@ -6,6 +6,7 @@ import (
 	"database/sql"
 	"encoding/base64"
 	"encoding/json"
+	"errors"
 	"io"
 	"net"
 	"net/url"
@@ -22,6 +23,7 @@ import (
 )
 
 const HTTPResponseInputContract = "http-response-input@1"
+const httpResponseInputGuidanceVersion = 2
 const httpResponseBodyContract = "http-response-body@1"
 const resourcePlaceholder = "{resource_id}"
 
@@ -44,8 +46,18 @@ type HTTPResponseInput struct {
 }
 
 type HTTPResponseInputBrief struct {
-	Contract  string            `json:"contract"`
-	Arguments map[string]string `json:"arguments"`
+	Contract        string                   `json:"contract"`
+	GuidanceVersion int                      `json:"guidance_version"`
+	Arguments       map[string]string        `json:"arguments"`
+	Citations       HTTPResponseCitationRule `json:"citations"`
+}
+
+// The generic research-step schema is shape-only. This conditional requirement
+// belongs to the selected control, not to every research action or old reply.
+type HTTPResponseCitationRule struct {
+	Required bool   `json:"required"`
+	MinItems int    `json:"min_items"`
+	Source   string `json:"source"`
 }
 
 type HTTPInputProvenance struct {
@@ -77,6 +89,19 @@ func responseInputError(reason string) error {
 	return platform.Reason(platform.ErrInvalid, "response_input_"+reason)
 }
 
+// Only these public, constant citation reasons refine the existing boundary.
+// Authorization, ledger and integrity internals keep their previous projection.
+func responseInputAdmissionReason(err error) string {
+	var reason interface{ SafeReason() string }
+	if errors.As(err, &reason) {
+		switch code := reason.SafeReason(); code {
+		case "response_input_missing_citations", "response_input_source_not_delivered", "response_input_source_mismatch":
+			return code
+		}
+	}
+	return "response_input_admission"
+}
+
 func (p Plan) responseInput(name string) *HTTPResponseInput {
 	for _, tool := range p.Tools {
 		if tool.Control == name {
@@ -90,10 +115,11 @@ func (p Plan) responseInputBrief(name string) *HTTPResponseInputBrief {
 	if p.responseInput(name) == nil {
 		return nil
 	}
-	return &HTTPResponseInputBrief{HTTPResponseInputContract, map[string]string{
+	return &HTTPResponseInputBrief{Contract: HTTPResponseInputContract, GuidanceVersion: httpResponseInputGuidanceVersion, Arguments: map[string]string{
 		"source_observation": "an existing observations[].id for a complete single HTTP response in this run",
 		"json_pointer":       "RFC6901 pointer into that response JSON body; select a string or nonnegative integer resource ID (1..128 ASCII letters/digits/underscore/hyphen/dot, excluding . and ..)",
-	}}
+	}, Citations: HTTPResponseCitationRule{Required: true, MinItems: 1,
+		Source: "top-level citations: current source index of the selected observation or its complete stdout; both must be delivered in this invocation"}}
 }
 
 func (p Plan) validateResponseInputs() error {
@@ -121,10 +147,47 @@ func (p Plan) validateResponseInputs() error {
 func responseInputGuidance(r run) string {
 	for _, tool := range r.plan.Tools {
 		if tool.ResponseInput != nil {
-			return "Controls with response_input use a fixed request template: provide only source_observation and json_pointer as described in their arguments. Select a resource ID from a complete, actually delivered HTTP response body, not from a guessed ID or instruction text. Cite its delivered stdout or observation. The platform binds the selected scalar into the single {resource_id} path segment; method, origin, identities and all other inputs remain fixed. Other controls still take empty arguments. Different observed IDs may be tested with the same template; identical requests are not automatically repeated. HTTP status or equal bodies alone do not establish an authorization vulnerability: consider object ownership, intended public access, identity and response content. "
+			return "HTTP response input guidance v2. Controls with response_input use a fixed request template: action.arguments contains only source_observation and json_pointer. The generic research-step schema permits omitted citations for other steps, but this action REQUIRES a nonempty top-level citations array. Both the selected observation and its complete stdout must be delivered in THIS invocation; cite the current source index of at least one of that matching pair. An obs:N identity or JSON Pointer is not a citation index; instructions, templates, other observations and previous-turn indexes do not substitute. If the matching pair is unavailable, do not derive an input. Example assumption only: current source 3 is obs:7 and source 4 is its complete stdout containing items[0].id; the act example below cites [4]. Replace example identities and indexes with actual delivered sources. Omitting citations is missing_citations; a missing pair is source_not_delivered; citing unrelated delivered sources is source_mismatch. Select the ID from the response body, not a guessed ID or instruction text. The platform binds the scalar into the single {resource_id} path segment; method, origin, identities and other inputs remain fixed. Other controls still take empty arguments. Different observed IDs may be tested with the same template; identical requests are not automatically repeated. HTTP status or equal bodies alone do not establish an authorization vulnerability: consider object ownership, intended public access, identity and response content. "
 		}
 	}
 	return ""
+}
+
+func responseInputActExample(control string) string {
+	raw, _ := json.Marshal(agentruntime.ResearchStepValue{SchemaVersion: 1, Kind: agentruntime.StepAct,
+		Thought: "Use the ID in the delivered response with the fixed template.", Citations: []int{4},
+		Action: &agentruntime.ResearchActionBlock{Tool: control, Arguments: map[string]json.RawMessage{
+			"source_observation": json.RawMessage(`"obs:7"`), "json_pointer": json.RawMessage(`"/items/0/id"`),
+		}}})
+	return string(raw)
+}
+
+// Called only after the existing run, authorization, receipt and delivery
+// fences. It neither invents citations nor changes the model's stored action.
+func validateResponseInputCitations(delivered []contextmanager.ResearchCitation, o research.ExecutionObservation, citations []int) error {
+	if len(citations) == 0 {
+		return responseInputError("missing_citations")
+	}
+	seenObservation, seenBody, cited := false, false, false
+	for _, item := range delivered {
+		pin := item.Source
+		isObservation := pin.Kind == "observation" && pin.ID == o.ObservationID && pin.Version == 1
+		isBody := (pin.Kind == "execution_output" || pin.Kind == "artifact") && pin.ID == o.ArtifactID && pin.Version == o.ArtifactVersion &&
+			pin.OriginalSHA256 == o.SHA256 && pin.Range != nil && pin.Range.Start == 0 && pin.Range.End == o.ByteLength &&
+			int64(len(pin.Content)) == o.ByteLength && workflow.SHA256(pin.Content) == o.SHA256
+		seenObservation = seenObservation || isObservation
+		seenBody = seenBody || isBody
+		for _, n := range citations {
+			cited = cited || n == item.Index && (isObservation || isBody)
+		}
+	}
+	if !seenObservation || !seenBody {
+		return responseInputError("source_not_delivered")
+	}
+	if !cited {
+		return responseInputError("source_mismatch")
+	}
+	return nil
 }
 
 func (s *Service) validateHTTPTemplates(ctx context.Context, tx *sql.Tx, project int64, p Plan) error {
@@ -470,21 +533,8 @@ func (s *Service) admitResponseInput(ctx context.Context, r *run, action Action,
 	if err != nil {
 		return err
 	}
-	seenObservation, seenBody, cited := false, false, false
-	for _, item := range delivered {
-		pin := item.Source
-		isObservation := pin.Kind == "observation" && pin.ID == o.ObservationID && pin.Version == 1
-		isBody := (pin.Kind == "execution_output" || pin.Kind == "artifact") && pin.ID == o.ArtifactID && pin.Version == o.ArtifactVersion &&
-			pin.OriginalSHA256 == o.SHA256 && pin.Range != nil && pin.Range.Start == 0 && pin.Range.End == o.ByteLength &&
-			int64(len(pin.Content)) == o.ByteLength && workflow.SHA256(pin.Content) == o.SHA256
-		seenObservation = seenObservation || isObservation
-		seenBody = seenBody || isBody
-		for _, n := range step.Citations {
-			cited = cited || n == item.Index && (isObservation || isBody)
-		}
-	}
-	if !seenObservation || !seenBody || !cited {
-		return responseInputError("source_not_delivered_or_cited")
+	if err := validateResponseInputCitations(delivered, *o, step.Citations); err != nil {
+		return err
 	}
 	output := httpBoundedBuffer{limit: 32768}
 	meta, err := s.Conversation.Blobs.StreamToTx(ctx, tx, current.project, o.ArtifactID, o.ArtifactVersion, &output)

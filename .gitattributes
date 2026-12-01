@@ -210,3 +210,7 @@ docs/verification/http-response-engineering/** -text whitespace=trailing-space,c
 docs/verification/http-response-engineering/**/*.log -whitespace
 docs/verification/http-identity-live/** -text whitespace=trailing-space,cr-at-eol
 docs/verification/http-identity-live/**/*.log -whitespace
+
+# Preserve archived-response citation diagnostics and their hash inventory.
+docs/verification/response-citations-001/** -text
+internal/exportcheck/testdata/response-input-missing-citations.json -text

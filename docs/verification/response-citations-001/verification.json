@@ -1,0 +1,45 @@
+{
+  "baseline": "9f4422584df67698393cc8c14ea66ea483fab91f",
+  "branch": "codex/autonomous-research",
+  "nature": "offline archived-response diagnostic and Go engineering tests",
+  "source_sha256": {
+    "internal/exportcheck/http_response_input.go": "8f291ff8e426576cfc47d940244198bd7735321f6185bd0b29b122dbdfc5e1dd",
+    "internal/exportcheck/advance.go": "2e5d50ab9ffccdd95f62a4be3201ab5481bdeecb23191f142f4c31f53149263c",
+    "internal/exportcheck/question_step.go": "5d9bfbe22995bbaf6576fcec67fcfaa09523f149c0ff14778ff408777dd0944c",
+    "internal/exportcheck/http_response_citations_test.go": "3292aa81202249ecd6c7bafe6421f6cd26cbe96f6a89c09434c8b9c6410fe24a",
+    "internal/exportcheck/testdata/response-input-missing-citations.json": "a4055b71221ec37acac29868f65745e114e69da385b7c80918c8b510ad806d97",
+    "internal/agentruntime/research_step_v1.schema.json": "b7a0a8857db716b0abaca17ada9e8c60f070f72c96a08400b3b494508319ba60"
+  },
+  "checks": {
+    "citation_targeted_race": {
+      "exit_code": 0,
+      "top_level_passes": 10,
+      "subtest_passes": 33
+    },
+    "four_package_race": {
+      "exit_code": 0,
+      "packages": [
+        "exportcheck",
+        "agentruntime",
+        "coreb",
+        "modelcapacity"
+      ]
+    },
+    "go_vet_all": {
+      "exit_code": 0
+    },
+    "git_diff_check": {
+      "exit_code": 0
+    }
+  },
+  "new_real_model_calls": 0,
+  "new_research_tool_executions": 0,
+  "historical_raw_files_unchanged": true,
+  "not_run": [
+    "real service database regression",
+    "verify_v041.sh",
+    "real model response after change",
+    "browser download"
+  ],
+  "initial_test_compile_failure": "embedded ConversationID initializer corrected; original failure log retained"
+}

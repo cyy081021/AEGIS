@@ -1,0 +1,90 @@
+=== RUN   TestHTTPResponseCitationArchivedFailureAndDiagnosticCopies
+=== RUN   TestHTTPResponseCitationArchivedFailureAndDiagnosticCopies/original_missing
+=== RUN   TestHTTPResponseCitationArchivedFailureAndDiagnosticCopies/empty
+=== RUN   TestHTTPResponseCitationArchivedFailureAndDiagnosticCopies/stdout
+=== RUN   TestHTTPResponseCitationArchivedFailureAndDiagnosticCopies/observation
+=== RUN   TestHTTPResponseCitationArchivedFailureAndDiagnosticCopies/both
+=== RUN   TestHTTPResponseCitationArchivedFailureAndDiagnosticCopies/unrelated_handbook
+=== RUN   TestHTTPResponseCitationArchivedFailureAndDiagnosticCopies/template_is_not_response
+=== RUN   TestHTTPResponseCitationArchivedFailureAndDiagnosticCopies/index_not_in_current_delivery
+=== RUN   TestHTTPResponseCitationArchivedFailureAndDiagnosticCopies/no_body
+=== RUN   TestHTTPResponseCitationArchivedFailureAndDiagnosticCopies/no_observation
+=== RUN   TestHTTPResponseCitationArchivedFailureAndDiagnosticCopies/wrong_body_version
+=== RUN   TestHTTPResponseCitationArchivedFailureAndDiagnosticCopies/wrong_observation_version
+=== RUN   TestHTTPResponseCitationArchivedFailureAndDiagnosticCopies/wrong_kind_same_id
+=== RUN   TestHTTPResponseCitationArchivedFailureAndDiagnosticCopies/wrong_hash
+=== RUN   TestHTTPResponseCitationArchivedFailureAndDiagnosticCopies/partial_range
+=== RUN   TestHTTPResponseCitationArchivedFailureAndDiagnosticCopies/tampered_body
+--- PASS: TestHTTPResponseCitationArchivedFailureAndDiagnosticCopies (0.18s)
+    --- PASS: TestHTTPResponseCitationArchivedFailureAndDiagnosticCopies/original_missing (0.02s)
+    --- PASS: TestHTTPResponseCitationArchivedFailureAndDiagnosticCopies/empty (0.01s)
+    --- PASS: TestHTTPResponseCitationArchivedFailureAndDiagnosticCopies/stdout (0.01s)
+    --- PASS: TestHTTPResponseCitationArchivedFailureAndDiagnosticCopies/observation (0.01s)
+    --- PASS: TestHTTPResponseCitationArchivedFailureAndDiagnosticCopies/both (0.01s)
+    --- PASS: TestHTTPResponseCitationArchivedFailureAndDiagnosticCopies/unrelated_handbook (0.01s)
+    --- PASS: TestHTTPResponseCitationArchivedFailureAndDiagnosticCopies/template_is_not_response (0.01s)
+    --- PASS: TestHTTPResponseCitationArchivedFailureAndDiagnosticCopies/index_not_in_current_delivery (0.01s)
+    --- PASS: TestHTTPResponseCitationArchivedFailureAndDiagnosticCopies/no_body (0.01s)
+    --- PASS: TestHTTPResponseCitationArchivedFailureAndDiagnosticCopies/no_observation (0.01s)
+    --- PASS: TestHTTPResponseCitationArchivedFailureAndDiagnosticCopies/wrong_body_version (0.01s)
+    --- PASS: TestHTTPResponseCitationArchivedFailureAndDiagnosticCopies/wrong_observation_version (0.01s)
+    --- PASS: TestHTTPResponseCitationArchivedFailureAndDiagnosticCopies/wrong_kind_same_id (0.01s)
+    --- PASS: TestHTTPResponseCitationArchivedFailureAndDiagnosticCopies/wrong_hash (0.01s)
+    --- PASS: TestHTTPResponseCitationArchivedFailureAndDiagnosticCopies/partial_range (0.01s)
+    --- PASS: TestHTTPResponseCitationArchivedFailureAndDiagnosticCopies/tampered_body (0.02s)
+=== RUN   TestHTTPResponseCitationReasonProjection
+--- PASS: TestHTTPResponseCitationReasonProjection (0.00s)
+=== RUN   TestHTTPResponseCitationContractInInitialAndFollowupMessages
+    http_response_citations_test.go:178: assembled conversation=0 utf8_bytes=6192 (not a token count)
+    http_response_citations_test.go:178: assembled conversation=10 utf8_bytes=1141 (not a token count)
+--- PASS: TestHTTPResponseCitationContractInInitialAndFollowupMessages (0.00s)
+=== RUN   TestHTTPResponseInputDerivesOnlyPinnedPath
+--- PASS: TestHTTPResponseInputDerivesOnlyPinnedPath (0.00s)
+=== RUN   TestHTTPResponseInputRejectsAmbiguousOrUnsafeValues
+=== RUN   TestHTTPResponseInputRejectsAmbiguousOrUnsafeValues/missing
+=== RUN   TestHTTPResponseInputRejectsAmbiguousOrUnsafeValues/object
+=== RUN   TestHTTPResponseInputRejectsAmbiguousOrUnsafeValues/array
+=== RUN   TestHTTPResponseInputRejectsAmbiguousOrUnsafeValues/null
+=== RUN   TestHTTPResponseInputRejectsAmbiguousOrUnsafeValues/bool
+=== RUN   TestHTTPResponseInputRejectsAmbiguousOrUnsafeValues/slash
+=== RUN   TestHTTPResponseInputRejectsAmbiguousOrUnsafeValues/percent
+=== RUN   TestHTTPResponseInputRejectsAmbiguousOrUnsafeValues/dot
+=== RUN   TestHTTPResponseInputRejectsAmbiguousOrUnsafeValues/query
+=== RUN   TestHTTPResponseInputRejectsAmbiguousOrUnsafeValues/newline
+=== RUN   TestHTTPResponseInputRejectsAmbiguousOrUnsafeValues/duplicate
+=== RUN   TestHTTPResponseInputRejectsAmbiguousOrUnsafeValues/float
+=== RUN   TestHTTPResponseInputRejectsAmbiguousOrUnsafeValues/exponent
+=== RUN   TestHTTPResponseInputRejectsAmbiguousOrUnsafeValues/negative
+=== RUN   TestHTTPResponseInputRejectsAmbiguousOrUnsafeValues/index
+=== RUN   TestHTTPResponseInputRejectsAmbiguousOrUnsafeValues/escape
+=== RUN   TestHTTPResponseInputRejectsAmbiguousOrUnsafeValues/trailing
+--- PASS: TestHTTPResponseInputRejectsAmbiguousOrUnsafeValues (0.01s)
+    --- PASS: TestHTTPResponseInputRejectsAmbiguousOrUnsafeValues/missing (0.00s)
+    --- PASS: TestHTTPResponseInputRejectsAmbiguousOrUnsafeValues/object (0.00s)
+    --- PASS: TestHTTPResponseInputRejectsAmbiguousOrUnsafeValues/array (0.00s)
+    --- PASS: TestHTTPResponseInputRejectsAmbiguousOrUnsafeValues/null (0.00s)
+    --- PASS: TestHTTPResponseInputRejectsAmbiguousOrUnsafeValues/bool (0.00s)
+    --- PASS: TestHTTPResponseInputRejectsAmbiguousOrUnsafeValues/slash (0.00s)
+    --- PASS: TestHTTPResponseInputRejectsAmbiguousOrUnsafeValues/percent (0.00s)
+    --- PASS: TestHTTPResponseInputRejectsAmbiguousOrUnsafeValues/dot (0.00s)
+    --- PASS: TestHTTPResponseInputRejectsAmbiguousOrUnsafeValues/query (0.00s)
+    --- PASS: TestHTTPResponseInputRejectsAmbiguousOrUnsafeValues/newline (0.00s)
+    --- PASS: TestHTTPResponseInputRejectsAmbiguousOrUnsafeValues/duplicate (0.00s)
+    --- PASS: TestHTTPResponseInputRejectsAmbiguousOrUnsafeValues/float (0.00s)
+    --- PASS: TestHTTPResponseInputRejectsAmbiguousOrUnsafeValues/exponent (0.00s)
+    --- PASS: TestHTTPResponseInputRejectsAmbiguousOrUnsafeValues/negative (0.00s)
+    --- PASS: TestHTTPResponseInputRejectsAmbiguousOrUnsafeValues/index (0.00s)
+    --- PASS: TestHTTPResponseInputRejectsAmbiguousOrUnsafeValues/escape (0.00s)
+    --- PASS: TestHTTPResponseInputRejectsAmbiguousOrUnsafeValues/trailing (0.00s)
+=== RUN   TestHTTPResponseInputRefusesIncompleteAndTamperedOutput
+--- PASS: TestHTTPResponseInputRefusesIncompleteAndTamperedOutput (0.00s)
+=== RUN   TestHTTPResponseInputTemplateCannotExpandScope
+--- PASS: TestHTTPResponseInputTemplateCannotExpandScope (0.00s)
+=== RUN   TestHTTPResponseInputIsExplicitAndVisible
+--- PASS: TestHTTPResponseInputIsExplicitAndVisible (0.00s)
+=== RUN   TestHTTPResponseArgumentsDoNotTreatNullAsRootPointer
+--- PASS: TestHTTPResponseArgumentsDoNotTreatNullAsRootPointer (0.00s)
+=== RUN   TestRepeatedHTTPControlKeepsSeparateEvidenceRoles
+--- PASS: TestRepeatedHTTPControlKeepsSeparateEvidenceRoles (0.00s)
+PASS
+ok  	github.com/cyy081021/AEGIS/internal/exportcheck	1.233s

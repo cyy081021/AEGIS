@@ -236,6 +236,12 @@ func roundMessage(r run) (string, error) {
 			actExample = `{"schema_version":1,"kind":"act","thought":"...","action":{"tool":"...","arguments":{}}}`
 			proposalExample = `{"schema_version":1,"kind":"propose","thought":"...","proposal":{"statement":"...","raised_by":"1","checks":["reproduce"]}}`
 		}
+		for _, tool := range r.plan.Tools {
+			if tool.ResponseInput != nil {
+				actExample = responseInputActExample(tool.Control)
+				break
+			}
+		}
 		delegationGuidance := findingGuidance(r) + researchRevisionGuidance(r) + controlInputsGuidance(r) + questionStateGuidance(r) + responseInputGuidance(r)
 		if r.plan.DelegationContract == SpecialistDelegationContract {
 			delegationGuidance += "When an open question needs another specialty, choose act with tool delegate_<specialist name> and arguments {question_key: the open key}. Select by the declared specialty. An assignment uses a separate pinned Agent conversation. If assignment is present, work on that question using only available_controls, then finish with your evidence-backed result and citations. Delegation summaries are attributed interpretations; examine the underlying observations before deciding. "

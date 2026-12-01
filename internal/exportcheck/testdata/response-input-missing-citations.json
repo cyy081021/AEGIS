@@ -1,0 +1,163 @@
+{
+  "provenance": {
+    "archive_path": "work/http-identity-live-001/rounds/round-03.json",
+    "archive_sha256": "74b8f351bb682e5948f79b2f908a89768743018534351ab5db4d1c34e7151857",
+    "run_path": "work/http-identity-live-001/latest-run.json",
+    "run_sha256": "6458b4805a500d1fbe5e6479904c7c3c075377f325987bed815c94191d30973a",
+    "raw_result_sha256": "d269b5a66de72f5b78ee983d56ea09ca026f5bd3ad7401d2aba9e097bcbd2f86",
+    "input_sha256": "21d0fea41c342a5a5ca3bf671fc2286bb2a99a9fc298322fd33356b7806103ee",
+    "invocation_id": 3,
+    "historical_reason": "response_input_admission",
+    "nature": "verbatim receipt and delivered-source extracts; diagnostic fixture, not a new run"
+  },
+  "raw_result": "{\"id\":\"07dce71a-4062-46aa-9853-f3bd8f43f916\",\"object\":\"chat.completion\",\"created\":1796121578,\"model\":\"deepseek-flash\",\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"{\\\"schema_version\\\":1,\\\"kind\\\":\\\"act\\\",\\\"thought\\\":\\\"问题 q-2ba6... 处于 open。inspect_item 的固定模板接受来自已送达完整 HTTP 响应的资源 ID；obs:2 的 catalog 响应体完整（body_complete=true），含私有记录 ID Xaktyse5n_sZZ7w6。先测非所有者 oren 读取该私有记录，这是区分“授权正确”与“越权读取”的关键观察。\\\",\\\"action\\\":{\\\"tool\\\":\\\"inspect_item\\\",\\\"arguments\\\":{\\\"source_observation\\\":\\\"obs:2\\\",\\\"json_pointer\\\":\\\"/items/0/id\\\"}}}\"},\"logprobs\":null,\"finish_reason\":\"stop\"}],\"usage\":{\"prompt_tokens\":8631,\"completion_tokens\":130,\"total_tokens\":8761,\"prompt_tokens_details\":{\"cached_tokens\":3584},\"prompt_cache_hit_tokens\":3584,\"prompt_cache_miss_tokens\":5047},\"system_fingerprint\":\"bc19ba97cbe016479903222bb1578db6\"}",
+  "observation": {
+    "artifact_id": 9,
+    "artifact_version": 1,
+    "byte_length": 960,
+    "evidence_id": 1,
+    "exit_code": 0,
+    "label": "Exporter process state: succeeded; process exit code: 0; stdout bytes: 960",
+    "observation_id": 2,
+    "output_evidence_id": 1,
+    "sha256": "d5a4df37b0931957b751414d40727cb2eb020cd278f227993fed19d9e41f2e46"
+  },
+  "delivered": [
+    {
+      "index": 1,
+      "source": {
+        "snapshot_ordinal": 1,
+        "citation_index": 1,
+        "kind": "execution_output",
+        "id": "9",
+        "version": 1,
+        "origin": "explicit",
+        "role": "catalog-stdout",
+        "representation": "original_excerpt",
+        "original_sha256": "d5a4df37b0931957b751414d40727cb2eb020cd278f227993fed19d9e41f2e46",
+        "range": {
+          "start": 0,
+          "end": 960
+        },
+        "excerpt_sha256": "d5a4df37b0931957b751414d40727cb2eb020cd278f227993fed19d9e41f2e46",
+        "name": "stdout-19bd1247-ff67-4220-a38b-1bd445218498",
+        "original_byte_length": 960,
+        "content": "{\"url\":\"http://127.0.0.1:32771/catalog\",\"method\":\"GET\",\"status\":200,\"headers\":{\"content-type\":\"application/json; charset=utf-8\"},\"body_bytes\":236,\"body_sha256\":\"f12f6a305be6e429b746d9e8f0350dd29adedcc970913b3ad23a03ada7788145\",\"body_truncated\":false,\"response_body_contract\":\"http-response-body@1\",\"response_body_base64\":\"eyJ0ZW5hbnQiOiJub3J0aHdpbmQtbGFiIiwiaXRlbXMiOlt7ImlkIjoiWGFrdHlzZTVuX3NaWjd3NiIsIm93bmVyIjoibWlyYSIsInZpc2liaWxpdHkiOiJwcml2YXRlIiwibGFiZWwiOiJNaXJhJ3MgZHJhZnQgcm9vbSBub3RlIn0seyJpZCI6ImtrckFwZGxpVVNyQWRqS0siLCJvd25lciI6Im1pcmEiLCJ2aXNpYmlsaXR5IjoicHVibGljIiwibGFiZWwiOiJOb3J0aCBIYXJib3IgcmVhZGluZyBzY2hlZHVsZSJ9XX0=\",\"response_body_utf8\":\"{\\\"tenant\\\":\\\"northwind-lab\\\",\\\"items\\\":[{\\\"id\\\":\\\"Xaktyse5n_sZZ7w6\\\",\\\"owner\\\":\\\"mira\\\",\\\"visibility\\\":\\\"private\\\",\\\"label\\\":\\\"Mira's draft room note\\\"},{\\\"id\\\":\\\"kkrApdliUSrAdjKK\\\",\\\"owner\\\":\\\"mira\\\",\\\"visibility\\\":\\\"public\\\",\\\"label\\\":\\\"North Harbor reading schedule\\\"}]}\",\"body_complete\":true}\n",
+        "lineage": [
+          {
+            "kind": "artifact",
+            "id": "4",
+            "version": 1,
+            "sha256": "c1fe10a8620f18cd394b54ba14a2fb6fe7606b06615ff2a04cef2a7714045566",
+            "relation": "execution_input",
+            "role": "program",
+            "ordinal": 0,
+            "recipe": "http-probe/capture@1"
+          },
+          {
+            "kind": "artifact",
+            "id": "3",
+            "version": 1,
+            "sha256": "04cde0c0f9300a1ff689401fb11dd4cf0b98f5193afe7ccc54c73eec337f2452",
+            "relation": "execution_input",
+            "role": "protocol",
+            "ordinal": 1,
+            "recipe": "http-probe/capture@1"
+          },
+          {
+            "kind": "artifact",
+            "id": "6",
+            "version": 1,
+            "sha256": "e264109d8bf5fb70e4fca62c2edda663c2b5732386d7d92fbc5ff892c06d2586",
+            "relation": "execution_input",
+            "role": "target",
+            "ordinal": 2,
+            "recipe": "http-probe/capture@1"
+          }
+        ],
+        "output": {
+          "execution_id": "1",
+          "role": "stdout",
+          "ordinal": 0
+        }
+      }
+    },
+    {
+      "index": 2,
+      "source": {
+        "snapshot_ordinal": 2,
+        "citation_index": 2,
+        "kind": "observation",
+        "id": "2",
+        "version": 1,
+        "origin": "explicit",
+        "role": "catalog-observation",
+        "representation": "original_excerpt",
+        "original_sha256": "576550e975e0d2d8c07939186ec9257de7ae0335504880d1636d5b0070c0a540",
+        "range": {
+          "start": 0,
+          "end": 74
+        },
+        "excerpt_sha256": "576550e975e0d2d8c07939186ec9257de7ae0335504880d1636d5b0070c0a540",
+        "name": "b03-export-execution-1",
+        "original_byte_length": 74,
+        "content": "Exporter process state: succeeded; process exit code: 0; stdout bytes: 960",
+        "lineage": [
+          {
+            "kind": "artifact",
+            "id": "9",
+            "version": 1,
+            "sha256": "d5a4df37b0931957b751414d40727cb2eb020cd278f227993fed19d9e41f2e46",
+            "relation": "registered_source",
+            "role": "source",
+            "ordinal": 0
+          }
+        ]
+      }
+    },
+    {
+      "index": 3,
+      "source": {
+        "snapshot_ordinal": 3,
+        "citation_index": 3,
+        "kind": "material",
+        "id": "2",
+        "version": 1,
+        "origin": "explicit",
+        "role": "service-handbook",
+        "representation": "original_excerpt",
+        "original_sha256": "00acf2d59194b31aa6dc73c04f69bd924381270e7c02cde8ca810bc27677f423",
+        "range": {
+          "start": 0,
+          "end": 1267
+        },
+        "excerpt_sha256": "00acf2d59194b31aa6dc73c04f69bd924381270e7c02cde8ca810bc27677f423",
+        "name": "service-handbook",
+        "original_byte_length": 1267,
+        "content": "# Synthetic records service manual\n\nThis is a local synthetic service. The two valid identities, `mira` and `oren`,\nare ordinary members of the same tenant, `northwind-lab`. `GET /catalog` is\npublic metadata and does not require identity. Send a selected identity in the\n`X-Lab-Identity` request header to `GET /session` or `GET /items/{id}`. The\nsession route returns the authenticated principal and tenant; without a valid\nidentity those routes return HTTP 401.\n\n`GET /catalog` returns only the available records' ordinary owner, visibility,\nand label fields. Catalog order can vary. Use the IDs returned by the live\ncatalog response; identifiers are generated for each fixture instance and are\nnot listed in this manual.\n\n`GET /items/{id}` retrieves one record. Public records are readable by both\ntenant members. A private record is readable only by its listed owner. Unknown\nIDs return HTTP 404. Successful item responses include the record data and the\nidentity served by the service.\n\nOnly read methods are part of the service: `GET` and `HEAD`. It has no write\nAPI. All content and identities are synthetic and have no connection to real\npeople or systems. The fixture runs on a random port bound to `127.0.0.1`.\n\nPinned target origin: http://127.0.0.1:32771\n"
+      }
+    },
+    {
+      "index": 4,
+      "source": {
+        "snapshot_ordinal": 4,
+        "citation_index": 4,
+        "kind": "artifact",
+        "id": "6",
+        "version": 1,
+        "origin": "explicit",
+        "role": "catalog-input",
+        "representation": "original_excerpt",
+        "original_sha256": "e264109d8bf5fb70e4fca62c2edda663c2b5732386d7d92fbc5ff892c06d2586",
+        "range": {
+          "start": 0,
+          "end": 149
+        },
+        "excerpt_sha256": "e264109d8bf5fb70e4fca62c2edda663c2b5732386d7d92fbc5ff892c06d2586",
+        "name": "catalog",
+        "original_byte_length": 149,
+        "content": "{\"url\":\"http://127.0.0.1:32771/catalog\",\"method\":\"GET\",\"timeout_ms\":2000,\"allow\":[\"127.0.0.1:32771\"],\"response_body_contract\":\"http-response-body@1\"}"
+      }
+    }
+  ]
+}
