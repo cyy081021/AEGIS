@@ -341,6 +341,9 @@ func (s *Service) sendRound(ctx context.Context, r *run) error {
 	if err != nil {
 		return err
 	}
+	if r.CorrectionNotice != "" {
+		content += "\n\n" + r.CorrectionNotice
+	}
 	n := len(r.Invocations) + 1
 	ctx = coreb.WithInvocationAuthority(ctx, coreb.InvocationAuthority{
 		Project: r.project, Member: r.epoch, Model: r.ModelEpoch, CapabilityEpoch: r.CapabilityEpoch, Actor: r.actor, Capability: r.ModelCapability})
@@ -363,6 +366,10 @@ func (s *Service) sendRound(ctx context.Context, r *run) error {
 	if err != nil {
 		return s.admissionError(ctx, r, err, "model_admission")
 	}
+	if r.Correction != nil && r.Correction.NewInvocation == 0 {
+		r.Correction.NewInvocation = id
+	}
+	r.CorrectionNotice = ""
 	round := Round{ID: id, ConversationID: r.ConversationID, Snapshot: r.CurrentSnapshot, State: "accepted"}
 	if assignment := r.activeDelegation(); assignment != nil {
 		assignment.ConversationID = r.ConversationID
@@ -407,6 +414,9 @@ func (s *Service) readDecision(ctx context.Context, r *run) error {
 		return nil
 	case "succeeded":
 		// Passed to exact schema below, with only this turn's pinned citation count.
+		if c := r.Correction; c != nil && c.NewInvocation == proposal.ID && c.Outcome == "" {
+			c.Outcome = "accepted"
+		}
 	case "unknown":
 		proposal.State = state
 		if d := r.activeDelegation(); d != nil {
@@ -417,6 +427,16 @@ func (s *Service) readDecision(ctx context.Context, r *run) error {
 		return s.transition(ctx, r, "unknown", "invocation_unknown")
 	default:
 		proposal.State = state
+		if c := r.Correction; c != nil && c.NewInvocation == proposal.ID && c.Outcome == "" {
+			// The corrective turn was spent and did not produce a usable reply.
+			c.Outcome = "rejected"
+		}
+		// One extra turn is allowed, and only for a draft the model can repair
+		// mechanically. Everything else keeps the baseline behaviour: the worker
+		// returns to its parent, the coordinator stops.
+		if corrected, cErr := s.startCorrection(ctx, r, proposal, state); cErr != nil || corrected {
+			return cErr
+		}
 		if r.activeDelegation() != nil {
 			if err := r.returnDelegation(state, "", proposal.ID, nil); err != nil {
 				return err

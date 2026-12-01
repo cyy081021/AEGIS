@@ -114,6 +114,7 @@ type Plan struct {
 	ResearchStateVersion    int                      `json:"research_state_version,omitempty"`
 	FindingsContract        string                   `json:"findings_contract,omitempty"`
 	DelegationContract      string                   `json:"delegation_contract,omitempty"`
+	CorrectionContract      string                   `json:"correction_contract,omitempty"`
 	Specialists             []SpecialistPlan         `json:"specialists,omitempty"`
 	RequestKey              string                   `json:"request_key"`
 	Purpose                 string                   `json:"purpose"`
@@ -273,6 +274,12 @@ type checkpoint struct {
 	ModelCapability      string                            `json:"model_capability"`
 	CapabilityEpoch      int64                             `json:"capability_epoch"`
 	Skill                agentcap.SkillResource            `json:"skill"`
+	// Correction is the single extra turn this run was allowed, if it asked for
+	// one. It lives beside the round history so a restart cannot grant a second.
+	Correction *CorrectionRecord `json:"correction,omitempty"`
+	// CorrectionNotice is the diagnosis handed to the model for exactly one round.
+	// It is cleared once that round is on the wire, so a restart cannot replay it.
+	CorrectionNotice string `json:"correction_notice,omitempty"`
 }
 
 type View struct {
@@ -377,6 +384,9 @@ func validatePlan(p Plan) error {
 		return err
 	}
 	if err := p.validateResponseInputs(); err != nil {
+		return err
+	}
+	if err := p.validateCorrection(); err != nil {
 		return err
 	}
 	return p.validateControls()

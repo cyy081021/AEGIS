@@ -4,6 +4,7 @@ import (
 	"bytes"
 	_ "embed"
 	"encoding/json"
+	"strconv"
 	"strings"
 	"unicode/utf8"
 )
@@ -119,8 +120,8 @@ func ValidateResearchStep(step ResearchStepValue) error {
 		if step.Proposal != nil || step.Check != nil || step.Action != nil {
 			return errOutput
 		}
-		if utf8.RuneCountInString(step.Summary) > stepSummaryLimit {
-			return errOutput
+		if length := utf8.RuneCountInString(step.Summary); length > stepSummaryLimit {
+			return &OutputIssue{Code: "summary_too_long", Field: "summary", Actual: strconv.Itoa(length), Limit: stepSummaryLimit}
 		}
 		return nil
 	default:
@@ -147,7 +148,10 @@ func validateProposalBlock(step ResearchStepValue) error {
 	}
 	seen := map[string]bool{}
 	for _, check := range block.Checks {
-		if !validProposalCheck(check) || seen[check] {
+		if !validProposalCheck(check) {
+			return &OutputIssue{Code: "enum_invalid", Field: "proposal.checks", Actual: check, Allowed: ProposalChecks}
+		}
+		if seen[check] {
 			return errOutput
 		}
 		seen[check] = true
@@ -167,7 +171,7 @@ func validateCheckBlock(step ResearchStepValue) error {
 		return errOutput
 	}
 	if !validProposalCheck(block.Check) {
-		return errOutput
+		return &OutputIssue{Code: "enum_invalid", Field: "check", Actual: block.Check, Allowed: ProposalChecks}
 	}
 	if strings.TrimSpace(block.Evidence) == "" || utf8.RuneCountInString(block.Evidence) > checkEvidenceLimit {
 		return errOutput
@@ -179,7 +183,8 @@ func validateCheckBlock(step ResearchStepValue) error {
 		}
 	case "inconclusive":
 	default:
-		return errOutput
+		return &OutputIssue{Code: "enum_invalid", Field: "check.outcome", Actual: block.Outcome,
+			Allowed: []string{"supports", "contradicts", "inconclusive"}}
 	}
 	if utf8.RuneCountInString(block.Basis) > checkBasisLimit {
 		return errOutput
