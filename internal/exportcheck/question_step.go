@@ -2,7 +2,9 @@ package exportcheck
 
 import (
 	"context"
+	"crypto/sha256"
 	"encoding/json"
+	"fmt"
 	"log"
 	"strings"
 
@@ -59,12 +61,25 @@ func admitQuestion(r run, raw json.RawMessage) (question.Question, *question.Led
 		return question.Question{}, nil, err
 	}
 	label := observationLabel(raised.ID)
+	key := label
+	if r.plan.DelegationContract == SpecialistDelegationContract {
+		// An observation can motivate several distinct research questions. Keep
+		// source identity in RaisedRef, not in the question's identity. A repeated
+		// statement still cannot manufacture another open assignment.
+		statement := strings.Join(strings.Fields(step.Statement), " ")
+		for _, previous := range ledger0.All() {
+			if strings.Join(strings.Fields(previous.Statement), " ") == statement {
+				return question.Question{}, nil, platform.Reason(platform.ErrConflict, "question_already_raised")
+			}
+		}
+		key = fmt.Sprintf("q-%x", sha256.Sum256([]byte(statement)))
+	}
 	// The ledger the round was opened with is the one the proposal is admitted
 	// into, so the new event continues the stored sequence instead of colliding
 	// with it.
 	ledger := ledger0
 	if _, err := question.Admit(ledger, question.Proposal{
-		Key:       label,
+		Key:       key,
 		Statement: step.Statement,
 		Lenses:    step.Lenses,
 		RaisedBy:  label,
@@ -74,7 +89,7 @@ func admitQuestion(r run, raw json.RawMessage) (question.Question, *question.Led
 	}, observed); err != nil {
 		return question.Question{}, nil, err
 	}
-	admitted, ok := ledger.Get(label)
+	admitted, ok := ledger.Get(key)
 	if !ok {
 		return question.Question{}, nil, platform.Reason(platform.ErrConflict, "question_was_not_recorded")
 	}

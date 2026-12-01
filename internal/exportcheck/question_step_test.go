@@ -93,6 +93,35 @@ func TestAdmitQuestionRejectsAnUnmadeObservation(t *testing.T) {
 	}
 }
 
+func TestSpecialistQuestionsShareEvidenceWithoutSharingIdentity(t *testing.T) {
+	r := runWithObservations()
+	r.plan.DelegationContract = SpecialistDelegationContract
+	first, ledger, err := admitQuestion(r, proposalStep(t, "obs:11"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	r.ledger = ledger
+	raw := strings.Replace(string(proposalStep(t, "obs:11")),
+		"the second identity reads the first identity's document", "the response contains an internal identifier", 1)
+	second, ledger, err := admitQuestion(r, json.RawMessage(raw))
+	if err != nil || first.Key == second.Key || first.RaisedBy != second.RaisedBy || len(ledger.All()) != 2 {
+		t.Fatalf("distinct questions from one observation were lost: first=%+v second=%+v error=%v", first, second, err)
+	}
+	if first.RaisedRef == nil || second.RaisedRef == nil || *first.RaisedRef != *second.RaisedRef {
+		t.Fatal("separating question identity changed the evidence identity")
+	}
+	if _, _, err := admitQuestion(r, proposalStep(t, "obs:11")); err == nil {
+		t.Fatal("repeated statement created a duplicate question")
+	}
+	if _, err := question.Restore(ledger.All(), ledger.Events()); err != nil {
+		t.Fatalf("multiple questions sharing evidence did not restore: %v", err)
+	}
+	legacy, _, err := admitQuestion(runWithObservations(), proposalStep(t, "obs:11"))
+	if err != nil || legacy.Key != "obs:11" {
+		t.Fatalf("legacy question identity changed: %+v %v", legacy, err)
+	}
+}
+
 func TestAdmitQuestionRejectsAMalformedProposal(t *testing.T) {
 	if _, _, err := admitQuestion(runWithObservations(), json.RawMessage(`{"schema_version":1}`)); err == nil {
 		t.Fatalf("a malformed proposal must be refused")
