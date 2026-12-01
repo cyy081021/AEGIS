@@ -282,6 +282,12 @@ func (s *Service) applyResearchStep(ctx context.Context, r *run, proposal *Round
 		if step.Action == nil {
 			return s.transition(ctx, r, "blocked", "research_step_malformed")
 		}
+		if step.Action.Tool == RecordFindingControl {
+			if err := s.recordModelFinding(ctx, r, step); err != nil {
+				return s.admissionError(ctx, r, err, "finding_admission")
+			}
+			return nil
+		}
 		name := strings.TrimPrefix(step.Action.Tool, "delegate_")
 		_, isSpecialist := r.plan.specialist(name)
 		if strings.HasPrefix(step.Action.Tool, "delegate_") && isSpecialist && r.plan.DelegationContract == SpecialistDelegationContract {

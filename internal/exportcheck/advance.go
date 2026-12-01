@@ -173,23 +173,46 @@ func roundMessage(r run) (string, error) {
 		Specialists         []SpecialistPlan       `json:"available_specialists,omitempty"`
 		Assignment          *DelegationBrief       `json:"assignment,omitempty"`
 		Delegations         []DelegationBrief      `json:"delegations,omitempty"`
+		Findings            []findingBrief         `json:"recorded_findings,omitempty"`
 	}{
 		r.GoalLabel, r.plan.GoalVersion, r.revision, r.plan.Tool, r.plan.Program.SHA256,
 		complete, callsRemaining, executionsRemaining, r.Skill,
 		r.plan.resultProfile(), r.visibleControls(), observationRefs(r), questionBriefs(r.ledger),
 		r.visibleSpecialists(), r.assignmentBrief(), r.completedDelegationBriefs(),
+		r.findingBriefs(),
 	})
 	if err != nil {
 		return "", err
 	}
+	if r.plan.DelegationContract == SpecialistDelegationContract && r.ConversationID != 0 {
+		// The first turn of each pinned conversation already delivered this
+		// immutable configuration. Current evidence and authoritative research
+		// state are still assembled by Context; avoid repeating the static
+		// catalog and skill text inside every application user message.
+		var followup map[string]json.RawMessage
+		if err := json.Unmarshal(data, &followup); err != nil {
+			return "", err
+		}
+		for _, key := range []string{"goal", "goal_version", "registered_exporter", "program_sha256", "verified_integrity_skill", "available_specialists"} {
+			delete(followup, key)
+		}
+		data, err = json.Marshal(followup)
+		if err != nil {
+			return "", err
+		}
+	}
 	if r.plan.resultProfile() == agentruntime.ResearchStep {
-		delegationGuidance := ""
+		delegationGuidance := findingGuidance(r)
 		if r.plan.DelegationContract == SpecialistDelegationContract {
-			delegationGuidance = "When an open question needs another specialty, choose act with tool delegate_<specialist name> and arguments {question_key: the open key}. Select by the declared specialty. An assignment uses a separate pinned Agent conversation. If assignment is present, work on that question using only available_controls, then finish with your evidence-backed result and citations. Delegation summaries are attributed interpretations; examine the underlying observations before deciding. "
+			delegationGuidance += "When an open question needs another specialty, choose act with tool delegate_<specialist name> and arguments {question_key: the open key}. Select by the declared specialty. An assignment uses a separate pinned Agent conversation. If assignment is present, work on that question using only available_controls, then finish with your evidence-backed result and citations. Delegation summaries are attributed interpretations; examine the underlying observations before deciding. "
 			if r.ConversationID != 0 {
 				// The original instructions and strict result schema remain in this
 				// same conversation. Repeat changed state, not the entire examples.
-				return delegationGuidance + "Continue with research-step@1 using the established payload shapes. Choose propose, check, act or finish from current evidence. Do not repeat completed controls. A receipt is not a property judgment. Cite current source indices; previous turn indices have their own mappings. State and constraints: " + string(data), nil
+				findingReminder := ""
+				if r.plan.FindingsContract == FindingAssessmentContract && r.activeDelegation() == nil {
+					findingReminder = "For an answered security issue use record_finding with the established finding-assessment@1 fields before finish. "
+				}
+				return findingReminder + "Continue with research-step@1 using the established payload shapes. Choose propose, check, act or finish from current evidence. Use available_specialists for an appropriate open question; an assigned specialist finishes by returning evidence to its parent. Do not repeat completed controls. A receipt is not a property judgment. Cite current source indices; previous turn indices have their own mappings. State and constraints: " + string(data), nil
 			}
 		}
 		return delegationGuidance + "Decide the next step yourself and reply with one research-step object. " +

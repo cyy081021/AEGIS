@@ -16,7 +16,7 @@ func RenderReviewReport(brief ReviewBrief) (string, error) {
 
 	var b strings.Builder
 	b.WriteString("# Research run review\n\n")
-	b.WriteString("This report presents an authorized review view. Model statements and recorded outcomes are claims for human review; they are not confirmed vulnerabilities. Severity is **unassessed** because this contract does not provide a severity assessment.\n\n")
+	b.WriteString("This report combines saved agent assessments, their fixed evidence, and the research ledger. A saved model finding is an agent-assessed candidate supported by the listed evidence; it is not a formal independent review decision. Formal review is separate and does not gate continued research execution. Answered questions, model statements, and worker summaries do not alone establish a vulnerability.\n\n")
 	b.WriteString("## Run\n\n")
 	fmt.Fprintf(&b, "- Brief contract version: %d\n- Run ID: %d\n- Run contract version: %d\n- Revision: %d\n- State: %s\n- Goal ID: %d (version %d)\n",
 		brief.ContractVersion, brief.Run.ID, brief.Run.ContractVersion, brief.Run.Revision,
@@ -25,15 +25,22 @@ func RenderReviewReport(brief ReviewBrief) (string, error) {
 		fmt.Fprintf(&b, "- Recorded reason: %s\n", plain(brief.Run.Reason))
 	}
 	b.WriteString("\n")
+	writeModelFindings(&b, brief.ModelFindings)
+	if len(brief.ModelFindings) == 0 {
+		b.WriteString("No saved agent security assessment is present; severity is **unassessed**.\n\n")
+	}
 
 	if brief.Draft == nil {
-		b.WriteString("## Review draft\n\nNo review draft is available in this brief. No conclusion has been inferred.\n")
+		b.WriteString("## Review draft\n\nNo concluding review draft is available in this brief. No additional conclusion has been inferred.\n")
 		return b.String(), nil
 	}
 	d := brief.Draft
 	b.WriteString("## Model output and provenance\n\n")
-	fmt.Fprintf(&b, "- Final run invocation ID: %d\n- Fixed snapshot ID: %d\n- Result schema: %s (version %d)\n- Model judgment: %s\n- Severity: **unassessed**\n",
+	fmt.Fprintf(&b, "- Final run invocation ID: %d\n- Fixed snapshot ID: %d\n- Result schema: %s (version %d)\n- Model judgment: %s\n",
 		d.InvocationID, d.SnapshotID, plain(d.ResultSchema.Key), d.ResultSchema.Version, plain(d.Judgment))
+	if len(brief.ModelFindings) == 0 {
+		b.WriteString("- Severity: **unassessed**\n")
+	}
 	if d.Hypothesis != "" {
 		fmt.Fprintf(&b, "- Hypothesis: %s\n", plain(d.Hypothesis))
 	}
@@ -166,6 +173,49 @@ func RenderReviewReport(brief ReviewBrief) (string, error) {
 			plain(brief.Run.State), plain(d.Judgment))
 	}
 	return b.String(), nil
+}
+
+func writeModelFindings(b *strings.Builder, findings []ModelFinding) {
+	if len(findings) == 0 {
+		return
+	}
+	b.WriteString("## Agent-assessed candidate findings\n\n")
+	b.WriteString("These assessments were recorded by the agent with fixed evidence. Their presence does not mean a formal independent review has confirmed them.\n\n")
+	for i, finding := range findings {
+		a := finding.Assessment
+		record := finding.Record
+		fmt.Fprintf(b, "### Candidate %d: %s\n\n- Assessment contract: %s\n- Question key: %s\n- Severity: %s\n- Severity basis: %s\n- Impact: %s\n",
+			i+1, plain(a.Title), plain(finding.Contract), plain(a.QuestionKey), plain(a.Severity), plain(a.SeverityBasis), plain(a.Impact))
+		writeModelFindingList(b, "Conditions", a.Conditions)
+		writeModelFindingList(b, "Reproduction", a.Reproduction)
+		fmt.Fprintf(b, "- Remediation: %s\n- Agent Finding ID: %d\n- Conclusion identity: ID %d, version %d\n- Assessment Artifact identity: ID %d, version %d\n- Assessment SHA-256: %s\n- Evidence-set version: %d\n- Source Invocation ID: %d\n- Fixed snapshot ID: %d\n",
+			plain(a.Remediation), record.FindingID, record.ConclusionID, record.ConclusionVersion,
+			record.ArtifactID, record.ArtifactVersion, plain(record.AssessmentSHA256), record.EvidenceSetVersion,
+			finding.InvocationID, finding.SnapshotID)
+		if len(finding.Evidence) == 0 {
+			b.WriteString("- Fixed evidence references: none recorded.\n\n")
+			continue
+		}
+		b.WriteString("- Fixed evidence references:\n")
+		for _, evidence := range finding.Evidence {
+			fmt.Fprintf(b, "  - Kind %s, ID %d, version %d; byte range [%d, %d); source SHA-256 %s; excerpt SHA-256 %s\n",
+				plain(evidence.Kind), evidence.ID, evidence.Version, evidence.Offset, evidence.Offset+evidence.Length,
+				plain(evidence.SHA256), plain(evidence.ExcerptSHA256))
+		}
+		b.WriteString("\n")
+	}
+}
+
+func writeModelFindingList(b *strings.Builder, title string, values []string) {
+	fmt.Fprintf(b, "#### %s\n\n", title)
+	if len(values) == 0 {
+		b.WriteString("No items recorded.\n\n")
+		return
+	}
+	for _, value := range values {
+		fmt.Fprintf(b, "- %s\n", plain(value))
+	}
+	b.WriteString("\n")
 }
 
 // plain ensures arbitrary stored/model text stays inline plain content. Newlines

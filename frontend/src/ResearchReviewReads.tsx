@@ -78,6 +78,42 @@ type SpecialistAssignment = {
   summary?: string;
   result_sources?: Delegation[];
 };
+type AgentFindingAssessment = {
+  question_key: string;
+  title: string;
+  severity: string;
+  severity_basis: string;
+  impact: string;
+  conditions: string[];
+  reproduction: string[];
+  remediation: string;
+};
+type AgentFindingEvidence = {
+  kind: string;
+  id: ID;
+  version: ID;
+  sha256: string;
+  excerpt_sha256: string;
+  offset: ID;
+  length: ID;
+};
+type AgentFindingRecord = {
+  finding_id: ID;
+  conclusion_id: ID;
+  conclusion_version: ID;
+  artifact_id: ID;
+  artifact_version: ID;
+  assessment_sha256: string;
+  evidence_set_version: ID;
+};
+type AgentModelFinding = {
+  contract: string;
+  assessment: AgentFindingAssessment;
+  record: AgentFindingRecord;
+  evidence: AgentFindingEvidence[];
+  invocation_id: ID;
+  snapshot_id: ID;
+};
 type ReviewDraft = {
   invocation_id: ID;
   snapshot_id: ID;
@@ -94,7 +130,13 @@ type ReviewDraft = {
   questions?: ReviewQuestion[];
   delegations?: SpecialistAssignment[];
 };
-type Brief = { contract_version: number; run: RunSummary; draft: ReviewDraft | null; report_markdown?: string };
+type Brief = {
+  contract_version: number;
+  run: RunSummary;
+  draft: ReviewDraft | null;
+  model_findings?: AgentModelFinding[];
+  report_markdown?: string;
+};
 
 export const workbenchPreviewMax = 16384;
 const idPattern = /^[1-9]\d*$/;
@@ -215,6 +257,40 @@ export function SpecialistAssignments({ assignments }: { assignments: Specialist
   </section>;
 }
 
+export function AgentModelFindings({ findings }: { findings: AgentModelFinding[] }) {
+  if (!findings.length) return null;
+  return <section>
+    <h3>模型评估候选</h3>
+    <p className="muted">这是模型明确保存、并绑定固定证据的候选评估；不等同于正式独立审查结论。正式审查与研究执行分开，研究执行不会等待人工步骤。</p>
+    <ul className="research-workbench-runs">{findings.map((finding, index) => {
+      const { assessment, record } = finding;
+      return <li key={`${record.finding_id}-${index}`}>
+        <p><strong>{assessment.title}</strong> · <Badge>Agent 评估候选</Badge> · 严重度：{assessment.severity}</p>
+        <dl className="record-list">
+          <dt>问题记录</dt><dd>{assessment.question_key}</dd>
+          <dt>严重度依据</dt><dd>{assessment.severity_basis}</dd>
+          <dt>影响</dt><dd>{assessment.impact}</dd>
+          <dt>修复建议</dt><dd>{assessment.remediation}</dd>
+          <dt>Finding</dt><dd>#{record.finding_id}</dd>
+          <dt>结论节点</dt><dd>#{record.conclusion_id} v{record.conclusion_version}</dd>
+          <dt>评估 Artifact</dt><dd>#{record.artifact_id} v{record.artifact_version} · SHA-256 <code>{record.assessment_sha256}</code></dd>
+          <dt>Evidence set</dt><dd>v{record.evidence_set_version}</dd>
+          <dt>来源调用</dt><dd>#{finding.invocation_id} · 固定快照 #{finding.snapshot_id}</dd>
+        </dl>
+        {!!assessment.conditions?.length && <><h4>适用条件</h4><ul>{assessment.conditions.map((item, i) => <li key={i}>{item}</li>)}</ul></>}
+        {!!assessment.reproduction?.length && <><h4>复现步骤</h4><ol>{assessment.reproduction.map((item, i) => <li key={i}>{item}</li>)}</ol></>}
+        <h4>固定证据</h4>
+        {!!finding.evidence?.length
+          ? <ul>{finding.evidence.map((evidence, i) => <li key={`${evidence.kind}-${evidence.id}-${i}`}>
+            {evidence.kind} #{evidence.id} v{evidence.version} · 字节偏移 {evidence.offset}，长度 {evidence.length}
+            <div>原文 SHA-256 <code>{evidence.sha256}</code> · 摘录 SHA-256 <code>{evidence.excerpt_sha256}</code></div>
+          </li>)}</ul>
+          : <p className="muted">此候选没有固定证据条目。</p>}
+      </li>;
+    })}</ul>
+  </section>;
+}
+
 function Draft({ draft, runID, reportMarkdown }: { draft: ReviewDraft; runID: ID; reportMarkdown?: string }) {
   const { navigate, params } = useWorkbench();
   function readSource(source: ReviewSource) {
@@ -241,7 +317,7 @@ function Draft({ draft, runID, reportMarkdown }: { draft: ReviewDraft; runID: ID
     }
   }
   return <div className="stack">
-    <p><Badge>待人工复核</Badge> · 结果契约 {draft.result_schema_ref.key} v{draft.result_schema_ref.version} · 快照 #{draft.snapshot_id}</p>
+    <p><Badge>正式独立复核草稿</Badge> · 结果契约 {draft.result_schema_ref.key} v{draft.result_schema_ref.version} · 快照 #{draft.snapshot_id}</p>
     {reportMarkdown && <button type="button" onClick={downloadReport}>下载复核报告（Markdown）</button>}
     <button type="button" onClick={() => navigate("context", { invocation: String(draft.invocation_id) })}>
       查看来源调用 #{draft.invocation_id}
@@ -292,12 +368,15 @@ export function ResearchReviewBrief({ run }: { run: string }) {
   const brief = result.loading ? null : result.data;
   if (!allowed || !idPattern.test(run)) return null;
   const current = brief && brief.contract_version === 1 && String(brief.run.id) === run;
-  return <Panel title="人工复核草稿" action={<button type="button" onClick={result.reload}>重新核验草稿</button>}>
+  return <Panel title="研究运行与证据" action={<button type="button" onClick={result.reload}>重新核验记录</button>}>
     {result.loading && <p role="status">正在核验已接纳结果与引用…</p>}
     {result.error && <p role="alert">{result.error}</p>}
     {brief && !current && <p role="alert">复核草稿的版本或运行编号不匹配。</p>}
-    {brief && current && (brief.draft
-      ? <Draft draft={brief.draft} runID={brief.run.id} reportMarkdown={brief.report_markdown} />
-      : <p>该运行当前没有可供复核的草稿。<Badge>{researchStatus(brief.run.state, brief.run.reason)}</Badge></p>)}
+    {brief && current && <>
+      <AgentModelFindings findings={brief.model_findings ?? []} />
+      {brief.draft
+        ? <Draft draft={brief.draft} runID={brief.run.id} reportMarkdown={brief.report_markdown} />
+        : <p>该运行当前没有可供复核的草稿。<Badge>{researchStatus(brief.run.state, brief.run.reason)}</Badge></p>}
+    </>}
   </Panel>;
 }

@@ -106,6 +106,7 @@ type CorpusEntry struct {
 }
 
 type Plan struct {
+	FindingsContract    string                   `json:"findings_contract,omitempty"`
 	DelegationContract  string                   `json:"delegation_contract,omitempty"`
 	Specialists         []SpecialistPlan         `json:"specialists,omitempty"`
 	RequestKey          string                   `json:"request_key"`
@@ -248,6 +249,7 @@ type Round struct {
 }
 
 type checkpoint struct {
+	ModelFindings        []ModelFinding                    `json:"model_findings,omitempty"`
 	SpecialistPins       map[string]SpecialistPin          `json:"specialist_pins,omitempty"`
 	Delegations          []Delegation                      `json:"delegations,omitempty"`
 	GoalLabel            string                            `json:"goal_label"`
@@ -267,21 +269,22 @@ type checkpoint struct {
 }
 
 type View struct {
-	Delegations     []Delegation `json:"delegations,omitempty"`
-	ContractVersion int          `json:"contract_version"`
-	ID              int64        `json:"id"`
-	ProjectID       int64        `json:"project_id"`
-	Revision        int64        `json:"revision"`
-	State           string       `json:"state"`
-	Deadline        time.Time    `json:"deadline"`
-	Plan            Plan         `json:"plan"`
-	GoalLabel       string       `json:"goal_label"`
-	CurrentSnapshot int64        `json:"current_snapshot_id"`
-	ConversationID  int64        `json:"conversation_id,omitempty"`
-	Actions         []Action     `json:"actions"`
-	Invocations     []Round      `json:"invocations"`
-	Reason          string       `json:"reason,omitempty"`
-	SkillSHA256     string       `json:"skill_sha256"`
+	ModelFindings   []ModelFinding `json:"model_findings,omitempty"`
+	Delegations     []Delegation   `json:"delegations,omitempty"`
+	ContractVersion int            `json:"contract_version"`
+	ID              int64          `json:"id"`
+	ProjectID       int64          `json:"project_id"`
+	Revision        int64          `json:"revision"`
+	State           string         `json:"state"`
+	Deadline        time.Time      `json:"deadline"`
+	Plan            Plan           `json:"plan"`
+	GoalLabel       string         `json:"goal_label"`
+	CurrentSnapshot int64          `json:"current_snapshot_id"`
+	ConversationID  int64          `json:"conversation_id,omitempty"`
+	Actions         []Action       `json:"actions"`
+	Invocations     []Round        `json:"invocations"`
+	Reason          string         `json:"reason,omitempty"`
+	SkillSHA256     string         `json:"skill_sha256"`
 }
 
 type run struct {
@@ -322,11 +325,14 @@ func (r run) contractVersion() int {
 }
 
 func (r run) view() View {
-	return View{r.Delegations, r.contractVersion(), r.id, r.project, r.revision, r.state, r.deadline, r.plan, r.GoalLabel, r.CurrentSnapshot,
+	return View{r.ModelFindings, r.Delegations, r.contractVersion(), r.id, r.project, r.revision, r.state, r.deadline, r.plan, r.GoalLabel, r.CurrentSnapshot,
 		r.ConversationID, r.Actions, r.Invocations, r.Reason, r.Skill.SHA256}
 }
 
 func validatePlan(p Plan) error {
+	if err := p.validateFindings(); err != nil {
+		return err
+	}
 	if p.ContextEvidence != "" && p.ContextEvidence != contextmanager.ExperimentEvidenceContract {
 		return platform.Reason(platform.ErrInvalid, "unsupported_experiment_evidence")
 	}

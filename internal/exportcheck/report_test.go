@@ -7,6 +7,7 @@ import (
 	"github.com/cyy081021/AEGIS/internal/agentruntime"
 	"github.com/cyy081021/AEGIS/internal/contextmanager"
 	"github.com/cyy081021/AEGIS/internal/question"
+	"github.com/cyy081021/AEGIS/internal/research"
 )
 
 func TestRenderReviewReportTracesQuestionEvidence(t *testing.T) {
@@ -44,7 +45,7 @@ func TestRenderReviewReportTracesQuestionEvidence(t *testing.T) {
 		"Model summary (context only; not evidence)", "Severity: **unassessed**", "Question Q\\-1",
 		"outcome refuted", "Fixed evidence: kind material, ID 12, version 4; byte range [20, 40)",
 		strings.Repeat("b", 64), "Pending check: boundary", "Unbound label-only check",
-		"Another sample remains unreviewed", "not confirmed vulnerabilities",
+		"Another sample remains unreviewed", "severity is **unassessed**",
 	} {
 		if !strings.Contains(got, want) {
 			t.Errorf("report missing %q\n%s", want, got)
@@ -57,7 +58,7 @@ func TestRenderReviewReportWithoutDraftDoesNotInventConclusion(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !strings.Contains(got, "No review draft is available") || strings.Contains(got, "Model judgment") {
+	if !strings.Contains(got, "No concluding review draft is available") || strings.Contains(got, "Model judgment") {
 		t.Fatalf("unexpected no-draft report: %s", got)
 	}
 }
@@ -127,5 +128,66 @@ func TestRenderReviewReportSeparatesSpecialistSummaryFromPinnedEvidence(t *testi
 func TestRenderReviewReportRejectsMissingIdentity(t *testing.T) {
 	if _, err := RenderReviewReport(ReviewBrief{ContractVersion: 1}); err == nil {
 		t.Fatal("expected invalid identity error")
+	}
+}
+
+func TestRenderReviewReportShowsSavedAgentFindingWithoutConflatingFormalReview(t *testing.T) {
+	brief := ReviewBrief{
+		ContractVersion: 1,
+		Run:             RunSummary{ID: 71, ContractVersion: 1, Revision: 9, State: "blocked", Reason: "model_finished"},
+		ModelFindings: []ModelFinding{{
+			Contract: FindingAssessmentContract,
+			Assessment: FindingAssessment{
+				QuestionKey: "Q-2", Title: "[Unfiltered export]", Severity: "high",
+				SeverityBasis: "The observed output includes a synthetic staff note.",
+				Impact:        "If real staff notes are exported for publication, confidential notes may be disclosed.",
+				Conditions:    []string{"Only for inputs containing internal_note"},
+				Reproduction:  []string{"Run the fixed utility on the recorded synthetic input", "Compare stdout with the public field list"},
+				Remediation:   "Project only public_id and count before publication.",
+			},
+			Record: research.AgentFindingRecord{FindingID: 15, ConclusionID: 18, ConclusionVersion: 1,
+				ArtifactID: 27, ArtifactVersion: 1, AssessmentSHA256: strings.Repeat("c", 64), EvidenceSetVersion: 1},
+			Evidence: []FindingEvidence{{Kind: "observation", ID: 32, Version: 1, SHA256: strings.Repeat("a", 64),
+				ExcerptSHA256: strings.Repeat("b", 64), Offset: 4, Length: 12}},
+			InvocationID: 81, SnapshotID: 91,
+		}},
+	}
+
+	got, err := RenderReviewReport(brief)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, want := range []string{
+		"## Agent-assessed candidate findings", "Candidate 1", "Q\\-2", "Severity: high",
+		"Severity basis: The observed output includes a synthetic staff note\\.",
+		"If real staff notes are exported for publication", "Only for inputs containing internal\\_note",
+		"Run the fixed utility on the recorded synthetic input", "Project only public\\_id and count",
+		"Agent Finding ID: 15", "Conclusion identity: ID 18, version 1", "Assessment Artifact identity: ID 27, version 1",
+		"Assessment SHA-256: " + strings.Repeat("c", 64), "Evidence-set version: 1", "Source Invocation ID: 81", "Fixed snapshot ID: 91",
+		"Kind observation, ID 32, version 1; byte range [4, 16)", strings.Repeat("a", 64), strings.Repeat("b", 64),
+		"not a formal independent review decision", "Formal review is separate and does not gate continued research execution",
+		"No concluding review draft is available", "\\[Unfiltered export\\]", "Q\\-2",
+	} {
+		if !strings.Contains(got, want) {
+			t.Errorf("report missing %q\n%s", want, got)
+		}
+	}
+	if strings.Contains(got, "Severity: **unassessed**") {
+		t.Errorf("recorded model severity was incorrectly presented as unassessed\n%s", got)
+	}
+}
+
+func TestRenderReviewReportDoesNotPromoteAnsweredQuestionWithoutAssessment(t *testing.T) {
+	brief := ReviewBrief{ContractVersion: 1, Run: RunSummary{ID: 72, ContractVersion: 1, State: "finished"}, Draft: &ReviewDraft{
+		InvocationID: 82, SnapshotID: 92, Judgment: "finished",
+		Questions: []ReviewQuestion{{Key: "Q-3", Statement: "Question answered from test evidence", State: "answered"}},
+	}}
+	got, err := RenderReviewReport(brief)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(got, "severity is **unassessed**") || strings.Contains(got, "## Agent-assessed candidate findings") ||
+		!strings.Contains(got, "State: answered") || !strings.Contains(got, "do not alone establish a vulnerability") {
+		t.Fatalf("answered question was treated as a finding or severity: %s", got)
 	}
 }

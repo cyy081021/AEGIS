@@ -77,10 +77,11 @@ func (s *Service) List(ctx context.Context, project, after int64, limit int) (Ru
 }
 
 type ReviewBrief struct {
-	ContractVersion int          `json:"contract_version"`
-	Run             RunSummary   `json:"run"`
-	Draft           *ReviewDraft `json:"draft"`
-	ReportMarkdown  string       `json:"report_markdown,omitempty"`
+	ModelFindings   []ModelFinding `json:"model_findings,omitempty"`
+	ContractVersion int            `json:"contract_version"`
+	Run             RunSummary     `json:"run"`
+	Draft           *ReviewDraft   `json:"draft"`
+	ReportMarkdown  string         `json:"report_markdown,omitempty"`
 }
 
 type ReviewDraft struct {
@@ -126,7 +127,7 @@ func (s *Service) ReadReviewBrief(ctx context.Context, project, id int64) (Revie
 	if err != nil {
 		return ReviewBrief{}, err
 	}
-	brief := ReviewBrief{ContractVersion: 1, Run: r.summary()}
+	brief := ReviewBrief{ContractVersion: 1, Run: r.summary(), ModelFindings: r.ModelFindings}
 	if r.state == "finished" {
 		brief.Draft, err = loadReviewDraft(ctx, tx, r)
 		if err != nil {

@@ -1,7 +1,40 @@
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import { ReviewQuestions, SpecialistAssignments } from "./ResearchReviewReads";
+import { AgentModelFindings, ReviewQuestions, SpecialistAssignments } from "./ResearchReviewReads";
+
+describe("saved agent finding cards", () => {
+  it("renders a supported candidate separately from formal independent review", () => {
+    const markup = renderToStaticMarkup(createElement(AgentModelFindings, { findings: [{
+      contract: "finding-assessment@1",
+      assessment: {
+        question_key: "Q-2", title: "Excess field export", severity: "high",
+        severity_basis: "Observed synthetic internal note in output", impact: "Private notes could be published",
+        conditions: ["Only when internal_note is present"], reproduction: ["Run the fixed export on the bound input"],
+        remediation: "Allowlist public fields",
+      },
+      record: {
+        finding_id: "15", conclusion_id: "18", conclusion_version: "1", artifact_id: "27",
+        artifact_version: "1", assessment_sha256: "c".repeat(64), evidence_set_version: "1",
+      },
+      evidence: [{ kind: "observation", id: "32", version: "1", sha256: "a".repeat(64),
+        excerpt_sha256: "b".repeat(64), offset: "4", length: "12" }],
+      invocation_id: "81", snapshot_id: "91",
+    }] }));
+    expect(markup).toContain("模型评估候选");
+    expect(markup).toContain("Excess field export");
+    expect(markup).toContain("严重度：high");
+    expect(markup).toContain("正式审查与研究执行分开");
+    expect(markup).toContain("研究执行不会等待人工步骤");
+    expect(markup).toContain("Finding</dt><dd>#15");
+    expect(markup).toContain("#18 v1");
+    expect(markup).toContain("#27 v1");
+    expect(markup).toContain("#32 v1");
+    expect(markup).toContain("字节偏移 4，长度 12");
+    expect(markup).toContain("原文 SHA-256");
+    expect(markup).not.toContain("待人工复核");
+  });
+});
 
 describe("research review ledger and specialist cards", () => {
   it("renders question outcomes with fixed evidence and keeps unbound outcomes explicit", () => {
