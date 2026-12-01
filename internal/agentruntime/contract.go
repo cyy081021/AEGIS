@@ -127,7 +127,7 @@ func (p *localModel) PrepareContract(messages json.RawMessage, pin ContractPin, 
 		documentWireSchema(wire, count)
 	} else if IsFixedResearchResult(pin.Key) {
 		exportFieldWireSchema(wire, count)
-	} else if pin.Key != ContextSelection && pin.Key != ContextSelectionV2 {
+	} else if pin.Key == "archive-draft" || pin.Key == "experiment-draft" {
 		props := wire["properties"].(map[string]any)
 		indices := map[string]any{"type": "array", "minItems": 1, "maxItems": count, "items": map[string]any{"type": "integer", "minimum": 1, "maximum": count}}
 		if pin.Key == "archive-draft" {
@@ -136,6 +136,16 @@ func (p *localModel) PrepareContract(messages json.RawMessage, pin ContractPin, 
 		} else {
 			observation := props["observations"].(map[string]any)["items"].(map[string]any)
 			observation["properties"].(map[string]any)["source_indices"] = indices
+		}
+	} else if pin.Key == ResearchStep || pin.Key == RedTeamAction {
+		// These profiles cite sources at the top level and do not contain the
+		// experiment-draft observations shape. Preserve optional/empty citations
+		// while bounding any selected index to this invocation's delivered set.
+		props := wire["properties"].(map[string]any)
+		indices := props["citations"].(map[string]any)
+		indices["maxItems"] = min(count, 16)
+		if count > 0 {
+			indices["items"].(map[string]any)["maximum"] = count
 		}
 	}
 	return json.Marshal(map[string]any{"model": p.model, "messages": messages, "stream": false, "temperature": 0, "max_tokens": reserve,
@@ -395,8 +405,14 @@ func validateContractResult(pin ContractPin, raw string, count int) (json.RawMes
 	if pin.Key == ResearchStep {
 		// Shape only: whether the proposed question cites a real observation, or
 		// whether the chosen tool is on the menu, belongs to the run.
-		if _, err := ValidateResearchStepRaw(json.RawMessage(raw)); err != nil {
+		step, err := ValidateResearchStepRaw(json.RawMessage(raw))
+		if err != nil {
 			return nil, errOutput
+		}
+		for _, citation := range step.Citations {
+			if citation > count {
+				return nil, errOutput
+			}
 		}
 		return json.RawMessage(raw), nil
 	}
