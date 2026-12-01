@@ -218,7 +218,7 @@ func roundMessage(r run) (string, error) {
 				// The original instructions and strict result schema remain in this
 				// same conversation. Repeat changed state, not the entire examples.
 				findingReminder := ""
-				if r.plan.FindingsContract == FindingAssessmentContract && r.activeDelegation() == nil {
+				if r.plan.findingsEnabled() && r.activeDelegation() == nil {
 					findingReminder = "Save supported security findings with record_finding before finish. "
 				}
 				return findingReminder + "Continue research-step@1, one payload, current citations. Use the pinned specialist catalog and available_controls; a worker finishes by returning its evidence. Fixed instructions remain in this conversation. State and constraints: " + string(data), nil

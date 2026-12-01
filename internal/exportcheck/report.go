@@ -187,6 +187,18 @@ func writeModelFindings(b *strings.Builder, findings []ModelFinding) {
 		fmt.Fprintf(b, "### Candidate %d: %s\n\n- Assessment contract: %s\n- Question key: %s\n- Severity: %s\n- Severity basis: %s\n- Impact: %s\n",
 			i+1, plain(a.Title), plain(finding.Contract), plain(a.QuestionKey), plain(a.Severity), plain(a.SeverityBasis), plain(a.Impact))
 		writeModelFindingList(b, "Conditions", a.Conditions)
+		if finding.Question != nil {
+			fmt.Fprintf(b, "- Original proposition: %s\n- Recorded proposition state: %s\n- Assessment relation to proposition: %s\n\n",
+				plain(finding.Question.Statement), plain(finding.Question.State), plain(a.QuestionOutcome))
+			for _, check := range finding.Question.Checks {
+				fmt.Fprintf(b, "- Recorded check %s: %s; basis: %s\n", plain(check.Kind), plain(check.Outcome), plain(check.Basis))
+				if check.Evidence != nil {
+					e := check.Evidence
+					fmt.Fprintf(b, "  - Evidence: %s #%d v%d; byte range [%d, %d); SHA-256 %s\n", plain(e.Kind), e.ID, e.Version, e.Offset, e.Offset+e.Length, plain(e.SHA256))
+				}
+			}
+			writeModelFindingList(b, "Checks not performed", finding.Question.PendingChecks)
+		}
 		writeModelFindingList(b, "Reproduction", a.Reproduction)
 		fmt.Fprintf(b, "- Remediation: %s\n- Agent Finding ID: %d\n- Conclusion identity: ID %d, version %d\n- Assessment Artifact identity: ID %d, version %d\n- Assessment SHA-256: %s\n- Evidence-set version: %d\n- Source Invocation ID: %d\n- Fixed snapshot ID: %d\n",
 			plain(a.Remediation), record.FindingID, record.ConclusionID, record.ConclusionVersion,

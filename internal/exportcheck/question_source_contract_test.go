@@ -31,7 +31,7 @@ func TestFixedSourceQuestionPromptIsExplicit(t *testing.T) {
 	if err != nil || !strings.Contains(next, FixedSourceQuestionsContract) {
 		t.Fatal("followup lost source contract", err)
 	}
-	for _, version := range []int{0, 1, 3} {
+	for _, version := range []int{0, 1, 4} {
 		m := coreb.Manifest{Contracts: &coreb.Contracts{Profile: agentruntime.ContractPin{Key: agentruntime.ResearchStep, Version: version}}}
 		if r.plan.checkQuestionSourceManifest(m) == nil {
 			t.Fatalf("accepted incompatible version %d", version)
@@ -40,6 +40,10 @@ func TestFixedSourceQuestionPromptIsExplicit(t *testing.T) {
 	m := coreb.Manifest{Contracts: &coreb.Contracts{Profile: agentruntime.ContractPin{Key: agentruntime.ResearchStep, Version: 2}}}
 	if err := r.plan.checkQuestionSourceManifest(m); err != nil {
 		t.Fatal(err)
+	}
+	m.Contracts.Profile.Version = 3
+	if err := r.plan.checkQuestionSourceManifest(m); err != nil {
+		t.Fatalf("fixed-source questions must remain compatible with the additive v3 wording: %v", err)
 	}
 	r.plan.QuestionSourcesContract = "unknown"
 	if r.plan.validateQuestionSources() == nil {

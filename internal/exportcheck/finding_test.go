@@ -119,3 +119,107 @@ func TestMaterialQuestionFindingStillNeedsActualChecks(t *testing.T) {
 		t.Fatal("reference text substituted for an actual check")
 	}
 }
+
+func TestFindingV2RequiresExplicitRelationAndRealContradiction(t *testing.T) {
+	args := findingArgs()
+	if _, err := decodeFindingAssessmentForContract(args, FindingAssessmentContractV2); err == nil {
+		t.Fatal("v2 accepted an unstated proposition relation")
+	}
+	args["question_outcome"] = json.RawMessage(`"contradicts"`)
+	if _, err := decodeFindingAssessment(args); err == nil {
+		t.Fatal("new relation silently accepted by v1")
+	}
+	if _, err := decodeFindingAssessmentForContract(args, FindingAssessmentContractV2); err != nil {
+		t.Fatal(err)
+	}
+	args["question_outcome"] = json.RawMessage(`"refutes"`)
+	if _, err := decodeFindingAssessmentForContract(args, FindingAssessmentContractV2); err == nil {
+		t.Fatal("unsupported outcome alias accepted")
+	}
+	q, _ := delegationTestLedger(t).Get("q-export")
+	q.Statement = "The public export omits internal fields"
+	q.State = question.Refuted
+	ref := *q.RaisedRef
+	q.Checks = []question.Check{
+		{Kind: question.CheckReproduce, Ref: &ref, Evidence: "obs:7", Outcome: question.Contradicts, Basis: "Actual stdout includes a staff-only field"},
+		{Kind: question.CheckAttribute},
+	}
+	sources := []questionCitation{{index: 3, ref: ref}}
+	if _, err := findingEvidence(q, sources, []int{3}); err == nil {
+		t.Fatal("historical v1 behavior changed")
+	}
+	if ev, err := findingEvidenceForOutcome(q, sources, []int{3}, "contradicts"); err != nil || len(ev) != 1 {
+		t.Fatalf("actual counterexample rejected: %+v %v", ev, err)
+	}
+	basis := freezeFindingQuestion(q)
+	if len(basis.PendingChecks) != 1 || basis.PendingChecks[0] != "attribute" || basis.Checks[0].Evidence == nil || basis.Checks[0].Outcome != "contradicts" {
+		t.Fatal("Finding lost the counterexample or unperformed checks")
+	}
+	basisJSON, _ := json.Marshal(basis)
+	if strings.Contains(string(basisJSON), "invocation_id") || strings.Contains(string(basisJSON), "snapshot_id") {
+		t.Fatal("public question basis exposed private call provenance")
+	}
+	report, err := RenderReviewReport(ReviewBrief{ContractVersion: 1, Run: RunSummary{ID: 1, ContractVersion: 1, State: "blocked"}, ModelFindings: []ModelFinding{{
+		Contract: FindingAssessmentContractV2, Question: basis, Assessment: FindingAssessment{QuestionKey: q.Key, QuestionOutcome: "contradicts"},
+	}}})
+	if err != nil || !strings.Contains(report, "Checks not performed") || !strings.Contains(report, "attribute") || !strings.Contains(report, "contradicts") {
+		t.Fatal("report lost question direction or unperformed checks", err)
+	}
+	for _, tc := range []struct {
+		name   string
+		mutate func(*question.Question)
+	}{
+		{"no contradiction", func(q *question.Question) { q.Checks[0].Outcome = question.Supports }},
+		{"unbound", func(q *question.Question) { q.Checks[0].Ref = nil }},
+		{"no basis", func(q *question.Question) { q.Checks[0].Basis = "" }},
+		{"still open", func(q *question.Question) { q.State = question.Open }},
+		{"unknown", func(q *question.Question) { q.State = question.Unresolved }},
+	} {
+		copy := q
+		copy.Checks = append([]question.Check(nil), q.Checks...)
+		tc.mutate(&copy)
+		if _, err := findingEvidenceForOutcome(copy, sources, []int{3}, "contradicts"); err == nil {
+			t.Errorf("accepted %s", tc.name)
+		}
+	}
+	if _, err := findingEvidenceForOutcome(q, sources, nil, "contradicts"); err == nil {
+		t.Fatal("uncited counterexample accepted")
+	}
+	sources[0].ref.RunID++
+	if _, err := findingEvidenceForOutcome(q, sources, []int{3}, "contradicts"); err == nil {
+		t.Fatal("cross-run counterexample accepted")
+	}
+}
+
+func TestFindingV2IsExplicitAndDoesNotPromoteRefutation(t *testing.T) {
+	r := delegationTestRun(t)
+	r.plan.FindingsContract = FindingAssessmentContractV2
+	if err := r.plan.validateFindings(); err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(findingGuidance(r), "question_outcome") || !strings.Contains(findingGuidance(r), "does not demonstrate that defect") {
+		t.Fatal("direction and assessment requirements missing")
+	}
+	found := false
+	for _, c := range r.visibleControls() {
+		if c.Control == RecordFindingControl {
+			found = c.Tool == FindingAssessmentContractV2
+		}
+	}
+	if !found {
+		t.Fatal("v2 control unavailable")
+	}
+	q, _ := delegationTestLedger(t).Get("q-export")
+	q.State = question.Refuted
+	brief := ReviewBrief{ContractVersion: 1, Run: RunSummary{ID: 1, ContractVersion: 1, State: "finished"}, Draft: &ReviewDraft{
+		Questions: []ReviewQuestion{{Key: q.Key, Statement: q.Statement, State: string(q.State)}},
+	}}
+	report, err := RenderReviewReport(brief)
+	if err != nil || !strings.Contains(report, "No saved agent security assessment") {
+		t.Fatalf("refuted question became a finding: %v", err)
+	}
+	r.plan.FindingsContract = "finding-assessment@3"
+	if r.plan.validateFindings() == nil {
+		t.Fatal("unimplemented contract accepted")
+	}
+}

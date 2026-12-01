@@ -47,6 +47,13 @@ MAX_SERVICE_LOG_BYTES = 1 << 20
 POLL_SECONDS = 0.5
 ACTIVE = live.ACTIVE
 INITIAL_SOURCE_QUESTIONS = False
+CONTRACT_REPAIR = False
+COORDINATOR_ROLE_REPAIR = (
+    " You coordinate research. Form questions from the delivered material, select a registered specialist "
+    "for actual tool-based analysis and testing, then examine its returned observations before deciding "
+    "whether to investigate further or save an assessment. The specialist chooses its own experiment. "
+    "Do not assume a defect, choose a particular input in advance, or turn a worker summary into raw evidence."
+)
 
 
 def sha(data):
@@ -168,7 +175,7 @@ def source_file_hashes():
 def create_manifests(api, project, provider):
     base = must(api, "owner", "GET", project + "/agent-configs/document-review")["config"]
     profiles = (
-        ("coordinate public export security research", live.COORDINATOR_SYSTEM),
+        ("coordinate public export security research", live.COORDINATOR_SYSTEM + (COORDINATOR_ROLE_REPAIR if CONTRACT_REPAIR else "")),
         ("data-transformation specialist", live.SPECIALIST_SYSTEM),
     )
     manifests = []
@@ -188,7 +195,7 @@ def create_manifests(api, project, provider):
             "provider_protocol": provider["protocol"],
         }
         if INITIAL_SOURCE_QUESTIONS:
-            request["prompt_profile_version"] = 2
+            request["prompt_profile_version"] = 3 if CONTRACT_REPAIR else 2
         manifests.append(must(api, "owner", "POST", project + "/agent-manifests", request, 201))
     return manifests
 
@@ -501,6 +508,8 @@ def execute(output, credential, credential_source):
                 if INITIAL_SOURCE_QUESTIONS:
                     plan["request_key"] = "specialist-initial-material-v2"
                     plan["question_sources_contract"] = "fixed-source-questions@1"
+                if CONTRACT_REPAIR:
+                    plan["request_key"] = "specialist-contract-repair-v3"
                 frozen = frozen_record(plan, cases, provider, provider_file, binary, program, protocol)
                 save_json(output / "frozen-plan.json", frozen)
                 save_json(output / "case-materials.json", cases)
@@ -627,16 +636,30 @@ def obtain_credential():
 
 
 def main():
-    global INITIAL_SOURCE_QUESTIONS, MAX_MODEL_CALLS, PLAN_DOC
+    global INITIAL_SOURCE_QUESTIONS, CONTRACT_REPAIR, MAX_MODEL_CALLS, MAX_EXECUTIONS, FINDINGS_CONTRACT, PLAN_DOC
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out", type=Path, required=True)
-    parser.add_argument("--initial-sources", action="store_true",
+    group = parser.add_mutually_exclusive_group()
+    group.add_argument("--initial-sources", action="store_true",
                         help="Use the separately frozen material-question repair configuration, at most 11 calls")
+    group.add_argument("--contract-repair", action="store_true",
+                       help="Separately approved prompt-v3/finding-v2 configuration, at most 7 calls and one execution")
     args = parser.parse_args()
     if args.initial_sources:
         INITIAL_SOURCE_QUESTIONS = True
         MAX_MODEL_CALLS = 11
         PLAN_DOC = ROOT / "docs/verification/codex-specialist/SPECIALIST_DEEPSEEK_MATERIAL_PLAN.md"
+    if args.contract_repair:
+        # The original five sends and two executions remain spent. Do not
+        # reset the validation budget by creating a fresh database/run.
+        prior = [json.loads((ROOT / "docs/verification/codex-specialist" / name / "result.json").read_text())
+                 for name in ("deepseek-live-002", "deepseek-material-001")]
+        if sum(r["model_calls"] for r in prior) != 5 or sum(r["tool_executions"] for r in prior) != 2 or any(r["actual_sends_uncertain"] for r in prior):
+            raise RuntimeError("Prior accounting differs from the frozen repair budget; stop before service startup.")
+        CONTRACT_REPAIR = INITIAL_SOURCE_QUESTIONS = True
+        MAX_MODEL_CALLS, MAX_EXECUTIONS = 7, 1
+        FINDINGS_CONTRACT = "finding-assessment@2"
+        PLAN_DOC = ROOT / "docs/verification/codex-specialist/SPECIALIST_DEEPSEEK_CONTRACT_REPAIR_PLAN.md"
     credential, credential_source = obtain_credential()
     result = execute(args.out.resolve(), credential, credential_source)
     print(json.dumps({"execution_status": result.get("execution_status"),

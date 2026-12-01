@@ -80,6 +80,7 @@ type SpecialistAssignment = {
 };
 type AgentFindingAssessment = {
   question_key: string;
+  question_outcome?: "supports" | "contradicts";
   title: string;
   severity: string;
   severity_basis: string;
@@ -113,6 +114,7 @@ type AgentModelFinding = {
   evidence: AgentFindingEvidence[];
   invocation_id: ID;
   snapshot_id: ID;
+  question?: { statement: string; state: string; pending_checks: string[]; checks: { kind: string; outcome: string; basis: string; evidence?: AgentFindingEvidence }[] };
 };
 type ReviewDraft = {
   invocation_id: ID;
@@ -268,6 +270,10 @@ export function AgentModelFindings({ findings }: { findings: AgentModelFinding[]
         <p><strong>{assessment.title}</strong> · <Badge>Agent 评估候选</Badge> · 严重度：{assessment.severity}</p>
         <dl className="record-list">
           <dt>问题记录</dt><dd>{assessment.question_key}</dd>
+          {finding.question && <>
+            <dt>原始问题陈述</dt><dd>{finding.question.statement}</dd>
+            <dt>问题结论与评估关系</dt><dd>{finding.question.state} · {assessment.question_outcome === "contradicts" ? "证据推翻原陈述，漏洞判断见下列依据" : "证据支持原陈述，漏洞判断见下列依据"}</dd>
+          </>}
           <dt>严重度依据</dt><dd>{assessment.severity_basis}</dd>
           <dt>影响</dt><dd>{assessment.impact}</dd>
           <dt>修复建议</dt><dd>{assessment.remediation}</dd>
@@ -277,6 +283,11 @@ export function AgentModelFindings({ findings }: { findings: AgentModelFinding[]
           <dt>Evidence set</dt><dd>v{record.evidence_set_version}</dd>
           <dt>来源调用</dt><dd>#{finding.invocation_id} · 固定快照 #{finding.snapshot_id}</dd>
         </dl>
+        {finding.question && <>
+          <h4>原问题的检查记录</h4>
+          <ul>{finding.question.checks.map((check, i) => <li key={i}>{check.kind} · {check.outcome || "尚未执行"} · {check.basis}</li>)}</ul>
+          {!!finding.question.pending_checks.length && <p>尚未完成的检查：{finding.question.pending_checks.join("、")}</p>}
+        </>}
         {!!assessment.conditions?.length && <><h4>适用条件</h4><ul>{assessment.conditions.map((item, i) => <li key={i}>{item}</li>)}</ul></>}
         {!!assessment.reproduction?.length && <><h4>复现步骤</h4><ol>{assessment.reproduction.map((item, i) => <li key={i}>{item}</li>)}</ol></>}
         <h4>固定证据</h4>

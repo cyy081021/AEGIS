@@ -346,8 +346,12 @@ func (r *run) controlAllowed(name string) bool {
 func (r *run) visibleControls() []ControlBrief {
 	controls := r.plan.controlBriefs()
 	if r.activeDelegation() == nil {
-		if r.plan.FindingsContract == FindingAssessmentContract {
-			controls = append(controls, ControlBrief{Control: RecordFindingControl, Tool: FindingAssessmentContract, Roles: []string{"answered_question", "delivered_evidence"}})
+		if r.plan.findingsEnabled() {
+			roles := []string{"answered_question", "delivered_evidence"}
+			if r.plan.FindingsContract == FindingAssessmentContractV2 {
+				roles = []string{"settled_proposition", "question_outcome", "delivered_evidence"}
+			}
+			controls = append(controls, ControlBrief{Control: RecordFindingControl, Tool: r.plan.FindingsContract, Roles: roles})
 		}
 		if r.plan.DelegationContract == SpecialistDelegationContract {
 			for _, sp := range r.plan.Specialists {

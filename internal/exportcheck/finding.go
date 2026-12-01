@@ -16,19 +16,54 @@ import (
 )
 
 const FindingAssessmentContract = "finding-assessment@1"
+const FindingAssessmentContractV2 = "finding-assessment@2"
 const RecordFindingControl = "record_finding"
 
 // This is an application action within research-step@1, not an executable tool
 // or a new Runtime. An agent must explicitly assess a supported security issue.
 type FindingAssessment struct {
-	QuestionKey   string   `json:"question_key"`
-	Title         string   `json:"title"`
-	Severity      string   `json:"severity"`
-	SeverityBasis string   `json:"severity_basis"`
-	Impact        string   `json:"impact"`
-	Conditions    []string `json:"conditions"`
-	Reproduction  []string `json:"reproduction"`
-	Remediation   string   `json:"remediation"`
+	QuestionKey     string   `json:"question_key"`
+	QuestionOutcome string   `json:"question_outcome,omitempty"`
+	Title           string   `json:"title"`
+	Severity        string   `json:"severity"`
+	SeverityBasis   string   `json:"severity_basis"`
+	Impact          string   `json:"impact"`
+	Conditions      []string `json:"conditions"`
+	Reproduction    []string `json:"reproduction"`
+	Remediation     string   `json:"remediation"`
+}
+
+// Preserve the proposition being assessed, including its direction. Refuting
+// a safety property may establish a defect; refuting a suspected defect may
+// exclude it. Neither conclusion creates a Finding without an explicit assessment.
+type FindingQuestionBasis struct {
+	Statement     string              `json:"statement"`
+	State         string              `json:"state"`
+	Checks        []FindingCheckBasis `json:"checks"`
+	PendingChecks []string            `json:"pending_checks"`
+}
+
+type FindingCheckBasis struct {
+	Kind     string           `json:"kind"`
+	Outcome  string           `json:"outcome"`
+	Basis    string           `json:"basis"`
+	Evidence *FindingEvidence `json:"evidence,omitempty"`
+}
+
+func freezeFindingQuestion(q question.Question) *FindingQuestionBasis {
+	basis := &FindingQuestionBasis{Statement: q.Statement, State: string(q.State), Checks: []FindingCheckBasis{}, PendingChecks: []string{}}
+	for _, check := range q.Checks {
+		item := FindingCheckBasis{Kind: string(check.Kind), Outcome: string(check.Outcome), Basis: check.Basis}
+		if check.Ref != nil {
+			r := check.Ref
+			item.Evidence = &FindingEvidence{r.Kind, r.ID, r.Version, r.SHA256, r.ExcerptSHA256, r.Offset, r.Length}
+		}
+		if check.Outcome == "" {
+			basis.PendingChecks = append(basis.PendingChecks, string(check.Kind))
+		}
+		basis.Checks = append(basis.Checks, item)
+	}
+	return basis
 }
 
 type FindingEvidence struct {
@@ -50,6 +85,7 @@ type ModelFinding struct {
 	Evidence     []FindingEvidence           `json:"evidence"`
 	InvocationID int64                       `json:"invocation_id"`
 	SnapshotID   int64                       `json:"snapshot_id"`
+	Question     *FindingQuestionBasis       `json:"question,omitempty"`
 }
 
 type findingBrief struct {
@@ -71,7 +107,7 @@ func (p Plan) validateFindings() error {
 	if p.FindingsContract == "" {
 		return nil
 	}
-	if p.FindingsContract != FindingAssessmentContract || p.resultProfile() != agentruntime.ResearchStep {
+	if !p.findingsEnabled() || p.resultProfile() != agentruntime.ResearchStep {
 		return platform.Reason(platform.ErrInvalid, "unsupported_finding_assessment")
 	}
 	for _, control := range p.controls() {
@@ -82,7 +118,15 @@ func (p Plan) validateFindings() error {
 	return nil
 }
 
+func (p Plan) findingsEnabled() bool {
+	return p.FindingsContract == FindingAssessmentContract || p.FindingsContract == FindingAssessmentContractV2
+}
+
 func decodeFindingAssessment(args map[string]json.RawMessage) (FindingAssessment, error) {
+	return decodeFindingAssessmentForContract(args, FindingAssessmentContract)
+}
+
+func decodeFindingAssessmentForContract(args map[string]json.RawMessage, contract string) (FindingAssessment, error) {
 	var out FindingAssessment
 	raw, err := json.Marshal(args)
 	if err != nil || len(raw) > 12000 {
@@ -92,6 +136,14 @@ func decodeFindingAssessment(args map[string]json.RawMessage) (FindingAssessment
 	d.DisallowUnknownFields()
 	if d.Decode(&out) != nil || d.Decode(new(any)) != io.EOF {
 		return out, platform.Reason(platform.ErrInvalid, "finding_arguments_invalid")
+	}
+	if contract == FindingAssessmentContract {
+		if _, exists := args["question_outcome"]; exists {
+			return out, platform.Reason(platform.ErrInvalid, "finding_arguments_invalid")
+		}
+	} else if contract != FindingAssessmentContractV2 ||
+		(out.QuestionOutcome != string(question.Supports) && out.QuestionOutcome != string(question.Contradicts)) {
+		return out, platform.Reason(platform.ErrInvalid, "finding_question_outcome_invalid")
 	}
 	validText := func(s string, max int) bool {
 		return strings.TrimSpace(s) != "" && utf8.ValidString(s) && utf8.RuneCountInString(s) <= max && !strings.ContainsRune(s, '\x00')
@@ -117,15 +169,34 @@ func decodeFindingAssessment(args map[string]json.RawMessage) (FindingAssessment
 }
 
 func findingEvidence(q question.Question, sources []questionCitation, citations []int) ([]FindingEvidence, error) {
-	if q.State != question.Answered || q.RaisedRef == nil || len(q.Checks) == 0 {
+	return findingEvidenceForOutcome(q, sources, citations, string(question.Supports))
+}
+
+func findingEvidenceForOutcome(q question.Question, sources []questionCitation, citations []int, outcome string) ([]FindingEvidence, error) {
+	contradicted := outcome == string(question.Contradicts) && q.State == question.Refuted
+	supported := outcome == string(question.Supports) && q.State == question.Answered
+	if (!supported && !contradicted) || q.RaisedRef == nil || len(q.Checks) == 0 {
 		return nil, platform.Reason(platform.ErrInvalid, "finding_question_not_supported")
 	}
 	refs := []*question.EvidenceRef{q.RaisedRef}
+	hasContradiction := false
 	for _, c := range q.Checks {
-		if c.Ref == nil || c.Ref.Kind != "observation" || c.Outcome != question.Supports || c.Basis == "" {
+		// A real counterexample may settle a universal claim before every
+		// planned check is performed. Keep all completed evidence, without
+		// turning the still-pending checks into fictitious observations.
+		if contradicted && c.Outcome == "" && c.Ref == nil && c.Evidence == "" && c.Basis == "" {
+			continue
+		}
+		if c.Ref == nil || c.Ref.Kind != "observation" || c.Evidence == "" ||
+			(c.Outcome != question.Supports && c.Outcome != question.Contradicts && c.Outcome != question.Inconclusive) ||
+			(c.Outcome != question.Inconclusive && c.Basis == "") || (supported && c.Outcome != question.Supports) {
 			return nil, platform.Reason(platform.ErrInvalid, "finding_check_not_supported")
 		}
+		hasContradiction = hasContradiction || c.Outcome == question.Contradicts
 		refs = append(refs, c.Ref)
+	}
+	if contradicted && !hasContradiction {
+		return nil, platform.Reason(platform.ErrInvalid, "finding_check_not_supported")
 	}
 	cited := map[int]bool{}
 	for _, n := range citations {
@@ -160,10 +231,10 @@ func findingEvidence(q question.Question, sources []questionCitation, citations 
 }
 
 func (s *Service) recordModelFinding(ctx context.Context, r *run, step agentruntime.ResearchStepValue) error {
-	if r.plan.FindingsContract != FindingAssessmentContract || r.activeDelegation() != nil || step.Action == nil || step.Action.Tool != RecordFindingControl {
+	if !r.plan.findingsEnabled() || r.activeDelegation() != nil || step.Action == nil || step.Action.Tool != RecordFindingControl {
 		return platform.Reason(platform.ErrInvalid, "finding_control_unavailable")
 	}
-	assessment, err := decodeFindingAssessment(step.Action.Arguments)
+	assessment, err := decodeFindingAssessmentForContract(step.Action.Arguments, r.plan.FindingsContract)
 	if err != nil {
 		return err
 	}
@@ -237,7 +308,11 @@ func (s *Service) recordModelFinding(ctx context.Context, r *run, step agentrunt
 	if !ok {
 		return platform.Reason(platform.ErrInvalid, "finding_question_missing")
 	}
-	evidence, err := findingEvidence(q, sources, step.Citations)
+	outcome := assessment.QuestionOutcome
+	if current.plan.FindingsContract == FindingAssessmentContract {
+		outcome = string(question.Supports)
+	}
+	evidence, err := findingEvidenceForOutcome(q, sources, step.Citations, outcome)
 	if err != nil {
 		return err
 	}
@@ -259,11 +334,16 @@ func (s *Service) recordModelFinding(ctx context.Context, r *run, step agentrunt
 			}
 		}
 	}
+	var questionBasis *FindingQuestionBasis
+	if current.plan.FindingsContract == FindingAssessmentContractV2 {
+		questionBasis = freezeFindingQuestion(q)
+	}
 	public, err := json.Marshal(struct {
-		Contract   string            `json:"contract"`
-		Assessment FindingAssessment `json:"assessment"`
-		Evidence   []FindingEvidence `json:"evidence"`
-	}{FindingAssessmentContract, assessment, evidence})
+		Contract   string                `json:"contract"`
+		Assessment FindingAssessment     `json:"assessment"`
+		Evidence   []FindingEvidence     `json:"evidence"`
+		Question   *FindingQuestionBasis `json:"question,omitempty"`
+	}{current.plan.FindingsContract, assessment, evidence, questionBasis})
 	if err != nil {
 		return err
 	}
@@ -271,7 +351,7 @@ func (s *Service) recordModelFinding(ctx context.Context, r *run, step agentrunt
 	if err != nil {
 		return err
 	}
-	r.ModelFindings = append(r.ModelFindings, ModelFinding{FindingAssessmentContract, assessment, record, evidence, turn.ID, turn.Snapshot})
+	r.ModelFindings = append(r.ModelFindings, ModelFinding{Contract: current.plan.FindingsContract, Assessment: assessment, Record: record, Evidence: evidence, InvocationID: turn.ID, SnapshotID: turn.Snapshot, Question: questionBasis})
 	if err := s.save(ctx, tx, r, "pending_model", ""); err != nil {
 		return err
 	}
@@ -279,12 +359,15 @@ func (s *Service) recordModelFinding(ctx context.Context, r *run, step agentrunt
 }
 
 func findingGuidance(r run) string {
-	if r.plan.FindingsContract != FindingAssessmentContract || r.activeDelegation() != nil {
+	if !r.plan.findingsEnabled() || r.activeDelegation() != nil {
 		return ""
 	}
 	origin := "observation"
 	if r.plan.QuestionSourcesContract == FixedSourceQuestionsContract {
 		origin = "source"
+	}
+	if r.plan.FindingsContract == FindingAssessmentContractV2 {
+		return "When actual evidence establishes a security issue, record it with act tool record_finding before finishing. arguments must contain question_key, question_outcome (exactly supports for an answered proposition or contradicts for a refuted proposition), title, severity (informational/low/medium/high/critical/unknown), severity_basis, impact, conditions (nonempty string array), reproduction (nonempty string array), remediation. Interpret the original proposition: refuting a safety property can demonstrate a defect; refuting a suspected defect does not demonstrate that defect. Explain what security issue the evidence actually establishes, its demonstrated conditions and impact; do not infer a vulnerability merely from a ledger state. Cite the current source indices of the " + origin + " that raised the question and every completed check. Pending checks are not successful tests. This saves an agent-assessed candidate with the proposition and fixed evidence, without waiting for human review. Do not record unresolved questions or duplicate an existing finding. "
 	}
 	return "When an answered question establishes a security issue, record it with act tool record_finding before finishing. arguments must contain question_key, title, severity (informational/low/medium/high/critical/unknown), severity_basis, impact, conditions (nonempty string array), reproduction (nonempty string array), remediation. Cite the current source indices of the " + origin + " that raised the question and all completed checks. Explain only demonstrated impact and conditions; tests and supporting check outcomes do not themselves prove your interpretation. This saves an agent-assessed candidate Finding with evidence, without waiting for human review. Do not record a refuted or unresolved question, or duplicate an already recorded finding. "
 }

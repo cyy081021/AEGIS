@@ -34,6 +34,64 @@ describe("saved agent finding cards", () => {
     expect(markup).toContain("原文 SHA-256");
     expect(markup).not.toContain("待人工复核");
   });
+
+  it("renders v2 assessment direction and incomplete checks", () => {
+    const base = {
+      record: {
+        finding_id: "25", conclusion_id: "28", conclusion_version: "1", artifact_id: "37",
+        artifact_version: "1", assessment_sha256: "d".repeat(64), evidence_set_version: "1",
+      },
+      evidence: [{ kind: "observation", id: "42", version: "1", sha256: "e".repeat(64),
+        excerpt_sha256: "f".repeat(64), offset: "0", length: "50" }],
+      invocation_id: "81", snapshot_id: "91",
+    };
+    const markup = renderToStaticMarkup(createElement(AgentModelFindings, { findings: [
+      {
+        ...base,
+        contract: "finding-assessment@2",
+        assessment: {
+          question_key: "q-safety", question_outcome: "contradicts", title: "Staff note is exported",
+          severity: "high", severity_basis: "The fixed output contains the staff-only field.",
+          impact: "Staff notes could appear in publication output.", conditions: ["Input contains internal_note"],
+          reproduction: ["Run the bound exporter on the fixed input"], remediation: "Allowlist public fields",
+        },
+        question: {
+          statement: "The exporter omits staff-only internal_note fields.", state: "refuted",
+          checks: [
+            { kind: "reproduce", outcome: "contradicts", basis: "The captured output includes internal_note.", evidence: {
+              kind: "observation", id: "42", version: "1", sha256: "e".repeat(64),
+              excerpt_sha256: "f".repeat(64), offset: "0", length: "50",
+            } },
+            { kind: "exclude", outcome: "", basis: "" },
+          ],
+          pending_checks: ["exclude"],
+        },
+      },
+      {
+        ...base,
+        contract: "finding-assessment@2",
+        assessment: {
+          question_key: "q-output", question_outcome: "supports", title: "Staff note is exported",
+          severity: "high", severity_basis: "The captured output contains internal_note.",
+          impact: "Staff notes could appear in publication output.", conditions: ["Input contains internal_note"],
+          reproduction: ["Run the bound exporter on the fixed input"], remediation: "Allowlist public fields",
+        },
+        question: {
+          statement: "The exporter emits internal_note verbatim when present.", state: "answered",
+          checks: [{ kind: "reproduce", outcome: "supports", basis: "The captured output contains internal_note verbatim." }],
+          pending_checks: [],
+        },
+      },
+    ] }));
+
+    expect(markup).toContain("The exporter omits staff-only internal_note fields.");
+    expect(markup).toContain("refuted · 证据推翻原陈述，漏洞判断见下列依据");
+    expect(markup).toContain("reproduce · contradicts · The captured output includes internal_note.");
+    expect(markup).toContain("exclude · 尚未执行");
+    expect(markup).toContain("尚未完成的检查：exclude");
+    expect(markup).toContain("answered · 证据支持原陈述，漏洞判断见下列依据");
+    expect(markup).not.toContain("refuted · 证据支持原陈述");
+  });
 });
 
 describe("research review ledger and specialist cards", () => {

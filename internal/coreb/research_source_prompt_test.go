@@ -18,22 +18,42 @@ func TestResearchSourcePromptVersionPreservesOriginalManifest(t *testing.T) {
 	if err != nil || old != explicit || oldText != explicitText {
 		t.Fatalf("v1 compatibility: %v", err)
 	}
-	fresh, freshText, err := v2ProfileAtVersion(snap, agentruntime.ResearchStep, strictProtocol(), 4, 2)
+	v2, v2Text, err := v2ProfileAtVersion(snap, agentruntime.ResearchStep, strictProtocol(), 4, 2)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if old.Profile.Version != 1 || fresh.Profile.Version != 2 || old.Profile.SHA256 == fresh.Profile.SHA256 || old.Result != fresh.Result || old.Policy != fresh.Policy || old.Protocol != fresh.Protocol {
-		t.Fatal("prompt must have a distinct pin without changing result, policy or protocol")
+	if old.Profile.Version != 1 || v2.Profile.Version != 2 || old.Profile.SHA256 == v2.Profile.SHA256 || old.Result != v2.Result || old.Policy != v2.Policy || old.Protocol != v2.Protocol {
+		t.Fatal("v2 prompt must have a distinct pin without changing result, policy or protocol")
+	}
+	if v2.Profile.SHA256 != "780070085b9327cd6a1b2644a95d423a815132acf08618489e159efd6096dda1" {
+		t.Fatal("published research-step v2 prompt pin changed")
 	}
 	if strings.Contains(oldText, "fixed-source-questions@1") || !strings.Contains(oldText, "the observations[].id that raised it") {
 		t.Fatal("historical prompt changed")
 	}
 	for _, text := range []string{"fixed-source-questions@1", "before any tool is run", "remains unverified", "Never invent an obs identifier"} {
-		if !strings.Contains(freshText, text) {
+		if !strings.Contains(v2Text, text) {
 			t.Fatalf("missing %q", text)
 		}
 	}
-	if _, _, err := v2ProfileAtVersion(snap, agentruntime.ResearchStep, strictProtocol(), 4, 3); err == nil {
-		t.Fatal("unimplemented prompt version accepted")
+	if strings.Contains(v2Text, researchStepCheckOutcomeGuidanceV3) {
+		t.Fatal("v2 prompt changed when adding v3 outcome wording")
+	}
+	v3, v3Text, err := v2ProfileAtVersion(snap, agentruntime.ResearchStep, strictProtocol(), 4, 3)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if v3.Profile.Version != 3 || v3.Profile.SHA256 == v2.Profile.SHA256 || v3.Result != v2.Result || v3.Policy != v2.Policy || v3.Protocol != v2.Protocol {
+		t.Fatal("v3 must pin only the new prompt while preserving result, policy and protocol")
+	}
+	for _, text := range []string{"fixed-source-questions@1", "before any tool is run", "remains unverified", "Never invent an obs identifier",
+		"check.outcome", "exactly one of supports, contradicts or inconclusive", "supports means it supports that statement",
+		"contradicts means it contradicts that statement", "inconclusive means this check cannot decide it", "Do not substitute synonyms such as refutes"} {
+		if !strings.Contains(v3Text, text) {
+			t.Fatalf("v3 system prompt is missing %q", text)
+		}
+	}
+	if _, _, err := v2ProfileAtVersion(snap, agentruntime.ResearchStep, strictProtocol(), 4, 4); err == nil {
+		t.Fatal("unknown prompt version accepted")
 	}
 }

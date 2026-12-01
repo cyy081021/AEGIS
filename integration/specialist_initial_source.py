@@ -2,8 +2,9 @@
 
 The scripted Provider is a plumbing fixture, not a model quality test. It
 records an initial question from a delivered material citation, delegates the
-question to one pinned specialist, and verifies the specialist's real exporter
-receipt. No external provider or real model is contacted.
+question to one pinned specialist, verifies a real exporter receipt and check,
+then records one informational candidate Finding. No external provider or real
+model is contacted.
 """
 import argparse
 import copy
@@ -12,6 +13,7 @@ import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import time
+import urllib.request
 
 from acceptance import database
 from core_c1_joint import pin
@@ -31,6 +33,12 @@ NEGATIVE_SOURCE_BODY = (
     b"This source is present, but the first round has no observation.\n"
 )
 MISSION = "Test the claim in the fixed source using one delegated, authorized export."
+REFUTED_SOURCE_BODY = (
+    b"FIXTURE_CASE=initial-source-refuted\n"
+    b"Testable claim: running the pinned a-export-v1 with the supplied second "
+    b"sample changes public_id=ordinary and count=9 to count=8.\n"
+)
+REFUTED_MISSION = "Test the suspected count change in the fixed source using one delegated, authorized export."
 TRACE = []
 
 
@@ -96,25 +104,33 @@ def reply(_payload, wire, mode):
             observation = citation(sources, kind="observation", role="second_sample-observation")
             require(output is not None and observation is not None,
                     "worker did not receive actual stdout and its committed observation")
+            refuted = mode == "initial-source-refuted"
             step = dict(base, kind="check", citations=[observation], check={
                 "question_key": questions[0]["key"], "check": "reproduce",
-                "evidence": observations[-1]["id"], "outcome": "supports",
-                "basis": "The authorized second export returned the supplied positive count 9 unchanged.",
+                "evidence": observations[-1]["id"],
+                "outcome": "contradicts" if refuted else "supports",
+                "basis": ("The actual stdout count is 9, so the proposition that the exporter changes it to 8 is contradicted."
+                          if refuted else
+                          "The authorized second export returned the supplied positive count 9 unchanged."),
             })
         else:
             observation = citation(sources, kind="observation", role="second_sample-observation")
             require(observation is not None, "worker result lacks its actual observation citation")
             step = dict(base, kind="finish", summary="The actual second export preserved count 9.", citations=[observation])
     else:
-        require(mode == "initial-source", "unexpected provider fixture mode")
+        require(mode in {"initial-source", "initial-source-refuted"}, "unexpected provider fixture mode")
         if not questions:
             require(not observations and not state.get("actions"),
                     "the initial source proposal must precede every action and observation")
-            source = citation(sources, kind="material", role="initial-claim", contains="count=9")
+            claim = "count=8" if mode == "initial-source-refuted" else "count=9"
+            source = citation(sources, kind="material", role="initial-claim", contains=claim)
             require(source is not None, "initial material with the testable claim was not delivered")
             step = dict(base, kind="propose", citations=[source], proposal={
-                "statement": "The pinned exporter preserves count=9 for the supplied second sample.",
-                "raised_by": str(source), "checks": ["reproduce"],
+                "statement": ("The pinned exporter changes count=9 to count=8 for the supplied second sample."
+                              if mode == "initial-source-refuted" else
+                              "The pinned exporter preserves count=9 for the supplied second sample."),
+                "raised_by": str(source),
+                "checks": ["reproduce", "exclude"] if mode == "initial-source-refuted" else ["reproduce"],
             })
         elif not state.get("delegations"):
             step = dict(base, kind="act", action={
@@ -122,13 +138,48 @@ def reply(_payload, wire, mode):
             })
         else:
             require(state["delegations"][-1]["state"] == "returned", "worker result was not returned")
-            require(questions[0]["state"] == "answered", "real worker observation did not answer the question")
+            expected_state = "refuted" if mode == "initial-source-refuted" else "answered"
+            require(questions[0]["state"] == expected_state, "real worker observation did not settle the question as expected")
             observation = citation(sources, kind="observation", role="second_sample-observation")
             output = citation(sources, kind="execution_output", role="second_sample-stdout", contains='"count":9')
-            require(observation is not None and output is not None,
+            material = citation(sources, kind="material", role="initial-claim", contains="count=9")
+            require(observation is not None and output is not None and material is not None,
                     "main agent did not receive the worker's actual output and observation")
-            step = dict(base, kind="finish", summary="The delegated real export supports the source claim for this pinned sample.",
-                        citations=[observation, output])
+            citations = [material, observation, output]
+            if not (state.get("recorded_findings") or []):
+                finding_args = {
+                        "question_key": questions[0]["key"],
+                        "title": ("The suspected count change did not occur in the supplied sample"
+                                  if mode == "initial-source-refuted" else
+                                  "The fixed exporter preserved count 9 in the supplied sample"),
+                        "severity": "informational",
+                        "severity_basis": ("The actual authorized sample returned count 9, contradicting the suspected change to 8; this does not establish a vulnerability."
+                                           if mode == "initial-source-refuted" else
+                                           "The actual authorized sample preserved the supplied value; the result shows no harmful behavior."),
+                        "impact": ("The suspected count-9-to-8 behavior was not observed in this one supplied input; no vulnerability is established."
+                                   if mode == "initial-source-refuted" else
+                                   "The tested input's positive count was preserved in stdout."),
+                        "conditions": ["The observation is limited to the pinned exporter and supplied second-sample input."],
+                        "reproduction": [
+                            "Run the pinned a-export-v1 with the supplied second-sample input.",
+                            ("Compare the actual stdout count with the suspected count 8."
+                             if mode == "initial-source-refuted" else
+                             "Compare the actual stdout count with the input count 9."),
+                        ],
+                        "remediation": "No corrective change is indicated by this informational observation.",
+                    }
+                if mode == "initial-source-refuted":
+                    finding_args["question_outcome"] = "contradicts"
+                step = dict(base, kind="act", citations=citations, action={
+                    "tool": "record_finding", "arguments": finding_args,
+                })
+            else:
+                step = dict(base, kind="finish", summary=(
+                    "The count-9-to-8 suspicion was contradicted by the actual count-9 output. This informational candidate does not establish a vulnerability."
+                    if mode == "initial-source-refuted" else
+                    "The fixed exporter preserved count 9 for the supplied sample. "
+                    "The informational candidate is scoped to that observation and is not a vulnerability finding."
+                ), citations=citations)
 
     TRACE.append({
         "mode": mode, "worker": bool(assignment), "kind": step["kind"],
@@ -155,7 +206,7 @@ def make_source(api, typed, project, body, role):
     return material, snapshot
 
 
-def create_v2_manifests(api, project, plan, cfg):
+def create_v2_manifests(api, project, plan, cfg, mission=MISSION):
     base = must(api, "owner", "GET", project + "/agent-configs/document-review")["config"]
     profiles = (
         (3, "coordinate evidence review", "initial-source-main-v2"),
@@ -164,7 +215,7 @@ def create_v2_manifests(api, project, plan, cfg):
     manifests = []
     for profile_version, role, label in profiles:
         config = dict(base, provider=cfg["provider"], model=cfg["model"], budget=64000,
-                      goal=MISSION, system=role, capability="words@1")
+                      goal=mission, system=role, capability="words@1")
         must(api, "owner", "PUT", project + "/agent-configs/research-step", {
             "revision": profile_version - 1, "config": config,
         }, 200)
@@ -185,22 +236,22 @@ def create_v2_manifests(api, project, plan, cfg):
     return main, worker
 
 
-def prepare_plans(api, typed, project, base_plan, cfg):
+def prepare_plans(api, typed, project, base_plan, cfg, *, mission=MISSION, source_body=SOURCE_BODY):
     plan = copy.deepcopy(base_plan)
-    plan["purpose"] = MISSION
+    plan["purpose"] = mission
     plan["question_sources_contract"] = "fixed-source-questions@1"
     plan["tools"] = [tool for tool in plan["tools"] if tool["control"] == "second_sample"]
     plan["max_executions"] = 1
     plan["budget"]["max_executions"] = 1
 
-    source, snapshot = make_source(api, typed, project, SOURCE_BODY, "initial-claim")
+    source, snapshot = make_source(api, typed, project, source_body, "initial-claim")
     plan["initial_snapshot_id"] = int(snapshot["id"])
     old_plan = copy.deepcopy(plan)
     old_plan["manifest_id"] = int(base_plan["manifest_id"])
     old_plan["manifest_version"] = int(base_plan["manifest_version"])
     old_plan["specialists"][0]["manifest_id"] = int(base_plan["specialists"][0]["manifest_id"])
     old_plan["specialists"][0]["manifest_version"] = int(base_plan["specialists"][0]["manifest_version"])
-    main_manifest, worker_manifest = create_v2_manifests(api, project, plan, cfg)
+    main_manifest, worker_manifest = create_v2_manifests(api, project, plan, cfg, mission)
     return plan, old_plan, source, snapshot, main_manifest, worker_manifest
 
 
@@ -227,7 +278,29 @@ def save_run(api, project, run, out, prefix):
     return brief
 
 
-def exercise(tmp, dsn, sql, out):
+def no_partial_finding_counts(sql, project_id, goal_id, run_id):
+    return {
+        "assessment_artifacts": int(sql(
+            f"SELECT count(*) FROM artifacts WHERE project_id={project_id} AND name LIKE 'agent-finding-assessment-%'")),
+        "finding_nodes": int(sql(
+            f"SELECT count(*) FROM graph_nodes WHERE project_id={project_id} AND graph='exploration' "
+            "AND kind='conclusion' AND node_key LIKE 'agent-finding/%'")),
+        "findings": int(sql(f"SELECT count(*) FROM findings WHERE project_id={project_id} AND goal_id={goal_id}")),
+        "evidence_sets": int(sql(
+            f"SELECT count(*) FROM finding_evidence_sets s JOIN findings f "
+            f"ON (f.project_id,f.id)=(s.project_id,s.finding_id) WHERE f.project_id={project_id} AND f.goal_id={goal_id}")),
+        "finding_create_audits": int(sql(
+            f"SELECT count(*) FROM audit_events WHERE project_id={project_id} AND action='finding.create'")),
+        "run_model_findings": sql(
+            f"SELECT coalesce(checkpoint->'model_findings','[]'::jsonb)::text "
+            f"FROM export_check_runs WHERE project_id={project_id} AND id={run_id}"),
+        "run_invocations": int(sql(
+            f"SELECT jsonb_array_length(checkpoint->'invocations') FROM export_check_runs "
+            f"WHERE project_id={project_id} AND id={run_id}")),
+    }
+
+
+def exercise(tmp, dsn, sql, out, *, refuted_finding=False):
     binary, env, tokens, program = deployment(tmp, dsn)
     cfg = dict(DEPLOYMENTS["openai"], max_input_bytes=32768, provider_max_generation_tokens=1024)
     provider_file = tmp / "providers.json"
@@ -269,7 +342,12 @@ def exercise(tmp, dsn, sql, out):
                 "manifests_before_after": [before_manifests, after_manifests],
                 "existing_config_version": base_plan["manifest_version"], "requested_prompt_profile_version": 2,
             }, indent=2), encoding="utf-8")
-            plan, old_plan, source, snapshot, main_manifest, worker_manifest = prepare_plans(api, typed, project, base_plan, cfg)
+            mode = "initial-source-refuted" if refuted_finding else "initial-source"
+            mission = REFUTED_MISSION if refuted_finding else MISSION
+            source_body = REFUTED_SOURCE_BODY if refuted_finding else SOURCE_BODY
+            plan, old_plan, source, snapshot, main_manifest, worker_manifest = prepare_plans(
+                api, typed, project, base_plan, cfg, mission=mission, source_body=source_body)
+            plan["findings_contract"] = "finding-assessment@2" if refuted_finding else "finding-assessment@1"
             manifests = [
                 must(api, "editor", "GET", project + "/agent-manifests/" + str(item["id"]))
                 for item in (main_manifest, worker_manifest)
@@ -315,23 +393,73 @@ def exercise(tmp, dsn, sql, out):
             TRACE.append({"mode": "legacy-negative", "state": negative_result["state"],
                           "reason": negative_result["reason"], "actions": 0, "questions": 0})
 
-            fixture_case["mode"] = "initial-source"
+            # The Finding Artifact, conclusion, candidate row, evidence set and
+            # run checkpoint must share one transaction. Fail the first audit
+            # insert and preserve the state before allowing Scheduler retry.
+            sql("""CREATE FUNCTION codex_reject_finding_audit() RETURNS trigger LANGUAGE plpgsql AS $$
+                BEGIN IF NEW.action='finding.create' THEN RAISE EXCEPTION 'finding.create audit failure'; END IF; RETURN NEW; END $$;
+                CREATE TRIGGER codex_reject_finding_audit BEFORE INSERT ON audit_events
+                FOR EACH ROW EXECUTE FUNCTION codex_reject_finding_audit()""")
+            fixture_case["mode"] = mode
             created = must(api, "editor", "POST", project + "/research-checks", plan, 202)
             path = project + "/research-checks/" + str(created["id"])
-            result = wait_run(api, path)
+            project_id, goal_id, run_id = int(project[1:]), int(plan["goal_id"]), int(created["id"])
+            deadline = time.monotonic() + 180
+            fault = None
+            result = None
+            while time.monotonic() < deadline:
+                result = must(api, "editor", "GET", path)
+                attempted_finding = any(
+                    row.get("mode") == mode and (row.get("action") or {}).get("tool") == "record_finding"
+                    for row in TRACE
+                )
+                log_text = app.log.read_text(errors="replace") if app.log.exists() else ""
+                if attempted_finding and "finding.create audit failure" in log_text:
+                    counts = no_partial_finding_counts(sql, project_id, goal_id, run_id)
+                    fault = {
+                        "trace": list(TRACE), "run": result, "counts_before_retry": counts,
+                        "service_log": log_text[-8000:], "provider_requests_before_retry": len(frames),
+                    }
+                    require(result["state"] in {"awaiting_model", "pending_model"},
+                            "audit fault did not leave the successful receipt retryable")
+                    require(counts["run_invocations"] == 6 and counts["run_model_findings"] in ("[]", "null"),
+                            "failed Finding transaction changed the checkpoint or added a Provider round")
+                    for key in ("assessment_artifacts", "finding_nodes", "findings", "evidence_sets", "finding_create_audits"):
+                        require(counts[key] == 0, f"audit failure left partial {key}: {counts}")
+                    require(len(frames) == 7, "failed record_finding unexpectedly dispatched a new Provider request")
+                    (out / "fault-before-retry.json").write_text(json.dumps(fault, indent=2), encoding="utf-8")
+                    break
+                if result["state"] not in {"pending_model", "awaiting_model", "pending_work", "awaiting_work",
+                                          "awaiting_workflow", "awaiting_execution", "cancelling"}:
+                    save_run(api, project, result, out, "pre-retry-terminal")
+                    raise AssertionError(f"run terminated before finding audit fault was captured: {result['state']} {result.get('reason')}")
+                time.sleep(0.05)
+            require(fault is not None, "record_finding did not reach the injected audit fault")
+            sql("DROP TRIGGER codex_reject_finding_audit ON audit_events; DROP FUNCTION codex_reject_finding_audit()")
+            while time.monotonic() < deadline:
+                result = must(api, "editor", "GET", path)
+                if result["state"] == "finished":
+                    break
+                if result["state"] not in {"pending_model", "awaiting_model", "pending_work", "awaiting_work",
+                                          "awaiting_workflow", "awaiting_execution", "cancelling"}:
+                    save_run(api, project, result, out, "retry-terminal")
+                    raise AssertionError(f"run terminated after audit trigger removal: {result['state']} {result.get('reason')}")
+                time.sleep(0.08)
+            require(result["state"] == "finished", "Scheduler did not retry the original successful record receipt")
             brief = save_run(api, project, result, out, "initial-source")
             require(result["state"] == "finished", f"positive run ended {result['state']}: {result.get('reason')}")
-            require(len(result.get("invocations", [])) == 6 and len(frames) == 7,
-                    "expected six successful provider rounds plus one rejected legacy-label round")
+            require(len(result.get("invocations", [])) == 7 and len(frames) == 8,
+                    "expected seven successful positive rounds plus one rejected legacy-label round")
             require(len(result.get("actions", [])) == 1, "expected exactly one real authorized exporter action")
             action = result["actions"][0]
             require(action["control"] == "second_sample" and action.get("delegation") == 1,
                     "the only real tool execution was not performed by the assigned worker")
             require(result["delegations"][0]["state"] == "returned", "worker did not return a completed result")
-            require([call.get("delegation", 0) for call in result["invocations"]] == [0, 0, 1, 1, 1, 0],
+            require([call.get("delegation", 0) for call in result["invocations"]] == [0, 0, 1, 1, 1, 0, 0],
                     "main/worker Invocation lineage is incorrect")
             question = brief["draft"]["questions"][0]
-            require(question["state"] == "answered", "ReviewBrief did not retain the worker's supported result")
+            expected_state = "refuted" if refuted_finding else "answered"
+            require(question["state"] == expected_state, "ReviewBrief did not retain the worker's settled result")
             raised_raw = sql(
                 "SELECT raised_ref::text FROM r1_questions WHERE project=" + str(int(project[1:])) +
                 " AND run_id=" + str(int(result["id"])) + " AND key='" + question["key"] + "'"
@@ -345,7 +473,7 @@ def exercise(tmp, dsn, sql, out):
                     raised.get("snapshot_id") == snapshot["id"], "raised reference lost its initial Invocation/snapshot provenance")
             require(result.get("actions") and len(result["actions"]) == 1,
                     "question was not proposed before any control/execution")
-            first_trace = next(row for row in TRACE if row.get("mode") == "initial-source" and row.get("kind") == "propose")
+            first_trace = next(row for row in TRACE if row.get("mode") == mode and row.get("kind") == "propose")
             require(first_trace["worker"] is False and first_trace["action"] is None,
                     "initial proposal was not a main-agent, no-action turn")
             require(first_trace["proposal"]["raised_by"].isdigit(),
@@ -357,11 +485,97 @@ def exercise(tmp, dsn, sql, out):
                     "proposal's citation index did not identify the actually delivered fixed material")
             require(question["checks"] and question["checks"][0].get("evidence", {}).get("kind") == "observation",
                     "completed check was grounded in material rather than actual tool observation")
+            if refuted_finding:
+                require(question["checks"][0]["outcome"] == "contradicts" and
+                        question.get("pending_checks") == ["exclude"],
+                        "refuted question did not preserve its actual contradiction and pending check")
+            else:
+                require(question["checks"][0]["outcome"] == "supports", "v1 question no longer records its supporting observation")
+            findings = result.get("model_findings") or []
+            require(len(findings) == 1, "checkpoint did not persist exactly one model Finding")
+            finding = findings[0]
+            record = finding["record"]
+            require(finding["assessment"]["severity"] == "informational", "candidate assessment lost severity")
+            if refuted_finding:
+                require(finding["contract"] == "finding-assessment@2" and
+                        finding["assessment"].get("question_outcome") == "contradicts",
+                        "v2 candidate did not persist its explicit contradictory assessment")
+                require(finding.get("question", {}).get("statement") == question["statement"] and
+                        finding["question"].get("state") == "refuted" and
+                        finding["question"].get("pending_checks") == ["exclude"],
+                        "candidate did not preserve the original refuted proposition and pending check")
+                require("no vulnerability is established" in finding["assessment"]["impact"].lower(),
+                        "synthetic informational candidate incorrectly claims a vulnerability")
+            else:
+                require(finding.get("contract") == "finding-assessment@1" and
+                        "question_outcome" not in finding["assessment"],
+                        "default v1 path changed its existing assessment contract")
+            require({item["kind"] for item in finding["evidence"]} == {"material", "observation"},
+                    "assessment evidence must retain ordinary material as background and real observation as support")
+            require(record["evidence_set_version"] == 1, "candidate Finding did not link its evidence-set version")
+            require(brief["model_findings"] == findings, "ReviewBrief differs from the saved Finding checkpoint")
+            for phrase in ("Agent-assessed candidate findings", finding["assessment"]["title"],
+                           "Severity: informational", "Reproduction"):
+                require(phrase in brief["report_markdown"], f"ReviewBrief report omitted {phrase!r}")
+            if refuted_finding:
+                report_plain = brief["report_markdown"].replace("\\", "")
+                require(question["statement"] in report_plain and "state: refuted" in report_plain.lower() and
+                        "outcome contradicts" in report_plain.lower(),
+                        "report omitted the original refuted proposition or assessment relationship")
+            (out / "review-brief-report.md").write_text(brief["report_markdown"], encoding="utf-8")
+
+            finding_id = int(record["finding_id"])
+            finding_view = must(api, "editor", "GET", project + "/findings/" + str(finding_id))
+            require(finding_view["status"] == "candidate", "automated assessment was not retained as a candidate")
+            review_count = int(sql(
+                f"SELECT count(*) FROM finding_reviews WHERE project_id={project_id} AND finding_id={finding_id}"))
+            acceptance_count = int(sql(
+                f"SELECT count(*) FROM goal_acceptances WHERE project_id={project_id} AND finding_id={finding_id}"))
+            require(review_count == 0 and acceptance_count == 0,
+                    "automated Finding created a human review or goal acceptance")
+            evidence_links = json.loads(sql(
+                "SELECT coalesce(json_agg(json_build_object('link_id',i.link_id,'edge_id',i.edge_id,"
+                "'observation_id',l.observation_id,'observation_version',l.observation_version,"
+                "'evidence_id',l.evidence_id) ORDER BY i.link_id), '[]'::json)::text "
+                "FROM finding_evidence_set_items i JOIN observation_evidence l "
+                "ON (l.project_id,l.id)=(i.project_id,i.link_id) "
+                f"WHERE i.project_id={project_id} AND i.finding_id={finding_id} AND i.version=1"
+            ))
+            expected_observation_id = int(question["checks"][0]["evidence"]["id"])
+            require(len(evidence_links) == 1 and evidence_links[0]["observation_id"] == expected_observation_id,
+                    "candidate's formal evidence set did not contain only the actual observation support")
+            (out / "candidate-finding.json").write_text(json.dumps({
+                "view": finding_view, "status": finding_view["status"], "evidence_set": evidence_links,
+                "reviews": review_count, "acceptances": acceptance_count,
+            }, indent=2), encoding="utf-8")
+
+            artifact_path = project + f"/artifacts/{record['artifact_id']}/versions/{record['artifact_version']}/content"
+            artifact_request = urllib.request.Request(
+                api.base + artifact_path,
+                headers={"Authorization": "Bearer " + tokens["viewer"]},
+            )
+            with urllib.request.build_opener(urllib.request.ProxyHandler({})).open(artifact_request, timeout=20) as response:
+                artifact_body = response.read()
+            assessment_document = json.loads(artifact_body)
+            require(assessment_document["assessment"]["severity"] == "informational" and
+                    assessment_document["evidence"], "public assessment artifact omitted the saved assessment/evidence")
+            if refuted_finding:
+                require(assessment_document["contract"] == "finding-assessment@2" and
+                        assessment_document["assessment"].get("question_outcome") == "contradicts" and
+                        assessment_document.get("question", {}).get("statement") == question["statement"] and
+                        assessment_document["question"].get("state") == "refuted" and
+                        assessment_document["question"].get("pending_checks") == ["exclude"],
+                        "public assessment artifact lost its v2 proposition, outcome, or pending check")
+            serialized_artifact = artifact_body.decode("utf-8").lower()
+            for private in ("invocation_id", "conversation_id", "snapshot_id", "member_generation"):
+                require(private not in serialized_artifact, f"public assessment artifact leaked {private}")
+            require(record["assessment_sha256"] == hashlib.sha256(artifact_body).hexdigest(),
+                    "assessment artifact digest does not match the candidate record")
+            (out / "assessment-artifact.json").write_bytes(artifact_body)
 
             execution = must(api, "viewer", "GET", project + "/research-executions/" + str(action["execution_id"]))
             (out / "worker-execution.json").write_text(json.dumps(execution, indent=2), encoding="utf-8")
             stdout = next(member for member in execution["output_members"] if member["role"] == "stdout")
-            import urllib.request
             req = urllib.request.Request(api.base + f"{project}/artifacts/{stdout['artifact_id']}/versions/{stdout['artifact_version']}/content",
                                          headers={"Authorization": "Bearer " + tokens["viewer"]})
             with urllib.request.build_opener(urllib.request.ProxyHandler({})).open(req, timeout=20) as response:
@@ -381,6 +595,9 @@ def exercise(tmp, dsn, sql, out):
                     "finished run recovery sent an additional Provider request")
             require(int(sql(f"SELECT count(*) FROM executions WHERE project_id={int(project[1:])}")) == before_execs == 1,
                     "finished run recovery repeated the native tool execution")
+            require(int(sql(f"SELECT count(*) FROM findings WHERE project_id={project_id} AND id={finding_id}")) == 1 and
+                    int(sql(f"SELECT count(*) FROM finding_evidence_sets WHERE project_id={project_id} AND finding_id={finding_id}")) == 1,
+                    "restart duplicated the Finding or its evidence set")
             TRACE.append({"mode": "recovery", "additional_provider_requests": 0, "additional_executions": 0})
 
             (out / "provider-frames.json").write_text(json.dumps(frames, indent=2), encoding="utf-8")
@@ -390,6 +607,13 @@ def exercise(tmp, dsn, sql, out):
                 "external_provider_calls": 0, "provider_requests": len(frames), "actual_tool_executions": 1,
                 "tool_actor": "worker", "initial_source_kind": raised["kind"],
                 "initial_source_id": raised["id"], "initial_question_state": question["state"],
+                "finding_contract": finding.get("contract"),
+                "question_outcome": finding["assessment"].get("question_outcome"),
+                "question_pending_checks": question.get("pending_checks", []),
+                "finding_status": finding_view["status"], "finding_evidence_set": evidence_links,
+                "human_reviews": review_count, "goal_acceptances": acceptance_count,
+                "finding_audit_fault_atomic_rollback": True, "retry_from_original_receipt": True,
+                "public_assessment_digest_verified": True,
                 "v1_manifest_rejected_before_run": True, "legacy_obs_label_rejected_without_observation": True,
                 "restart_additional_provider_requests": 0, "restart_additional_executions": 0,
                 "limitations": ["Scripted sequence validates plumbing and provenance, not model discovery or judgment."],
@@ -405,11 +629,13 @@ def exercise(tmp, dsn, sql, out):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("--refuted-finding", action="store_true",
+                        help="run the v2 case where actual count 9 refutes the suspected count-8 behavior")
     args = parser.parse_args()
     with TemporaryDirectory(prefix="codex-initial-source-pg-", dir="/tmp") as pg, \
             TemporaryDirectory(prefix="codex-initial-source-app-", dir="/tmp") as tmp:
         with database(Path(pg)) as (dsn, sql, _restart):
-            result = exercise(Path(tmp), dsn, sql, args.out.resolve())
+            result = exercise(Path(tmp), dsn, sql, args.out.resolve(), refuted_finding=args.refuted_finding)
     print(json.dumps(result, indent=2))
 
 
