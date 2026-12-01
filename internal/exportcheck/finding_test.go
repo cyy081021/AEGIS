@@ -96,3 +96,26 @@ func TestFindingOptInAndSpecialistBoundary(t *testing.T) {
 		t.Fatal("wrong profile accepted")
 	}
 }
+
+func TestMaterialQuestionFindingStillNeedsActualChecks(t *testing.T) {
+	q, _ := delegationTestLedger(t).Get("q-export")
+	q.State = question.Answered
+	material := *q.RaisedRef
+	material.Kind = "material"
+	q.RaisedRef = &material
+	observed := material
+	observed.Kind = "observation"
+	q.Checks[0] = question.Check{Kind: question.CheckReproduce, Ref: &observed, Evidence: "obs:7", Outcome: question.Supports, Basis: "actual stdout"}
+	sources := []questionCitation{{index: 1, ref: material}, {index: 2, ref: observed}}
+	ev, err := findingEvidence(q, sources, []int{1, 2})
+	if err != nil || len(ev) != 2 || ev[0].Kind != "material" || ev[1].Kind != "observation" {
+		t.Fatalf("equal numeric IDs from different kinds were conflated: %+v %v", ev, err)
+	}
+	if _, err := findingEvidence(q, sources, []int{2}); err == nil {
+		t.Fatal("uncited originating material accepted")
+	}
+	q.Checks[0].Ref = &material
+	if _, err := findingEvidence(q, sources, []int{1, 2}); err == nil {
+		t.Fatal("reference text substituted for an actual check")
+	}
+}

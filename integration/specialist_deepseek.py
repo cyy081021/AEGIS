@@ -46,6 +46,7 @@ OUTPUT_PRICE_PER_MILLION_USD = 1.20
 MAX_SERVICE_LOG_BYTES = 1 << 20
 POLL_SECONDS = 0.5
 ACTIVE = live.ACTIVE
+INITIAL_SOURCE_QUESTIONS = False
 
 
 def sha(data):
@@ -154,7 +155,10 @@ def source_file_hashes():
         "internal/exportcheck/finding.go",
         "internal/exportcheck/store.go",
         "internal/exportcheck/advance.go",
-        "internal/exportcheck/contract.go",
+	    "internal/exportcheck/question_evidence.go",
+	    "internal/exportcheck/question_source_contract.go",
+	    "internal/exportcheck/question_step.go",
+	    "internal/coreb/contract.go",
         "integration/specialist_live.py",
         "integration/specialist_delegation.py",
     )
@@ -177,12 +181,15 @@ def create_manifests(api, project, provider):
         else:
             must(api, "owner", "PUT", project + "/agent-configs/research-step",
                  {"revision": version - 1, "config": config}, 200)
-        manifests.append(must(api, "owner", "POST", project + "/agent-manifests", {
+        request = {
             "profile": "research-step", "version": version,
             "request_key": f"specialist-deepseek-manifest-{version}",
             "contract_version": 2, "result_profile": "research-step",
             "provider_protocol": provider["protocol"],
-        }, 201))
+        }
+        if INITIAL_SOURCE_QUESTIONS:
+            request["prompt_profile_version"] = 2
+        manifests.append(must(api, "owner", "POST", project + "/agent-manifests", request, 201))
     return manifests
 
 
@@ -491,6 +498,9 @@ def execute(output, credential, credential_source):
                 )
                 plan["specialists"][0]["max_model_calls"] = MAX_MODEL_CALLS - 2
                 plan["specialists"][0]["max_executions"] = MAX_EXECUTIONS
+                if INITIAL_SOURCE_QUESTIONS:
+                    plan["request_key"] = "specialist-initial-material-v2"
+                    plan["question_sources_contract"] = "fixed-source-questions@1"
                 frozen = frozen_record(plan, cases, provider, provider_file, binary, program, protocol)
                 save_json(output / "frozen-plan.json", frozen)
                 save_json(output / "case-materials.json", cases)
@@ -617,9 +627,16 @@ def obtain_credential():
 
 
 def main():
+    global INITIAL_SOURCE_QUESTIONS, MAX_MODEL_CALLS, PLAN_DOC
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("--initial-sources", action="store_true",
+                        help="Use the separately frozen material-question repair configuration, at most 11 calls")
     args = parser.parse_args()
+    if args.initial_sources:
+        INITIAL_SOURCE_QUESTIONS = True
+        MAX_MODEL_CALLS = 11
+        PLAN_DOC = ROOT / "docs/verification/codex-specialist/SPECIALIST_DEEPSEEK_MATERIAL_PLAN.md"
     credential, credential_source = obtain_credential()
     result = execute(args.out.resolve(), credential, credential_source)
     print(json.dumps({"execution_status": result.get("execution_status"),

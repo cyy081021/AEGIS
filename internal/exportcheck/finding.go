@@ -122,7 +122,7 @@ func findingEvidence(q question.Question, sources []questionCitation, citations 
 	}
 	refs := []*question.EvidenceRef{q.RaisedRef}
 	for _, c := range q.Checks {
-		if c.Ref == nil || c.Outcome != question.Supports || c.Basis == "" {
+		if c.Ref == nil || c.Ref.Kind != "observation" || c.Outcome != question.Supports || c.Basis == "" {
 			return nil, platform.Reason(platform.ErrInvalid, "finding_check_not_supported")
 		}
 		refs = append(refs, c.Ref)
@@ -131,7 +131,11 @@ func findingEvidence(q question.Question, sources []questionCitation, citations 
 	for _, n := range citations {
 		cited[n] = true
 	}
-	seen := map[int64]bool{}
+	type sourceIdentity struct {
+		kind        string
+		id, version int64
+	}
+	seen := map[sourceIdentity]bool{}
 	var result []FindingEvidence
 	for _, ref := range refs {
 		matched := false
@@ -140,9 +144,10 @@ func findingEvidence(q question.Question, sources []questionCitation, citations 
 			if r.Kind == ref.Kind && r.ID == ref.ID && r.Version == ref.Version && r.SHA256 == ref.SHA256 &&
 				r.ProjectID == ref.ProjectID && r.RunID == ref.RunID && r.Offset <= ref.Offset && r.Offset+r.Length >= ref.Offset+ref.Length && cited[source.index] {
 				matched = true
-				if !seen[r.ID] {
+				key := sourceIdentity{r.Kind, r.ID, r.Version}
+				if !seen[key] {
 					result = append(result, FindingEvidence{r.Kind, r.ID, r.Version, r.SHA256, r.ExcerptSHA256, r.Offset, r.Length})
-					seen[r.ID] = true
+					seen[key] = true
 				}
 				break
 			}
@@ -218,7 +223,9 @@ func (s *Service) recordModelFinding(ctx context.Context, r *run, step agentrunt
 	if err != nil {
 		return err
 	}
-	sources, err := observationEvidence(current, turn, delivered)
+	// The originating material remains background evidence. Completed checks
+	// still require this run's actual observations, validated independently.
+	sources, err := questionEvidenceForDecision(current, turn, delivered, agentruntime.QuestionProposal)
 	if err != nil {
 		return err
 	}
@@ -236,6 +243,9 @@ func (s *Service) recordModelFinding(ctx context.Context, r *run, step agentrunt
 	}
 	var links []research.AgentFindingEvidence
 	for _, e := range evidence {
+		if e.Kind != "observation" {
+			continue
+		}
 		// These IDs come only from committed outputs of this run; no model may
 		// substitute a project-wide link or fabricate an Execution receipt.
 		for _, a := range current.Actions {
@@ -272,5 +282,9 @@ func findingGuidance(r run) string {
 	if r.plan.FindingsContract != FindingAssessmentContract || r.activeDelegation() != nil {
 		return ""
 	}
-	return "When an answered question establishes a security issue, record it with act tool record_finding before finishing. arguments must contain question_key, title, severity (informational/low/medium/high/critical/unknown), severity_basis, impact, conditions (nonempty string array), reproduction (nonempty string array), remediation. Cite the current source indices of the observation that raised the question and all completed checks. Explain only demonstrated impact and conditions; tests and supporting check outcomes do not themselves prove your interpretation. This saves an agent-assessed candidate Finding with evidence, without waiting for human review. Do not record a refuted or unresolved question, or duplicate an already recorded finding. "
+	origin := "observation"
+	if r.plan.QuestionSourcesContract == FixedSourceQuestionsContract {
+		origin = "source"
+	}
+	return "When an answered question establishes a security issue, record it with act tool record_finding before finishing. arguments must contain question_key, title, severity (informational/low/medium/high/critical/unknown), severity_basis, impact, conditions (nonempty string array), reproduction (nonempty string array), remediation. Cite the current source indices of the " + origin + " that raised the question and all completed checks. Explain only demonstrated impact and conditions; tests and supporting check outcomes do not themselves prove your interpretation. This saves an agent-assessed candidate Finding with evidence, without waiting for human review. Do not record a refuted or unresolved question, or duplicate an already recorded finding. "
 }

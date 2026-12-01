@@ -106,34 +106,35 @@ type CorpusEntry struct {
 }
 
 type Plan struct {
-	FindingsContract    string                   `json:"findings_contract,omitempty"`
-	DelegationContract  string                   `json:"delegation_contract,omitempty"`
-	Specialists         []SpecialistPlan         `json:"specialists,omitempty"`
-	RequestKey          string                   `json:"request_key"`
-	Purpose             string                   `json:"purpose"`
-	GoalID              int64                    `json:"goal_id"`
-	GoalVersion         int64                    `json:"goal_version"`
-	ManifestID          int64                    `json:"manifest_id"`
-	ManifestVersion     int64                    `json:"manifest_version"`
-	DefinitionID        int64                    `json:"definition_id"`
-	DefinitionVersion   int64                    `json:"definition_version"`
-	InitialSnapshotID   int64                    `json:"initial_snapshot_id"`
-	Tool                string                   `json:"tool"`
-	Program             workflow.ArtifactBinding `json:"program"`
-	Protocol            workflow.ArtifactBinding `json:"protocol"`
-	Normal              workflow.ArtifactBinding `json:"normal_input"`
-	Missing             workflow.ArtifactBinding `json:"missing_input"`
-	Counter             *CounterInputs           `json:"counter_inputs,omitempty"`
-	Tools               []ToolPlan               `json:"tools,omitempty"`
-	Corpus              []CorpusEntry            `json:"corpus,omitempty"`
-	ResultProfile       string                   `json:"result_profile,omitempty"`
-	Budget              *BudgetLimits            `json:"budget,omitempty"`
-	ContextEvidence     string                   `json:"context_evidence,omitempty"`
-	ContextPresentation string                   `json:"context_presentation,omitempty"`
-	ContextStderr       bool                     `json:"context_stderr,omitempty"`
-	MaxCalls            int                      `json:"max_model_calls"`
-	MaxExecutions       int                      `json:"max_executions"`
-	WallSeconds         int                      `json:"wall_seconds"`
+	QuestionSourcesContract string                   `json:"question_sources_contract,omitempty"`
+	FindingsContract        string                   `json:"findings_contract,omitempty"`
+	DelegationContract      string                   `json:"delegation_contract,omitempty"`
+	Specialists             []SpecialistPlan         `json:"specialists,omitempty"`
+	RequestKey              string                   `json:"request_key"`
+	Purpose                 string                   `json:"purpose"`
+	GoalID                  int64                    `json:"goal_id"`
+	GoalVersion             int64                    `json:"goal_version"`
+	ManifestID              int64                    `json:"manifest_id"`
+	ManifestVersion         int64                    `json:"manifest_version"`
+	DefinitionID            int64                    `json:"definition_id"`
+	DefinitionVersion       int64                    `json:"definition_version"`
+	InitialSnapshotID       int64                    `json:"initial_snapshot_id"`
+	Tool                    string                   `json:"tool"`
+	Program                 workflow.ArtifactBinding `json:"program"`
+	Protocol                workflow.ArtifactBinding `json:"protocol"`
+	Normal                  workflow.ArtifactBinding `json:"normal_input"`
+	Missing                 workflow.ArtifactBinding `json:"missing_input"`
+	Counter                 *CounterInputs           `json:"counter_inputs,omitempty"`
+	Tools                   []ToolPlan               `json:"tools,omitempty"`
+	Corpus                  []CorpusEntry            `json:"corpus,omitempty"`
+	ResultProfile           string                   `json:"result_profile,omitempty"`
+	Budget                  *BudgetLimits            `json:"budget,omitempty"`
+	ContextEvidence         string                   `json:"context_evidence,omitempty"`
+	ContextPresentation     string                   `json:"context_presentation,omitempty"`
+	ContextStderr           bool                     `json:"context_stderr,omitempty"`
+	MaxCalls                int                      `json:"max_model_calls"`
+	MaxExecutions           int                      `json:"max_executions"`
+	WallSeconds             int                      `json:"wall_seconds"`
 }
 
 // ceilings resolves the envelope this run may use: the declared value when it is
@@ -360,6 +361,9 @@ func validatePlan(p Plan) error {
 	if err := p.validateSpecialists(); err != nil {
 		return err
 	}
+	if err := p.validateQuestionSources(); err != nil {
+		return err
+	}
 	return p.validateControls()
 }
 
@@ -377,6 +381,9 @@ func (s *Service) Start(ctx context.Context, project int64, p Plan) (View, error
 	}
 	if manifest.Version != p.ManifestVersion || manifest.Contracts == nil || manifest.Contracts.Result.Key != p.resultProfile() {
 		return View{}, platform.Reason(platform.ErrInvalid, "fixed_research_profile_required")
+	}
+	if err := p.checkQuestionSourceManifest(manifest); err != nil {
+		return View{}, err
 	}
 	tx, err := s.DB.BeginTx(ctx, nil)
 	if err != nil {

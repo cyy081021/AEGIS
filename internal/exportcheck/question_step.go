@@ -60,7 +60,7 @@ func admitQuestion(r run, raw json.RawMessage) (question.Question, *question.Led
 	if err != nil {
 		return question.Question{}, nil, err
 	}
-	label := observationLabel(raised.ID)
+	label := evidenceLabel(*raised)
 	key := label
 	if r.plan.DelegationContract == SpecialistDelegationContract {
 		// An observation can motivate several distinct research questions. Keep

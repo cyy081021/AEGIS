@@ -184,6 +184,9 @@ func (s *Service) readSpecialistManifests(ctx context.Context, project int64, p 
 		if !supported || m.Version != sp.ManifestVersion || m.Contracts == nil || m.Contracts.Result != expected {
 			return nil, platform.Reason(platform.ErrInvalid, "specialist_manifest_incompatible")
 		}
+		if err := p.checkQuestionSourceManifest(m); err != nil {
+			return nil, err
+		}
 		manifests[sp.Name] = m
 	}
 	return manifests, nil

@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"strconv"
+	"unicode/utf8"
 
 	"github.com/cyy081021/AEGIS/internal/agentruntime"
 	"github.com/cyy081021/AEGIS/internal/contextmanager"
@@ -61,6 +62,69 @@ func observationEvidence(r run, turn Round, delivered []contextmanager.ResearchC
 	return result, nil
 }
 
+// fixedMaterialEvidence maps only byte-bearing original material/artifact
+// citations from this invocation's verified fixed-source delivery. Converted
+// text and metadata have different byte coordinates (or no body), so neither
+// can ground a persisted exact-byte question reference.
+func fixedMaterialEvidence(r run, turn Round, delivered []contextmanager.ResearchCitation) ([]questionCitation, error) {
+	var result []questionCitation
+	for _, entry := range delivered {
+		s := entry.Source
+		if s.Kind != "material" && s.Kind != "artifact" {
+			continue
+		}
+		if s.SignedReference != nil || s.Representation != "original_excerpt" {
+			continue
+		}
+		if entry.Index < 1 || s.ID <= 0 || s.Version <= 0 || s.Range == nil ||
+			s.Range.Start < 0 || s.Range.End <= s.Range.Start || s.Range.End > s.ByteLength ||
+			int64(len(s.Content)) != s.Range.End-s.Range.Start || !utf8.ValidString(s.Content) ||
+			workflow.SHA256(s.Content) != s.ExcerptSHA256 {
+			return nil, platform.Reason(platform.ErrConflict, "ledger_fixed_source_identity_mismatch")
+		}
+		ref := question.EvidenceRef{
+			Kind: s.Kind, ID: s.ID, Version: s.Version,
+			SHA256: s.OriginalSHA256, ExcerptSHA256: s.ExcerptSHA256,
+			Offset: s.Range.Start, Length: s.Range.End - s.Range.Start,
+			ProjectID: r.project, RunID: r.id, SnapshotID: turn.Snapshot, InvocationID: turn.ID,
+		}
+		if err := ref.Validate(); err != nil {
+			return nil, err
+		}
+		result = append(result, questionCitation{entry.Index, ref})
+	}
+	return result, nil
+}
+
+// questionEvidenceForDecision keeps evidence widening local to an opted-in
+// specialist proposal. Checks and all historical/non-specialist paths remain
+// bound to observations produced by a real action.
+func questionEvidenceForDecision(r run, turn Round, delivered []contextmanager.ResearchCitation, profile string) ([]questionCitation, error) {
+	observations, err := observationEvidence(r, turn, delivered)
+	if err != nil {
+		return nil, err
+	}
+	if profile != agentruntime.QuestionProposal || r.plan.QuestionSourcesContract != FixedSourceQuestionsContract {
+		return observations, nil
+	}
+	materials, err := fixedMaterialEvidence(r, turn, delivered)
+	if err != nil {
+		return nil, err
+	}
+	seen := make(map[int]bool, len(observations)+len(materials))
+	for _, item := range observations {
+		seen[item.index] = true
+	}
+	for _, item := range materials {
+		if seen[item.index] {
+			return nil, platform.Reason(platform.ErrConflict, "ledger_duplicate_source_citation")
+		}
+		seen[item.index] = true
+		observations = append(observations, item)
+	}
+	return observations, nil
+}
+
 // The existing v1 wire contracts use strings. A decimal citation addresses
 // this one invocation. Old display labels must resolve in the same table.
 func resolveQuestionCitation(items []questionCitation, locator string) (*question.EvidenceRef, []question.EvidenceRef, error) {
@@ -68,7 +132,7 @@ func resolveQuestionCitation(items []questionCitation, locator string) (*questio
 	var matched *question.EvidenceRef
 	for _, item := range items {
 		refs = append(refs, item.ref)
-		if locator != strconv.Itoa(item.index) && locator != observationLabel(item.ref.ID) {
+		if locator != strconv.Itoa(item.index) && locator != evidenceLabel(item.ref) {
 			continue
 		}
 		if matched != nil {
@@ -84,6 +148,13 @@ func resolveQuestionCitation(items []questionCitation, locator string) (*questio
 }
 
 func observationLabel(id int64) string { return "obs:" + strconv.FormatInt(id, 10) }
+
+func evidenceLabel(ref question.EvidenceRef) string {
+	if ref.Kind == "observation" {
+		return observationLabel(ref.ID)
+	}
+	return ref.Kind + ":" + strconv.FormatInt(ref.ID, 10)
+}
 
 // Existing result consumers call this only when writing a question or a
 // check. Source validation, authorization and the ledger write share one tx.
@@ -108,7 +179,7 @@ func (s *Service) writeQuestionDecision(ctx context.Context, r *run, profile str
 	if err != nil {
 		return question.Question{}, err
 	}
-	current.questionSources, err = observationEvidence(current, turn, delivered)
+	current.questionSources, err = questionEvidenceForDecision(current, turn, delivered, profile)
 	if err != nil {
 		return question.Question{}, err
 	}

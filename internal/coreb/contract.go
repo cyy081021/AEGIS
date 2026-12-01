@@ -129,9 +129,14 @@ func v2ProfileAtVersion(snap agentconfig.Snapshot, key string, protocol agentrun
 		task = sourceGuide + "Return an export-field-check draft with schema_version 1, judgment, hypothesis, observations, conditions, unresolved, and recommendation. Observations use text and source_indices. For recommendation supply action, brief rationale and source_indices. Allowed actions are normal_input, missing_public_id_input, request_evidence and finish. Cite only the current source records immediately before the final user message. Distinguish a process exit from an observed property. Use pending before testing and scope observed_conformance or observed_nonconformance to actual observations. If a required record is absent, use insufficient, put the exact version, sample, environment or missing constraint in unresolved, and recommend request_evidence or finish. When there are no sources, observations and source_indices must be empty. Never invent a test result, action parameter, permission or formal acceptance."
 	}
 	if key == agentruntime.ResearchStep {
+		proposalGuide := "propose: {statement, raised_by, checks} - one sentence naming a property that could be false, the observations[].id that raised it, and the mechanical checks that could settle it. "
+		if requestedProfileVersion == 2 {
+			proposalGuide = "propose: {statement, raised_by, checks} - name a property that could be false and the checks that could settle it. When the run enables fixed-source-questions@1, raised_by may be the quoted decimal citation_index of an actually delivered ordinary material or artifact, before any tool is run. Otherwise cite an existing observations[].id. A material-grounded question remains unverified; it is not an execution observation. Never invent an obs identifier. "
+			profileVersion = 2
+		}
 		task = sourceGuide + "The result contract is research-step@1. Reply with exactly one json object and nothing else. " +
 			"Required fields: schema_version (1), kind, thought. kind is one of propose, check, act, finish, and each kind carries exactly one payload. " +
-			"propose: {statement, raised_by, checks} - one sentence naming a property that could be false, the observations[].id that raised it, and the mechanical checks that could settle it. " +
+			proposalGuide +
 			"check: {question_key, check, evidence, outcome, basis} - report one pending check of a question you raised; evidence must be an observations[].id, and a decisive outcome must state its premise in basis. " +
 			"act: {tool, arguments} - run one control from available_controls. Cite the controls you already ran and do not repeat them. " +
 			"finish: {summary} - say what the observations support and what remains unknown. " +
@@ -249,6 +254,8 @@ func (s Store) createManifest(ctx context.Context, p int64, q ManifestRequest) (
 			maxVersion = 2
 		case agentruntime.DocumentFeedback:
 			maxVersion = 2
+		case agentruntime.ResearchStep:
+			maxVersion = 2
 		}
 		if q.ContractVersion != 2 || q.PromptProfileVersion < 1 || q.PromptProfileVersion > maxVersion {
 			return Manifest{}, platform.Reason(platform.ErrInvalid, "unsupported_prompt_profile_version")
@@ -335,7 +342,7 @@ func (s Store) createManifest(ctx context.Context, p int64, q ManifestRequest) (
 		if m.Contracts == nil || m.Contracts.Protocol != protocol {
 			return Manifest{}, platform.Reason(platform.ErrConflict, "manifest_protocol_changed")
 		}
-		if agentruntime.IsFixedResearchResult(q.ResultProfile) || q.ResultProfile == agentruntime.DocumentFeedback {
+		if agentruntime.IsFixedResearchResult(q.ResultProfile) || q.ResultProfile == agentruntime.DocumentFeedback || q.ResultProfile == agentruntime.ResearchStep {
 			requested := max(1, q.PromptProfileVersion)
 			if m.Contracts.Profile.Version != requested {
 				return Manifest{}, platform.Reason(platform.ErrConflict, "manifest_prompt_profile_changed")

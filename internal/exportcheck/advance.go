@@ -167,6 +167,7 @@ func roundMessage(r run) (string, error) {
 		ExecutionsRemaining int                    `json:"executions_remaining"`
 		Skill               agentcap.SkillResource `json:"verified_integrity_skill"`
 		ResultProfile       string                 `json:"result_profile"`
+		QuestionSources     string                 `json:"question_sources_contract,omitempty"`
 		Controls            []ControlBrief         `json:"available_controls,omitempty"`
 		Observations        []ObservationRef       `json:"observations,omitempty"`
 		Questions           []QuestionBrief        `json:"questions,omitempty"`
@@ -177,7 +178,7 @@ func roundMessage(r run) (string, error) {
 	}{
 		r.GoalLabel, r.plan.GoalVersion, r.revision, r.plan.Tool, r.plan.Program.SHA256,
 		complete, callsRemaining, executionsRemaining, r.Skill,
-		r.plan.resultProfile(), r.visibleControls(), observationRefs(r), questionBriefs(r.ledger),
+		r.plan.resultProfile(), r.plan.QuestionSourcesContract, r.visibleControls(), observationRefs(r), questionBriefs(r.ledger),
 		r.visibleSpecialists(), r.assignmentBrief(), r.completedDelegationBriefs(),
 		r.findingBriefs(),
 	})
@@ -202,6 +203,14 @@ func roundMessage(r run) (string, error) {
 		}
 	}
 	if r.plan.resultProfile() == agentruntime.ResearchStep {
+		proposalGuide := "propose: {statement, raised_by, checks} - name a property that could be false, cite exactly one observations[].id, and list the mechanical checks that could settle it. "
+		actExample := `{"schema_version":1,"kind":"act","thought":"...","action":{"tool":"read_vpn_log","arguments":{}}}`
+		proposalExample := `{"schema_version":1,"kind":"propose","thought":"...","proposal":{"statement":"...","raised_by":"obs:1","checks":["reproduce"]}}`
+		if r.plan.QuestionSourcesContract == FixedSourceQuestionsContract {
+			proposalGuide = "propose: {statement, raised_by, checks} - name a property that could be false, use the quoted decimal citation_index of a currently delivered ordinary material/artifact or an existing observations[].id, and name the checks that could settle it. Initial material can motivate a question before execution; it cannot prove the experiment happened. A proposal is not a tool action. "
+			actExample = `{"schema_version":1,"kind":"act","thought":"...","action":{"tool":"...","arguments":{}}}`
+			proposalExample = `{"schema_version":1,"kind":"propose","thought":"...","proposal":{"statement":"...","raised_by":"1","checks":["reproduce"]}}`
+		}
 		delegationGuidance := findingGuidance(r)
 		if r.plan.DelegationContract == SpecialistDelegationContract {
 			delegationGuidance += "When an open question needs another specialty, choose act with tool delegate_<specialist name> and arguments {question_key: the open key}. Select by the declared specialty. An assignment uses a separate pinned Agent conversation. If assignment is present, work on that question using only available_controls, then finish with your evidence-backed result and citations. Delegation summaries are attributed interpretations; examine the underlying observations before deciding. "
@@ -218,7 +227,7 @@ func roundMessage(r run) (string, error) {
 		return delegationGuidance + "Decide the next step yourself and reply with one research-step object. " +
 			"kind is propose, check, act or finish, and each kind carries exactly one payload. " +
 			"act: {tool, arguments} - run one control from available_controls; observations lists what it produced. " +
-			"propose: {statement, raised_by, checks} - name a property that could be false, cite exactly one observations[].id, and list the mechanical checks that could settle it. " +
+			proposalGuide +
 			"checks is a list of these exact words, not prose: reproduce (the result repeats), attribute (the difference follows the declared variable), " +
 			"exclude (a competing explanation is ruled out), mechanism (the cause is located), replay (a third party can redo it). " +
 			"check: {question_key, check, evidence, outcome, basis} - report one pending check of questions[]; evidence must be an observations[].id and a decisive outcome needs a basis. " +
@@ -226,8 +235,8 @@ func roundMessage(r run) (string, error) {
 			"Reading material is an ordinary control: the corpus authorises it, you decide which to read. " +
 			"Do not repeat a completed control. An execution receipt is not a property judgment. " +
 			"The payload is nested inside its own field, never at the top level. Exact shapes: " +
-			`{"schema_version":1,"kind":"act","thought":"...","action":{"tool":"read_vpn_log","arguments":{}}}` + " ; " +
-			`{"schema_version":1,"kind":"propose","thought":"...","proposal":{"statement":"...","raised_by":"obs:1","checks":["reproduce"]}}` + " ; " +
+			actExample + " ; " +
+			proposalExample + " ; " +
 			`{"schema_version":1,"kind":"check","thought":"...","check":{"question_key":"q-1","check":"exclude","evidence":"obs:1","outcome":"supports","basis":"..."}}` + " ; " +
 			`{"schema_version":1,"kind":"finish","thought":"...","summary":"supported: ...; unknown: ..."}` + ". " +
 			"Use the exact schema fields. State and constraints: " + string(data), nil

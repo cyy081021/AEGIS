@@ -3,8 +3,10 @@ package exportcheck
 import (
 	"encoding/json"
 	"errors"
+	"strings"
 	"testing"
 
+	"github.com/cyy081021/AEGIS/internal/agentruntime"
 	"github.com/cyy081021/AEGIS/internal/contextmanager"
 	"github.com/cyy081021/AEGIS/internal/platform"
 	"github.com/cyy081021/AEGIS/internal/question"
@@ -153,5 +155,129 @@ func TestQuestionEvidenceUsesDeliveredObservationBytes(t *testing.T) {
 		if _, err := observationEvidence(r, turn, []contextmanager.ResearchCitation{{Index: 3, Source: changed}}); !errors.Is(err, platform.ErrConflict) {
 			t.Fatalf("accepted invalid receipt: %+v / %v", changed, err)
 		}
+	}
+}
+
+func originalFixedSource(kind string, id int64, index int, body string) contextmanager.ResearchCitation {
+	source := contextmanager.ResolvedFixedSource{
+		FixedSourceV2: contextmanager.FixedSourceV2{
+			Kind: kind, ID: id, Version: 2, Origin: "explicit", Role: "manual",
+			Representation: "original_excerpt", OriginalSHA256: workflow.SHA256("whole source"),
+			Range:         &contextmanager.ByteRange{Start: 4, End: 4 + int64(len(body))},
+			ExcerptSHA256: workflow.SHA256(body),
+		},
+		ByteLength: 100, Content: body,
+	}
+	return contextmanager.ResearchCitation{Index: index, Source: source}
+}
+
+func TestFixedMaterialQuestionSourcesAreOptInAndByteBound(t *testing.T) {
+	const excerpt = "reported value 17"
+	r := run{id: 9, project: 7}
+	r.plan.QuestionSourcesContract = FixedSourceQuestionsContract
+	turn := Round{ID: 51, Snapshot: 33}
+	delivered := []contextmanager.ResearchCitation{
+		originalFixedSource("material", 41, 2, excerpt),
+		originalFixedSource("artifact", 42, 4, excerpt),
+		originalFixedSource("material", 43, 5, excerpt),
+	}
+	delivered[2].Source.Representation = "metadata"
+	delivered = append(delivered, originalFixedSource("material", 44, 6, excerpt))
+	delivered[3].Source.Representation = "converted_text"
+	delivered = append(delivered, originalFixedSource("artifact", 45, 7, excerpt))
+	delivered[4].Source.SignedReference = &contextmanager.SignedReference{}
+
+	got, err := questionEvidenceForDecision(r, turn, delivered, agentruntime.QuestionProposal)
+	if err != nil || len(got) != 2 {
+		t.Fatalf("opted proposal should accept only two original byte sources: %+v, %v", got, err)
+	}
+	for i, want := range []struct {
+		kind string
+		id   int64
+		idx  int
+	}{{"material", 41, 2}, {"artifact", 42, 4}} {
+		ref := got[i].ref
+		if got[i].index != want.idx || ref.Kind != want.kind || ref.ID != want.id || ref.Version != 2 ||
+			ref.Offset != 4 || ref.Length != int64(len(excerpt)) || ref.ProjectID != r.project || ref.RunID != r.id ||
+			ref.SnapshotID != turn.Snapshot || ref.InvocationID != turn.ID ||
+			ref.SHA256 != workflow.SHA256("whole source") || ref.ExcerptSHA256 != workflow.SHA256(excerpt) {
+			t.Fatalf("wrong exact source binding: %+v", got[i])
+		}
+	}
+
+	legacy, err := questionEvidenceForDecision(run{id: 9, project: 7}, turn, delivered, agentruntime.QuestionProposal)
+	if err != nil || len(legacy) != 0 {
+		t.Fatalf("unopted proposal path gained material sources: %+v, %v", legacy, err)
+	}
+	checked, err := questionEvidenceForDecision(r, turn, delivered, agentruntime.QuestionCheck)
+	if err != nil || len(checked) != 0 {
+		t.Fatalf("check path gained material sources: %+v, %v", checked, err)
+	}
+}
+
+func TestFixedMaterialQuestionSourceRejectsMalformedOriginalExcerpt(t *testing.T) {
+	r := run{id: 9, project: 7}
+	turn := Round{ID: 51, Snapshot: 33}
+	for name, mutate := range map[string]func(*contextmanager.ResolvedFixedSource){
+		"missing range":         func(s *contextmanager.ResolvedFixedSource) { s.Range = nil },
+		"reversed range":        func(s *contextmanager.ResolvedFixedSource) { s.Range = &contextmanager.ByteRange{Start: 8, End: 4} },
+		"range past source":     func(s *contextmanager.ResolvedFixedSource) { s.Range = &contextmanager.ByteRange{Start: 4, End: 101} },
+		"wrong range length":    func(s *contextmanager.ResolvedFixedSource) { s.Range = &contextmanager.ByteRange{Start: 4, End: 5} },
+		"wrong excerpt digest":  func(s *contextmanager.ResolvedFixedSource) { s.ExcerptSHA256 = strings.Repeat("b", 64) },
+		"wrong original digest": func(s *contextmanager.ResolvedFixedSource) { s.OriginalSHA256 = "bad" },
+	} {
+		t.Run(name, func(t *testing.T) {
+			entry := originalFixedSource("material", 41, 2, "reported value 17")
+			mutate(&entry.Source)
+			if _, err := fixedMaterialEvidence(r, turn, []contextmanager.ResearchCitation{entry}); !errors.Is(err, platform.ErrConflict) && !errors.Is(err, platform.ErrInvalid) {
+				t.Fatalf("malformed source was not rejected: %v", err)
+			}
+		})
+	}
+}
+
+func TestQuestionCitationLabelsDoNotAliasMaterialIDsAsObservations(t *testing.T) {
+	material := questionCitation{2, question.EvidenceRef{Kind: "material", ID: 41}}
+	observation := questionCitation{3, question.EvidenceRef{Kind: "observation", ID: 41}}
+	ref, _, err := resolveQuestionCitation([]questionCitation{material, observation}, "obs:41")
+	if err != nil || ref.Kind != "observation" {
+		t.Fatalf("observation locator aliased a material ID: %+v, %v", ref, err)
+	}
+	ref, _, err = resolveQuestionCitation([]questionCitation{material, observation}, "material:41")
+	if err != nil || ref.Kind != "material" {
+		t.Fatalf("typed material locator did not resolve: %+v, %v", ref, err)
+	}
+	if _, _, err = resolveQuestionCitation([]questionCitation{{2, question.EvidenceRef{Kind: "material", ID: 41}}}, "obs:41"); err == nil {
+		t.Fatal("obs locator was accepted for a material with the same numeric ID")
+	}
+}
+
+func TestMaterialBasedQuestionAdmissionPersistsExactDeliveredReference(t *testing.T) {
+	r := run{id: 9, project: 7}
+	r.plan.QuestionSourcesContract = FixedSourceQuestionsContract
+	turn := Round{ID: 51, Snapshot: 33}
+	items, err := questionEvidenceForDecision(r, turn,
+		[]contextmanager.ResearchCitation{originalFixedSource("material", 41, 2, "reported value 17")},
+		agentruntime.QuestionProposal)
+	if err != nil || len(items) != 1 {
+		t.Fatalf("material proposal source unavailable: %+v, %v", items, err)
+	}
+	r.questionSources = items
+	proposal := proposalStep(t, "2")
+	admitted, ledger, err := admitQuestion(r, proposal)
+	if err != nil {
+		t.Fatalf("material-grounded question rejected: %v", err)
+	}
+	if admitted.RaisedBy != "material:41" || admitted.RaisedRef == nil || admitted.RaisedRef.Kind != "material" ||
+		admitted.RaisedRef.InvocationID != turn.ID || admitted.RaisedRef.SnapshotID != turn.Snapshot {
+		t.Fatalf("material source provenance was not retained: %+v", admitted)
+	}
+	restored, err := question.Restore(ledger.All(), ledger.Events())
+	if err != nil {
+		t.Fatalf("material question did not restore: %v", err)
+	}
+	stored, ok := restored.Get(admitted.Key)
+	if !ok || stored.RaisedRef == nil || *stored.RaisedRef != *admitted.RaisedRef {
+		t.Fatalf("restored question lost original source binding: %+v", stored)
 	}
 }
