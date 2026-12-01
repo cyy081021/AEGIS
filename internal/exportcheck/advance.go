@@ -72,6 +72,13 @@ func (s *Service) fence(ctx context.Context, r run) error {
 		return err
 	}
 	defer tx.Rollback()
+	if err := s.fenceTx(ctx, tx, r); err != nil {
+		return err
+	}
+	return tx.Commit()
+}
+
+func (s *Service) fenceTx(ctx context.Context, tx *sql.Tx, r run) error {
 	if err := s.checkFixtureFences(ctx, tx, r); err != nil {
 		return err
 	}
@@ -104,7 +111,7 @@ func (s *Service) fence(ctx context.Context, r run) error {
 	if _, err = checkedGoal(ctx, tx, r.project, r.plan); err != nil {
 		return err
 	}
-	return tx.Commit()
+	return nil
 }
 
 func (s *Service) advance(ctx context.Context, r *run) error {
@@ -214,6 +221,13 @@ func roundMessage(r run) (string, error) {
 		}
 	}
 	if r.plan.resultProfile() == agentruntime.ResearchStep {
+		repeatGuide := "Do not repeat a completed control. "
+		for _, tool := range r.plan.Tools {
+			if tool.ResponseInput != nil {
+				repeatGuide = "A completed response_input control may test a different observed resource ID; do not repeat an identical derived request. Other completed controls cannot be repeated. "
+				break
+			}
+		}
 		proposalGuide := "propose: {statement, raised_by, checks} - name a property that could be false, cite exactly one observations[].id, and list the mechanical checks that could settle it. "
 		actExample := `{"schema_version":1,"kind":"act","thought":"...","action":{"tool":"read_vpn_log","arguments":{}}}`
 		proposalExample := `{"schema_version":1,"kind":"propose","thought":"...","proposal":{"statement":"...","raised_by":"obs:1","checks":["reproduce"]}}`
@@ -222,7 +236,7 @@ func roundMessage(r run) (string, error) {
 			actExample = `{"schema_version":1,"kind":"act","thought":"...","action":{"tool":"...","arguments":{}}}`
 			proposalExample = `{"schema_version":1,"kind":"propose","thought":"...","proposal":{"statement":"...","raised_by":"1","checks":["reproduce"]}}`
 		}
-		delegationGuidance := findingGuidance(r) + researchRevisionGuidance(r) + controlInputsGuidance(r) + questionStateGuidance(r)
+		delegationGuidance := findingGuidance(r) + researchRevisionGuidance(r) + controlInputsGuidance(r) + questionStateGuidance(r) + responseInputGuidance(r)
 		if r.plan.DelegationContract == SpecialistDelegationContract {
 			delegationGuidance += "When an open question needs another specialty, choose act with tool delegate_<specialist name> and arguments {question_key: the open key}. Select by the declared specialty. An assignment uses a separate pinned Agent conversation. If assignment is present, work on that question using only available_controls, then finish with your evidence-backed result and citations. Delegation summaries are attributed interpretations; examine the underlying observations before deciding. "
 			if r.ConversationID != 0 {
@@ -244,7 +258,7 @@ func roundMessage(r run) (string, error) {
 			"check: {question_key, check, evidence, outcome, basis} - report one pending check of questions[]; evidence must be an observations[].id and a decisive outcome needs a basis. " +
 			"finish: {summary} - say what the observations support and what remains unknown. " +
 			"Reading material is an ordinary control: the corpus authorises it, you decide which to read. " +
-			"Do not repeat a completed control. An execution receipt is not a property judgment. " +
+			repeatGuide + "An execution receipt is not a property judgment. " +
 			"The payload is nested inside its own field, never at the top level. Exact shapes: " +
 			actExample + " ; " +
 			proposalExample + " ; " +
@@ -459,6 +473,10 @@ func (s *Service) readDecision(ctx context.Context, r *run) error {
 // admitControl is shared by every profile that selects a declared control: the
 // run's budget, duplicate and registration rules must not vary by contract.
 func (s *Service) admitControl(ctx context.Context, r *run, name, rationale, hypothesis string, references []int, conditions []string) error {
+	return s.admitControlArguments(ctx, r, name, rationale, hypothesis, references, conditions, nil)
+}
+
+func (s *Service) admitControlArguments(ctx context.Context, r *run, name, rationale, hypothesis string, references []int, conditions []string, arguments map[string]json.RawMessage) error {
 	if !r.controlAllowed(name) {
 		if r.activeDelegation() == nil && r.plan.CoordinatorControls != nil {
 			return s.transition(ctx, r, "blocked", "coordinator_control_not_permitted")
@@ -490,14 +508,14 @@ func (s *Service) admitControl(ctx context.Context, r *run, name, rationale, hyp
 		return s.transition(ctx, r, "blocked", "unregistered_action")
 	}
 	for _, action := range r.Actions {
-		if action.Control == name {
+		if action.Control == name && r.plan.responseInput(name) == nil {
 			return s.transition(ctx, r, "blocked", "duplicate_control")
 		}
 	}
 	if len(r.Actions) >= r.plan.MaxExecutions || len(r.Invocations) >= r.plan.MaxCalls {
 		return s.transition(ctx, r, "budget_exhausted", "execution_or_followup_budget")
 	}
-	r.Actions = append(r.Actions, Action{
+	action := Action{
 		Delegation: assignmentNumber,
 		Ordinal:    len(r.Actions) + 1, InvocationID: r.Invocations[len(r.Invocations)-1].ID, Revision: r.revision,
 		Capability: selected.capability, Version: selected.version, Operation: selected.operation,
@@ -506,7 +524,11 @@ func (s *Service) admitControl(ctx context.Context, r *run, name, rationale, hyp
 		Inputs:     selected.inputs, State: "admitted",
 		Environment:  &ActionEnvironment{"linux/amd64", r.fixtureFence(selected.capability).Deployment, toolTimeout.Milliseconds()},
 		ExecutionKey: r.key("execution", len(r.Actions)+1), RetryPolicy: "new_run_only_no_unknown_replay", Admission: "accepted",
-	})
+	}
+	if r.plan.responseInput(name) != nil {
+		return s.admitResponseInput(ctx, r, action, arguments)
+	}
+	r.Actions = append(r.Actions, action)
 	return s.transition(ctx, r, "pending_work", "")
 }
 
@@ -679,8 +701,8 @@ func (s *Service) observe(ctx context.Context, r *run) error {
 			continue
 		}
 		pins = append(pins,
-			sourcePin("execution_output", o.ArtifactID, o.ArtifactVersion, action.Control+"-stdout", o.ByteLength, o.SHA256),
-			sourcePin("observation", o.ObservationID, 1, action.Control+"-observation", int64(len(o.Label)), workflow.SHA256(o.Label)),
+			sourcePin("execution_output", o.ArtifactID, o.ArtifactVersion, action.contextRole("stdout"), o.ByteLength, o.SHA256),
+			sourcePin("observation", o.ObservationID, 1, action.contextRole("observation"), int64(len(o.Label)), workflow.SHA256(o.Label)),
 		)
 	}
 	for _, record := range seed.TypedSources {

@@ -136,9 +136,13 @@ func researchView(ctx context.Context, tx *sql.Tx, r run, fixed contextmanager.F
 		// of a fixed tool that may not exist.
 		out.Capabilities = nil
 		for i, control := range r.plan.controls() {
+			inputNote := "its inputs are already bound."
+			if r.plan.responseInput(control.name) != nil {
+				inputNote = "a fixed target template accepts a resource ID from a delivered HTTP observation via http-response-input@1."
+			}
 			out.Capabilities = append(out.Capabilities, note(
 				contextmanager.ResearchRecordRef{Kind: "fixed_capability", ID: fmt.Sprintf("control-%d", i+1), Revision: 1},
-				fmt.Sprintf("Control %q runs the registered %q capability; its inputs are already bound.", control.name, control.capability)))
+				fmt.Sprintf("Control %q runs the registered %q capability; %s", control.name, control.capability, inputNote)))
 		}
 		out.Stop = append(out.Stop, note(anchor,
 			"Stop when the evidence settles the question or the budget ends. A receipt is not a property judgment."))
@@ -252,23 +256,23 @@ func actionEvidence(ctx context.Context, tx *sql.Tx, r run, action Action, fixed
 		Action:       contextmanager.ResearchRecordRef{Kind: "accepted_action", ID: fmt.Sprintf("%d/%d", r.id, action.Ordinal), Revision: action.Revision},
 		AdmittedFrom: &invocation, WorkflowRun: &workflow,
 		ExecutionID: action.ExecutionID, State: "succeeded", Purpose: action.Control + ": " + action.Operation,
-		Observation: &observation, ObservationRole: action.Control + "-observation",
+		Observation: &observation, ObservationRole: action.contextRole("observation"),
 	}
 	policy := make([]contextmanager.ExperimentDelivery, 0, len(action.Inputs)+3)
 	for i, input := range action.Inputs {
 		rule := contextmanager.ExperimentDelivery{ExperimentSlot: contextmanager.ExperimentSlot{Direction: "input", Role: input.Role, Ordinal: i}, ContentNeed: "reference", AdmittedInput: &input}
 		if input.Role == "test-input" || input.Role == "fixture-input" {
-			rule.ContentNeed, rule.SourceRole = "full_text", action.Control+"-input"
+			rule.ContentNeed, rule.SourceRole = "full_text", action.contextRole("input")
 		}
 		policy = append(policy, rule)
 	}
 	policy = append(policy,
-		contextmanager.ExperimentDelivery{ExperimentSlot: contextmanager.ExperimentSlot{Direction: "output", Role: "stdout"}, ContentNeed: "full_text", SourceRole: action.Control + "-stdout"},
+		contextmanager.ExperimentDelivery{ExperimentSlot: contextmanager.ExperimentSlot{Direction: "output", Role: "stdout"}, ContentNeed: "full_text", SourceRole: action.contextRole("stdout")},
 		contextmanager.ExperimentDelivery{ExperimentSlot: contextmanager.ExperimentSlot{Direction: "output", Role: "stderr"}, ContentNeed: "full_text"},
 		contextmanager.ExperimentDelivery{ExperimentSlot: contextmanager.ExperimentSlot{Direction: "output", Role: "parsed"}, ContentNeed: "reference"},
 	)
 	if r.plan.ContextStderr {
-		policy[len(policy)-2].SourceRole = action.Control + "-stderr"
+		policy[len(policy)-2].SourceRole = action.contextRole("stderr")
 	}
 	return contextmanager.ReadExperimentContext(ctx, tx, r.project, blobs, fixed, delivery, policy)
 }
@@ -310,7 +314,7 @@ func observedInputPin(ctx context.Context, tx *sql.Tx, project int64, action Act
 			if length < 1 || length > contextmanager.MaxItemBytes {
 				return nil, platform.Reason(platform.ErrInvalid, "export_input_exceeds_context_bound")
 			}
-			pin := sourcePin("artifact", artifactID, version, action.Control+"-input", length, digest)
+			pin := sourcePin("artifact", artifactID, version, action.contextRole("input"), length, digest)
 			return &pin, nil
 		}
 	}

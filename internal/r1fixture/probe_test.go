@@ -1,8 +1,10 @@
 package r1fixture
 
 import (
+	"bytes"
 	"context"
 	"crypto/sha256"
+	"encoding/base64"
 	"encoding/hex"
 	"encoding/json"
 	"net/http"
@@ -93,6 +95,16 @@ func TestDeclaredProbeRunsWithoutDispatcherChanges(t *testing.T) {
 	if err := json.Unmarshal(result.Observation, &observed); err != nil {
 		t.Fatalf("observation is not JSON: %v", err)
 	}
+	var legacyFields map[string]json.RawMessage
+	if err := json.Unmarshal(result.Observation, &legacyFields); err != nil {
+		t.Fatalf("observation fields are not JSON: %v", err)
+	}
+	if _, ok := legacyFields["response_body_contract"]; ok {
+		t.Fatal("legacy probe output unexpectedly advertises the opt-in contract")
+	}
+	if _, ok := legacyFields["response_body_base64"]; ok {
+		t.Fatal("legacy probe output unexpectedly includes response bytes")
+	}
 	if observed.Status != http.StatusOK || observed.BodyBytes != len(`{"ok":true}`) {
 		t.Fatalf("unexpected observation: %+v", observed)
 	}
@@ -164,6 +176,146 @@ func TestDeclaredProbeRefusesEmptyScope(t *testing.T) {
 	}
 	if result.ExitCode == 0 {
 		t.Fatalf("an undeclared scope must fail closed")
+	}
+}
+
+func runProbeInput(t *testing.T, binary string, program []byte, registry Registry, digest string, input map[string]any) Result {
+	t.Helper()
+	target, err := json.Marshal(input)
+	if err != nil {
+		t.Fatalf("marshal target: %v", err)
+	}
+	result, err := Run(context.Background(), binary, digest, probeTool, []Input{
+		{ArtifactID: "program", Version: "1", SHA256: digest, Data: program, Role: "program"},
+		{ArtifactID: "target", Version: "1", SHA256: sha256Hex(target), Data: target, Role: "target"},
+	}, registry)
+	if err != nil {
+		t.Fatalf("probe rejected: %v", err)
+	}
+	return result
+}
+
+func TestHTTPResponseBodyContract(t *testing.T) {
+	if runtime.GOOS != "linux" {
+		t.Skip("fixture execution requires Linux fd pinning")
+	}
+	dir := t.TempDir()
+	binary, program := buildProbe(t, dir)
+	registry, digest := probeRegistry(binary)
+	large := bytes.Repeat([]byte("x"), 5000)
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/exact":
+			_, _ = w.Write([]byte(`{"value":"worker-visible"}`))
+		case "/empty":
+			w.WriteHeader(http.StatusNoContent)
+		case "/large":
+			_, _ = w.Write(large)
+		case "/error":
+			w.WriteHeader(http.StatusForbidden)
+			_, _ = w.Write([]byte("denied"))
+		case "/short":
+			conn, _, err := w.(http.Hijacker).Hijack()
+			if err != nil {
+				t.Errorf("hijack: %v", err)
+				return
+			}
+			_, _ = conn.Write([]byte("HTTP/1.1 200 OK\r\nContent-Length: 12\r\nConnection: close\r\n\r\nshort"))
+			_ = conn.Close()
+		}
+	}))
+	defer server.Close()
+	allow := []string{strings.TrimPrefix(server.URL, "http://")}
+	decode := func(path string) map[string]json.RawMessage {
+		t.Helper()
+		result := runProbeInput(t, binary, program, registry, digest, map[string]any{
+			"url": server.URL + path, "method": "GET", "timeout_ms": 2000, "allow": allow, "response_body_contract": "http-response-body@1",
+		})
+		if result.ExitCode != 0 || len(result.Observation) == 0 {
+			t.Fatalf("probe did not return observation: exit=%d stderr=%s", result.ExitCode, result.Stderr)
+		}
+		if len(result.Observation) >= 32768 {
+			t.Fatalf("observation exceeds model message budget: %d", len(result.Observation))
+		}
+		var fields map[string]json.RawMessage
+		if err := json.Unmarshal(result.Observation, &fields); err != nil {
+			t.Fatalf("decode observation: %v", err)
+		}
+		return fields
+	}
+	var exact string
+	fields := decode("/exact")
+	if err := json.Unmarshal(fields["response_body_utf8"], &exact); err != nil || exact != `{"value":"worker-visible"}` {
+		t.Fatalf("UTF-8 body missing: %q, %v", exact, err)
+	}
+	var encoded string
+	_ = json.Unmarshal(fields["response_body_base64"], &encoded)
+	raw, err := base64.StdEncoding.DecodeString(encoded)
+	if err != nil || string(raw) != exact {
+		t.Fatalf("base64 body mismatch: %v", err)
+	}
+	var digestValue string
+	_ = json.Unmarshal(fields["body_sha256"], &digestValue)
+	if digestValue != sha256Hex(raw) {
+		t.Fatalf("captured body digest mismatch: %s", digestValue)
+	}
+	var complete, truncated bool
+	_ = json.Unmarshal(fields["body_complete"], &complete)
+	_ = json.Unmarshal(fields["body_truncated"], &truncated)
+	if !complete || truncated {
+		t.Fatalf("exact body flags: complete=%t truncated=%t", complete, truncated)
+	}
+	fields = decode("/empty")
+	var empty string
+	if err := json.Unmarshal(fields["response_body_utf8"], &empty); err != nil || empty != "" {
+		t.Fatalf("empty UTF-8 body not represented: %q %v", empty, err)
+	}
+	_ = json.Unmarshal(fields["body_complete"], &complete)
+	if !complete {
+		t.Fatal("empty response was not marked complete")
+	}
+	fields = decode("/error")
+	_ = json.Unmarshal(fields["body_truncated"], &truncated)
+	_ = json.Unmarshal(fields["body_complete"], &complete)
+	var status int
+	_ = json.Unmarshal(fields["status"], &status)
+	if truncated || !complete || status != http.StatusForbidden {
+		t.Fatalf("error response byte completeness/status wrong: truncated=%t complete=%t status=%d", truncated, complete, status)
+	}
+	fields = decode("/large")
+	_ = json.Unmarshal(fields["response_body_base64"], &encoded)
+	raw, err = base64.StdEncoding.DecodeString(encoded)
+	_ = json.Unmarshal(fields["body_truncated"], &truncated)
+	_ = json.Unmarshal(fields["body_complete"], &complete)
+	if err != nil || len(raw) != 1024 || !truncated || complete {
+		t.Fatalf("truncated body flags/size: bytes=%d truncated=%t complete=%t err=%v", len(raw), truncated, complete, err)
+	}
+	fields = decode("/short")
+	_ = json.Unmarshal(fields["body_truncated"], &truncated)
+	_ = json.Unmarshal(fields["body_complete"], &complete)
+	if truncated || complete {
+		t.Fatalf("incomplete read misreported: truncated=%t complete=%t", truncated, complete)
+	}
+	if _, ok := fields["error"]; !ok {
+		t.Fatal("incomplete body read did not retain error")
+	}
+}
+
+func TestHTTPResponseBodyUnknownContractMakesNoRequest(t *testing.T) {
+	if runtime.GOOS != "linux" {
+		t.Skip("fixture execution requires Linux fd pinning")
+	}
+	dir := t.TempDir()
+	binary, program := buildProbe(t, dir)
+	registry, digest := probeRegistry(binary)
+	var calls atomic.Int64
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { calls.Add(1); w.WriteHeader(http.StatusOK) }))
+	defer server.Close()
+	result := runProbeInput(t, binary, program, registry, digest, map[string]any{
+		"url": server.URL, "allow": []string{strings.TrimPrefix(server.URL, "http://")}, "response_body_contract": "future-contract",
+	})
+	if result.ExitCode == 0 || calls.Load() != 0 {
+		t.Fatalf("unknown contract was not rejected before request: exit=%d calls=%d", result.ExitCode, calls.Load())
 	}
 }
 

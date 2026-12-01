@@ -1,0 +1,70 @@
+{
+  "error": "positive run ended blocked: invocation_input_rejected",
+  "error_type": "AssertionError",
+  "provider_frames": [
+    {
+      "mode": "positive",
+      "sha256": "6c140c5cda235cc7635664ad32b2977daf6da7bcc2ca16b457378ff617e6844f"
+    },
+    {
+      "mode": "positive",
+      "sha256": "69d2252c04e7c16575a56e26f1176d04c725f72ad5369d6f9f35525ef9effbbf"
+    },
+    {
+      "mode": "positive",
+      "sha256": "500ff47ad8731533a3ab1eae61be2661f056b16a3bfd31776ef639a5bbf5c371"
+    }
+  ],
+  "target_http_requests": [
+    {
+      "identity": "",
+      "method": "GET",
+      "path": "/catalog"
+    },
+    {
+      "identity": "alice",
+      "method": "GET",
+      "path": "/resource/f0d7e6d978c472"
+    },
+    {
+      "identity": "bob",
+      "method": "GET",
+      "path": "/resource/f0d7e6d978c472"
+    },
+    {
+      "identity": "alice",
+      "method": "GET",
+      "path": "/resource/4a0876d7a4ce27"
+    },
+    {
+      "identity": "bob",
+      "method": "GET",
+      "path": "/resource/4a0876d7a4ce27"
+    }
+  ],
+  "trace": [
+    {
+      "case": "positive",
+      "request_sha256": "0dec81faaef3512eff9261bda0aacea1493cbd09c9ec0c8a75ba95b00cf97016",
+      "step": "catalog"
+    },
+    {
+      "case": "positive",
+      "pointer": "/items/1/id",
+      "response_body_complete": true,
+      "response_body_truncated": false,
+      "selected_source": "obs:2",
+      "stdout_sha256": "0fb6454efb568ca6828385ff60ee1449732d15ca945d41ddcc818478f2d9bd29"
+    },
+    {
+      "case": "positive",
+      "request_sha256": "62f9ad391adb66f466735e2732ba5a10d0803fab0814d477bcb42eab40009a5c",
+      "step": "derive-and-compare"
+    },
+    {
+      "case": "positive",
+      "request_sha256": "0565350f6063406b6114d72534cff6d5aa6944e401d3354e4af4cc4693237e34",
+      "step": "derive-and-compare"
+    }
+  ]
+}

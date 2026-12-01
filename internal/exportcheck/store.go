@@ -74,10 +74,11 @@ type Service struct {
 // what the model sees; the tool is the registered local capability that runs.
 // A run that declares its own tools no longer needs a profile branch in code.
 type ToolPlan struct {
-	Control string                     `json:"control"`
-	Tool    string                     `json:"tool"`
-	Version string                     `json:"version,omitempty"`
-	Inputs  []workflow.ArtifactBinding `json:"inputs"`
+	ResponseInput *HTTPResponseInput         `json:"response_input,omitempty"`
+	Control       string                     `json:"control"`
+	Tool          string                     `json:"tool"`
+	Version       string                     `json:"version,omitempty"`
+	Inputs        []workflow.ArtifactBinding `json:"inputs"`
 }
 
 // BudgetLimits is the ceiling a run declares for itself. It never raises the
@@ -208,6 +209,7 @@ func (p Plan) validateBudget() error {
 }
 
 type Action struct {
+	ResponseInput *HTTPInputProvenance           `json:"response_input,omitempty"`
 	Delegation    int                            `json:"delegation,omitempty"`
 	Ordinal       int                            `json:"ordinal"`
 	InvocationID  int64                          `json:"invocation_id"`
@@ -374,6 +376,9 @@ func validatePlan(p Plan) error {
 	if err := p.validateResearchState(); err != nil {
 		return err
 	}
+	if err := p.validateResponseInputs(); err != nil {
+		return err
+	}
 	return p.validateControls()
 }
 
@@ -463,6 +468,9 @@ func (s *Service) Start(ctx context.Context, project int64, p Plan) (View, error
 		return View{}, err
 	}
 	if err = validateBindings(ctx, tx, project, p); err != nil {
+		return View{}, err
+	}
+	if err = s.validateHTTPTemplates(ctx, tx, project, p); err != nil {
 		return View{}, err
 	}
 	snapshot, err := s.loadInitial(ctx, tx, project, p)

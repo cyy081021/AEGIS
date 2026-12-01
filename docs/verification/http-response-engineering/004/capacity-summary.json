@@ -1,0 +1,47 @@
+{
+  "status": "FAIL",
+  "source_head": "95439724c5fb6e4941d444b5d2d8ab877783c2a0",
+  "provider": "openai deterministic fixture payloads",
+  "real_model_calls": 0,
+  "actual_provider_frames": 3,
+  "actual_loopback_http_requests": 5,
+  "rounds": [
+    {
+      "round": 1,
+      "source_file": "work/http-response-engineering-004/cases/positive/invocation-1.json",
+      "source_sha256": "775196448129ddff40b75b3d3614f3d479b153f4664ee2f2caa858f5e4e13141",
+      "state": "succeeded",
+      "input_bytes": 13220,
+      "max_input_bytes": 32768,
+      "capacity_status": "verified"
+    },
+    {
+      "round": 2,
+      "source_file": "work/http-response-engineering-004/cases/positive/invocation-2.json",
+      "source_sha256": "31b5c1909e1980276563e4c762f1429aefcd37077a20aab89e1ce8825cf62483",
+      "state": "succeeded",
+      "input_bytes": 21450,
+      "max_input_bytes": 32768,
+      "capacity_status": "verified"
+    },
+    {
+      "round": 3,
+      "source_file": "work/http-response-engineering-004/cases/positive/invocation-3.json",
+      "source_sha256": "5ccd5ad41004edb14043eca3318e639409241e2430b35ea08d4bbd6fbb7d428c",
+      "state": "succeeded",
+      "input_bytes": 30568,
+      "max_input_bytes": 32768,
+      "capacity_status": "verified"
+    },
+    {
+      "round": 4,
+      "source_file": "work/http-response-engineering-004/cases/positive/invocation-4.json",
+      "source_sha256": "7fdc21eae1762bd691b325600606aa82f622eeaa5608104442241f151d2f58a2",
+      "state": "input_rejected",
+      "input_bytes": 40023,
+      "max_input_bytes": 32768,
+      "capacity_status": "budget_exceeded"
+    }
+  ],
+  "interpretation": "Rounds 1-3 had provider responses. Round 4 was rejected before provider dispatch: 40023 effective-message bytes exceeded the pinned 32768-byte limit. Preserve as failed attempt; later 005 does not overwrite it."
+}

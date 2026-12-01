@@ -362,6 +362,12 @@ func (s *Service) applyResearchStep(ctx context.Context, r *run, proposal *Round
 			}
 			return s.transition(ctx, r, "pending_model", "")
 		}
+		if r.plan.responseInput(step.Action.Tool) != nil {
+			if err := s.admitControlArguments(ctx, r, step.Action.Tool, step.Thought, "", step.Citations, nil, step.Action.Arguments); err != nil {
+				return s.admissionError(ctx, r, err, "response_input_admission")
+			}
+			return nil
+		}
 		if len(step.Action.Arguments) != 0 {
 			return s.transition(ctx, r, "blocked", "control_arguments_unsupported")
 		}

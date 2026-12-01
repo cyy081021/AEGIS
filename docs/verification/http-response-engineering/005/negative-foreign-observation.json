@@ -1,0 +1,23 @@
+{
+  "case": "foreign-observation",
+  "derived_artifact_count_before_after": [
+    2,
+    2
+  ],
+  "execution_count_before_after": [
+    5,
+    6
+  ],
+  "fixture_source_observation": "obs:2",
+  "padding": 0,
+  "pointer_mode": "select",
+  "reason": "response_input_admission",
+  "state": "blocked",
+  "target_requests": [
+    {
+      "identity": "",
+      "method": "GET",
+      "path": "/catalog"
+    }
+  ]
+}

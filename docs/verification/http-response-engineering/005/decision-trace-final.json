@@ -1,0 +1,84 @@
+[
+  {
+    "case": "positive",
+    "request_sha256": "a9f3ce554e47b974fd5fa79d9050c9812e8f0bff3af1b96f8dfcac9b1c1427b0",
+    "step": "catalog"
+  },
+  {
+    "case": "positive",
+    "pointer": "/items/1/id",
+    "response_body_complete": true,
+    "response_body_truncated": false,
+    "selected_source": "obs:2",
+    "stdout_sha256": "63e503f9c064d0b73ed9e7f6e1389ed7b29eef168801babe9cac6737351d69fb"
+  },
+  {
+    "case": "positive",
+    "request_sha256": "3d5d795b6d71f20cb87659da6edd6f802f82acd22d767c2a2f2c188e4bf3900f",
+    "step": "derive-and-compare"
+  },
+  {
+    "case": "positive",
+    "request_sha256": "dd0aff56e19237d4490a1508ddc4a138cefea5f7975b7c280257128bb9298096",
+    "step": "derive-and-compare"
+  },
+  {
+    "case": "positive",
+    "request_sha256": "d3559af4811f06e312c55144921d7b0e703a43ced20f78a401973176762838dc",
+    "step": "finish"
+  },
+  {
+    "case": "incomplete-response",
+    "request_sha256": "abc940aa27050b1c8d1b1d89524d777d7377cd76989a82ddafdc32694385d0cf",
+    "step": "catalog"
+  },
+  {
+    "case": "incomplete-response",
+    "pointer": "/items/0/id",
+    "response_body_complete": false,
+    "response_body_truncated": true,
+    "selected_source": "obs:5",
+    "stdout_sha256": "9d838e4c0646c0b2042e3a8dbf14da706821571de0b0cadab28812b48431c132"
+  },
+  {
+    "case": "incomplete-response",
+    "request_sha256": "6872389a58544b39e7f15d0693998b6d748ffc607a383fb4a412cc89f53b5d46",
+    "step": "derive-and-compare"
+  },
+  {
+    "case": "missing-pointer",
+    "request_sha256": "7b6e6824247c48d8f9d788e21bfbeaa0b86128c72b35fdc84394b15a731aae9e",
+    "step": "catalog"
+  },
+  {
+    "case": "missing-pointer",
+    "pointer": "/items/999999/id",
+    "response_body_complete": true,
+    "response_body_truncated": false,
+    "selected_source": "obs:6",
+    "stdout_sha256": "ff0c63e1cd6ed41517ed3982d01835d4ad8ee34d21be546ec3196024cb75f5cf"
+  },
+  {
+    "case": "missing-pointer",
+    "request_sha256": "f8fa2f4cc99de12e9ed0cd2b3bb5f7033e71f9637f0ba9b70cbe6d330faad5ee",
+    "step": "derive-and-compare"
+  },
+  {
+    "case": "foreign-observation",
+    "request_sha256": "adf0750d1b8b38fc6e3b17f1105acbc544d0cd9b385935eab8e4b9eb7e0e3410",
+    "step": "catalog"
+  },
+  {
+    "case": "foreign-observation",
+    "pointer": "/items/1/id",
+    "response_body_complete": true,
+    "response_body_truncated": false,
+    "selected_source": "obs:2",
+    "stdout_sha256": "acb6575e8f4fc84b3553ec771823c45aa3d54b037e83497bc8aec8bafce965d5"
+  },
+  {
+    "case": "foreign-observation",
+    "request_sha256": "aa39e80229d7173523603abe5596ab001d41cfc8313d67d6a1da89bbfefd8452",
+    "step": "derive-and-compare"
+  }
+]

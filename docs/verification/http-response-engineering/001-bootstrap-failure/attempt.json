@@ -1,0 +1,17 @@
+{
+  "command": "python integration/http_response_research.py --out work/http-response-engineering-001",
+  "stage": "module import before exercise",
+  "services_started": false,
+  "provider_fixture_started": false,
+  "target_http_requests": 0,
+  "error_type": "ModuleNotFoundError",
+  "error": "No module named 'jsonschema'",
+  "raw_trace": [
+    "http_response_research.py imports core_c1_joint",
+    "core_c1_joint imports migration_core_c1",
+    "migration_core_c1 imports core_r1_faults",
+    "core_r1_faults imports core_r1_slices",
+    "core_r1_slices imports jsonschema.Draft202012Validator"
+  ],
+  "source_identity_captured_before_failure": false
+}

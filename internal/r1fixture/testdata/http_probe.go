@@ -7,6 +7,7 @@ package main
 
 import (
 	"crypto/sha256"
+	"encoding/base64"
 	"encoding/hex"
 	"encoding/json"
 	"fmt"
@@ -17,33 +18,42 @@ import (
 	"os"
 	"strings"
 	"time"
+	"unicode/utf8"
 
 	"github.com/cyy081021/AEGIS/internal/r1fixture"
 )
 
 type request struct {
-	URL       string   `json:"url"`
-	Method    string   `json:"method"`
-	TimeoutMS int      `json:"timeout_ms"`
-	Allow     []string `json:"allow"`
+	URL                  string   `json:"url"`
+	Method               string   `json:"method"`
+	TimeoutMS            int      `json:"timeout_ms"`
+	Allow                []string `json:"allow"`
+	ResponseBodyContract string   `json:"response_body_contract,omitempty"`
 }
 
 type observation struct {
-	URL        string            `json:"url"`
-	Method     string            `json:"method"`
-	Status     int               `json:"status"`
-	Headers    map[string]string `json:"headers"`
-	BodyBytes  int               `json:"body_bytes"`
-	BodySHA256 string            `json:"body_sha256"`
-	Truncated  bool              `json:"body_truncated"`
-	Location   string            `json:"location,omitempty"`
-	Error      string            `json:"error,omitempty"`
+	URL                  string            `json:"url"`
+	Method               string            `json:"method"`
+	Status               int               `json:"status"`
+	Headers              map[string]string `json:"headers"`
+	BodyBytes            int               `json:"body_bytes"`
+	BodySHA256           string            `json:"body_sha256"`
+	Truncated            bool              `json:"body_truncated"`
+	Location             string            `json:"location,omitempty"`
+	Error                string            `json:"error,omitempty"`
+	ResponseBodyContract *string           `json:"response_body_contract,omitempty"`
+	ResponseBodyBase64   *string           `json:"response_body_base64,omitempty"`
+	ResponseBodyUTF8     *string           `json:"response_body_utf8,omitempty"`
+	BodyComplete         *bool             `json:"body_complete,omitempty"`
 }
 
 const (
-	maxBody   = 64 << 10
-	maxInput  = 8 << 10
-	headerCap = 12
+	maxBody              = 64 << 10
+	responseBodyLimit    = 1024
+	responseBodyMaxURL   = 1024
+	responseBodyContract = "http-response-body@1"
+	maxInput             = 8 << 10
+	headerCap            = 12
 )
 
 func main() {
@@ -58,6 +68,12 @@ func main() {
 	}
 	var req request
 	if json.Unmarshal(raw, &req) != nil {
+		os.Exit(2)
+	}
+	if !validResponseBodyContract(req.ResponseBodyContract) {
+		os.Exit(2)
+	}
+	if req.ResponseBodyContract == responseBodyContract && len(req.URL) > responseBodyMaxURL {
 		os.Exit(2)
 	}
 	target, err := url.Parse(req.URL)
@@ -105,11 +121,17 @@ func main() {
 			break
 		}
 		if value := resp.Header.Get(name); value != "" {
+			if req.ResponseBodyContract == responseBodyContract {
+				value = boundedField(value, 128)
+			}
 			out.Headers[name] = value
 		}
 	}
 	if resp.Header.Get("location") != "" {
 		out.Location = resp.Header.Get("location")
+		if req.ResponseBodyContract == responseBodyContract {
+			out.Location = boundedField(out.Location, 128)
+		}
 	}
 	body, readErr := io.ReadAll(io.LimitReader(resp.Body, maxBody+1))
 	out.BodyBytes = len(body)
@@ -120,10 +142,38 @@ func main() {
 	}
 	sum := sha256.Sum256(body)
 	out.BodySHA256 = hex.EncodeToString(sum[:])
+	if req.ResponseBodyContract == responseBodyContract {
+		captured := body
+		if len(captured) > responseBodyLimit {
+			captured = captured[:responseBodyLimit]
+		}
+		encoded := base64.StdEncoding.EncodeToString(captured)
+		capturedSum := sha256.Sum256(captured)
+		capturedDigest := hex.EncodeToString(capturedSum[:])
+		complete := readErr == nil && len(body) <= responseBodyLimit
+		contract := responseBodyContract
+		out.ResponseBodyContract = &contract
+		out.BodyBytes = len(captured)
+		out.BodySHA256 = capturedDigest
+		out.ResponseBodyBase64 = &encoded
+		out.BodyComplete = &complete
+		if utf8.Valid(captured) {
+			text := string(captured)
+			out.ResponseBodyUTF8 = &text
+		}
+		if len(body) > responseBodyLimit {
+			truncated := true
+			out.Truncated = truncated
+		}
+	}
 	if readErr != nil && out.Error == "" {
 		out.Error = "body read interrupted"
 	}
 	emit(out)
+}
+
+func validResponseBodyContract(contract string) bool {
+	return contract == "" || contract == responseBodyContract
 }
 
 func buildRequest(method string, target *url.URL) (*http.Request, error) {
@@ -169,6 +219,13 @@ func boundedError(err error) string {
 		text = text[:200]
 	}
 	return text
+}
+
+func boundedField(value string, limit int) string {
+	if len(value) > limit {
+		return value[:limit]
+	}
+	return value
 }
 
 func emit(out observation) {

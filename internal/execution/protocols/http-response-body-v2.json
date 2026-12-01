@@ -1,0 +1,33 @@
+{
+  "contract": "http-response-body@1",
+  "opt_in_input": "response_body_contract: http-response-body@1",
+  "applies_to": ["http-probe", "authz-matrix"],
+  "output_fields": {
+    "response_body_contract": "echoed http-response-body@1 identifier for downstream decoding",
+    "response_body_base64": "exact captured bytes, standard Base64; always present when an HTTP response exists, including an empty body",
+    "response_body_utf8": "same captured bytes as text only when they are valid UTF-8; empty valid bodies are represented as an empty string",
+    "body_bytes": "captured response byte count in opt-in mode",
+    "body_sha256": "SHA-256 of captured bytes in opt-in mode; legacy mode keeps its 64 KiB behavior",
+    "body_truncated": "true only when more than 1024 response bytes were observed (or the legacy 64 KiB read bound was exceeded); a read error alone does not claim truncation",
+    "body_complete": "true only when the body read finished without error and the response body was at most 1024 bytes; HTTP status is reported separately and does not affect byte completeness",
+    "same_body": "authz-matrix compares the captured bytes in opt-in mode; if same_body_complete is false, true means only that the captured prefixes match",
+    "same_body_complete": "authz-matrix opt-in field; true only when both identities' full response bodies were read without error within the capture limit"
+  },
+  "bounds": {
+    "capture_bytes_per_response": 1024,
+    "base64_bytes_per_response_max": 1368,
+    "authz_matrix_response_count": 2,
+    "legacy_body_read_limit_bytes": 65536,
+    "model_observation_budget_bytes": 32768,
+    "echoed_url_max_bytes_when_opted_in": 1024,
+    "selected_header_value_bytes_when_opted_in": 128
+  },
+  "behavior": [
+    "Unknown response_body_contract values are rejected before any network request.",
+    "authz-matrix validates both distinct identity names and every HTTP field-name token and field-value byte before the first request.",
+    "GET/HEAD restrictions, allow-list scope, timeout handling, and no-redirect behavior are unchanged.",
+    "Without the opt-in field, the original output fields and legacy 64 KiB body digest behavior are unchanged.",
+    "HTTP status is separate from body completeness: a fully captured 4xx/5xx response has body_complete=true but remains an error status; an interrupted read or a body larger than the capture bound is not complete.",
+    "Response bytes are untrusted data. This fixture does not interpret them, authorize additional requests, or assert vulnerability impact."
+  ]
+}

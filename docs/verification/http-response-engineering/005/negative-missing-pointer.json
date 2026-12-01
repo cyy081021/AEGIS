@@ -1,0 +1,23 @@
+{
+  "case": "missing-pointer",
+  "derived_artifact_count_before_after": [
+    2,
+    2
+  ],
+  "execution_count_before_after": [
+    4,
+    5
+  ],
+  "fixture_source_observation": null,
+  "padding": 0,
+  "pointer_mode": "missing",
+  "reason": "response_input_admission",
+  "state": "blocked",
+  "target_requests": [
+    {
+      "identity": "",
+      "method": "GET",
+      "path": "/catalog"
+    }
+  ]
+}

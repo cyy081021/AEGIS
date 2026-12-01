@@ -1,0 +1,25 @@
+[
+  {
+    "case": "positive",
+    "request_sha256": "0dec81faaef3512eff9261bda0aacea1493cbd09c9ec0c8a75ba95b00cf97016",
+    "step": "catalog"
+  },
+  {
+    "case": "positive",
+    "pointer": "/items/1/id",
+    "response_body_complete": true,
+    "response_body_truncated": false,
+    "selected_source": "obs:2",
+    "stdout_sha256": "0fb6454efb568ca6828385ff60ee1449732d15ca945d41ddcc818478f2d9bd29"
+  },
+  {
+    "case": "positive",
+    "request_sha256": "62f9ad391adb66f466735e2732ba5a10d0803fab0814d477bcb42eab40009a5c",
+    "step": "derive-and-compare"
+  },
+  {
+    "case": "positive",
+    "request_sha256": "0565350f6063406b6114d72534cff6d5aa6944e401d3354e4af4cc4693237e34",
+    "step": "derive-and-compare"
+  }
+]

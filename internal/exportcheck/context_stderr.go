@@ -44,6 +44,6 @@ func observedStderrPin(ctx context.Context, tx *sql.Tx, project int64, action Ac
 	if !utf8.Valid(capture.Bytes()) {
 		return nil, nil
 	}
-	pin := sourcePin("execution_output", id, version, action.Control+"-stderr", size, sha)
+	pin := sourcePin("execution_output", id, version, action.contextRole("stderr"), size, sha)
 	return &pin, nil
 }

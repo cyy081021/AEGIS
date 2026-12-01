@@ -1,0 +1,28 @@
+{
+  "external_provider_requests": 0,
+  "limitations": [
+    "This validates engineering plumbing with a scripted Provider; it does not measure AI discovery, reasoning, or security judgment."
+  ],
+  "negative_cases": [
+    "incomplete-response",
+    "missing-pointer",
+    "foreign-observation",
+    "permission-negative"
+  ],
+  "network_scope": {
+    "external_target_requests": 0,
+    "provider": "existing deterministic local fixture relay",
+    "target_host": "127.0.0.1",
+    "target_port": 41565
+  },
+  "positive_execution_count": 3,
+  "positive_loopback_http_request_count": 5,
+  "positive_run_state": "finished",
+  "provider": "deterministic local fixture",
+  "provider_fixture_requests": 10,
+  "real_model_calls": 0,
+  "source_head": "95439724c5fb6e4941d444b5d2d8ab877783c2a0",
+  "status": "PASS",
+  "total_loopback_http_request_count": 8,
+  "total_tool_executions": 6
+}

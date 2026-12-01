@@ -103,10 +103,11 @@ func (p Plan) actionCatalogue() agentruntime.RedTeamTools {
 
 // ControlBrief is the model-visible description of one allowed action.
 type ControlBrief struct {
-	Control string                     `json:"control"`
-	Tool    string                     `json:"tool"`
-	Roles   []string                   `json:"input_roles"`
-	Inputs  []workflow.ArtifactBinding `json:"inputs,omitempty"`
+	ResponseInput *HTTPResponseInputBrief    `json:"response_input,omitempty"`
+	Control       string                     `json:"control"`
+	Tool          string                     `json:"tool"`
+	Roles         []string                   `json:"input_roles"`
+	Inputs        []workflow.ArtifactBinding `json:"inputs,omitempty"`
 }
 
 // MaterialReadTool is the capability that turns an authorised artifact into an
@@ -125,7 +126,8 @@ func (p Plan) controlBriefs() []ControlBrief {
 			}
 			inputs := append([]workflow.ArtifactBinding(nil), control.inputs...)
 			briefs = append(briefs, ControlBrief{
-				Control: control.name, Tool: control.capability, Roles: roles, Inputs: inputs,
+				ResponseInput: p.responseInputBrief(control.name),
+				Control:       control.name, Tool: control.capability, Roles: roles, Inputs: inputs,
 			})
 		}
 		return briefs

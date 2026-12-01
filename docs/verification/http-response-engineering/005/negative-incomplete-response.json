@@ -1,0 +1,23 @@
+{
+  "case": "incomplete-response",
+  "derived_artifact_count_before_after": [
+    2,
+    2
+  ],
+  "execution_count_before_after": [
+    3,
+    4
+  ],
+  "fixture_source_observation": null,
+  "padding": 7000,
+  "pointer_mode": "select",
+  "reason": "response_input_admission",
+  "state": "blocked",
+  "target_requests": [
+    {
+      "identity": "",
+      "method": "GET",
+      "path": "/catalog"
+    }
+  ]
+}

@@ -8,6 +8,7 @@ package main
 
 import (
 	"crypto/sha256"
+	"encoding/base64"
 	"encoding/hex"
 	"encoding/json"
 	"fmt"
@@ -18,6 +19,7 @@ import (
 	"os"
 	"strings"
 	"time"
+	"unicode/utf8"
 
 	"github.com/cyy081021/AEGIS/internal/r1fixture"
 )
@@ -28,31 +30,41 @@ type identity struct {
 }
 
 type request struct {
-	URL        string     `json:"url"`
-	Method     string     `json:"method"`
-	TimeoutMS  int        `json:"timeout_ms"`
-	Allow      []string   `json:"allow"`
-	Identities []identity `json:"identities"`
+	URL                  string     `json:"url"`
+	Method               string     `json:"method"`
+	TimeoutMS            int        `json:"timeout_ms"`
+	Allow                []string   `json:"allow"`
+	Identities           []identity `json:"identities"`
+	ResponseBodyContract string     `json:"response_body_contract,omitempty"`
 }
 
 type result struct {
-	Status     int    `json:"status"`
-	BodyBytes  int    `json:"body_bytes"`
-	BodySHA256 string `json:"body_sha256"`
-	Error      string `json:"error,omitempty"`
+	Status             int     `json:"status"`
+	BodyBytes          int     `json:"body_bytes"`
+	BodySHA256         string  `json:"body_sha256"`
+	Error              string  `json:"error,omitempty"`
+	ResponseBodyBase64 *string `json:"response_body_base64,omitempty"`
+	ResponseBodyUTF8   *string `json:"response_body_utf8,omitempty"`
+	BodyTruncated      *bool   `json:"body_truncated,omitempty"`
+	BodyComplete       *bool   `json:"body_complete,omitempty"`
 }
 
 type observation struct {
-	URL        string            `json:"url"`
-	Method     string            `json:"method"`
-	Identities map[string]result `json:"identities"`
-	SameStatus bool              `json:"same_status"`
-	SameBody   bool              `json:"same_body"`
+	URL                  string            `json:"url"`
+	Method               string            `json:"method"`
+	ResponseBodyContract *string           `json:"response_body_contract,omitempty"`
+	Identities           map[string]result `json:"identities"`
+	SameStatus           bool              `json:"same_status"`
+	SameBody             bool              `json:"same_body"`
+	SameBodyComplete     *bool             `json:"same_body_complete,omitempty"`
 }
 
 const (
-	maxBody  = 64 << 10
-	maxInput = 16 << 10
+	maxBody              = 64 << 10
+	maxInput             = 16 << 10
+	responseBodyLimit    = 1024
+	responseBodyMaxURL   = 1024
+	responseBodyContract = "http-response-body@1"
 )
 
 func main() {
@@ -67,6 +79,12 @@ func main() {
 	if json.Unmarshal(raw, &req) != nil {
 		os.Exit(2)
 	}
+	if !validResponseBodyContract(req.ResponseBodyContract) {
+		os.Exit(2)
+	}
+	if req.ResponseBodyContract == responseBodyContract && len(req.URL) > responseBodyMaxURL {
+		os.Exit(2)
+	}
 	target, err := url.Parse(req.URL)
 	if err != nil || (target.Scheme != "http" && target.Scheme != "https") ||
 		target.Host == "" || target.User != nil {
@@ -79,6 +97,15 @@ func main() {
 	if len(req.Identities) != 2 {
 		fmt.Fprint(os.Stderr, "a matrix comparison needs exactly two identities\n")
 		os.Exit(2)
+	}
+	if req.Identities[0].Name == req.Identities[1].Name {
+		fmt.Fprint(os.Stderr, "identity names must be distinct\n")
+		os.Exit(2)
+	}
+	for _, who := range req.Identities {
+		if !validIdentity(who) {
+			os.Exit(2)
+		}
 	}
 	method := strings.ToUpper(strings.TrimSpace(req.Method))
 	if method == "" {
@@ -96,23 +123,28 @@ func main() {
 		CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse },
 	}
 	out := observation{URL: req.URL, Method: method, Identities: map[string]result{}}
+	if req.ResponseBodyContract == responseBodyContract {
+		contract := responseBodyContract
+		out.ResponseBodyContract = &contract
+	}
 	for _, who := range req.Identities {
-		if !validIdentity(who) {
-			os.Exit(2)
-		}
-		out.Identities[who.Name] = attempt(client, method, target, who.Headers)
+		out.Identities[who.Name] = attempt(client, method, target, who.Headers, req.ResponseBodyContract == responseBodyContract)
 	}
 	first := req.Identities[0].Name
 	second := req.Identities[1].Name
 	a, b := out.Identities[first], out.Identities[second]
 	out.SameStatus = a.Status == b.Status
 	out.SameBody = a.BodySHA256 == b.BodySHA256 && a.BodyBytes == b.BodyBytes
+	if req.ResponseBodyContract == responseBodyContract {
+		complete := a.BodyComplete != nil && *a.BodyComplete && b.BodyComplete != nil && *b.BodyComplete
+		out.SameBodyComplete = &complete
+	}
 	if err := json.NewEncoder(os.Stdout).Encode(out); err != nil {
 		os.Exit(125)
 	}
 }
 
-func attempt(client *http.Client, method string, target *url.URL, headers map[string]string) result {
+func attempt(client *http.Client, method string, target *url.URL, headers map[string]string, includeBody bool) result {
 	req, err := http.NewRequest(method, target.String(), nil)
 	if err != nil {
 		os.Exit(2)
@@ -127,6 +159,7 @@ func attempt(client *http.Client, method string, target *url.URL, headers map[st
 	}
 	defer resp.Body.Close()
 	body, readErr := io.ReadAll(io.LimitReader(resp.Body, maxBody+1))
+	legacyTruncated := len(body) > maxBody
 	if len(body) > maxBody {
 		body = body[:maxBody]
 	}
@@ -136,7 +169,31 @@ func attempt(client *http.Client, method string, target *url.URL, headers map[st
 	if readErr != nil && out.Error == "" {
 		out.Error = "body read interrupted"
 	}
+	if includeBody {
+		captured := body
+		if len(captured) > responseBodyLimit {
+			captured = captured[:responseBodyLimit]
+		}
+		encoded := base64.StdEncoding.EncodeToString(captured)
+		capturedSum := sha256.Sum256(captured)
+		capturedDigest := hex.EncodeToString(capturedSum[:])
+		truncated := legacyTruncated || len(body) > responseBodyLimit
+		complete := readErr == nil && !truncated
+		out.BodyBytes = len(captured)
+		out.BodySHA256 = capturedDigest
+		out.ResponseBodyBase64 = &encoded
+		out.BodyTruncated = &truncated
+		out.BodyComplete = &complete
+		if utf8.Valid(captured) {
+			text := string(captured)
+			out.ResponseBodyUTF8 = &text
+		}
+	}
 	return out
+}
+
+func validResponseBodyContract(contract string) bool {
+	return contract == "" || contract == responseBodyContract
 }
 
 func validIdentity(who identity) bool {
@@ -147,9 +204,38 @@ func validIdentity(who identity) bool {
 		if name == "" || len(name) > 64 || len(value) > 512 {
 			return false
 		}
-		if strings.ContainsAny(name, " \t\r\n:") || strings.ContainsAny(value, "\r\n") {
+		if !validHeaderFieldName(name) || !validHeaderFieldValue(value) {
 			return false
 		}
+	}
+	return true
+}
+
+func validHeaderFieldName(name string) bool {
+	if name == "" {
+		return false
+	}
+	for i := 0; i < len(name); i++ {
+		c := name[i]
+		if c >= 'a' && c <= 'z' || c >= 'A' && c <= 'Z' || c >= '0' && c <= '9' {
+			continue
+		}
+		switch c {
+		case '!', '#', '$', '%', '&', '\'', '*', '+', '-', '.', '^', '_', '`', '|', '~':
+		default:
+			return false
+		}
+	}
+	return true
+}
+
+func validHeaderFieldValue(value string) bool {
+	for i := 0; i < len(value); i++ {
+		c := value[i]
+		if c == '\t' || c >= 0x20 && c != 0x7f {
+			continue
+		}
+		return false
 	}
 	return true
 }

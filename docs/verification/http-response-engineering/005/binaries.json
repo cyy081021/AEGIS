@@ -1,0 +1,18 @@
+{
+  "go_version": "go version go1.26.8 linux/amd64",
+  "research_tool_build": "CGO_ENABLED=0 go build -trimpath -ldflags=-s -w -buildid=",
+  "service": {
+    "bytes": 16694745,
+    "sha256": "1fe8287177a1e43eb7a2ab25a120e96d46057e41dd1927827e462105e4e16cb5"
+  },
+  "tools": {
+    "authz-matrix": {
+      "bytes": 6152318,
+      "sha256": "1f34687c8d6b1a299c1ec7204cb0bb1981c965a796a0ef6d014f6d65bd1e2b14"
+    },
+    "http-probe": {
+      "bytes": 6148222,
+      "sha256": "c1fe10a8620f18cd394b54ba14a2fb6fe7606b06615ff2a04cef2a7714045566"
+    }
+  }
+}

@@ -1,8 +1,10 @@
 package r1fixture
 
 import (
+	"bytes"
 	"context"
 	"crypto/sha256"
+	"encoding/base64"
 	"encoding/hex"
 	"encoding/json"
 	"net/http"
@@ -107,6 +109,16 @@ func TestAuthzMatrixReportsDifferences(t *testing.T) {
 	if err := json.Unmarshal(result.Observation, &observed); err != nil {
 		t.Fatalf("observation is not JSON: %v", err)
 	}
+	var legacyFields map[string]json.RawMessage
+	if err := json.Unmarshal(result.Observation, &legacyFields); err != nil {
+		t.Fatalf("observation fields are not JSON: %v", err)
+	}
+	if _, ok := legacyFields["response_body_contract"]; ok {
+		t.Fatal("legacy matrix output unexpectedly advertises the opt-in contract")
+	}
+	if _, ok := legacyFields["same_body_complete"]; ok {
+		t.Fatal("legacy matrix output unexpectedly includes the opt-in comparison field")
+	}
 	if observed.SameStatus || observed.SameBody {
 		t.Fatalf("the difference was not reported: %+v", observed)
 	}
@@ -209,5 +221,161 @@ func TestAuthzMatrixRequiresTwoIdentities(t *testing.T) {
 	})
 	if result.ExitCode == 0 {
 		t.Fatalf("a single identity must be refused")
+	}
+}
+
+func TestAuthzMatrixResponseBodyContractIsPerIdentity(t *testing.T) {
+	if runtime.GOOS != "linux" {
+		t.Skip("fixture execution requires Linux fd pinning")
+	}
+	dir := t.TempDir()
+	binary, program := buildMatrix(t, dir)
+	registry, digest := matrixRegistry(binary)
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.Header.Get("X-Identity") == "alice" {
+			_, _ = w.Write([]byte("alice-private"))
+			return
+		}
+		_, _ = w.Write(bytes.Repeat([]byte("b"), 5000))
+	}))
+	defer server.Close()
+	result := runMatrix(t, binary, program, registry, digest, map[string]any{
+		"url": server.URL, "allow": []string{strings.TrimPrefix(server.URL, "http://")}, "response_body_contract": "http-response-body@1",
+		"identities": []map[string]any{
+			{"name": "alice", "headers": map[string]string{"X-Identity": "alice"}},
+			{"name": "bob", "headers": map[string]string{"X-Identity": "bob"}},
+		},
+	})
+	if result.ExitCode != 0 || len(result.Observation) >= 32768 {
+		t.Fatalf("matrix output invalid/too large: exit=%d bytes=%d", result.ExitCode, len(result.Observation))
+	}
+	var observed struct {
+		Contract   string `json:"response_body_contract"`
+		Identities map[string]struct {
+			BodyBase64 string  `json:"response_body_base64"`
+			BodyUTF8   *string `json:"response_body_utf8"`
+			BodySHA256 string  `json:"body_sha256"`
+			Truncated  bool    `json:"body_truncated"`
+			Complete   bool    `json:"body_complete"`
+		} `json:"identities"`
+	}
+	if err := json.Unmarshal(result.Observation, &observed); err != nil {
+		t.Fatalf("invalid observation: %v", err)
+	}
+	if observed.Contract != "http-response-body@1" {
+		t.Fatalf("missing response body contract identifier: %q", observed.Contract)
+	}
+	alice, bob := observed.Identities["alice"], observed.Identities["bob"]
+	aliceBytes, err := base64.StdEncoding.DecodeString(alice.BodyBase64)
+	if err != nil || string(aliceBytes) != "alice-private" || alice.BodyUTF8 == nil || *alice.BodyUTF8 != "alice-private" || alice.Truncated || !alice.Complete || alice.BodySHA256 != sha256Hex(aliceBytes) {
+		t.Fatalf("alice body fields mismatch: %+v err=%v", alice, err)
+	}
+	bobBytes, err := base64.StdEncoding.DecodeString(bob.BodyBase64)
+	if err != nil || len(bobBytes) != 1024 || !bob.Truncated || bob.Complete || bob.BodyUTF8 == nil || bob.BodySHA256 != sha256Hex(bobBytes) {
+		t.Fatalf("bob body fields mismatch: %+v err=%v", bob, err)
+	}
+}
+
+func TestAuthzMatrixValidatesBothIdentitiesBeforeFirstRequest(t *testing.T) {
+	if runtime.GOOS != "linux" {
+		t.Skip("fixture execution requires Linux fd pinning")
+	}
+	dir := t.TempDir()
+	binary, program := buildMatrix(t, dir)
+	registry, digest := matrixRegistry(binary)
+	var calls atomic.Int64
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { calls.Add(1); w.WriteHeader(http.StatusOK) }))
+	defer server.Close()
+	for _, identities := range [][]map[string]any{
+		{{"name": "alice", "headers": map[string]string{}}, {"name": "bob", "headers": map[string]string{"Bad(Header)": "x"}}},
+		{{"name": "alice", "headers": map[string]string{}}, {"name": "bob", "headers": map[string]string{"X-Valid": "bad\x01value"}}},
+		{{"name": "same", "headers": map[string]string{}}, {"name": "same", "headers": map[string]string{}}},
+	} {
+		result := runMatrix(t, binary, program, registry, digest, map[string]any{
+			"url": server.URL, "allow": []string{strings.TrimPrefix(server.URL, "http://")}, "identities": identities,
+		})
+		if result.ExitCode == 0 || calls.Load() != 0 {
+			t.Fatalf("invalid second identity was not rejected before any request: exit=%d calls=%d", result.ExitCode, calls.Load())
+		}
+	}
+}
+
+func TestAuthzMatrixTruncatedPrefixComparisonIsMarkedIncomplete(t *testing.T) {
+	if runtime.GOOS != "linux" {
+		t.Skip("fixture execution requires Linux fd pinning")
+	}
+	dir := t.TempDir()
+	binary, program := buildMatrix(t, dir)
+	registry, digest := matrixRegistry(binary)
+	prefix := bytes.Repeat([]byte("x"), 1024)
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		_, _ = w.Write(prefix)
+		if r.Header.Get("X-Identity") == "alice" {
+			_, _ = w.Write([]byte("A"))
+		} else {
+			_, _ = w.Write([]byte("B"))
+		}
+	}))
+	defer server.Close()
+	result := runMatrix(t, binary, program, registry, digest, map[string]any{
+		"url": server.URL, "allow": []string{strings.TrimPrefix(server.URL, "http://")}, "response_body_contract": "http-response-body@1",
+		"identities": []map[string]any{
+			{"name": "alice", "headers": map[string]string{"X-Identity": "alice"}},
+			{"name": "bob", "headers": map[string]string{"X-Identity": "bob"}},
+		},
+	})
+	if result.ExitCode != 0 {
+		t.Fatalf("matrix failed: exit=%d stderr=%s", result.ExitCode, result.Stderr)
+	}
+	var observed struct {
+		SameBody         bool  `json:"same_body"`
+		SameBodyComplete *bool `json:"same_body_complete"`
+	}
+	if err := json.Unmarshal(result.Observation, &observed); err != nil {
+		t.Fatalf("invalid observation: %v", err)
+	}
+	if !observed.SameBody || observed.SameBodyComplete == nil || *observed.SameBodyComplete {
+		t.Fatalf("matching truncated prefixes were presented as a complete comparison: %+v", observed)
+	}
+}
+
+func TestAuthzMatrixUnknownResponseBodyContractMakesNoRequest(t *testing.T) {
+	if runtime.GOOS != "linux" {
+		t.Skip("fixture execution requires Linux fd pinning")
+	}
+	dir := t.TempDir()
+	binary, program := buildMatrix(t, dir)
+	registry, digest := matrixRegistry(binary)
+	var calls atomic.Int64
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { calls.Add(1); w.WriteHeader(http.StatusOK) }))
+	defer server.Close()
+	result := runMatrix(t, binary, program, registry, digest, map[string]any{
+		"url": server.URL, "allow": []string{strings.TrimPrefix(server.URL, "http://")}, "response_body_contract": "future-contract",
+		"identities": []map[string]any{{"name": "alice", "headers": map[string]string{}}, {"name": "bob", "headers": map[string]string{}}},
+	})
+	if result.ExitCode == 0 || calls.Load() != 0 {
+		t.Fatalf("unknown contract not rejected before requests: exit=%d calls=%d", result.ExitCode, calls.Load())
+	}
+}
+
+func TestAuthzMatrixWorstCaseJSONEncodingFitsObservationBudget(t *testing.T) {
+	if runtime.GOOS != "linux" {
+		t.Skip("fixture execution requires Linux fd pinning")
+	}
+	dir := t.TempDir()
+	binary, program := buildMatrix(t, dir)
+	registry, digest := matrixRegistry(binary)
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { _, _ = w.Write(bytes.Repeat([]byte{0}, 1024)) }))
+	defer server.Close()
+	url := server.URL + "/" + strings.Repeat("a", 900)
+	result := runMatrix(t, binary, program, registry, digest, map[string]any{
+		"url": url, "allow": []string{strings.TrimPrefix(server.URL, "http://")}, "response_body_contract": "http-response-body@1",
+		"identities": []map[string]any{{"name": "alice", "headers": map[string]string{}}, {"name": "bob", "headers": map[string]string{}}},
+	})
+	if result.ExitCode != 0 {
+		t.Fatalf("matrix failed: %s", result.Stderr)
+	}
+	if len(result.Observation) >= 32768 {
+		t.Fatalf("worst-case escaped observation exceeds model budget: %d bytes", len(result.Observation))
 	}
 }
