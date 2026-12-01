@@ -139,6 +139,9 @@ func (r *run) completedDelegationBriefs() []DelegationBrief {
 }
 
 func (p Plan) validateSpecialists() error {
+	if err := p.validateCoordinatorControls(); err != nil {
+		return err
+	}
 	if p.DelegationContract == "" && len(p.Specialists) == 0 {
 		return nil
 	}
@@ -169,6 +172,28 @@ func (p Plan) validateSpecialists() error {
 		if len(sp.Controls) > 0 && sp.MaxExecutions == 0 {
 			return platform.Reason(platform.ErrInvalid, "specialist_execution_budget_missing")
 		}
+	}
+	return nil
+}
+
+func (p Plan) validateCoordinatorControls() error {
+	if p.CoordinatorControls == nil {
+		return nil
+	}
+	if p.DelegationContract != SpecialistDelegationContract || p.resultProfile() != agentruntime.ResearchStep {
+		return platform.Reason(platform.ErrInvalid, "coordinator_controls_require_specialist_contract")
+	}
+	controls := p.controls()
+	allowed := make(map[string]bool, len(controls))
+	for _, control := range controls {
+		allowed[control.name] = true
+	}
+	seen := make(map[string]bool, len(*p.CoordinatorControls))
+	for _, name := range *p.CoordinatorControls {
+		if !allowed[name] || seen[name] {
+			return platform.Reason(platform.ErrInvalid, "coordinator_control_invalid")
+		}
+		seen[name] = true
 	}
 	return nil
 }
@@ -336,16 +361,28 @@ func (r *run) returnDelegation(state, summary string, invocationID int64, citati
 
 func (r *run) controlAllowed(name string) bool {
 	d := r.activeDelegation()
-	if d == nil {
+	if d != nil {
+		sp, ok := r.plan.specialist(d.Specialist)
+		return ok && slices.Contains(sp.Controls, name)
+	}
+	if r.plan.CoordinatorControls == nil {
 		return true
 	}
-	sp, ok := r.plan.specialist(d.Specialist)
-	return ok && slices.Contains(sp.Controls, name)
+	return slices.Contains(*r.plan.CoordinatorControls, name)
 }
 
 func (r *run) visibleControls() []ControlBrief {
 	controls := r.plan.controlBriefs()
 	if r.activeDelegation() == nil {
+		if r.plan.CoordinatorControls != nil {
+			filtered := make([]ControlBrief, 0, len(controls))
+			for _, control := range controls {
+				if r.controlAllowed(control.Control) {
+					filtered = append(filtered, control)
+				}
+			}
+			controls = filtered
+		}
 		if r.plan.findingsEnabled() {
 			roles := []string{"answered_question", "delivered_evidence"}
 			if r.plan.FindingsContract == FindingAssessmentContractV2 {

@@ -108,12 +108,31 @@ func proposalChecks(names []string) []question.CheckKind {
 // what was asked, where it stands, and which checks it still owes. The full
 // record stays in the ledger.
 type QuestionBrief struct {
-	Key             string   `json:"key"`
-	Statement       string   `json:"statement"`
-	State           string   `json:"state"`
-	Pending         []string `json:"pending_checks,omitempty"`
-	LegacyLabelOnly bool     `json:"legacy_label_only,omitempty"`
-	LabelOnlyChecks []string `json:"label_only_checks,omitempty"`
+	Key             string                   `json:"key"`
+	Statement       string                   `json:"statement"`
+	State           string                   `json:"state"`
+	Pending         []string                 `json:"pending_checks,omitempty"`
+	LegacyLabelOnly bool                     `json:"legacy_label_only,omitempty"`
+	LabelOnlyChecks []string                 `json:"label_only_checks,omitempty"`
+	RaisedSource    *QuestionSourceIdentity  `json:"raised_source,omitempty"`
+	CompletedChecks []CompletedQuestionCheck `json:"completed_checks,omitempty"`
+}
+
+// QuestionSourceIdentity exposes only the stable public object identity needed
+// to find a source in the current turn. Invocation and snapshot coordinates
+// remain private to the ledger and authorization path.
+type QuestionSourceIdentity struct {
+	Kind    string `json:"kind"`
+	ID      int64  `json:"id"`
+	Version int64  `json:"version"`
+}
+
+// CompletedQuestionCheck links one settled ledger check to its observation
+// identity without exposing historical citation indexes.
+type CompletedQuestionCheck struct {
+	Check    string `json:"check"`
+	Outcome  string `json:"outcome"`
+	Evidence string `json:"evidence"`
 }
 
 func questionBriefs(ledger *question.Ledger) []QuestionBrief {
@@ -137,6 +156,40 @@ func questionBriefs(ledger *question.Ledger) []QuestionBrief {
 		out = append(out, brief)
 	}
 	return out
+}
+
+// questionBriefsAtVersion preserves the historical question view for versions
+// 0 and 1. Version 2 adds explicit public evidence identities for model-facing
+// citation selection; unknown versions fail closed to the legacy projection and
+// are rejected separately by Plan validation.
+func questionBriefsAtVersion(ledger *question.Ledger, version int) []QuestionBrief {
+	briefs := questionBriefs(ledger)
+	if version != 2 || ledger == nil || len(briefs) == 0 {
+		return briefs
+	}
+	byKey := make(map[string]question.Question, len(ledger.All()))
+	for _, q := range ledger.All() {
+		byKey[q.Key] = q
+	}
+	for i := range briefs {
+		q := byKey[briefs[i].Key]
+		if q.RaisedRef != nil {
+			briefs[i].RaisedSource = &QuestionSourceIdentity{
+				Kind: q.RaisedRef.Kind, ID: q.RaisedRef.ID, Version: q.RaisedRef.Version,
+			}
+		}
+		for _, check := range q.Checks {
+			// Evidence labels alone are legacy bookkeeping, not proof that a
+			// completed check has a bound source identity.
+			if check.Evidence == "" || check.Ref == nil {
+				continue
+			}
+			briefs[i].CompletedChecks = append(briefs[i].CompletedChecks, CompletedQuestionCheck{
+				Check: string(check.Kind), Outcome: string(check.Outcome), Evidence: evidenceLabel(*check.Ref),
+			})
+		}
+	}
+	return briefs
 }
 
 // questionsFor reads the project ledger in its own short transaction. It is a

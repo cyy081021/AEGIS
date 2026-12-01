@@ -49,6 +49,7 @@ ACTIVE = live.ACTIVE
 INITIAL_SOURCE_QUESTIONS = False
 CONTRACT_REPAIR = False
 BINDING_REPAIR = False
+ROLE_EVIDENCE_REPAIR = False
 COORDINATOR_ROLE_REPAIR = (
     " You coordinate research. Form questions from the delivered material, select a registered specialist "
     "for actual tool-based analysis and testing, then examine its returned observations before deciding "
@@ -520,6 +521,10 @@ def execute(output, credential, credential_source):
                 if BINDING_REPAIR:
                     plan["request_key"] = "specialist-fixed-inputs-v4"
                     plan["control_inputs_contract"] = "fixed-control-inputs@1"
+                if ROLE_EVIDENCE_REPAIR:
+                    plan["request_key"] = "specialist-role-evidence-v2"
+                    plan["coordinator_controls"] = []
+                    plan["research_state_version"] = 2
                 frozen = frozen_record(plan, cases, provider, provider_file, binary, program, protocol)
                 save_json(output / "frozen-plan.json", frozen)
                 save_json(output / "case-materials.json", cases)
@@ -646,7 +651,7 @@ def obtain_credential():
 
 
 def main():
-    global INITIAL_SOURCE_QUESTIONS, CONTRACT_REPAIR, BINDING_REPAIR, MAX_MODEL_CALLS, MAX_EXECUTIONS, FINDINGS_CONTRACT, PLAN_DOC
+    global INITIAL_SOURCE_QUESTIONS, CONTRACT_REPAIR, BINDING_REPAIR, ROLE_EVIDENCE_REPAIR, MAX_MODEL_CALLS, MAX_EXECUTIONS, FINDINGS_CONTRACT, PLAN_DOC
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out", type=Path, required=True)
     group = parser.add_mutually_exclusive_group()
@@ -656,6 +661,8 @@ def main():
                        help="Separately approved prompt-v3/finding-v2 configuration, at most 7 calls and one execution")
     group.add_argument("--binding-repair", action="store_true",
                        help="Independent fixed-input visibility/prompt-v4 trial, at most 10 calls, two executions and CNY 1")
+    group.add_argument("--role-evidence-repair", action="store_true",
+                       help="Independent coordinator subset/current evidence-view trial, at most 10 calls, two executions and CNY 1")
     args = parser.parse_args()
     if args.initial_sources:
         INITIAL_SOURCE_QUESTIONS = True
@@ -672,7 +679,7 @@ def main():
         MAX_MODEL_CALLS, MAX_EXECUTIONS = 7, 1
         FINDINGS_CONTRACT = "finding-assessment@2"
         PLAN_DOC = ROOT / "docs/verification/codex-specialist/SPECIALIST_DEEPSEEK_CONTRACT_REPAIR_PLAN.md"
-    if args.binding_repair:
+    if args.binding_repair or args.role_evidence_repair:
         prior = [json.loads((ROOT / "docs/verification/codex-specialist" / name / "result.json").read_text())
                  for name in ("deepseek-live-002", "deepseek-material-001", "deepseek-contract-repair-001")]
         if sum(r["model_calls"] for r in prior) != 12 or sum(r["tool_executions"] for r in prior) != 3 or any(r["actual_sends_uncertain"] for r in prior):
@@ -686,6 +693,12 @@ def main():
         peak_cny = MAX_MODEL_CALLS * ((MAX_INPUT_BYTES + 1024) * 2 + MAX_GENERATION_TOKENS * 8) / 1_000_000
         if peak_cny >= 1:
             raise RuntimeError("The frozen batch estimate exceeds the user's CNY 1 authorization.")
+    if args.role_evidence_repair:
+        prior_binding = json.loads((ROOT / "docs/verification/codex-specialist/deepseek-input-binding-001/result.json").read_text())
+        if prior_binding["model_calls"] != 4 or prior_binding["tool_executions"] != 1 or prior_binding["actual_sends_uncertain"]:
+            raise RuntimeError("Prior input-binding batch accounting differs; stop before startup.")
+        ROLE_EVIDENCE_REPAIR = True
+        PLAN_DOC = ROOT / "docs/verification/codex-specialist/SPECIALIST_DEEPSEEK_ROLE_EVIDENCE_PLAN.md"
     credential, credential_source = obtain_credential()
     result = execute(args.out.resolve(), credential, credential_source)
     print(json.dumps({"execution_status": result.get("execution_status"),

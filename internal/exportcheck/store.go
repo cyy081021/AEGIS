@@ -109,6 +109,8 @@ type Plan struct {
 	RevisionContract        string                   `json:"revision_contract,omitempty"`
 	QuestionSourcesContract string                   `json:"question_sources_contract,omitempty"`
 	ControlInputsContract   string                   `json:"control_inputs_contract,omitempty"`
+	CoordinatorControls     *[]string                `json:"coordinator_controls,omitempty"`
+	ResearchStateVersion    int                      `json:"research_state_version,omitempty"`
 	FindingsContract        string                   `json:"findings_contract,omitempty"`
 	DelegationContract      string                   `json:"delegation_contract,omitempty"`
 	Specialists             []SpecialistPlan         `json:"specialists,omitempty"`
@@ -367,6 +369,9 @@ func validatePlan(p Plan) error {
 		return err
 	}
 	if err := p.validateControlInputs(); err != nil {
+		return err
+	}
+	if err := p.validateResearchState(); err != nil {
 		return err
 	}
 	return p.validateControls()

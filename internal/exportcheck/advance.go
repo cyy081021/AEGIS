@@ -178,6 +178,7 @@ func roundMessage(r run) (string, error) {
 		ResultProfile       string                 `json:"result_profile"`
 		QuestionSources     string                 `json:"question_sources_contract,omitempty"`
 		ControlInputs       string                 `json:"control_inputs_contract,omitempty"`
+		StateVersion        int                    `json:"research_state_version,omitempty"`
 		Controls            []ControlBrief         `json:"available_controls,omitempty"`
 		Observations        []ObservationRef       `json:"observations,omitempty"`
 		Questions           []QuestionBrief        `json:"questions,omitempty"`
@@ -188,7 +189,7 @@ func roundMessage(r run) (string, error) {
 	}{
 		r.GoalLabel, r.plan.GoalVersion, r.revision, r.plan.Tool, r.plan.Program.SHA256,
 		complete, callsRemaining, executionsRemaining, r.Skill,
-		r.plan.resultProfile(), r.plan.QuestionSourcesContract, r.plan.ControlInputsContract, controls, observationRefs(r), questionBriefs(r.ledger),
+		r.plan.resultProfile(), r.plan.QuestionSourcesContract, r.plan.ControlInputsContract, r.plan.ResearchStateVersion, controls, observationRefs(r), questionBriefsAtVersion(r.ledger, r.plan.ResearchStateVersion),
 		r.visibleSpecialists(), r.assignmentBrief(), r.completedDelegationBriefs(),
 		r.findingBriefs(),
 	})
@@ -221,7 +222,7 @@ func roundMessage(r run) (string, error) {
 			actExample = `{"schema_version":1,"kind":"act","thought":"...","action":{"tool":"...","arguments":{}}}`
 			proposalExample = `{"schema_version":1,"kind":"propose","thought":"...","proposal":{"statement":"...","raised_by":"1","checks":["reproduce"]}}`
 		}
-		delegationGuidance := findingGuidance(r) + researchRevisionGuidance(r) + controlInputsGuidance(r)
+		delegationGuidance := findingGuidance(r) + researchRevisionGuidance(r) + controlInputsGuidance(r) + questionStateGuidance(r)
 		if r.plan.DelegationContract == SpecialistDelegationContract {
 			delegationGuidance += "When an open question needs another specialty, choose act with tool delegate_<specialist name> and arguments {question_key: the open key}. Select by the declared specialty. An assignment uses a separate pinned Agent conversation. If assignment is present, work on that question using only available_controls, then finish with your evidence-backed result and citations. Delegation summaries are attributed interpretations; examine the underlying observations before deciding. "
 			if r.ConversationID != 0 {
@@ -459,6 +460,9 @@ func (s *Service) readDecision(ctx context.Context, r *run) error {
 // run's budget, duplicate and registration rules must not vary by contract.
 func (s *Service) admitControl(ctx context.Context, r *run, name, rationale, hypothesis string, references []int, conditions []string) error {
 	if !r.controlAllowed(name) {
+		if r.activeDelegation() == nil && r.plan.CoordinatorControls != nil {
+			return s.transition(ctx, r, "blocked", "coordinator_control_not_permitted")
+		}
 		return s.transition(ctx, r, "blocked", "specialist_control_not_permitted")
 	}
 	assignmentNumber := 0
