@@ -210,9 +210,9 @@ func roundMessage(r run) (string, error) {
 				// same conversation. Repeat changed state, not the entire examples.
 				findingReminder := ""
 				if r.plan.FindingsContract == FindingAssessmentContract && r.activeDelegation() == nil {
-					findingReminder = "For an answered security issue use record_finding with the established finding-assessment@1 fields before finish. "
+					findingReminder = "Save supported security findings with record_finding before finish. "
 				}
-				return findingReminder + "Continue with research-step@1 using the established payload shapes. Choose propose, check, act or finish from current evidence. Use available_specialists for an appropriate open question; an assigned specialist finishes by returning evidence to its parent. Do not repeat completed controls. A receipt is not a property judgment. Cite current source indices; previous turn indices have their own mappings. State and constraints: " + string(data), nil
+				return findingReminder + "Continue research-step@1, one payload, current citations. Use the pinned specialist catalog and available_controls; a worker finishes by returning its evidence. Fixed instructions remain in this conversation. State and constraints: " + string(data), nil
 			}
 		}
 		return delegationGuidance + "Decide the next step yourself and reply with one research-step object. " +
