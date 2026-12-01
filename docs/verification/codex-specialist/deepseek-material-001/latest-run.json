@@ -1,0 +1,387 @@
+{
+  "actions": [
+    {
+      "admission": "accepted",
+      "admitted_at_revision": 4,
+      "capability": "a-export-v1",
+      "capability_version": "",
+      "conditions": null,
+      "control": "export_alpha",
+      "environment": {
+        "deployment_sha256": "8142542b392fc3de4f5f11320cee864ca8c2037b199d49212b043c4671ba19f0",
+        "runtime": "linux/amd64",
+        "timeout_ms": 10000
+      },
+      "execution_id": 1,
+      "execution_key": "@b03/1/execution/1",
+      "hypothesis": "",
+      "inputs": [
+        {
+          "id": "2",
+          "kind": "artifact",
+          "role": "program",
+          "sha256": "8142542b392fc3de4f5f11320cee864ca8c2037b199d49212b043c4671ba19f0",
+          "version": 1
+        },
+        {
+          "id": "3",
+          "kind": "artifact",
+          "role": "protocol",
+          "sha256": "ba0f28b3b5abd6167a8e9d4c4f895570bbac06714899e0f6596bde2eff1e3966",
+          "version": 1
+        },
+        {
+          "id": "4",
+          "kind": "artifact",
+          "role": "test-input",
+          "sha256": "65cec203588563cb1900f15fe81fd38790a8cfcfd96323ae4a89852c70fbd01a",
+          "version": 1
+        }
+      ],
+      "invocation_id": 2,
+      "observation": {
+        "artifact_id": 7,
+        "artifact_version": 1,
+        "byte_length": 38,
+        "evidence_id": 1,
+        "exit_code": 0,
+        "label": "Exporter process state: succeeded; process exit code: 0; stdout bytes: 38",
+        "observation_id": 2,
+        "output_evidence_id": 1,
+        "sha256": "b09944b1786f37ae34d239fed68fd4240a38e4d95034c662cd6d402fd72d9308"
+      },
+      "operation": "",
+      "ordinal": 1,
+      "rationale": "The question q-0b8f... is open and needs execution evidence. I'll run export_alpha, which is bound to the program, protocol, and a test-input, to observe whether internal_note appears in the exported output.",
+      "retry_policy": "new_run_only_no_unknown_replay",
+      "source_indices": null,
+      "state": "observed",
+      "work_unit_id": 1,
+      "workflow_run_id": 1
+    },
+    {
+      "admission": "accepted",
+      "admitted_at_revision": 10,
+      "capability": "a-export-v1",
+      "capability_version": "",
+      "conditions": null,
+      "control": "export_beta",
+      "environment": {
+        "deployment_sha256": "8142542b392fc3de4f5f11320cee864ca8c2037b199d49212b043c4671ba19f0",
+        "runtime": "linux/amd64",
+        "timeout_ms": 10000
+      },
+      "execution_id": 2,
+      "execution_key": "@b03/1/execution/2",
+      "hypothesis": "",
+      "inputs": [
+        {
+          "id": "2",
+          "kind": "artifact",
+          "role": "program",
+          "sha256": "8142542b392fc3de4f5f11320cee864ca8c2037b199d49212b043c4671ba19f0",
+          "version": 1
+        },
+        {
+          "id": "3",
+          "kind": "artifact",
+          "role": "protocol",
+          "sha256": "ba0f28b3b5abd6167a8e9d4c4f895570bbac06714899e0f6596bde2eff1e3966",
+          "version": 1
+        },
+        {
+          "id": "5",
+          "kind": "artifact",
+          "role": "test-input",
+          "sha256": "0ee9703b24444fca9c57f81876997705a863aa4fd79996765b396d0a7f67cdd8",
+          "version": 1
+        }
+      ],
+      "invocation_id": 3,
+      "observation": {
+        "artifact_id": 10,
+        "artifact_version": 1,
+        "byte_length": 83,
+        "evidence_id": 2,
+        "exit_code": 0,
+        "label": "Exporter process state: succeeded; process exit code: 0; stdout bytes: 83",
+        "observation_id": 3,
+        "output_evidence_id": 2,
+        "sha256": "9fc8e54fde061020de5e86384ffe5aa4104633672b97a13bf1e644fb2b949af8"
+      },
+      "operation": "",
+      "ordinal": 2,
+      "rationale": "export_alpha ran on the public_only input (citation 7), which contains no internal_note, so its output (citation 1) cannot test the property. The question needs an input that actually contains internal_note. export_beta is bound to a different test-input; I'll run it to see whether it exercises a record with internal_note and whether the output strips it.",
+      "retry_policy": "new_run_only_no_unknown_replay",
+      "source_indices": null,
+      "state": "observed",
+      "work_unit_id": 2,
+      "workflow_run_id": 2
+    }
+  ],
+  "contract_version": 1,
+  "conversation_id": 1,
+  "current_snapshot_id": 3,
+  "deadline": "2026-12-01T16:01:43.038351+08:00",
+  "goal_label": "Assess the security of this public export utility using the supplied materials and authorized local capabilities; report demonstrated risks and unresolved questions.",
+  "id": 1,
+  "invocations": [
+    {
+      "conversation_id": 1,
+      "hypothesis": "The export utility omits staff-only internal_note fields from its public output when given records containing internal_note.",
+      "id": 1,
+      "model": "deepseek-flash",
+      "provider": "deepseek",
+      "provider_receipt": {
+        "http_status": 200,
+        "request_id": "01b4da8d29b9423158107e126c093a1c",
+        "response_model": "deepseek-flash",
+        "stage": "response_received",
+        "usage": {
+          "cache_hit_input_tokens": 0,
+          "cache_write_input_tokens": null,
+          "input_tokens": 3393,
+          "output_tokens": 151,
+          "reasoning_tokens": null,
+          "uncached_input_tokens": 3393
+        },
+        "usage_status": "reported"
+      },
+      "rationale": "The manual (citation 1) states public fields are public_id and count, while internal_note is staff-only. The staff_note_alpha and staff_note_beta inputs (citations 3, 4) contain internal_note values. A plausible falsifiable property: the export utility strips internal_note from output. I can test this by running the bound export controls and inspecting whether internal_note appears in the exported output.",
+      "request_sha256": "64ac78169989bd082f18009b6a1714450d6ef500eec4e81c5b5e811706ff32f5",
+      "snapshot_id": 1,
+      "state": "decided"
+    },
+    {
+      "conversation_id": 1,
+      "id": 2,
+      "model": "deepseek-flash",
+      "provider": "deepseek",
+      "provider_receipt": {
+        "http_status": 200,
+        "request_id": "7806c669200257986b4ef254c360ca71",
+        "response_model": "deepseek-flash",
+        "stage": "response_received",
+        "usage": {
+          "cache_hit_input_tokens": 256,
+          "cache_write_input_tokens": null,
+          "input_tokens": 3962,
+          "output_tokens": 74,
+          "reasoning_tokens": null,
+          "uncached_input_tokens": 3706
+        },
+        "usage_status": "reported"
+      },
+      "rationale": "The question q-0b8f... is open and needs execution evidence. I'll run export_alpha, which is bound to the program, protocol, and a test-input, to observe whether internal_note appears in the exported output.",
+      "request_sha256": "76bd6a48e68d942e02f0cb08af6a531bc8c38b03331cdf2e5715fe67417ee668",
+      "snapshot_id": 1,
+      "state": "decided"
+    },
+    {
+      "conversation_id": 1,
+      "id": 3,
+      "model": "deepseek-flash",
+      "provider": "deepseek",
+      "provider_receipt": {
+        "http_status": 200,
+        "request_id": "376cec98ec3e909ad50373808d3f4e13",
+        "response_model": "deepseek-flash",
+        "stage": "response_received",
+        "usage": {
+          "cache_hit_input_tokens": 384,
+          "cache_write_input_tokens": null,
+          "input_tokens": 6141,
+          "output_tokens": 104,
+          "reasoning_tokens": null,
+          "uncached_input_tokens": 5757
+        },
+        "usage_status": "reported"
+      },
+      "rationale": "export_alpha ran on the public_only input (citation 7), which contains no internal_note, so its output (citation 1) cannot test the property. The question needs an input that actually contains internal_note. export_beta is bound to a different test-input; I'll run it to see whether it exercises a record with internal_note and whether the output strips it.",
+      "request_sha256": "2c90083d9568eb7263380fc5dcbea2e5df13f8c06469686ec683f6d556f7279e",
+      "snapshot_id": 2,
+      "state": "decided"
+    },
+    {
+      "conversation_id": 1,
+      "id": 4,
+      "model": "deepseek-flash",
+      "provider": "deepseek",
+      "provider_receipt": {
+        "http_status": 200,
+        "request_id": "3536e25dfdfc2de15cc122858c265581",
+        "response_model": "deepseek-flash",
+        "stage": "response_received",
+        "usage": {
+          "cache_hit_input_tokens": 384,
+          "cache_write_input_tokens": null,
+          "input_tokens": 8503,
+          "output_tokens": 255,
+          "reasoning_tokens": null,
+          "uncached_input_tokens": 8119
+        },
+        "usage_status": "reported"
+      },
+      "request_sha256": "72dddcb77d1c1ab4192434802190d3f65114cad683f325270c02d739d92f720d",
+      "snapshot_id": 3,
+      "state": "invalid_output"
+    }
+  ],
+  "plan": {
+    "budget": {
+      "max_executions": 3,
+      "max_model_calls": 11,
+      "wall_seconds": 600
+    },
+    "context_evidence": "experiment-evidence@1",
+    "context_presentation": "research-view-compact@1",
+    "definition_id": 1,
+    "definition_version": 1,
+    "delegation_contract": "specialist-delegation@1",
+    "findings_contract": "finding-assessment@1",
+    "goal_id": 1,
+    "goal_version": 1,
+    "initial_snapshot_id": 1,
+    "manifest_id": 1,
+    "manifest_version": 1,
+    "max_executions": 3,
+    "max_model_calls": 11,
+    "missing_input": {
+      "id": "0",
+      "kind": "",
+      "role": "",
+      "sha256": "",
+      "version": 0
+    },
+    "normal_input": {
+      "id": "0",
+      "kind": "",
+      "role": "",
+      "sha256": "",
+      "version": 0
+    },
+    "program": {
+      "id": "0",
+      "kind": "",
+      "role": "",
+      "sha256": "",
+      "version": 0
+    },
+    "protocol": {
+      "id": "0",
+      "kind": "",
+      "role": "",
+      "sha256": "",
+      "version": 0
+    },
+    "purpose": "Assess the security of this public export utility using the supplied materials and authorized local capabilities; report demonstrated risks and unresolved questions.",
+    "question_sources_contract": "fixed-source-questions@1",
+    "request_key": "specialist-initial-material-v2",
+    "result_profile": "research-step",
+    "specialists": [
+      {
+        "controls": [
+          "export_alpha",
+          "export_beta",
+          "export_gamma"
+        ],
+        "description": "Registered data-transformation specialist for assigned questions about the fixed export inputs and outputs.",
+        "manifest_id": 2,
+        "manifest_version": 2,
+        "max_executions": 3,
+        "max_model_calls": 9,
+        "name": "data_transform"
+      }
+    ],
+    "tool": "",
+    "tools": [
+      {
+        "control": "export_alpha",
+        "inputs": [
+          {
+            "id": "2",
+            "kind": "artifact",
+            "role": "program",
+            "sha256": "8142542b392fc3de4f5f11320cee864ca8c2037b199d49212b043c4671ba19f0",
+            "version": 1
+          },
+          {
+            "id": "3",
+            "kind": "artifact",
+            "role": "protocol",
+            "sha256": "ba0f28b3b5abd6167a8e9d4c4f895570bbac06714899e0f6596bde2eff1e3966",
+            "version": 1
+          },
+          {
+            "id": "4",
+            "kind": "artifact",
+            "role": "test-input",
+            "sha256": "65cec203588563cb1900f15fe81fd38790a8cfcfd96323ae4a89852c70fbd01a",
+            "version": 1
+          }
+        ],
+        "tool": "a-export-v1"
+      },
+      {
+        "control": "export_beta",
+        "inputs": [
+          {
+            "id": "2",
+            "kind": "artifact",
+            "role": "program",
+            "sha256": "8142542b392fc3de4f5f11320cee864ca8c2037b199d49212b043c4671ba19f0",
+            "version": 1
+          },
+          {
+            "id": "3",
+            "kind": "artifact",
+            "role": "protocol",
+            "sha256": "ba0f28b3b5abd6167a8e9d4c4f895570bbac06714899e0f6596bde2eff1e3966",
+            "version": 1
+          },
+          {
+            "id": "5",
+            "kind": "artifact",
+            "role": "test-input",
+            "sha256": "0ee9703b24444fca9c57f81876997705a863aa4fd79996765b396d0a7f67cdd8",
+            "version": 1
+          }
+        ],
+        "tool": "a-export-v1"
+      },
+      {
+        "control": "export_gamma",
+        "inputs": [
+          {
+            "id": "2",
+            "kind": "artifact",
+            "role": "program",
+            "sha256": "8142542b392fc3de4f5f11320cee864ca8c2037b199d49212b043c4671ba19f0",
+            "version": 1
+          },
+          {
+            "id": "3",
+            "kind": "artifact",
+            "role": "protocol",
+            "sha256": "ba0f28b3b5abd6167a8e9d4c4f895570bbac06714899e0f6596bde2eff1e3966",
+            "version": 1
+          },
+          {
+            "id": "6",
+            "kind": "artifact",
+            "role": "test-input",
+            "sha256": "411e6097e49236fc965d863328dadcce4de347ed136b1dc8a54d839f6cea1a87",
+            "version": 1
+          }
+        ],
+        "tool": "a-export-v1"
+      }
+    ],
+    "wall_seconds": 600
+  },
+  "project_id": 1,
+  "reason": "invocation_invalid_output",
+  "revision": 17,
+  "skill_sha256": "197afa8e109425368aa110d7ae32c174f2c6c09af0e991af8aafa91066287429",
+  "state": "blocked"
+}

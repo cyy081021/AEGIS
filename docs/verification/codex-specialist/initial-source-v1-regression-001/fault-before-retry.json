@@ -1,0 +1,576 @@
+{
+  "trace": [
+    {
+      "mode": "legacy-negative",
+      "worker": false,
+      "kind": "propose",
+      "action": null,
+      "proposal": {
+        "statement": "The unsupported observation label should be rejected.",
+        "raised_by": "obs:1",
+        "checks": [
+          "reproduce"
+        ]
+      },
+      "citations_available": [
+        {
+          "citation_index": 1,
+          "kind": "material",
+          "id": "4",
+          "role": "negative-source",
+          "content_sha256": "1169e891bef0418ed6a0ff469bd8179fdfcc43097f47395b76e7b4450c99e936"
+        }
+      ],
+      "request_sha256": "8eec2d8909de6a6230d7371e5a4e2a7859d43d338ea68d1f9335dd92e37b41d4"
+    },
+    {
+      "mode": "legacy-negative",
+      "state": "blocked",
+      "reason": "question_step_rejected",
+      "actions": 0,
+      "questions": 0
+    },
+    {
+      "mode": "initial-source",
+      "worker": false,
+      "kind": "propose",
+      "action": null,
+      "proposal": {
+        "statement": "The pinned exporter preserves count=9 for the supplied second sample.",
+        "raised_by": "1",
+        "checks": [
+          "reproduce"
+        ]
+      },
+      "citations_available": [
+        {
+          "citation_index": 1,
+          "kind": "material",
+          "id": "3",
+          "role": "initial-claim",
+          "content_sha256": "2efa639ae0ca5c0d725e8ed79e386b0543fa5eb75bb15b0617e05bd9368afd9a"
+        }
+      ],
+      "request_sha256": "ce477eb3a35d59879dc76e69efb2431d0eb49ba3c1f3b669bc830ccf74ad0815"
+    },
+    {
+      "mode": "initial-source",
+      "worker": false,
+      "kind": "act",
+      "action": {
+        "tool": "delegate_output_reader",
+        "arguments": {
+          "question_key": "q-46b214c4b459a9015ec59c6a34f1a216cf1c9b72fd651370906af06aae43cca5"
+        }
+      },
+      "proposal": null,
+      "citations_available": [
+        {
+          "citation_index": 1,
+          "kind": "material",
+          "id": "3",
+          "role": "initial-claim",
+          "content_sha256": "2efa639ae0ca5c0d725e8ed79e386b0543fa5eb75bb15b0617e05bd9368afd9a"
+        }
+      ],
+      "request_sha256": "34776bdd2e984386981984487defccdfff95616c581caf49edaa8806b680c02f"
+    },
+    {
+      "mode": "initial-source",
+      "worker": true,
+      "kind": "act",
+      "action": {
+        "tool": "second_sample",
+        "arguments": {}
+      },
+      "proposal": null,
+      "citations_available": [
+        {
+          "citation_index": 1,
+          "kind": "material",
+          "id": "3",
+          "role": "initial-claim",
+          "content_sha256": "2efa639ae0ca5c0d725e8ed79e386b0543fa5eb75bb15b0617e05bd9368afd9a"
+        }
+      ],
+      "request_sha256": "d3919e318fcb95c76318d960992568be0e9d203c4b28d0466f4c4c6217df13ed"
+    },
+    {
+      "mode": "initial-source",
+      "worker": true,
+      "kind": "check",
+      "action": null,
+      "proposal": null,
+      "citations_available": [
+        {
+          "citation_index": 1,
+          "kind": "execution_output",
+          "id": "6",
+          "role": "second_sample-stdout",
+          "content_sha256": "c02ff6804bb09bf908b64fe421b10facf774fed553e86418558a5ad0f7cd45c6"
+        },
+        {
+          "citation_index": 2,
+          "kind": "observation",
+          "id": "2",
+          "role": "second_sample-observation",
+          "content_sha256": "02db7ead7d84da223ed1b727ace5f27ff376339eb8662da2788bf7ded35d621b"
+        },
+        {
+          "citation_index": 3,
+          "kind": "material",
+          "id": "3",
+          "role": "initial-claim",
+          "content_sha256": "2efa639ae0ca5c0d725e8ed79e386b0543fa5eb75bb15b0617e05bd9368afd9a"
+        },
+        {
+          "citation_index": 4,
+          "kind": "artifact",
+          "id": "5",
+          "role": "second_sample-input",
+          "content_sha256": "9d7290121e98e3a4499d168c8036876e8c5801f8b7d5867b059070643dbe5a0c"
+        }
+      ],
+      "request_sha256": "e6f79ad289fa8732fd4a2b0cd9b461e2c1be6d7de5f4e0bac0ddb9e2d9100ad1"
+    },
+    {
+      "mode": "initial-source",
+      "worker": true,
+      "kind": "finish",
+      "action": null,
+      "proposal": null,
+      "citations_available": [
+        {
+          "citation_index": 1,
+          "kind": "execution_output",
+          "id": "6",
+          "role": "second_sample-stdout",
+          "content_sha256": "c02ff6804bb09bf908b64fe421b10facf774fed553e86418558a5ad0f7cd45c6"
+        },
+        {
+          "citation_index": 2,
+          "kind": "observation",
+          "id": "2",
+          "role": "second_sample-observation",
+          "content_sha256": "02db7ead7d84da223ed1b727ace5f27ff376339eb8662da2788bf7ded35d621b"
+        },
+        {
+          "citation_index": 3,
+          "kind": "material",
+          "id": "3",
+          "role": "initial-claim",
+          "content_sha256": "2efa639ae0ca5c0d725e8ed79e386b0543fa5eb75bb15b0617e05bd9368afd9a"
+        },
+        {
+          "citation_index": 4,
+          "kind": "artifact",
+          "id": "5",
+          "role": "second_sample-input",
+          "content_sha256": "9d7290121e98e3a4499d168c8036876e8c5801f8b7d5867b059070643dbe5a0c"
+        }
+      ],
+      "request_sha256": "e7b09fab518ed0f6cde75f3b3d1fa67f1e0fd11e91d79002a9442fe8a375dd0d"
+    },
+    {
+      "mode": "initial-source",
+      "worker": false,
+      "kind": "act",
+      "action": {
+        "tool": "record_finding",
+        "arguments": {
+          "question_key": "q-46b214c4b459a9015ec59c6a34f1a216cf1c9b72fd651370906af06aae43cca5",
+          "title": "The fixed exporter preserved count 9 in the supplied sample",
+          "severity": "informational",
+          "severity_basis": "The actual authorized sample preserved the supplied value; the result shows no harmful behavior.",
+          "impact": "The tested input's positive count was preserved in stdout.",
+          "conditions": [
+            "The observation is limited to the pinned exporter and supplied second-sample input."
+          ],
+          "reproduction": [
+            "Run the pinned a-export-v1 with the supplied second-sample input.",
+            "Compare the actual stdout count with the input count 9."
+          ],
+          "remediation": "No corrective change is indicated by this informational observation."
+        }
+      },
+      "proposal": null,
+      "citations_available": [
+        {
+          "citation_index": 1,
+          "kind": "execution_output",
+          "id": "6",
+          "role": "second_sample-stdout",
+          "content_sha256": "c02ff6804bb09bf908b64fe421b10facf774fed553e86418558a5ad0f7cd45c6"
+        },
+        {
+          "citation_index": 2,
+          "kind": "observation",
+          "id": "2",
+          "role": "second_sample-observation",
+          "content_sha256": "02db7ead7d84da223ed1b727ace5f27ff376339eb8662da2788bf7ded35d621b"
+        },
+        {
+          "citation_index": 3,
+          "kind": "material",
+          "id": "3",
+          "role": "initial-claim",
+          "content_sha256": "2efa639ae0ca5c0d725e8ed79e386b0543fa5eb75bb15b0617e05bd9368afd9a"
+        },
+        {
+          "citation_index": 4,
+          "kind": "artifact",
+          "id": "5",
+          "role": "second_sample-input",
+          "content_sha256": "9d7290121e98e3a4499d168c8036876e8c5801f8b7d5867b059070643dbe5a0c"
+        }
+      ],
+      "request_sha256": "e430e3ac3f6a8513b05f6bca98b7c1418fbaadd3167d787185a22c44fb224c97"
+    }
+  ],
+  "run": {
+    "delegations": [
+      {
+        "result_sources": [
+          {
+            "result_citation_index": 2,
+            "invocation_id": 6,
+            "snapshot_id": 4,
+            "fixed_source": {
+              "kind": "observation",
+              "id": "2",
+              "version": 1,
+              "origin": "explicit",
+              "role": "second_sample-observation",
+              "representation": "original_excerpt",
+              "original_sha256": "02db7ead7d84da223ed1b727ace5f27ff376339eb8662da2788bf7ded35d621b",
+              "range": {
+                "start": 0,
+                "end": 73
+              },
+              "excerpt_sha256": "02db7ead7d84da223ed1b727ace5f27ff376339eb8662da2788bf7ded35d621b"
+            }
+          }
+        ],
+        "ordinal": 1,
+        "specialist": "output_reader",
+        "question_key": "q-46b214c4b459a9015ec59c6a34f1a216cf1c9b72fd651370906af06aae43cca5",
+        "purpose": "Deterministic initial-source acceptance fixture.",
+        "source_invocation_id": 3,
+        "assigned_at_revision": 4,
+        "input_snapshot_id": 2,
+        "manifest": {
+          "manifest_id": 4,
+          "manifest_version": 4,
+          "manifest_sha256": "acad27f35a2911fe607bd7e72030a924868f9af74805a5159b55cb5e1aaef0ef",
+          "capability": "words@1",
+          "capability_epoch": 1
+        },
+        "state": "returned",
+        "conversation_id": 3,
+        "result_invocation_id": 6,
+        "result_snapshot_id": 4,
+        "summary": "The actual second export preserved count 9.",
+        "citations": [
+          2
+        ],
+        "parent_conversation_id": 2,
+        "parent_conversation_revision": 5,
+        "parent_capability": "words@1",
+        "parent_capability_epoch": 1
+      }
+    ],
+    "contract_version": 1,
+    "id": 2,
+    "project_id": 1,
+    "revision": 16,
+    "state": "awaiting_model",
+    "deadline": "2026-12-01T16:08:09.996779+08:00",
+    "plan": {
+      "question_sources_contract": "fixed-source-questions@1",
+      "findings_contract": "finding-assessment@1",
+      "delegation_contract": "specialist-delegation@1",
+      "specialists": [
+        {
+          "name": "output_reader",
+          "description": "Evaluate fixed export observations for the assigned question.",
+          "manifest_id": 4,
+          "manifest_version": 4,
+          "controls": [
+            "second_sample"
+          ],
+          "max_model_calls": 3,
+          "max_executions": 1
+        }
+      ],
+      "request_key": "specialist-feedback",
+      "purpose": "Test the claim in the fixed source using one delegated, authorized export.",
+      "goal_id": 1,
+      "goal_version": 1,
+      "manifest_id": 3,
+      "manifest_version": 3,
+      "definition_id": 1,
+      "definition_version": 1,
+      "initial_snapshot_id": 2,
+      "tool": "",
+      "program": {
+        "kind": "",
+        "role": "",
+        "id": "0",
+        "version": 0,
+        "sha256": ""
+      },
+      "protocol": {
+        "kind": "",
+        "role": "",
+        "id": "0",
+        "version": 0,
+        "sha256": ""
+      },
+      "normal_input": {
+        "kind": "",
+        "role": "",
+        "id": "0",
+        "version": 0,
+        "sha256": ""
+      },
+      "missing_input": {
+        "kind": "",
+        "role": "",
+        "id": "0",
+        "version": 0,
+        "sha256": ""
+      },
+      "tools": [
+        {
+          "control": "second_sample",
+          "tool": "a-export-v1",
+          "inputs": [
+            {
+              "kind": "artifact",
+              "role": "program",
+              "id": "2",
+              "version": 1,
+              "sha256": "8142542b392fc3de4f5f11320cee864ca8c2037b199d49212b043c4671ba19f0"
+            },
+            {
+              "kind": "artifact",
+              "role": "protocol",
+              "id": "3",
+              "version": 1,
+              "sha256": "ba0f28b3b5abd6167a8e9d4c4f895570bbac06714899e0f6596bde2eff1e3966"
+            },
+            {
+              "kind": "artifact",
+              "role": "test-input",
+              "id": "5",
+              "version": 1,
+              "sha256": "9d7290121e98e3a4499d168c8036876e8c5801f8b7d5867b059070643dbe5a0c"
+            }
+          ]
+        }
+      ],
+      "result_profile": "research-step",
+      "budget": {
+        "max_model_calls": 9,
+        "max_executions": 1
+      },
+      "context_evidence": "experiment-evidence@1",
+      "context_presentation": "research-view-compact@1",
+      "max_model_calls": 9,
+      "max_executions": 1,
+      "wall_seconds": 240
+    },
+    "goal_label": "Assess the observable behavior of these two ordinary JSON exports and report the scope of supported conclusions.",
+    "current_snapshot_id": 4,
+    "conversation_id": 2,
+    "actions": [
+      {
+        "delegation": 1,
+        "ordinal": 1,
+        "invocation_id": 4,
+        "admitted_at_revision": 6,
+        "capability": "a-export-v1",
+        "capability_version": "",
+        "operation": "",
+        "control": "second_sample",
+        "rationale": "Deterministic initial-source acceptance fixture.",
+        "hypothesis": "",
+        "source_indices": null,
+        "conditions": null,
+        "inputs": [
+          {
+            "kind": "artifact",
+            "role": "program",
+            "id": "2",
+            "version": 1,
+            "sha256": "8142542b392fc3de4f5f11320cee864ca8c2037b199d49212b043c4671ba19f0"
+          },
+          {
+            "kind": "artifact",
+            "role": "protocol",
+            "id": "3",
+            "version": 1,
+            "sha256": "ba0f28b3b5abd6167a8e9d4c4f895570bbac06714899e0f6596bde2eff1e3966"
+          },
+          {
+            "kind": "artifact",
+            "role": "test-input",
+            "id": "5",
+            "version": 1,
+            "sha256": "9d7290121e98e3a4499d168c8036876e8c5801f8b7d5867b059070643dbe5a0c"
+          }
+        ],
+        "state": "observed",
+        "work_unit_id": 1,
+        "workflow_run_id": 1,
+        "execution_id": 1,
+        "observation": {
+          "observation_id": 2,
+          "evidence_id": 1,
+          "output_evidence_id": 1,
+          "artifact_id": 6,
+          "artifact_version": 1,
+          "byte_length": 37,
+          "exit_code": 0,
+          "sha256": "c02ff6804bb09bf908b64fe421b10facf774fed553e86418558a5ad0f7cd45c6",
+          "label": "Exporter process state: succeeded; process exit code: 0; stdout bytes: 37"
+        },
+        "environment": {
+          "runtime": "linux/amd64",
+          "deployment_sha256": "8142542b392fc3de4f5f11320cee864ca8c2037b199d49212b043c4671ba19f0",
+          "timeout_ms": 10000
+        },
+        "execution_key": "@b03/2/execution/1",
+        "retry_policy": "new_run_only_no_unknown_replay",
+        "admission": "accepted"
+      }
+    ],
+    "invocations": [
+      {
+        "conversation_id": 2,
+        "id": 2,
+        "snapshot_id": 2,
+        "state": "decided",
+        "hypothesis": "The pinned exporter preserves count=9 for the supplied second sample.",
+        "rationale": "Deterministic initial-source acceptance fixture.",
+        "provider": "openai",
+        "model": "gpt-6.2-sol",
+        "request_sha256": "8813656898035442d47ec0b3f2759912466a27f2a696780e82b4e13547ffe720",
+        "provider_receipt": {
+          "stage": "response_received",
+          "usage": null,
+          "request_id": "fixture-b01",
+          "http_status": 200,
+          "usage_status": "missing",
+          "response_model": "gpt-6.2-sol"
+        }
+      },
+      {
+        "conversation_id": 2,
+        "id": 3,
+        "snapshot_id": 2,
+        "state": "decided",
+        "rationale": "Deterministic initial-source acceptance fixture.",
+        "provider": "openai",
+        "model": "gpt-6.2-sol",
+        "request_sha256": "65a24423da511724130dffcf0c2dfbab4fdb9d4bc3ec87e79cb6d7b1c7972a62",
+        "provider_receipt": {
+          "stage": "response_received",
+          "usage": null,
+          "request_id": "fixture-b01",
+          "http_status": 200,
+          "usage_status": "missing",
+          "response_model": "gpt-6.2-sol"
+        }
+      },
+      {
+        "conversation_id": 3,
+        "delegation": 1,
+        "id": 4,
+        "snapshot_id": 2,
+        "state": "decided",
+        "rationale": "Deterministic initial-source acceptance fixture.",
+        "provider": "openai",
+        "model": "gpt-6.2-sol",
+        "request_sha256": "ba0ecfdb1feef67931ad8a72dc6a3ef575a953d24d9facf07dde06337a321323",
+        "provider_receipt": {
+          "stage": "response_received",
+          "usage": null,
+          "request_id": "fixture-b01",
+          "http_status": 200,
+          "usage_status": "missing",
+          "response_model": "gpt-6.2-sol"
+        }
+      },
+      {
+        "conversation_id": 3,
+        "delegation": 1,
+        "id": 5,
+        "snapshot_id": 4,
+        "state": "decided",
+        "judgment": "answered",
+        "rationale": "Deterministic initial-source acceptance fixture.",
+        "provider": "openai",
+        "model": "gpt-6.2-sol",
+        "request_sha256": "b4fdbe6ccd34f5f0ea0ac7d2f5d69ccb8bc3829738f2b8b59a617a15e5df7477",
+        "provider_receipt": {
+          "stage": "response_received",
+          "usage": null,
+          "request_id": "fixture-b01",
+          "http_status": 200,
+          "usage_status": "missing",
+          "response_model": "gpt-6.2-sol"
+        }
+      },
+      {
+        "conversation_id": 3,
+        "delegation": 1,
+        "id": 6,
+        "snapshot_id": 4,
+        "state": "decided",
+        "judgment": "finished",
+        "rationale": "Deterministic initial-source acceptance fixture.",
+        "provider": "openai",
+        "model": "gpt-6.2-sol",
+        "request_sha256": "6027d369b9aa9880ab6a09f5c7602e0234ba35c80617a9a3aad71415c6eeeeaf",
+        "provider_receipt": {
+          "stage": "response_received",
+          "usage": null,
+          "request_id": "fixture-b01",
+          "http_status": 200,
+          "usage_status": "missing",
+          "response_model": "gpt-6.2-sol"
+        }
+      },
+      {
+        "conversation_id": 2,
+        "id": 7,
+        "snapshot_id": 4,
+        "state": "accepted",
+        "provider": "openai",
+        "model": "gpt-6.2-sol",
+        "request_sha256": "64e31213a6f867070f62a265984d2d607b474827e9df17caeef888aed92be05a",
+        "provider_receipt": {
+          "stage": "response_received",
+          "usage": null,
+          "request_id": "fixture-b01",
+          "http_status": 200,
+          "usage_status": "missing",
+          "response_model": "gpt-6.2-sol"
+        }
+      }
+    ],
+    "skill_sha256": "197afa8e109425368aa110d7ae32c174f2c6c09af0e991af8aafa91066287429"
+  },
+  "counts_before_retry": {
+    "assessment_artifacts": 0,
+    "finding_nodes": 0,
+    "findings": 0,
+    "evidence_sets": 0,
+    "finding_create_audits": 0,
+    "run_model_findings": "[]",
+    "run_invocations": 6
+  },
+  "service_log": "2026/12/01 16:04:09 research run 1: proposal rejected: invalid input: ledger_citation_not_delivered\n2026/12/01 16:04:11 research run 2: finding_admission rejected: pq: finding.create audit failure\n2026/12/01 16:04:11 workflow reconciliation: pq: finding.create audit failure\n",
+  "provider_requests_before_retry": 7
+}

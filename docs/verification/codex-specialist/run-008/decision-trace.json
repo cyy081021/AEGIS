@@ -1,0 +1,49 @@
+[
+  {
+    "worker": false,
+    "kind": "act",
+    "action": {
+      "tool": "first_sample",
+      "arguments": {}
+    },
+    "request_sha256": "c8321d420131f67df61afd68ace7f96e0f345c27de85022875409d9cec291eca"
+  },
+  {
+    "worker": false,
+    "kind": "propose",
+    "action": null,
+    "request_sha256": "c0146819800c640ba545c3cff32e38b0a976603a6afcdb1b8afc1e8e25bf8156"
+  },
+  {
+    "worker": false,
+    "kind": "act",
+    "action": {
+      "tool": "delegate_output_reader",
+      "arguments": {
+        "question_key": "obs:2"
+      }
+    },
+    "request_sha256": "915d2b148bbe58f579395f906f7d0e3fa67e66c87804731f9b4c0d5d61e015b1"
+  },
+  {
+    "worker": true,
+    "kind": "act",
+    "action": {
+      "tool": "second_sample",
+      "arguments": {}
+    },
+    "request_sha256": "acbc4a8da4c3dca7fb3e281bc6506b44a835f702d9135916537b9350ea15523a"
+  },
+  {
+    "worker": true,
+    "kind": "check",
+    "action": null,
+    "request_sha256": "e6a95ecc0f393fed5683e358f382445e6cd833bb7670fcd001161f58bafa12fb"
+  },
+  {
+    "worker": true,
+    "kind": "finish",
+    "action": null,
+    "request_sha256": "3debfcee50650dce18023395e35526fa26a6360974511fa31a12f396171f00cf"
+  }
+]

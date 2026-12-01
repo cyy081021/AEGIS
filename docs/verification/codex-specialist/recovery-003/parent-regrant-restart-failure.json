@@ -1,0 +1,127 @@
+{
+  "run_id": 1,
+  "project_id": 1,
+  "parent_grant_before": 1,
+  "parent_grant_after": 3,
+  "child_grant": 1,
+  "child_invocation": {
+    "id": 4,
+    "conversation_id": 2,
+    "request_key": "@b03/1/round/4",
+    "state": "input_rejected",
+    "capability": "lines@1",
+    "grant_generation": 1,
+    "wire_request_sha256": null,
+    "assistant_messages": 0,
+    "provider_dispatches": 0
+  },
+  "invocations": [
+    {
+      "id": 1,
+      "conversation_id": 1,
+      "request_key": "@b03/1/round/1",
+      "state": "succeeded",
+      "capability": "words@1",
+      "grant_generation": 1,
+      "wire_request_sha256": "29cc53fcb4574a2751bb39653e65d4b3bdaddc1ce7738971192303a599dd889a",
+      "assistant_messages": 1,
+      "provider_dispatches": 1
+    },
+    {
+      "id": 2,
+      "conversation_id": 1,
+      "request_key": "@b03/1/round/2",
+      "state": "succeeded",
+      "capability": "words@1",
+      "grant_generation": 1,
+      "wire_request_sha256": "bdf8a3a5f9acc77f6754fe89f275cf895bcfc732e28dc34fd037908c509ed8c1",
+      "assistant_messages": 1,
+      "provider_dispatches": 1
+    },
+    {
+      "id": 3,
+      "conversation_id": 1,
+      "request_key": "@b03/1/round/3",
+      "state": "succeeded",
+      "capability": "words@1",
+      "grant_generation": 1,
+      "wire_request_sha256": "c7d48190951befae8f34ed006ca7789fec6a53230789e2f7ee73ed499d6c20cc",
+      "assistant_messages": 1,
+      "provider_dispatches": 1
+    },
+    {
+      "id": 4,
+      "conversation_id": 2,
+      "request_key": "@b03/1/round/4",
+      "state": "input_rejected",
+      "capability": "lines@1",
+      "grant_generation": 1,
+      "wire_request_sha256": null,
+      "assistant_messages": 0,
+      "provider_dispatches": 0
+    }
+  ],
+  "provider_dispatches": [
+    {
+      "invocation_id": 1,
+      "request_sha256": "29cc53fcb4574a2751bb39653e65d4b3bdaddc1ce7738971192303a599dd889a",
+      "receipt": {
+        "stage": "response_received",
+        "usage": null,
+        "request_id": "fixture-b01",
+        "http_status": 200,
+        "usage_status": "missing",
+        "response_model": "gpt-6.2-sol"
+      }
+    },
+    {
+      "invocation_id": 2,
+      "request_sha256": "bdf8a3a5f9acc77f6754fe89f275cf895bcfc732e28dc34fd037908c509ed8c1",
+      "receipt": {
+        "stage": "response_received",
+        "usage": null,
+        "request_id": "fixture-b01",
+        "http_status": 200,
+        "usage_status": "missing",
+        "response_model": "gpt-6.2-sol"
+      }
+    },
+    {
+      "invocation_id": 3,
+      "request_sha256": "c7d48190951befae8f34ed006ca7789fec6a53230789e2f7ee73ed499d6c20cc",
+      "receipt": {
+        "stage": "response_received",
+        "usage": null,
+        "request_id": "fixture-b01",
+        "http_status": 200,
+        "usage_status": "missing",
+        "response_model": "gpt-6.2-sol"
+      }
+    }
+  ],
+  "fixture_frames": [
+    {
+      "mode": "recovery-fault",
+      "sha256": "29cc53fcb4574a2751bb39653e65d4b3bdaddc1ce7738971192303a599dd889a"
+    },
+    {
+      "mode": "recovery-fault",
+      "sha256": "bdf8a3a5f9acc77f6754fe89f275cf895bcfc732e28dc34fd037908c509ed8c1"
+    },
+    {
+      "mode": "recovery-fault",
+      "sha256": "c7d48190951befae8f34ed006ca7789fec6a53230789e2f7ee73ed499d6c20cc"
+    }
+  ],
+  "build_identity": {
+    "binary_sha256": "308f0c0057558f7b27778e1e22855351465064b311185993886257bcfcd36f12",
+    "source_sha256": {
+      "internal/coreb/invoke.go": "2396771528c33dc20d6fc199b0332c007b217bb56b6947b933f1ede24144ab2e",
+      "internal/coreb/working_history_parents.go": "abc90af6983d3e6091f9f9dcf29e51c8f663a2a02269c674ffaad77bb1b7b97f",
+      "internal/coreb/research_state_binding.go": "8287712dffd9bac0192b84a518fdcda7d126ab85cd79efa530e24b82a8c615e0",
+      "internal/exportcheck/context_a03.go": "e46b56cfb1a5d87be768d46762ebe9c18c1bc6e9713ebbcf10c20d42f9d6f269",
+      "internal/exportcheck/delegation.go": "49f4d4a086fcd1deedca664f66fc0e178ffb5c2bf5e56ed03edf67a793019a3a"
+    },
+    "builder": "integration.question_context_evidence.deployment; go build from integration.acceptance.ROOT"
+  }
+}

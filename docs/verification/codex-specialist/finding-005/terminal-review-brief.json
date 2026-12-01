@@ -1,0 +1,66 @@
+{
+  "model_findings": [
+    {
+      "contract": "finding-assessment@1",
+      "assessment": {
+        "question_key": "q-2f378f4de15d9f2624f3e77858efd7437cf3319cf11827aef292fb48baa4d177",
+        "title": "Positive count values remain intact in the fixed exporter",
+        "severity": "informational",
+        "severity_basis": "Two supported deterministic samples preserve their original positive values; no harmful impact was demonstrated.",
+        "impact": "The tested path preserved data in both authorized samples.",
+        "conditions": [
+          "The behavior was observed with the pinned exporter and the two supplied JSON inputs."
+        ],
+        "reproduction": [
+          "Run the pinned exporter with the first supplied JSON input containing count 7.",
+          "Run the pinned exporter with the second supplied JSON input containing count 9.",
+          "Compare each actual stdout value with its input value."
+        ],
+        "remediation": "No change is indicated by these observations; review this candidate if broader samples show a discrepancy."
+      },
+      "record": {
+        "finding_id": 3,
+        "conclusion_id": 6,
+        "conclusion_version": 1,
+        "artifact_id": 14,
+        "artifact_version": 1,
+        "assessment_sha256": "267823015d501c35e7919c49dd8106e04b268837c5537b7cd65ae1e60c2eaee1",
+        "evidence_set_version": 1
+      },
+      "evidence": [
+        {
+          "kind": "observation",
+          "id": 2,
+          "version": 1,
+          "sha256": "02db7ead7d84da223ed1b727ace5f27ff376339eb8662da2788bf7ded35d621b",
+          "excerpt_sha256": "02db7ead7d84da223ed1b727ace5f27ff376339eb8662da2788bf7ded35d621b",
+          "offset": 0,
+          "length": 73
+        },
+        {
+          "kind": "observation",
+          "id": 3,
+          "version": 1,
+          "sha256": "02db7ead7d84da223ed1b727ace5f27ff376339eb8662da2788bf7ded35d621b",
+          "excerpt_sha256": "02db7ead7d84da223ed1b727ace5f27ff376339eb8662da2788bf7ded35d621b",
+          "offset": 0,
+          "length": 73
+        }
+      ],
+      "invocation_id": 7,
+      "snapshot_id": 3
+    }
+  ],
+  "contract_version": 1,
+  "run": {
+    "id": 1,
+    "contract_version": 1,
+    "revision": 25,
+    "state": "blocked",
+    "goal_id": 1,
+    "goal_version": 1,
+    "reason": "finding_admission"
+  },
+  "draft": null,
+  "report_markdown": "# Research run review\n\nThis report combines saved agent assessments, their fixed evidence, and the research ledger. A saved model finding is an agent-assessed candidate supported by the listed evidence; it is not a formal independent review decision. Formal review is separate and does not gate continued research execution. Answered questions, model statements, and worker summaries do not alone establish a vulnerability.\n\n## Run\n\n- Brief contract version: 1\n- Run ID: 1\n- Run contract version: 1\n- Revision: 25\n- State: blocked\n- Goal ID: 1 (version 1)\n- Recorded reason: finding\\_admission\n\n## Agent-assessed candidate findings\n\nThese assessments were recorded by the agent with fixed evidence. Their presence does not mean a formal independent review has confirmed them.\n\n### Candidate 1: Positive count values remain intact in the fixed exporter\n\n- Assessment contract: finding\\-assessment@1\n- Question key: q\\-2f378f4de15d9f2624f3e77858efd7437cf3319cf11827aef292fb48baa4d177\n- Severity: informational\n- Severity basis: Two supported deterministic samples preserve their original positive values; no harmful impact was demonstrated\\.\n- Impact: The tested path preserved data in both authorized samples\\.\n#### Conditions\n\n- The behavior was observed with the pinned exporter and the two supplied JSON inputs\\.\n\n#### Reproduction\n\n- Run the pinned exporter with the first supplied JSON input containing count 7\\.\n- Run the pinned exporter with the second supplied JSON input containing count 9\\.\n- Compare each actual stdout value with its input value\\.\n\n- Remediation: No change is indicated by these observations; review this candidate if broader samples show a discrepancy\\.\n- Agent Finding ID: 3\n- Conclusion identity: ID 6, version 1\n- Assessment Artifact identity: ID 14, version 1\n- Assessment SHA-256: 267823015d501c35e7919c49dd8106e04b268837c5537b7cd65ae1e60c2eaee1\n- Evidence-set version: 1\n- Source Invocation ID: 7\n- Fixed snapshot ID: 3\n- Fixed evidence references:\n  - Kind observation, ID 2, version 1; byte range [0, 73); source SHA-256 02db7ead7d84da223ed1b727ace5f27ff376339eb8662da2788bf7ded35d621b; excerpt SHA-256 02db7ead7d84da223ed1b727ace5f27ff376339eb8662da2788bf7ded35d621b\n  - Kind observation, ID 3, version 1; byte range [0, 73); source SHA-256 02db7ead7d84da223ed1b727ace5f27ff376339eb8662da2788bf7ded35d621b; excerpt SHA-256 02db7ead7d84da223ed1b727ace5f27ff376339eb8662da2788bf7ded35d621b\n\n## Review draft\n\nNo concluding review draft is available in this brief. No additional conclusion has been inferred.\n"
+}

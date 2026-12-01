@@ -1,0 +1,138 @@
+{
+  "tool": "a-export-v1",
+  "state": "succeeded",
+  "reason": "",
+  "run_id": 2,
+  "exit_code": 0,
+  "derivations": [
+    {
+      "recipe": "a-export-v1/decode@1",
+      "raw_role": "stdout",
+      "output_role": "parsed",
+      "raw_ordinal": 0,
+      "output_ordinal": 0
+    },
+    {
+      "recipe": "a-export-v1/capture@1",
+      "input_role": "program",
+      "output_role": "stderr",
+      "input_ordinal": 0,
+      "output_ordinal": 0
+    },
+    {
+      "recipe": "a-export-v1/capture@1",
+      "input_role": "protocol",
+      "output_role": "stderr",
+      "input_ordinal": 1,
+      "output_ordinal": 0
+    },
+    {
+      "recipe": "a-export-v1/capture@1",
+      "input_role": "test-input",
+      "output_role": "stderr",
+      "input_ordinal": 2,
+      "output_ordinal": 0
+    },
+    {
+      "recipe": "a-export-v1/capture@1",
+      "input_role": "program",
+      "output_role": "stdout",
+      "input_ordinal": 0,
+      "output_ordinal": 0
+    },
+    {
+      "recipe": "a-export-v1/capture@1",
+      "input_role": "protocol",
+      "output_role": "stdout",
+      "input_ordinal": 1,
+      "output_ordinal": 0
+    },
+    {
+      "recipe": "a-export-v1/capture@1",
+      "input_role": "test-input",
+      "output_role": "stdout",
+      "input_ordinal": 2,
+      "output_ordinal": 0
+    }
+  ],
+  "evidence_id": 2,
+  "execution_id": 2,
+  "input_members": [
+    {
+      "role": "program",
+      "sha256": "8142542b392fc3de4f5f11320cee864ca8c2037b199d49212b043c4671ba19f0",
+      "ordinal": 0,
+      "project_id": 1,
+      "artifact_id": 2,
+      "byte_length": 2269310,
+      "execution_id": 2,
+      "artifact_version": 1
+    },
+    {
+      "role": "protocol",
+      "sha256": "ba0f28b3b5abd6167a8e9d4c4f895570bbac06714899e0f6596bde2eff1e3966",
+      "ordinal": 1,
+      "project_id": 1,
+      "artifact_id": 3,
+      "byte_length": 192,
+      "execution_id": 2,
+      "artifact_version": 1
+    },
+    {
+      "role": "test-input",
+      "sha256": "9d7290121e98e3a4499d168c8036876e8c5801f8b7d5867b059070643dbe5a0c",
+      "ordinal": 2,
+      "project_id": 1,
+      "artifact_id": 5,
+      "byte_length": 52,
+      "execution_id": 2,
+      "artifact_version": 1
+    }
+  ],
+  "environment_id": 2,
+  "output_members": [
+    {
+      "role": "parsed",
+      "sha256": "c02ff6804bb09bf908b64fe421b10facf774fed553e86418558a5ad0f7cd45c6",
+      "ordinal": 0,
+      "project_id": 1,
+      "artifact_id": 11,
+      "byte_length": 37,
+      "execution_id": 2,
+      "artifact_version": 1
+    },
+    {
+      "role": "stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "ordinal": 0,
+      "project_id": 1,
+      "artifact_id": 10,
+      "byte_length": 0,
+      "execution_id": 2,
+      "artifact_version": 1
+    },
+    {
+      "role": "stdout",
+      "sha256": "c02ff6804bb09bf908b64fe421b10facf774fed553e86418558a5ad0f7cd45c6",
+      "ordinal": 0,
+      "project_id": 1,
+      "artifact_id": 9,
+      "byte_length": 37,
+      "execution_id": 2,
+      "artifact_version": 1
+    }
+  ],
+  "deployment_sha256": "8142542b392fc3de4f5f11320cee864ca8c2037b199d49212b043c4671ba19f0",
+  "engineering_receipt": {
+    "adapter": "a-export-v1",
+    "exit_code": 0,
+    "recorded_by": "editor",
+    "fixture_sha256": "8142542b392fc3de4f5f11320cee864ca8c2037b199d49212b043c4671ba19f0",
+    "adapter_version": "r1@1",
+    "workflow_run_id": 2,
+    "attestation_kind": "engineering_capture",
+    "stderr_truncated": false,
+    "stdout_truncated": false,
+    "declaration_sha256": "d8b2c566f90e9b29fdf74859a0c633fd00852efe41c6299bd18374f44bcb259f"
+  }
+}

@@ -1,0 +1,53 @@
+[
+  {
+    "kind": "act",
+    "worker": false,
+    "action": {
+      "tool": "first_sample",
+      "arguments": {}
+    },
+    "source_indices": []
+  },
+  {
+    "kind": "propose",
+    "worker": false,
+    "action": null,
+    "source_indices": []
+  },
+  {
+    "kind": "act",
+    "worker": false,
+    "action": {
+      "tool": "delegate_output_reader",
+      "arguments": {
+        "question_key": "q-2f378f4de15d9f2624f3e77858efd7437cf3319cf11827aef292fb48baa4d177"
+      }
+    },
+    "source_indices": []
+  },
+  {
+    "kind": "act",
+    "worker": true,
+    "action": {
+      "tool": "second_sample",
+      "arguments": {}
+    },
+    "source_indices": []
+  },
+  {
+    "kind": "check",
+    "worker": true,
+    "action": null,
+    "source_indices": [
+      2
+    ]
+  },
+  {
+    "kind": "finish",
+    "worker": true,
+    "action": null,
+    "source_indices": [
+      2
+    ]
+  }
+]

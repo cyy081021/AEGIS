@@ -1,0 +1,19 @@
+{
+  "status": "PASS",
+  "provider": "deterministic local fixture",
+  "real_model_calls": 0,
+  "external_provider_calls": 0,
+  "provider_requests": 7,
+  "actual_tool_executions": 1,
+  "tool_actor": "worker",
+  "initial_source_kind": "material",
+  "initial_source_id": 3,
+  "initial_question_state": "answered",
+  "v1_manifest_rejected_before_run": true,
+  "legacy_obs_label_rejected_without_observation": true,
+  "restart_additional_provider_requests": 0,
+  "restart_additional_executions": 0,
+  "limitations": [
+    "Scripted sequence validates plumbing and provenance, not model discovery or judgment."
+  ]
+}

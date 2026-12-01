@@ -1,0 +1,429 @@
+{
+  "delegations": [
+    {
+      "result_sources": [
+        {
+          "result_citation_index": 2,
+          "invocation_id": 6,
+          "snapshot_id": 3,
+          "fixed_source": {
+            "kind": "observation",
+            "id": "3",
+            "version": 1,
+            "origin": "explicit",
+            "role": "second_sample-observation",
+            "representation": "original_excerpt",
+            "original_sha256": "02db7ead7d84da223ed1b727ace5f27ff376339eb8662da2788bf7ded35d621b",
+            "range": {
+              "start": 0,
+              "end": 73
+            },
+            "excerpt_sha256": "02db7ead7d84da223ed1b727ace5f27ff376339eb8662da2788bf7ded35d621b"
+          }
+        }
+      ],
+      "ordinal": 1,
+      "specialist": "output_reader",
+      "question_key": "q-2f378f4de15d9f2624f3e77858efd7437cf3319cf11827aef292fb48baa4d177",
+      "purpose": "Deterministic candidate Finding acceptance fixture.",
+      "source_invocation_id": 3,
+      "assigned_at_revision": 10,
+      "input_snapshot_id": 2,
+      "manifest": {
+        "manifest_id": 2,
+        "manifest_version": 2,
+        "manifest_sha256": "990f56b42981cd78dd9daab582a766ca14976993aa47a6dbd5335f77623c60c1",
+        "capability": "words@1",
+        "capability_epoch": 1
+      },
+      "state": "returned",
+      "conversation_id": 2,
+      "result_invocation_id": 6,
+      "result_snapshot_id": 3,
+      "summary": "Both fixed exports preserved their positive count values.",
+      "citations": [
+        2
+      ],
+      "parent_conversation_id": 1,
+      "parent_conversation_revision": 7,
+      "parent_capability": "words@1",
+      "parent_capability_epoch": 1
+    }
+  ],
+  "contract_version": 1,
+  "id": 1,
+  "project_id": 1,
+  "revision": 23,
+  "state": "blocked",
+  "deadline": "2026-12-01T15:24:24.787455+08:00",
+  "plan": {
+    "findings_contract": "finding-assessment@1",
+    "delegation_contract": "specialist-delegation@1",
+    "specialists": [
+      {
+        "name": "output_reader",
+        "description": "Evaluate fixed export observations for the assigned question.",
+        "manifest_id": 2,
+        "manifest_version": 2,
+        "controls": [
+          "second_sample"
+        ],
+        "max_model_calls": 3,
+        "max_executions": 1
+      }
+    ],
+    "request_key": "specialist-feedback",
+    "purpose": "Assess the observable behavior of these two ordinary JSON exports and report the scope of supported conclusions.",
+    "goal_id": 1,
+    "goal_version": 1,
+    "manifest_id": 1,
+    "manifest_version": 1,
+    "definition_id": 1,
+    "definition_version": 1,
+    "initial_snapshot_id": 1,
+    "tool": "",
+    "program": {
+      "kind": "",
+      "role": "",
+      "id": "0",
+      "version": 0,
+      "sha256": ""
+    },
+    "protocol": {
+      "kind": "",
+      "role": "",
+      "id": "0",
+      "version": 0,
+      "sha256": ""
+    },
+    "normal_input": {
+      "kind": "",
+      "role": "",
+      "id": "0",
+      "version": 0,
+      "sha256": ""
+    },
+    "missing_input": {
+      "kind": "",
+      "role": "",
+      "id": "0",
+      "version": 0,
+      "sha256": ""
+    },
+    "tools": [
+      {
+        "control": "first_sample",
+        "tool": "a-export-v1",
+        "inputs": [
+          {
+            "kind": "artifact",
+            "role": "program",
+            "id": "2",
+            "version": 1,
+            "sha256": "8142542b392fc3de4f5f11320cee864ca8c2037b199d49212b043c4671ba19f0"
+          },
+          {
+            "kind": "artifact",
+            "role": "protocol",
+            "id": "3",
+            "version": 1,
+            "sha256": "ba0f28b3b5abd6167a8e9d4c4f895570bbac06714899e0f6596bde2eff1e3966"
+          },
+          {
+            "kind": "artifact",
+            "role": "test-input",
+            "id": "4",
+            "version": 1,
+            "sha256": "3c8c4fa6ed4a7adb5bb32ce2e0c7e9f9a0153f207e8d58e1616f68a2dcd0dd9a"
+          }
+        ]
+      },
+      {
+        "control": "second_sample",
+        "tool": "a-export-v1",
+        "inputs": [
+          {
+            "kind": "artifact",
+            "role": "program",
+            "id": "2",
+            "version": 1,
+            "sha256": "8142542b392fc3de4f5f11320cee864ca8c2037b199d49212b043c4671ba19f0"
+          },
+          {
+            "kind": "artifact",
+            "role": "protocol",
+            "id": "3",
+            "version": 1,
+            "sha256": "ba0f28b3b5abd6167a8e9d4c4f895570bbac06714899e0f6596bde2eff1e3966"
+          },
+          {
+            "kind": "artifact",
+            "role": "test-input",
+            "id": "5",
+            "version": 1,
+            "sha256": "9d7290121e98e3a4499d168c8036876e8c5801f8b7d5867b059070643dbe5a0c"
+          }
+        ]
+      }
+    ],
+    "result_profile": "research-step",
+    "budget": {
+      "max_model_calls": 9
+    },
+    "context_evidence": "experiment-evidence@1",
+    "context_presentation": "research-view-compact@1",
+    "max_model_calls": 9,
+    "max_executions": 2,
+    "wall_seconds": 240
+  },
+  "goal_label": "Assess the observable behavior of these two ordinary JSON exports and report the scope of supported conclusions.",
+  "current_snapshot_id": 3,
+  "conversation_id": 1,
+  "actions": [
+    {
+      "ordinal": 1,
+      "invocation_id": 1,
+      "admitted_at_revision": 2,
+      "capability": "a-export-v1",
+      "capability_version": "",
+      "operation": "",
+      "control": "first_sample",
+      "rationale": "Deterministic candidate Finding acceptance fixture.",
+      "hypothesis": "",
+      "source_indices": null,
+      "conditions": null,
+      "inputs": [
+        {
+          "kind": "artifact",
+          "role": "program",
+          "id": "2",
+          "version": 1,
+          "sha256": "8142542b392fc3de4f5f11320cee864ca8c2037b199d49212b043c4671ba19f0"
+        },
+        {
+          "kind": "artifact",
+          "role": "protocol",
+          "id": "3",
+          "version": 1,
+          "sha256": "ba0f28b3b5abd6167a8e9d4c4f895570bbac06714899e0f6596bde2eff1e3966"
+        },
+        {
+          "kind": "artifact",
+          "role": "test-input",
+          "id": "4",
+          "version": 1,
+          "sha256": "3c8c4fa6ed4a7adb5bb32ce2e0c7e9f9a0153f207e8d58e1616f68a2dcd0dd9a"
+        }
+      ],
+      "state": "observed",
+      "work_unit_id": 1,
+      "workflow_run_id": 1,
+      "execution_id": 1,
+      "observation": {
+        "observation_id": 2,
+        "evidence_id": 1,
+        "output_evidence_id": 1,
+        "artifact_id": 6,
+        "artifact_version": 1,
+        "byte_length": 37,
+        "exit_code": 0,
+        "sha256": "018e8b03641d17c60e91068a64f1672ee1b4b748edcec2dea05045b42e55a6b9",
+        "label": "Exporter process state: succeeded; process exit code: 0; stdout bytes: 37"
+      },
+      "environment": {
+        "runtime": "linux/amd64",
+        "deployment_sha256": "8142542b392fc3de4f5f11320cee864ca8c2037b199d49212b043c4671ba19f0",
+        "timeout_ms": 10000
+      },
+      "execution_key": "@b03/1/execution/1",
+      "retry_policy": "new_run_only_no_unknown_replay",
+      "admission": "accepted"
+    },
+    {
+      "delegation": 1,
+      "ordinal": 2,
+      "invocation_id": 4,
+      "admitted_at_revision": 12,
+      "capability": "a-export-v1",
+      "capability_version": "",
+      "operation": "",
+      "control": "second_sample",
+      "rationale": "Deterministic candidate Finding acceptance fixture.",
+      "hypothesis": "",
+      "source_indices": null,
+      "conditions": null,
+      "inputs": [
+        {
+          "kind": "artifact",
+          "role": "program",
+          "id": "2",
+          "version": 1,
+          "sha256": "8142542b392fc3de4f5f11320cee864ca8c2037b199d49212b043c4671ba19f0"
+        },
+        {
+          "kind": "artifact",
+          "role": "protocol",
+          "id": "3",
+          "version": 1,
+          "sha256": "ba0f28b3b5abd6167a8e9d4c4f895570bbac06714899e0f6596bde2eff1e3966"
+        },
+        {
+          "kind": "artifact",
+          "role": "test-input",
+          "id": "5",
+          "version": 1,
+          "sha256": "9d7290121e98e3a4499d168c8036876e8c5801f8b7d5867b059070643dbe5a0c"
+        }
+      ],
+      "state": "observed",
+      "work_unit_id": 2,
+      "workflow_run_id": 2,
+      "execution_id": 2,
+      "observation": {
+        "observation_id": 3,
+        "evidence_id": 2,
+        "output_evidence_id": 2,
+        "artifact_id": 9,
+        "artifact_version": 1,
+        "byte_length": 37,
+        "exit_code": 0,
+        "sha256": "c02ff6804bb09bf908b64fe421b10facf774fed553e86418558a5ad0f7cd45c6",
+        "label": "Exporter process state: succeeded; process exit code: 0; stdout bytes: 37"
+      },
+      "environment": {
+        "runtime": "linux/amd64",
+        "deployment_sha256": "8142542b392fc3de4f5f11320cee864ca8c2037b199d49212b043c4671ba19f0",
+        "timeout_ms": 10000
+      },
+      "execution_key": "@b03/1/execution/2",
+      "retry_policy": "new_run_only_no_unknown_replay",
+      "admission": "accepted"
+    }
+  ],
+  "invocations": [
+    {
+      "conversation_id": 1,
+      "id": 1,
+      "snapshot_id": 1,
+      "state": "decided",
+      "rationale": "Deterministic candidate Finding acceptance fixture.",
+      "provider": "openai",
+      "model": "gpt-6.2-sol",
+      "request_sha256": "aab7b81a6a10125caf39d2262e382a4ba5c7f8a01f50c9b26b1e7e2cd80a84fe",
+      "provider_receipt": {
+        "stage": "response_received",
+        "usage": null,
+        "request_id": "fixture-b01",
+        "http_status": 200,
+        "usage_status": "missing",
+        "response_model": "gpt-6.2-sol"
+      }
+    },
+    {
+      "conversation_id": 1,
+      "id": 2,
+      "snapshot_id": 2,
+      "state": "decided",
+      "hypothesis": "The fixed exporter preserves positive count values in the authorized samples.",
+      "rationale": "Deterministic candidate Finding acceptance fixture.",
+      "provider": "openai",
+      "model": "gpt-6.2-sol",
+      "request_sha256": "ab6ed99b7f13957ab68c5e8d10d5f8a5cd77ff9ccb5da21d1fc2f1ad95341309",
+      "provider_receipt": {
+        "stage": "response_received",
+        "usage": null,
+        "request_id": "fixture-b01",
+        "http_status": 200,
+        "usage_status": "missing",
+        "response_model": "gpt-6.2-sol"
+      }
+    },
+    {
+      "conversation_id": 1,
+      "id": 3,
+      "snapshot_id": 2,
+      "state": "decided",
+      "rationale": "Deterministic candidate Finding acceptance fixture.",
+      "provider": "openai",
+      "model": "gpt-6.2-sol",
+      "request_sha256": "f2c869b869ed42a89c3129aef2fb3e8612cdfbca60ce96867d06e70836c89257",
+      "provider_receipt": {
+        "stage": "response_received",
+        "usage": null,
+        "request_id": "fixture-b01",
+        "http_status": 200,
+        "usage_status": "missing",
+        "response_model": "gpt-6.2-sol"
+      }
+    },
+    {
+      "conversation_id": 2,
+      "delegation": 1,
+      "id": 4,
+      "snapshot_id": 2,
+      "state": "decided",
+      "rationale": "Deterministic candidate Finding acceptance fixture.",
+      "provider": "openai",
+      "model": "gpt-6.2-sol",
+      "request_sha256": "d34f009b3148dca4dceefdd2534dd091319319414fb7fb6ddda3cb8ba2e5090b",
+      "provider_receipt": {
+        "stage": "response_received",
+        "usage": null,
+        "request_id": "fixture-b01",
+        "http_status": 200,
+        "usage_status": "missing",
+        "response_model": "gpt-6.2-sol"
+      }
+    },
+    {
+      "conversation_id": 2,
+      "delegation": 1,
+      "id": 5,
+      "snapshot_id": 3,
+      "state": "decided",
+      "judgment": "answered",
+      "rationale": "Deterministic candidate Finding acceptance fixture.",
+      "provider": "openai",
+      "model": "gpt-6.2-sol",
+      "request_sha256": "ddd8b9c5a8d9e5d1e83f1a7d4537c9fc8deaac9b193aa62f5284b270910683ab",
+      "provider_receipt": {
+        "stage": "response_received",
+        "usage": null,
+        "request_id": "fixture-b01",
+        "http_status": 200,
+        "usage_status": "missing",
+        "response_model": "gpt-6.2-sol"
+      }
+    },
+    {
+      "conversation_id": 2,
+      "delegation": 1,
+      "id": 6,
+      "snapshot_id": 3,
+      "state": "decided",
+      "judgment": "finished",
+      "rationale": "Deterministic candidate Finding acceptance fixture.",
+      "provider": "openai",
+      "model": "gpt-6.2-sol",
+      "request_sha256": "4929cb02fb5ef9d1098664511439223da3fcc07e0bd2fa64ce88176d1d482c4a",
+      "provider_receipt": {
+        "stage": "response_received",
+        "usage": null,
+        "request_id": "fixture-b01",
+        "http_status": 200,
+        "usage_status": "missing",
+        "response_model": "gpt-6.2-sol"
+      }
+    },
+    {
+      "conversation_id": 1,
+      "id": 7,
+      "snapshot_id": 3,
+      "state": "input_rejected",
+      "provider": "openai",
+      "model": "gpt-6.2-sol"
+    }
+  ],
+  "reason": "invocation_input_rejected",
+  "skill_sha256": "197afa8e109425368aa110d7ae32c174f2c6c09af0e991af8aafa91066287429"
+}

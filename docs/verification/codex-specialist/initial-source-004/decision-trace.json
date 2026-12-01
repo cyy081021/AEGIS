@@ -1,0 +1,211 @@
+[
+  {
+    "mode": "legacy-negative",
+    "worker": false,
+    "kind": "propose",
+    "action": null,
+    "proposal": {
+      "statement": "The unsupported observation label should be rejected.",
+      "raised_by": "obs:1",
+      "checks": [
+        "reproduce"
+      ]
+    },
+    "citations_available": [
+      {
+        "citation_index": 1,
+        "kind": "material",
+        "id": "4",
+        "role": "negative-source",
+        "content_sha256": "1169e891bef0418ed6a0ff469bd8179fdfcc43097f47395b76e7b4450c99e936"
+      }
+    ],
+    "request_sha256": "4f5e05dc3dbf7ff8c44fdcb078479dee0995f1e0aa969d6379c126c3ce43d5d2"
+  },
+  {
+    "mode": "legacy-negative",
+    "state": "blocked",
+    "reason": "question_step_rejected",
+    "actions": 0,
+    "questions": 0
+  },
+  {
+    "mode": "initial-source",
+    "worker": false,
+    "kind": "propose",
+    "action": null,
+    "proposal": {
+      "statement": "The pinned exporter preserves count=9 for the supplied second sample.",
+      "raised_by": "1",
+      "checks": [
+        "reproduce"
+      ]
+    },
+    "citations_available": [
+      {
+        "citation_index": 1,
+        "kind": "material",
+        "id": "3",
+        "role": "initial-claim",
+        "content_sha256": "2efa639ae0ca5c0d725e8ed79e386b0543fa5eb75bb15b0617e05bd9368afd9a"
+      }
+    ],
+    "request_sha256": "ccc60180a898c929552977440c303646d54b2934f7e050330335d7d9c25220ab"
+  },
+  {
+    "mode": "initial-source",
+    "worker": false,
+    "kind": "act",
+    "action": {
+      "tool": "delegate_output_reader",
+      "arguments": {
+        "question_key": "q-46b214c4b459a9015ec59c6a34f1a216cf1c9b72fd651370906af06aae43cca5"
+      }
+    },
+    "proposal": null,
+    "citations_available": [
+      {
+        "citation_index": 1,
+        "kind": "material",
+        "id": "3",
+        "role": "initial-claim",
+        "content_sha256": "2efa639ae0ca5c0d725e8ed79e386b0543fa5eb75bb15b0617e05bd9368afd9a"
+      }
+    ],
+    "request_sha256": "b0804e46cca57c17fc4f4241bfee5ea8c7faf02968c3f6b724524ad98965df93"
+  },
+  {
+    "mode": "initial-source",
+    "worker": true,
+    "kind": "act",
+    "action": {
+      "tool": "second_sample",
+      "arguments": {}
+    },
+    "proposal": null,
+    "citations_available": [
+      {
+        "citation_index": 1,
+        "kind": "material",
+        "id": "3",
+        "role": "initial-claim",
+        "content_sha256": "2efa639ae0ca5c0d725e8ed79e386b0543fa5eb75bb15b0617e05bd9368afd9a"
+      }
+    ],
+    "request_sha256": "13705a1a83ec3e0f6f4251726c9be1a387da027ed77b53c51c7d6f924896b31d"
+  },
+  {
+    "mode": "initial-source",
+    "worker": true,
+    "kind": "check",
+    "action": null,
+    "proposal": null,
+    "citations_available": [
+      {
+        "citation_index": 1,
+        "kind": "execution_output",
+        "id": "6",
+        "role": "second_sample-stdout",
+        "content_sha256": "c02ff6804bb09bf908b64fe421b10facf774fed553e86418558a5ad0f7cd45c6"
+      },
+      {
+        "citation_index": 2,
+        "kind": "observation",
+        "id": "2",
+        "role": "second_sample-observation",
+        "content_sha256": "02db7ead7d84da223ed1b727ace5f27ff376339eb8662da2788bf7ded35d621b"
+      },
+      {
+        "citation_index": 3,
+        "kind": "material",
+        "id": "3",
+        "role": "initial-claim",
+        "content_sha256": "2efa639ae0ca5c0d725e8ed79e386b0543fa5eb75bb15b0617e05bd9368afd9a"
+      },
+      {
+        "citation_index": 4,
+        "kind": "artifact",
+        "id": "5",
+        "role": "second_sample-input",
+        "content_sha256": "9d7290121e98e3a4499d168c8036876e8c5801f8b7d5867b059070643dbe5a0c"
+      }
+    ],
+    "request_sha256": "b228c376febdb143822f27e1ef955666739cc0c8cc02100eca7ddd1487a50c4e"
+  },
+  {
+    "mode": "initial-source",
+    "worker": true,
+    "kind": "finish",
+    "action": null,
+    "proposal": null,
+    "citations_available": [
+      {
+        "citation_index": 1,
+        "kind": "execution_output",
+        "id": "6",
+        "role": "second_sample-stdout",
+        "content_sha256": "c02ff6804bb09bf908b64fe421b10facf774fed553e86418558a5ad0f7cd45c6"
+      },
+      {
+        "citation_index": 2,
+        "kind": "observation",
+        "id": "2",
+        "role": "second_sample-observation",
+        "content_sha256": "02db7ead7d84da223ed1b727ace5f27ff376339eb8662da2788bf7ded35d621b"
+      },
+      {
+        "citation_index": 3,
+        "kind": "material",
+        "id": "3",
+        "role": "initial-claim",
+        "content_sha256": "2efa639ae0ca5c0d725e8ed79e386b0543fa5eb75bb15b0617e05bd9368afd9a"
+      },
+      {
+        "citation_index": 4,
+        "kind": "artifact",
+        "id": "5",
+        "role": "second_sample-input",
+        "content_sha256": "9d7290121e98e3a4499d168c8036876e8c5801f8b7d5867b059070643dbe5a0c"
+      }
+    ],
+    "request_sha256": "b814c58ff29a7e21b9a3b0fe82054a523ab3b16e3474e54b35d616429e6c1b6b"
+  },
+  {
+    "mode": "initial-source",
+    "worker": false,
+    "kind": "finish",
+    "action": null,
+    "proposal": null,
+    "citations_available": [
+      {
+        "citation_index": 1,
+        "kind": "execution_output",
+        "id": "6",
+        "role": "second_sample-stdout",
+        "content_sha256": "c02ff6804bb09bf908b64fe421b10facf774fed553e86418558a5ad0f7cd45c6"
+      },
+      {
+        "citation_index": 2,
+        "kind": "observation",
+        "id": "2",
+        "role": "second_sample-observation",
+        "content_sha256": "02db7ead7d84da223ed1b727ace5f27ff376339eb8662da2788bf7ded35d621b"
+      },
+      {
+        "citation_index": 3,
+        "kind": "material",
+        "id": "3",
+        "role": "initial-claim",
+        "content_sha256": "2efa639ae0ca5c0d725e8ed79e386b0543fa5eb75bb15b0617e05bd9368afd9a"
+      },
+      {
+        "citation_index": 4,
+        "kind": "artifact",
+        "id": "5",
+        "role": "second_sample-input",
+        "content_sha256": "9d7290121e98e3a4499d168c8036876e8c5801f8b7d5867b059070643dbe5a0c"
+      }
+    ],
+    "request_sha256": "4060e560bfaf1068e93e3a06140090df0afa7bf9cfce1e98e195596fb790010e"
+  }
+]

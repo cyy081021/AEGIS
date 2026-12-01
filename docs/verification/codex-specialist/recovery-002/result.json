@@ -1,0 +1,15 @@
+{
+  "status": "PASS",
+  "provider": "local deterministic HTTPS fixture",
+  "real_model_calls": 0,
+  "external_provider_calls": 0,
+  "accepted_child_restart": "parent grant revoke/regrant rejected before dispatch",
+  "cancel_before_child_create": "saved parent closed; no child conversation created",
+  "restart_additional_child_sends": 0,
+  "fixture_requests": 6,
+  "unexpected_fixture_responses": [],
+  "limitations": [
+    "This validates runtime authorization and cancellation recovery only; it does not measure model quality.",
+    "The cancel-before-create case stages the durable cancelling checkpoint directly because the held per-run lock prevents the public cancellation endpoint from acquiring its run lock."
+  ]
+}

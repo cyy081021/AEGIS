@@ -1,0 +1,268 @@
+[
+  {
+    "mode": "legacy-negative",
+    "worker": false,
+    "kind": "propose",
+    "action": null,
+    "proposal": {
+      "statement": "The unsupported observation label should be rejected.",
+      "raised_by": "obs:1",
+      "checks": [
+        "reproduce"
+      ]
+    },
+    "citations_available": [
+      {
+        "citation_index": 1,
+        "kind": "material",
+        "id": "4",
+        "role": "negative-source",
+        "content_sha256": "1169e891bef0418ed6a0ff469bd8179fdfcc43097f47395b76e7b4450c99e936"
+      }
+    ],
+    "request_sha256": "c2e8152bdaebd8dcad32604cb8862756d2034dc9a618075c77677cae37438368"
+  },
+  {
+    "mode": "legacy-negative",
+    "state": "blocked",
+    "reason": "question_step_rejected",
+    "actions": 0,
+    "questions": 0
+  },
+  {
+    "mode": "initial-source-refuted",
+    "worker": false,
+    "kind": "propose",
+    "action": null,
+    "proposal": {
+      "statement": "The pinned exporter changes count=9 to count=8 for the supplied second sample.",
+      "raised_by": "1",
+      "checks": [
+        "reproduce",
+        "exclude"
+      ]
+    },
+    "citations_available": [
+      {
+        "citation_index": 1,
+        "kind": "material",
+        "id": "3",
+        "role": "initial-claim",
+        "content_sha256": "6d1847e4a70f64c598bf5fbc17ea9bda6d654b320ea1b4ee00ae743777568a0e"
+      }
+    ],
+    "request_sha256": "fd2ff8fee569f0afba4f05b42133b0142288d4c47b3f7a06cd000833a961692b"
+  },
+  {
+    "mode": "initial-source-refuted",
+    "worker": false,
+    "kind": "act",
+    "action": {
+      "tool": "delegate_output_reader",
+      "arguments": {
+        "question_key": "q-654397af4d37d359a75cb2cf37ea998f4c89a5d2c7a63687a1a1e46f02fe3631"
+      }
+    },
+    "proposal": null,
+    "citations_available": [
+      {
+        "citation_index": 1,
+        "kind": "material",
+        "id": "3",
+        "role": "initial-claim",
+        "content_sha256": "6d1847e4a70f64c598bf5fbc17ea9bda6d654b320ea1b4ee00ae743777568a0e"
+      }
+    ],
+    "request_sha256": "20fc8fa6b3adaee67c568f5d76f33aafa76872f94372d425475e89b4fa046323"
+  },
+  {
+    "mode": "initial-source-refuted",
+    "worker": true,
+    "kind": "act",
+    "action": {
+      "tool": "second_sample",
+      "arguments": {}
+    },
+    "proposal": null,
+    "citations_available": [
+      {
+        "citation_index": 1,
+        "kind": "material",
+        "id": "3",
+        "role": "initial-claim",
+        "content_sha256": "6d1847e4a70f64c598bf5fbc17ea9bda6d654b320ea1b4ee00ae743777568a0e"
+      }
+    ],
+    "request_sha256": "d8c06f58226a4081f4b984f3a1aa400b42a0c7571fdb19df6881fa54e1702eb6"
+  },
+  {
+    "mode": "initial-source-refuted",
+    "worker": true,
+    "kind": "check",
+    "action": null,
+    "proposal": null,
+    "citations_available": [
+      {
+        "citation_index": 1,
+        "kind": "execution_output",
+        "id": "6",
+        "role": "second_sample-stdout",
+        "content_sha256": "c02ff6804bb09bf908b64fe421b10facf774fed553e86418558a5ad0f7cd45c6"
+      },
+      {
+        "citation_index": 2,
+        "kind": "observation",
+        "id": "2",
+        "role": "second_sample-observation",
+        "content_sha256": "02db7ead7d84da223ed1b727ace5f27ff376339eb8662da2788bf7ded35d621b"
+      },
+      {
+        "citation_index": 3,
+        "kind": "material",
+        "id": "3",
+        "role": "initial-claim",
+        "content_sha256": "6d1847e4a70f64c598bf5fbc17ea9bda6d654b320ea1b4ee00ae743777568a0e"
+      },
+      {
+        "citation_index": 4,
+        "kind": "artifact",
+        "id": "5",
+        "role": "second_sample-input",
+        "content_sha256": "9d7290121e98e3a4499d168c8036876e8c5801f8b7d5867b059070643dbe5a0c"
+      }
+    ],
+    "request_sha256": "3be50961e6f756c2ccffa86c354e59b0cddef2b16c0b6294f834b01a909da186"
+  },
+  {
+    "mode": "initial-source-refuted",
+    "worker": true,
+    "kind": "finish",
+    "action": null,
+    "proposal": null,
+    "citations_available": [
+      {
+        "citation_index": 1,
+        "kind": "execution_output",
+        "id": "6",
+        "role": "second_sample-stdout",
+        "content_sha256": "c02ff6804bb09bf908b64fe421b10facf774fed553e86418558a5ad0f7cd45c6"
+      },
+      {
+        "citation_index": 2,
+        "kind": "observation",
+        "id": "2",
+        "role": "second_sample-observation",
+        "content_sha256": "02db7ead7d84da223ed1b727ace5f27ff376339eb8662da2788bf7ded35d621b"
+      },
+      {
+        "citation_index": 3,
+        "kind": "material",
+        "id": "3",
+        "role": "initial-claim",
+        "content_sha256": "6d1847e4a70f64c598bf5fbc17ea9bda6d654b320ea1b4ee00ae743777568a0e"
+      },
+      {
+        "citation_index": 4,
+        "kind": "artifact",
+        "id": "5",
+        "role": "second_sample-input",
+        "content_sha256": "9d7290121e98e3a4499d168c8036876e8c5801f8b7d5867b059070643dbe5a0c"
+      }
+    ],
+    "request_sha256": "467047f0df44e500337e3547281a048878a621181e0bceebd955cddad0d9811c"
+  },
+  {
+    "mode": "initial-source-refuted",
+    "worker": false,
+    "kind": "act",
+    "action": {
+      "tool": "record_finding",
+      "arguments": {
+        "question_key": "q-654397af4d37d359a75cb2cf37ea998f4c89a5d2c7a63687a1a1e46f02fe3631",
+        "title": "The suspected count change did not occur in the supplied sample",
+        "severity": "informational",
+        "severity_basis": "The actual authorized sample returned count 9, contradicting the suspected change to 8; this does not establish a vulnerability.",
+        "impact": "The suspected count-9-to-8 behavior was not observed in this one supplied input; no vulnerability is established.",
+        "conditions": [
+          "The observation is limited to the pinned exporter and supplied second-sample input."
+        ],
+        "reproduction": [
+          "Run the pinned a-export-v1 with the supplied second-sample input.",
+          "Compare the actual stdout count with the suspected count 8."
+        ],
+        "remediation": "No corrective change is indicated by this informational observation.",
+        "question_outcome": "contradicts"
+      }
+    },
+    "proposal": null,
+    "citations_available": [
+      {
+        "citation_index": 1,
+        "kind": "execution_output",
+        "id": "6",
+        "role": "second_sample-stdout",
+        "content_sha256": "c02ff6804bb09bf908b64fe421b10facf774fed553e86418558a5ad0f7cd45c6"
+      },
+      {
+        "citation_index": 2,
+        "kind": "observation",
+        "id": "2",
+        "role": "second_sample-observation",
+        "content_sha256": "02db7ead7d84da223ed1b727ace5f27ff376339eb8662da2788bf7ded35d621b"
+      },
+      {
+        "citation_index": 3,
+        "kind": "material",
+        "id": "3",
+        "role": "initial-claim",
+        "content_sha256": "6d1847e4a70f64c598bf5fbc17ea9bda6d654b320ea1b4ee00ae743777568a0e"
+      },
+      {
+        "citation_index": 4,
+        "kind": "artifact",
+        "id": "5",
+        "role": "second_sample-input",
+        "content_sha256": "9d7290121e98e3a4499d168c8036876e8c5801f8b7d5867b059070643dbe5a0c"
+      }
+    ],
+    "request_sha256": "c7e5a23fa009b223b99ea565cb84adfef9fffe69cd5d8763cedede51e1a895e0"
+  },
+  {
+    "mode": "initial-source-refuted",
+    "worker": false,
+    "kind": "finish",
+    "action": null,
+    "proposal": null,
+    "citations_available": [
+      {
+        "citation_index": 1,
+        "kind": "execution_output",
+        "id": "6",
+        "role": "second_sample-stdout",
+        "content_sha256": "c02ff6804bb09bf908b64fe421b10facf774fed553e86418558a5ad0f7cd45c6"
+      },
+      {
+        "citation_index": 2,
+        "kind": "observation",
+        "id": "2",
+        "role": "second_sample-observation",
+        "content_sha256": "02db7ead7d84da223ed1b727ace5f27ff376339eb8662da2788bf7ded35d621b"
+      },
+      {
+        "citation_index": 3,
+        "kind": "material",
+        "id": "3",
+        "role": "initial-claim",
+        "content_sha256": "6d1847e4a70f64c598bf5fbc17ea9bda6d654b320ea1b4ee00ae743777568a0e"
+      },
+      {
+        "citation_index": 4,
+        "kind": "artifact",
+        "id": "5",
+        "role": "second_sample-input",
+        "content_sha256": "9d7290121e98e3a4499d168c8036876e8c5801f8b7d5867b059070643dbe5a0c"
+      }
+    ],
+    "request_sha256": "95a3956760cbad121942d3aa0081efb7a793ab2ae729572e2419b5cf02d4ac70"
+  }
+]

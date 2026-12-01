@@ -1,0 +1,13 @@
+panic: interface conversion: interface {} is nil, not map[string]interface {}
+
+goroutine 731 [running]:
+github.com/cyy081021/AEGIS/internal/agentruntime.(*localModel).PrepareContract(0x41648f5c900, {0x416491e1500, 0x31ae, 0x3500}, {{0x416492885b0, 0xd}, 0x1, {0x416491c6ac0, 0x40}}, 0x200, ...)
+	/mnt/c/Users/11279/Documents/Codex/2026-11-25/referenced-chatgpt-conversation-this-is-an/outputs/AEGIS-Codex-Autonomous/internal/agentruntime/contract.go:137 +0x1268
+github.com/cyy081021/AEGIS/internal/coreb.Store.preflight({0x41649013790, {0x41649013790, {0xb0c310, 0x4164920a2f0}, {0x41648ea010f, 0x27}, 0x8000000, 0x80000000, {0x41648fae000, 0x24}}, ...}, ...)
+	/mnt/c/Users/11279/Documents/Codex/2026-11-25/referenced-chatgpt-conversation-this-is-an/outputs/AEGIS-Codex-Autonomous/internal/coreb/dispatch_contract.go:127 +0x1cb4
+github.com/cyy081021/AEGIS/internal/coreb.Store.invoke({0x41649013790, {0x41649013790, {0xb0c310, 0x4164920a2f0}, {0x41648ea010f, 0x27}, 0x8000000, 0x80000000, {0x41648fae000, 0x24}}, ...}, ...)
+	/mnt/c/Users/11279/Documents/Codex/2026-11-25/referenced-chatgpt-conversation-this-is-an/outputs/AEGIS-Codex-Autonomous/internal/coreb/invoke.go:210 +0x19b3
+github.com/cyy081021/AEGIS/internal/coreb.Store.dispatch.func1()
+	/mnt/c/Users/11279/Documents/Codex/2026-11-25/referenced-chatgpt-conversation-this-is-an/outputs/AEGIS-Codex-Autonomous/internal/coreb/invoke.go:35 +0x167
+created by github.com/cyy081021/AEGIS/internal/coreb.Store.dispatch in goroutine 151
+	/mnt/c/Users/11279/Documents/Codex/2026-11-25/referenced-chatgpt-conversation-this-is-an/outputs/AEGIS-Codex-Autonomous/internal/coreb/invoke.go:30 +0x1f6

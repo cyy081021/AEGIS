@@ -1,0 +1,255 @@
+{
+  "model_findings": [
+    {
+      "contract": "finding-assessment@2",
+      "assessment": {
+        "question_key": "q-654397af4d37d359a75cb2cf37ea998f4c89a5d2c7a63687a1a1e46f02fe3631",
+        "question_outcome": "contradicts",
+        "title": "The suspected count change did not occur in the supplied sample",
+        "severity": "informational",
+        "severity_basis": "The actual authorized sample returned count 9, contradicting the suspected change to 8; this does not establish a vulnerability.",
+        "impact": "The suspected count-9-to-8 behavior was not observed in this one supplied input; no vulnerability is established.",
+        "conditions": [
+          "The observation is limited to the pinned exporter and supplied second-sample input."
+        ],
+        "reproduction": [
+          "Run the pinned a-export-v1 with the supplied second-sample input.",
+          "Compare the actual stdout count with the suspected count 8."
+        ],
+        "remediation": "No corrective change is indicated by this informational observation."
+      },
+      "record": {
+        "finding_id": 2,
+        "conclusion_id": 4,
+        "conclusion_version": 1,
+        "artifact_id": 10,
+        "artifact_version": 1,
+        "assessment_sha256": "bf6d33df34778f5961cbc867140be515b9a3147097eab6b93cf0462726cce097",
+        "evidence_set_version": 1
+      },
+      "evidence": [
+        {
+          "kind": "material",
+          "id": 3,
+          "version": 1,
+          "sha256": "6d1847e4a70f64c598bf5fbc17ea9bda6d654b320ea1b4ee00ae743777568a0e",
+          "excerpt_sha256": "6d1847e4a70f64c598bf5fbc17ea9bda6d654b320ea1b4ee00ae743777568a0e",
+          "offset": 0,
+          "length": 166
+        },
+        {
+          "kind": "observation",
+          "id": 2,
+          "version": 1,
+          "sha256": "02db7ead7d84da223ed1b727ace5f27ff376339eb8662da2788bf7ded35d621b",
+          "excerpt_sha256": "02db7ead7d84da223ed1b727ace5f27ff376339eb8662da2788bf7ded35d621b",
+          "offset": 0,
+          "length": 73
+        }
+      ],
+      "invocation_id": 7,
+      "snapshot_id": 4,
+      "question": {
+        "statement": "The pinned exporter changes count=9 to count=8 for the supplied second sample.",
+        "state": "refuted",
+        "checks": [
+          {
+            "kind": "reproduce",
+            "outcome": "contradicts",
+            "basis": "The actual stdout count is 9, so the proposition that the exporter changes it to 8 is contradicted.",
+            "evidence": {
+              "kind": "observation",
+              "id": 2,
+              "version": 1,
+              "sha256": "02db7ead7d84da223ed1b727ace5f27ff376339eb8662da2788bf7ded35d621b",
+              "excerpt_sha256": "02db7ead7d84da223ed1b727ace5f27ff376339eb8662da2788bf7ded35d621b",
+              "offset": 0,
+              "length": 73
+            }
+          },
+          {
+            "kind": "exclude",
+            "outcome": "",
+            "basis": ""
+          }
+        ],
+        "pending_checks": [
+          "exclude"
+        ]
+      }
+    }
+  ],
+  "contract_version": 1,
+  "run": {
+    "id": 2,
+    "contract_version": 1,
+    "revision": 19,
+    "state": "finished",
+    "goal_id": 1,
+    "goal_version": 1,
+    "reason": "model_finished"
+  },
+  "draft": {
+    "invocation_id": 8,
+    "snapshot_id": 4,
+    "result_schema_ref": {
+      "key": "research-step",
+      "version": 1,
+      "sha256": "7787fc5f814ffa452c36392517b05275d0216e0563af742a2216dc565c6eac81"
+    },
+    "model_judgment": "finished",
+    "hypothesis": "",
+    "model_statements": null,
+    "conditions": null,
+    "unresolved": null,
+    "stop_rationale": "",
+    "stop_source_indices": null,
+    "sources": [
+      {
+        "citation_index": 1,
+        "kind": "execution_output",
+        "id": "6",
+        "version": 1,
+        "role": "second_sample-stdout",
+        "representation": "original_excerpt",
+        "range": {
+          "start": 0,
+          "end": 37
+        },
+        "excerpt_sha256": "c02ff6804bb09bf908b64fe421b10facf774fed553e86418558a5ad0f7cd45c6",
+        "output": {
+          "execution_id": "1",
+          "role": "stdout",
+          "ordinal": 0
+        }
+      },
+      {
+        "citation_index": 2,
+        "kind": "observation",
+        "id": "2",
+        "version": 1,
+        "role": "second_sample-observation",
+        "representation": "original_excerpt",
+        "range": {
+          "start": 0,
+          "end": 73
+        },
+        "excerpt_sha256": "02db7ead7d84da223ed1b727ace5f27ff376339eb8662da2788bf7ded35d621b"
+      },
+      {
+        "citation_index": 3,
+        "kind": "material",
+        "id": "3",
+        "version": 1,
+        "role": "initial-claim",
+        "representation": "original_excerpt",
+        "range": {
+          "start": 0,
+          "end": 166
+        },
+        "excerpt_sha256": "6d1847e4a70f64c598bf5fbc17ea9bda6d654b320ea1b4ee00ae743777568a0e"
+      },
+      {
+        "citation_index": 4,
+        "kind": "artifact",
+        "id": "5",
+        "version": 1,
+        "role": "second_sample-input",
+        "representation": "original_excerpt",
+        "range": {
+          "start": 0,
+          "end": 52
+        },
+        "excerpt_sha256": "9d7290121e98e3a4499d168c8036876e8c5801f8b7d5867b059070643dbe5a0c"
+      }
+    ],
+    "summary": "The count-9-to-8 suspicion was contradicted by the actual count-9 output. This informational candidate does not establish a vulnerability.",
+    "questions": [
+      {
+        "key": "q-654397af4d37d359a75cb2cf37ea998f4c89a5d2c7a63687a1a1e46f02fe3631",
+        "statement": "The pinned exporter changes count=9 to count=8 for the supplied second sample.",
+        "state": "refuted",
+        "reason": "contradicted by reproduce",
+        "checks": [
+          {
+            "kind": "reproduce",
+            "outcome": "contradicts",
+            "basis": "The actual stdout count is 9, so the proposition that the exporter changes it to 8 is contradicted.",
+            "evidence": {
+              "kind": "observation",
+              "id": 2,
+              "version": 1,
+              "offset": 0,
+              "length": 73,
+              "project_id": 1,
+              "run_id": 2,
+              "snapshot_id": 4,
+              "invocation_id": 5,
+              "sha256": "02db7ead7d84da223ed1b727ace5f27ff376339eb8662da2788bf7ded35d621b",
+              "excerpt_sha256": "02db7ead7d84da223ed1b727ace5f27ff376339eb8662da2788bf7ded35d621b"
+            }
+          },
+          {
+            "kind": "exclude",
+            "outcome": ""
+          }
+        ],
+        "pending_checks": [
+          "exclude"
+        ]
+      }
+    ],
+    "delegations": [
+      {
+        "result_sources": [
+          {
+            "result_citation_index": 2,
+            "invocation_id": 6,
+            "snapshot_id": 4,
+            "fixed_source": {
+              "kind": "observation",
+              "id": "2",
+              "version": 1,
+              "origin": "explicit",
+              "role": "second_sample-observation",
+              "representation": "original_excerpt",
+              "original_sha256": "02db7ead7d84da223ed1b727ace5f27ff376339eb8662da2788bf7ded35d621b",
+              "range": {
+                "start": 0,
+                "end": 73
+              },
+              "excerpt_sha256": "02db7ead7d84da223ed1b727ace5f27ff376339eb8662da2788bf7ded35d621b"
+            }
+          }
+        ],
+        "ordinal": 1,
+        "specialist": "output_reader",
+        "question_key": "q-654397af4d37d359a75cb2cf37ea998f4c89a5d2c7a63687a1a1e46f02fe3631",
+        "purpose": "Deterministic initial-source acceptance fixture.",
+        "source_invocation_id": 3,
+        "assigned_at_revision": 4,
+        "input_snapshot_id": 2,
+        "manifest": {
+          "manifest_id": 4,
+          "manifest_version": 4,
+          "manifest_sha256": "b58aaebd4287ad9f6b47280352f47f5c28a8e27af45eb1dd8a00e2fd75a72635",
+          "capability": "words@1",
+          "capability_epoch": 1
+        },
+        "state": "returned",
+        "conversation_id": 3,
+        "result_invocation_id": 6,
+        "result_snapshot_id": 4,
+        "summary": "The actual second export preserved count 9.",
+        "citations": [
+          2
+        ],
+        "parent_conversation_id": 2,
+        "parent_conversation_revision": 5,
+        "parent_capability": "words@1",
+        "parent_capability_epoch": 1
+      }
+    ]
+  },
+  "report_markdown": "# Research run review\n\nThis report combines saved agent assessments, their fixed evidence, and the research ledger. A saved model finding is an agent-assessed candidate supported by the listed evidence; it is not a formal independent review decision. Formal review is separate and does not gate continued research execution. Answered questions, model statements, and worker summaries do not alone establish a vulnerability.\n\n## Run\n\n- Brief contract version: 1\n- Run ID: 2\n- Run contract version: 1\n- Revision: 19\n- State: finished\n- Goal ID: 1 (version 1)\n- Recorded reason: model\\_finished\n\n## Agent-assessed candidate findings\n\nThese assessments were recorded by the agent with fixed evidence. Their presence does not mean a formal independent review has confirmed them.\n\n### Candidate 1: The suspected count change did not occur in the supplied sample\n\n- Assessment contract: finding\\-assessment@2\n- Question key: q\\-654397af4d37d359a75cb2cf37ea998f4c89a5d2c7a63687a1a1e46f02fe3631\n- Severity: informational\n- Severity basis: The actual authorized sample returned count 9, contradicting the suspected change to 8; this does not establish a vulnerability\\.\n- Impact: The suspected count\\-9\\-to\\-8 behavior was not observed in this one supplied input; no vulnerability is established\\.\n#### Conditions\n\n- The observation is limited to the pinned exporter and supplied second\\-sample input\\.\n\n- Original proposition: The pinned exporter changes count=9 to count=8 for the supplied second sample\\.\n- Recorded proposition state: refuted\n- Assessment relation to proposition: contradicts\n\n- Recorded check reproduce: contradicts; basis: The actual stdout count is 9, so the proposition that the exporter changes it to 8 is contradicted\\.\n  - Evidence: observation #2 v1; byte range [0, 73); SHA-256 02db7ead7d84da223ed1b727ace5f27ff376339eb8662da2788bf7ded35d621b\n- Recorded check exclude: ; basis: \n#### Checks not performed\n\n- exclude\n\n#### Reproduction\n\n- Run the pinned a\\-export\\-v1 with the supplied second\\-sample input\\.\n- Compare the actual stdout count with the suspected count 8\\.\n\n- Remediation: No corrective change is indicated by this informational observation\\.\n- Agent Finding ID: 2\n- Conclusion identity: ID 4, version 1\n- Assessment Artifact identity: ID 10, version 1\n- Assessment SHA-256: bf6d33df34778f5961cbc867140be515b9a3147097eab6b93cf0462726cce097\n- Evidence-set version: 1\n- Source Invocation ID: 7\n- Fixed snapshot ID: 4\n- Fixed evidence references:\n  - Kind material, ID 3, version 1; byte range [0, 166); source SHA-256 6d1847e4a70f64c598bf5fbc17ea9bda6d654b320ea1b4ee00ae743777568a0e; excerpt SHA-256 6d1847e4a70f64c598bf5fbc17ea9bda6d654b320ea1b4ee00ae743777568a0e\n  - Kind observation, ID 2, version 1; byte range [0, 73); source SHA-256 02db7ead7d84da223ed1b727ace5f27ff376339eb8662da2788bf7ded35d621b; excerpt SHA-256 02db7ead7d84da223ed1b727ace5f27ff376339eb8662da2788bf7ded35d621b\n\n## Model output and provenance\n\n- Final run invocation ID: 8\n- Fixed snapshot ID: 4\n- Result schema: research\\-step (version 1)\n- Model judgment: finished\n- Model summary (context only; not evidence): The count\\-9\\-to\\-8 suspicion was contradicted by the actual count\\-9 output\\. This informational candidate does not establish a vulnerability\\.\n\n### Fixed sources\n\n- Citation 1: kind execution\\_output, ID 6, version 1; role second\\_sample\\-stdout; representation original\\_excerpt; byte range [0, 37); excerpt SHA-256 c02ff6804bb09bf908b64fe421b10facf774fed553e86418558a5ad0f7cd45c6; execution output 1, role stdout, ordinal 0\n- Citation 2: kind observation, ID 2, version 1; role second\\_sample\\-observation; representation original\\_excerpt; byte range [0, 73); excerpt SHA-256 02db7ead7d84da223ed1b727ace5f27ff376339eb8662da2788bf7ded35d621b\n- Citation 3: kind material, ID 3, version 1; role initial\\-claim; representation original\\_excerpt; byte range [0, 166); excerpt SHA-256 6d1847e4a70f64c598bf5fbc17ea9bda6d654b320ea1b4ee00ae743777568a0e\n- Citation 4: kind artifact, ID 5, version 1; role second\\_sample\\-input; representation original\\_excerpt; byte range [0, 52); excerpt SHA-256 9d7290121e98e3a4499d168c8036876e8c5801f8b7d5867b059070643dbe5a0c\n\n## Questions and recorded outcomes\n\n### Question q\\-654397af4d37d359a75cb2cf37ea998f4c89a5d2c7a63687a1a1e46f02fe3631\n\n- Statement: The pinned exporter changes count=9 to count=8 for the supplied second sample\\.\n- State: refuted\n- Recorded reason: contradicted by reproduce\n- Check reproduce: outcome contradicts; basis The actual stdout count is 9, so the proposition that the exporter changes it to 8 is contradicted\\.\n  - Fixed evidence: kind observation, ID 2, version 1; byte range [0, 73); source SHA-256 02db7ead7d84da223ed1b727ace5f27ff376339eb8662da2788bf7ded35d621b; excerpt SHA-256 02db7ead7d84da223ed1b727ace5f27ff376339eb8662da2788bf7ded35d621b\n- Check exclude: outcome \n  - Status: outcome not recorded.\n- Pending check: exclude\n\n## Specialist assignments\n\nAssignment summaries are contextual worker reports, not raw evidence. Only the fixed result sources listed for an assignment are traceable evidence references.\n\n### Assignment 1: output\\_reader\n\n- Question: q\\-654397af4d37d359a75cb2cf37ea998f4c89a5d2c7a63687a1a1e46f02fe3631\n- Purpose: Deterministic initial\\-source acceptance fixture\\.\n- State: returned\n- Originating run invocation: 3\n- Input snapshot: 2\n- Specialist manifest: ID 4, version 4, SHA-256 b58aaebd4287ad9f6b47280352f47f5c28a8e27af45eb1dd8a00e2fd75a72635\n- Capability pin: words@1, epoch 1\n- Final worker invocation: 6\n- Worker result snapshot: 4\n- Worker summary (context only; not raw evidence): The actual second export preserved count 9\\.\n- Fixed result sources:\n  - Citation 2 from invocation 6, snapshot 4: kind observation, ID 2, version 1; origin explicit; role second\\_sample\\-observation; representation original\\_excerpt; original SHA-256 02db7ead7d84da223ed1b727ace5f27ff376339eb8662da2788bf7ded35d621b; byte range [0, 73); excerpt SHA-256 02db7ead7d84da223ed1b727ace5f27ff376339eb8662da2788bf7ded35d621b\n\n"
+}

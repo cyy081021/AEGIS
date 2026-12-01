@@ -1,0 +1,30 @@
+{
+  "status": "PASS",
+  "scenario": "finding-audit-failure-retry",
+  "provider": "deterministic local fixture",
+  "real_model_calls": 0,
+  "external_provider_calls": 0,
+  "failed_record_write_left_no_partial_rows": true,
+  "retry_used_original_successful_receipt": true,
+  "fixture_requests_total": 8,
+  "model_invocations": 8,
+  "native_tool_executions": 2,
+  "model_findings": 1,
+  "finding_status": "candidate:1",
+  "finding_reviews": 0,
+  "finding_acceptances": 0,
+  "evidence_set_version": 1,
+  "artifact_sha256": "267823015d501c35e7919c49dd8106e04b268837c5537b7cd65ae1e60c2eaee1",
+  "public_artifact_private_id_scan": "passed",
+  "same_run_idempotency": "passed",
+  "restart_additional_sends": 0,
+  "restart_persistence_counts": {
+    "fixture_requests": 8,
+    "findings": 1,
+    "assessment_artifacts": 1,
+    "assessment_nodes": 1
+  },
+  "limitations": [
+    "Scripted decisions verify wiring and persistence, not autonomous discovery or severity quality."
+  ]
+}

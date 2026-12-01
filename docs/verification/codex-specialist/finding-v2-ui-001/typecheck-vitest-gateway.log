@@ -1,0 +1,41 @@
+Command:
+cd /tmp/codex-finding-review-ui-001/frontend
+export PATH=/home/cyc/.local/share/openharmony-security/node-v24.21.0-linux-x64/bin:/usr/bin:/bin
+node /home/cyc/.local/share/openharmony-security/node-v24.21.0-linux-x64/lib/node_modules/npm/bin/npm-cli.js run typecheck
+./node_modules/.bin/vitest run
+node --test gateway.test.mjs
+
+Output:
+> aegis-research-workbench@0.6.0-preview.1 typecheck
+> tsc --noEmit
+
+
+ RUN  v3.2.7 /tmp/codex-finding-review-ui-001/frontend
+
+ ✓ src/RuntimeStatus.test.ts (2 tests) 3ms
+ ✓ src/ResearchReviewReads.test.ts (3 tests) 7ms
+ ✓ src/ProgressiveRead.test.ts (3 tests) 29ms
+ ✓ src/core.test.ts (4 tests) 11ms
+ ✓ src/ResearchReviewCards.test.tsx (4 tests) 17ms
+ ✓ src/ResearchWorkbench.test.ts (2 tests) 3ms
+ ✓ src/DocumentConversation.test.ts (9 tests) 28ms
+
+ Test Files  7 passed (7)
+      Tests  27 passed (27)
+   Start at  16:03:39
+   Duration  1.06s (transform 943ms, setup 0ms, collect 2.42s, tests 97ms, environment 2ms, prepare 1.61s)
+
+✔ only a loopback Go origin may receive the platform credential (0.91017ms)
+✔ withholds a private response after session replacement: /projects/1/workflow-runs/2/fixed-inputs (47.50768ms)
+✔ withholds a private response after session replacement: /projects/1/research-checks?limit=20 (19.415473ms)
+✔ withholds a private response after session replacement: /projects/1/research-checks/2 (13.085802ms)
+✔ withholds a private response after session replacement: /projects/1/research-checks/2/review-brief (9.109977ms)
+✔ validates identity, protects writes, rotates the cookie and invalidates logout (15.684265ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 186.259316

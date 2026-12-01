@@ -1,0 +1,78 @@
+{
+  "run_id": 1,
+  "project_id": 1,
+  "parent_grant_before": 1,
+  "parent_grant_after": 3,
+  "child_grant": 1,
+  "child_invocation": {
+    "id": 4,
+    "conversation_id": 2,
+    "request_key": "@b03/1/round/4",
+    "state": "succeeded",
+    "capability": "lines@1",
+    "grant_generation": 1,
+    "assistant_messages": 1,
+    "provider_dispatches": 1
+  },
+  "invocations": [
+    {
+      "id": 1,
+      "conversation_id": 1,
+      "request_key": "@b03/1/round/1",
+      "state": "succeeded",
+      "capability": "words@1",
+      "grant_generation": 1,
+      "assistant_messages": 1,
+      "provider_dispatches": 1
+    },
+    {
+      "id": 2,
+      "conversation_id": 1,
+      "request_key": "@b03/1/round/2",
+      "state": "succeeded",
+      "capability": "words@1",
+      "grant_generation": 1,
+      "assistant_messages": 1,
+      "provider_dispatches": 1
+    },
+    {
+      "id": 3,
+      "conversation_id": 1,
+      "request_key": "@b03/1/round/3",
+      "state": "succeeded",
+      "capability": "words@1",
+      "grant_generation": 1,
+      "assistant_messages": 1,
+      "provider_dispatches": 1
+    },
+    {
+      "id": 4,
+      "conversation_id": 2,
+      "request_key": "@b03/1/round/4",
+      "state": "succeeded",
+      "capability": "lines@1",
+      "grant_generation": 1,
+      "assistant_messages": 1,
+      "provider_dispatches": 1
+    }
+  ],
+  "fixture_frames": [
+    {
+      "mode": "recovery-fault",
+      "sha256": "64b9a0aee418b8f0008c5870497a28ab6534a31e138cf7f47f42790ef74c134e"
+    },
+    {
+      "mode": "recovery-fault",
+      "sha256": "d1e9710704ff69873df51385be10e385e9d99da874c8b9d794cc80297be13695"
+    },
+    {
+      "mode": "recovery-fault",
+      "sha256": "9d27a59996be42f50ea49f3c568b224dc34c00bc93beb6910bb5779dd5344b4a"
+    },
+    {
+      "mode": "recovery-fault",
+      "sha256": "6ef584320dc0c58bf0e86509fc7b811573be0a2bd182e6cf448c3ab6869f1899"
+    }
+  ],
+  "binary_sha256": "ee26a89ae4d0a793b6416b7a8a978138c396161846196fd99df8f24d2b8fc03e"
+}

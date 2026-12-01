@@ -1,0 +1,22 @@
+{
+  "assets": {
+    "model_path": "/home/cyc/aegis-testinfra.gvRe8ps8/assets/model.gguf",
+    "model_sha256": "74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db",
+    "protocol_sha256": "ba0f28b3b5abd6167a8e9d4c4f895570bbac06714899e0f6596bde2eff1e3966",
+    "server_path": "/home/cyc/aegis-testinfra.gvRe8ps8/assets/llama-b12681/llama-server",
+    "server_sha256": "26124c810007b87e0ba6d7809b305655d3b72e444dfc0d28e5fec3eb271664a5",
+    "tool_binary_sha256": "8142542b392fc3de4f5f11320cee864ca8c2037b199d49212b043c4671ba19f0",
+    "tool_source": "internal/r1fixture/testdata/a_export_v1.go",
+    "tool_source_sha256": "4a9a77029e470ed8c070a4113cabf58d716d3006708d269ed00247c125518e96"
+  },
+  "error": "URLError: <urlopen error [Errno 111] Connection refused>",
+  "execution_status": "harness_error",
+  "external_provider_calls": 0,
+  "model_calls": 0,
+  "provider_frames": [],
+  "quality_assessment": "NOT_ASSESSED",
+  "run_id": 1,
+  "scripted_model_responses": 0,
+  "status": "NOT_ASSESSED",
+  "tool_executions": 0
+}

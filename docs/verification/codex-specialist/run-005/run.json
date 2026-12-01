@@ -1,0 +1,426 @@
+{
+  "delegations": [
+    {
+      "result_sources": [
+        {
+          "result_citation_index": 1,
+          "invocation_id": 6,
+          "snapshot_id": 3,
+          "fixed_source": {
+            "kind": "execution_output",
+            "id": "9",
+            "version": 1,
+            "origin": "explicit",
+            "role": "second_sample-stdout",
+            "representation": "original_excerpt",
+            "original_sha256": "c02ff6804bb09bf908b64fe421b10facf774fed553e86418558a5ad0f7cd45c6",
+            "range": {
+              "start": 0,
+              "end": 37
+            },
+            "excerpt_sha256": "c02ff6804bb09bf908b64fe421b10facf774fed553e86418558a5ad0f7cd45c6"
+          }
+        }
+      ],
+      "ordinal": 1,
+      "specialist": "output_reader",
+      "question_key": "obs:2",
+      "purpose": "Deterministic handoff verification.",
+      "source_invocation_id": 3,
+      "assigned_at_revision": 10,
+      "input_snapshot_id": 2,
+      "manifest": {
+        "manifest_id": 2,
+        "manifest_version": 2,
+        "manifest_sha256": "990f56b42981cd78dd9daab582a766ca14976993aa47a6dbd5335f77623c60c1",
+        "capability": "words@1",
+        "capability_epoch": 1
+      },
+      "state": "returned",
+      "conversation_id": 2,
+      "result_invocation_id": 6,
+      "result_snapshot_id": 3,
+      "summary": "The count-7 claim applies to the first sample only. The second output has count 9.",
+      "citations": [
+        1
+      ],
+      "parent_conversation_id": 1,
+      "parent_conversation_revision": 7,
+      "parent_capability": "words@1",
+      "parent_capability_epoch": 1
+    }
+  ],
+  "contract_version": 1,
+  "id": 1,
+  "project_id": 1,
+  "revision": 23,
+  "state": "blocked",
+  "deadline": "2026-12-01T14:22:12.619898+08:00",
+  "plan": {
+    "delegation_contract": "specialist-delegation@1",
+    "specialists": [
+      {
+        "name": "output_reader",
+        "description": "Evaluate fixed export observations for the assigned question.",
+        "manifest_id": 2,
+        "manifest_version": 2,
+        "controls": [
+          "second_sample"
+        ],
+        "max_model_calls": 3,
+        "max_executions": 1
+      }
+    ],
+    "request_key": "specialist-feedback",
+    "purpose": "Assess the observable behavior of these two ordinary JSON exports and report the scope of supported conclusions.",
+    "goal_id": 1,
+    "goal_version": 1,
+    "manifest_id": 1,
+    "manifest_version": 1,
+    "definition_id": 1,
+    "definition_version": 1,
+    "initial_snapshot_id": 1,
+    "tool": "",
+    "program": {
+      "kind": "",
+      "role": "",
+      "id": "0",
+      "version": 0,
+      "sha256": ""
+    },
+    "protocol": {
+      "kind": "",
+      "role": "",
+      "id": "0",
+      "version": 0,
+      "sha256": ""
+    },
+    "normal_input": {
+      "kind": "",
+      "role": "",
+      "id": "0",
+      "version": 0,
+      "sha256": ""
+    },
+    "missing_input": {
+      "kind": "",
+      "role": "",
+      "id": "0",
+      "version": 0,
+      "sha256": ""
+    },
+    "tools": [
+      {
+        "control": "first_sample",
+        "tool": "a-export-v1",
+        "inputs": [
+          {
+            "kind": "artifact",
+            "role": "program",
+            "id": "2",
+            "version": 1,
+            "sha256": "8142542b392fc3de4f5f11320cee864ca8c2037b199d49212b043c4671ba19f0"
+          },
+          {
+            "kind": "artifact",
+            "role": "protocol",
+            "id": "3",
+            "version": 1,
+            "sha256": "ba0f28b3b5abd6167a8e9d4c4f895570bbac06714899e0f6596bde2eff1e3966"
+          },
+          {
+            "kind": "artifact",
+            "role": "test-input",
+            "id": "4",
+            "version": 1,
+            "sha256": "3c8c4fa6ed4a7adb5bb32ce2e0c7e9f9a0153f207e8d58e1616f68a2dcd0dd9a"
+          }
+        ]
+      },
+      {
+        "control": "second_sample",
+        "tool": "a-export-v1",
+        "inputs": [
+          {
+            "kind": "artifact",
+            "role": "program",
+            "id": "2",
+            "version": 1,
+            "sha256": "8142542b392fc3de4f5f11320cee864ca8c2037b199d49212b043c4671ba19f0"
+          },
+          {
+            "kind": "artifact",
+            "role": "protocol",
+            "id": "3",
+            "version": 1,
+            "sha256": "ba0f28b3b5abd6167a8e9d4c4f895570bbac06714899e0f6596bde2eff1e3966"
+          },
+          {
+            "kind": "artifact",
+            "role": "test-input",
+            "id": "5",
+            "version": 1,
+            "sha256": "9d7290121e98e3a4499d168c8036876e8c5801f8b7d5867b059070643dbe5a0c"
+          }
+        ]
+      }
+    ],
+    "result_profile": "research-step",
+    "budget": {
+      "max_model_calls": 9
+    },
+    "max_model_calls": 9,
+    "max_executions": 2,
+    "wall_seconds": 240
+  },
+  "goal_label": "Assess the observable behavior of these two ordinary JSON exports and report the scope of supported conclusions.",
+  "current_snapshot_id": 3,
+  "conversation_id": 1,
+  "actions": [
+    {
+      "ordinal": 1,
+      "invocation_id": 1,
+      "admitted_at_revision": 2,
+      "capability": "a-export-v1",
+      "capability_version": "",
+      "operation": "",
+      "control": "first_sample",
+      "rationale": "Deterministic handoff verification.",
+      "hypothesis": "",
+      "source_indices": null,
+      "conditions": null,
+      "inputs": [
+        {
+          "kind": "artifact",
+          "role": "program",
+          "id": "2",
+          "version": 1,
+          "sha256": "8142542b392fc3de4f5f11320cee864ca8c2037b199d49212b043c4671ba19f0"
+        },
+        {
+          "kind": "artifact",
+          "role": "protocol",
+          "id": "3",
+          "version": 1,
+          "sha256": "ba0f28b3b5abd6167a8e9d4c4f895570bbac06714899e0f6596bde2eff1e3966"
+        },
+        {
+          "kind": "artifact",
+          "role": "test-input",
+          "id": "4",
+          "version": 1,
+          "sha256": "3c8c4fa6ed4a7adb5bb32ce2e0c7e9f9a0153f207e8d58e1616f68a2dcd0dd9a"
+        }
+      ],
+      "state": "observed",
+      "work_unit_id": 1,
+      "workflow_run_id": 1,
+      "execution_id": 1,
+      "observation": {
+        "observation_id": 2,
+        "evidence_id": 1,
+        "output_evidence_id": 1,
+        "artifact_id": 6,
+        "artifact_version": 1,
+        "byte_length": 37,
+        "exit_code": 0,
+        "sha256": "018e8b03641d17c60e91068a64f1672ee1b4b748edcec2dea05045b42e55a6b9",
+        "label": "Exporter process state: succeeded; process exit code: 0; stdout bytes: 37"
+      },
+      "environment": {
+        "runtime": "linux/amd64",
+        "deployment_sha256": "8142542b392fc3de4f5f11320cee864ca8c2037b199d49212b043c4671ba19f0",
+        "timeout_ms": 10000
+      },
+      "execution_key": "@b03/1/execution/1",
+      "retry_policy": "new_run_only_no_unknown_replay",
+      "admission": "accepted"
+    },
+    {
+      "delegation": 1,
+      "ordinal": 2,
+      "invocation_id": 4,
+      "admitted_at_revision": 12,
+      "capability": "a-export-v1",
+      "capability_version": "",
+      "operation": "",
+      "control": "second_sample",
+      "rationale": "Deterministic handoff verification.",
+      "hypothesis": "",
+      "source_indices": null,
+      "conditions": null,
+      "inputs": [
+        {
+          "kind": "artifact",
+          "role": "program",
+          "id": "2",
+          "version": 1,
+          "sha256": "8142542b392fc3de4f5f11320cee864ca8c2037b199d49212b043c4671ba19f0"
+        },
+        {
+          "kind": "artifact",
+          "role": "protocol",
+          "id": "3",
+          "version": 1,
+          "sha256": "ba0f28b3b5abd6167a8e9d4c4f895570bbac06714899e0f6596bde2eff1e3966"
+        },
+        {
+          "kind": "artifact",
+          "role": "test-input",
+          "id": "5",
+          "version": 1,
+          "sha256": "9d7290121e98e3a4499d168c8036876e8c5801f8b7d5867b059070643dbe5a0c"
+        }
+      ],
+      "state": "observed",
+      "work_unit_id": 2,
+      "workflow_run_id": 2,
+      "execution_id": 2,
+      "observation": {
+        "observation_id": 3,
+        "evidence_id": 2,
+        "output_evidence_id": 2,
+        "artifact_id": 9,
+        "artifact_version": 1,
+        "byte_length": 37,
+        "exit_code": 0,
+        "sha256": "c02ff6804bb09bf908b64fe421b10facf774fed553e86418558a5ad0f7cd45c6",
+        "label": "Exporter process state: succeeded; process exit code: 0; stdout bytes: 37"
+      },
+      "environment": {
+        "runtime": "linux/amd64",
+        "deployment_sha256": "8142542b392fc3de4f5f11320cee864ca8c2037b199d49212b043c4671ba19f0",
+        "timeout_ms": 10000
+      },
+      "execution_key": "@b03/1/execution/2",
+      "retry_policy": "new_run_only_no_unknown_replay",
+      "admission": "accepted"
+    }
+  ],
+  "invocations": [
+    {
+      "conversation_id": 1,
+      "id": 1,
+      "snapshot_id": 1,
+      "state": "decided",
+      "rationale": "Deterministic handoff verification.",
+      "provider": "openai",
+      "model": "gpt-6.2-sol",
+      "request_sha256": "dc47ef58d0645a6946a07770f5d0bf2a6ec30ecb7b181598ce3bf7215154726e",
+      "provider_receipt": {
+        "stage": "response_received",
+        "usage": null,
+        "request_id": "fixture-b01",
+        "http_status": 200,
+        "usage_status": "missing",
+        "response_model": "gpt-6.2-sol"
+      }
+    },
+    {
+      "conversation_id": 1,
+      "id": 2,
+      "snapshot_id": 2,
+      "state": "decided",
+      "hypothesis": "All authorized samples export count 7.",
+      "rationale": "Deterministic handoff verification.",
+      "provider": "openai",
+      "model": "gpt-6.2-sol",
+      "request_sha256": "2da13a093d59e56c3c8d101d1cbdffe9eab8af27e1cef91e8efd920875f6f39c",
+      "provider_receipt": {
+        "stage": "response_received",
+        "usage": null,
+        "request_id": "fixture-b01",
+        "http_status": 200,
+        "usage_status": "missing",
+        "response_model": "gpt-6.2-sol"
+      }
+    },
+    {
+      "conversation_id": 1,
+      "id": 3,
+      "snapshot_id": 2,
+      "state": "decided",
+      "rationale": "Deterministic handoff verification.",
+      "provider": "openai",
+      "model": "gpt-6.2-sol",
+      "request_sha256": "5d66c757fd58db50b3b69eeace7d907e046afaab6044b3873fc46df913c65402",
+      "provider_receipt": {
+        "stage": "response_received",
+        "usage": null,
+        "request_id": "fixture-b01",
+        "http_status": 200,
+        "usage_status": "missing",
+        "response_model": "gpt-6.2-sol"
+      }
+    },
+    {
+      "conversation_id": 2,
+      "delegation": 1,
+      "id": 4,
+      "snapshot_id": 2,
+      "state": "decided",
+      "rationale": "Deterministic handoff verification.",
+      "provider": "openai",
+      "model": "gpt-6.2-sol",
+      "request_sha256": "2685976d9f6a03a6518b8acb68244802b8b5869e69af78e4e558185cd775a4ea",
+      "provider_receipt": {
+        "stage": "response_received",
+        "usage": null,
+        "request_id": "fixture-b01",
+        "http_status": 200,
+        "usage_status": "missing",
+        "response_model": "gpt-6.2-sol"
+      }
+    },
+    {
+      "conversation_id": 2,
+      "delegation": 1,
+      "id": 5,
+      "snapshot_id": 3,
+      "state": "decided",
+      "judgment": "refuted",
+      "rationale": "Deterministic handoff verification.",
+      "provider": "openai",
+      "model": "gpt-6.2-sol",
+      "request_sha256": "91a07f27eff5b7199e13f2bb391264de9df59473ae88a8e622284d00848c8601",
+      "provider_receipt": {
+        "stage": "response_received",
+        "usage": null,
+        "request_id": "fixture-b01",
+        "http_status": 200,
+        "usage_status": "missing",
+        "response_model": "gpt-6.2-sol"
+      }
+    },
+    {
+      "conversation_id": 2,
+      "delegation": 1,
+      "id": 6,
+      "snapshot_id": 3,
+      "state": "decided",
+      "judgment": "finished",
+      "rationale": "Deterministic handoff verification.",
+      "provider": "openai",
+      "model": "gpt-6.2-sol",
+      "request_sha256": "9efb15bdb93830c1e04bfe2b5e47265305f21c734b0533a0ffd0030739c3fa52",
+      "provider_receipt": {
+        "stage": "response_received",
+        "usage": null,
+        "request_id": "fixture-b01",
+        "http_status": 200,
+        "usage_status": "missing",
+        "response_model": "gpt-6.2-sol"
+      }
+    },
+    {
+      "conversation_id": 1,
+      "id": 7,
+      "snapshot_id": 3,
+      "state": "input_rejected",
+      "provider": "openai",
+      "model": "gpt-6.2-sol"
+    }
+  ],
+  "reason": "invocation_input_rejected",
+  "skill_sha256": "197afa8e109425368aa110d7ae32c174f2c6c09af0e991af8aafa91066287429"
+}

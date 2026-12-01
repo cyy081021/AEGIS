@@ -1,0 +1,266 @@
+[
+  {
+    "mode": "legacy-negative",
+    "worker": false,
+    "kind": "propose",
+    "action": null,
+    "proposal": {
+      "statement": "The unsupported observation label should be rejected.",
+      "raised_by": "obs:1",
+      "checks": [
+        "reproduce"
+      ]
+    },
+    "citations_available": [
+      {
+        "citation_index": 1,
+        "kind": "material",
+        "id": "4",
+        "role": "negative-source",
+        "content_sha256": "1169e891bef0418ed6a0ff469bd8179fdfcc43097f47395b76e7b4450c99e936"
+      }
+    ],
+    "request_sha256": "6e60546e73f4b068a653a54c92c15af39f0fafe6f29104c4f3e602d45a20d0c0"
+  },
+  {
+    "mode": "legacy-negative",
+    "state": "blocked",
+    "reason": "question_step_rejected",
+    "actions": 0,
+    "questions": 0
+  },
+  {
+    "mode": "initial-source",
+    "worker": false,
+    "kind": "propose",
+    "action": null,
+    "proposal": {
+      "statement": "The pinned exporter preserves count=9 for the supplied second sample.",
+      "raised_by": "1",
+      "checks": [
+        "reproduce"
+      ]
+    },
+    "citations_available": [
+      {
+        "citation_index": 1,
+        "kind": "material",
+        "id": "3",
+        "role": "initial-claim",
+        "content_sha256": "2efa639ae0ca5c0d725e8ed79e386b0543fa5eb75bb15b0617e05bd9368afd9a"
+      }
+    ],
+    "request_sha256": "32f53ce13b7496d4b86338a091db73d6cddcea4475190b5460f1a1081cf2ed2c"
+  },
+  {
+    "mode": "initial-source",
+    "worker": false,
+    "kind": "act",
+    "action": {
+      "tool": "delegate_output_reader",
+      "arguments": {
+        "question_key": "q-46b214c4b459a9015ec59c6a34f1a216cf1c9b72fd651370906af06aae43cca5"
+      }
+    },
+    "proposal": null,
+    "citations_available": [
+      {
+        "citation_index": 1,
+        "kind": "material",
+        "id": "3",
+        "role": "initial-claim",
+        "content_sha256": "2efa639ae0ca5c0d725e8ed79e386b0543fa5eb75bb15b0617e05bd9368afd9a"
+      }
+    ],
+    "request_sha256": "314ae65a48159dfbaf5c5761a2898b91db9285addf884d9a8b70feb2fcba3cec"
+  },
+  {
+    "mode": "initial-source",
+    "worker": true,
+    "kind": "act",
+    "action": {
+      "tool": "second_sample",
+      "arguments": {}
+    },
+    "proposal": null,
+    "citations_available": [
+      {
+        "citation_index": 1,
+        "kind": "material",
+        "id": "3",
+        "role": "initial-claim",
+        "content_sha256": "2efa639ae0ca5c0d725e8ed79e386b0543fa5eb75bb15b0617e05bd9368afd9a"
+      }
+    ],
+    "request_sha256": "4a9d7e449fe82c16243903bea18b8b89e963132c98c404437c4273ee1c95a612"
+  },
+  {
+    "mode": "initial-source",
+    "worker": true,
+    "kind": "check",
+    "action": null,
+    "proposal": null,
+    "citations_available": [
+      {
+        "citation_index": 1,
+        "kind": "execution_output",
+        "id": "6",
+        "role": "second_sample-stdout",
+        "content_sha256": "c02ff6804bb09bf908b64fe421b10facf774fed553e86418558a5ad0f7cd45c6"
+      },
+      {
+        "citation_index": 2,
+        "kind": "observation",
+        "id": "2",
+        "role": "second_sample-observation",
+        "content_sha256": "02db7ead7d84da223ed1b727ace5f27ff376339eb8662da2788bf7ded35d621b"
+      },
+      {
+        "citation_index": 3,
+        "kind": "material",
+        "id": "3",
+        "role": "initial-claim",
+        "content_sha256": "2efa639ae0ca5c0d725e8ed79e386b0543fa5eb75bb15b0617e05bd9368afd9a"
+      },
+      {
+        "citation_index": 4,
+        "kind": "artifact",
+        "id": "5",
+        "role": "second_sample-input",
+        "content_sha256": "9d7290121e98e3a4499d168c8036876e8c5801f8b7d5867b059070643dbe5a0c"
+      }
+    ],
+    "request_sha256": "48007128ef3e348b416ed5423b777517d87a8d22ded505b084982aa88f4304c8"
+  },
+  {
+    "mode": "initial-source",
+    "worker": true,
+    "kind": "finish",
+    "action": null,
+    "proposal": null,
+    "citations_available": [
+      {
+        "citation_index": 1,
+        "kind": "execution_output",
+        "id": "6",
+        "role": "second_sample-stdout",
+        "content_sha256": "c02ff6804bb09bf908b64fe421b10facf774fed553e86418558a5ad0f7cd45c6"
+      },
+      {
+        "citation_index": 2,
+        "kind": "observation",
+        "id": "2",
+        "role": "second_sample-observation",
+        "content_sha256": "02db7ead7d84da223ed1b727ace5f27ff376339eb8662da2788bf7ded35d621b"
+      },
+      {
+        "citation_index": 3,
+        "kind": "material",
+        "id": "3",
+        "role": "initial-claim",
+        "content_sha256": "2efa639ae0ca5c0d725e8ed79e386b0543fa5eb75bb15b0617e05bd9368afd9a"
+      },
+      {
+        "citation_index": 4,
+        "kind": "artifact",
+        "id": "5",
+        "role": "second_sample-input",
+        "content_sha256": "9d7290121e98e3a4499d168c8036876e8c5801f8b7d5867b059070643dbe5a0c"
+      }
+    ],
+    "request_sha256": "272ecf4934cf98ddb98a9eb38bab5369ca75e656984b7b323fbc30cc08077174"
+  },
+  {
+    "mode": "initial-source",
+    "worker": false,
+    "kind": "act",
+    "action": {
+      "tool": "record_finding",
+      "arguments": {
+        "question_key": "q-46b214c4b459a9015ec59c6a34f1a216cf1c9b72fd651370906af06aae43cca5",
+        "title": "The fixed exporter preserved count 9 in the supplied sample",
+        "severity": "informational",
+        "severity_basis": "The actual authorized sample preserved the supplied value; the result shows no harmful behavior.",
+        "impact": "The tested input's positive count was preserved in stdout.",
+        "conditions": [
+          "The observation is limited to the pinned exporter and supplied second-sample input."
+        ],
+        "reproduction": [
+          "Run the pinned a-export-v1 with the supplied second-sample input.",
+          "Compare the actual stdout count with the input count 9."
+        ],
+        "remediation": "No corrective change is indicated by this informational observation."
+      }
+    },
+    "proposal": null,
+    "citations_available": [
+      {
+        "citation_index": 1,
+        "kind": "execution_output",
+        "id": "6",
+        "role": "second_sample-stdout",
+        "content_sha256": "c02ff6804bb09bf908b64fe421b10facf774fed553e86418558a5ad0f7cd45c6"
+      },
+      {
+        "citation_index": 2,
+        "kind": "observation",
+        "id": "2",
+        "role": "second_sample-observation",
+        "content_sha256": "02db7ead7d84da223ed1b727ace5f27ff376339eb8662da2788bf7ded35d621b"
+      },
+      {
+        "citation_index": 3,
+        "kind": "material",
+        "id": "3",
+        "role": "initial-claim",
+        "content_sha256": "2efa639ae0ca5c0d725e8ed79e386b0543fa5eb75bb15b0617e05bd9368afd9a"
+      },
+      {
+        "citation_index": 4,
+        "kind": "artifact",
+        "id": "5",
+        "role": "second_sample-input",
+        "content_sha256": "9d7290121e98e3a4499d168c8036876e8c5801f8b7d5867b059070643dbe5a0c"
+      }
+    ],
+    "request_sha256": "7b711f4858c6e529091784838cf56bf3015fd856bbfaaa14dc3df6fd464934e9"
+  },
+  {
+    "mode": "initial-source",
+    "worker": false,
+    "kind": "finish",
+    "action": null,
+    "proposal": null,
+    "citations_available": [
+      {
+        "citation_index": 1,
+        "kind": "execution_output",
+        "id": "6",
+        "role": "second_sample-stdout",
+        "content_sha256": "c02ff6804bb09bf908b64fe421b10facf774fed553e86418558a5ad0f7cd45c6"
+      },
+      {
+        "citation_index": 2,
+        "kind": "observation",
+        "id": "2",
+        "role": "second_sample-observation",
+        "content_sha256": "02db7ead7d84da223ed1b727ace5f27ff376339eb8662da2788bf7ded35d621b"
+      },
+      {
+        "citation_index": 3,
+        "kind": "material",
+        "id": "3",
+        "role": "initial-claim",
+        "content_sha256": "2efa639ae0ca5c0d725e8ed79e386b0543fa5eb75bb15b0617e05bd9368afd9a"
+      },
+      {
+        "citation_index": 4,
+        "kind": "artifact",
+        "id": "5",
+        "role": "second_sample-input",
+        "content_sha256": "9d7290121e98e3a4499d168c8036876e8c5801f8b7d5867b059070643dbe5a0c"
+      }
+    ],
+    "request_sha256": "96659eda7a3633d40cf71cc431975aa9585419dcd714ec64e7b789d9bf81c327"
+  }
+]

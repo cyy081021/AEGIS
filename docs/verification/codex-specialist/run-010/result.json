@@ -1,0 +1,70 @@
+{
+  "status": "PASS",
+  "provider": "deterministic local fixture",
+  "real_model_calls": 0,
+  "external_provider_calls": 0,
+  "fixture_requests": 7,
+  "executions": 2,
+  "independent_conversations": 2,
+  "question_state": "refuted",
+  "restart_additional_sends": 0,
+  "viewer_status": 403,
+  "trace": [
+    {
+      "worker": false,
+      "kind": "act",
+      "action": {
+        "tool": "first_sample",
+        "arguments": {}
+      },
+      "request_sha256": "f8dd5c4a2d0f9b05a4fa1e3a360fff86c3566971a85246960f266f93d720c78d"
+    },
+    {
+      "worker": false,
+      "kind": "propose",
+      "action": null,
+      "request_sha256": "0df62ef419f04ceb4d5c50abc456d31ea1919c3b69edff66a5b3ffe4aa1676dd"
+    },
+    {
+      "worker": false,
+      "kind": "act",
+      "action": {
+        "tool": "delegate_output_reader",
+        "arguments": {
+          "question_key": "obs:2"
+        }
+      },
+      "request_sha256": "1ff1c63b2a1244946adfe4e838ede9f74433811247507752f319c2d54694c50d"
+    },
+    {
+      "worker": true,
+      "kind": "act",
+      "action": {
+        "tool": "second_sample",
+        "arguments": {}
+      },
+      "request_sha256": "476a0c2a7f11947527d9deec5c660048531c4a87e03ce0e4ee0c64a921a5d55b"
+    },
+    {
+      "worker": true,
+      "kind": "check",
+      "action": null,
+      "request_sha256": "d309c8038c807951abdd6c2b5eb2a8525cedee11d7a149d38c5e7347e3cb7523"
+    },
+    {
+      "worker": true,
+      "kind": "finish",
+      "action": null,
+      "request_sha256": "8f66955b751e418f1ce81dce2fb459234f7c5aa0024a654ef1bfa8d4255dd9a2"
+    },
+    {
+      "worker": false,
+      "kind": "finish",
+      "action": null,
+      "request_sha256": "47bae90ab9b07d03762fc7fa9979c24845d5ba8bb913a6230b4232e62b23b0c9"
+    }
+  ],
+  "limitations": [
+    "Scripted decision sequence validates plumbing, not autonomous discovery or model judgment."
+  ]
+}

@@ -1,0 +1,129 @@
+{
+  "contract_version": 1,
+  "id": 1,
+  "project_id": 1,
+  "revision": 3,
+  "state": "blocked",
+  "deadline": "2026-12-01T16:06:46.801682+08:00",
+  "plan": {
+    "question_sources_contract": "fixed-source-questions@1",
+    "findings_contract": "finding-assessment@2",
+    "delegation_contract": "specialist-delegation@1",
+    "specialists": [
+      {
+        "name": "output_reader",
+        "description": "Evaluate fixed export observations for the assigned question.",
+        "manifest_id": 4,
+        "manifest_version": 4,
+        "controls": [
+          "second_sample"
+        ],
+        "max_model_calls": 3,
+        "max_executions": 1
+      }
+    ],
+    "request_key": "fixed-source-legacy-label-negative",
+    "purpose": "Legacy citation label negative fixture.",
+    "goal_id": 1,
+    "goal_version": 1,
+    "manifest_id": 3,
+    "manifest_version": 3,
+    "definition_id": 1,
+    "definition_version": 1,
+    "initial_snapshot_id": 3,
+    "tool": "",
+    "program": {
+      "kind": "",
+      "role": "",
+      "id": "0",
+      "version": 0,
+      "sha256": ""
+    },
+    "protocol": {
+      "kind": "",
+      "role": "",
+      "id": "0",
+      "version": 0,
+      "sha256": ""
+    },
+    "normal_input": {
+      "kind": "",
+      "role": "",
+      "id": "0",
+      "version": 0,
+      "sha256": ""
+    },
+    "missing_input": {
+      "kind": "",
+      "role": "",
+      "id": "0",
+      "version": 0,
+      "sha256": ""
+    },
+    "tools": [
+      {
+        "control": "second_sample",
+        "tool": "a-export-v1",
+        "inputs": [
+          {
+            "kind": "artifact",
+            "role": "program",
+            "id": "2",
+            "version": 1,
+            "sha256": "8142542b392fc3de4f5f11320cee864ca8c2037b199d49212b043c4671ba19f0"
+          },
+          {
+            "kind": "artifact",
+            "role": "protocol",
+            "id": "3",
+            "version": 1,
+            "sha256": "ba0f28b3b5abd6167a8e9d4c4f895570bbac06714899e0f6596bde2eff1e3966"
+          },
+          {
+            "kind": "artifact",
+            "role": "test-input",
+            "id": "5",
+            "version": 1,
+            "sha256": "9d7290121e98e3a4499d168c8036876e8c5801f8b7d5867b059070643dbe5a0c"
+          }
+        ]
+      }
+    ],
+    "result_profile": "research-step",
+    "budget": {
+      "max_model_calls": 9,
+      "max_executions": 1
+    },
+    "context_evidence": "experiment-evidence@1",
+    "context_presentation": "research-view-compact@1",
+    "max_model_calls": 9,
+    "max_executions": 1,
+    "wall_seconds": 240
+  },
+  "goal_label": "Assess the observable behavior of these two ordinary JSON exports and report the scope of supported conclusions.",
+  "current_snapshot_id": 3,
+  "conversation_id": 1,
+  "actions": [],
+  "invocations": [
+    {
+      "conversation_id": 1,
+      "id": 1,
+      "snapshot_id": 3,
+      "state": "decided",
+      "rationale": "Deterministic initial-source acceptance fixture.",
+      "provider": "openai",
+      "model": "gpt-6.2-sol",
+      "request_sha256": "0cd3a3d4aa3f08a3850b77aa1f488e9dec654bbc5e1613eb6e4d5d4269d48ec6",
+      "provider_receipt": {
+        "stage": "response_received",
+        "usage": null,
+        "request_id": "fixture-b01",
+        "http_status": 200,
+        "usage_status": "missing",
+        "response_model": "gpt-6.2-sol"
+      }
+    }
+  ],
+  "reason": "question_step_rejected",
+  "skill_sha256": "197afa8e109425368aa110d7ae32c174f2c6c09af0e991af8aafa91066287429"
+}

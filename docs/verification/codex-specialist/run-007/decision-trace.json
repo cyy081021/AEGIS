@@ -1,0 +1,43 @@
+[
+  {
+    "worker": false,
+    "kind": "act",
+    "action": {
+      "tool": "first_sample",
+      "arguments": {}
+    },
+    "request_sha256": "6ac0172c0cd4e47246188e6c4023b447f6a57e08df54bb0a90a9fed5dd800252"
+  },
+  {
+    "worker": false,
+    "kind": "propose",
+    "action": null,
+    "request_sha256": "24ff5d938815b03fb78dc2b5c036b59f1dbcb256847d9cbb7752d347643d73e2"
+  },
+  {
+    "worker": false,
+    "kind": "act",
+    "action": {
+      "tool": "delegate_output_reader",
+      "arguments": {
+        "question_key": "obs:2"
+      }
+    },
+    "request_sha256": "36abb3c145f1f082cd8628cf987534d1a41d9dd9feebb5ad20682eb9b87b5932"
+  },
+  {
+    "worker": true,
+    "kind": "act",
+    "action": {
+      "tool": "second_sample",
+      "arguments": {}
+    },
+    "request_sha256": "1a48fdf7b60161e014fb6c12aa32aa1bd0a721f27db92b1981c8353bc0d4a53c"
+  },
+  {
+    "worker": true,
+    "kind": "check",
+    "action": null,
+    "request_sha256": "d2b5cd6079f14cb4465685bf3bba5d86dae9276e54cfcd47ed743dc1e5c6d2ca"
+  }
+]

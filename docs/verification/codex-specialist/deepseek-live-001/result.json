@@ -1,0 +1,39 @@
+{
+  "actual_sends_uncertain": 0,
+  "credential_leak_check": {
+    "paths": [],
+    "status": "clean"
+  },
+  "credential_source": "hidden_stdin",
+  "credential_value_or_digest_recorded": false,
+  "error": "RuntimeError: Could not freeze Git HEAD and tracked diff: CalledProcessError,FileNotFoundError",
+  "estimated_cost_usd_from_reported_usage": 0,
+  "execution_status": "harness_error",
+  "max_model_calls": 12,
+  "max_tool_executions": 3,
+  "model": "deepseek-flash",
+  "model_calls": 0,
+  "protocol": "deepseek-direct-json-object@1",
+  "provider": "deepseek",
+  "provider_accounting": {
+    "actual_sends": 0,
+    "actual_sends_uncertain": 0,
+    "all_request_wires_valid": true,
+    "definitely_not_sent": 0,
+    "estimated_cost_is_invoice": false,
+    "estimated_cost_usd_from_reported_usage": 0,
+    "planned_cost_ceiling_usd": 0.2,
+    "provider_http_responses": 0,
+    "provider_send_budget_ok": true,
+    "provider_usage": [],
+    "request_checks": [],
+    "sql_dispatch_rows": 0,
+    "usage_complete_for_all_possible_sends": true
+  },
+  "provider_dispatch_sql_rows": 0,
+  "quality_assessment": "NOT_ASSESSED",
+  "resource_usage": "not_collected",
+  "status": "NOT_ASSESSED",
+  "tool_executions": 0,
+  "wall_seconds": 600
+}

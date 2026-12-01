@@ -1,0 +1,356 @@
+[
+  {
+    "kind": "act",
+    "worker": false,
+    "action": {
+      "tool": "first_sample",
+      "arguments": {}
+    },
+    "source_indices": [],
+    "question_states": [],
+    "observations": [],
+    "current_sources": [
+      {
+        "index": 1,
+        "kind": "material",
+        "role": "objective"
+      }
+    ]
+  },
+  {
+    "kind": "propose",
+    "worker": false,
+    "action": null,
+    "source_indices": [],
+    "question_states": [],
+    "observations": [
+      "obs:2"
+    ],
+    "current_sources": [
+      {
+        "index": 1,
+        "kind": "execution_output",
+        "role": "first_sample-stdout"
+      },
+      {
+        "index": 2,
+        "kind": "observation",
+        "role": "first_sample-observation"
+      },
+      {
+        "index": 3,
+        "kind": "material",
+        "role": "objective"
+      },
+      {
+        "index": 4,
+        "kind": "artifact",
+        "role": "first_sample-input"
+      }
+    ]
+  },
+  {
+    "kind": "act",
+    "worker": false,
+    "action": {
+      "tool": "delegate_output_reader",
+      "arguments": {
+        "question_key": "q-2f378f4de15d9f2624f3e77858efd7437cf3319cf11827aef292fb48baa4d177"
+      }
+    },
+    "source_indices": [],
+    "question_states": [
+      "open"
+    ],
+    "observations": [
+      "obs:2"
+    ],
+    "current_sources": [
+      {
+        "index": 1,
+        "kind": "execution_output",
+        "role": "first_sample-stdout"
+      },
+      {
+        "index": 2,
+        "kind": "observation",
+        "role": "first_sample-observation"
+      },
+      {
+        "index": 3,
+        "kind": "material",
+        "role": "objective"
+      },
+      {
+        "index": 4,
+        "kind": "artifact",
+        "role": "first_sample-input"
+      }
+    ]
+  },
+  {
+    "kind": "act",
+    "worker": true,
+    "action": {
+      "tool": "second_sample",
+      "arguments": {}
+    },
+    "source_indices": [],
+    "question_states": [
+      "open"
+    ],
+    "observations": [
+      "obs:2"
+    ],
+    "current_sources": [
+      {
+        "index": 1,
+        "kind": "execution_output",
+        "role": "first_sample-stdout"
+      },
+      {
+        "index": 2,
+        "kind": "observation",
+        "role": "first_sample-observation"
+      },
+      {
+        "index": 3,
+        "kind": "material",
+        "role": "objective"
+      },
+      {
+        "index": 4,
+        "kind": "artifact",
+        "role": "first_sample-input"
+      }
+    ]
+  },
+  {
+    "kind": "check",
+    "worker": true,
+    "action": null,
+    "source_indices": [
+      2
+    ],
+    "question_states": [
+      "open"
+    ],
+    "observations": [
+      "obs:2",
+      "obs:3"
+    ],
+    "current_sources": [
+      {
+        "index": 1,
+        "kind": "execution_output",
+        "role": "second_sample-stdout"
+      },
+      {
+        "index": 2,
+        "kind": "observation",
+        "role": "second_sample-observation"
+      },
+      {
+        "index": 3,
+        "kind": "execution_output",
+        "role": "first_sample-stdout"
+      },
+      {
+        "index": 4,
+        "kind": "observation",
+        "role": "first_sample-observation"
+      },
+      {
+        "index": 5,
+        "kind": "material",
+        "role": "objective"
+      },
+      {
+        "index": 6,
+        "kind": "artifact",
+        "role": "first_sample-input"
+      },
+      {
+        "index": 7,
+        "kind": "artifact",
+        "role": "second_sample-input"
+      }
+    ]
+  },
+  {
+    "kind": "finish",
+    "worker": true,
+    "action": null,
+    "source_indices": [
+      2
+    ],
+    "question_states": [
+      "answered"
+    ],
+    "observations": [
+      "obs:2",
+      "obs:3"
+    ],
+    "current_sources": [
+      {
+        "index": 1,
+        "kind": "execution_output",
+        "role": "second_sample-stdout"
+      },
+      {
+        "index": 2,
+        "kind": "observation",
+        "role": "second_sample-observation"
+      },
+      {
+        "index": 3,
+        "kind": "execution_output",
+        "role": "first_sample-stdout"
+      },
+      {
+        "index": 4,
+        "kind": "observation",
+        "role": "first_sample-observation"
+      },
+      {
+        "index": 5,
+        "kind": "material",
+        "role": "objective"
+      },
+      {
+        "index": 6,
+        "kind": "artifact",
+        "role": "first_sample-input"
+      },
+      {
+        "index": 7,
+        "kind": "artifact",
+        "role": "second_sample-input"
+      }
+    ]
+  },
+  {
+    "kind": "act",
+    "worker": false,
+    "action": {
+      "tool": "record_finding",
+      "arguments": {
+        "question_key": "q-2f378f4de15d9f2624f3e77858efd7437cf3319cf11827aef292fb48baa4d177",
+        "title": "Positive count values remain intact in the fixed exporter",
+        "severity": "informational",
+        "severity_basis": "Two supported deterministic samples preserve their original positive values; no harmful impact was demonstrated.",
+        "impact": "The tested path preserved data in both authorized samples.",
+        "conditions": [
+          "The behavior was observed with the pinned exporter and the two supplied JSON inputs."
+        ],
+        "reproduction": [
+          "Run the pinned exporter with the first supplied JSON input containing count 7.",
+          "Run the pinned exporter with the second supplied JSON input containing count 9.",
+          "Compare each actual stdout value with its input value."
+        ],
+        "remediation": "No change is indicated by these observations; review this candidate if broader samples show a discrepancy."
+      }
+    },
+    "source_indices": [
+      4,
+      2
+    ],
+    "question_states": [
+      "answered"
+    ],
+    "observations": [
+      "obs:2",
+      "obs:3"
+    ],
+    "current_sources": [
+      {
+        "index": 1,
+        "kind": "execution_output",
+        "role": "second_sample-stdout"
+      },
+      {
+        "index": 2,
+        "kind": "observation",
+        "role": "second_sample-observation"
+      },
+      {
+        "index": 3,
+        "kind": "execution_output",
+        "role": "first_sample-stdout"
+      },
+      {
+        "index": 4,
+        "kind": "observation",
+        "role": "first_sample-observation"
+      },
+      {
+        "index": 5,
+        "kind": "material",
+        "role": "objective"
+      },
+      {
+        "index": 6,
+        "kind": "artifact",
+        "role": "first_sample-input"
+      },
+      {
+        "index": 7,
+        "kind": "artifact",
+        "role": "second_sample-input"
+      }
+    ]
+  },
+  {
+    "kind": "finish",
+    "worker": false,
+    "action": null,
+    "source_indices": [
+      4,
+      2
+    ],
+    "question_states": [
+      "answered"
+    ],
+    "observations": [
+      "obs:2",
+      "obs:3"
+    ],
+    "current_sources": [
+      {
+        "index": 1,
+        "kind": "execution_output",
+        "role": "second_sample-stdout"
+      },
+      {
+        "index": 2,
+        "kind": "observation",
+        "role": "second_sample-observation"
+      },
+      {
+        "index": 3,
+        "kind": "execution_output",
+        "role": "first_sample-stdout"
+      },
+      {
+        "index": 4,
+        "kind": "observation",
+        "role": "first_sample-observation"
+      },
+      {
+        "index": 5,
+        "kind": "material",
+        "role": "objective"
+      },
+      {
+        "index": 6,
+        "kind": "artifact",
+        "role": "first_sample-input"
+      },
+      {
+        "index": 7,
+        "kind": "artifact",
+        "role": "second_sample-input"
+      }
+    ]
+  }
+]

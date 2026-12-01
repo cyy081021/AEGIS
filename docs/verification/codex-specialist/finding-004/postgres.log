@@ -1,0 +1,7 @@
+2026-12-01 15:24:04.256 CST [796] LOG:  starting PostgreSQL 18.6 (Ubuntu 18.6-0ubuntu0.26.04.1) on x86_64-pc-linux-gnu, compiled by gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0, 64-bit
+2026-12-01 15:24:04.256 CST [796] LOG:  listening on Unix socket "/tmp/codex-finding-pg-sv76ctsb/.s.PGSQL.5432"
+2026-12-01 15:24:04.258 CST [802] LOG:  database system was shut down at 2026-12-01 15:24:04 CST
+2026-12-01 15:24:04.260 CST [796] LOG:  database system is ready to accept connections
+2026-12-01 15:24:14.406 CST [1123] ERROR:  finding.create audit failure
+2026-12-01 15:24:14.406 CST [1123] CONTEXT:  PL/pgSQL function codex_reject_finding_audit() line 2 at RAISE
+2026-12-01 15:24:14.406 CST [1123] STATEMENT:  INSERT INTO audit_events(project_id,actor,action,object_id) VALUES ($1,$2,$3,$4)

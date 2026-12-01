@@ -1,0 +1,13 @@
+Command:
+cd /tmp/codex-finding-review-ui-001/frontend
+PATH=/home/cyc/.local/share/openharmony-security/node-v24.21.0-linux-x64/bin:/usr/bin:/bin /home/cyc/.local/share/openharmony-security/node-v24.21.0-linux-x64/bin/node /home/cyc/.local/share/openharmony-security/node-v24.21.0-linux-x64/lib/node_modules/npm/bin/npm-cli.js ci --offline --ignore-scripts
+
+Output:
+npm warn deprecated eslint@9.39.5: This version is no longer supported. Please see https://eslint.org/version-support for other options.
+
+added 209 packages, and audited 210 packages in 5s
+
+55 packages are looking for funding
+  run `npm fund` for details
+
+found 0 vulnerabilities
