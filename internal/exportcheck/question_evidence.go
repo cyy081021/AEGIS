@@ -22,6 +22,14 @@ type questionCitation struct {
 // Match a committed observation to the bytes delivered in this invocation.
 // The observation text and its parent stdout are independently hashed.
 func observationEvidence(r run, turn Round, delivered []contextmanager.ResearchCitation) ([]questionCitation, error) {
+	items, err := observationQuestionSources(r, delivered)
+	if err != nil {
+		return nil, err
+	}
+	return bindQuestionEvidence(r, turn, items)
+}
+
+func observationQuestionSources(r run, delivered []contextmanager.ResearchCitation) ([]questionCitation, error) {
 	var result []questionCitation
 	for _, action := range r.Actions {
 		o := action.Observation
@@ -48,9 +56,8 @@ func observationEvidence(r run, turn Round, delivered []contextmanager.ResearchC
 				return nil, platform.Reason(platform.ErrConflict, "ledger_observation_parent_mismatch")
 			}
 			ref := question.EvidenceRef{Kind: s.Kind, ID: s.ID, Version: s.Version,
-				SHA256: s.OriginalSHA256, ExcerptSHA256: s.ExcerptSHA256, Offset: s.Range.Start, Length: s.Range.End - s.Range.Start,
-				ProjectID: r.project, RunID: r.id, SnapshotID: turn.Snapshot, InvocationID: turn.ID}
-			if err := ref.Validate(); err != nil {
+				SHA256: s.OriginalSHA256, ExcerptSHA256: s.ExcerptSHA256, Offset: s.Range.Start, Length: s.Range.End - s.Range.Start}
+			if err := ref.ValidateSource(); err != nil {
 				return nil, err
 			}
 			result = append(result, questionCitation{entry.Index, ref})
@@ -68,6 +75,14 @@ func observationEvidence(r run, turn Round, delivered []contextmanager.ResearchC
 // text and metadata have different byte coordinates (or no body), so neither
 // can ground a persisted exact-byte question reference.
 func fixedMaterialEvidence(r run, turn Round, delivered []contextmanager.ResearchCitation) ([]questionCitation, error) {
+	items, err := fixedMaterialQuestionSources(delivered)
+	if err != nil {
+		return nil, err
+	}
+	return bindQuestionEvidence(r, turn, items)
+}
+
+func fixedMaterialQuestionSources(delivered []contextmanager.ResearchCitation) ([]questionCitation, error) {
 	var result []questionCitation
 	for _, entry := range delivered {
 		s := entry.Source
@@ -87,9 +102,8 @@ func fixedMaterialEvidence(r run, turn Round, delivered []contextmanager.Researc
 			Kind: s.Kind, ID: s.ID, Version: s.Version,
 			SHA256: s.OriginalSHA256, ExcerptSHA256: s.ExcerptSHA256,
 			Offset: s.Range.Start, Length: s.Range.End - s.Range.Start,
-			ProjectID: r.project, RunID: r.id, SnapshotID: turn.Snapshot, InvocationID: turn.ID,
 		}
-		if err := ref.Validate(); err != nil {
+		if err := ref.ValidateSource(); err != nil {
 			return nil, err
 		}
 		result = append(result, questionCitation{entry.Index, ref})
@@ -101,14 +115,24 @@ func fixedMaterialEvidence(r run, turn Round, delivered []contextmanager.Researc
 // specialist proposal. Checks and all historical/non-specialist paths remain
 // bound to observations produced by a real action.
 func questionEvidenceForDecision(r run, turn Round, delivered []contextmanager.ResearchCitation, profile string) ([]questionCitation, error) {
-	observations, err := observationEvidence(r, turn, delivered)
+	items, err := questionSourcesForDecision(r, delivered, profile)
+	if err != nil {
+		return nil, err
+	}
+	return bindQuestionEvidence(r, turn, items)
+}
+
+// Selection is shared by the turn's guidance and the eventual action admission.
+// It does not fabricate invocation identities while the input is being prepared.
+func questionSourcesForDecision(r run, delivered []contextmanager.ResearchCitation, profile string) ([]questionCitation, error) {
+	observations, err := observationQuestionSources(r, delivered)
 	if err != nil {
 		return nil, err
 	}
 	if profile != agentruntime.QuestionProposal || r.plan.QuestionSourcesContract != FixedSourceQuestionsContract {
 		return observations, nil
 	}
-	materials, err := fixedMaterialEvidence(r, turn, delivered)
+	materials, err := fixedMaterialQuestionSources(delivered)
 	if err != nil {
 		return nil, err
 	}
@@ -124,6 +148,18 @@ func questionEvidenceForDecision(r run, turn Round, delivered []contextmanager.R
 		observations = append(observations, item)
 	}
 	return observations, nil
+}
+
+func bindQuestionEvidence(r run, turn Round, items []questionCitation) ([]questionCitation, error) {
+	for i := range items {
+		ref := &items[i].ref
+		ref.ProjectID, ref.RunID = r.project, r.id
+		ref.SnapshotID, ref.InvocationID = turn.Snapshot, turn.ID
+		if err := ref.Validate(); err != nil {
+			return nil, err
+		}
+	}
+	return items, nil
 }
 
 // The existing v1 wire contracts use strings. A decimal citation addresses

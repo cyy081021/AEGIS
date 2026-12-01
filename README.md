@@ -1,8 +1,16 @@
 # AEGIS
 
-**v0.6 Preview 研究工作台**提供 17 个中文页面，使用下述 v0.4.1 Go 后端与 PostgreSQL schema 5。浏览器入口、启动命令和身份配置见[前端 README](frontend/README.md)。[页面与接口](docs/WORKBENCH_API.md) · [本轮验收](docs/VERIFICATION-v0.6-PREVIEW.md)
+AEGIS 的产品目标是一个以研究目标驱动、默认自主推进、多领域专业协作的授权安全研究平台：用户给出对象、目标、材料和授权边界，由 AI 自主形成问题、组织专业 Worker 开展实际分析和测试，根据证据修正研究方向，并交付全面、深入、可独立复核的研究成果。
 
-AEGIS 是单机运行的研究档案与证据复核平台。当前后端基线为 v0.4.1，使用 Go 和 PostgreSQL schema v5。前端接入契约覆盖项目、材料、任务、档案会话、本机执行、双图、Finding 和增量轮询；有界上下文快照和历史来源投影为会话界面提供来源类型、摘要、预算与哈希说明。材料分析、文档审阅、证据复核和报告生成共用一个档案会话运行时，研究人员通过原有复核流程决定哪些结论可以验收。
+**接手项目前先读：[项目初衷、完整要求与验收标准](docs/PROJECT_PURPOSE.md)。** 该文档记录用户确认的产品意图，不宣称这些能力已经全部实现。核心要求是研究全面、有深度、证据充分；每个对象不必产生 Finding。普通研究过程默认无需人工逐步推动，正式复核和具名签收另行记录。
+
+本轮代码与证据见[引用提示修复交接](docs/development/CITATION_GUIDANCE_FIX_2026-12-02.md)；跨环境复制与版本确认见[云端接手说明](docs/CLOUD_HANDOFF.md)。
+
+实现与验证范围见[自主研究阶段状态](docs/development/AUTONOMOUS_RESEARCH_STATUS.md)及相应提交的原始验收记录。阶段状态可能落后于后续提交，需对照代码版本和实际运行证据；工程测试通过、成功调用工具和生成报告各自不能代替真实研究质量。
+
+以下 v0.6 Preview、v0.4.1 和 schema 5 描述保留为历史前端与接口入口，不是最新后端版本或整个产品的长期定义。**v0.6 Preview 研究工作台**的 17 个中文页面、启动命令和身份配置见[前端 README](frontend/README.md)。[页面与接口](docs/WORKBENCH_API.md) · [该阶段验收](docs/VERIFICATION-v0.6-PREVIEW.md)
+
+研究档案、材料、任务、会话、本机执行、双图、Finding、上下文与证据复核是现有系统的公共支撑。专业研究能力应复用这些系统，并由实际任务验证；历史上的单机档案与证据管理实现范围不能替代上述产品目标。
 
 前端实施请从[接入清单与页面契约](docs/FRONTEND_API-v0.4.1.md)开始；当前轮短验收入口为 [`integration/verify_v041.sh`](integration/verify_v041.sh)，其中包含[公开列表](integration/public_lists_v041.py)和[上下文来源投影](integration/context_contract_v041.py)用例。本机校验器和多证据复核仍沿用 v0.3.0 接口。历史背景见 [v0.4.0 会话示例](docs/AGENT_RUNTIME.md)、[v0.4.0 验收与长期测试状态](docs/VERIFICATION-v0.4.0.md)及 [v0.3.0 历史验收](docs/VERIFICATION-v0.3.0.md)。
 

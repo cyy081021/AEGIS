@@ -80,6 +80,23 @@ def reply(_payload, wire, mode):
     observations = state.get("observations") or []
     completed = state.get("completed_controls") or []
     sources = current_sources(wire)
+    # The state occupies a fixed position before current sources. Round 3 of
+    # the identity task appended prose after this JSON and never reached a
+    # Provider; exercise the real admission/dispatch path with structured hints.
+    projection = json.loads(wire["messages"][len(wire["messages"]) - len(sources) - 2]["content"])
+    require(projection.get("contract") == "research-working-state@1",
+            "citation guidance moved the authoritative research-state message")
+    guidance = projection.get("citation_use", "")
+    require(guidance.startswith("For propose.raised_by, use this turn's mapping:"),
+            "actual Provider input is missing current question citation guidance")
+    for source in sources:
+        index, kind = source["citation_index"], source["kind"]
+        if kind == "execution_output":
+            require(f"{index} (execution_output): cannot raise a question" in guidance,
+                    "stdout was advertised as a question source")
+        elif kind == "observation":
+            require(f'{index} (observation): raised_by="obs:{source["id"]}"' in guidance,
+                    "guidance omitted the current committed observation locator")
     base = {"schema_version": 1, "thought": "Deterministic initial-source acceptance fixture."}
 
     if mode == "legacy-negative":

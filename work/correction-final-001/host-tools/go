@@ -1,0 +1,4 @@
+#!/bin/sh
+# Test-only wrapper: preserve caller flags (including -race), omit VCS stamping.
+export GOFLAGS="${GOFLAGS:+$GOFLAGS }-buildvcs=false"
+exec /usr/lib/go-1.26/bin/go "$@"

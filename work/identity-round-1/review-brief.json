@@ -1,0 +1,26 @@
+{
+  "contract_version": 1,
+  "draft": null,
+  "recorded_actions": [
+    {
+      "artifact_id": "9",
+      "artifact_version": 1,
+      "control": "catalog",
+      "execution_id": "1",
+      "observation_id": "2",
+      "ordinal": 1,
+      "sha256": "11526939a9e7128724b8ea393e93ccd704fb2e7cbbc7a9b69b173f43f3aa55c6",
+      "state": "observed"
+    }
+  ],
+  "report_markdown": "# Research run review\n\nThis report combines saved agent assessments, their fixed evidence, and the research ledger. A saved model finding is an agent-assessed candidate supported by the listed evidence; it is not a formal independent review decision. Formal review is separate and does not gate continued research execution. Answered questions, model statements, and worker summaries do not alone establish a vulnerability.\n\n## Run\n\n- Brief contract version: 1\n- Run ID: 1\n- Run contract version: 1\n- Revision: 9\n- State: blocked\n- Goal ID: 1 (version 1)\n- Recorded reason: question\\_step\\_rejected\n\nNo saved agent security assessment is present; severity is **unassessed**.\n\n## Actions at this revision\n\n- Action 1: catalog (observed); execution #1; observation #2; artifact #9 v1; SHA-256 11526939a9e7128724b8ea393e93ccd704fb2e7cbbc7a9b69b173f43f3aa55c6\n\n## Review draft\n\nNo concluding review draft is available in this brief. No additional conclusion has been inferred.\n",
+  "run": {
+    "contract_version": 1,
+    "goal_id": 1,
+    "goal_version": 1,
+    "id": 1,
+    "reason": "question_step_rejected",
+    "revision": 9,
+    "state": "blocked"
+  }
+}

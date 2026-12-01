@@ -71,6 +71,9 @@ type ResearchState struct {
 	Capabilities       []ResearchNote        `json:"available_capabilities"`
 	ExperimentEvidence *ExperimentEvidence   `json:"experiment_evidence,omitempty"`
 	Presentation       string                `json:"-"`
+	// CitationUsage is supplied by the trusted state owner. It is evaluated
+	// after source selection and is display guidance, not persisted authority.
+	CitationUsage func([]ResearchCitation) (string, error) `json:"-"`
 }
 
 type ResearchStateStamp struct {
@@ -116,6 +119,7 @@ type researchStateView struct {
 	ResearchState
 	Observations       []researchObservationView `json:"observations"`
 	ExperimentEvidence *experimentEvidenceView   `json:"experiment_evidence,omitempty"`
+	CitationUsage      string                    `json:"citation_use,omitempty"`
 }
 
 // RenderResearchState verifies the evidence binding against the actual selected
@@ -168,6 +172,12 @@ func RenderResearchState(project int64, state ResearchState, sources []ResearchC
 	full := researchStateView{
 		Contract: ResearchStateContract, StateSHA: sha, Instructions: researchStateInstructions,
 		ResearchState: state, Observations: observations, ExperimentEvidence: evidence,
+	}
+	if state.CitationUsage != nil {
+		full.CitationUsage, err = state.CitationUsage(sources)
+		if err != nil {
+			return nil, err
+		}
 	}
 	switch state.Presentation {
 	case "":

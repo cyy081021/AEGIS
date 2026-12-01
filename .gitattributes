@@ -214,3 +214,13 @@ docs/verification/http-identity-live/**/*.log -whitespace
 # Preserve archived-response citation diagnostics and their hash inventory.
 docs/verification/response-citations-001/** -text
 internal/exportcheck/testdata/response-input-missing-citations.json -text
+
+# Keep the inherited correction/identity runs and this repair's receipts exact.
+work/correction-*/** -text whitespace=trailing-space,cr-at-eol
+work/identity-round-*/** -text whitespace=trailing-space,cr-at-eol
+work/citation-usability-fix-001/** -text whitespace=trailing-space,cr-at-eol
+work/correction-*/**/*.log -whitespace
+work/identity-round-*/**/*.log -whitespace
+work/citation-usability-fix-001/**/*.log -whitespace
+work/citation-usability-fix-001/preexisting.patch -whitespace
+work/citation-usability-fix-001/**/review-brief-report.md -whitespace

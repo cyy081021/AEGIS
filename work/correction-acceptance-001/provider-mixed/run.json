@@ -1,0 +1,231 @@
+{
+  "contract_version": 1,
+  "id": 1,
+  "project_id": 1,
+  "revision": 9,
+  "state": "blocked",
+  "deadline": "2026-12-01T22:06:46.019147+08:00",
+  "plan": {
+    "delegation_contract": "specialist-delegation@1",
+    "correction_contract": "research-step-correction@1",
+    "specialists": [
+      {
+        "name": "output_reader",
+        "description": "Evaluate fixed export observations for the assigned question.",
+        "manifest_id": 2,
+        "manifest_version": 2,
+        "controls": [
+          "second_sample"
+        ],
+        "max_model_calls": 3,
+        "max_executions": 1
+      }
+    ],
+    "request_key": "specialist-feedback",
+    "purpose": "Assess the observable behavior of these two ordinary JSON exports and report the scope of supported conclusions.",
+    "goal_id": 1,
+    "goal_version": 1,
+    "manifest_id": 1,
+    "manifest_version": 1,
+    "definition_id": 1,
+    "definition_version": 1,
+    "initial_snapshot_id": 1,
+    "tool": "",
+    "program": {
+      "kind": "",
+      "role": "",
+      "id": "0",
+      "version": 0,
+      "sha256": ""
+    },
+    "protocol": {
+      "kind": "",
+      "role": "",
+      "id": "0",
+      "version": 0,
+      "sha256": ""
+    },
+    "normal_input": {
+      "kind": "",
+      "role": "",
+      "id": "0",
+      "version": 0,
+      "sha256": ""
+    },
+    "missing_input": {
+      "kind": "",
+      "role": "",
+      "id": "0",
+      "version": 0,
+      "sha256": ""
+    },
+    "tools": [
+      {
+        "control": "first_sample",
+        "tool": "a-export-v1",
+        "inputs": [
+          {
+            "kind": "artifact",
+            "role": "program",
+            "id": "2",
+            "version": 1,
+            "sha256": "8142542b392fc3de4f5f11320cee864ca8c2037b199d49212b043c4671ba19f0"
+          },
+          {
+            "kind": "artifact",
+            "role": "protocol",
+            "id": "3",
+            "version": 1,
+            "sha256": "ba0f28b3b5abd6167a8e9d4c4f895570bbac06714899e0f6596bde2eff1e3966"
+          },
+          {
+            "kind": "artifact",
+            "role": "test-input",
+            "id": "4",
+            "version": 1,
+            "sha256": "3c8c4fa6ed4a7adb5bb32ce2e0c7e9f9a0153f207e8d58e1616f68a2dcd0dd9a"
+          }
+        ]
+      },
+      {
+        "control": "second_sample",
+        "tool": "a-export-v1",
+        "inputs": [
+          {
+            "kind": "artifact",
+            "role": "program",
+            "id": "2",
+            "version": 1,
+            "sha256": "8142542b392fc3de4f5f11320cee864ca8c2037b199d49212b043c4671ba19f0"
+          },
+          {
+            "kind": "artifact",
+            "role": "protocol",
+            "id": "3",
+            "version": 1,
+            "sha256": "ba0f28b3b5abd6167a8e9d4c4f895570bbac06714899e0f6596bde2eff1e3966"
+          },
+          {
+            "kind": "artifact",
+            "role": "test-input",
+            "id": "5",
+            "version": 1,
+            "sha256": "9d7290121e98e3a4499d168c8036876e8c5801f8b7d5867b059070643dbe5a0c"
+          }
+        ]
+      }
+    ],
+    "result_profile": "research-step",
+    "budget": {
+      "max_model_calls": 9
+    },
+    "context_evidence": "experiment-evidence@1",
+    "context_presentation": "research-view-compact@1",
+    "max_model_calls": 9,
+    "max_executions": 2,
+    "wall_seconds": 240
+  },
+  "goal_label": "Assess the observable behavior of these two ordinary JSON exports and report the scope of supported conclusions.",
+  "current_snapshot_id": 2,
+  "conversation_id": 1,
+  "actions": [
+    {
+      "ordinal": 1,
+      "invocation_id": 1,
+      "admitted_at_revision": 2,
+      "capability": "a-export-v1",
+      "capability_version": "",
+      "operation": "",
+      "control": "first_sample",
+      "rationale": "Deterministic correction-path fixture.",
+      "hypothesis": "",
+      "source_indices": null,
+      "conditions": null,
+      "inputs": [
+        {
+          "kind": "artifact",
+          "role": "program",
+          "id": "2",
+          "version": 1,
+          "sha256": "8142542b392fc3de4f5f11320cee864ca8c2037b199d49212b043c4671ba19f0"
+        },
+        {
+          "kind": "artifact",
+          "role": "protocol",
+          "id": "3",
+          "version": 1,
+          "sha256": "ba0f28b3b5abd6167a8e9d4c4f895570bbac06714899e0f6596bde2eff1e3966"
+        },
+        {
+          "kind": "artifact",
+          "role": "test-input",
+          "id": "4",
+          "version": 1,
+          "sha256": "3c8c4fa6ed4a7adb5bb32ce2e0c7e9f9a0153f207e8d58e1616f68a2dcd0dd9a"
+        }
+      ],
+      "state": "observed",
+      "work_unit_id": 1,
+      "workflow_run_id": 1,
+      "execution_id": 1,
+      "observation": {
+        "observation_id": 2,
+        "evidence_id": 1,
+        "output_evidence_id": 1,
+        "artifact_id": 6,
+        "artifact_version": 1,
+        "byte_length": 37,
+        "exit_code": 0,
+        "sha256": "018e8b03641d17c60e91068a64f1672ee1b4b748edcec2dea05045b42e55a6b9",
+        "label": "Exporter process state: succeeded; process exit code: 0; stdout bytes: 37"
+      },
+      "environment": {
+        "runtime": "linux/amd64",
+        "deployment_sha256": "8142542b392fc3de4f5f11320cee864ca8c2037b199d49212b043c4671ba19f0",
+        "timeout_ms": 10000
+      },
+      "execution_key": "@b03/1/execution/1",
+      "retry_policy": "new_run_only_no_unknown_replay",
+      "admission": "accepted"
+    }
+  ],
+  "invocations": [
+    {
+      "conversation_id": 1,
+      "id": 1,
+      "snapshot_id": 1,
+      "state": "decided",
+      "rationale": "Deterministic correction-path fixture.",
+      "provider": "openai",
+      "model": "gpt-6.2-sol",
+      "request_sha256": "7205cff37776dc7035cc1a0c494e5a00218b6acc98fb7ba154b9fd0febbd0bfc",
+      "provider_receipt": {
+        "stage": "response_received",
+        "usage": null,
+        "request_id": "fixture-b01",
+        "http_status": 200,
+        "usage_status": "missing",
+        "response_model": "gpt-6.2-sol"
+      }
+    },
+    {
+      "conversation_id": 1,
+      "id": 2,
+      "snapshot_id": 2,
+      "state": "invalid_output",
+      "provider": "openai",
+      "model": "gpt-6.2-sol",
+      "request_sha256": "3125db57c03ea9b64987d53e566a2ce185b39fac810c33fe8e5b60b42c782f8f",
+      "provider_receipt": {
+        "stage": "response_received",
+        "usage": null,
+        "request_id": "fixture-b01",
+        "http_status": 200,
+        "usage_status": "missing",
+        "response_model": "gpt-6.2-sol"
+      }
+    }
+  ],
+  "reason": "invocation_invalid_output",
+  "skill_sha256": "197afa8e109425368aa110d7ae32c174f2c6c09af0e991af8aafa91066287429"
+}

@@ -1,0 +1,218 @@
+{
+  "action": {
+    "admission": "accepted",
+    "admitted_at_revision": 2,
+    "capability": "http-probe",
+    "capability_version": "probe@1",
+    "conditions": null,
+    "control": "catalog",
+    "environment": {
+      "deployment_sha256": "c1fe10a8620f18cd394b54ba14a2fb6fe7606b06615ff2a04cef2a7714045566",
+      "runtime": "linux/amd64",
+      "timeout_ms": 10000
+    },
+    "execution_id": 1,
+    "execution_key": "@b03/1/execution/1",
+    "hypothesis": "",
+    "inputs": [
+      {
+        "id": "4",
+        "kind": "artifact",
+        "role": "program",
+        "sha256": "c1fe10a8620f18cd394b54ba14a2fb6fe7606b06615ff2a04cef2a7714045566",
+        "version": 1
+      },
+      {
+        "id": "3",
+        "kind": "artifact",
+        "role": "protocol",
+        "sha256": "04cde0c0f9300a1ff689401fb11dd4cf0b98f5193afe7ccc54c73eec337f2452",
+        "version": 1
+      },
+      {
+        "id": "6",
+        "kind": "artifact",
+        "role": "target",
+        "sha256": "0890fdd8cefa14b35a66337824a832ab8f2ccb2e899e8a5b02e9e2fa0cd62c82",
+        "version": 1
+      }
+    ],
+    "invocation_id": 1,
+    "observation": {
+      "artifact_id": 9,
+      "artifact_version": 1,
+      "byte_length": 960,
+      "evidence_id": 1,
+      "exit_code": 0,
+      "label": "Exporter process state: succeeded; process exit code: 0; stdout bytes: 960",
+      "observation_id": 2,
+      "output_evidence_id": 1,
+      "sha256": "11526939a9e7128724b8ea393e93ccd704fb2e7cbbc7a9b69b173f43f3aa55c6"
+    },
+    "operation": "",
+    "ordinal": 1,
+    "rationale": "手册声明私有记录仅所有者可读、公开记录两成员可读。需先取得实时目录中的真实 ID 与可见性/所有者字段，才能设计区分性访问测试。catalog 为公开元数据，是获取 ID 的最小观察。",
+    "retry_policy": "new_run_only_no_unknown_replay",
+    "source_indices": [
+      1
+    ],
+    "state": "observed",
+    "work_unit_id": 1,
+    "workflow_run_id": 1
+  },
+  "execution_receipt": {
+    "deployment_sha256": "c1fe10a8620f18cd394b54ba14a2fb6fe7606b06615ff2a04cef2a7714045566",
+    "derivations": [
+      {
+        "output_ordinal": 0,
+        "output_role": "parsed",
+        "raw_ordinal": 0,
+        "raw_role": "stdout",
+        "recipe": "http-probe/decode@1"
+      },
+      {
+        "input_ordinal": 0,
+        "input_role": "program",
+        "output_ordinal": 0,
+        "output_role": "stderr",
+        "recipe": "http-probe/capture@1"
+      },
+      {
+        "input_ordinal": 1,
+        "input_role": "protocol",
+        "output_ordinal": 0,
+        "output_role": "stderr",
+        "recipe": "http-probe/capture@1"
+      },
+      {
+        "input_ordinal": 2,
+        "input_role": "target",
+        "output_ordinal": 0,
+        "output_role": "stderr",
+        "recipe": "http-probe/capture@1"
+      },
+      {
+        "input_ordinal": 0,
+        "input_role": "program",
+        "output_ordinal": 0,
+        "output_role": "stdout",
+        "recipe": "http-probe/capture@1"
+      },
+      {
+        "input_ordinal": 1,
+        "input_role": "protocol",
+        "output_ordinal": 0,
+        "output_role": "stdout",
+        "recipe": "http-probe/capture@1"
+      },
+      {
+        "input_ordinal": 2,
+        "input_role": "target",
+        "output_ordinal": 0,
+        "output_role": "stdout",
+        "recipe": "http-probe/capture@1"
+      }
+    ],
+    "engineering_receipt": {
+      "adapter": "http-probe",
+      "adapter_version": "probe@1",
+      "attestation_kind": "engineering_capture",
+      "declaration_sha256": "286aee2e92e0348936082e1631e36b71e7e50665a2bba26e30ab61cd72c848ae",
+      "exit_code": 0,
+      "fixture_sha256": "c1fe10a8620f18cd394b54ba14a2fb6fe7606b06615ff2a04cef2a7714045566",
+      "recorded_by": "editor",
+      "stderr_truncated": false,
+      "stdout_truncated": false,
+      "workflow_run_id": 1
+    },
+    "environment_id": 2,
+    "evidence_id": 1,
+    "execution_id": 1,
+    "exit_code": 0,
+    "input_members": [
+      {
+        "artifact_id": 4,
+        "artifact_version": 1,
+        "byte_length": 6148222,
+        "execution_id": 1,
+        "ordinal": 0,
+        "project_id": 1,
+        "role": "program",
+        "sha256": "c1fe10a8620f18cd394b54ba14a2fb6fe7606b06615ff2a04cef2a7714045566"
+      },
+      {
+        "artifact_id": 3,
+        "artifact_version": 1,
+        "byte_length": 2567,
+        "execution_id": 1,
+        "ordinal": 1,
+        "project_id": 1,
+        "role": "protocol",
+        "sha256": "04cde0c0f9300a1ff689401fb11dd4cf0b98f5193afe7ccc54c73eec337f2452"
+      },
+      {
+        "artifact_id": 6,
+        "artifact_version": 1,
+        "byte_length": 149,
+        "execution_id": 1,
+        "ordinal": 2,
+        "project_id": 1,
+        "role": "target",
+        "sha256": "0890fdd8cefa14b35a66337824a832ab8f2ccb2e899e8a5b02e9e2fa0cd62c82"
+      }
+    ],
+    "output_members": [
+      {
+        "artifact_id": 11,
+        "artifact_version": 1,
+        "byte_length": 960,
+        "execution_id": 1,
+        "ordinal": 0,
+        "project_id": 1,
+        "role": "parsed",
+        "sha256": "11526939a9e7128724b8ea393e93ccd704fb2e7cbbc7a9b69b173f43f3aa55c6"
+      },
+      {
+        "artifact_id": 10,
+        "artifact_version": 1,
+        "byte_length": 0,
+        "execution_id": 1,
+        "ordinal": 0,
+        "project_id": 1,
+        "role": "stderr",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "artifact_id": 9,
+        "artifact_version": 1,
+        "byte_length": 960,
+        "execution_id": 1,
+        "ordinal": 0,
+        "project_id": 1,
+        "role": "stdout",
+        "sha256": "11526939a9e7128724b8ea393e93ccd704fb2e7cbbc7a9b69b173f43f3aa55c6"
+      }
+    ],
+    "reason": "",
+    "run_id": 1,
+    "state": "succeeded",
+    "tool": "http-probe"
+  },
+  "output_files": [
+    {
+      "bytes": 960,
+      "name": "execution-01-parsed.bin",
+      "sha256": "11526939a9e7128724b8ea393e93ccd704fb2e7cbbc7a9b69b173f43f3aa55c6"
+    },
+    {
+      "bytes": 0,
+      "name": "execution-01-stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 960,
+      "name": "execution-01-stdout.txt",
+      "sha256": "11526939a9e7128724b8ea393e93ccd704fb2e7cbbc7a9b69b173f43f3aa55c6"
+    }
+  ]
+}

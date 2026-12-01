@@ -27,13 +27,23 @@ type EvidenceRef struct {
 // Validate rejects incomplete identities, invalid intervals and non-canonical
 // SHA-256 encodings. Zero-length intervals are not evidence excerpts.
 func (r EvidenceRef) Validate() error {
+	return r.validate(true)
+}
+
+// ValidateSource checks an exact source before an invocation has been created.
+// Admission must still call Validate after binding the real run and invocation.
+func (r EvidenceRef) ValidateSource() error {
+	return r.validate(false)
+}
+
+func (r EvidenceRef) validate(requireScope bool) error {
 	switch r.Kind {
 	case "material", "artifact", "execution_output", "observation", "evidence":
 	default:
 		return platform.Reason(platform.ErrInvalid, "evidence_reference_kind_invalid")
 	}
 	if r.ID <= 0 || r.Version <= 0 ||
-		r.ProjectID <= 0 || r.RunID <= 0 || r.SnapshotID <= 0 || r.InvocationID <= 0 {
+		(requireScope && (r.ProjectID <= 0 || r.RunID <= 0 || r.SnapshotID <= 0 || r.InvocationID <= 0)) {
 		return platform.Reason(platform.ErrInvalid, "evidence_reference_identity_invalid")
 	}
 	if r.Offset < 0 || r.Length <= 0 || r.Offset > math.MaxInt64-r.Length {

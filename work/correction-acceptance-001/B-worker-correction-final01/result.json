@@ -1,0 +1,50 @@
+{
+  "run_state": "finished",
+  "provider_requests": 7,
+  "invocations": 7,
+  "actions": 2,
+  "trace": [
+    {
+      "mode": "main-act",
+      "worker": false,
+      "kind": "act",
+      "correction_notice": false
+    },
+    {
+      "mode": "main-good-proposal",
+      "worker": false,
+      "kind": "propose",
+      "correction_notice": false
+    },
+    {
+      "mode": "main-delegate",
+      "worker": false,
+      "kind": "act",
+      "correction_notice": false
+    },
+    {
+      "mode": "worker-act",
+      "worker": true,
+      "kind": "act",
+      "correction_notice": false
+    },
+    {
+      "mode": "worker-bad-finish",
+      "worker": true,
+      "kind": "finish",
+      "correction_notice": false
+    },
+    {
+      "mode": "worker-repair-finish",
+      "worker": true,
+      "kind": "finish",
+      "correction_notice": true
+    },
+    {
+      "mode": "main-finish",
+      "worker": false,
+      "kind": "finish",
+      "correction_notice": false
+    }
+  ]
+}

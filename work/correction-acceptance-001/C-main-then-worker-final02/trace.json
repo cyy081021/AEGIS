@@ -1,0 +1,44 @@
+[
+  {
+    "mode": "main-act",
+    "worker": false,
+    "kind": "act",
+    "correction_notice": false
+  },
+  {
+    "mode": "main-bad-proposal",
+    "worker": false,
+    "kind": "propose",
+    "correction_notice": false
+  },
+  {
+    "mode": "main-repair-proposal",
+    "worker": false,
+    "kind": "propose",
+    "correction_notice": true
+  },
+  {
+    "mode": "main-delegate",
+    "worker": false,
+    "kind": "act",
+    "correction_notice": false
+  },
+  {
+    "mode": "worker-act",
+    "worker": true,
+    "kind": "act",
+    "correction_notice": false
+  },
+  {
+    "mode": "worker-bad-finish",
+    "worker": true,
+    "kind": "finish",
+    "correction_notice": false
+  },
+  {
+    "mode": "main-finish",
+    "worker": false,
+    "kind": "finish",
+    "correction_notice": false
+  }
+]

@@ -1,0 +1,15 @@
+{
+  "status": "PASS",
+  "exit_code": 0,
+  "environment": "WSL Ubuntu; Go 1.26.8; PostgreSQL 18",
+  "checks": {
+    "go_race": "19 internal packages passed",
+    "go_vet": "passed",
+    "specialist_initial_source": "passed; deterministic local Provider; 8 requests; 1 Worker tool execution",
+    "verify_v041": "passed; 16 Python service suites; optional research suites and endurance not run"
+  },
+  "real_model_calls": 0,
+  "external_provider_calls": 0,
+  "source_manifest": "tested-source.json",
+  "archive_manifest": "work-files.json"
+}

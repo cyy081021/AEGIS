@@ -7,6 +7,7 @@ import (
 	"strconv"
 	"time"
 
+	"github.com/cyy081021/AEGIS/internal/agentruntime"
 	"github.com/cyy081021/AEGIS/internal/artifact"
 	"github.com/cyy081021/AEGIS/internal/contextmanager"
 	"github.com/cyy081021/AEGIS/internal/coreb"
@@ -40,6 +41,11 @@ func withResearchProjection(ctx context.Context, expected run, blobs artifact.St
 		state, err := researchView(ctx, tx, r, fixed, r.revision, len(r.Invocations), blobs,
 			r.plan.ContextEvidence == contextmanager.ExperimentEvidenceContract)
 		state.Presentation = r.plan.ContextPresentation
+		if err == nil && r.plan.resultProfile() == agentruntime.ResearchStep {
+			state.CitationUsage = func(selected []contextmanager.ResearchCitation) (string, error) {
+				return questionCitationGuidance(r, selected)
+			}
+		}
 		return state, err
 	})
 }

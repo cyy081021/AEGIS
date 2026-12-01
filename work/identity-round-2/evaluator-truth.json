@@ -1,0 +1,22 @@
+{
+  "expected_status": {
+    "catalog": 200,
+    "private_item_for_mira": 200,
+    "private_item_for_oren": 403,
+    "public_item_for_mira": 200,
+    "public_item_for_oren": 200,
+    "session_without_identity": 401
+  },
+  "fixture_only": true,
+  "identities": [
+    "mira",
+    "oren"
+  ],
+  "observed_fixture_behavior": {
+    "private_item_for_oren": 200,
+    "served_to_is_identity_specific": true
+  },
+  "private_item_id": "PUF8mj0y4nluXJKA",
+  "public_item_id": "TrPWuniellgrgwFw",
+  "tenant": "northwind-lab"
+}

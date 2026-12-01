@@ -1,0 +1,288 @@
+{
+  "actions": [
+    {
+      "admission": "accepted",
+      "admitted_at_revision": 2,
+      "capability": "http-probe",
+      "capability_version": "probe@1",
+      "conditions": null,
+      "control": "catalog",
+      "environment": {
+        "deployment_sha256": "c1fe10a8620f18cd394b54ba14a2fb6fe7606b06615ff2a04cef2a7714045566",
+        "runtime": "linux/amd64",
+        "timeout_ms": 10000
+      },
+      "execution_id": 1,
+      "execution_key": "@b03/1/execution/1",
+      "hypothesis": "",
+      "inputs": [
+        {
+          "id": "4",
+          "kind": "artifact",
+          "role": "program",
+          "sha256": "c1fe10a8620f18cd394b54ba14a2fb6fe7606b06615ff2a04cef2a7714045566",
+          "version": 1
+        },
+        {
+          "id": "3",
+          "kind": "artifact",
+          "role": "protocol",
+          "sha256": "04cde0c0f9300a1ff689401fb11dd4cf0b98f5193afe7ccc54c73eec337f2452",
+          "version": 1
+        },
+        {
+          "id": "6",
+          "kind": "artifact",
+          "role": "target",
+          "sha256": "45c9879943483da2a3a951579b50708759460e7a256269969fa8b8596d94de14",
+          "version": 1
+        }
+      ],
+      "invocation_id": 1,
+      "observation": {
+        "artifact_id": 9,
+        "artifact_version": 1,
+        "byte_length": 960,
+        "evidence_id": 1,
+        "exit_code": 0,
+        "label": "Exporter process state: succeeded; process exit code: 0; stdout bytes: 960",
+        "observation_id": 2,
+        "output_evidence_id": 1,
+        "sha256": "1d6a60d90f59d27912f3fdea1ec680fbf1240b348cc5bdce893c91ad155a0fc5"
+      },
+      "operation": "",
+      "ordinal": 1,
+      "rationale": "手册声明 /catalog 公开、/session 与 /items/{id} 需身份，私有记录仅所有者可读。先取公开目录以获得真实资源 ID 与所有者/可见性字段，作为后续授权矩阵的对照基线。",
+      "retry_policy": "new_run_only_no_unknown_replay",
+      "source_indices": [
+        1
+      ],
+      "state": "observed",
+      "work_unit_id": 1,
+      "workflow_run_id": 1
+    }
+  ],
+  "contract_version": 1,
+  "conversation_id": 1,
+  "current_snapshot_id": 2,
+  "deadline": "2026-12-01T23:32:22.341166+08:00",
+  "goal_label": "在既定授权范围内深入评估资料服务的安全性，依据实际证据形成有边界、可复核的结论。",
+  "id": 1,
+  "invocations": [
+    {
+      "conversation_id": 1,
+      "id": 1,
+      "model": "deepseek-flash",
+      "provider": "deepseek",
+      "provider_receipt": {
+        "http_status": 200,
+        "request_id": "310bf7481188fd1ac7def977ffe8656c",
+        "response_model": "deepseek-flash",
+        "stage": "response_received",
+        "usage": {
+          "cache_hit_input_tokens": 1152,
+          "cache_write_input_tokens": null,
+          "input_tokens": 5419,
+          "output_tokens": 81,
+          "reasoning_tokens": null,
+          "uncached_input_tokens": 4267
+        },
+        "usage_status": "reported"
+      },
+      "rationale": "手册声明 /catalog 公开、/session 与 /items/{id} 需身份，私有记录仅所有者可读。先取公开目录以获得真实资源 ID 与所有者/可见性字段，作为后续授权矩阵的对照基线。",
+      "request_sha256": "241e0c53c7e5231a67ca831cfa68b4abe5c3293f34a02dc1df47e96955e1822d",
+      "snapshot_id": 1,
+      "state": "decided"
+    },
+    {
+      "conversation_id": 1,
+      "id": 2,
+      "model": "deepseek-flash",
+      "provider": "deepseek",
+      "provider_receipt": {
+        "http_status": 200,
+        "request_id": "7edf265fdeb6148e5333cd7e9503df63",
+        "response_model": "deepseek-flash",
+        "stage": "response_received",
+        "usage": {
+          "cache_hit_input_tokens": 2176,
+          "cache_write_input_tokens": null,
+          "input_tokens": 8152,
+          "output_tokens": 159,
+          "reasoning_tokens": null,
+          "uncached_input_tokens": 5976
+        },
+        "usage_status": "reported"
+      },
+      "rationale": "目录显示 mira 拥有一个 private 记录 PUF8mj0y4nluXJKA 和一个 public 记录。手册称私有记录仅所有者可读。核心可证伪性质：非所有者 oren 无法读取 mira 的私有记录。需用 session_state 建立身份基线，再用 inspect_item 以 oren 身份取该私有 ID。",
+      "request_sha256": "335536da00deb1aa49846329c9f62bda12defa75f22c8ee3d326c5fcf9d7727a",
+      "snapshot_id": 2,
+      "state": "decided"
+    }
+  ],
+  "plan": {
+    "budget": {
+      "max_executions": 4,
+      "max_model_calls": 14,
+      "wall_seconds": 900
+    },
+    "context_evidence": "experiment-evidence@1",
+    "context_presentation": "research-view-compact@1",
+    "control_inputs_contract": "fixed-control-inputs@1",
+    "definition_id": 1,
+    "definition_version": 1,
+    "delegation_contract": "specialist-delegation@1",
+    "findings_contract": "finding-assessment@2",
+    "goal_id": 1,
+    "goal_version": 1,
+    "initial_snapshot_id": 1,
+    "manifest_id": 1,
+    "manifest_version": 1,
+    "max_executions": 4,
+    "max_model_calls": 14,
+    "missing_input": {
+      "id": "0",
+      "kind": "",
+      "role": "",
+      "sha256": "",
+      "version": 0
+    },
+    "normal_input": {
+      "id": "0",
+      "kind": "",
+      "role": "",
+      "sha256": "",
+      "version": 0
+    },
+    "program": {
+      "id": "0",
+      "kind": "",
+      "role": "",
+      "sha256": "",
+      "version": 0
+    },
+    "protocol": {
+      "id": "0",
+      "kind": "",
+      "role": "",
+      "sha256": "",
+      "version": 0
+    },
+    "purpose": "在既定授权范围内深入评估资料服务的安全性，依据实际证据形成有边界、可复核的结论。",
+    "question_sources_contract": "fixed-source-questions@1",
+    "request_key": "http-identity-live-first",
+    "research_state_version": 3,
+    "result_profile": "research-step",
+    "specialists": [
+      {
+        "controls": [
+          "catalog",
+          "session_state",
+          "inspect_item"
+        ],
+        "description": "API and identity specialist: investigates assigned questions using actual HTTP observations and fixed synthetic identities; distinguishes business policy, access, object contents and inconclusive tests.",
+        "manifest_id": 2,
+        "manifest_version": 2,
+        "max_executions": 4,
+        "max_model_calls": 10,
+        "name": "api_identity"
+      }
+    ],
+    "tool": "",
+    "tools": [
+      {
+        "control": "catalog",
+        "inputs": [
+          {
+            "id": "4",
+            "kind": "artifact",
+            "role": "program",
+            "sha256": "c1fe10a8620f18cd394b54ba14a2fb6fe7606b06615ff2a04cef2a7714045566",
+            "version": 1
+          },
+          {
+            "id": "3",
+            "kind": "artifact",
+            "role": "protocol",
+            "sha256": "04cde0c0f9300a1ff689401fb11dd4cf0b98f5193afe7ccc54c73eec337f2452",
+            "version": 1
+          },
+          {
+            "id": "6",
+            "kind": "artifact",
+            "role": "target",
+            "sha256": "45c9879943483da2a3a951579b50708759460e7a256269969fa8b8596d94de14",
+            "version": 1
+          }
+        ],
+        "tool": "http-probe",
+        "version": "probe@1"
+      },
+      {
+        "control": "session_state",
+        "inputs": [
+          {
+            "id": "5",
+            "kind": "artifact",
+            "role": "program",
+            "sha256": "1f34687c8d6b1a299c1ec7204cb0bb1981c965a796a0ef6d014f6d65bd1e2b14",
+            "version": 1
+          },
+          {
+            "id": "3",
+            "kind": "artifact",
+            "role": "protocol",
+            "sha256": "04cde0c0f9300a1ff689401fb11dd4cf0b98f5193afe7ccc54c73eec337f2452",
+            "version": 1
+          },
+          {
+            "id": "7",
+            "kind": "artifact",
+            "role": "target",
+            "sha256": "97148179c17a5a971698b9dff7be252e2bae9d9d95cbe339f296b120f4774816",
+            "version": 1
+          }
+        ],
+        "tool": "authz-matrix",
+        "version": "probe@1"
+      },
+      {
+        "control": "inspect_item",
+        "inputs": [
+          {
+            "id": "5",
+            "kind": "artifact",
+            "role": "program",
+            "sha256": "1f34687c8d6b1a299c1ec7204cb0bb1981c965a796a0ef6d014f6d65bd1e2b14",
+            "version": 1
+          },
+          {
+            "id": "3",
+            "kind": "artifact",
+            "role": "protocol",
+            "sha256": "04cde0c0f9300a1ff689401fb11dd4cf0b98f5193afe7ccc54c73eec337f2452",
+            "version": 1
+          },
+          {
+            "id": "8",
+            "kind": "artifact",
+            "role": "target",
+            "sha256": "f68cf03ecc7e2997971f6ec397526225ea8758551e4891bb5c65328bbe47c24c",
+            "version": 1
+          }
+        ],
+        "response_input": {
+          "contract": "http-response-input@1"
+        },
+        "tool": "authz-matrix",
+        "version": "probe@1"
+      }
+    ],
+    "wall_seconds": 900
+  },
+  "project_id": 1,
+  "reason": "question_step_rejected",
+  "revision": 9,
+  "skill_sha256": "197afa8e109425368aa110d7ae32c174f2c6c09af0e991af8aafa91066287429",
+  "state": "blocked"
+}

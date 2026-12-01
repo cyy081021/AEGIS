@@ -1,0 +1,34 @@
+[
+  {
+    "case": "cancel-orphan",
+    "state": "cancelled",
+    "correction_outcome": "cancelled",
+    "provider_requests": 2,
+    "executions": 0,
+    "restart_extra_requests": 0
+  },
+  {
+    "case": "application-reject",
+    "state": "blocked",
+    "correction_outcome": "rejected",
+    "provider_requests": 2,
+    "executions": 0,
+    "restart_extra_requests": 0
+  },
+  {
+    "case": "unknown-correction",
+    "state": "unknown",
+    "correction_outcome": "unknown",
+    "provider_requests": 2,
+    "executions": 0,
+    "restart_extra_requests": 0
+  },
+  {
+    "case": "corrupt-receipt",
+    "state": "blocked",
+    "correction_outcome": null,
+    "provider_requests": 1,
+    "executions": 0,
+    "restart_extra_requests": 0
+  }
+]

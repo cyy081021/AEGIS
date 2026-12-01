@@ -1,0 +1,70 @@
+diff --git a/internal/coreb/admission.go b/internal/coreb/admission.go
+index 3370b61..a7c67e3 100644
+--- a/internal/coreb/admission.go
++++ b/internal/coreb/admission.go
+@@ -6,6 +6,8 @@ import (
+ 	"encoding/json"
+ 	"errors"
+ 	"log"
++	"strconv"
++	"strings"
+ 	"unicode/utf8"
+ 
+ 	"github.com/cyy081021/AEGIS/internal/agentruntime"
+@@ -195,7 +197,10 @@ func (s Store) prepareTurn(ctx context.Context, tx *sql.Tx, p, conv, seq int64,
+ 			if err != nil {
+ 				return result, platform.Reason(platform.ErrConflict, "research_state_sources_unavailable")
+ 			}
+-			working.researchView = string(view)
++			// The model is told which of these sources can carry a question, using
++			// the same predicate the resolver applies. It is one short line next to
++			// the sources rather than a rule to remember from earlier turns.
++			working.researchView = string(view) + citationUsability(selected)
+ 			result.researchView = working.researchView
+ 		}
+ 		// The ledger holds source identity/lineage; the exact bytes occur in effective_messages.
+@@ -394,3 +399,44 @@ func (s Store) admitInvocation(ctx context.Context, tx *sql.Tx, p, conv, seq int
+ 	}
+ 	return id, v.state, nil
+ }
++
++// citationUsability names this turn's usable question sources, and says what to
++// do with the ones that are delivered but cannot carry a question on their own.
++// It reads the selected set, so the numbers are exactly the ones that were sent.
++func citationUsability(selected []citation) string {
++	var usable, control []string
++	for _, src := range selected {
++		s := src.ResolvedFixedSource
++		switch {
++		case s.Kind == "observation":
++			usable = append(usable, strconv.Itoa(src.Citation))
++		case (s.Kind == "material" || s.Kind == "artifact") && s.Representation == "original_excerpt" && s.Range != nil:
++			usable = append(usable, strconv.Itoa(src.Citation))
++		case s.Kind == "execution_output":
++			control = append(control, strconv.Itoa(src.Citation))
++		}
++	}
++	if len(usable) == 0 && len(control) == 0 {
++		return ""
++	}
++	var b strings.Builder
++	b.WriteString("\n\ncitation_use: ")
++	if len(usable) > 0 {
++		b.WriteString("a question in this turn may cite " + strings.Join(usable, ", ") + ". ")
++	} else {
++		b.WriteString("no delivered source can raise a question in this turn. ")
++	}
++	if len(control) > 0 {
++		b.WriteString("S" + plural(len(control), "ource ", "ources ") + strings.Join(control, ", ") +
++			" " + plural(len(control), "is", "are") + " control stdout; to raise a question from that result cite the observation that carries it. ")
++	}
++	b.WriteString("A citation index belongs to this turn; an index from an earlier turn does not carry over.")
++	return b.String()
++}
++
++func plural(n int, one, many string) string {
++	if n == 1 {
++		return one
++	}
++	return many
++}
