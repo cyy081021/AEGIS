@@ -232,7 +232,7 @@ func roundMessage(r run) (string, error) {
 		actExample := `{"schema_version":1,"kind":"act","thought":"...","action":{"tool":"read_vpn_log","arguments":{}}}`
 		proposalExample := `{"schema_version":1,"kind":"propose","thought":"...","proposal":{"statement":"...","raised_by":"obs:1","checks":["reproduce"]}}`
 		if r.plan.QuestionSourcesContract == FixedSourceQuestionsContract {
-			proposalGuide = "propose: {statement, raised_by, checks} - name a property that could be false, use the quoted decimal citation_index of a currently delivered ordinary material/artifact or an existing observations[].id, and name the checks that could settle it. Initial material can motivate a question before execution; it cannot prove the experiment happened. A proposal is not a tool action. "
+			proposalGuide = "propose: {statement, raised_by, checks} - name a property that could be false, use the quoted decimal citation_index of a currently delivered ordinary material/artifact or an existing observations[].id, and name the checks that could settle it. Only an observation, an ordinary material excerpt or an artifact excerpt can raise a question. A control's stdout is delivered too, but it cannot ground a proposal: cite the observation that carries it instead, or the material you are asking from. Initial material can motivate a question before execution; it cannot prove the experiment happened. A proposal is not a tool action. "
 			actExample = `{"schema_version":1,"kind":"act","thought":"...","action":{"tool":"...","arguments":{}}}`
 			proposalExample = `{"schema_version":1,"kind":"propose","thought":"...","proposal":{"statement":"...","raised_by":"1","checks":["reproduce"]}}`
 		}
