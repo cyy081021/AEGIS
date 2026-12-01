@@ -112,6 +112,7 @@ type QuestionBrief struct {
 	Statement       string                   `json:"statement"`
 	State           string                   `json:"state"`
 	Pending         []string                 `json:"pending_checks,omitempty"`
+	Unperformed     []string                 `json:"unperformed_checks,omitempty"`
 	LegacyLabelOnly bool                     `json:"legacy_label_only,omitempty"`
 	LabelOnlyChecks []string                 `json:"label_only_checks,omitempty"`
 	RaisedSource    *QuestionSourceIdentity  `json:"raised_source,omitempty"`
@@ -160,11 +161,13 @@ func questionBriefs(ledger *question.Ledger) []QuestionBrief {
 
 // questionBriefsAtVersion preserves the historical question view for versions
 // 0 and 1. Version 2 adds explicit public evidence identities for model-facing
-// citation selection; unknown versions fail closed to the legacy projection and
-// are rejected separately by Plan validation.
+// citation selection. Version 3 retains those identities and labels checks on
+// settled questions as unperformed, rather than suggesting they remain actions
+// that can be checked. Unknown versions fail closed to the legacy projection
+// and are rejected separately by Plan validation.
 func questionBriefsAtVersion(ledger *question.Ledger, version int) []QuestionBrief {
 	briefs := questionBriefs(ledger)
-	if version != 2 || ledger == nil || len(briefs) == 0 {
+	if version != ResearchStateVersionV2 && version != ResearchStateVersionV3 || ledger == nil || len(briefs) == 0 {
 		return briefs
 	}
 	byKey := make(map[string]question.Question, len(ledger.All()))
@@ -173,6 +176,10 @@ func questionBriefsAtVersion(ledger *question.Ledger, version int) []QuestionBri
 	}
 	for i := range briefs {
 		q := byKey[briefs[i].Key]
+		if version == ResearchStateVersionV3 && q.State != question.Open {
+			briefs[i].Unperformed = briefs[i].Pending
+			briefs[i].Pending = nil
+		}
 		if q.RaisedRef != nil {
 			briefs[i].RaisedSource = &QuestionSourceIdentity{
 				Kind: q.RaisedRef.Kind, ID: q.RaisedRef.ID, Version: q.RaisedRef.Version,

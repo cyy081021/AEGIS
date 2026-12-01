@@ -98,16 +98,27 @@ current-assessment projection and must not treat `candidate` as a valid issue.
 
 ## Evidence and remaining scope
 
-The deterministic service fixture is intended to use two actual local exports
-and a scripted overgeneralization followed by a real contrary output. The
-current end-to-end attempts have **not passed** withdrawal: attempt 003 reached
+The deterministic service fixture uses two actual local exports and a scripted
+overgeneralization followed by a real contrary output. Historical attempt 003 reached
 five deterministic requests and two actual exports, then rejected the sixth
 input at 34,395 bytes against the 32,768-byte deployment ceiling. Attempt 004
 could not start a 65,536-byte configuration because the existing Provider
 configuration rejects it. Neither attempt executed the withdrawal transaction.
 The shorter fixture's offline estimate still exceeds capacity, so attempt 005
-was not started. Do not claim audit rollback, revision HTTP recovery or the
-stored-replay helper test as executed by this fixture.
+was not started. These historical attempts did not execute audit rollback or
+revision HTTP recovery.
+
+With the explicit 64-KiB configuration allowed by `0b22690`, attempts 007/008
+reached nine fixture responses, two actual exports, the withdrawal transaction,
+an injected audit failure and restart reuse of the original response. Attempt
+007 then failed a report wording assertion. Attempt 008 passed that assertion,
+public/private permission checks, question events, fixed evidence versions and
+old/new assessment Artifact checks, but failed at an incorrectly imported
+stdout reader. The corrected helper in `79bae74` has not been rerun. Full
+acceptance and the final stored-replay integration test remain incomplete;
+the completed earlier checks are now supported by actual service evidence.
+See `../verification/codex-specialist/capacity-engineering-001/` for all failures
+and partial results. Deterministic responses do not prove model-led revision.
 
 Go logic/race checks, the question-ledger PostgreSQL reopen/stale-write test,
 frontend component checks and historical short regressions passed. These are
@@ -122,3 +133,27 @@ controls. It does not reopen a terminal run, mutate a prior run's question,
 create arbitrary experiment inputs or establish cross-domain generalization.
 Those capabilities must be driven by concrete research needs and separately
 validated; they are not declared permanent platform limits.
+
+## Current question view: opt-in version 3
+
+The real `deepseek-capacity-001` used version 2 and retained its original failed
+action: a check against a refuted question. That view still called unperformed
+checks `pending_checks`, although `Ledger.Record` accepts only open questions.
+Its thought said finish, while its formal action was check; neither cause is
+silently repaired in the historical output.
+
+New Plans may explicitly select `research_state_version=3` with research-step
+and fixed-source-questions@1. Open questions retain actionable `pending_checks`;
+non-open questions expose `unperformed_checks` instead, alongside their existing
+state and completed evidence references. Unperformed does not mean passed,
+excluded, or no longer relevant. The first-turn guidance explains the existing
+open-only check rule, legitimate continued controls and conditional reopening.
+It retains the previous fixed-evidence citation instructions when Findings are
+enabled. Core-B retains that first turn in later requests, so follow-ups only
+need updated state rather than duplicated static guidance.
+
+Versions 0, 1 and 2 retain their original bytes and behavior. This is an opt-in
+application view/guidance version, not a new result Schema, Ledger state,
+authorization, or automatic retry. The model still chooses its next action;
+invalid actions are not converted to finish. The actual capacity trial remains
+version 2. Version 3 has engineering tests only, with no new real generation.
