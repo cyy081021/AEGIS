@@ -1,0 +1,533 @@
+{
+  "generated_at_utc": "2026-12-01T09:14:27.177117+00:00",
+  "scope": "read-only source identity and deliverable validation; no target/tool/model experiments",
+  "local_sources": [
+    {
+      "repository": "ARTEX",
+      "commit": "cf1a0d59b43a554d898b71595ceb30d88743e4cc",
+      "path": "agent/planner.go",
+      "git_blob": "376c4d98936811254e3b6207d2110d12831afe8d",
+      "sha256": "e83c446b2facdce9d3b2416702b508c19ebfb24568819f6b484ee922ca196554",
+      "bytes": 33746,
+      "lines": 491,
+      "original_location": "E:\\codex thing\\artex协同\\ARTEX/agent/planner.go",
+      "hash_basis": "original git blob bytes, not working-tree line endings"
+    },
+    {
+      "repository": "ARTEX",
+      "commit": "cf1a0d59b43a554d898b71595ceb30d88743e4cc",
+      "path": "agent/worker.go",
+      "git_blob": "913d322b276b149abdbabeac95175e8c3d606eca",
+      "sha256": "5f22f6a3e18c3b5576ee4681a5ab412c9cd850d622a3ba9701698469ba536e82",
+      "bytes": 33372,
+      "lines": 575,
+      "original_location": "E:\\codex thing\\artex协同\\ARTEX/agent/worker.go",
+      "hash_basis": "original git blob bytes, not working-tree line endings"
+    },
+    {
+      "repository": "ARTEX",
+      "commit": "cf1a0d59b43a554d898b71595ceb30d88743e4cc",
+      "path": "agent/tools.go",
+      "git_blob": "315dbb5aef37b1ed594e60f17e9a635143c6c6c5",
+      "sha256": "b23396ac7eb9c3484ad278602846bc81a6099c0bdaa66d388751c84847d0bd3b",
+      "bytes": 93523,
+      "lines": 2027,
+      "original_location": "E:\\codex thing\\artex协同\\ARTEX/agent/tools.go",
+      "hash_basis": "original git blob bytes, not working-tree line endings"
+    },
+    {
+      "repository": "ARTEX",
+      "commit": "cf1a0d59b43a554d898b71595ceb30d88743e4cc",
+      "path": "agent/tools_insert.go",
+      "git_blob": "634eddcdcedf23e3039f3c52ec1dc2917f1ed512",
+      "sha256": "0946e943729f6cf45a91ab6b350934715533574be5330e37b3d5d73de372a394",
+      "bytes": 28125,
+      "lines": 699,
+      "original_location": "E:\\codex thing\\artex协同\\ARTEX/agent/tools_insert.go",
+      "hash_basis": "original git blob bytes, not working-tree line endings"
+    },
+    {
+      "repository": "ARTEX",
+      "commit": "cf1a0d59b43a554d898b71595ceb30d88743e4cc",
+      "path": "agent/assembly.go",
+      "git_blob": "f22bd14525bb1fa6454234f9c4d5f66eae810aa1",
+      "sha256": "ab66206899fa86e7205a5193d98e53b992cae51963b12dc5aec4a5298c01e1d0",
+      "bytes": 4270,
+      "lines": 105,
+      "original_location": "E:\\codex thing\\artex协同\\ARTEX/agent/assembly.go",
+      "hash_basis": "original git blob bytes, not working-tree line endings"
+    },
+    {
+      "repository": "ARTEX",
+      "commit": "cf1a0d59b43a554d898b71595ceb30d88743e4cc",
+      "path": "server/assembly.go",
+      "git_blob": "6c93f62bd8035c937b72d7e9f24d31982dbef44e",
+      "sha256": "14496e8109e41a78740931a8b1571921099c7d562313b8addaca41ee243e7e5d",
+      "bytes": 16487,
+      "lines": 445,
+      "original_location": "E:\\codex thing\\artex协同\\ARTEX/server/assembly.go",
+      "hash_basis": "original git blob bytes, not working-tree line endings"
+    },
+    {
+      "repository": "ARTEX",
+      "commit": "cf1a0d59b43a554d898b71595ceb30d88743e4cc",
+      "path": "server/mcpdiscover.go",
+      "git_blob": "857cc291b905347b5400b9449579c5d6dbc763ce",
+      "sha256": "7fddf6feb93f36a6e50cdbaad7be52df0d597ba481f45bdefeb41c167785012b",
+      "bytes": 2811,
+      "lines": 90,
+      "original_location": "E:\\codex thing\\artex协同\\ARTEX/server/mcpdiscover.go",
+      "hash_basis": "original git blob bytes, not working-tree line endings"
+    },
+    {
+      "repository": "ARTEX",
+      "commit": "cf1a0d59b43a554d898b71595ceb30d88743e4cc",
+      "path": "server/customtool.go",
+      "git_blob": "4d9e30e0e7b70c1708ea83447e7a0607c2631fef",
+      "sha256": "6bab556968f888b84bfd8df41f5062f4d51b60352e988c8612943934b46f7f4f",
+      "bytes": 16940,
+      "lines": 531,
+      "original_location": "E:\\codex thing\\artex协同\\ARTEX/server/customtool.go",
+      "hash_basis": "original git blob bytes, not working-tree line endings"
+    },
+    {
+      "repository": "ARTEX",
+      "commit": "cf1a0d59b43a554d898b71595ceb30d88743e4cc",
+      "path": "skills/api-recon/SKILL.md",
+      "git_blob": "18110acdba198b324a20412b899a0beed7657869",
+      "sha256": "f49b3168635148a0168df8af9c99e5b2ce06aa5ef7c1714706b6e8eae3d63b61",
+      "bytes": 18375,
+      "lines": 425,
+      "original_location": "E:\\codex thing\\artex协同\\ARTEX/skills/api-recon/SKILL.md",
+      "hash_basis": "original git blob bytes, not working-tree line endings"
+    },
+    {
+      "repository": "ARTEX",
+      "commit": "cf1a0d59b43a554d898b71595ceb30d88743e4cc",
+      "path": "skills/api-recon/reference.md",
+      "git_blob": "d6bc8027d6fa77c9688f0c3bcd2bc6db8647bffe",
+      "sha256": "1059ccaa2518cd6c95691f817d20cf6aa571b6b69a3df57ef50721e34e087279",
+      "bytes": 19926,
+      "lines": 500,
+      "original_location": "E:\\codex thing\\artex协同\\ARTEX/skills/api-recon/reference.md",
+      "hash_basis": "original git blob bytes, not working-tree line endings"
+    },
+    {
+      "repository": "ARTEX",
+      "commit": "cf1a0d59b43a554d898b71595ceb30d88743e4cc",
+      "path": "profiles/runtime-handoff-v0.4.0/skills/artex-source-context/SKILL.md",
+      "git_blob": "66f38a1e95bc961f13f7b3ac849ff644a2ffb298",
+      "sha256": "920160d42df0207fdc333889bf9bc8949ffc89379fa84a380a027615504d227f",
+      "bytes": 2142,
+      "lines": 33,
+      "original_location": "E:\\codex thing\\artex协同\\ARTEX/profiles/runtime-handoff-v0.4.0/skills/artex-source-context/SKILL.md",
+      "hash_basis": "original git blob bytes, not working-tree line endings"
+    },
+    {
+      "repository": "ARTEX",
+      "commit": "cf1a0d59b43a554d898b71595ceb30d88743e4cc",
+      "path": "profiles/runtime-handoff-v0.4.0/skills/artex-variant-analysis/SKILL.md",
+      "git_blob": "1699f1a643980fcb5ba0563bd15fd0da4ef658b0",
+      "sha256": "dbfe8a8f4fe32d2189c9c0db2e9535c514543a0f087dc870673ab7bfe2598185",
+      "bytes": 2426,
+      "lines": 32,
+      "original_location": "E:\\codex thing\\artex协同\\ARTEX/profiles/runtime-handoff-v0.4.0/skills/artex-variant-analysis/SKILL.md",
+      "hash_basis": "original git blob bytes, not working-tree line endings"
+    },
+    {
+      "repository": "ARTEX",
+      "commit": "cf1a0d59b43a554d898b71595ceb30d88743e4cc",
+      "path": "profiles/runtime-handoff-v0.4.0/skills/artex-worker-execution/SKILL.md",
+      "git_blob": "dc774943ffd582a95f36e8e79b7680f3d6e7adb5",
+      "sha256": "dbaa0e5fd83e368e1961ea08046929db71f0a5f09bb1898a89f4912798f51ed2",
+      "bytes": 1629,
+      "lines": 30,
+      "original_location": "E:\\codex thing\\artex协同\\ARTEX/profiles/runtime-handoff-v0.4.0/skills/artex-worker-execution/SKILL.md",
+      "hash_basis": "original git blob bytes, not working-tree line endings"
+    },
+    {
+      "repository": "ARTEX",
+      "commit": "cf1a0d59b43a554d898b71595ceb30d88743e4cc",
+      "path": "profiles/runtime-handoff-v0.4.0/integrations/tools/semgrep_mcp.py",
+      "git_blob": "79c1aac037e531996500fab932b89e4f039a4309",
+      "sha256": "4175cb6f1cf044c86565cbeaf7e6184381452534ac03007b0476391671701523",
+      "bytes": 3094,
+      "lines": 50,
+      "original_location": "E:\\codex thing\\artex协同\\ARTEX/profiles/runtime-handoff-v0.4.0/integrations/tools/semgrep_mcp.py",
+      "hash_basis": "original git blob bytes, not working-tree line endings"
+    },
+    {
+      "repository": "ARTEX",
+      "commit": "cf1a0d59b43a554d898b71595ceb30d88743e4cc",
+      "path": "profiles/runtime-handoff-v0.4.0/VALIDATION.json",
+      "git_blob": "1e6d707c63f8f20dd431cab3d67d13fb741688a9",
+      "sha256": "86c89f54d51b00a6a76179841fc02db29230a5369e6c6982d450fa7aad190c95",
+      "bytes": 2519,
+      "lines": 93,
+      "original_location": "E:\\codex thing\\artex协同\\ARTEX/profiles/runtime-handoff-v0.4.0/VALIDATION.json",
+      "hash_basis": "original git blob bytes, not working-tree line endings"
+    },
+    {
+      "repository": "ARTEX",
+      "commit": "cf1a0d59b43a554d898b71595ceb30d88743e4cc",
+      "path": "server/reverse_runtime.go",
+      "git_blob": "03a14adc9d23380c4bc2c6c9474c28c4c95e7626",
+      "sha256": "3750c4de473891e4845ba53e70ecf53a97ad881bf43159c0bee76ed64afd6392",
+      "bytes": 21673,
+      "lines": 539,
+      "original_location": "E:\\codex thing\\artex协同\\ARTEX/server/reverse_runtime.go",
+      "hash_basis": "original git blob bytes, not working-tree line endings"
+    },
+    {
+      "repository": "ARTEX",
+      "commit": "cf1a0d59b43a554d898b71595ceb30d88743e4cc",
+      "path": "server/reverse_native.go",
+      "git_blob": "7a04cd3c6de78e37acd4899b66225314ffb9b0b6",
+      "sha256": "fc749bd19a0eff732ff714ac427ae3222ba41789d142577331b717644dd8f401",
+      "bytes": 24685,
+      "lines": 651,
+      "original_location": "E:\\codex thing\\artex协同\\ARTEX/server/reverse_native.go",
+      "hash_basis": "original git blob bytes, not working-tree line endings"
+    },
+    {
+      "repository": "ARTEX",
+      "commit": "cf1a0d59b43a554d898b71595ceb30d88743e4cc",
+      "path": "server/reverse_native_session.go",
+      "git_blob": "8ae2a4ed89331920497f99ef25cfb1f74a71b14d",
+      "sha256": "07cd6b5fee7d9c159f07fd8f0ecf4e20dca665534c9ef703d67694c361e51093",
+      "bytes": 12675,
+      "lines": 395,
+      "original_location": "E:\\codex thing\\artex协同\\ARTEX/server/reverse_native_session.go",
+      "hash_basis": "original git blob bytes, not working-tree line endings"
+    },
+    {
+      "repository": "ARTEX",
+      "commit": "cf1a0d59b43a554d898b71595ceb30d88743e4cc",
+      "path": "scripts/native_runtime.py",
+      "git_blob": "a86975029a724f30a266eb72fb2f5b088f0f35e1",
+      "sha256": "ce258d974dc9874d9fa0e746f818403d5c5d616db40fdffd0c4bd615aad25238",
+      "bytes": 197,
+      "lines": 6,
+      "original_location": "E:\\codex thing\\artex协同\\ARTEX/scripts/native_runtime.py",
+      "hash_basis": "original git blob bytes, not working-tree line endings"
+    },
+    {
+      "repository": "ARTEX",
+      "commit": "cf1a0d59b43a554d898b71595ceb30d88743e4cc",
+      "path": "scripts/native_runner/main.py",
+      "git_blob": "612f77c417a8ce8cdf76ad33baa23b0b083214eb",
+      "sha256": "709046fa784952429385f9407cb9dc391ff0378b5be32d8dc061bb8b949a1538",
+      "bytes": 93079,
+      "lines": 1909,
+      "original_location": "E:\\codex thing\\artex协同\\ARTEX/scripts/native_runner/main.py",
+      "hash_basis": "original git blob bytes, not working-tree line endings"
+    },
+    {
+      "repository": "ARTEX",
+      "commit": "cf1a0d59b43a554d898b71595ceb30d88743e4cc",
+      "path": "scripts/native_runner/fuzz.py",
+      "git_blob": "bf377769a347954be2cd89076c2e4bcdfdda6ecd",
+      "sha256": "bbed5da6f5b614fabd4f651c95bb195f61f0a22504ab3df7115f5dd4c9118a61",
+      "bytes": 48562,
+      "lines": 1075,
+      "original_location": "E:\\codex thing\\artex协同\\ARTEX/scripts/native_runner/fuzz.py",
+      "hash_basis": "original git blob bytes, not working-tree line endings"
+    },
+    {
+      "repository": "ARTEX",
+      "commit": "cf1a0d59b43a554d898b71595ceb30d88743e4cc",
+      "path": "scripts/native-runtime-profiles.example.json",
+      "git_blob": "5952c15050905b6bbb3a1278344a3f346278500c",
+      "sha256": "509b07926b6126a506a43f704e40e04a30dbc619df1fa8bd8281259db5810d5e",
+      "bytes": 618,
+      "lines": 21,
+      "original_location": "E:\\codex thing\\artex协同\\ARTEX/scripts/native-runtime-profiles.example.json",
+      "hash_basis": "original git blob bytes, not working-tree line endings"
+    },
+    {
+      "repository": "AEGIS",
+      "commit": "ba651e48219c71f81d852622e0d52debd5c2836d",
+      "path": "internal/agentconfig/agentconfig.go",
+      "git_blob": "335764c71cb668158e20a21e77fc11073447bb22",
+      "sha256": "1dc6af35b37e55d9cee83685d84a82dde39ff68a79ac80f6774abcc7a3e2607e",
+      "bytes": 17396,
+      "lines": 469,
+      "original_location": "C:\\Users\\11279\\Documents\\Codex\\2026-11-25\\referenced-chatgpt-conversation-this-is-an\\outputs\\AEGIS-Codex-Autonomous/internal/agentconfig/agentconfig.go",
+      "hash_basis": "original git blob bytes, not working-tree line endings"
+    },
+    {
+      "repository": "AEGIS",
+      "commit": "ba651e48219c71f81d852622e0d52debd5c2836d",
+      "path": "internal/agentconfig/assembly.go",
+      "git_blob": "9be70ba424dea13c997cfb9f7e4644f97a434eaf",
+      "sha256": "1df50631bc1edf85870133e0b9600d8f7746873b9b5e28c3c46a5e3fdfa74925",
+      "bytes": 5178,
+      "lines": 171,
+      "original_location": "C:\\Users\\11279\\Documents\\Codex\\2026-11-25\\referenced-chatgpt-conversation-this-is-an\\outputs\\AEGIS-Codex-Autonomous/internal/agentconfig/assembly.go",
+      "hash_basis": "original git blob bytes, not working-tree line endings"
+    },
+    {
+      "repository": "AEGIS",
+      "commit": "ba651e48219c71f81d852622e0d52debd5c2836d",
+      "path": "internal/coreb/store.go",
+      "git_blob": "6946dfcede2c1a36581634faee1faa44408bd8c8",
+      "sha256": "b5d147c2c47387d336b2c13f8c2285ae6ee78a6c6b87e4f13546494e65573275",
+      "bytes": 26677,
+      "lines": 702,
+      "original_location": "C:\\Users\\11279\\Documents\\Codex\\2026-11-25\\referenced-chatgpt-conversation-this-is-an\\outputs\\AEGIS-Codex-Autonomous/internal/coreb/store.go",
+      "hash_basis": "original git blob bytes, not working-tree line endings"
+    },
+    {
+      "repository": "AEGIS",
+      "commit": "ba651e48219c71f81d852622e0d52debd5c2836d",
+      "path": "internal/coreb/contract.go",
+      "git_blob": "80e5672f9df2f1eb3746ff83c3075b124f0ec1da",
+      "sha256": "b02558217d67b0564ebe8ab40bf8c1dc618462207a668e24cf305a2e63eb05ff",
+      "bytes": 26275,
+      "lines": 442,
+      "original_location": "C:\\Users\\11279\\Documents\\Codex\\2026-11-25\\referenced-chatgpt-conversation-this-is-an\\outputs\\AEGIS-Codex-Autonomous/internal/coreb/contract.go",
+      "hash_basis": "original git blob bytes, not working-tree line endings"
+    },
+    {
+      "repository": "AEGIS",
+      "commit": "ba651e48219c71f81d852622e0d52debd5c2836d",
+      "path": "internal/coreb/bindings.go",
+      "git_blob": "1989389838ba8eb96c16821678b0e032be767cea",
+      "sha256": "c545610c2dfe81671302d8c2392fb4351787bc26c26fd3b3174860fab3c7d522",
+      "bytes": 5016,
+      "lines": 131,
+      "original_location": "C:\\Users\\11279\\Documents\\Codex\\2026-11-25\\referenced-chatgpt-conversation-this-is-an\\outputs\\AEGIS-Codex-Autonomous/internal/coreb/bindings.go",
+      "hash_basis": "original git blob bytes, not working-tree line endings"
+    },
+    {
+      "repository": "AEGIS",
+      "commit": "ba651e48219c71f81d852622e0d52debd5c2836d",
+      "path": "internal/agentruntime/research_step.go",
+      "git_blob": "c84a79ca3943d9971dfbdf880c6ae4d368050f33",
+      "sha256": "3569ac2f8771b20cce033fb63888ac036a41808185a439cbf34a594aa96377c2",
+      "bytes": 6275,
+      "lines": 214,
+      "original_location": "C:\\Users\\11279\\Documents\\Codex\\2026-11-25\\referenced-chatgpt-conversation-this-is-an\\outputs\\AEGIS-Codex-Autonomous/internal/agentruntime/research_step.go",
+      "hash_basis": "original git blob bytes, not working-tree line endings"
+    },
+    {
+      "repository": "AEGIS",
+      "commit": "ba651e48219c71f81d852622e0d52debd5c2836d",
+      "path": "internal/exportcheck/store.go",
+      "git_blob": "1046045dae2df902cc731c3aa01f4a5a008813e5",
+      "sha256": "67182c6b8c6fb3169db1fc810300b088b58fe14c915cfeaf6f834e256953c402",
+      "bytes": 28313,
+      "lines": 706,
+      "original_location": "C:\\Users\\11279\\Documents\\Codex\\2026-11-25\\referenced-chatgpt-conversation-this-is-an\\outputs\\AEGIS-Codex-Autonomous/internal/exportcheck/store.go",
+      "hash_basis": "original git blob bytes, not working-tree line endings"
+    },
+    {
+      "repository": "AEGIS",
+      "commit": "ba651e48219c71f81d852622e0d52debd5c2836d",
+      "path": "internal/exportcheck/delegation.go",
+      "git_blob": "254f8b35804ea46cfaa41ad74b26358c9d2ae93a",
+      "sha256": "5fd3ffb083731a59b578fe05629688843156bc4dcb7752d8e3037f114a3e5bd5",
+      "bytes": 13893,
+      "lines": 377,
+      "original_location": "C:\\Users\\11279\\Documents\\Codex\\2026-11-25\\referenced-chatgpt-conversation-this-is-an\\outputs\\AEGIS-Codex-Autonomous/internal/exportcheck/delegation.go",
+      "hash_basis": "original git blob bytes, not working-tree line endings"
+    },
+    {
+      "repository": "AEGIS",
+      "commit": "ba651e48219c71f81d852622e0d52debd5c2836d",
+      "path": "internal/exportcheck/advance.go",
+      "git_blob": "d0e1a5e1c790e37eebf0c277102d0e86a99ee254",
+      "sha256": "c92ac453f7c7ce8b1c20bba3a56d288c5252e2220467fa0b00bb3656b2857ba0",
+      "bytes": 32826,
+      "lines": 734,
+      "original_location": "C:\\Users\\11279\\Documents\\Codex\\2026-11-25\\referenced-chatgpt-conversation-this-is-an\\outputs\\AEGIS-Codex-Autonomous/internal/exportcheck/advance.go",
+      "hash_basis": "original git blob bytes, not working-tree line endings"
+    },
+    {
+      "repository": "AEGIS",
+      "commit": "ba651e48219c71f81d852622e0d52debd5c2836d",
+      "path": "internal/exportcheck/finding.go",
+      "git_blob": "62d3afc71811939b786be40d1f36c902340f3b93",
+      "sha256": "02262af03ff47a55e412b4d611818daba37232e5c1910ae5817f6802e21dc931",
+      "bytes": 17878,
+      "lines": 400,
+      "original_location": "C:\\Users\\11279\\Documents\\Codex\\2026-11-25\\referenced-chatgpt-conversation-this-is-an\\outputs\\AEGIS-Codex-Autonomous/internal/exportcheck/finding.go",
+      "hash_basis": "original git blob bytes, not working-tree line endings"
+    },
+    {
+      "repository": "AEGIS",
+      "commit": "ba651e48219c71f81d852622e0d52debd5c2836d",
+      "path": "internal/exportcheck/profile.go",
+      "git_blob": "b4fbf1f80a0e34d2523c58296c572c6f631f7bf1",
+      "sha256": "e0993117d80dbf39bb49ffbc8dc0e2e9fa0db785d0e6fb545eb2d029fc561463",
+      "bytes": 11347,
+      "lines": 330,
+      "original_location": "C:\\Users\\11279\\Documents\\Codex\\2026-11-25\\referenced-chatgpt-conversation-this-is-an\\outputs\\AEGIS-Codex-Autonomous/internal/exportcheck/profile.go",
+      "hash_basis": "original git blob bytes, not working-tree line endings"
+    },
+    {
+      "repository": "AEGIS",
+      "commit": "ba651e48219c71f81d852622e0d52debd5c2836d",
+      "path": "internal/execution/fixtures.go",
+      "git_blob": "a67082f66313a2ce85c18b50a401c4d4db13d76e",
+      "sha256": "634161f3bfe13d7d4dfc2806702ab50006d02525577bb3b69825f9892bac7bba",
+      "bytes": 14089,
+      "lines": 391,
+      "original_location": "C:\\Users\\11279\\Documents\\Codex\\2026-11-25\\referenced-chatgpt-conversation-this-is-an\\outputs\\AEGIS-Codex-Autonomous/internal/execution/fixtures.go",
+      "hash_basis": "original git blob bytes, not working-tree line endings"
+    },
+    {
+      "repository": "AEGIS",
+      "commit": "ba651e48219c71f81d852622e0d52debd5c2836d",
+      "path": "internal/execution/protocols/http-probe.json",
+      "git_blob": "5f6a33a6bd6cc443f544f6879798c4fa57141946",
+      "sha256": "999a2ad7dfedb5404d370d0a5f922a8ee9a5d2d8f265fdd54ed92181a495aeab",
+      "bytes": 357,
+      "lines": 7,
+      "original_location": "C:\\Users\\11279\\Documents\\Codex\\2026-11-25\\referenced-chatgpt-conversation-this-is-an\\outputs\\AEGIS-Codex-Autonomous/internal/execution/protocols/http-probe.json",
+      "hash_basis": "original git blob bytes, not working-tree line endings"
+    },
+    {
+      "repository": "AEGIS",
+      "commit": "ba651e48219c71f81d852622e0d52debd5c2836d",
+      "path": "internal/r1fixture/fixture.go",
+      "git_blob": "c2d40243cb0b2c1e8590863522730c4cb182c5b9",
+      "sha256": "bdf2618107a9e67260c12af3a1e52394f39e046d55b8df603458f5f36b508ac6",
+      "bytes": 19614,
+      "lines": 541,
+      "original_location": "C:\\Users\\11279\\Documents\\Codex\\2026-11-25\\referenced-chatgpt-conversation-this-is-an\\outputs\\AEGIS-Codex-Autonomous/internal/r1fixture/fixture.go",
+      "hash_basis": "original git blob bytes, not working-tree line endings"
+    },
+    {
+      "repository": "AEGIS",
+      "commit": "ba651e48219c71f81d852622e0d52debd5c2836d",
+      "path": "internal/r1fixture/sandbox_linux_amd64.go",
+      "git_blob": "aea91421c6e8762336bc6fa369306d17ff19fbe0",
+      "sha256": "d902a9d383749fe555b05d3c4731a09c37d9a5b20b0542c1da0ae6e5ffb52025",
+      "bytes": 4492,
+      "lines": 135,
+      "original_location": "C:\\Users\\11279\\Documents\\Codex\\2026-11-25\\referenced-chatgpt-conversation-this-is-an\\outputs\\AEGIS-Codex-Autonomous/internal/r1fixture/sandbox_linux_amd64.go",
+      "hash_basis": "original git blob bytes, not working-tree line endings"
+    },
+    {
+      "repository": "AEGIS",
+      "commit": "ba651e48219c71f81d852622e0d52debd5c2836d",
+      "path": "internal/r1fixture/testdata/http_probe.go",
+      "git_blob": "1fd27e589a3bfe1cd0f0ee2c83ff2abd2189dc90",
+      "sha256": "33f55587d455152d1ff20fc473793ff37d517ef4c1e76056df5de21a4d5d8dd0",
+      "bytes": 4720,
+      "lines": 178,
+      "original_location": "C:\\Users\\11279\\Documents\\Codex\\2026-11-25\\referenced-chatgpt-conversation-this-is-an\\outputs\\AEGIS-Codex-Autonomous/internal/r1fixture/testdata/http_probe.go",
+      "hash_basis": "original git blob bytes, not working-tree line endings"
+    },
+    {
+      "repository": "AEGIS",
+      "commit": "ba651e48219c71f81d852622e0d52debd5c2836d",
+      "path": "internal/r1fixture/testdata/authz_matrix.go",
+      "git_blob": "550d287cfcaf40d28c45bb6a647b58de7e8edeb3",
+      "sha256": "c1025f1f12e772544e6d7a167464a311d83f038315cc9175bba502e457a21ecd",
+      "bytes": 4960,
+      "lines": 190,
+      "original_location": "C:\\Users\\11279\\Documents\\Codex\\2026-11-25\\referenced-chatgpt-conversation-this-is-an\\outputs\\AEGIS-Codex-Autonomous/internal/r1fixture/testdata/authz_matrix.go",
+      "hash_basis": "original git blob bytes, not working-tree line endings"
+    },
+    {
+      "repository": "AEGIS",
+      "commit": "ba651e48219c71f81d852622e0d52debd5c2836d",
+      "path": "docs/VERIFICATION-CODEX-AUTONOMOUS-RESEARCH.md",
+      "git_blob": "750eb64c4a76ab0f7ceb51b9145564c5126270a5",
+      "sha256": "95c1160631791fde099a7e6a33aaba39a3527b4c02d69a4a480d254c88c34999",
+      "bytes": 14118,
+      "lines": 86,
+      "original_location": "C:\\Users\\11279\\Documents\\Codex\\2026-11-25\\referenced-chatgpt-conversation-this-is-an\\outputs\\AEGIS-Codex-Autonomous/docs/VERIFICATION-CODEX-AUTONOMOUS-RESEARCH.md",
+      "hash_basis": "original git blob bytes, not working-tree line endings"
+    },
+    {
+      "repository": "AEGIS",
+      "commit": "ba651e48219c71f81d852622e0d52debd5c2836d",
+      "path": "docs/verification/b10/factory.json",
+      "git_blob": "a537ccf9642dace038aa60a69274bc7f26b38270",
+      "sha256": "fbde47cd2e14f6c9b667e2eecff54685cf707e0a199a1c4f1cda2222afaa44e0",
+      "bytes": 67414,
+      "lines": 1129,
+      "original_location": "C:\\Users\\11279\\Documents\\Codex\\2026-11-25\\referenced-chatgpt-conversation-this-is-an\\outputs\\AEGIS-Codex-Autonomous/docs/verification/b10/factory.json",
+      "hash_basis": "original git blob bytes, not working-tree line endings"
+    }
+  ],
+  "repositories_at_finalization": [
+    {
+      "name": "ARTEX",
+      "path": "E:\\codex thing\\artex协同\\ARTEX",
+      "audit_commit": "cf1a0d59b43a554d898b71595ceb30d88743e4cc",
+      "observed_head": "cf1a0d59b43a554d898b71595ceb30d88743e4cc",
+      "branch": "main",
+      "status_short": "",
+      "note": "AEGIS is concurrently modified by its owning build thread; this task makes no repository edits."
+    },
+    {
+      "name": "AEGIS",
+      "path": "C:\\Users\\11279\\Documents\\Codex\\2026-11-25\\referenced-chatgpt-conversation-this-is-an\\outputs\\AEGIS-Codex-Autonomous",
+      "audit_commit": "ba651e48219c71f81d852622e0d52debd5c2836d",
+      "observed_head": "9b12c2bec0eff463b8e4eb8b16855fecf783d5d1",
+      "branch": "codex/autonomous-research",
+      "status_short": "M  .gitattributes\nM  docs/VERIFICATION-CODEX-AUTONOMOUS-RESEARCH.md\nA  docs/development/AUTONOMOUS_RESEARCH_STATUS.md\nM  docs/development/RESEARCH_REVISION_CONTRACT.md\nA  docs/verification/codex-specialist/deepseek-contract-repair-001/ASSESSMENT.md\nA  docs/verification/codex-specialist/deepseek-contract-repair-001/TRIAL_REPAIR_INDEX.json\nA  docs/verification/codex-specialist/deepseek-contract-repair-001/TRIAL_REPAIR_METRICS.json\nA  docs/verification/codex-specialist/deepseek-contract-repair-001/TRIAL_REPAIR_SHA256SUMS\nA  docs/verification/codex-specialist/deepseek-contract-repair-001/case-materials.json\nA  docs/verification/codex-specialist/deepseek-contract-repair-001/execution-01-parsed.bin\nA  docs/verification/codex-specialist/deepseek-contract-repair-001/execution-01-stderr.txt\nA  docs/verification/codex-specialist/deepseek-contract-repair-001/execution-01-stdout.txt\nA  docs/verification/codex-specialist/deepseek-contract-repair-001/execution-01.json\nA  docs/verification/codex-specialist/deepseek-contract-repair-001/export-protocol.json\nA  docs/verification/codex-specialist/deepseek-contract-repair-001/frozen-plan.json\nA  docs/verification/codex-specialist/deepseek-contract-repair-001/latest-run.json\nA  docs/verification/codex-specialist/deepseek-contract-repair-001/model-findings.json\nA  docs/verification/codex-specialist/deepseek-contract-repair-001/product-review-report.md\nA  docs/verification/codex-specialist/deepseek-contract-repair-001/provider-ledger-sql.json\nA  docs/verification/codex-specialist/deepseek-contract-repair-001/provider-usage-and-dispatches.json\nA  docs/verification/codex-specialist/deepseek-contract-repair-001/report.md\nA  docs/verification/codex-specialist/deepseek-contract-repair-001/result.json\nA  docs/verification/codex-specialist/deepseek-contract-repair-001/review-brief.json\nA  docs/verification/codex-specialist/deepseek-contract-repair-001/rounds/round-01.json\nA  docs/verification/codex-specialist/deepseek-contract-repair-001/rounds/round-02.json\nA  docs/verification/codex-specialist/deepseek-contract-repair-001/rounds/round-03.json\nA  docs/verification/codex-specialist/deepseek-contract-repair-001/rounds/round-04.json\nA  docs/verification/codex-specialist/deepseek-contract-repair-001/rounds/round-05.json\nA  docs/verification/codex-specialist/deepseek-contract-repair-001/rounds/round-06.json\nA  docs/verification/codex-specialist/deepseek-contract-repair-001/rounds/round-07.json\nA  docs/verification/codex-specialist/deepseek-contract-repair-001/run.json\nA  docs/verification/codex-specialist/deepseek-contract-repair-001/service.log\nA  docs/verification/codex-specialist/deepseek-contract-repair-001/source-identity/git-status.txt\nA  docs/verification/codex-specialist/deepseek-contract-repair-001/source-identity/head.txt\nA  docs/verification/codex-specialist/deepseek-contract-repair-001/source-identity/source-sha256.txt\nA  docs/verification/codex-specialist/deepseek-contract-repair-001/source-identity/tracked.patch\nA  docs/verification/codex-specialist/deepseek-contract-repair-001/tool-program.bin\nA  docs/verification/codex-specialist/deepseek-input-binding-001/ASSESSMENT.md\nA  docs/verification/codex-specialist/deepseek-input-binding-001/TRIAL_REPAIR_INDEX.json\nA  docs/verification/codex-specialist/deepseek-input-binding-001/TRIAL_REPAIR_METRICS.json\nA  docs/verification/codex-specialist/deepseek-input-binding-001/TRIAL_REPAIR_SHA256SUMS\nA  docs/verification/codex-specialist/deepseek-input-binding-001/case-materials.json\nA  docs/verification/codex-specialist/deepseek-input-binding-001/execution-01-parsed.bin\nA  docs/verification/codex-specialist/deepseek-input-binding-001/execution-01-stderr.txt\nA  docs/verification/codex-specialist/deepseek-input-binding-001/execution-01-stdout.txt\nA  docs/verification/codex-specialist/deepseek-input-binding-001/execution-01.json\nA  docs/verification/codex-specialist/deepseek-input-binding-001/export-protocol.json\nA  docs/verification/codex-specialist/deepseek-input-binding-001/frozen-plan.json\nA  docs/verification/codex-specialist/deepseek-input-binding-001/latest-run.json\nA  docs/verification/codex-specialist/deepseek-input-binding-001/model-findings.json\nA  docs/verification/codex-specialist/deepseek-input-binding-001/product-review-report.md\nA  docs/verification/codex-specialist/deepseek-input-binding-001/provider-ledger-sql.json\nA  docs/verification/codex-specialist/deepseek-input-binding-001/provider-usage-and-dispatches.json\nA  docs/verification/codex-specialist/deepseek-input-binding-001/report.md\nA  docs/verification/codex-specialist/deepseek-input-binding-001/result.json\nA  docs/verification/codex-specialist/deepseek-input-binding-001/review-brief.json\nA  docs/verification/codex-specialist/deepseek-input-binding-001/rounds/round-01.json\nA  docs/verification/codex-specialist/deepseek-input-binding-001/rounds/round-02.json\nA  docs/verification/codex-specialist/deepseek-input-binding-001/rounds/round-03.json\nA  docs/verification/codex-specialist/deepseek-input-binding-001/rounds/round-04.json\nA  docs/verification/codex-specialist/deepseek-input-binding-001/run.json\nA  docs/verification/codex-specialist/deepseek-input-binding-001/service.log\nA  docs/verification/codex-specialist/deepseek-input-binding-001/tool-program.bin\nA  docs/verification/codex-specialist/deepseek-role-evidence-001/ASSESSMENT.md\nA  docs/verification/codex-specialist/deepseek-role-evidence-001/TRIAL_REPAIR_INDEX.json\nA  docs/verification/codex-specialist/deepseek-role-evidence-001/TRIAL_REPAIR_METRICS.json\nA  docs/verification/codex-specialist/deepseek-role-evidence-001/TRIAL_REPAIR_SHA256SUMS\nA  docs/verification/codex-specialist/deepseek-role-evidence-001/case-materials.json\nA  docs/verification/codex-specialist/deepseek-role-evidence-001/execution-01-parsed.bin\nA  docs/verification/codex-specialist/deepseek-role-evidence-001/execution-01-stderr.txt\nA  docs/verification/codex-specialist/deepseek-role-evidence-001/execution-01-stdout.txt\nA  docs/verification/codex-specialist/deepseek-role-evidence-001/execution-01.json\nA  docs/verification/codex-specialist/deepseek-role-evidence-001/execution-02-parsed.bin\nA  docs/verification/codex-specialist/deepseek-role-evidence-001/execution-02-stderr.txt\nA  docs/verification/codex-specialist/deepseek-role-evidence-001/execution-02-stdout.txt\nA  docs/verification/codex-specialist/deepseek-role-evidence-001/execution-02.json\nA  docs/verification/codex-specialist/deepseek-role-evidence-001/export-protocol.json\nA  docs/verification/codex-specialist/deepseek-role-evidence-001/frozen-plan.json\nA  docs/verification/codex-specialist/deepseek-role-evidence-001/latest-run.json\nA  docs/verification/codex-specialist/deepseek-role-evidence-001/model-findings.json\nA  docs/verification/codex-specialist/deepseek-role-evidence-001/product-review-report.md\nA  docs/verification/codex-specialist/deepseek-role-evidence-001/provider-ledger-sql.json\nA  docs/verification/codex-specialist/deepseek-role-evidence-001/provider-usage-and-dispatches.json\nA  docs/verification/codex-specialist/deepseek-role-evidence-001/report.md\nA  docs/verification/codex-specialist/deepseek-role-evidence-001/result.json\nA  docs/verification/codex-specialist/deepseek-role-evidence-001/review-brief.json\nA  docs/verification/codex-specialist/deepseek-role-evidence-001/rounds/round-01.json\nA  docs/verification/codex-specialist/deepseek-role-evidence-001/rounds/round-02.json\nA  docs/verification/codex-specialist/deepseek-role-evidence-001/rounds/round-03.json\nA  docs/verification/codex-specialist/deepseek-role-evidence-001/rounds/round-04.json\nA  docs/verification/codex-specialist/deepseek-role-evidence-001/rounds/round-05.json\nA  docs/verification/codex-specialist/deepseek-role-evidence-001/rounds/round-06.json\nA  docs/verification/codex-specialist/deepseek-role-evidence-001/rounds/round-07.json\nA  docs/verification/codex-specialist/deepseek-role-evidence-001/run.json\nA  docs/verification/codex-specialist/deepseek-role-evidence-001/service.log\nA  docs/verification/codex-specialist/deepseek-role-evidence-001/tool-program.bin\nA  docs/verification/codex-specialist/final-engineering-checks-001/DELIVERY_SHA256SUMS\nA  docs/verification/codex-specialist/final-engineering-checks-001/README.md\nA  docs/verification/codex-specialist/final-engineering-checks-001/check-summary.json\nA  docs/verification/codex-specialist/final-engineering-checks-001/go-race.log\nA  docs/verification/codex-specialist/finding-revision-ui-001/DELIVERY_SHA256SUMS\nA  docs/verification/codex-specialist/finding-revision-ui-001/README.md\nA  docs/verification/codex-specialist/finding-revision-ui-001/run.log\nA  docs/verification/codex-specialist/revision-engineering-001/DELIVERY_SHA256SUMS\nA  docs/verification/codex-specialist/revision-engineering-001/README.md\nA  docs/verification/codex-specialist/revision-engineering-001/finding-revision-tests/legacy-env-fixed.log\nA  docs/verification/codex-specialist/revision-engineering-001/finding-revision-tests/legacy.log\nA  docs/verification/codex-specialist/revision-engineering-001/question-reopen-regression-001/roundtrip.log\nA  docs/verification/codex-specialist/revision-engineering-001/specialist-revision-001/decision-trace.json\nA  docs/verification/codex-specialist/revision-engineering-001/specialist-revision-001/provider-frames.json\nA  docs/verification/codex-specialist/revision-engineering-001/specialist-revision-001/result.json\nA  docs/verification/codex-specialist/revision-engineering-001/specialist-revision-001/service.log\nA  docs/verification/codex-specialist/revision-engineering-001/specialist-revision-001/source-sha256.json\nA  docs/verification/codex-specialist/revision-engineering-001/specialist-revision-002/decision-trace.json\nA  docs/verification/codex-specialist/revision-engineering-001/specialist-revision-002/initial-source.json\nA  docs/verification/codex-specialist/revision-engineering-001/specialist-revision-002/plan.json\nA  docs/verification/codex-specialist/revision-engineering-001/specialist-revision-002/provider-frames.json\nA  docs/verification/codex-specialist/revision-engineering-001/specialist-revision-002/result.json\nA  docs/verification/codex-specialist/revision-engineering-001/specialist-revision-002/service.log\nA  docs/verification/codex-specialist/revision-engineering-001/specialist-revision-002/source-sha256.json\nA  docs/verification/codex-specialist/revision-engineering-001/specialist-revision-003/decision-trace.json\nA  docs/verification/codex-specialist/revision-engineering-001/specialist-revision-003/initial-source.json\nA  docs/verification/codex-specialist/revision-engineering-001/specialist-revision-003/plan.json\nA  docs/verification/codex-specialist/revision-engineering-001/specialist-revision-003/provider-frames.json\nA  docs/verification/codex-specialist/revision-engineering-001/specialist-revision-003/result.json\nA  docs/verification/codex-specialist/revision-engineering-001/specialist-revision-003/service.log\nA  docs/verification/codex-specialist/revision-engineering-001/specialist-revision-003/source-sha256.json\nA  docs/verification/codex-specialist/revision-engineering-001/specialist-revision-003/unexpected-terminal-invocation-1.json\nA  docs/verification/codex-specialist/revision-engineering-001/specialist-revision-003/unexpected-terminal-invocation-2.json\nA  docs/verification/codex-specialist/revision-engineering-001/specialist-revision-003/unexpected-terminal-invocation-3.json\nA  docs/verification/codex-specialist/revision-engineering-001/specialist-revision-003/unexpected-terminal-invocation-4.json\nA  docs/verification/codex-specialist/revision-engineering-001/specialist-revision-003/unexpected-terminal-invocation-5.json\nA  docs/verification/codex-specialist/revision-engineering-001/specialist-revision-003/unexpected-terminal-invocation-6.json\nA  docs/verification/codex-specialist/revision-engineering-001/specialist-revision-003/unexpected-terminal-run.json\nA  docs/verification/codex-specialist/revision-engineering-001/specialist-revision-004/decision-trace.json\nA  docs/verification/codex-specialist/revision-engineering-001/specialist-revision-004/provider-frames.json\nA  docs/verification/codex-specialist/revision-engineering-001/specialist-revision-004/result.json\nA  docs/verification/codex-specialist/revision-engineering-001/specialist-revision-004/source-sha256.json\nA  docs/verification/codex-specialist/revision-engineering-001/specialist-revision-005-preflight/attempts-001-004.json\nA  docs/verification/codex-specialist/revision-engineering-001/specialist-revision-005-preflight/capacity-preflight.json\n?? work/\n",
+      "note": "AEGIS is concurrently modified by its owning build thread; this task makes no repository edits."
+    }
+  ],
+  "upstream_pins": [
+    {
+      "repository": "https://github.com/schemathesis/schemathesis",
+      "ref_observed": "master",
+      "commit": "0c8904f2d60fe870fbb0a2e069228fce7ec25264",
+      "metadata_version": "4.34.4",
+      "read_files": [
+        "pyproject.toml",
+        "LICENSE",
+        "docs/guides/object-level-authorization.md"
+      ],
+      "method": "public git ls-remote, then official raw files via web tool",
+      "release_verified": false
+    },
+    {
+      "repository": "https://github.com/semgrep/semgrep",
+      "ref_observed": "develop",
+      "commit": "5a88dfb9531ba73375514bd8c3d1d2be4e0e6600",
+      "metadata_version": "1.186.0",
+      "read_files": [
+        "cli/pyproject.toml",
+        "LICENSE"
+      ],
+      "method": "public git ls-remote, then official raw files via web tool",
+      "release_verified": false
+    }
+  ],
+  "delivery_validation": {
+    "json_parse": "passed",
+    "unique_module_keys": "passed",
+    "config_patch_field_shape": "passed",
+    "domains": 7,
+    "method_modules": 4,
+    "profiles": [
+      {
+        "name": "research-coordinator-professional",
+        "configuration_patch_utf8_bytes": 3645,
+        "system_utf8_bytes": 2714
+      },
+      {
+        "name": "research-api-state-identity",
+        "configuration_patch_utf8_bytes": 4655,
+        "system_utf8_bytes": 2714
+      },
+      {
+        "name": "research-source-mechanism",
+        "configuration_patch_utf8_bytes": 4060,
+        "system_utf8_bytes": 2714
+      }
+    ],
+    "full_provider_request_size": "not tested; must include contract, sources, history, tool schemas and serializer",
+    "api_import": "not run",
+    "source_project_tests": "not run",
+    "professional_tools": "not run",
+    "model_evaluations": "not run"
+  }
+}

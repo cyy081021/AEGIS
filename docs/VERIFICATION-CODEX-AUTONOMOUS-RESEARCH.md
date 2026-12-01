@@ -111,3 +111,5 @@ Prompt v3 与 Finding v2 的定向 `go test -race -count=1 ./internal/coreb ./in
 在最终应用 `9b12c2b` 上重新执行 `go test -race -count=1 ./...`，19 个测试包通过；最终 `go vet ./...` 退出 0。这不包含需要单独实库环境开关的未运行测试。原始 race 日志、结果说明和源码对照在 `verification/codex-specialist/final-engineering-checks-001/`。历史短回归、PostgreSQL 问题账本检查及前端检查仍保留各自的受测源码范围，不倒填为本次完整专业验收。
 
 当前已实现、实际证明和未完成的能力汇总见 [自主研究阶段状态](development/AUTONOMOUS_RESEARCH_STATUS.md)。最新容量阻断尚未修复；本次没有为凑齐成果追加第四批真实生成。
+
+按用户要求另开的专业能力设计对话已完成只读核查及官方资料研究，交付包归入 `development/professional-capabilities-v1/`，6 项摘要逐件复算一致。包含 ARTEX 实际调用链、七领域能力矩阵、专业提示模块及两条受控接入路线；这些内容未导入运行档案，未安装工具，未新增模型调用。它属于可实施设计，不是专业能力实际验收。

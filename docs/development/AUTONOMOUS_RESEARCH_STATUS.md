@@ -22,7 +22,7 @@
 | 问题及成果证据 | 版本化状态视图展示原始命题来源、已完成检查和 Observation；Finding v2 区分命题被推翻与漏洞判断 | 最新真实运行尚无持久化 Finding；既有信息级确定性成果测试不等于漏洞专业质量通过 |
 | 结论修订/撤回 | `research-revision@1`、`reopen_question`、`revise_finding` 已实现；保留历史、当前 disposition、CAS 和独立结论版本；Go、账本及界面检查有证据 | 完整服务序列在容量处阻断，尚未验收真实模型修订、修订事务故障恢复和重新启动后的整条链路 |
 | 报告和工作台 | 既有研究/Findings 页及 Markdown 报告能呈现来源和修订关系；组件、Gateway、类型检查通过 | 此增量未完成真实浏览器验收；没有完整自主研究成果报告的真实模型验收 |
-| 专业工具/方法 | 已另开只读设计任务，核对 ARTEX、官方文档和现有 AEGIS 接点 | 设计不是接入；API/身份、源码、二进制、协议、云/主机等专业能力尚未在本分支完成实际研究验收 |
+| 专业工具/方法 | 独立设计已交付并纳入本分支：ARTEX 调用链、七领域能力矩阵、2 个角色/7 个领域/4 个方法提示模块，以及 API 与源码两条优先接入路线 | 内容包尚未导入档案，适配器尚未安装/接入；API/身份、源码、二进制、协议、云/主机等专业能力尚未在本分支完成实际研究验收 |
 
 ## 真实调用的准确统计
 
@@ -56,5 +56,6 @@
 - [结论修订契约](RESEARCH_REVISION_CONTRACT.md)
 - [修订工程通过项与未通过项](../verification/codex-specialist/revision-engineering-001/README.md)
 - [工作台离线检查](../verification/codex-specialist/finding-revision-ui-001/README.md)
+- [专业能力与提示设计包：设计完成，尚未接入](professional-capabilities-v1/00-README.md)
 
 原始工作目录 `work/`、临时数据库、服务配置和凭据不随本次提交推送。归档仅加入明确选择的报告与试验原件；原始失败与修复后独立运行分开索引。
