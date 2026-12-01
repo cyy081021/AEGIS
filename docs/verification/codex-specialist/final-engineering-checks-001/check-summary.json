@@ -1,0 +1,27 @@
+{
+  "engineering_head": "9b12c2bec0eff463b8e4eb8b16855fecf783d5d1",
+  "go_race": {
+    "command": "go test -race -count=1 ./...",
+    "exit_code": 0,
+    "packages_passed": 19,
+    "raw_log": "go-race.log"
+  },
+  "go_vet": {
+    "command": "go vet ./...",
+    "exit_code": 0,
+    "evidence": "Exec session 27356 completed successfully with no output; this JSON is a result summary, not a separately captured raw log."
+  },
+  "real_trial_source_comparison": {
+    "trial": "deepseek-role-evidence-001",
+    "frozen_map": "../deepseek-role-evidence-001/frozen-plan.json#source_file_sha256",
+    "compared_against": "git show 9b12c2b:<path>",
+    "files": 375,
+    "mismatches": []
+  },
+  "excluded_claims": [
+    "No new model generation",
+    "No service withdrawal acceptance",
+    "No browser acceptance",
+    "No production deployment"
+  ]
+}

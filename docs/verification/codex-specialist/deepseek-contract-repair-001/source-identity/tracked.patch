@@ -1,0 +1,1062 @@
+diff --git a/frontend/src/ResearchReviewCards.test.tsx b/frontend/src/ResearchReviewCards.test.tsx
+index 0253ec7..c1b5d78 100644
+--- a/frontend/src/ResearchReviewCards.test.tsx
++++ b/frontend/src/ResearchReviewCards.test.tsx
+@@ -94,6 +94,56 @@ describe("saved agent finding cards", () => {
+   });
+ });
+ 
++describe("agent finding revision history", () => {
++  it("marks superseded assessments and keeps a latest withdrawal inactive", () => {
++    const record = (findingID: string, conclusionID: string, version: string, artifactID: string) => ({
++      finding_id: findingID, conclusion_id: conclusionID, conclusion_version: version,
++      artifact_id: artifactID, artifact_version: "1", assessment_sha256: "a".repeat(64), evidence_set_version: "1",
++    });
++    const finding = (findingID: string, title: string, version: string, conclusionID: string, revision?: {
++      contract: string; disposition: "withdrawn" | "revised"; reason: string; previous: ReturnType<typeof record>;
++    }, evidence: { kind: string; id: string; version: string; sha256: string; excerpt_sha256: string; offset: string; length: string }[] = []) => ({
++      contract: "finding-assessment@2",
++      assessment: {
++        question_key: `q-${findingID}`, question_outcome: "contradicts" as const, title,
++        severity: "critical", severity_basis: "A high impact was observed", impact: "Sensitive value may be exposed",
++        conditions: ["Fixed condition"], reproduction: ["Repeat fixed step"], remediation: "Remove exposure",
++      },
++      record: record(findingID, conclusionID, version, `${Number(conclusionID) + 1}`),
++      evidence, invocation_id: "81", snapshot_id: "91", revision,
++    });
++    const markup = renderToStaticMarkup(createElement(AgentModelFindings, { findings: [
++      finding("25", "Old active assessment", "1", "250"),
++      finding("25", "Revised active assessment", "2", "251", {
++        contract: "finding-revision@1", disposition: "revised",
++        reason: "A new fixed observation narrowed the affected condition.",
++        previous: record("25", "250", "1", "252"),
++      }, [{ kind: "observation", id: "46", version: "2", sha256: "b".repeat(64),
++        excerpt_sha256: "c".repeat(64), offset: "14", length: "9" }]),
++      finding("35", "Withdrawn assessment", "1", "350"),
++      finding("35", "Withdrawn assessment", "2", "351", {
++        contract: "finding-revision@1", disposition: "withdrawn",
++        reason: "The earlier result was traced to a malformed synthetic fixture.",
++        previous: record("35", "350", "1", "352"),
++      }),
++    ] }));
++
++    expect(markup).toContain("Old active assessment");
++    expect(markup).toContain("已被后续评估取代");
++    expect(markup).toContain("结论版本 1 → 2");
++    expect(markup).toContain("A new fixed observation narrowed the affected condition.");
++    expect(markup).toContain("#46 v2");
++    expect(markup).toContain("字节偏移 14，长度 9");
++    expect(markup).toContain("当前 Agent 修订评估");
++    expect(markup).toContain("Withdrawn assessment");
++    expect(markup).toContain("已撤回");
++    expect(markup).toContain("不属于当前有效发现");
++    expect(markup).toContain("The earlier result was traced to a malformed synthetic fixture.");
++    const latestWithdrawal = markup.slice(markup.lastIndexOf("<li>"));
++    expect(latestWithdrawal).not.toContain("严重度：critical");
++  });
++});
++
+ describe("research review ledger and specialist cards", () => {
+   it("renders question outcomes with fixed evidence and keeps unbound outcomes explicit", () => {
+     const markup = renderToStaticMarkup(createElement(ReviewQuestions, { questions: [{
+diff --git a/frontend/src/ResearchReviewReads.tsx b/frontend/src/ResearchReviewReads.tsx
+index f7da6a1..5cf536f 100644
+--- a/frontend/src/ResearchReviewReads.tsx
++++ b/frontend/src/ResearchReviewReads.tsx
+@@ -107,6 +107,12 @@ type AgentFindingRecord = {
+   assessment_sha256: string;
+   evidence_set_version: ID;
+ };
++type AgentFindingRevision = {
++  contract: string;
++  disposition: "withdrawn" | "revised" | string;
++  reason: string;
++  previous: AgentFindingRecord;
++};
+ type AgentModelFinding = {
+   contract: string;
+   assessment: AgentFindingAssessment;
+@@ -115,6 +121,7 @@ type AgentModelFinding = {
+   invocation_id: ID;
+   snapshot_id: ID;
+   question?: { statement: string; state: string; pending_checks: string[]; checks: { kind: string; outcome: string; basis: string; evidence?: AgentFindingEvidence }[] };
++  revision?: AgentFindingRevision;
+ };
+ type ReviewDraft = {
+   invocation_id: ID;
+@@ -261,13 +268,31 @@ export function SpecialistAssignments({ assignments }: { assignments: Specialist
+ 
+ export function AgentModelFindings({ findings }: { findings: AgentModelFinding[] }) {
+   if (!findings.length) return null;
++  const latest = new Map<string, number>();
++  findings.forEach((finding, index) => {
++    const key = String(finding.record.finding_id);
++    const previous = latest.get(key);
++    if (previous === undefined || BigInt(findings[previous].record.conclusion_version) <= BigInt(finding.record.conclusion_version))
++      latest.set(key, index);
++  });
+   return <section>
+     <h3>模型评估候选</h3>
+     <p className="muted">这是模型明确保存、并绑定固定证据的候选评估；不等同于正式独立审查结论。正式审查与研究执行分开，研究执行不会等待人工步骤。</p>
+     <ul className="research-workbench-runs">{findings.map((finding, index) => {
+       const { assessment, record } = finding;
++      const isLatest = latest.get(String(record.finding_id)) === index;
++      const revision = finding.revision?.contract === "finding-revision@1" ? finding.revision : undefined;
++      const withdrawn = isLatest && revision?.disposition === "withdrawn";
++      const superseding = latest.get(String(record.finding_id));
+       return <li key={`${record.finding_id}-${index}`}>
+-        <p><strong>{assessment.title}</strong> · <Badge>Agent 评估候选</Badge> · 严重度：{assessment.severity}</p>
++        <p><strong>{assessment.title}</strong> · {withdrawn
++          ? <><Badge>已撤回</Badge> · 不属于当前有效发现</>
++          : !isLatest
++            ? <><Badge>历史评估</Badge> · 已被后续评估取代（结论版本 {record.conclusion_version} → {findings[superseding!].record.conclusion_version}）</>
++            : <><Badge>{revision?.disposition === "revised" ? "当前 Agent 修订评估" : "Agent 评估候选"}</Badge> · 严重度：{assessment.severity}</>}</p>
++        {isLatest && revision && <p>结论版本 {revision.previous.conclusion_version} → {record.conclusion_version} · 修订原因：{revision.reason}</p>}
++        {withdrawn && <dl className="record-list"><dt>历史结论身份</dt><dd>Finding #{record.finding_id} · 结论 #{record.conclusion_id} v{record.conclusion_version} · Artifact #{record.artifact_id} v{record.artifact_version}</dd></dl>}
++        {!withdrawn && <>
+         <dl className="record-list">
+           <dt>问题记录</dt><dd>{assessment.question_key}</dd>
+           {finding.question && <>
+@@ -297,6 +322,7 @@ export function AgentModelFindings({ findings }: { findings: AgentModelFinding[]
+             <div>原文 SHA-256 <code>{evidence.sha256}</code> · 摘录 SHA-256 <code>{evidence.excerpt_sha256}</code></div>
+           </li>)}</ul>
+           : <p className="muted">此候选没有固定证据条目。</p>}
++        </>}
+       </li>;
+     })}</ul>
+   </section>;
+diff --git a/frontend/src/research/index.tsx b/frontend/src/research/index.tsx
+index 63b252c..51033c2 100644
+--- a/frontend/src/research/index.tsx
++++ b/frontend/src/research/index.tsx
+@@ -53,6 +53,15 @@ type Finding = {
+   revision: number;
+   evidence_set_version?: number;
+   status?: string;
++  agent_assessment?: {
++    contract: string;
++    disposition: string;
++    conclusion_version: number;
++    artifact_id: string | number;
++    artifact_version: number;
++    reason?: string;
++    previous?: { conclusion_version: number };
++  };
+ };
+ type Link = {
+   id: string | number;
+@@ -150,6 +159,23 @@ function idOf(x: unknown) {
+   return String(x ?? "");
+ }
+ 
++export function AgentAssessmentStatus({ assessment }: { assessment?: Finding["agent_assessment"] }) {
++  if (!assessment) return null;
++  let message: string;
++  if (assessment.disposition === "withdrawn") {
++    message = `Agent 评估已撤回，不属于当前有效候选 · 结论 v${assessment.conclusion_version}`;
++  } else if (assessment.disposition === "revised") {
++    message = `Agent 评估已修订 · 结论 v${assessment.previous?.conclusion_version ?? "?"} → v${assessment.conclusion_version}`;
++  } else {
++    message = `Agent 评估状态：${assessment.disposition} · 结论 v${assessment.conclusion_version}`;
++  }
++  return (
++    <small className="muted" aria-label="Agent 评估状态">
++      {message}{assessment.reason ? ` · 原因：${assessment.reason}` : ""}（与正式独立复核分开）
++    </small>
++  );
++}
++
+ type ResearchProps = {
+   project: string;
+   api: ApiClient;
+@@ -1274,6 +1300,7 @@ function Findings({ project, api, params, navigate, role }: ResearchProps) {
+                     目标 #{idOf(f.goal_id)} v{f.goal_version} → 结论 #
+                     {idOf(f.conclusion_id)} v{f.conclusion_version}
+                   </small>
++                  <AgentAssessmentStatus assessment={f.agent_assessment} />
+                 </button>
+               ))}
+             </div>
+@@ -1292,6 +1319,7 @@ function Findings({ project, api, params, navigate, role }: ResearchProps) {
+                 {selectedFinding.data.status || "candidate"}
+               </h3>
+               <p>修订 {selectedFinding.data.revision}</p>
++              <AgentAssessmentStatus assessment={selectedFinding.data.agent_assessment} />
+               <button
+                 className="btn"
+                 onClick={() =>
+diff --git a/internal/exportcheck/advance.go b/internal/exportcheck/advance.go
+index a0ce4cb..6e03d44 100644
+--- a/internal/exportcheck/advance.go
++++ b/internal/exportcheck/advance.go
+@@ -211,7 +211,7 @@ func roundMessage(r run) (string, error) {
+ 			actExample = `{"schema_version":1,"kind":"act","thought":"...","action":{"tool":"...","arguments":{}}}`
+ 			proposalExample = `{"schema_version":1,"kind":"propose","thought":"...","proposal":{"statement":"...","raised_by":"1","checks":["reproduce"]}}`
+ 		}
+-		delegationGuidance := findingGuidance(r)
++		delegationGuidance := findingGuidance(r) + researchRevisionGuidance(r)
+ 		if r.plan.DelegationContract == SpecialistDelegationContract {
+ 			delegationGuidance += "When an open question needs another specialty, choose act with tool delegate_<specialist name> and arguments {question_key: the open key}. Select by the declared specialty. An assignment uses a separate pinned Agent conversation. If assignment is present, work on that question using only available_controls, then finish with your evidence-backed result and citations. Delegation summaries are attributed interpretations; examine the underlying observations before deciding. "
+ 			if r.ConversationID != 0 {
+diff --git a/internal/exportcheck/finding.go b/internal/exportcheck/finding.go
+index 00f695e..62d3afc 100644
+--- a/internal/exportcheck/finding.go
++++ b/internal/exportcheck/finding.go
+@@ -79,6 +79,7 @@ type FindingEvidence struct {
+ // Only the private owned-run view has invocation/snapshot linkage. The public
+ // assessment Artifact contains the assessment and public fixed evidence only.
+ type ModelFinding struct {
++	Revision     *FindingRevisionBasis       `json:"revision,omitempty"`
+ 	Contract     string                      `json:"contract"`
+ 	Assessment   FindingAssessment           `json:"assessment"`
+ 	Record       research.AgentFindingRecord `json:"record"`
+@@ -89,21 +90,47 @@ type ModelFinding struct {
+ }
+ 
+ type findingBrief struct {
+-	QuestionKey string `json:"question_key"`
+-	Title       string `json:"title"`
+-	Severity    string `json:"severity"`
+-	FindingID   int64  `json:"finding_id"`
++	ConclusionVersion int64  `json:"conclusion_version,omitempty"`
++	FindingRevision   int64  `json:"finding_revision,omitempty"`
++	Disposition       string `json:"disposition,omitempty"`
++	UnderReassessment bool   `json:"under_reassessment,omitempty"`
++	QuestionKey       string `json:"question_key"`
++	Title             string `json:"title"`
++	Severity          string `json:"severity,omitempty"`
++	FindingID         int64  `json:"finding_id"`
+ }
+ 
+ func (r run) findingBriefs() []findingBrief {
+ 	var out []findingBrief
+-	for _, f := range r.ModelFindings {
+-		out = append(out, findingBrief{f.Assessment.QuestionKey, f.Assessment.Title, f.Assessment.Severity, f.Record.FindingID})
++	for i, f := range r.ModelFindings {
++		brief := findingBrief{QuestionKey: f.Assessment.QuestionKey, Title: f.Assessment.Title, Severity: f.Assessment.Severity, FindingID: f.Record.FindingID}
++		if r.plan.RevisionContract == ResearchRevisionContract {
++			if hasLaterFinding(r.ModelFindings, i) {
++				continue
++			}
++			brief.ConclusionVersion, brief.FindingRevision = f.Record.ConclusionVersion, f.Record.FindingRevision
++			brief.Disposition = "assessed"
++			if f.Revision != nil {
++				brief.Disposition = f.Revision.Disposition
++				if f.Revision.Disposition == "withdrawn" {
++					brief.Severity = ""
++				}
++			}
++			if r.ledger != nil {
++				if q, ok := r.ledger.Get(f.Assessment.QuestionKey); ok {
++					brief.UnderReassessment = q.State == question.Open
++				}
++			}
++		}
++		out = append(out, brief)
+ 	}
+ 	return out
+ }
+ 
+ func (p Plan) validateFindings() error {
++	if err := p.validateResearchRevision(); err != nil {
++		return err
++	}
+ 	if p.FindingsContract == "" {
+ 		return nil
+ 	}
+diff --git a/internal/exportcheck/question_step.go b/internal/exportcheck/question_step.go
+index 97fbd61..b83f5aa 100644
+--- a/internal/exportcheck/question_step.go
++++ b/internal/exportcheck/question_step.go
+@@ -282,6 +282,12 @@ func (s *Service) applyResearchStep(ctx context.Context, r *run, proposal *Round
+ 		if step.Action == nil {
+ 			return s.transition(ctx, r, "blocked", "research_step_malformed")
+ 		}
++		if r.plan.RevisionContract == ResearchRevisionContract && (step.Action.Tool == ReopenQuestionControl || step.Action.Tool == ReviseFindingControl) {
++			if err := s.applyResearchRevision(ctx, r, step); err != nil {
++				return s.admissionError(ctx, r, err, "research_revision_admission")
++			}
++			return nil
++		}
+ 		if step.Action.Tool == RecordFindingControl {
+ 			if err := s.recordModelFinding(ctx, r, step); err != nil {
+ 				return s.admissionError(ctx, r, err, "finding_admission")
+diff --git a/internal/exportcheck/question_store.go b/internal/exportcheck/question_store.go
+index 3b33e55..92b2db5 100644
+--- a/internal/exportcheck/question_store.go
++++ b/internal/exportcheck/question_store.go
+@@ -119,10 +119,6 @@ func saveLedger(ctx context.Context, tx *sql.Tx, project, runID int64, ledger *q
+ 	if ledger == nil {
+ 		return nil
+ 	}
+-	var lastSeq int
+-	if err := tx.QueryRowContext(ctx, "SELECT coalesce(max(seq),0) FROM r1_question_events WHERE project=$1 AND run_id=$2", project, runID).Scan(&lastSeq); err != nil {
+-		return err
+-	}
+ 	events := ledger.Events()
+ 	for _, q := range ledger.All() {
+ 		raised, err := questionRefValue(q.RaisedRef, project, runID)
+@@ -148,9 +144,17 @@ func saveLedger(ctx context.Context, tx *sql.Tx, project, runID int64, ledger *q
+ 			`SELECT checks, state, reason FROM r1_questions WHERE project=$1 AND run_id=$2 AND key=$3 FOR UPDATE`,
+ 			project, runID, q.Key).Scan(&stored, &storedState, &storedReason); {
+ 		case err == nil:
++			// Read the event frontier only after acquiring the question row lock.
++			// A writer that waited behind another reopen must not treat that
++			// already-committed reopen as fresh authority for a stale snapshot.
++			var lastSeq int
++			if err := tx.QueryRowContext(ctx, "SELECT coalesce(max(seq),0) FROM r1_question_events WHERE project=$1 AND run_id=$2", project, runID).Scan(&lastSeq); err != nil {
++				return err
++			}
+ 			var updates []question.Event
+ 			for _, event := range events {
+-				if event.Seq > lastSeq && event.QuestionKey == q.Key && event.Kind == question.EventChecked {
++				if event.Seq > lastSeq && event.QuestionKey == q.Key &&
++					(event.Kind == question.EventChecked || event.Kind == question.EventReopened) {
+ 					updates = append(updates, event)
+ 				}
+ 			}
+@@ -160,7 +164,7 @@ func saveLedger(ctx context.Context, tx *sql.Tx, project, runID int64, ledger *q
+ 			// A concluded question stays concluded. Only an explicit reopen event
+ 			// may move it, so a stale snapshot cannot silently undo a conclusion.
+ 			if storedState != string(question.Open) && string(q.State) != storedState {
+-				if !hasReopen(ledger, q.Key) {
++				if !hasReopenAfter(ledger, q.Key, lastSeq) {
+ 					q.State = question.State(storedState)
+ 					q.Reason = storedReason
+ 					if frozen, freezeErr := question.DecodeChecks(stored); freezeErr == nil {
+@@ -170,6 +174,18 @@ func saveLedger(ctx context.Context, tx *sql.Tx, project, runID int64, ledger *q
+ 					}
+ 				}
+ 			}
++			// A stale concluded snapshot cannot close a question that has already
++			// been reopened. Only a conclusion event appended after the database's
++			// current event sequence may close that open row.
++			if storedState == string(question.Open) && q.State != question.Open && !hasConclusionAfter(ledger, q.Key, lastSeq) {
++				q.State = question.Open
++				q.Reason = storedReason
++				if frozen, freezeErr := question.DecodeChecks(stored); freezeErr == nil {
++					if checks, freezeErr = question.EncodeChecks(frozen); freezeErr != nil {
++						return freezeErr
++					}
++				}
++			}
+ 		case errors.Is(err, sql.ErrNoRows):
+ 			if q.RaisedRef == nil {
+ 				return platform.Reason(platform.ErrInvalid, "new_question_requires_fixed_evidence")
+@@ -251,6 +267,13 @@ func mergeChecks(stored, incoming []byte, newEvents ...question.Event) ([]byte,
+ 	if err != nil {
+ 		return nil, err
+ 	}
++	reopened := false
++	for _, event := range newEvents {
++		if event.Kind == question.EventReopened {
++			reopened = true
++			break
++		}
++	}
+ 	byKind := map[question.CheckKind]question.Check{}
+ 	for _, check := range previous {
+ 		byKind[check.Kind] = check
+@@ -258,22 +281,24 @@ func mergeChecks(stored, incoming []byte, newEvents ...question.Event) ([]byte,
+ 	for i := range next {
+ 		old, known := byKind[next[i].Kind]
+ 		delete(byKind, next[i].Kind)
+-		if !known || old.Evidence == "" {
++		if !known {
++			if (next[i].Evidence != "" || next[i].Ref != nil) && !hasCheckEvent(newEvents, next[i]) {
++				return nil, platform.Reason(platform.ErrConflict, "question_check_declared_without_event")
++			}
++			continue
++		}
++		if old.Evidence == "" {
++			if next[i].Evidence != "" && !hasCheckEvent(newEvents, next[i]) {
++				next[i] = old
++			}
+ 			continue
+ 		}
+ 		if next[i].Evidence == "" {
+-			next[i] = old
+-		} else if !reflect.DeepEqual(next[i], old) {
+-			fresh := next[i]
+-			allowed := false
+-			for _, event := range newEvents {
+-				if event.EvidenceRef != nil && fresh.Ref != nil && *event.EvidenceRef == *fresh.Ref &&
+-					event.Check == fresh.Kind && event.Outcome == fresh.Outcome && event.CausedBy == fresh.Evidence && event.Reason == fresh.Basis {
+-					allowed = true
+-					break
+-				}
++			if !reopened {
++				next[i] = old
+ 			}
+-			if !allowed {
++		} else if !reflect.DeepEqual(next[i], old) {
++			if !hasCheckEvent(newEvents, next[i]) {
+ 				return nil, platform.Reason(platform.ErrConflict, "question_check_evidence_changed")
+ 			}
+ 		}
+@@ -286,11 +311,35 @@ func mergeChecks(stored, incoming []byte, newEvents ...question.Event) ([]byte,
+ 	return question.EncodeChecks(next)
+ }
+ 
+-// hasReopen reports whether this save carries a reopen event, which is the only
+-// thing that may take a concluded question back into research.
+-func hasReopen(ledger *question.Ledger, key string) bool {
++func hasCheckEvent(events []question.Event, check question.Check) bool {
++	for _, event := range events {
++		if event.Kind == question.EventChecked && event.EvidenceRef != nil && check.Ref != nil &&
++			*event.EvidenceRef == *check.Ref && event.Check == check.Kind &&
++			event.Outcome == check.Outcome && event.CausedBy == check.Evidence && event.Reason == check.Basis {
++			return true
++		}
++	}
++	return false
++}
++
++// hasReopenAfter reports whether this save carries a newly appended reopen
++// event. An older event already persisted must not authorize a stale snapshot.
++func hasReopenAfter(ledger *question.Ledger, key string, lastSeq int) bool {
+ 	for _, event := range ledger.Events() {
+-		if event.QuestionKey == key && event.Kind == question.EventReopened {
++		if event.Seq > lastSeq && event.QuestionKey == key && event.Kind == question.EventReopened {
++			return true
++		}
++	}
++	return false
++}
++
++func hasConclusionAfter(ledger *question.Ledger, key string, lastSeq int) bool {
++	for _, event := range ledger.Events() {
++		if event.Seq <= lastSeq || event.QuestionKey != key {
++			continue
++		}
++		switch event.Kind {
++		case question.EventAnswered, question.EventRefuted, question.EventUnanswerable, question.EventUnresolved:
+ 			return true
+ 		}
+ 	}
+diff --git a/internal/exportcheck/question_store_integration_test.go b/internal/exportcheck/question_store_integration_test.go
+index 65a4e99..1ea16be 100644
+--- a/internal/exportcheck/question_store_integration_test.go
++++ b/internal/exportcheck/question_store_integration_test.go
+@@ -122,6 +122,17 @@ func TestQuestionLedgerRoundTrip(t *testing.T) {
+ 		t.Fatalf("cleanup commit: %v", err)
+ 	}
+ 
++	partial := build(t, false)
++	first := ref(1)
++	if _, err := partial.Record("q-answered", question.Check{Kind: question.CheckReproduce,
++		Evidence: "obs:1", Outcome: question.Supports, Basis: "two runs agree", Ref: &first}, observed...); err != nil {
++		t.Fatalf("record partial check: %v", err)
++	}
++	save(partial)
++	stalePartial, err := question.Restore(partial.All(), partial.Events())
++	if err != nil {
++		t.Fatalf("copy partial snapshot: %v", err)
++	}
+ 	original := build(t, true)
+ 	save(original)
+ 	back := load()
+@@ -157,4 +168,74 @@ func TestQuestionLedgerRoundTrip(t *testing.T) {
+ 			t.Fatalf("a stale snapshot blanked recorded evidence: %+v", answered.Checks)
+ 		}
+ 	}
++
++	// A newly delivered observation reopens the question, preserves all history,
++	// and clears old checks in the authoritative row. The observation is from a
++	// later snapshot/invocation but remains in the same project/run lineage.
++	open := load()
++	newObservation := ref(3)
++	newObservation.SnapshotID, newObservation.InvocationID = 2, 2
++	if err = open.ReopenWithEvidence("q-answered", "new observation challenges the prior result", newObservation, newObservation); err != nil {
++		t.Fatalf("reopen with fixed observation: %v", err)
++	}
++	reopenEvent := open.Events()[len(open.Events())-1]
++	if reopenEvent.EvidenceRef == nil || *reopenEvent.EvidenceRef != newObservation || reopenEvent.Reason == "" {
++		t.Fatalf("reopen evidence was not captured: %+v", reopenEvent)
++	}
++	staleReopened, err := question.Restore(open.All(), open.Events())
++	if err != nil {
++		t.Fatalf("copy historical reopened snapshot: %v", err)
++	}
++	save(open)
++	opened := load()
++	openedQuestion, _ := opened.Get("q-answered")
++	if openedQuestion.State != question.Open || len(opened.Events()) != len(final.Events())+1 {
++		t.Fatalf("reopen state/history did not persist: state=%s events=%d", openedQuestion.State, len(opened.Events()))
++	}
++	for _, check := range openedQuestion.Checks {
++		if check.Evidence != "" || check.Ref != nil || check.Outcome != "" || check.Basis != "" {
++			t.Fatalf("old check remained current after persisted reopen: %+v", check)
++		}
++	}
++	save(original)
++	save(stalePartial)
++	opened = load()
++	openedQuestion, _ = opened.Get("q-answered")
++	if openedQuestion.State != question.Open {
++		t.Fatalf("stale pre-reopen conclusion closed the question again: %s", openedQuestion.State)
++	}
++	for _, check := range openedQuestion.Checks {
++		if check.Evidence != "" || check.Ref != nil || check.Outcome != "" || check.Basis != "" {
++			t.Fatalf("stale pre-reopen conclusion restored an old check: %+v", check)
++		}
++	}
++
++	// The question is checked and concluded again. Re-saving the older reopened
++	// snapshot must not use its already-persisted reopen event to clear this new
++	// conclusion or its checks.
++	ref4, ref5 := ref(4), ref(5)
++	ref4.SnapshotID, ref4.InvocationID = 2, 2
++	ref5.SnapshotID, ref5.InvocationID = 2, 2
++	newBatch := []question.EvidenceRef{ref4, ref5}
++	if _, err := opened.Record("q-answered", question.Check{Kind: question.CheckReproduce, Evidence: "obs:4", Outcome: question.Supports, Basis: "reproduced after reopen", Ref: &ref4}, newBatch...); err != nil {
++		t.Fatalf("record reopened reproduce check: %v", err)
++	}
++	if _, err := opened.Record("q-answered", question.Check{Kind: question.CheckExclude, Evidence: "obs:5", Outcome: question.Supports, Basis: "excluded after reopen", Ref: &ref5}, newBatch...); err != nil {
++		t.Fatalf("record reopened exclude check: %v", err)
++	}
++	if _, err := opened.Close("q-answered", question.Answered, ""); err != nil {
++		t.Fatalf("close reopened question: %v", err)
++	}
++	save(opened)
++	save(staleReopened)
++	latest := load()
++	latestQuestion, _ := latest.Get("q-answered")
++	if latestQuestion.State != question.Answered {
++		t.Fatalf("historical reopen incorrectly undid the later conclusion: %s", latestQuestion.State)
++	}
++	for _, check := range latestQuestion.Checks {
++		if check.Evidence == "" || check.Ref == nil || check.Ref.SnapshotID != 2 || check.Ref.InvocationID != 2 {
++			t.Fatalf("stale reopen altered later check evidence: %+v", check)
++		}
++	}
+ }
+diff --git a/internal/exportcheck/record_question_check_test.go b/internal/exportcheck/record_question_check_test.go
+index 5443cbe..580cb74 100644
+--- a/internal/exportcheck/record_question_check_test.go
++++ b/internal/exportcheck/record_question_check_test.go
+@@ -2,6 +2,7 @@ package exportcheck
+ 
+ import (
+ 	"encoding/json"
++	"strings"
+ 	"testing"
+ 
+ 	"github.com/cyy081021/AEGIS/internal/question"
+@@ -175,10 +176,15 @@ func TestStaleSaveCannotBlankRecordedEvidence(t *testing.T) {
+ // New evidence still lands: the merge only protects what was already recorded.
+ func TestMergeAcceptsNewEvidence(t *testing.T) {
+ 	stored, _ := question.EncodeChecks([]question.Check{{Kind: question.CheckExclude}})
++	ref := question.EvidenceRef{Kind: "observation", ID: 12, Version: 1, Length: 1,
++		ProjectID: 1, RunID: 1, SnapshotID: 1, InvocationID: 1,
++		SHA256: strings.Repeat("a", 64), ExcerptSHA256: strings.Repeat("b", 64)}
+ 	fresh, _ := question.EncodeChecks([]question.Check{
+-		{Kind: question.CheckExclude, Evidence: "obs:12", Outcome: question.Contradicts, Basis: "public"},
++		{Kind: question.CheckExclude, Evidence: "obs:12", Outcome: question.Contradicts, Basis: "public", Ref: &ref},
+ 	})
+-	merged, err := mergeChecks(stored, fresh)
++	event := question.Event{Kind: question.EventChecked, Check: question.CheckExclude, CausedBy: "obs:12",
++		Outcome: question.Contradicts, Reason: "public", EvidenceRef: &ref}
++	merged, err := mergeChecks(stored, fresh, event)
+ 	if err != nil {
+ 		t.Fatalf("merge: %v", err)
+ 	}
+diff --git a/internal/exportcheck/report.go b/internal/exportcheck/report.go
+index f336fb2..5278f85 100644
+--- a/internal/exportcheck/report.go
++++ b/internal/exportcheck/report.go
+@@ -179,6 +179,87 @@ func writeModelFindings(b *strings.Builder, findings []ModelFinding) {
+ 	if len(findings) == 0 {
+ 		return
+ 	}
++	hasRevision := false
++	for _, finding := range findings {
++		if finding.Revision != nil && finding.Revision.Contract == FindingRevisionContract {
++			hasRevision = true
++			break
++		}
++	}
++	if !hasRevision {
++		writeLegacyModelFindings(b, findings)
++		return
++	}
++	b.WriteString("## Agent assessment and revision history\n\n")
++	b.WriteString("These are agent assessments bound to fixed evidence. They remain separate from formal independent review and acceptance. Earlier versions are retained as history; only the latest assessment is current, and a latest withdrawal is not a current finding.\n\n")
++	latest := make(map[int64]int, len(findings))
++	for i, finding := range findings {
++		id := finding.Record.FindingID
++		if previous, ok := latest[id]; !ok || findings[previous].Record.ConclusionVersion <= finding.Record.ConclusionVersion {
++			latest[id] = i
++		}
++	}
++	for i, finding := range findings {
++		a := finding.Assessment
++		record := finding.Record
++		isLatest := latest[record.FindingID] == i
++		fmt.Fprintf(b, "### Assessment %d: %s\n\n- Assessment contract: %s\n- Question key: %s\n- Finding ID: %d\n- Conclusion version: %d\n",
++			i+1, plain(a.Title), plain(finding.Contract), plain(a.QuestionKey), record.FindingID, record.ConclusionVersion)
++		if !isLatest {
++			fmt.Fprintf(b, "- Status: superseded by a later assessment for this Finding (latest conclusion version %d).\n", findings[latest[record.FindingID]].Record.ConclusionVersion)
++		} else if finding.Revision != nil && finding.Revision.Contract == FindingRevisionContract && finding.Revision.Disposition == "withdrawn" {
++			b.WriteString("- Status: withdrawn; this assessment is not a current active finding.\n")
++			fmt.Fprintf(b, "- Revision: conclusion version %d → %d; reason: %s\n",
++				finding.Revision.Previous.ConclusionVersion, record.ConclusionVersion, plain(finding.Revision.Reason))
++		} else {
++			b.WriteString("- Status: current Agent assessment; independent review and acceptance remain separate.\n")
++			if finding.Revision != nil && finding.Revision.Contract == FindingRevisionContract && finding.Revision.Disposition == "revised" {
++				fmt.Fprintf(b, "- Revision: conclusion version %d → %d; reason: %s\n",
++					finding.Revision.Previous.ConclusionVersion, record.ConclusionVersion, plain(finding.Revision.Reason))
++			}
++			fmt.Fprintf(b, "- Severity: %s\n- Severity basis: %s\n- Impact: %s\n",
++				plain(a.Severity), plain(a.SeverityBasis), plain(a.Impact))
++		}
++		if !isLatest || (finding.Revision != nil && finding.Revision.Contract == FindingRevisionContract && finding.Revision.Disposition == "withdrawn") {
++			fmt.Fprintf(b, "- Historical assessment identity: conclusion ID %d; assessment Artifact ID %d, version %d; assessment SHA-256 %s.\n\n",
++				record.ConclusionID, record.ArtifactID, record.ArtifactVersion, plain(record.AssessmentSHA256))
++			continue
++		}
++		writeModelFindingList(b, "Conditions", a.Conditions)
++		if finding.Question != nil {
++			fmt.Fprintf(b, "- Original proposition: %s\n- Recorded proposition state: %s\n- Assessment relation to proposition: %s\n\n",
++				plain(finding.Question.Statement), plain(finding.Question.State), plain(a.QuestionOutcome))
++			for _, check := range finding.Question.Checks {
++				fmt.Fprintf(b, "- Recorded check %s: %s; basis: %s\n", plain(check.Kind), plain(check.Outcome), plain(check.Basis))
++				if check.Evidence != nil {
++					e := check.Evidence
++					fmt.Fprintf(b, "  - Evidence: %s #%d v%d; byte range [%d, %d); SHA-256 %s\n", plain(e.Kind), e.ID, e.Version, e.Offset, e.Offset+e.Length, plain(e.SHA256))
++				}
++			}
++			writeModelFindingList(b, "Checks not performed", finding.Question.PendingChecks)
++		}
++		writeModelFindingList(b, "Reproduction", a.Reproduction)
++		fmt.Fprintf(b, "- Remediation: %s\n- Agent Finding ID: %d\n- Conclusion identity: ID %d, version %d\n- Assessment Artifact identity: ID %d, version %d\n- Assessment SHA-256: %s\n- Evidence-set version: %d\n- Source Invocation ID: %d\n- Fixed snapshot ID: %d\n",
++			plain(a.Remediation), record.FindingID, record.ConclusionID, record.ConclusionVersion,
++			record.ArtifactID, record.ArtifactVersion, plain(record.AssessmentSHA256), record.EvidenceSetVersion,
++			finding.InvocationID, finding.SnapshotID)
++		if len(finding.Evidence) == 0 {
++			b.WriteString("- Fixed evidence references: none recorded.\n\n")
++			continue
++		}
++		b.WriteString("- Fixed evidence references:\n")
++		for _, evidence := range finding.Evidence {
++			fmt.Fprintf(b, "  - Kind %s, ID %d, version %d; byte range [%d, %d); source SHA-256 %s; excerpt SHA-256 %s\n",
++				plain(evidence.Kind), evidence.ID, evidence.Version, evidence.Offset, evidence.Offset+evidence.Length,
++				plain(evidence.SHA256), plain(evidence.ExcerptSHA256))
++		}
++		b.WriteString("\n")
++	}
++}
++
++// Keep the established report shape for runs created before Finding revision
++// records existed. This preserves the existing report contract for those runs.
++func writeLegacyModelFindings(b *strings.Builder, findings []ModelFinding) {
+ 	b.WriteString("## Agent-assessed candidate findings\n\n")
+ 	b.WriteString("These assessments were recorded by the agent with fixed evidence. Their presence does not mean a formal independent review has confirmed them.\n\n")
+ 	for i, finding := range findings {
+diff --git a/internal/exportcheck/report_test.go b/internal/exportcheck/report_test.go
+index e3d2550..9a18551 100644
+--- a/internal/exportcheck/report_test.go
++++ b/internal/exportcheck/report_test.go
+@@ -177,6 +177,58 @@ func TestRenderReviewReportShowsSavedAgentFindingWithoutConflatingFormalReview(t
+ 	}
+ }
+ 
++func TestRenderReviewReportShowsFindingRevisionHistoryAndWithdrawal(t *testing.T) {
++	previous := research.AgentFindingRecord{FindingID: 25, ConclusionID: 250, ConclusionVersion: 1, ArtifactID: 270, ArtifactVersion: 1}
++	brief := ReviewBrief{
++		ContractVersion: 1,
++		Run:             RunSummary{ID: 77, ContractVersion: 1, State: "blocked"},
++		ModelFindings: []ModelFinding{
++			{
++				Contract:   FindingAssessmentContractV2,
++				Assessment: FindingAssessment{QuestionKey: "q-25", Title: "Old assessment", Severity: "critical", Impact: "Old claim"},
++				Record:     previous, Evidence: []FindingEvidence{{Kind: "observation", ID: 31, Version: 2, SHA256: "old-sha", Offset: 0, Length: 9}},
++			},
++			{
++				Contract:   FindingAssessmentContractV2,
++				Assessment: FindingAssessment{QuestionKey: "q-25", Title: "Narrowed assessment", Severity: "medium", SeverityBasis: "New fixed output", Impact: "Narrowed impact", Remediation: "Filter field"},
++				Record:     research.AgentFindingRecord{FindingID: 25, ConclusionID: 251, ConclusionVersion: 2, ArtifactID: 271, ArtifactVersion: 1},
++				Evidence:   []FindingEvidence{{Kind: "observation", ID: 32, Version: 1, SHA256: "new-sha", Offset: 4, Length: 12}},
++				Revision:   &FindingRevisionBasis{Contract: FindingRevisionContract, Disposition: "revised", Reason: "A new fixed observation narrowed the affected condition.", Previous: previous},
++			},
++			{
++				Contract:   FindingAssessmentContractV2,
++				Assessment: FindingAssessment{QuestionKey: "q-35", Title: "Withdrawn assessment", Severity: "critical", Impact: "Historic claim"},
++				Record:     research.AgentFindingRecord{FindingID: 35, ConclusionID: 350, ConclusionVersion: 1, ArtifactID: 370, ArtifactVersion: 1},
++			},
++			{
++				Contract:   FindingAssessmentContractV2,
++				Assessment: FindingAssessment{QuestionKey: "q-35", Title: "Withdrawn assessment", Severity: "critical", Impact: "Historic claim"},
++				Record:     research.AgentFindingRecord{FindingID: 35, ConclusionID: 351, ConclusionVersion: 2, ArtifactID: 371, ArtifactVersion: 1},
++				Revision:   &FindingRevisionBasis{Contract: FindingRevisionContract, Disposition: "withdrawn", Reason: "The earlier result used a malformed fixture.", Previous: research.AgentFindingRecord{FindingID: 35, ConclusionID: 350, ConclusionVersion: 1}},
++			},
++		},
++	}
++	got, err := RenderReviewReport(brief)
++	if err != nil {
++		t.Fatal(err)
++	}
++	for _, want := range []string{
++		"Old assessment", "superseded by a later assessment", "latest conclusion version 2",
++		"Narrowed assessment", "Status: current Agent assessment", "conclusion version 1 → 2",
++		"A new fixed observation narrowed the affected condition", "new\\-sha", "byte range [4, 16)",
++		"Withdrawn assessment", "Status: withdrawn; this assessment is not a current active finding",
++		"The earlier result used a malformed fixture", "new\\-sha",
++	} {
++		if !strings.Contains(got, want) {
++			t.Errorf("report missing %q\n%s", want, got)
++		}
++	}
++	withdrawn := strings.Split(got, "### Assessment 4:")[1]
++	if strings.Contains(withdrawn, "Severity: critical") || strings.Contains(withdrawn, "Historic claim") {
++		t.Fatalf("withdrawn assessment was presented as current: %s", withdrawn)
++	}
++}
++
+ func TestRenderReviewReportDoesNotPromoteAnsweredQuestionWithoutAssessment(t *testing.T) {
+ 	brief := ReviewBrief{ContractVersion: 1, Run: RunSummary{ID: 72, ContractVersion: 1, State: "finished"}, Draft: &ReviewDraft{
+ 		InvocationID: 82, SnapshotID: 92, Judgment: "finished",
+diff --git a/internal/exportcheck/store.go b/internal/exportcheck/store.go
+index 29d4e96..8fc8ee6 100644
+--- a/internal/exportcheck/store.go
++++ b/internal/exportcheck/store.go
+@@ -106,6 +106,7 @@ type CorpusEntry struct {
+ }
+ 
+ type Plan struct {
++	RevisionContract        string                   `json:"revision_contract,omitempty"`
+ 	QuestionSourcesContract string                   `json:"question_sources_contract,omitempty"`
+ 	FindingsContract        string                   `json:"findings_contract,omitempty"`
+ 	DelegationContract      string                   `json:"delegation_contract,omitempty"`
+diff --git a/internal/question/question.go b/internal/question/question.go
+index 7801c3d..2f88d21 100644
+--- a/internal/question/question.go
++++ b/internal/question/question.go
+@@ -326,6 +326,75 @@ func (l *Ledger) Reopen(key, observation string) (Event, error) {
+ 	return l.append(Event{Kind: EventReopened, QuestionKey: key, CausedBy: observation}), nil
+ }
+ 
++// ReopenWithEvidence reopens a concluded question only when a newly delivered
++// observation from the same project and run is explicitly supplied. A source
++// object/version/range already used by the question cannot be made new by
++// changing its invocation or snapshot identity.
++func (l *Ledger) ReopenWithEvidence(key, reason string, ref EvidenceRef, observed ...EvidenceRef) error {
++	q, ok := l.questions[key]
++	if !ok {
++		return platform.Reason(platform.ErrConflict, "question_unknown")
++	}
++	if q.State == Open {
++		return platform.Reason(platform.ErrConflict, "question_is_open")
++	}
++	reason = strings.TrimSpace(reason)
++	if reason == "" {
++		return platform.Reason(platform.ErrInvalid, "question_reopen_requires_a_reason")
++	}
++	if ref.Kind != "observation" {
++		return platform.Reason(platform.ErrInvalid, "question_reopen_requires_an_observation")
++	}
++	if q.RaisedRef == nil {
++		return platform.Reason(platform.ErrConflict, "question_reopen_evidence_unbound")
++	}
++	if err := validateBatch(ref, observed); err != nil {
++		return err
++	}
++	if !sameRun(*q.RaisedRef, ref) {
++		return platform.Reason(platform.ErrInvalid, "question_reopen_batch_mismatch")
++	}
++	if sameSourceRange(*q.RaisedRef, ref) {
++		return platform.Reason(platform.ErrConflict, "question_reopen_without_new_evidence")
++	}
++	for _, check := range q.Checks {
++		if check.Ref != nil && sameSourceRange(*check.Ref, ref) {
++			return platform.Reason(platform.ErrConflict, "question_reopen_without_new_evidence")
++		}
++	}
++	for _, event := range l.events {
++		if event.QuestionKey != key {
++			continue
++		}
++		if (event.Kind == EventChecked || event.Kind == EventReopened) && event.EvidenceRef != nil && sameSourceRange(*event.EvidenceRef, ref) {
++			return platform.Reason(platform.ErrConflict, "question_reopen_without_new_evidence")
++		}
++		// Legacy reopen events do not carry a typed EvidenceRef. Still prevent
++		// the common observation label from being reused under a new invocation.
++		if event.Kind == EventReopened && event.CausedBy == "obs:"+fmt.Sprint(ref.ID) {
++			return platform.Reason(platform.ErrConflict, "question_reopen_without_new_evidence")
++		}
++	}
++	for i := range q.Checks {
++		q.Checks[i] = Check{Kind: q.Checks[i].Kind}
++	}
++	q.State = Open
++	q.Reason = ""
++	l.append(Event{
++		Kind: EventReopened, QuestionKey: key,
++		CausedBy: "obs:" + fmt.Sprint(ref.ID), Reason: reason, EvidenceRef: cloneRef(&ref),
++	})
++	return nil
++}
++
++// sameSourceRange deliberately ignores delivery identity. A source excerpt
++// remains the same evidence when it is delivered again in another invocation.
++func sameSourceRange(a, b EvidenceRef) bool {
++	return a.Kind == b.Kind && a.ID == b.ID && a.Version == b.Version &&
++		a.Offset == b.Offset && a.Length == b.Length && a.SHA256 == b.SHA256 &&
++		a.ExcerptSHA256 == b.ExcerptSHA256
++}
++
+ // capabilityArrived reports whether an observation is a capability notice. A
+ // question suspended for a missing capability may only come back once one exists.
+ func capabilityArrived(observation string) bool {
+diff --git a/internal/question/question_test.go b/internal/question/question_test.go
+index 3f397e9..396dd1f 100644
+--- a/internal/question/question_test.go
++++ b/internal/question/question_test.go
+@@ -2,6 +2,7 @@ package question
+ 
+ import (
+ 	"errors"
++	"reflect"
+ 	"strings"
+ 	"testing"
+ 
+@@ -274,6 +275,133 @@ func TestUnanswerableReopensOnlyOnACapability(t *testing.T) {
+ 	}
+ }
+ 
++func TestReopenWithEvidenceRequiresNewObservedSameRunObservationAndResetsChecks(t *testing.T) {
++	ledger := NewLedger()
++	if _, err := ledger.Raise(base()); err != nil {
++		t.Fatal(err)
++	}
++	_, _ = record(ledger, "q1", Check{Kind: CheckReproduce, Evidence: "obs:1", Outcome: Supports, Basis: "reproduced"})
++	second := testEvidence()
++	second.ID, second.Offset, second.InvocationID, second.SnapshotID = 2, 2, 1, 1
++	if _, err := ledger.Record("q1", Check{Kind: CheckExclude, Evidence: "obs:2", Outcome: Supports, Basis: "excluded", Ref: &second}, second); err != nil {
++		t.Fatal(err)
++	}
++	if _, err := ledger.Close("q1", Answered, ""); err != nil {
++		t.Fatal(err)
++	}
++	before := ledger.Events()
++	newObservation := testEvidence()
++	newObservation.ID, newObservation.SnapshotID, newObservation.InvocationID = 3, 2, 2
++	if err := ledger.ReopenWithEvidence("q1", "new observation contradicts an assumption", newObservation, newObservation); err != nil {
++		t.Fatalf("reopen: %v", err)
++	}
++	events := ledger.Events()
++	event := events[len(events)-1]
++	got, _ := ledger.Get("q1")
++	if got.State != Open || got.Reason != "" || got.RaisedRef == nil || *got.RaisedRef != *base().RaisedRef {
++		t.Fatalf("question identity/state changed unexpectedly: %+v", got)
++	}
++	if len(got.Checks) != 2 {
++		t.Fatalf("declared checks were lost: %+v", got.Checks)
++	}
++	for _, check := range got.Checks {
++		if check.Evidence != "" || check.Ref != nil || check.Outcome != "" || check.Basis != "" {
++			t.Fatalf("old conclusion evidence remained current after reopen: %+v", check)
++		}
++	}
++	if len(ledger.Events()) != len(before)+1 || event.Kind != EventReopened || event.Reason != "new observation contradicts an assumption" ||
++		event.EvidenceRef == nil || *event.EvidenceRef != newObservation || event.CausedBy != "obs:3" {
++		t.Fatalf("reopen event did not retain its fixed evidence and reason: %+v", event)
++	}
++	for i := range before {
++		if !reflect.DeepEqual(ledger.Events()[i], before[i]) {
++			t.Fatalf("prior event %d changed", i)
++		}
++	}
++	if err := ledger.ReopenWithEvidence("q1", "duplicate same source", newObservation, newObservation); !errors.Is(err, platform.ErrConflict) {
++		t.Fatalf("same source/range must not reopen twice: %v", err)
++	}
++	ref4, ref5 := testEvidence(), testEvidence()
++	ref4.ID, ref4.SnapshotID, ref4.InvocationID = 4, 3, 3
++	ref5.ID, ref5.SnapshotID, ref5.InvocationID = 5, 3, 3
++	batch := []EvidenceRef{ref4, ref5}
++	if _, err := ledger.Record("q1", Check{Kind: CheckReproduce, Evidence: "obs:4", Outcome: Supports, Basis: "rechecked", Ref: &ref4}, batch...); err != nil {
++		t.Fatal(err)
++	}
++	if _, err := ledger.Record("q1", Check{Kind: CheckExclude, Evidence: "obs:5", Outcome: Supports, Basis: "rechecked", Ref: &ref5}, batch...); err != nil {
++		t.Fatal(err)
++	}
++	if _, err := ledger.Close("q1", Answered, ""); err != nil {
++		t.Fatal(err)
++	}
++	oldCheckWithNewDeliveryIdentity := second
++	oldCheckWithNewDeliveryIdentity.SnapshotID, oldCheckWithNewDeliveryIdentity.InvocationID = 3, 3
++	if err := ledger.ReopenWithEvidence("q1", "reuse an old check", oldCheckWithNewDeliveryIdentity, oldCheckWithNewDeliveryIdentity); !errors.Is(err, platform.ErrConflict) {
++		t.Fatalf("historically used source range was accepted under another invocation: %v", err)
++	}
++}
++
++func TestReopenWithEvidenceRejectsUnobservedOrReidentifiedEvidence(t *testing.T) {
++	makeClosed := func(t *testing.T) *Ledger {
++		t.Helper()
++		ledger := NewLedger()
++		if _, err := ledger.Raise(base()); err != nil {
++			t.Fatal(err)
++		}
++		if _, err := ledger.Close("q1", Unresolved, "time limit"); err != nil {
++			t.Fatal(err)
++		}
++		return ledger
++	}
++	newRef := testEvidence()
++	newRef.ID, newRef.SnapshotID, newRef.InvocationID = 9, 2, 2
++	wrongRun := newRef
++	wrongRun.RunID++
++	wrongProject := newRef
++	wrongProject.ProjectID++
++	notObserved := newRef
++	notObserved.ExcerptSHA256 = strings.Repeat("c", 64)
++	changedInvocationSameSource := testEvidence()
++	changedInvocationSameSource.SnapshotID, changedInvocationSameSource.InvocationID = 2, 2
++	cases := []struct {
++		name     string
++		ref      EvidenceRef
++		observed []EvidenceRef
++		reason   string
++	}{
++		{name: "missing reason", ref: newRef, observed: []EvidenceRef{newRef}},
++		{name: "not fully observed", ref: notObserved, observed: []EvidenceRef{newRef}, reason: "new"},
++		{name: "cross run", ref: wrongRun, observed: []EvidenceRef{wrongRun}, reason: "new"},
++		{name: "cross project", ref: wrongProject, observed: []EvidenceRef{wrongProject}, reason: "new"},
++		{name: "same source range under another invocation", ref: changedInvocationSameSource, observed: []EvidenceRef{changedInvocationSameSource}, reason: "new"},
++	}
++	for _, tc := range cases {
++		t.Run(tc.name, func(t *testing.T) {
++			ledger := makeClosed(t)
++			err := ledger.ReopenWithEvidence("q1", tc.reason, tc.ref, tc.observed...)
++			if err == nil {
++				t.Fatal("invalid reopen was accepted")
++			}
++		})
++	}
++	ledger := makeClosed(t)
++	nonObservation := newRef
++	nonObservation.Kind = "artifact"
++	if err := ledger.ReopenWithEvidence("q1", "new", nonObservation, nonObservation); !errors.Is(err, platform.ErrInvalid) {
++		t.Fatalf("non-observation source was accepted: %v", err)
++	}
++	if err := ledger.ReopenWithEvidence("missing", "new", newRef, newRef); !errors.Is(err, platform.ErrConflict) {
++		t.Fatalf("unknown question was accepted: %v", err)
++	}
++	open := NewLedger()
++	if _, err := open.Raise(base()); err != nil {
++		t.Fatal(err)
++	}
++	if err := open.ReopenWithEvidence("q1", "new", newRef, newRef); !errors.Is(err, platform.ErrConflict) {
++		t.Fatalf("open question was reopened again: %v", err)
++	}
++}
++
+ func TestEventsAreAppendOnly(t *testing.T) {
+ 	ledger := NewLedger()
+ 	_, _ = ledger.Raise(base())
+diff --git a/internal/research/agent_finding.go b/internal/research/agent_finding.go
+index 4f0b7e5..a260654 100644
+--- a/internal/research/agent_finding.go
++++ b/internal/research/agent_finding.go
+@@ -37,6 +37,7 @@ type AgentFindingRecord struct {
+ 	FindingID          int64  `json:"finding_id"`
+ 	ConclusionID       int64  `json:"conclusion_id"`
+ 	ConclusionVersion  int64  `json:"conclusion_version"`
++	FindingRevision    int64  `json:"finding_revision,omitempty"`
+ 	ArtifactID         int64  `json:"artifact_id"`
+ 	ArtifactVersion    int64  `json:"artifact_version"`
+ 	AssessmentSHA256   string `json:"assessment_sha256"`
+@@ -148,7 +149,7 @@ func RecordAgentFindingTx(ctx context.Context, tx *sql.Tx, project, goalID, goal
+ 	}
+ 
+ 	return AgentFindingRecord{
+-		FindingID: findingID, ConclusionID: conclusionID, ConclusionVersion: 1,
++		FindingID: findingID, ConclusionID: conclusionID, ConclusionVersion: 1, FindingRevision: 1,
+ 		ArtifactID: meta.ID, ArtifactVersion: meta.Version,
+ 		AssessmentSHA256: assessmentSHA, EvidenceSetVersion: 1,
+ 	}, nil
+@@ -290,17 +291,21 @@ func readAgentFindingReplay(ctx context.Context, tx *sql.Tx, project, goalID, go
+ 	if nodeTitle != strings.TrimSpace(title) || materialID != expectedMaterialID || out.AssessmentSHA256 != assessmentSHA || !bytes.Equal(storedJSON, assessmentJSON) {
+ 		return AgentFindingRecord{}, false, platform.ErrConflict
+ 	}
+-	var storedGoal, storedGoalVersion int64
++	var storedGoal, storedGoalVersion, currentConclusionVersion int64
+ 	var currentEvidenceSet sql.NullInt64
+-	err = tx.QueryRowContext(ctx, `SELECT id,goal_id,goal_version,evidence_set_version FROM findings WHERE project_id=$1 AND conclusion_id=$2 AND conclusion_version=$3`,
+-		project, out.ConclusionID, out.ConclusionVersion).Scan(&out.FindingID, &storedGoal, &storedGoalVersion, &currentEvidenceSet)
++	err = tx.QueryRowContext(ctx, `SELECT f.id,f.goal_id,f.goal_version,f.conclusion_version,f.evidence_set_version FROM findings f
++		WHERE f.project_id=$1 AND f.conclusion_id=$2 AND f.goal_id=$3 AND f.goal_version=$4
++		AND EXISTS(SELECT 1 FROM finding_evidence_set_items si JOIN graph_edges se ON (se.project_id,se.id)=(si.project_id,si.edge_id)
++		WHERE si.project_id=f.project_id AND si.finding_id=f.id AND si.version=1
++		AND (se.to_node_id,se.to_version)=(f.conclusion_id,1) AND se.kind='supports')`,
++		project, out.ConclusionID, goalID, goalVersion).Scan(&out.FindingID, &storedGoal, &storedGoalVersion, &currentConclusionVersion, &currentEvidenceSet)
+ 	if err == sql.ErrNoRows {
+ 		return AgentFindingRecord{}, false, platform.ErrConflict
+ 	}
+ 	if err != nil {
+ 		return AgentFindingRecord{}, false, err
+ 	}
+-	if storedGoal != goalID || storedGoalVersion != goalVersion || !currentEvidenceSet.Valid {
++	if storedGoal != goalID || storedGoalVersion != goalVersion || currentConclusionVersion < out.ConclusionVersion || !currentEvidenceSet.Valid {
+ 		return AgentFindingRecord{}, false, platform.ErrConflict
+ 	}
+ 	var setExists bool
+@@ -310,6 +315,7 @@ func readAgentFindingReplay(ctx context.Context, tx *sql.Tx, project, goalID, go
+ 	if !setExists {
+ 		return AgentFindingRecord{}, false, platform.ErrConflict
+ 	}
++	out.FindingRevision = 1
+ 	storedLinks, err := readAgentFindingLinks(ctx, tx, project, out.FindingID)
+ 	if err != nil {
+ 		return AgentFindingRecord{}, false, err
+@@ -332,7 +338,7 @@ func readAgentFindingLinks(ctx context.Context, tx *sql.Tx, project, findingID i
+ 		WHERE i.project_id=$1 AND i.finding_id=$2 AND i.version=1
+ 		AND e.graph='exploration' AND e.kind='supports'
+ 		AND (e.from_node_id,e.from_version)=(l.observation_id,l.observation_version)
+-		AND (e.to_node_id,e.to_version)=(f.conclusion_id,f.conclusion_version)
++		AND (e.to_node_id,e.to_version)=(f.conclusion_id,1)
+ 		ORDER BY l.observation_id,l.observation_version,l.id`, project, findingID)
+ 	if err != nil {
+ 		return nil, err
+diff --git a/internal/research/store.go b/internal/research/store.go
+index 593bb0b..d3b058e 100644
+--- a/internal/research/store.go
++++ b/internal/research/store.go
+@@ -353,6 +353,9 @@ func (s Store) Object(ctx context.Context, p, id int64, link bool) (json.RawMess
+ 			projection = "CASE WHEN evidence_set_version IS NULL THEN to_jsonb(t)-'evidence_set_version' ELSE to_jsonb(t) END"
+ 		}
+ 		err := tx.QueryRowContext(ctx, "SELECT "+projection+" FROM "+table+" t WHERE project_id=$1 AND id=$2", p, id).Scan(&obj)
++		if err == nil && !link {
++			return projectAgentAssessment(ctx, tx, p, id, obj)
++		}
+ 		return obj, err
+ 	})
+ }
+@@ -437,6 +440,26 @@ func (s Store) List(ctx context.Context, p, id, after int64, limit int, kind str
+ 			last = key
+ 			page.Items = append(page.Items, obj)
+ 		}
+-		return page, rows.Err()
++		if err := rows.Err(); err != nil {
++			return Page{}, err
++		}
++		if err := rows.Close(); err != nil {
++			return Page{}, err
++		}
++		if kind == "findings" {
++			for i, obj := range page.Items {
++				var key struct {
++					ID int64 `json:"id"`
++				}
++				if err := json.Unmarshal(obj, &key); err != nil {
++					return Page{}, err
++				}
++				page.Items[i], err = projectAgentAssessment(ctx, tx, p, key.ID, obj)
++				if err != nil {
++					return Page{}, err
++				}
++			}
++		}
++		return page, nil
+ 	})
+ }

@@ -1,0 +1,38 @@
+{
+  "fixture": "specialist_revision.py",
+  "source_sha256": "e085c89ca46fc9af4943ea8722767745657bc4898e1808972ca344017596dabf",
+  "status": "preflight_only_not_run",
+  "baseline_attempt": "003",
+  "baseline_input_bytes": 34395,
+  "max_input_bytes": 32768,
+  "estimated_trimmed_input_bytes": 33702,
+  "estimated_saving_bytes": 693,
+  "remaining_over_limit_bytes": 934,
+  "estimation_method": "Offline literal replacement estimate against 003 unexpected-terminal-invocation-6 effective_messages_utf8 using only the script-authored prose shortened in the current fixture. This is not a rebuilt prompt or runtime measurement.",
+  "changes": [
+    "Shortened MISSION/CLAIM and fixture thought label.",
+    "Shortened scripted question/check/finding/reopen/revision/finish prose; retained count-9 universal claim, actual count-7 contradiction, informational synthetic finding, and all citations/tool sequence."
+  ],
+  "unchanged": [
+    "actual sample inputs and tool outputs",
+    "evidence refs and observations",
+    "step/action sequence and contradiction/revision semantics",
+    "provider deployment max_input_bytes=32768",
+    "no Context/Runtime/code changes"
+  ],
+  "attempt_005": {
+    "provider_requests": 0,
+    "built": false,
+    "actual_tool_executions": 0,
+    "service_started": false,
+    "reason": "Parent instructed not to spend a run when the offline estimate remains above the hard 32768-byte limit.",
+    "created": false
+  },
+  "source_identity": {
+    "baseline_003_binary_sha256": "428be1ccdebd22bb593c7daff447cb785d6003f53448789e40b60e0b99272387",
+    "attempt_003_source_manifest": "C:\\Users\\11279\\Documents\\Codex\\2026-11-25\\referenced-chatgpt-conversation-this-is-an\\outputs\\AEGIS-Codex-Autonomous\\work\\specialist-revision-003\\source-sha256.json",
+    "attempt_004_binary_sha256": "428be1ccdebd22bb593c7daff447cb785d6003f53448789e40b60e0b99272387",
+    "provider_hard_limit_source": "internal/agentruntime/cloud.go:91"
+  },
+  "artifact_note": "Attempts 001-004 and the original 003 raw receipts are preserved without modification."
+}

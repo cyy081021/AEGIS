@@ -1,0 +1,11 @@
+{
+  "status": "SETUP_FAILED_BEFORE_RUN",
+  "reason": "The fixture removed plan.specialists before the reused create_v2_manifests helper read it.",
+  "research_run_created": false,
+  "provider_requests": 0,
+  "actual_tool_executions": 0,
+  "real_model_calls": 0,
+  "external_provider_calls": 0,
+  "service_binary_sha256": "1d306f7259923a2c87dac28baad8a264e065bd0fbe99292bd4dcfde1becdc273",
+  "evidence": ["source-sha256.json", "provider-frames.json", "decision-trace.json", "service.log"]
+}

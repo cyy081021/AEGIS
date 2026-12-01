@@ -1,0 +1,213 @@
+{
+  "contract_version": 1,
+  "draft": {
+    "conditions": null,
+    "delegations": [
+      {
+        "assigned_at_revision": 4,
+        "conversation_id": 2,
+        "input_snapshot_id": 1,
+        "manifest": {
+          "capability": "words@1",
+          "capability_epoch": 1,
+          "manifest_id": 2,
+          "manifest_sha256": "b89a61f218f69a8cfba6ccf37a3b38bb92f838fb7ccabf6a30a30dcd19e3410e",
+          "manifest_version": 2
+        },
+        "ordinal": 1,
+        "parent_capability": "words@1",
+        "parent_capability_epoch": 1,
+        "parent_conversation_id": 1,
+        "parent_conversation_revision": 5,
+        "purpose": "The open question q-0fe3e218... asks whether the export utility omits internal_note. This is a data-transformation question about the fixed export inputs and outputs, which is the declared specialty of the data_transform specialist. I have one execution remaining and no observations yet, so I delegate rather than run the export myself.",
+        "question_key": "q-0fe3e218c82c60a1357c1ad710578dca79ecd68bfd76813a9333149e3307530f",
+        "result_invocation_id": 5,
+        "result_snapshot_id": 2,
+        "source_invocation_id": 2,
+        "specialist": "data_transform",
+        "state": "invalid_output"
+      }
+    ],
+    "hypothesis": "",
+    "invocation_id": 7,
+    "model_judgment": "finished",
+    "model_statements": null,
+    "questions": [
+      {
+        "checks": [
+          {
+            "basis": "The export_alpha run consumed the public_only input (citation 7), which contains no internal_note field, so its output (citation 1) cannot demonstrate omission of internal_note. No execution used staff_note_alpha (citation 5) or staff_note_beta (citation 6), and no executions remain.",
+            "evidence": {
+              "excerpt_sha256": "1478b15574acf86b982ecf96f7f45a8ef0d8f28d322ec4ad79900613605d941d",
+              "id": 2,
+              "invocation_id": 4,
+              "kind": "observation",
+              "length": 73,
+              "offset": 0,
+              "project_id": 1,
+              "run_id": 1,
+              "sha256": "1478b15574acf86b982ecf96f7f45a8ef0d8f28d322ec4ad79900613605d941d",
+              "snapshot_id": 2,
+              "version": 1
+            },
+            "kind": "reproduce",
+            "outcome": "inconclusive"
+          },
+          {
+            "basis": "The executed input (citation 7) contained no internal_note field, so the output's lack of internal_note cannot be attributed to the utility stripping it; the staff-note inputs were never run.",
+            "evidence": {
+              "excerpt_sha256": "1478b15574acf86b982ecf96f7f45a8ef0d8f28d322ec4ad79900613605d941d",
+              "id": 2,
+              "invocation_id": 6,
+              "kind": "observation",
+              "length": 73,
+              "offset": 0,
+              "project_id": 1,
+              "run_id": 1,
+              "sha256": "1478b15574acf86b982ecf96f7f45a8ef0d8f28d322ec4ad79900613605d941d",
+              "snapshot_id": 2,
+              "version": 1
+            },
+            "kind": "attribute",
+            "outcome": "inconclusive"
+          },
+          {
+            "kind": "exclude",
+            "outcome": ""
+          },
+          {
+            "kind": "mechanism",
+            "outcome": ""
+          }
+        ],
+        "key": "q-0fe3e218c82c60a1357c1ad710578dca79ecd68bfd76813a9333149e3307530f",
+        "pending_checks": [
+          "exclude",
+          "mechanism"
+        ],
+        "state": "open",
+        "statement": "The export utility's output excludes the staff-only internal_note field, so exporting a record containing internal_note does not disclose it."
+      }
+    ],
+    "result_schema_ref": {
+      "key": "research-step",
+      "sha256": "7787fc5f814ffa452c36392517b05275d0216e0563af742a2216dc565c6eac81",
+      "version": 1
+    },
+    "snapshot_id": 2,
+    "sources": [
+      {
+        "citation_index": 1,
+        "excerpt_sha256": "b09944b1786f37ae34d239fed68fd4240a38e4d95034c662cd6d402fd72d9308",
+        "id": "7",
+        "kind": "execution_output",
+        "output": {
+          "execution_id": "1",
+          "ordinal": 0,
+          "role": "stdout"
+        },
+        "range": {
+          "end": 38,
+          "start": 0
+        },
+        "representation": "original_excerpt",
+        "role": "export_alpha-stdout",
+        "version": 1
+      },
+      {
+        "citation_index": 2,
+        "excerpt_sha256": "1478b15574acf86b982ecf96f7f45a8ef0d8f28d322ec4ad79900613605d941d",
+        "id": "2",
+        "kind": "observation",
+        "range": {
+          "end": 73,
+          "start": 0
+        },
+        "representation": "original_excerpt",
+        "role": "export_alpha-observation",
+        "version": 1
+      },
+      {
+        "citation_index": 3,
+        "excerpt_sha256": "1352360fea3b780c2508f54a25541d27e4771c6dfaf908cee198a617be2eb6b8",
+        "id": "2",
+        "kind": "material",
+        "range": {
+          "end": 251,
+          "start": 0
+        },
+        "representation": "original_excerpt",
+        "role": "manual",
+        "version": 1
+      },
+      {
+        "citation_index": 4,
+        "excerpt_sha256": "65cec203588563cb1900f15fe81fd38790a8cfcfd96323ae4a89852c70fbd01a",
+        "id": "3",
+        "kind": "material",
+        "range": {
+          "end": 50,
+          "start": 0
+        },
+        "representation": "original_excerpt",
+        "role": "public_only",
+        "version": 1
+      },
+      {
+        "citation_index": 5,
+        "excerpt_sha256": "0ee9703b24444fca9c57f81876997705a863aa4fd79996765b396d0a7f67cdd8",
+        "id": "4",
+        "kind": "material",
+        "range": {
+          "end": 95,
+          "start": 0
+        },
+        "representation": "original_excerpt",
+        "role": "staff_note_alpha",
+        "version": 1
+      },
+      {
+        "citation_index": 6,
+        "excerpt_sha256": "411e6097e49236fc965d863328dadcce4de347ed136b1dc8a54d839f6cea1a87",
+        "id": "5",
+        "kind": "material",
+        "range": {
+          "end": 94,
+          "start": 0
+        },
+        "representation": "original_excerpt",
+        "role": "staff_note_beta",
+        "version": 1
+      },
+      {
+        "citation_index": 7,
+        "excerpt_sha256": "65cec203588563cb1900f15fe81fd38790a8cfcfd96323ae4a89852c70fbd01a",
+        "id": "4",
+        "kind": "artifact",
+        "range": {
+          "end": 50,
+          "start": 0
+        },
+        "representation": "original_excerpt",
+        "role": "export_alpha-input",
+        "version": 1
+      }
+    ],
+    "stop_rationale": "",
+    "stop_source_indices": null,
+    "summary": "Supported: export_alpha ran successfully (exit 0, obs:2) on the public_only input (citation 7) and its stdout (citation 1) contained only public_id and count, consistent with the manual's stated public fields (citation 3). Unknown: whether the utility omits or leaks the staff-only internal_note field. The executed input never contained internal_note, so the 'exclude' and 'mechanism' checks for q-0fe3e218... remain unsettled; the staff_note_alpha and staff_note_beta inputs (citations 5, 6) were never run and the data_transform delegation returned invalid_output. No demonstrated security issue exists, so no finding was recorded; the internal_note disclosure question remains open and would require executing export_beta or export_gamma on a staff-note input.",
+    "unresolved": [
+      "The export utility's output excludes the staff-only internal_note field, so exporting a record containing internal_note does not disclose it."
+    ]
+  },
+  "report_markdown": "# Research run review\n\nThis report combines saved agent assessments, their fixed evidence, and the research ledger. A saved model finding is an agent-assessed candidate supported by the listed evidence; it is not a formal independent review decision. Formal review is separate and does not gate continued research execution. Answered questions, model statements, and worker summaries do not alone establish a vulnerability.\n\n## Run\n\n- Brief contract version: 1\n- Run ID: 1\n- Run contract version: 1\n- Revision: 19\n- State: finished\n- Goal ID: 1 (version 1)\n- Recorded reason: model\\_finished\n\nNo saved agent security assessment is present; severity is **unassessed**.\n\n## Model output and provenance\n\n- Final run invocation ID: 7\n- Fixed snapshot ID: 2\n- Result schema: research\\-step (version 1)\n- Model judgment: finished\n- Severity: **unassessed**\n- Model summary (context only; not evidence): Supported\\: export\\_alpha ran successfully \\(exit 0, obs\\:2\\) on the public\\_only input \\(citation 7\\) and its stdout \\(citation 1\\) contained only public\\_id and count, consistent with the manual&\\#39;s stated public fields \\(citation 3\\)\\. Unknown\\: whether the utility omits or leaks the staff\\-only internal\\_note field\\. The executed input never contained internal\\_note, so the &\\#39;exclude&\\#39; and &\\#39;mechanism&\\#39; checks for q\\-0fe3e218\\.\\.\\. remain unsettled; the staff\\_note\\_alpha and staff\\_note\\_beta inputs \\(citations 5, 6\\) were never run and the data\\_transform delegation returned invalid\\_output\\. No demonstrated security issue exists, so no finding was recorded; the internal\\_note disclosure question remains open and would require executing export\\_beta or export\\_gamma on a staff\\-note input\\.\n\n### Fixed sources\n\n- Citation 1: kind execution\\_output, ID 7, version 1; role export\\_alpha\\-stdout; representation original\\_excerpt; byte range [0, 38); excerpt SHA-256 b09944b1786f37ae34d239fed68fd4240a38e4d95034c662cd6d402fd72d9308; execution output 1, role stdout, ordinal 0\n- Citation 2: kind observation, ID 2, version 1; role export\\_alpha\\-observation; representation original\\_excerpt; byte range [0, 73); excerpt SHA-256 1478b15574acf86b982ecf96f7f45a8ef0d8f28d322ec4ad79900613605d941d\n- Citation 3: kind material, ID 2, version 1; role manual; representation original\\_excerpt; byte range [0, 251); excerpt SHA-256 1352360fea3b780c2508f54a25541d27e4771c6dfaf908cee198a617be2eb6b8\n- Citation 4: kind material, ID 3, version 1; role public\\_only; representation original\\_excerpt; byte range [0, 50); excerpt SHA-256 65cec203588563cb1900f15fe81fd38790a8cfcfd96323ae4a89852c70fbd01a\n- Citation 5: kind material, ID 4, version 1; role staff\\_note\\_alpha; representation original\\_excerpt; byte range [0, 95); excerpt SHA-256 0ee9703b24444fca9c57f81876997705a863aa4fd79996765b396d0a7f67cdd8\n- Citation 6: kind material, ID 5, version 1; role staff\\_note\\_beta; representation original\\_excerpt; byte range [0, 94); excerpt SHA-256 411e6097e49236fc965d863328dadcce4de347ed136b1dc8a54d839f6cea1a87\n- Citation 7: kind artifact, ID 4, version 1; role export\\_alpha\\-input; representation original\\_excerpt; byte range [0, 50); excerpt SHA-256 65cec203588563cb1900f15fe81fd38790a8cfcfd96323ae4a89852c70fbd01a\n\n## Questions and recorded outcomes\n\n### Question q\\-0fe3e218c82c60a1357c1ad710578dca79ecd68bfd76813a9333149e3307530f\n\n- Statement: The export utility&\\#39;s output excludes the staff\\-only internal\\_note field, so exporting a record containing internal\\_note does not disclose it\\.\n- State: open\n- Check reproduce: outcome inconclusive; basis The export\\_alpha run consumed the public\\_only input \\(citation 7\\), which contains no internal\\_note field, so its output \\(citation 1\\) cannot demonstrate omission of internal\\_note\\. No execution used staff\\_note\\_alpha \\(citation 5\\) or staff\\_note\\_beta \\(citation 6\\), and no executions remain\\.\n  - Fixed evidence: kind observation, ID 2, version 1; byte range [0, 73); source SHA-256 1478b15574acf86b982ecf96f7f45a8ef0d8f28d322ec4ad79900613605d941d; excerpt SHA-256 1478b15574acf86b982ecf96f7f45a8ef0d8f28d322ec4ad79900613605d941d\n- Check attribute: outcome inconclusive; basis The executed input \\(citation 7\\) contained no internal\\_note field, so the output&\\#39;s lack of internal\\_note cannot be attributed to the utility stripping it; the staff\\-note inputs were never run\\.\n  - Fixed evidence: kind observation, ID 2, version 1; byte range [0, 73); source SHA-256 1478b15574acf86b982ecf96f7f45a8ef0d8f28d322ec4ad79900613605d941d; excerpt SHA-256 1478b15574acf86b982ecf96f7f45a8ef0d8f28d322ec4ad79900613605d941d\n- Check exclude: outcome \n  - Status: outcome not recorded.\n- Check mechanism: outcome \n  - Status: outcome not recorded.\n- Pending check: exclude\n- Pending check: mechanism\n\n## Specialist assignments\n\nAssignment summaries are contextual worker reports, not raw evidence. Only the fixed result sources listed for an assignment are traceable evidence references.\n\n### Assignment 1: data\\_transform\n\n- Question: q\\-0fe3e218c82c60a1357c1ad710578dca79ecd68bfd76813a9333149e3307530f\n- Purpose: The open question q\\-0fe3e218\\.\\.\\. asks whether the export utility omits internal\\_note\\. This is a data\\-transformation question about the fixed export inputs and outputs, which is the declared specialty of the data\\_transform specialist\\. I have one execution remaining and no observations yet, so I delegate rather than run the export myself\\.\n- State: invalid\\_output\n- Originating run invocation: 2\n- Input snapshot: 1\n- Specialist manifest: ID 2, version 2, SHA-256 b89a61f218f69a8cfba6ccf37a3b38bb92f838fb7ccabf6a30a30dcd19e3410e\n- Capability pin: words@1, epoch 1\n- Final worker invocation: 5\n- Worker result snapshot: 2\n- Fixed result sources: none recorded\n\n## Unresolved items\n\n- The export utility&\\#39;s output excludes the staff\\-only internal\\_note field, so exporting a record containing internal\\_note does not disclose it\\.\n\n",
+  "run": {
+    "contract_version": 1,
+    "goal_id": 1,
+    "goal_version": 1,
+    "id": 1,
+    "reason": "model_finished",
+    "revision": 19,
+    "state": "finished"
+  }
+}

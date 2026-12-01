@@ -1,0 +1,12 @@
+{
+  "status": "SETUP_REJECTED_BEFORE_RUN",
+  "reason": "The fixed-source question contract requires specialist-delegation@1 in the Plan; the fixture had removed it while testing a main-Agent-only flow.",
+  "http_status": 400,
+  "api_reason": "unsupported_question_sources_contract",
+  "research_run_created": false,
+  "provider_requests": 0,
+  "actual_tool_executions": 0,
+  "real_model_calls": 0,
+  "external_provider_calls": 0,
+  "evidence": ["plan.json", "source-sha256.json", "provider-frames.json", "decision-trace.json"]
+}

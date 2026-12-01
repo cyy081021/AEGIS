@@ -98,12 +98,24 @@ current-assessment projection and must not treat `candidate` as a valid issue.
 
 ## Evidence and remaining scope
 
-The deterministic service fixture uses two actual local exports and a scripted
-overgeneralization, followed by a real contrary output. It validates action
-admission, versioned withdrawal, rollback, access and recovery. It cannot count
-as real-model autonomous revision or professional vulnerability quality.
-The existing DeepSeek first-run failures remain unchanged. Paid validation of
-specialist delegation and automatic Findings remains separately pending.
+The deterministic service fixture is intended to use two actual local exports
+and a scripted overgeneralization followed by a real contrary output. The
+current end-to-end attempts have **not passed** withdrawal: attempt 003 reached
+five deterministic requests and two actual exports, then rejected the sixth
+input at 34,395 bytes against the 32,768-byte deployment ceiling. Attempt 004
+could not start a 65,536-byte configuration because the existing Provider
+configuration rejects it. Neither attempt executed the withdrawal transaction.
+The shorter fixture's offline estimate still exceeds capacity, so attempt 005
+was not started. Do not claim audit rollback, revision HTTP recovery or the
+stored-replay helper test as executed by this fixture.
+
+Go logic/race checks, the question-ledger PostgreSQL reopen/stale-write test,
+frontend component checks and historical short regressions passed. These are
+separate from the incomplete revision service acceptance and from real-model
+judgment. The earlier DeepSeek failures remain unchanged. The separately
+recorded repair trial has now reached real delegation and one actual Worker
+execution, but no automatic Finding; that trial did not enable this revision
+extension.
 
 This slice stays within a running task, its fixed sources and authorized
 controls. It does not reopen a terminal run, mutate a prior run's question,

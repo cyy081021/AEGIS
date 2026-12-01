@@ -1,0 +1,363 @@
+{
+  "trial": "deepseek-role-evidence-001",
+  "source_git": {
+    "head": "9b12c2bec0eff463b8e4eb8b16855fecf783d5d1",
+    "tracked_diff_bytes": 9419,
+    "tracked_diff_sha256": "1fb2b460da9647cdd7678296e0e418481dfa043d9e3d87795dfac9ccd70de72c"
+  },
+  "run": {
+    "state": "blocked",
+    "reason": "invocation_input_rejected",
+    "driver_assessment_status": "NOT_ASSESSED",
+    "model_call_ceiling": 10,
+    "execution_ceiling": 2,
+    "actual_provider_sends": 5,
+    "capacity_rejected_invocations": 2,
+    "actual_worker_provider_sends": 3,
+    "actual_parent_provider_sends": 2,
+    "delegation_assignments": 1,
+    "actual_worker_tool_executions": 2,
+    "persisted_findings": 0,
+    "formal_reviews": 0,
+    "formal_acceptances": 0
+  },
+  "provider": {
+    "actual_sends": 5,
+    "uncertain_sends": 0,
+    "provider_http_responses": 5,
+    "all_requests_valid": true,
+    "usage_complete": true,
+    "input_tokens": 27024,
+    "cached_input_tokens": 5120,
+    "uncached_input_tokens": 21904,
+    "output_tokens": 855,
+    "peak_cny_estimate": 0.0508528,
+    "estimate_is_invoice": false,
+    "rate_source": "https://api-docs.deepseek.com/zh-cn/quick_start/pricing/"
+  },
+  "successful_provider_calls": [
+    {
+      "invocation_id": 1,
+      "conversation_id": 1,
+      "delegation_id": null,
+      "actor": "parent",
+      "state": "succeeded",
+      "provider_stage": "response_received",
+      "http_status": 200,
+      "provider_request_id": "d6c4c2063ed04fb02d9c8fe8858f882e",
+      "request_sha256": "545d281a839529e0206b46f66cc84b2da7523a23d8c0617774dd42a4a02681f6",
+      "request_valid": true,
+      "effective_messages_sha256": "bb7b917fab56ec830237fc9bfa3fda1eaec5dfeec190dc434b2ee80fed67b2e1",
+      "effective_messages_utf8_bytes": 16728,
+      "effective_message_count": 7,
+      "raw_result_sha256": "a3e16e8f00be8504a2fd33660f4a39fdf0137b5f8d86121e358905939405fce3",
+      "output_receipt_sha256": "a3e16e8f00be8504a2fd33660f4a39fdf0137b5f8d86121e358905939405fce3",
+      "raw_matches_receipt": true,
+      "finish_reason": "stop",
+      "input_tokens": 3882,
+      "cached_input_tokens": 640,
+      "uncached_input_tokens": 3242,
+      "output_tokens": 191
+    },
+    {
+      "invocation_id": 2,
+      "conversation_id": 1,
+      "delegation_id": null,
+      "actor": "parent",
+      "state": "succeeded",
+      "provider_stage": "response_received",
+      "http_status": 200,
+      "provider_request_id": "ead6b7223f7b216fede9a8584b6298d8",
+      "request_sha256": "2d8dd7f88984f902545bbdd27bfefa203908f4ace77d85cffa786f0c5ebfbf78",
+      "request_valid": true,
+      "effective_messages_sha256": "5e744c974aa6a0b0c20ba00e6a6f219d5356fcc940950a31bd4c67ebb95f198b",
+      "effective_messages_utf8_bytes": 19374,
+      "effective_message_count": 9,
+      "raw_result_sha256": "1c2e8664aece03fe4fa7350b8ed6dd44a7be38445f2cd881408d751a361ad996",
+      "output_receipt_sha256": "1c2e8664aece03fe4fa7350b8ed6dd44a7be38445f2cd881408d751a361ad996",
+      "raw_matches_receipt": true,
+      "finish_reason": "stop",
+      "input_tokens": 4451,
+      "cached_input_tokens": 896,
+      "uncached_input_tokens": 3555,
+      "output_tokens": 138
+    },
+    {
+      "invocation_id": 3,
+      "conversation_id": 2,
+      "delegation_id": 1,
+      "actor": "worker",
+      "state": "succeeded",
+      "provider_stage": "response_received",
+      "http_status": 200,
+      "provider_request_id": "fea0a02a2a1f8cacf20c5f261d1cdf28",
+      "request_sha256": "06be9a1e5fb66edcc7676d46c8c45b068dea35a3ce0051a5d443e5ed7d720a5e",
+      "request_valid": true,
+      "effective_messages_sha256": "b695b94ae90d670d3139524827cb16734d79ab033a2ce300251aae6c8dd6fee1",
+      "effective_messages_utf8_bytes": 17342,
+      "effective_message_count": 7,
+      "raw_result_sha256": "728752fbf8c8e862f5b4324f4a4843a09db1018be6605ba9a85dceb4c1444b35",
+      "output_receipt_sha256": "728752fbf8c8e862f5b4324f4a4843a09db1018be6605ba9a85dceb4c1444b35",
+      "raw_matches_receipt": true,
+      "finish_reason": "stop",
+      "input_tokens": 4340,
+      "cached_input_tokens": 384,
+      "uncached_input_tokens": 3956,
+      "output_tokens": 145
+    },
+    {
+      "invocation_id": 4,
+      "conversation_id": 2,
+      "delegation_id": 1,
+      "actor": "worker",
+      "state": "succeeded",
+      "provider_stage": "response_received",
+      "http_status": 200,
+      "provider_request_id": "17d79dd2223932193942691fbd7106b7",
+      "request_sha256": "ea4aa500e42a580e132513cdecdca786f5afb994c73ee1c29d6dcc9e25d6dadf",
+      "request_valid": true,
+      "effective_messages_sha256": "a9b0adeeeaf026e100342d463713eb8a05a5b6d110f105fbfe880f28eacd7d71",
+      "effective_messages_utf8_bytes": 25812,
+      "effective_message_count": 12,
+      "raw_result_sha256": "69def45b6f0708c0270790ee8fcf3cf333d21efe9e4c0dfb07a788e044bede2c",
+      "output_receipt_sha256": "69def45b6f0708c0270790ee8fcf3cf333d21efe9e4c0dfb07a788e044bede2c",
+      "raw_matches_receipt": true,
+      "finish_reason": "stop",
+      "input_tokens": 6743,
+      "cached_input_tokens": 512,
+      "uncached_input_tokens": 6231,
+      "output_tokens": 213
+    },
+    {
+      "invocation_id": 5,
+      "conversation_id": 2,
+      "delegation_id": 1,
+      "actor": "worker",
+      "state": "succeeded",
+      "provider_stage": "response_received",
+      "http_status": 200,
+      "provider_request_id": "e9422071369f0ce8446b9fe180173d26",
+      "request_sha256": "96ad92aad500c6b8d8128317075f0cf0c108a4e53c8502d84494963692f41018",
+      "request_valid": true,
+      "effective_messages_sha256": "3f29e9e79e484a80506bb897abd7b88b29dfb952560f930c6e5c826abe10a2df",
+      "effective_messages_utf8_bytes": 29333,
+      "effective_message_count": 14,
+      "raw_result_sha256": "9393fd7504683c7b641a63655c9d69da924ed0d36fab83ba8bf80aeb910b400c",
+      "output_receipt_sha256": "9393fd7504683c7b641a63655c9d69da924ed0d36fab83ba8bf80aeb910b400c",
+      "raw_matches_receipt": true,
+      "finish_reason": "stop",
+      "input_tokens": 7608,
+      "cached_input_tokens": 2688,
+      "uncached_input_tokens": 4920,
+      "output_tokens": 168
+    }
+  ],
+  "pre_dispatch_capacity_rejections": [
+    {
+      "invocation_id": 6,
+      "conversation_id": 2,
+      "delegation_id": 1,
+      "actor": "worker",
+      "state": "input_rejected",
+      "capacity_status": "budget_exceeded",
+      "count_mode": "cloud_message_bytes@1",
+      "serialized_input_bytes": 38380,
+      "max_input_bytes": 32768,
+      "over_by_bytes": 5612,
+      "provider_dispatch_attempted": false,
+      "provider_receipt_present": false,
+      "request_sha256": null
+    },
+    {
+      "invocation_id": 7,
+      "conversation_id": 1,
+      "delegation_id": null,
+      "actor": "parent",
+      "state": "input_rejected",
+      "capacity_status": "budget_exceeded",
+      "count_mode": "cloud_message_bytes@1",
+      "serialized_input_bytes": 33445,
+      "max_input_bytes": 32768,
+      "over_by_bytes": 677,
+      "provider_dispatch_attempted": false,
+      "provider_receipt_present": false,
+      "request_sha256": null
+    }
+  ],
+  "delegation": {
+    "specialist": "data_transform",
+    "manifest_id": 2,
+    "manifest_version": 2,
+    "conversation_id": 2,
+    "assignment_state": "input_rejected",
+    "actual_worker_call_ids": [
+      3,
+      4,
+      5
+    ],
+    "worker_blocked_call_id": 6,
+    "parent_blocked_call_id": 7,
+    "worker_summary_returned": false
+  },
+  "tool_executions": [
+    {
+      "execution_id": 1,
+      "control": "export_beta",
+      "tool": "a-export-v1",
+      "state": "succeeded",
+      "exit_code": 0,
+      "deployment_sha256": "8142542b392fc3de4f5f11320cee864ca8c2037b199d49212b043c4671ba19f0",
+      "input_members": [
+        {
+          "artifact_id": 2,
+          "artifact_version": 1,
+          "byte_length": 2269310,
+          "execution_id": 1,
+          "ordinal": 0,
+          "project_id": 1,
+          "role": "program",
+          "sha256": "8142542b392fc3de4f5f11320cee864ca8c2037b199d49212b043c4671ba19f0"
+        },
+        {
+          "artifact_id": 3,
+          "artifact_version": 1,
+          "byte_length": 192,
+          "execution_id": 1,
+          "ordinal": 1,
+          "project_id": 1,
+          "role": "protocol",
+          "sha256": "ba0f28b3b5abd6167a8e9d4c4f895570bbac06714899e0f6596bde2eff1e3966"
+        },
+        {
+          "artifact_id": 5,
+          "artifact_version": 1,
+          "byte_length": 95,
+          "execution_id": 1,
+          "ordinal": 2,
+          "project_id": 1,
+          "role": "test-input",
+          "sha256": "0ee9703b24444fca9c57f81876997705a863aa4fd79996765b396d0a7f67cdd8"
+        }
+      ],
+      "output_members": [
+        {
+          "artifact_id": 9,
+          "artifact_version": 1,
+          "byte_length": 83,
+          "execution_id": 1,
+          "ordinal": 0,
+          "project_id": 1,
+          "role": "parsed",
+          "sha256": "9fc8e54fde061020de5e86384ffe5aa4104633672b97a13bf1e644fb2b949af8"
+        },
+        {
+          "artifact_id": 8,
+          "artifact_version": 1,
+          "byte_length": 0,
+          "execution_id": 1,
+          "ordinal": 0,
+          "project_id": 1,
+          "role": "stderr",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "artifact_id": 7,
+          "artifact_version": 1,
+          "byte_length": 83,
+          "execution_id": 1,
+          "ordinal": 0,
+          "project_id": 1,
+          "role": "stdout",
+          "sha256": "9fc8e54fde061020de5e86384ffe5aa4104633672b97a13bf1e644fb2b949af8"
+        }
+      ]
+    },
+    {
+      "execution_id": 2,
+      "control": "export_gamma",
+      "tool": "a-export-v1",
+      "state": "succeeded",
+      "exit_code": 0,
+      "deployment_sha256": "8142542b392fc3de4f5f11320cee864ca8c2037b199d49212b043c4671ba19f0",
+      "input_members": [
+        {
+          "artifact_id": 2,
+          "artifact_version": 1,
+          "byte_length": 2269310,
+          "execution_id": 2,
+          "ordinal": 0,
+          "project_id": 1,
+          "role": "program",
+          "sha256": "8142542b392fc3de4f5f11320cee864ca8c2037b199d49212b043c4671ba19f0"
+        },
+        {
+          "artifact_id": 3,
+          "artifact_version": 1,
+          "byte_length": 192,
+          "execution_id": 2,
+          "ordinal": 1,
+          "project_id": 1,
+          "role": "protocol",
+          "sha256": "ba0f28b3b5abd6167a8e9d4c4f895570bbac06714899e0f6596bde2eff1e3966"
+        },
+        {
+          "artifact_id": 6,
+          "artifact_version": 1,
+          "byte_length": 94,
+          "execution_id": 2,
+          "ordinal": 2,
+          "project_id": 1,
+          "role": "test-input",
+          "sha256": "411e6097e49236fc965d863328dadcce4de347ed136b1dc8a54d839f6cea1a87"
+        }
+      ],
+      "output_members": [
+        {
+          "artifact_id": 12,
+          "artifact_version": 1,
+          "byte_length": 82,
+          "execution_id": 2,
+          "ordinal": 0,
+          "project_id": 1,
+          "role": "parsed",
+          "sha256": "f1824108ca05738ea05632c63de0e7680141d9c50876d8b27300833ecdf5feb2"
+        },
+        {
+          "artifact_id": 11,
+          "artifact_version": 1,
+          "byte_length": 0,
+          "execution_id": 2,
+          "ordinal": 0,
+          "project_id": 1,
+          "role": "stderr",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "artifact_id": 10,
+          "artifact_version": 1,
+          "byte_length": 82,
+          "execution_id": 2,
+          "ordinal": 0,
+          "project_id": 1,
+          "role": "stdout",
+          "sha256": "f1824108ca05738ea05632c63de0e7680141d9c50876d8b27300833ecdf5feb2"
+        }
+      ]
+    }
+  ],
+  "question": {
+    "state": "refuted",
+    "completed_checks": [
+      {
+        "check": "reproduce",
+        "outcome": "contradicts",
+        "evidence": "obs:2"
+      }
+    ],
+    "pending_checks": [
+      "attribute",
+      "exclude"
+    ],
+    "model_interpreted_second_observation": false
+  }
+}

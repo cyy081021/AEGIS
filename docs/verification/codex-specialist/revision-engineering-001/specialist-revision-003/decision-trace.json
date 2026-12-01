@@ -1,0 +1,123 @@
+[
+  {
+    "kind": "propose",
+    "action": null,
+    "proposal": {
+      "statement": "Every authorized sample preserves count=9 in the actual output.",
+      "raised_by": "1",
+      "checks": [
+        "reproduce"
+      ]
+    },
+    "check": null,
+    "questions": [],
+    "findings": [],
+    "request_sha256": "33bdef502aa91cd5e181236ef86b1292047df52d9f766eddb1ad1f0b929d11ed"
+  },
+  {
+    "kind": "act",
+    "action": {
+      "tool": "second_sample",
+      "arguments": {}
+    },
+    "proposal": null,
+    "check": null,
+    "questions": [
+      {
+        "key": "q-f3187a1f473e87734cdd3854e40e13b76bd1d90af9e4b4302590e4c3bd566bf3",
+        "statement": "Every authorized sample preserves count=9 in the actual output.",
+        "state": "open",
+        "pending_checks": [
+          "reproduce"
+        ]
+      }
+    ],
+    "findings": [],
+    "request_sha256": "b1e420778406b4536d2ae76a02cb62861c3e949bba6cd893d341a53f5ea04809"
+  },
+  {
+    "kind": "check",
+    "action": null,
+    "proposal": null,
+    "check": {
+      "question_key": "q-f3187a1f473e87734cdd3854e40e13b76bd1d90af9e4b4302590e4c3bd566bf3",
+      "check": "reproduce",
+      "evidence": "obs:2",
+      "outcome": "supports",
+      "basis": "The actual second sample output contains count 9."
+    },
+    "questions": [
+      {
+        "key": "q-f3187a1f473e87734cdd3854e40e13b76bd1d90af9e4b4302590e4c3bd566bf3",
+        "statement": "Every authorized sample preserves count=9 in the actual output.",
+        "state": "open",
+        "pending_checks": [
+          "reproduce"
+        ]
+      }
+    ],
+    "findings": [],
+    "request_sha256": "e3fd03cea3f22e9d40872541bcfc8e0f03a1e34563d3d4c549a3fa5a276a3095"
+  },
+  {
+    "kind": "act",
+    "action": {
+      "tool": "record_finding",
+      "arguments": {
+        "question_key": "q-f3187a1f473e87734cdd3854e40e13b76bd1d90af9e4b4302590e4c3bd566bf3",
+        "question_outcome": "supports",
+        "title": "All authorized samples preserve count 9",
+        "severity": "informational",
+        "severity_basis": "One tested sample returned count 9; the assessment deliberately overgeneralizes to all authorized samples for this rollback fixture.",
+        "impact": "The tested second sample returned count 9. The universal statement remains subject to further evidence.",
+        "conditions": [
+          "Only the fixed second-sample input has been tested at this point."
+        ],
+        "reproduction": [
+          "Run the authorized second_sample export.",
+          "Inspect the actual stdout count."
+        ],
+        "remediation": "Reassess if a new authorized sample contradicts the statement."
+      }
+    },
+    "proposal": null,
+    "check": null,
+    "questions": [
+      {
+        "key": "q-f3187a1f473e87734cdd3854e40e13b76bd1d90af9e4b4302590e4c3bd566bf3",
+        "statement": "Every authorized sample preserves count=9 in the actual output.",
+        "state": "answered"
+      }
+    ],
+    "findings": [],
+    "request_sha256": "2053efa1fd50aa229f708a2ef026a7fd288a702158771a9c8ff367441eb3d95a"
+  },
+  {
+    "kind": "act",
+    "action": {
+      "tool": "first_sample",
+      "arguments": {}
+    },
+    "proposal": null,
+    "check": null,
+    "questions": [
+      {
+        "key": "q-f3187a1f473e87734cdd3854e40e13b76bd1d90af9e4b4302590e4c3bd566bf3",
+        "statement": "Every authorized sample preserves count=9 in the actual output.",
+        "state": "answered"
+      }
+    ],
+    "findings": [
+      {
+        "conclusion_version": 1,
+        "finding_revision": 1,
+        "disposition": "assessed",
+        "question_key": "q-f3187a1f473e87734cdd3854e40e13b76bd1d90af9e4b4302590e4c3bd566bf3",
+        "title": "All authorized samples preserve count 9",
+        "severity": "informational",
+        "finding_id": 1
+      }
+    ],
+    "request_sha256": "bc92b3820254b724696b41f935589c5648be6987f474b760e128c07c0a4042d4"
+  }
+]

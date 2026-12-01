@@ -1,0 +1,51 @@
+Offline verification transcript (WSL)
+Temporary directory: /tmp/codex-finding-revision-ui/frontend
+Node runtime used: /home/cyc/.local/share/openharmony-security/node-v24.21.0-linux-x64/bin/node (Node 24.21.0); npm 11.19.0
+
+[Input lock identity]
+Source package-lock.json SHA-256: 9ed3b97deeaa94247a49f9736dac2e5b6a2ae7c51367b3fe93c3d9c7383c8826
+Temporary package-lock.json SHA-256: 9ed3b97deeaa94247a49f9736dac2e5b6a2ae7c51367b3fe93c3d9c7383c8826
+
+[Install]
+Command: npm ci --offline --ignore-scripts
+Result: exit 0; added 209 packages, audited 210 packages, found 0 vulnerabilities.
+Note: npm emitted its package-manager deprecation notice for eslint@9.39.5.
+
+[Final verification]
+Command: npx vitest run
+Result: exit 0; 7 test files passed, 28 tests passed.
+Relevant focused file: src/ResearchReviewCards.test.tsx (5 tests passed).
+
+Command: node --test gateway.test.mjs
+Result: exit 0; 6 tests passed.
+
+Command: npm run typecheck
+Result: exit 0; tsc --noEmit.
+
+Exact source/test hashes in both the worktree and temp copy:
+ResearchReviewReads.tsx: e93cf626ea1d109a22bbde66eaf231cdbecf51e2343a7454e75877962d2266f5
+ResearchReviewCards.test.tsx: 26e3b018b2e87a38afee7e2f67470b6b2a5b92c097d208f6b22e0d2146314b0f
+
+An initial combined `npm test -- --run src/ResearchReviewCards.test.tsx` invocation ran Vitest successfully but forwarded the Vitest path argument to the package script's Node Gateway test command, which then attempted to load `.tsx` and failed. The command was corrected by running Vitest and Gateway as separate commands; the final results above are from the corrected commands. No source change was needed for that runner invocation error.
+
+[Supplemental generic Finding status slice]
+Temporary directory: /tmp/codex-finding-revision-ui/frontend
+Source and temp SHA-256 matched:
+frontend/src/research/index.tsx: ad6feb7daae5d8575935f5012995251f4137d921f08592506eea326b88c9f8e4
+frontend/src/research/AgentAssessmentStatus.test.tsx: 07436e712d9672c95620caee0bd0685a8bae131a6787d0fc7db2dfd1e3d66ed1
+frontend/package-lock.json: 9ed3b97deeaa94247a49f9736dac2e5b6a2ae7c51367b3fe93c3d9c7383c8826
+
+Command: npm ci --offline --ignore-scripts
+Result: exit 0; added 209 packages, found 0 vulnerabilities.
+
+Command: npm run typecheck
+First attempt: failed only because the temp tree did not yet have the docs symlink; TypeScript could not resolve `../../docs/core/contracts/document-check.v1.json`.
+Corrected after linking `/tmp/codex-finding-revision-ui/docs` to the exact worktree `docs`: exit 0 (`tsc --noEmit`).
+
+Command: npx vitest run src/research/AgentAssessmentStatus.test.tsx
+Result: exit 0; 1 test file, 2 tests passed.
+
+Command: /usr/lib/go-1.26/bin/go test ./internal/exportcheck -run TestRenderReviewReport
+Result: exit 0; package reports `ok .../internal/exportcheck 0.019s`.
+
+Gateway was not rerun after the generic page-only delta. Browser was not run. No source files were copied from a tree with a different package lock.

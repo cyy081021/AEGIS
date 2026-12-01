@@ -1,0 +1,20 @@
+{
+  "status": "BLOCKED_CAPACITY_BEFORE_REVISION",
+  "research_run_id": 1,
+  "run_state": "blocked",
+  "run_reason": "invocation_input_rejected",
+  "last_invocation_state": "input_rejected",
+  "capacity_count_mode": "cloud_message_bytes@1",
+  "input_bytes": 34395,
+  "configured_max_input_bytes": 32768,
+  "successful_deterministic_provider_requests": 5,
+  "actual_tool_executions": 2,
+  "actions_completed": ["second_sample", "first_sample"],
+  "question_state": "answered",
+  "finding_created": true,
+  "finding_revision_attempted": false,
+  "real_model_calls": 0,
+  "external_provider_calls": 0,
+  "capacity_limit_changed": false,
+  "evidence": ["unexpected-terminal-run.json", "unexpected-terminal-invocation-6.json", "provider-frames.json", "decision-trace.json", "source-sha256.json", "service.log"]
+}

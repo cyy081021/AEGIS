@@ -1,0 +1,217 @@
+{
+  "action": {
+    "admission": "accepted",
+    "admitted_at_revision": 14,
+    "capability": "a-export-v1",
+    "capability_version": "",
+    "conditions": null,
+    "control": "export_gamma",
+    "delegation": 1,
+    "environment": {
+      "deployment_sha256": "8142542b392fc3de4f5f11320cee864ca8c2037b199d49212b043c4671ba19f0",
+      "runtime": "linux/amd64",
+      "timeout_ms": 10000
+    },
+    "execution_id": 2,
+    "execution_key": "@b03/1/execution/2",
+    "hypothesis": "",
+    "inputs": [
+      {
+        "id": "2",
+        "kind": "artifact",
+        "role": "program",
+        "sha256": "8142542b392fc3de4f5f11320cee864ca8c2037b199d49212b043c4671ba19f0",
+        "version": 1
+      },
+      {
+        "id": "3",
+        "kind": "artifact",
+        "role": "protocol",
+        "sha256": "ba0f28b3b5abd6167a8e9d4c4f895570bbac06714899e0f6596bde2eff1e3966",
+        "version": 1
+      },
+      {
+        "id": "6",
+        "kind": "artifact",
+        "role": "test-input",
+        "sha256": "411e6097e49236fc965d863328dadcce4de347ed136b1dc8a54d839f6cea1a87",
+        "version": 1
+      }
+    ],
+    "invocation_id": 5,
+    "observation": {
+      "artifact_id": 10,
+      "artifact_version": 1,
+      "byte_length": 82,
+      "evidence_id": 2,
+      "exit_code": 0,
+      "label": "Exporter process state: succeeded; process exit code: 0; stdout bytes: 82",
+      "observation_id": 3,
+      "output_evidence_id": 2,
+      "sha256": "f1824108ca05738ea05632c63de0e7680141d9c50876d8b27300833ecdf5feb2"
+    },
+    "operation": "",
+    "ordinal": 2,
+    "rationale": "The reproduce check already contradicts the statement: export_beta's stdout (citation 1) contains internal_note SYNTHETIC-STAFF-NOTE-ALPHA, matching the input (citation 7). The remaining pending checks are attribute and exclude. export_gamma runs the same pinned program and protocol on staff_note_beta (citation 6), a different record with a different note value. If that note also appears in output, the disclosure is attributable to the program's handling of internal_note rather than to one specific input, and it rules out the explanation that the alpha output was a one-off artifact of that record. One execution remains, so this is the best use of it.",
+    "retry_policy": "new_run_only_no_unknown_replay",
+    "source_indices": null,
+    "state": "observed",
+    "work_unit_id": 2,
+    "workflow_run_id": 2
+  },
+  "execution_receipt": {
+    "deployment_sha256": "8142542b392fc3de4f5f11320cee864ca8c2037b199d49212b043c4671ba19f0",
+    "derivations": [
+      {
+        "output_ordinal": 0,
+        "output_role": "parsed",
+        "raw_ordinal": 0,
+        "raw_role": "stdout",
+        "recipe": "a-export-v1/decode@1"
+      },
+      {
+        "input_ordinal": 0,
+        "input_role": "program",
+        "output_ordinal": 0,
+        "output_role": "stderr",
+        "recipe": "a-export-v1/capture@1"
+      },
+      {
+        "input_ordinal": 1,
+        "input_role": "protocol",
+        "output_ordinal": 0,
+        "output_role": "stderr",
+        "recipe": "a-export-v1/capture@1"
+      },
+      {
+        "input_ordinal": 2,
+        "input_role": "test-input",
+        "output_ordinal": 0,
+        "output_role": "stderr",
+        "recipe": "a-export-v1/capture@1"
+      },
+      {
+        "input_ordinal": 0,
+        "input_role": "program",
+        "output_ordinal": 0,
+        "output_role": "stdout",
+        "recipe": "a-export-v1/capture@1"
+      },
+      {
+        "input_ordinal": 1,
+        "input_role": "protocol",
+        "output_ordinal": 0,
+        "output_role": "stdout",
+        "recipe": "a-export-v1/capture@1"
+      },
+      {
+        "input_ordinal": 2,
+        "input_role": "test-input",
+        "output_ordinal": 0,
+        "output_role": "stdout",
+        "recipe": "a-export-v1/capture@1"
+      }
+    ],
+    "engineering_receipt": {
+      "adapter": "a-export-v1",
+      "adapter_version": "r1@1",
+      "attestation_kind": "engineering_capture",
+      "declaration_sha256": "d8b2c566f90e9b29fdf74859a0c633fd00852efe41c6299bd18374f44bcb259f",
+      "exit_code": 0,
+      "fixture_sha256": "8142542b392fc3de4f5f11320cee864ca8c2037b199d49212b043c4671ba19f0",
+      "recorded_by": "editor",
+      "stderr_truncated": false,
+      "stdout_truncated": false,
+      "workflow_run_id": 2
+    },
+    "environment_id": 2,
+    "evidence_id": 2,
+    "execution_id": 2,
+    "exit_code": 0,
+    "input_members": [
+      {
+        "artifact_id": 2,
+        "artifact_version": 1,
+        "byte_length": 2269310,
+        "execution_id": 2,
+        "ordinal": 0,
+        "project_id": 1,
+        "role": "program",
+        "sha256": "8142542b392fc3de4f5f11320cee864ca8c2037b199d49212b043c4671ba19f0"
+      },
+      {
+        "artifact_id": 3,
+        "artifact_version": 1,
+        "byte_length": 192,
+        "execution_id": 2,
+        "ordinal": 1,
+        "project_id": 1,
+        "role": "protocol",
+        "sha256": "ba0f28b3b5abd6167a8e9d4c4f895570bbac06714899e0f6596bde2eff1e3966"
+      },
+      {
+        "artifact_id": 6,
+        "artifact_version": 1,
+        "byte_length": 94,
+        "execution_id": 2,
+        "ordinal": 2,
+        "project_id": 1,
+        "role": "test-input",
+        "sha256": "411e6097e49236fc965d863328dadcce4de347ed136b1dc8a54d839f6cea1a87"
+      }
+    ],
+    "output_members": [
+      {
+        "artifact_id": 12,
+        "artifact_version": 1,
+        "byte_length": 82,
+        "execution_id": 2,
+        "ordinal": 0,
+        "project_id": 1,
+        "role": "parsed",
+        "sha256": "f1824108ca05738ea05632c63de0e7680141d9c50876d8b27300833ecdf5feb2"
+      },
+      {
+        "artifact_id": 11,
+        "artifact_version": 1,
+        "byte_length": 0,
+        "execution_id": 2,
+        "ordinal": 0,
+        "project_id": 1,
+        "role": "stderr",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "artifact_id": 10,
+        "artifact_version": 1,
+        "byte_length": 82,
+        "execution_id": 2,
+        "ordinal": 0,
+        "project_id": 1,
+        "role": "stdout",
+        "sha256": "f1824108ca05738ea05632c63de0e7680141d9c50876d8b27300833ecdf5feb2"
+      }
+    ],
+    "reason": "",
+    "run_id": 2,
+    "state": "succeeded",
+    "tool": "a-export-v1"
+  },
+  "output_files": [
+    {
+      "bytes": 82,
+      "name": "execution-02-parsed.bin",
+      "sha256": "f1824108ca05738ea05632c63de0e7680141d9c50876d8b27300833ecdf5feb2"
+    },
+    {
+      "bytes": 0,
+      "name": "execution-02-stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 82,
+      "name": "execution-02-stdout.txt",
+      "sha256": "f1824108ca05738ea05632c63de0e7680141d9c50876d8b27300833ecdf5feb2"
+    }
+  ]
+}

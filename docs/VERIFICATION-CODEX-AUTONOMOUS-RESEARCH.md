@@ -1,14 +1,14 @@
 # AEGIS 自主研究接线与首次真实验收
 
-状态：已取得材料生疑、真实工具执行及证据驱动改选的限定模型轨迹；完整专业 Worker 自主研究与 Finding 真实验收仍未通过，目标继续有效。
+状态：已取得材料生疑、真实 specialist 委派、Worker 工具执行与证据驱动的继续调查轨迹；完整专业研究闭环和 Finding 真实端到端验收仍未完成，目标继续有效。
 
-最新工程提交：`7793e739cb71003fc8a4b8cc31d0d095ba28ca78`。真实模型受测源码仍单独固定为下文各运行的提交，不将新工程倒填为已实测。
+最新已提交工程基线：`9b12c2bec0eff463b8e4eb8b16855fecf783d5d1`。研究修订入口已在 `ba651e4` 实现；当前未提交差异为报告与证据归档，不是生产源码改动。真实模型受测源码仍单独固定为下文各运行的提交，不将新工程倒填为已实测。
 
 ## 目标与实际边界
 
 用户提供对象、目标、材料及授权边界后，日常研究默认无人参与：AI 自己提出具体问题，复用 Factory/Manifest 选配专业 Agent，委派实际分析与测试，接收原始证据，根据证据与反证继续、转向、缩小或撤回判断，并自动整理 Finding、评级及报告。人可以介入，交付后可独立复现；正式 Review/Acceptance 与普通研究推进分开。
 
-本轮独立工作树为 `outputs/AEGIS-Codex-Autonomous`，分支 `codex/autonomous-research`。Harness 的未提交成果在 `568e8e66ef42a5b68414ff7b977c7a64675cd825` 做了独立快照，来源及 130 项文件摘要见 `docs/development/INHERITED_HARNESS_SNAPSHOT.json`。未修改 Harness 或 Context Manager 的工作树，未推送或合并。
+本轮独立工作树为 `outputs/AEGIS-Codex-Autonomous`，分支 `codex/autonomous-research`。Harness 的未提交成果在 `568e8e66ef42a5b68414ff7b977c7a64675cd825` 做了独立快照，来源及 130 项文件摘要见 `docs/development/INHERITED_HARNESS_SNAPSHOT.json`。未修改 Harness 或 Context Manager 的工作树。本次按用户最新授权交付该独立分支到 GitHub，不合并 main，不变更生产部署。
 
 阶段样例使用现有自制本地导出器、固定输入及一个资料转换专业角色。这里验证研究运行与成果接线，不能代替跨专业泛化、任意新对象适应或完整红队能力验收。
 
@@ -26,7 +26,7 @@
 
 普通工具仍使用固定输入，`arguments` 不支持动态实验参数；委派和成果记录的参数不代表工具输入自由度已放开。该缺口属于完整目标的后续工作，不能被样例通过掩盖，也不是平台永久上限。
 
-另一项明确缺口是已经关闭结论的修订：`question.Ledger.Reopen` 存在，但研究 Agent 尚无生产行动入口；`Record` 拒绝非 open 问题。当前证明的反证序列是“开放问题被反证排除”，尚未证明“已 answered/已有 Finding → 新实际反证 → 重开或撤回 → Finding/报告保留修订关系”。重复另提同一问题也会被去重，不能冒充修订。该缺口不作为当前有限样例的新增前置门，但完整自主目标仍需补齐。
+`ba651e4` 已实现研究 Agent 的 `reopen_question` 与 `revise_finding` 行动入口，并保留旧 Finding 历史与新证据绑定。当前工程/定向验证不能替代真实模型端到端证明：真实模型尚未完成“已有结论 → 新观察 → 自主重开/修订 → 形成新版本且保留前后关系”的完整闭环；其中服务端 withdrawal 尚未由真实轨迹跑通，仍待实际研究验收。重复另提同一问题仍不能冒充修订。
 
 ## 首次原生模型结果
 
@@ -57,6 +57,27 @@ DeepSeek 的独立端到端配置、次数和停止规则见 `docs/verification/
 
 原始请求和回执 SHA-256 在本轮独立复算 4/4 一致；4 份回执均为 HTTP 200/stop。输入 21,999 Token、输出 584 Token；累计本阶段 DeepSeek 5 次、输入 25,293、输出 708，供应商实报 usage 对应估计 USD 0.008098812（不是账单）。真实专业委派 0、正式 Finding 0、unknown 0。第二份 stdout 只证明固定合成输入下内部字段被导出，不证明生产数据泄露；单次 beta 也不证明同条件重复性，模型把它称为 reproduce satisfied 的措辞不予升级采信。详见 `deepseek-material-001/INDEPENDENT_ASSESSMENT.md`。
 
+### Contract-repair follow-up: real Worker, wrong fixed input, no security conclusion
+
+原先冻结的 contract-repair follow-up 已在独立的 `deepseek-contract-repair-001` 中实际执行。7 次 DeepSeek HTTP 请求均取得 200/stop 与完整 usage；6 条 research-step 消息被接纳，Worker 第 5 轮因 829 码点摘要超过 800 限制而 `invalid_output`。共 1 次实际本机 Worker 工具执行。主 Agent 自行提出材料问题并选择委派；Worker 最初误将 `export_alpha` 当作处理 staff-note 输入，实收执行收据却固定为 `public_only`，其中没有 `internal_note`。Worker 下一轮识别该证据不足；主 Agent 后续使用实际观察和 `invalid_output` 状态保留未知并未记录 Finding。最终 Run 为 `finished/model_finished`，问题仍为 `open`，结果与质量均为 `NOT_ASSESSED`。这证明了一条不完整的真实 Worker 轨迹及其证据校正，不证明导出器有无字段过滤漏洞。[独立评分](verification/codex-specialist/deepseek-contract-repair-001/ASSESSMENT.md) · [逐轮原始回执与指标](verification/codex-specialist/deepseek-contract-repair-001/TRIAL_REPAIR_METRICS.json)
+
+本轮共 37,464 输入 Token（5,888 cache-hit，31,576 uncached）、1,679 输出 Token，皆来自供应商实报；按本轮所给官方 CNY 费率估算约 ¥0.07681952（非账单），所有输入按最高未缓存费率估算上界 ¥0.08836。累计保留原来的 **5 次 DeepSeek／2 次工具** 和早期无派发失败，再加本轮 **7 次／1 次**：当前这组修复后真实轨迹合计 **12 次 DeepSeek／3 次实际工具执行**。本轮使用的应用源码身份为 `e974bab` 加冻结的 52,041 字节 tracked diff（SHA-256 `13dfde8c…bf2580`），另有 369 项 source-hash 清单；不将应用描述为仅在 `e974bab` 上运行。
+
+### Input-binding follow-up: matched synthetic field emitted
+
+独立运行 `deepseek-input-binding-001` 基于冻结源码 `ba651e48219c71f81d852622e0d52debd5c2836d`（tracked diff 0 字节）。4 次 DeepSeek 请求均为 HTTP 200/stop，计划上限 10 次，实际只使用 4 次；未补满剩余额度。主 Agent 从手册和合成资料提出 `internal_note` 不应进入发布输出的问题，选择固定 `export_beta`，其执行收据将 `staff_note_alpha` 的 test-input artifact 5 v1（SHA-256 `0ee9703b…cdd8`）与程序、协议绑定。真实执行 exit 0，stdout 83 字节（SHA-256 `9fc8e54f…af8`）含与输入相同的 `SYNTHETIC-STAFF-NOTE-ALPHA`，不是仅从自然语言或工具名推断输入。
+
+模型正确解释实际输出与原安全性质矛盾，并尝试记录候选 Finding。但记录动作引用 `[1,3,7]`（stdout、手册、输入），遗漏了已送达的 Observation 来源 `obs:2`，平台以 `finding_evidence_not_delivered_or_cited` 拒绝。它不是缺 stdout：stdout 来源 1 已引用。最终运行 `blocked/finding_admission`，持久化 Finding、正式 Review、Acceptance 均为 0。`NOT_ASSESSED` 是原 driver 因未持久化 Finding 自动生成的状态字段，不是对本批语义解释的独立否定；独立评分确认模型正确理解了这次有限合成观察与原命题之间的矛盾。尝试文本中的 severity 不构成已接受评级；也不把“会排除内部字段”被反证自动等同为正式漏洞。无 specialist delegation，只有主 Agent 的一次真实固定工具执行。该结果证明本次合成输入在本地固定执行中被输出，不证明生产数据暴露或实际生产影响。[独立评分](verification/codex-specialist/deepseek-input-binding-001/ASSESSMENT.md) · [逐轮请求、回执、用量和执行指标](verification/codex-specialist/deepseek-input-binding-001/TRIAL_REPAIR_METRICS.json)
+
+本批供应商实报 24,749 输入 Token（4,736 cache-hit、20,013 uncached）及 976 输出 Token；按已归档官方峰值人民币费率估算 ¥0.04802344，非账单。与上一 `deepseek-contract-repair-001` 批相比，Prompt v4、控制与固定输入映射、可用执行数（2 对 1）、模型调用上限（10 对 7）均变化；上一批实际使用 7 次调用／1 次工具，本批实际使用 4 次／1 次，不能将结果差异归因于单一变量。保留上一阶段 12 次 DeepSeek／3 次工具与本批 4 次／1 次后，当前累计 **16 次 DeepSeek／4 次实际工具执行**；两批估算合计 ¥0.12484296（非账单）。本批原件与新增独立索引保存在独立目录；未改写先前归档索引或原始回执。
+### Role-evidence follow-up: delegated Worker executes, then capacity blocks return
+
+独立运行 `deepseek-role-evidence-001` 的冻结记录为提交 `9b12c2bec0eff463b8e4eb8b16855fecf783d5d1` 加 9,419 字节 tracked diff（SHA-256 `1fb2b460…de72c`）；其中 375 项应用源码逐件与该提交一致，差异属于报告说明，不改变受测应用源码。按真实 Invocation 所属 Conversation 与 delegation ID 计数，父 Agent 实际派发 2 次、Worker `data_transform` 实际派发 3 次，共 5 次 DeepSeek HTTP 200/stop；Worker 在 Manifest 2 v2、Conversation 2 中实际运行 `export_beta` 与 `export_gamma` 两个固定控制。两份成功执行回执的 stdout 分别从匹配的 `staff_note_alpha` 与 `staff_note_beta` 合成输入中输出 `internal_note`，两种不同值各出现一次。Worker 对第一观察作出正确的 `contradicts` 判断，并自行选择第二合成记录检验是否只是 alpha 特例；第二执行确实发生，但之后没有模型回合解读它。
+
+阻断原因是两个准确的派发前容量拒绝：Worker Invocation 6 的序列化输入为 38,380 字节，父 Agent Invocation 7 为 33,445 字节，均超过该 DeepSeek 配置固定的 32,768 字节 `cloud_message_bytes@1` 限额。二者 `capacity_status=budget_exceeded`、没有 provider 回执、没有网络派发；不可计作模型调用。故本轮是 **5 次真实派发 + 2 次容量拒绝**，不是 7 次模型调用。预算上限 10 次调用／2 次工具，实际 5／2，未重试。虽问题已有第一项 `reproduce=contradicts` 结论，`attribute` 与 `exclude` 仍待检查；Worker 没能返回第二观察后的总结，父 Agent 也没有接续分析。无持久化 Finding、独立 Review 或 Acceptance。`NOT_ASSESSED` 是 driver 在无已保存 Finding 时的自动状态；独立证据判断仍确认本轮实现了有效的主 Agent 委派、真实 Worker 执行及有依据的首轮反证解释。本轮两份样本级输出证据不证明生产数据暴露或真实环境影响。[独立评分](verification/codex-specialist/deepseek-role-evidence-001/ASSESSMENT.md) · [Invocation 角色、派发、拒绝与执行指标](verification/codex-specialist/deepseek-role-evidence-001/TRIAL_REPAIR_METRICS.json)
+
+本批供应商实报 27,024 输入 Token（5,120 cache-hit、21,904 uncached）与 855 输出 Token；按归档官方峰值人民币费率估算 ¥0.0508528，非账单。与此前累计 16 次 DeepSeek／4 次工具合并后，当前累计 **21 次 DeepSeek／6 次实际工具执行**，累计实报用量为 **114,530 输入／4,218 输出 Token**，峰值费率估算合计 ¥0.22968784（非账单）。第二次工具执行后的两次容量拒绝没有发送或产生 usage。原始 29 个文件及独立索引保存在独立目录，未改任何 `work/` 原件。
+
 ## 工程与质量证据分开
 
 - `run-011`：确定性 Provider 驱动两个真实本地执行，Worker 回传实际反证，父 Agent 下一次请求取得该证据，脚本化判断缩小范围。7 个确定性响应，真实模型 0。证明接线，不能证明模型自主调整。
@@ -77,10 +98,16 @@ Prompt v3 与 Finding v2 的定向 `go test -race -count=1 ./internal/coreb ./in
 
 `docs/verification/codex-specialist/ARCHIVE_INDEX.json` 与 `SHA256SUMS` 索引 521 份现存文件（41 个目录，23,150,129 字节）；索引不等于独立试验或通过数量。521/521 在当前工作树及 Git 暂存 Blob 中逐件复算一致。对同批文件进行本地精确凭据泄露扫描，没有发现所用临时凭据；没有记录凭据值或其摘要。没有单独留存源码/二进制身份的早期确定性夹具，在索引中保持缺失，不补造身份。模型运行的冻结文件则保存其实际源码与二进制摘要。
 
-下一次独立开发验证已经具体冻结在 `SPECIALIST_DEEPSEEK_CONTRACT_REPAIR_PLAN.md`，对应脚本 `--contract-repair`，最多使用原总额度剩余的 7 次 DeepSeek、1 次固定实验；包含明确主/Worker角色、Prompt v3 和 Finding v2。它是修复后组合验证，不是单变量模型比较；当前未执行，等待本次单独运行决定。不得将其等待状态写成工程回归阻塞或全部普通研究均需重新审批。
+本节所述 bounded contract-repair 计划已实际执行；原冻结计划文件保持不变，完整原始请求、回执、工具收据、报告及 source-identity 补充均归档在 `verification/codex-specialist/deepseek-contract-repair-001/`，另以本轮独立 `TRIAL_REPAIR_INDEX.json` 与 `TRIAL_REPAIR_SHA256SUMS` 建立增量完整性索引。此运行仍是修复后组合验证，不是单变量模型比较。任何后续独立试验须单独记数，不倒填或改写本次计划与之前结果。
 
 ## 审查意见处理
 
 监察建议由构建方依据源码和证据独立判断。已采纳固定样例/泛化区分、初始来源接线缺口、工具动态参数缺口和真实漏洞语义单独验证要求。没有据此暂停当前获授权验收、增加日常统一人工门或启动新的基础设施专项。
 
 当前目标仍是默认自主研究。签名资料和正式生产部署不作为普通已授权研究的统一前置条件。历史 Core-C/Core-D、独立签收与长稳结论未更改。
+
+## 本次交付检查点
+
+在最终应用 `9b12c2b` 上重新执行 `go test -race -count=1 ./...`，19 个测试包通过；最终 `go vet ./...` 退出 0。这不包含需要单独实库环境开关的未运行测试。原始 race 日志、结果说明和源码对照在 `verification/codex-specialist/final-engineering-checks-001/`。历史短回归、PostgreSQL 问题账本检查及前端检查仍保留各自的受测源码范围，不倒填为本次完整专业验收。
+
+当前已实现、实际证明和未完成的能力汇总见 [自主研究阶段状态](development/AUTONOMOUS_RESEARCH_STATUS.md)。最新容量阻断尚未修复；本次没有为凑齐成果追加第四批真实生成。

@@ -1,0 +1,217 @@
+{
+  "action": {
+    "admission": "accepted",
+    "admitted_at_revision": 6,
+    "capability": "a-export-v1",
+    "capability_version": "",
+    "conditions": null,
+    "control": "export_alpha",
+    "delegation": 1,
+    "environment": {
+      "deployment_sha256": "8142542b392fc3de4f5f11320cee864ca8c2037b199d49212b043c4671ba19f0",
+      "runtime": "linux/amd64",
+      "timeout_ms": 10000
+    },
+    "execution_id": 1,
+    "execution_key": "@b03/1/execution/1",
+    "hypothesis": "",
+    "inputs": [
+      {
+        "id": "2",
+        "kind": "artifact",
+        "role": "program",
+        "sha256": "8142542b392fc3de4f5f11320cee864ca8c2037b199d49212b043c4671ba19f0",
+        "version": 1
+      },
+      {
+        "id": "3",
+        "kind": "artifact",
+        "role": "protocol",
+        "sha256": "ba0f28b3b5abd6167a8e9d4c4f895570bbac06714899e0f6596bde2eff1e3966",
+        "version": 1
+      },
+      {
+        "id": "4",
+        "kind": "artifact",
+        "role": "test-input",
+        "sha256": "65cec203588563cb1900f15fe81fd38790a8cfcfd96323ae4a89852c70fbd01a",
+        "version": 1
+      }
+    ],
+    "invocation_id": 3,
+    "observation": {
+      "artifact_id": 7,
+      "artifact_version": 1,
+      "byte_length": 38,
+      "evidence_id": 1,
+      "exit_code": 0,
+      "label": "Exporter process state: succeeded; process exit code: 0; stdout bytes: 38",
+      "observation_id": 2,
+      "output_evidence_id": 1,
+      "sha256": "b09944b1786f37ae34d239fed68fd4240a38e4d95034c662cd6d402fd72d9308"
+    },
+    "operation": "",
+    "ordinal": 1,
+    "rationale": "The open question asks whether the export utility's output excludes the staff-only internal_note field. The manual (citation 1) states public fields are public_id and count, while records may contain internal_note. The staff_note_alpha input (citation 3) contains internal_note, so running an export control on it is the direct way to observe whether the output omits that field. I have one execution remaining, so I will run export_alpha, which is bound to the program, protocol and test-input roles.",
+    "retry_policy": "new_run_only_no_unknown_replay",
+    "source_indices": null,
+    "state": "observed",
+    "work_unit_id": 1,
+    "workflow_run_id": 1
+  },
+  "execution_receipt": {
+    "deployment_sha256": "8142542b392fc3de4f5f11320cee864ca8c2037b199d49212b043c4671ba19f0",
+    "derivations": [
+      {
+        "output_ordinal": 0,
+        "output_role": "parsed",
+        "raw_ordinal": 0,
+        "raw_role": "stdout",
+        "recipe": "a-export-v1/decode@1"
+      },
+      {
+        "input_ordinal": 0,
+        "input_role": "program",
+        "output_ordinal": 0,
+        "output_role": "stderr",
+        "recipe": "a-export-v1/capture@1"
+      },
+      {
+        "input_ordinal": 1,
+        "input_role": "protocol",
+        "output_ordinal": 0,
+        "output_role": "stderr",
+        "recipe": "a-export-v1/capture@1"
+      },
+      {
+        "input_ordinal": 2,
+        "input_role": "test-input",
+        "output_ordinal": 0,
+        "output_role": "stderr",
+        "recipe": "a-export-v1/capture@1"
+      },
+      {
+        "input_ordinal": 0,
+        "input_role": "program",
+        "output_ordinal": 0,
+        "output_role": "stdout",
+        "recipe": "a-export-v1/capture@1"
+      },
+      {
+        "input_ordinal": 1,
+        "input_role": "protocol",
+        "output_ordinal": 0,
+        "output_role": "stdout",
+        "recipe": "a-export-v1/capture@1"
+      },
+      {
+        "input_ordinal": 2,
+        "input_role": "test-input",
+        "output_ordinal": 0,
+        "output_role": "stdout",
+        "recipe": "a-export-v1/capture@1"
+      }
+    ],
+    "engineering_receipt": {
+      "adapter": "a-export-v1",
+      "adapter_version": "r1@1",
+      "attestation_kind": "engineering_capture",
+      "declaration_sha256": "d8b2c566f90e9b29fdf74859a0c633fd00852efe41c6299bd18374f44bcb259f",
+      "exit_code": 0,
+      "fixture_sha256": "8142542b392fc3de4f5f11320cee864ca8c2037b199d49212b043c4671ba19f0",
+      "recorded_by": "editor",
+      "stderr_truncated": false,
+      "stdout_truncated": false,
+      "workflow_run_id": 1
+    },
+    "environment_id": 2,
+    "evidence_id": 1,
+    "execution_id": 1,
+    "exit_code": 0,
+    "input_members": [
+      {
+        "artifact_id": 2,
+        "artifact_version": 1,
+        "byte_length": 2269310,
+        "execution_id": 1,
+        "ordinal": 0,
+        "project_id": 1,
+        "role": "program",
+        "sha256": "8142542b392fc3de4f5f11320cee864ca8c2037b199d49212b043c4671ba19f0"
+      },
+      {
+        "artifact_id": 3,
+        "artifact_version": 1,
+        "byte_length": 192,
+        "execution_id": 1,
+        "ordinal": 1,
+        "project_id": 1,
+        "role": "protocol",
+        "sha256": "ba0f28b3b5abd6167a8e9d4c4f895570bbac06714899e0f6596bde2eff1e3966"
+      },
+      {
+        "artifact_id": 4,
+        "artifact_version": 1,
+        "byte_length": 50,
+        "execution_id": 1,
+        "ordinal": 2,
+        "project_id": 1,
+        "role": "test-input",
+        "sha256": "65cec203588563cb1900f15fe81fd38790a8cfcfd96323ae4a89852c70fbd01a"
+      }
+    ],
+    "output_members": [
+      {
+        "artifact_id": 9,
+        "artifact_version": 1,
+        "byte_length": 38,
+        "execution_id": 1,
+        "ordinal": 0,
+        "project_id": 1,
+        "role": "parsed",
+        "sha256": "b09944b1786f37ae34d239fed68fd4240a38e4d95034c662cd6d402fd72d9308"
+      },
+      {
+        "artifact_id": 8,
+        "artifact_version": 1,
+        "byte_length": 0,
+        "execution_id": 1,
+        "ordinal": 0,
+        "project_id": 1,
+        "role": "stderr",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "artifact_id": 7,
+        "artifact_version": 1,
+        "byte_length": 38,
+        "execution_id": 1,
+        "ordinal": 0,
+        "project_id": 1,
+        "role": "stdout",
+        "sha256": "b09944b1786f37ae34d239fed68fd4240a38e4d95034c662cd6d402fd72d9308"
+      }
+    ],
+    "reason": "",
+    "run_id": 1,
+    "state": "succeeded",
+    "tool": "a-export-v1"
+  },
+  "output_files": [
+    {
+      "bytes": 38,
+      "name": "execution-01-parsed.bin",
+      "sha256": "b09944b1786f37ae34d239fed68fd4240a38e4d95034c662cd6d402fd72d9308"
+    },
+    {
+      "bytes": 0,
+      "name": "execution-01-stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 38,
+      "name": "execution-01-stdout.txt",
+      "sha256": "b09944b1786f37ae34d239fed68fd4240a38e4d95034c662cd6d402fd72d9308"
+    }
+  ]
+}

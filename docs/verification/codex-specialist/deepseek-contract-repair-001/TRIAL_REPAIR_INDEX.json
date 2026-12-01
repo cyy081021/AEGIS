@@ -1,0 +1,219 @@
+{
+  "contract": "aegis-independent-trial-index@1",
+  "trial_id": "deepseek-contract-repair-001",
+  "created_on": "2026-12-01",
+  "origin": "work/deepseek-contract-repair-001",
+  "source_identity_origin": "work/deepseek-contract-repair-source-001",
+  "archive_contents": "Original captured files copied byte-for-byte; assessment and metrics are new derivative documents; no legacy archive index was modified.",
+  "run": {
+    "run_id": 1,
+    "model_calls": 7,
+    "provider_http_sends": 7,
+    "tool_executions": 1,
+    "run_state": "finished",
+    "quality": "NOT_ASSESSED"
+  },
+  "source_identity": {
+    "head": "e974bab1da578d66b80f5f11811af3a261b137c5",
+    "tracked_diff_sha256": "13dfde8cac7332827b6904811de4e71ca410f280d7a5487616ea331550bf2580",
+    "tracked_diff_bytes": 52041,
+    "source_hash_inventory_sha256": "d7cf74e5b12a5f30ba75e8397066849fb72eefd4b913802981ca45313eef5646",
+    "source_hash_inventory_entries": 369
+  },
+  "metrics_file": "TRIAL_REPAIR_METRICS.json",
+  "assessment_file": "ASSESSMENT.md",
+  "checksums_file": "TRIAL_REPAIR_SHA256SUMS",
+  "file_count": 31,
+  "source_copy_verification": {
+    "raw_files_identical": 25,
+    "source_identity_files_identical": 4
+  },
+  "files": [
+    {
+      "path": "ASSESSMENT.md",
+      "origin": "work/deepseek-contract-repair-001/ASSESSMENT.md",
+      "bytes": 6098,
+      "sha256": "49e1fd1e69b156a106cd5a40a0c5ec0b9fd486b5b81d6dd5acc7fa942a0d9a85"
+    },
+    {
+      "path": "case-materials.json",
+      "origin": "work/deepseek-contract-repair-001/case-materials.json",
+      "bytes": 16048,
+      "sha256": "97b127d41f87799374de4e9b959dd62109a0ded506b077377d9e9932e2630692"
+    },
+    {
+      "path": "execution-01-parsed.bin",
+      "origin": "work/deepseek-contract-repair-001/execution-01-parsed.bin",
+      "bytes": 38,
+      "sha256": "b09944b1786f37ae34d239fed68fd4240a38e4d95034c662cd6d402fd72d9308"
+    },
+    {
+      "path": "execution-01-stderr.txt",
+      "origin": "work/deepseek-contract-repair-001/execution-01-stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "execution-01-stdout.txt",
+      "origin": "work/deepseek-contract-repair-001/execution-01-stdout.txt",
+      "bytes": 38,
+      "sha256": "b09944b1786f37ae34d239fed68fd4240a38e4d95034c662cd6d402fd72d9308"
+    },
+    {
+      "path": "execution-01.json",
+      "origin": "work/deepseek-contract-repair-001/execution-01.json",
+      "bytes": 6600,
+      "sha256": "93a5ad6f4aaa810c1dcce4d74813881cb63cccf67cbed567dab5c6781be11c2b"
+    },
+    {
+      "path": "export-protocol.json",
+      "origin": "work/deepseek-contract-repair-001/export-protocol.json",
+      "bytes": 192,
+      "sha256": "ba0f28b3b5abd6167a8e9d4c4f895570bbac06714899e0f6596bde2eff1e3966"
+    },
+    {
+      "path": "frozen-plan.json",
+      "origin": "work/deepseek-contract-repair-001/frozen-plan.json",
+      "bytes": 23626,
+      "sha256": "04766294e3a944fe0458b509ffb60edab667251ab14af542c39b911cfa4d425f"
+    },
+    {
+      "path": "latest-run.json",
+      "origin": "work/deepseek-contract-repair-001/latest-run.json",
+      "bytes": 17169,
+      "sha256": "239ccbc2df4b88eccf4eb6be7b802f1e475a4819086070686338bcd8395df695"
+    },
+    {
+      "path": "model-findings.json",
+      "origin": "work/deepseek-contract-repair-001/model-findings.json",
+      "bytes": 3,
+      "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    {
+      "path": "product-review-report.md",
+      "origin": "work/deepseek-contract-repair-001/product-review-report.md",
+      "bytes": 5941,
+      "sha256": "91564d2402f17ea9eb90571ac12dc9175c19c4b4998e2e6e50640a6251bb06b0"
+    },
+    {
+      "path": "provider-ledger-sql.json",
+      "origin": "work/deepseek-contract-repair-001/provider-ledger-sql.json",
+      "bytes": 351268,
+      "sha256": "0ddd3307c954f321c52c435327dfbebacc815fc919a0c0e1881b8504fcd20c5f"
+    },
+    {
+      "path": "provider-usage-and-dispatches.json",
+      "origin": "work/deepseek-contract-repair-001/provider-usage-and-dispatches.json",
+      "bytes": 187238,
+      "sha256": "8e2f98b67ec591dea602a63dbc435782daf0ed183e6b12dea048c6e76cd1a691"
+    },
+    {
+      "path": "report.md",
+      "origin": "work/deepseek-contract-repair-001/report.md",
+      "bytes": 591,
+      "sha256": "69dea93b8ded47022bd3e959c815810c977edff0ff8ad838e22024c2a26ee2f1"
+    },
+    {
+      "path": "result.json",
+      "origin": "work/deepseek-contract-repair-001/result.json",
+      "bytes": 657221,
+      "sha256": "ba729939a2a73c9255aa1874ea5d6ff70e3d238e4d698d09d0035cbd78ff941d"
+    },
+    {
+      "path": "review-brief.json",
+      "origin": "work/deepseek-contract-repair-001/review-brief.json",
+      "bytes": 13910,
+      "sha256": "a1a9ae5734f5d48ca68ca1aa57b9cf5f89aeb8c54fd0df5fa5fcf064cd6ff994"
+    },
+    {
+      "path": "run.json",
+      "origin": "work/deepseek-contract-repair-001/run.json",
+      "bytes": 17169,
+      "sha256": "239ccbc2df4b88eccf4eb6be7b802f1e475a4819086070686338bcd8395df695"
+    },
+    {
+      "path": "service.log",
+      "origin": "work/deepseek-contract-repair-001/service.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "tool-program.bin",
+      "origin": "work/deepseek-contract-repair-001/tool-program.bin",
+      "bytes": 2269310,
+      "sha256": "8142542b392fc3de4f5f11320cee864ca8c2037b199d49212b043c4671ba19f0"
+    },
+    {
+      "path": "TRIAL_REPAIR_METRICS.json",
+      "origin": "work/deepseek-contract-repair-001/TRIAL_REPAIR_METRICS.json",
+      "bytes": 13205,
+      "sha256": "da52b5713f9bdce296c9fdd5819fc11a53a7fa62a2b1529c7d6e81fcc58c66d7"
+    },
+    {
+      "path": "rounds/round-01.json",
+      "origin": "work/deepseek-contract-repair-001/rounds/round-01.json",
+      "bytes": 61818,
+      "sha256": "7037864bb64139a026cbefeddad6c300777fc0601bce40a508a030d4a14255a2"
+    },
+    {
+      "path": "rounds/round-02.json",
+      "origin": "work/deepseek-contract-repair-001/rounds/round-02.json",
+      "bytes": 69762,
+      "sha256": "fef290069b89970a538b53364e9c0250cd14a63865052349e34a645f7ca673ae"
+    },
+    {
+      "path": "rounds/round-03.json",
+      "origin": "work/deepseek-contract-repair-001/rounds/round-03.json",
+      "bytes": 57677,
+      "sha256": "127c9cee4a2ee55a81ec79a44c84199e8f8925f1f0405e5b79243e980c6c9b9b"
+    },
+    {
+      "path": "rounds/round-04.json",
+      "origin": "work/deepseek-contract-repair-001/rounds/round-04.json",
+      "bytes": 92407,
+      "sha256": "0759a2e8dbf95f162972d133f459780cd0566fa65e2e98132c54dbddd6f8c46c"
+    },
+    {
+      "path": "rounds/round-05.json",
+      "origin": "work/deepseek-contract-repair-001/rounds/round-05.json",
+      "bytes": 102592,
+      "sha256": "3a3baf3a3d48c02aa06e5c1c4afff0bffed65ad34831dd06db6a333d0aed4c8a"
+    },
+    {
+      "path": "rounds/round-06.json",
+      "origin": "work/deepseek-contract-repair-001/rounds/round-06.json",
+      "bytes": 105079,
+      "sha256": "a5393e4191afbbce12cf6c897fedd4d61057bdc4b86e7e056229e3b6bb8823a6"
+    },
+    {
+      "path": "rounds/round-07.json",
+      "origin": "work/deepseek-contract-repair-001/rounds/round-07.json",
+      "bytes": 117937,
+      "sha256": "9470af6f653db023ec27adb6120f97771760f3fffd6ebf77bb581b97a993205e"
+    },
+    {
+      "path": "source-identity/git-status.txt",
+      "origin": "work/deepseek-contract-repair-source-001/git-status.txt",
+      "bytes": 1173,
+      "sha256": "1e50226320b1efa9b7634966b83dbb86c53c9dd804b6b96bf22b0a60aca86184"
+    },
+    {
+      "path": "source-identity/head.txt",
+      "origin": "work/deepseek-contract-repair-source-001/head.txt",
+      "bytes": 42,
+      "sha256": "af9700f8fffe16882aa7e7509edd3822e51e18327815eea75bffcbcf1b4ab1ec"
+    },
+    {
+      "path": "source-identity/source-sha256.txt",
+      "origin": "work/deepseek-contract-repair-source-001/source-sha256.txt",
+      "bytes": 38728,
+      "sha256": "d7cf74e5b12a5f30ba75e8397066849fb72eefd4b913802981ca45313eef5646"
+    },
+    {
+      "path": "source-identity/tracked.patch",
+      "origin": "work/deepseek-contract-repair-source-001/tracked.patch",
+      "bytes": 52041,
+      "sha256": "13dfde8cac7332827b6904811de4e71ca410f280d7a5487616ea331550bf2580"
+    }
+  ]
+}

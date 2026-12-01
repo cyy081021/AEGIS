@@ -1,0 +1,69 @@
+{
+  "scope": "Deterministic offline specialist revision fixture attempts 001-004; no real model or external calls.",
+  "attempts": [
+    {
+      "attempt": "001",
+      "status": "SETUP_FAILED_BEFORE_RUN",
+      "service_binary_sha256": "1d306f7259923a2c87dac28baad8a264e065bd0fbe99292bd4dcfde1becdc273",
+      "research_run_created": false,
+      "research_run_id": null,
+      "provider_requests": 0,
+      "actual_tool_executions": 0,
+      "http_status": null,
+      "api_reason": null,
+      "input_bytes": null,
+      "configured_max_input_bytes": null,
+      "reason": "The fixture removed plan.specialists before the reused create_v2_manifests helper read it.",
+      "startup_error": null,
+      "evidence_directory": "C:\\Users\\11279\\Documents\\Codex\\2026-11-25\\referenced-chatgpt-conversation-this-is-an\\outputs\\AEGIS-Codex-Autonomous\\work\\specialist-revision-001"
+    },
+    {
+      "attempt": "002",
+      "status": "SETUP_REJECTED_BEFORE_RUN",
+      "service_binary_sha256": "428be1ccdebd22bb593c7daff447cb785d6003f53448789e40b60e0b99272387",
+      "research_run_created": false,
+      "research_run_id": null,
+      "provider_requests": 0,
+      "actual_tool_executions": 0,
+      "http_status": 400,
+      "api_reason": "unsupported_question_sources_contract",
+      "input_bytes": null,
+      "configured_max_input_bytes": null,
+      "reason": "The fixed-source question contract requires specialist-delegation@1 in the Plan; the fixture had removed it while testing a main-Agent-only flow.",
+      "startup_error": null,
+      "evidence_directory": "C:\\Users\\11279\\Documents\\Codex\\2026-11-25\\referenced-chatgpt-conversation-this-is-an\\outputs\\AEGIS-Codex-Autonomous\\work\\specialist-revision-002"
+    },
+    {
+      "attempt": "003",
+      "status": "BLOCKED_CAPACITY_BEFORE_REVISION",
+      "service_binary_sha256": "428be1ccdebd22bb593c7daff447cb785d6003f53448789e40b60e0b99272387",
+      "research_run_created": null,
+      "research_run_id": 1,
+      "provider_requests": 5,
+      "actual_tool_executions": 2,
+      "http_status": null,
+      "api_reason": null,
+      "input_bytes": 34395,
+      "configured_max_input_bytes": 32768,
+      "reason": null,
+      "startup_error": null,
+      "evidence_directory": "C:\\Users\\11279\\Documents\\Codex\\2026-11-25\\referenced-chatgpt-conversation-this-is-an\\outputs\\AEGIS-Codex-Autonomous\\work\\specialist-revision-003"
+    },
+    {
+      "attempt": "004",
+      "status": "PROVIDER_DEPLOYMENT_REJECTED_BEFORE_SERVICE_START",
+      "service_binary_sha256": "428be1ccdebd22bb593c7daff447cb785d6003f53448789e40b60e0b99272387",
+      "research_run_created": false,
+      "research_run_id": null,
+      "provider_requests": 0,
+      "actual_tool_executions": 0,
+      "http_status": null,
+      "api_reason": null,
+      "input_bytes": null,
+      "configured_max_input_bytes": null,
+      "reason": null,
+      "startup_error": "invalid or duplicate cloud provider deployment",
+      "evidence_directory": "C:\\Users\\11279\\Documents\\Codex\\2026-11-25\\referenced-chatgpt-conversation-this-is-an\\outputs\\AEGIS-Codex-Autonomous\\work\\specialist-revision-004"
+    }
+  ]
+}
