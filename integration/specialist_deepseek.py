@@ -123,14 +123,24 @@ class BoundedLoggedService(Service):
 
 def git_source_stamp():
     errors = []
-    for executable in ("git", "git.exe"):
+    configured = os.environ.get("AEGIS_TEST_GIT")
+    for executable in ((configured,) if configured else ("git", "git.exe")):
+        git_env = dict(os.environ)
+        if executable.lower().endswith(".exe"):
+            # Windows Git reads this Windows worktree's own .git pointer. WSL
+            # GIT_DIR/GIT_WORK_TREE values are Linux paths and cannot be reused.
+            git_env.pop("GIT_DIR", None)
+            git_env.pop("GIT_WORK_TREE", None)
         try:
             head = subprocess.run([executable, "rev-parse", "HEAD"], cwd=ROOT,
+                                  env=git_env, timeout=90,
                                   check=True, capture_output=True, text=True).stdout.strip()
             diff = subprocess.run([executable, "diff", "--binary", "HEAD"], cwd=ROOT,
+                                  env=git_env, timeout=90,
                                   check=True, capture_output=True).stdout
-            return {"head": head, "tracked_diff_sha256": sha(diff), "tracked_diff_bytes": len(diff)}
-        except (OSError, subprocess.CalledProcessError) as error:
+            return {"head": head, "tracked_diff_sha256": sha(diff), "tracked_diff_bytes": len(diff),
+                    "git_implementation": Path(executable).name}
+        except (OSError, subprocess.CalledProcessError, subprocess.TimeoutExpired) as error:
             errors.append(type(error).__name__)
     raise RuntimeError("Could not freeze Git HEAD and tracked diff: " + ",".join(errors))
 
