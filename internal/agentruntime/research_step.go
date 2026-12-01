@@ -1,0 +1,214 @@
+package agentruntime
+
+import (
+	"bytes"
+	_ "embed"
+	"encoding/json"
+	"strings"
+	"unicode/utf8"
+)
+
+//go:embed research_step_v1.schema.json
+var researchStepSchema []byte
+
+// ResearchStep is the contract for a run that both asks and acts. The previous
+// split (propose in one profile, act in another) forced the platform to decide
+// what each round was for; here the model decides, which is the whole point.
+//
+// The contract fixes only the shapes. Whether a proposal cites a real
+// observation, and whether a check settles a question, stays with the ledger.
+const ResearchStep = "research-step"
+
+// ResearchStepKinds are the four things a round can do.
+const (
+	StepPropose = "propose"
+	StepCheck   = "check"
+	StepAct     = "act"
+	StepFinish  = "finish"
+)
+
+const (
+	stepThoughtLimit  = 1200
+	stepSummaryLimit  = 800
+	stepToolMaxRunes  = 64
+	stepCitationLimit = 16
+	stepPayloadBytes  = 24000
+)
+
+// ResearchProposalBlock is the propose payload.
+type ResearchProposalBlock struct {
+	Statement string   `json:"statement"`
+	Lenses    []string `json:"lenses,omitempty"`
+	RaisedBy  string   `json:"raised_by"`
+	Checks    []string `json:"checks"`
+	Rationale string   `json:"rationale,omitempty"`
+}
+
+// ResearchCheckBlock is the check payload.
+type ResearchCheckBlock struct {
+	QuestionKey string `json:"question_key"`
+	Check       string `json:"check"`
+	Evidence    string `json:"evidence,omitempty"`
+	Outcome     string `json:"outcome"`
+	Basis       string `json:"basis,omitempty"`
+}
+
+// ResearchActionBlock is the act payload.
+type ResearchActionBlock struct {
+	Tool      string                     `json:"tool"`
+	Arguments map[string]json.RawMessage `json:"arguments,omitempty"`
+}
+
+// ResearchStepValue is one decoded round.
+type ResearchStepValue struct {
+	SchemaVersion int                    `json:"schema_version"`
+	Kind          string                 `json:"kind"`
+	Thought       string                 `json:"thought"`
+	Citations     []int                  `json:"citations,omitempty"`
+	Proposal      *ResearchProposalBlock `json:"proposal,omitempty"`
+	Check         *ResearchCheckBlock    `json:"check,omitempty"`
+	Action        *ResearchActionBlock   `json:"action,omitempty"`
+	Summary       string                 `json:"summary,omitempty"`
+}
+
+// DecodeResearchStep parses the wire shape without judging the choice.
+func DecodeResearchStep(raw json.RawMessage) (ResearchStepValue, error) {
+	var step ResearchStepValue
+	if len(raw) == 0 || len(raw) > stepPayloadBytes {
+		return step, errOutput
+	}
+	decoder := json.NewDecoder(bytes.NewReader(raw))
+	decoder.DisallowUnknownFields()
+	if err := decoder.Decode(&step); err != nil {
+		return ResearchStepValue{}, errOutput
+	}
+	if decoder.More() {
+		return ResearchStepValue{}, errOutput
+	}
+	return step, nil
+}
+
+// ValidateResearchStep enforces the shape of exactly one kind. A round that sends
+// two payloads, or none, is ambiguous about what it wants and is refused.
+func ValidateResearchStep(step ResearchStepValue) error {
+	if step.SchemaVersion != 1 {
+		return errOutput
+	}
+	thought := strings.TrimSpace(step.Thought)
+	if thought == "" || utf8.RuneCountInString(thought) > stepThoughtLimit {
+		return errOutput
+	}
+	if len(step.Citations) > stepCitationLimit {
+		return errOutput
+	}
+	seen := map[int]bool{}
+	for _, citation := range step.Citations {
+		if citation < 1 || seen[citation] {
+			return errOutput
+		}
+		seen[citation] = true
+	}
+	switch step.Kind {
+	case StepPropose:
+		return validateProposalBlock(step)
+	case StepCheck:
+		return validateCheckBlock(step)
+	case StepAct:
+		return validateActionBlock(step)
+	case StepFinish:
+		if step.Proposal != nil || step.Check != nil || step.Action != nil {
+			return errOutput
+		}
+		if utf8.RuneCountInString(step.Summary) > stepSummaryLimit {
+			return errOutput
+		}
+		return nil
+	default:
+		return errOutput
+	}
+}
+
+func validateProposalBlock(step ResearchStepValue) error {
+	if step.Proposal == nil || step.Check != nil || step.Action != nil || step.Summary != "" {
+		return errOutput
+	}
+	block := step.Proposal
+	if strings.TrimSpace(block.Statement) == "" || utf8.RuneCountInString(block.Statement) > proposalStatementLimit {
+		return errOutput
+	}
+	if strings.TrimSpace(block.RaisedBy) == "" || utf8.RuneCountInString(block.RaisedBy) > proposalSourceLimit {
+		return errOutput
+	}
+	if len(block.Lenses) > proposalLensLimit {
+		return errOutput
+	}
+	if len(block.Checks) == 0 || len(block.Checks) > proposalCheckLimit {
+		return errOutput
+	}
+	seen := map[string]bool{}
+	for _, check := range block.Checks {
+		if !validProposalCheck(check) || seen[check] {
+			return errOutput
+		}
+		seen[check] = true
+	}
+	if utf8.RuneCountInString(block.Rationale) > proposalRationaleLimit {
+		return errOutput
+	}
+	return nil
+}
+
+func validateCheckBlock(step ResearchStepValue) error {
+	if step.Check == nil || step.Proposal != nil || step.Action != nil || step.Summary != "" {
+		return errOutput
+	}
+	block := step.Check
+	if strings.TrimSpace(block.QuestionKey) == "" || utf8.RuneCountInString(block.QuestionKey) > checkKeyLimit {
+		return errOutput
+	}
+	if !validProposalCheck(block.Check) {
+		return errOutput
+	}
+	if strings.TrimSpace(block.Evidence) == "" || utf8.RuneCountInString(block.Evidence) > checkEvidenceLimit {
+		return errOutput
+	}
+	switch block.Outcome {
+	case "supports", "contradicts":
+		if strings.TrimSpace(block.Basis) == "" {
+			return errOutput
+		}
+	case "inconclusive":
+	default:
+		return errOutput
+	}
+	if utf8.RuneCountInString(block.Basis) > checkBasisLimit {
+		return errOutput
+	}
+	return nil
+}
+
+func validateActionBlock(step ResearchStepValue) error {
+	if step.Action == nil || step.Proposal != nil || step.Check != nil || step.Summary != "" {
+		return errOutput
+	}
+	tool := strings.TrimSpace(step.Action.Tool)
+	if tool == "" || utf8.RuneCountInString(tool) > stepToolMaxRunes || !validRedTeamToolName(tool) {
+		return errOutput
+	}
+	if len(step.Action.Arguments) > 16 {
+		return errOutput
+	}
+	return nil
+}
+
+// ValidateResearchStepRaw is shape-only, for callers that hold no catalogue.
+func ValidateResearchStepRaw(raw json.RawMessage) (ResearchStepValue, error) {
+	step, err := DecodeResearchStep(raw)
+	if err != nil {
+		return ResearchStepValue{}, err
+	}
+	if err := ValidateResearchStep(step); err != nil {
+		return ResearchStepValue{}, err
+	}
+	return step, nil
+}

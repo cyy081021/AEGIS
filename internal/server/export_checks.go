@@ -14,7 +14,9 @@ func registerExportChecks(add routeAdder, s *exportcheck.Service) {
 		if err := decode(r, &plan); err != nil {
 			return nil, err
 		}
-		if plan.Counter != nil {
+		// The exporter route accepts the historic fixed profile or a run that
+		// declares its own tool set, and nothing else.
+		if plan.Counter != nil || len(plan.Tools) > 0 {
 			return nil, platform.ErrInvalid
 		}
 		return s.Start(r.Context(), pathID(r, "project"), plan)
@@ -42,7 +44,9 @@ func registerExportChecks(add routeAdder, s *exportcheck.Service) {
 		if err := decode(r, &plan); err != nil {
 			return nil, err
 		}
-		if plan.Counter == nil {
+		// This route carries the bounded research profiles: the historic counter
+		// profile or a run that declares its own tool set.
+		if plan.Counter == nil && len(plan.Tools) == 0 {
 			return nil, platform.ErrInvalid
 		}
 		return s.Start(r.Context(), pathID(r, "project"), plan)

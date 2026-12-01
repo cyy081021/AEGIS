@@ -32,9 +32,12 @@ func (s Store) bindResearchState(ctx context.Context, tx *sql.Tx, project int64,
 	if read == nil {
 		return nil, nil
 	}
-	if s.ResearchStateFence == nil || m.Contracts == nil || !agentruntime.IsFixedResearchResult(m.Contracts.Result.Key) {
+	if s.ResearchStateFence == nil || m.Contracts == nil {
 		return nil, platform.Reason(platform.ErrInvalid, "research_state_profile_unavailable")
 	}
+	// Every profile binds the research state. Rendering it is what keeps the
+	// model's context bounded: the projection replaces replaying the whole
+	// conversation, so a long investigation does not die at the input ceiling.
 	state, err := read(ctx, tx, project, fixed)
 	if err != nil {
 		return nil, err

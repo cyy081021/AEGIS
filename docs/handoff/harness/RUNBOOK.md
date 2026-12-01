@@ -106,6 +106,7 @@ AEGIS_API_ORIGIN=http://127.0.0.1:8701 npm run dev -- --host 127.0.0.1
 - `ops/blob_backup.py` 的参数为 `backup|restore --bundle <目录> --blobs <目录>`，目标数据库由 `AEGIS_DSN` 指定，工具路径由 `PGBIN` 指定。恢复测试使用独立空库和独立 Blob 目录。原包的 DB 摘要、存储身份与每个 Blob 的大小和摘要须同时匹配。五个历史停写包已随交接运输，本次只复算字节。
 - 有模型派发历史的库可能含 `accepted`、`running` 或 `unknown`。恢复出数据和允许 worker 上线是两个操作。先按原检查点和实际回执对账。签名结果有 T1/T2 两阶段，合法的本地续结算不能重发旧请求。
 - Provider 及授权分开设置。先核对 Manifest 中固定的部署摘要、协议和返回格式，再核对当前主体、项目、成员及 grant 代次。不要把本地精确 Token、云端消息字节、预留输出和供应商含推理的生成上限相加。供应商缺失的 usage 与账单用量分别登记。
+- 升级 R.1 研究工具的声明时，先比较解析后的完整声明摘要和数据库中 `r1_fixture_grants.declaration_digest`。`Format`、`Args`、`PeerTool`、`Observation` 都纳入声明摘要；任何解析后值变化都会使旧 grant 不匹配。角色顺序调整及空字段仍回落到相同 legacy 声明时，解析结果和摘要保持相同。迁移后历史 program-only grant 的摘要为 `NULL`，保留历史含义但不能授权新执行；对主体和工具重新签发 grant。旧的冻结研究运行也固定了 `FixtureFence.Declaration`，摘要改变时恢复会被拒绝；重新授权后应建立新的冻结/运行。升级前备份须配对保留数据库和 Blob；回退时一起恢复到同一检查点，不能让旧应用直接使用新 schema。
 - 默认构建用于一般工程开发；Quartz 的 `aegis_b12_fixture` 是既有隔离试验条件。签名资料影响真实模型交付的历史实证已封存。恢复此仓不需要任何真实模型密钥、模型权重、付费调用或重跑 Quartz。
 - 浏览器实库驱动 `integration/workbench_research_b.py` 和 `integration/workbench_review_b.py` 会准备专用 PG 与本机固定工具。后者还使用本机模板／Tokenizer 和确定性接收端。其工作量应与纯构建、静态查看、真实生成区别记录。
 

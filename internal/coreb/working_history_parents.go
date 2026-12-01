@@ -76,14 +76,25 @@ func (s Store) verifyWorkingHistoryParents(ctx context.Context, tx *sql.Tx, p, c
 func (s Store) verifyRawWorkingDispatch(ctx context.Context, tx *sql.Tx, p pending, input []byte, after int64) (string, error) {
 	var seq int64
 	var count int
-	var profile string
-	if err := tx.QueryRowContext(ctx, `SELECT i.user_seq,i.source_count,coalesce(m.result_profile,'') FROM coreb_invocations i
+	var profile, historyView string
+	if err := tx.QueryRowContext(ctx, `SELECT i.user_seq,i.source_count,coalesce(m.result_profile,''),coalesce(i.capacity->>'history_view','') FROM coreb_invocations i
 	JOIN coreb_conversations c ON (c.project_id,c.id)=(i.project_id,i.conversation_id)
 	JOIN coreb_manifests m ON (m.project_id,m.id)=(c.project_id,c.manifest_id)
-	WHERE (i.project_id,i.id,i.conversation_id)=($1,$2,$3)`, p.project, p.invocation, p.conversation).Scan(&seq, &count, &profile); err != nil {
+	WHERE (i.project_id,i.id,i.conversation_id)=($1,$2,$3)`, p.project, p.invocation, p.conversation).Scan(&seq, &count, &profile, &historyView); err != nil {
 		return "", err
 	}
-	if profile == agentruntime.DocumentFeedback {
+	if historyView != "" {
+		if profile != agentruntime.DocumentReview || historyView != reviewHistoryVersion {
+			return "input_changed", nil
+		}
+		var messages []agentruntime.Message
+		if json.Unmarshal(input, &messages) != nil {
+			return "input_changed", nil
+		}
+		if reason, err := s.verifyFixedTurnSources(ctx, tx, p, messages, count, true); reason != "" || err != nil {
+			return reason, err
+		}
+	} else if profile == agentruntime.DocumentFeedback {
 		f, err := feedbackRun(ctx, tx, p.project, p.conversation)
 		if err != nil || f.mode != confirmedRangesMode {
 			return "", err

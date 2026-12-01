@@ -15,6 +15,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	"runtime"
+	"sort"
 	"strings"
 	"time"
 )
@@ -46,6 +47,174 @@ type ToolConfig struct {
 	Path    string        `json:"path"`
 	SHA256  string        `json:"sha256"`
 	Timeout time.Duration `json:"-"`
+
+	// Declaration. A new tool states what the recorder needs to know; the four
+	// historic fixtures leave these empty and fall back to LegacyDeclaration so
+	// their deployed files and recorded evidence keep their exact meaning.
+	Protocol string   `json:"protocol,omitempty"`
+	Adapter  string   `json:"adapter,omitempty"`
+	Mode     string   `json:"mode,omitempty"`
+	Roles    []string `json:"roles,omitempty"`
+	Format   string   `json:"format,omitempty"`
+	Observe  string   `json:"observation,omitempty"`
+	Args     []string `json:"args,omitempty"`
+	PeerTool string   `json:"peer_tool,omitempty"`
+}
+
+// ToolDeclaration is the part of a registration that is not the executable.
+type ToolDeclaration struct {
+	Protocol    string   // embedded protocol document name, e.g. "export"
+	Adapter     string   // adapter version recorded on the execution environment
+	Mode        string   // output semantics: "capture" or "inspect"
+	Roles       []string // required input roles in the accepted binding set
+	Format      string   // shape of the data input: none, raw or json-records
+	Args        []string // fixed child arguments owned by the deployment
+	PeerTool    string   // this tool must share its program with the named tool
+	Observation string   // how stdout becomes an observation: elf, counts or json
+}
+
+// Observation kinds. The kind decides both extraction and the shape check, so a
+// new tool never needs a branch in this package.
+const (
+	ObserveELF    = "elf"
+	ObserveCounts = "counts"
+	ObserveJSON   = "json"
+)
+
+// Input shapes. A declaration states the shape; nothing is inferred from the
+// tool's name.
+const (
+	FormatNone        = "none"
+	FormatRaw         = "raw"
+	FormatJSONRecords = "json-records"
+)
+
+// Output modes. A capture tool reports stdout as its primary product; an
+// inspect tool reports the parsed record as primary and derives no separate
+// decode step.
+const (
+	ModeCapture = "capture"
+	ModeInspect = "inspect"
+)
+
+// Digest is the canonical identity of a declaration. A grant and a recorded
+// execution bind this value, so changing any part of the declared behaviour
+// cannot reuse an authorisation issued for the old one.
+//
+// It covers every field the runner acts on, not just the original four: the input
+// format decides how bytes are handed to the child, the fixed arguments decide
+// what it is asked to do, the peer decides which program it must match, and the
+// observation kind decides what result is accepted. A grant that survived a change
+// to any of those would authorise behaviour nobody approved.
+//
+// Roles are sorted first: reordering the same set is not a capability change.
+//
+// Note for operators: widening the digest invalidates declarations recorded under
+// the narrower formula. That is intended — re-issue the grant after the upgrade.
+func (d ToolDeclaration) Digest() string {
+	roles := append([]string(nil), d.Roles...)
+	sort.Strings(roles)
+	args := append([]string(nil), d.Args...)
+	payload, err := json.Marshal(struct {
+		Protocol    string   `json:"protocol"`
+		Adapter     string   `json:"adapter"`
+		Mode        string   `json:"mode"`
+		Roles       []string `json:"roles"`
+		Format      string   `json:"format"`
+		Args        []string `json:"args"`
+		PeerTool    string   `json:"peer_tool"`
+		Observation string   `json:"observation"`
+	}{d.Protocol, d.Adapter, d.Mode, roles, d.Format, args, d.PeerTool, d.Observation})
+	if err != nil {
+		// The struct holds only strings and a string slice, so marshalling
+		// cannot fail; keep the failure closed if that ever changes.
+		return ""
+	}
+	sum := sha256.Sum256(payload)
+	return hex.EncodeToString(sum[:])
+}
+
+// LegacyDeclaration is the historic declaration of the four built-in fixtures.
+// It exists only so already deployed registrations keep working; a tool with no
+// declaration here must declare itself in the deployment file.
+func LegacyDeclaration(tool string) (ToolDeclaration, bool) {
+	switch tool {
+	case ToolAExportV1, ToolAExportV2:
+		return ToolDeclaration{Protocol: "export", Adapter: "r1@1", Mode: ModeCapture, Roles: []string{"program", "protocol", "test-input"}, Format: FormatJSONRecords, Observation: ObserveJSON}, true
+	case ToolBCounter:
+		return ToolDeclaration{Protocol: "counter", Adapter: "r1@1", Mode: ModeCapture, Roles: []string{"program", "protocol", "fixture-input"}, Format: FormatRaw, Observation: ObserveCounts}, true
+	case ToolBStructure:
+		return ToolDeclaration{Protocol: "counter", Adapter: "r1@2", Mode: ModeInspect, Roles: []string{"program", "protocol"}, Format: FormatNone, Args: []string{StructureFlag}, PeerTool: ToolBCounter, Observation: ObserveELF}, true
+	}
+	return ToolDeclaration{}, false
+}
+
+// ResolveDeclaration prefers the deployment's explicit declaration and falls
+// back to the historic one. A tool with neither cannot be used, so a malformed
+// registration still fails closed instead of running with guessed roles.
+func (c ToolConfig) ResolveDeclaration(tool string) (ToolDeclaration, error) {
+	legacy, _ := LegacyDeclaration(tool)
+	resolved := ToolDeclaration{Protocol: c.Protocol, Adapter: c.Adapter, Mode: c.Mode,
+		Roles: append([]string(nil), c.Roles...), Format: c.Format,
+		Args: append([]string(nil), c.Args...), PeerTool: c.PeerTool, Observation: c.Observe}
+	if resolved.Protocol == "" {
+		resolved.Protocol = legacy.Protocol
+	}
+	if resolved.Adapter == "" {
+		resolved.Adapter = legacy.Adapter
+	}
+	if resolved.Mode == "" {
+		resolved.Mode = legacy.Mode
+	}
+	if resolved.Format == "" {
+		resolved.Format = legacy.Format
+	}
+	if len(resolved.Args) == 0 {
+		resolved.Args = legacy.Args
+	}
+	if resolved.PeerTool == "" {
+		resolved.PeerTool = legacy.PeerTool
+	}
+	if resolved.Observation == "" {
+		resolved.Observation = legacy.Observation
+	}
+	if len(resolved.Roles) == 0 {
+		resolved.Roles = legacy.Roles
+	}
+	if tool == "" || resolved.Protocol == "" || resolved.Adapter == "" || len(resolved.Roles) == 0 {
+		return ToolDeclaration{}, fmt.Errorf("%w: tool %q is not declared", ErrRejected, tool)
+	}
+	if resolved.Mode != ModeCapture && resolved.Mode != ModeInspect {
+		return ToolDeclaration{}, fmt.Errorf("%w: tool %q declares an unknown output mode", ErrRejected, tool)
+	}
+	if resolved.Format != FormatNone && resolved.Format != FormatRaw && resolved.Format != FormatJSONRecords {
+		return ToolDeclaration{}, fmt.Errorf("%w: tool %q declares an unknown input format", ErrRejected, tool)
+	}
+	if len(resolved.Args) > 8 {
+		return ToolDeclaration{}, fmt.Errorf("%w: tool %q declares too many arguments", ErrRejected, tool)
+	}
+	for _, arg := range resolved.Args {
+		if arg == "" || len(arg) > 64 || strings.ContainsRune(arg, 0) {
+			return ToolDeclaration{}, fmt.Errorf("%w: tool %q declares an unusable argument", ErrRejected, tool)
+		}
+	}
+	if resolved.Observation != ObserveELF && resolved.Observation != ObserveCounts && resolved.Observation != ObserveJSON {
+		return ToolDeclaration{}, fmt.Errorf("%w: tool %q declares an unknown observation kind", ErrRejected, tool)
+	}
+	if resolved.PeerTool != "" && !validToolKey(resolved.PeerTool) {
+		return ToolDeclaration{}, fmt.Errorf("%w: tool %q declares an invalid peer", ErrRejected, tool)
+	}
+	seen := map[string]bool{}
+	for _, role := range resolved.Roles {
+		if role == "" || seen[role] {
+			return ToolDeclaration{}, fmt.Errorf("%w: tool %q declares invalid roles", ErrRejected, tool)
+		}
+		seen[role] = true
+	}
+	if !seen["program"] || !seen["protocol"] {
+		return ToolDeclaration{}, fmt.Errorf("%w: tool %q must bind program and protocol roles", ErrRejected, tool)
+	}
+	return resolved, nil
 }
 
 type Registry map[string]ToolConfig
@@ -88,12 +257,13 @@ func Run(ctx context.Context, binaryAbsPath, expectedBinarySHA, tool string, inp
 	if !filepath.IsAbs(binaryAbsPath) {
 		return result, fmt.Errorf("%w: binary path must be absolute", ErrRejected)
 	}
-	if tool != ToolAExportV1 && tool != ToolAExportV2 && tool != ToolBCounter && tool != ToolBStructure {
-		return result, fmt.Errorf("%w: unknown tool", ErrRejected)
-	}
 	config, ok := registry[tool]
 	if !ok || config.Path == "" || !filepath.IsAbs(config.Path) || !validDigest(config.SHA256) || !strings.EqualFold(config.SHA256, expectedBinarySHA) {
 		return result, fmt.Errorf("%w: tool is not deployment-allowlisted", ErrRejected)
+	}
+	decl, err := config.ResolveDeclaration(tool)
+	if err != nil {
+		return result, fmt.Errorf("%w: tool %q has no usable declaration", ErrRejected, tool)
 	}
 	configured, err := filepath.Abs(config.Path)
 	if err != nil {
@@ -106,7 +276,15 @@ func Run(ctx context.Context, binaryAbsPath, expectedBinarySHA, tool string, inp
 	if filepath.Clean(configured) != filepath.Clean(want) {
 		return result, fmt.Errorf("%w: path does not match registered binary", ErrRejected)
 	}
-	if len(inputs) == 0 || len(inputs) > 2 {
+	// The protocol role is documentation handed to the recorder, never bytes for
+	// the child, so it is excluded before the declaration is checked.
+	expected := make([]string, 0, len(decl.Roles))
+	for _, role := range decl.Roles {
+		if role != "protocol" {
+			expected = append(expected, role)
+		}
+	}
+	if len(inputs) == 0 || len(inputs) > len(expected) {
 		return result, fmt.Errorf("%w: wrong input count", ErrRejected)
 	}
 	byRole := map[string]Input{}
@@ -139,29 +317,43 @@ func Run(ctx context.Context, binaryAbsPath, expectedBinarySHA, tool string, inp
 	defer pinned.Close()
 	result.ProgramSHA256 = strings.ToLower(expectedBinarySHA)
 
-	var stdin []byte
-	if tool == ToolBStructure {
-		if len(inputs) != 1 || !registry.matchesCounter(config) {
-			return result, fmt.Errorf("%w: structure mode requires the registered B counter and its single fixed program input", ErrRejected)
-		}
-	} else {
-		wantRole := "test-input"
-		if tool == ToolBCounter {
-			wantRole = "fixture-input"
-		}
-		fixture, ok := byRole[wantRole]
-		if !ok || len(inputs) != 2 {
-			return result, fmt.Errorf("%w: expected program and %s", ErrRejected, wantRole)
-		}
-		stdin = fixture.Data
+	if len(byRole) != len(expected) {
+		return result, fmt.Errorf("%w: input roles do not match the declaration", ErrRejected)
 	}
-	if tool == ToolAExportV1 || tool == ToolAExportV2 {
-		var aInput struct {
+	for _, role := range expected {
+		if _, present := byRole[role]; !present {
+			return result, fmt.Errorf("%w: declared role %q is missing", ErrRejected, role)
+		}
+	}
+	if decl.PeerTool != "" {
+		peer, present := registry[decl.PeerTool]
+		if !present || !strings.EqualFold(peer.SHA256, config.SHA256) {
+			return result, fmt.Errorf("%w: tool %q requires the registered %q deployment", ErrRejected, tool, decl.PeerTool)
+		}
+	}
+	// Only the declared data role reaches the child; nothing is inferred from
+	// the tool's name.
+	var stdin []byte
+	for _, role := range expected {
+		if role != "program" {
+			stdin = byRole[role].Data
+		}
+	}
+	switch decl.Format {
+	case FormatNone:
+		if len(stdin) != 0 {
+			return result, fmt.Errorf("%w: tool %q takes no data input", ErrRejected, tool)
+		}
+	case FormatRaw:
+	case FormatJSONRecords:
+		var records struct {
 			Records []json.RawMessage `json:"records"`
 		}
-		if err := json.Unmarshal(stdin, &aInput); err != nil || aInput.Records == nil || len(aInput.Records) > 10000 {
-			return result, fmt.Errorf("%w: A fixture input must be a JSON records array", ErrRejected)
+		if err := json.Unmarshal(stdin, &records); err != nil || records.Records == nil || len(records.Records) > 10000 {
+			return result, fmt.Errorf("%w: the declared input must be a JSON records array", ErrRejected)
 		}
+	default:
+		return result, fmt.Errorf("%w: tool %q has an unknown input format", ErrRejected, tool)
 	}
 	timeout := config.Timeout
 	if timeout <= 0 || timeout > 10*time.Second {
@@ -181,9 +373,7 @@ func Run(ctx context.Context, binaryAbsPath, expectedBinarySHA, tool string, inp
 		return result, fmt.Errorf("%w: executable fixtures require Linux fd-pinned execution", ErrRejected)
 	}
 	cmd := exec.CommandContext(runCtx, "/proc/self/fd/3") // Executes the already verified open file, never a re-resolved path.
-	if tool == ToolBStructure {
-		cmd.Args = append(cmd.Args, StructureFlag)
-	}
+	cmd.Args = append(cmd.Args, decl.Args...)
 	cmd.ExtraFiles = []*os.File{pinned}
 	cmd.Dir = workDir
 	cmd.Env = []string{"LANG=C", "LC_ALL=C"}
@@ -216,22 +406,29 @@ func Run(ctx context.Context, binaryAbsPath, expectedBinarySHA, tool string, inp
 	if result.StdoutTruncated || result.StderrTruncated {
 		return result, ErrOutputLimit
 	}
-	if tool == ToolBStructure && result.ExitCode == 0 {
-		var parsed ELFObservation
-		if err := json.Unmarshal(result.Stdout, &parsed); err == nil && parsed.Class == "ELFCLASS64" &&
-			(parsed.ByteOrder == "little-endian" || parsed.ByteOrder == "big-endian") &&
-			parsed.Machine != "" && len(parsed.Sections) > 0 && len(parsed.Sections) <= 32 {
-			result.Observation, _ = json.Marshal(parsed)
+	// The declared kind decides both extraction and shape check, so a new tool
+	// never needs a branch here.
+	if result.ExitCode == 0 {
+		switch decl.Observation {
+		case ObserveELF:
+			var parsed ELFObservation
+			if err := json.Unmarshal(result.Stdout, &parsed); err == nil && parsed.Class == "ELFCLASS64" &&
+				(parsed.ByteOrder == "little-endian" || parsed.ByteOrder == "big-endian") &&
+				parsed.Machine != "" && len(parsed.Sections) > 0 && len(parsed.Sections) <= 32 {
+				result.Observation, _ = json.Marshal(parsed)
+			}
+		case ObserveCounts:
+			if !result.StdoutTruncated {
+				var counts map[string]int
+				if e := json.Unmarshal(result.Stdout, &counts); e == nil && validCounts(counts) {
+					result.Observation, _ = json.Marshal(counts)
+				}
+			}
+		case ObserveJSON:
+			if !result.StdoutTruncated && json.Valid(result.Stdout) {
+				result.Observation = append(json.RawMessage(nil), result.Stdout...)
+			}
 		}
-	}
-	if tool == ToolBCounter && !result.StdoutTruncated {
-		var counts map[string]int
-		if e := json.Unmarshal(result.Stdout, &counts); e == nil && validCounts(counts) {
-			result.Observation, _ = json.Marshal(counts)
-		}
-	}
-	if (tool == ToolAExportV1 || tool == ToolAExportV2) && !result.StdoutTruncated && json.Valid(result.Stdout) {
-		result.Observation = append(json.RawMessage(nil), result.Stdout...)
 	}
 	return result, nil
 }
@@ -294,6 +491,26 @@ func validCounts(m map[string]int) bool {
 	}
 	return true
 }
+
+// A tool key is deployment-owned and appears in records, so it is held to a
+// narrow shape.
+func validToolKey(key string) bool {
+	if key == "" || len(key) > 64 {
+		return false
+	}
+	for i := 0; i < len(key); i++ {
+		c := key[i]
+		switch {
+		case c >= 'a' && c <= 'z':
+		case c >= '0' && c <= '9' && i > 0:
+		case (c == '-' || c == '_' || c == '.') && i > 0:
+		default:
+			return false
+		}
+	}
+	return true
+}
+
 func validDigest(s string) bool {
 	if len(s) != 64 {
 		return false

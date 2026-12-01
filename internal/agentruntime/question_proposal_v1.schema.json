@@ -1,0 +1,29 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version"],
+  "properties": {
+    "schema_version": {"const": 1},
+    "decline": {"type": "boolean"},
+    "statement": {"type": "string", "maxLength": 400},
+    "lenses": {
+      "type": "array",
+      "maxItems": 3,
+      "uniqueItems": true,
+      "items": {"type": "string", "minLength": 1, "maxLength": 32}
+    },
+    "raised_by": {"type": "string", "maxLength": 128},
+    "checks": {
+      "type": "array",
+      "maxItems": 5,
+      "uniqueItems": true,
+      "items": {"enum": ["reproduce", "attribute", "exclude", "mechanism", "replay"]}
+    },
+    "rationale": {"type": "string", "maxLength": 600}
+  },
+  "if": {"properties": {"decline": {"const": true}}, "required": ["decline"]},
+  "then": {
+    "not": {"anyOf": [{"required": ["statement"]}, {"required": ["checks"]}, {"required": ["raised_by"]}]}
+  },
+  "else": {"required": ["statement", "raised_by", "checks"], "properties": {"checks": {"minItems": 1}}}
+}

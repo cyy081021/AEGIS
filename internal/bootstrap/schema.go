@@ -20,7 +20,8 @@ var steps = [...][]string{{"migrations/001_initial.sql"}, {"migrations/002_jobs_
 	{"migrations/005a_agent_config.sql", "migrations/005b_agent_caps.sql", "migrations/005c_agent_sessions.sql"},
 	{"migrations/006a_members.sql", "migrations/006b_workflow.sql", "migrations/006c_context.sql", "migrations/006d_version.sql"}, {"migrations/007_context_quality.sql"}, {"migrations/008_multilingual.sql"}, {"migrations/009_r1.sql", "migrations/009b_r1_runtime.sql"},
 	{"migrations/010a_component_assembly.sql", "migrations/010b_skill_trust.sql"}, {"migrations/011_workflow_context.sql"},
-	{"migrations/012_workflow_typed.sql"}, {"migrations/013_compatibility.sql"}, {"migrations/014_signed_result_use.sql"}}
+	{"migrations/012_workflow_typed.sql"}, {"migrations/013_compatibility.sql"}, {"migrations/014_signed_result_use.sql"}, {"migrations/015_fixture_declaration.sql"},
+	{"migrations/016_question_ledger.sql"}, {"migrations/017_question_evidence.sql"}}
 
 // CurrentVersion is the last migration supported by this binary.
 func CurrentVersion() int { return len(steps) }
@@ -220,6 +221,14 @@ func checkSchema(ctx context.Context, q queryRower) error {
 		AND EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema=current_schema() AND table_name='jobs' AND column_name='request_actor' AND is_nullable='YES')
 		AND EXISTS (SELECT 1 FROM pg_indexes WHERE schemaname=current_schema() AND indexname='jobs_scan_idx')
 		AND EXISTS (SELECT 1 FROM pg_indexes WHERE schemaname=current_schema() AND indexname='jobs_request_dedupe')
+		AND EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema=current_schema() AND table_name='r1_fixture_grants' AND column_name='declaration_digest')
+		AND EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema=current_schema() AND table_name='r1_execution_requests' AND column_name='declaration_digest')
+		AND EXISTS (SELECT 1 FROM information_schema.tables WHERE table_schema=current_schema() AND table_name='r1_questions')
+		AND EXISTS (SELECT 1 FROM information_schema.tables WHERE table_schema=current_schema() AND table_name='r1_question_events')
+		AND EXISTS (SELECT FROM information_schema.columns WHERE table_schema=current_schema()
+			AND table_name='r1_questions' AND column_name='raised_ref' AND data_type='jsonb' AND is_nullable='YES')
+		AND EXISTS (SELECT FROM information_schema.columns WHERE table_schema=current_schema()
+			AND table_name='r1_question_events' AND column_name='evidence_ref' AND data_type='jsonb' AND is_nullable='YES')
 		AND (SELECT count(*)=2 FROM pg_constraint WHERE conrelid='jobs'::regclass AND contype='c' AND convalidated AND conname IN ('jobs_check','jobs_check1'))
 		AND EXISTS (SELECT 1 FROM pg_constraint WHERE conrelid='jobs'::regclass AND confrelid='materials'::regclass AND contype='f' AND convalidated AND conname='jobs_project_id_material_id_fkey')
 		AND EXISTS (SELECT 1 FROM pg_constraint WHERE conrelid='jobs'::regclass AND conname='jobs_state_check')

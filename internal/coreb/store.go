@@ -373,7 +373,7 @@ func (s Store) create(ctx context.Context, p int64, q CreateRequest, workflow *W
 		return CreateResult{}, e
 	}
 	if isFeedback {
-		content, e = s.beginFeedback(ctx, tx, p, id, q, bound)
+		content, e = s.beginFeedback(ctx, tx, p, id, q, bound, manifest)
 		if e != nil {
 			return CreateResult{}, e
 		}

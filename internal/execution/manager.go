@@ -63,6 +63,8 @@ type attempt struct {
 	fixture                             *FixtureRequest
 	bindings                            []workflow.ArtifactBinding
 	memberEpoch, toolEpoch, environment int64
+	adapterVersion, outputMode          string
+	declarationDigest                   string
 }
 
 func New(ctx context.Context, db *sql.DB, runner Executor, inputs artifact.ArtifactStore, dir, digest, health string) (*Manager, error) {

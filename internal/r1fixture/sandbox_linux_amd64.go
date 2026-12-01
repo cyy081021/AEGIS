@@ -36,7 +36,14 @@ const (
 // HardenSelf is called at the first line of each authored release fixture's main.
 // It fails closed unless resource caps, no-new-privileges, and a synchronized
 // seccomp filter blocking networking, process creation, and exec are installed.
-func HardenSelf() error {
+func HardenSelf() error { return hardenSelf(false) }
+
+// HardenSelfNetwork is the outbound-only profile. It keeps every restriction of
+// HardenSelf except the client side of TCP: a tool that must reach a declared
+// target can still not execute, fork, listen or open local sockets.
+func HardenSelfNetwork() error { return hardenSelf(true) }
+
+func hardenSelf(allowNetwork bool) error {
 	runtime.GOMAXPROCS(1)
 	if err := applyRlimits(); err != nil {
 		return err
@@ -46,7 +53,7 @@ func HardenSelf() error {
 	if _, _, errno := syscall.RawSyscall6(syscall.SYS_PRCTL, prSetNoNewPrivs, 1, 0, 0, 0, 0); errno != 0 {
 		return fmt.Errorf("set no_new_privs: %w", errno)
 	}
-	filters := makeFilter()
+	filters := makeFilter(allowNetwork)
 	prog := syscall.SockFprog{Len: uint16(len(filters)), Filter: &filters[0]}
 	r, _, errno := syscall.RawSyscall6(sysSeccomp, seccompSetModeFilter, seccompFilterTSync, uintptr(unsafe.Pointer(&prog)), 0, 0, 0)
 	runtime.KeepAlive(filters)
@@ -97,7 +104,7 @@ func applyRlimits() error {
 	return nil
 }
 
-func makeFilter() []syscall.SockFilter {
+func makeFilter(allowNetwork bool) []syscall.SockFilter {
 	f := []syscall.SockFilter{
 		{Code: bpfLDWABS, K: seccompDataArchOffset},
 		{Code: bpfJEQK, Jt: 1, K: auditArchX8664},
@@ -107,11 +114,17 @@ func makeFilter() []syscall.SockFilter {
 		{Code: bpfRETK, K: seccompRetKillProcess},
 	}
 	blocked := []uintptr{
-		syscall.SYS_SOCKET, syscall.SYS_SOCKETPAIR, syscall.SYS_CONNECT, syscall.SYS_BIND,
-		syscall.SYS_LISTEN, syscall.SYS_ACCEPT, syscall.SYS_ACCEPT4, syscall.SYS_SENDTO,
-		syscall.SYS_RECVFROM, syscall.SYS_SENDMSG, syscall.SYS_RECVMSG, syscall.SYS_SHUTDOWN,
 		syscall.SYS_EXECVE, sysExecveat, syscall.SYS_FORK, syscall.SYS_VFORK,
 		syscall.SYS_CLONE, sysClone3, sysIoUringSetup,
+		// A local socket and a listening socket stay forbidden in every profile.
+		syscall.SYS_SOCKETPAIR, syscall.SYS_BIND, syscall.SYS_LISTEN,
+		syscall.SYS_ACCEPT, syscall.SYS_ACCEPT4,
+	}
+	if !allowNetwork {
+		blocked = append(blocked,
+			syscall.SYS_SOCKET, syscall.SYS_CONNECT,
+			syscall.SYS_SENDTO, syscall.SYS_RECVFROM, syscall.SYS_SENDMSG,
+			syscall.SYS_RECVMSG, syscall.SYS_SHUTDOWN)
 	}
 	for _, nr := range blocked {
 		f = append(f, syscall.SockFilter{Code: bpfJEQK, Jf: 1, K: uint32(nr)})

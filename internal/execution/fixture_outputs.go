@@ -39,7 +39,7 @@ func saveFixtureOutputs(ctx context.Context, tx *sql.Tx, a attempt, r r1fixture.
 		if e = recordFixtureParents(ctx, tx, a, o.role); e != nil {
 			return 0, 0, e
 		}
-		if o.role == "stdout" || (o.role == "parsed" && a.fixture.Tool == r1fixture.ToolBStructure) {
+		if o.role == "stdout" || (o.role == "parsed" && a.outputMode == r1fixture.ModeInspect) {
 			primary = meta.ID
 		}
 	}
@@ -48,11 +48,11 @@ func saveFixtureOutputs(ctx context.Context, tx *sql.Tx, a attempt, r r1fixture.
 	if err != nil {
 		return 0, 0, err
 	}
-	manifest, err := json.Marshal(map[string]any{"stdout_truncated": r.StdoutTruncated, "stderr_truncated": r.StderrTruncated, "exit_code": r.ExitCode, "workflow_run_id": a.fixture.Run, "attestation_kind": "engineering_capture"})
+	manifest, err := json.Marshal(map[string]any{"stdout_truncated": r.StdoutTruncated, "stderr_truncated": r.StderrTruncated, "exit_code": r.ExitCode, "workflow_run_id": a.fixture.Run, "attestation_kind": "engineering_capture", "declaration_sha256": a.declarationDigest})
 	if err != nil {
 		return 0, 0, err
 	}
-	_, err = tx.ExecContext(ctx, `INSERT INTO execution_fixture_attestations(project_id,execution_id,fixture_sha256,adapter,adapter_version,manifest,attested_by) VALUES($1,$2,$3,$4,$5,$6,$7)`, a.project, a.id, r.ProgramSHA256, a.fixture.Tool, fixtureAdapterVersion(a.fixture.Tool), string(manifest), a.actor)
+	_, err = tx.ExecContext(ctx, `INSERT INTO execution_fixture_attestations(project_id,execution_id,fixture_sha256,adapter,adapter_version,manifest,attested_by) VALUES($1,$2,$3,$4,$5,$6,$7)`, a.project, a.id, r.ProgramSHA256, a.fixture.Tool, a.adapterVersion, string(manifest), a.actor)
 	return primary, evidence, err
 }
 
@@ -60,17 +60,17 @@ func saveFixtureOutputs(ctx context.Context, tx *sql.Tx, a attempt, r r1fixture.
 // process result reads stdout. The ELF record also binds its examined image and protocol.
 func recordFixtureParents(ctx context.Context, tx *sql.Tx, a attempt, role string) error {
 	recipe := a.fixture.Tool + "/capture@1"
-	if a.fixture.Tool == r1fixture.ToolBStructure {
+	if a.outputMode == r1fixture.ModeInspect {
 		recipe = a.fixture.Tool + "/inspect@2"
 	}
 	if role == "parsed" {
 		decodeRecipe := a.fixture.Tool + "/decode@1"
-		if a.fixture.Tool == r1fixture.ToolBStructure {
+		if a.outputMode == r1fixture.ModeInspect {
 			decodeRecipe = recipe
 		}
 		_, err := tx.ExecContext(ctx, `INSERT INTO r1_output_derivations(project_id,execution_id,output_role,output_ordinal,recipe,raw_role,raw_ordinal)
 			VALUES($1,$2,'parsed',0,$3,'stdout',0)`, a.project, a.id, decodeRecipe)
-		if err != nil || a.fixture.Tool != r1fixture.ToolBStructure {
+		if err != nil || a.outputMode != r1fixture.ModeInspect {
 			return err
 		}
 	}

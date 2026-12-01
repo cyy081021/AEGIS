@@ -20,6 +20,7 @@ type historySelection struct {
 	imported       *agentruntime.Message
 	selected       historySourceImport
 	projectWorking workingHistoryStyle
+	compactReview  bool
 	researchView   string
 }
 

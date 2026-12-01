@@ -41,7 +41,7 @@ func CloudProtocol(key string) bool { return key == OpenAIProtocol || key == Dee
 
 func CloudResult(key string) bool {
 	switch key {
-	case DocumentReview, ExportFieldCheck, CounterComparison, "archive-draft", "experiment-draft":
+	case DocumentReview, ExportFieldCheck, CounterComparison, RedTeamAction, QuestionProposal, QuestionCheck, ResearchStep, "archive-draft", "experiment-draft":
 		return true
 	}
 	return false

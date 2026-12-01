@@ -1,0 +1,26 @@
+{
+  "status": "PASS",
+  "test": "test_v16_labels_survive_failed_and_successful_upgrade",
+  "initial": {
+    "version": 16,
+    "rows": "[{\"key\": \"old\", \"state\": \"unresolved\", \"checks\": [], \"lenses\": [], \"origin\": \"script\", \"reason\": \"\", \"run_id\": 7, \"project\": 1, \"revision\": 1, \"raised_by\": \"obs:5\", \"statement\": \"Recorded sample\", \"created_at\": \"2026-12-01T13:55:17.104972+08:00\", \"updated_at\": \"2026-12-01T13:55:17.104972+08:00\"}, {\"at\": \"2026-12-01T13:55:17.104972+08:00\", \"seq\": 1, \"kind\": \"raised\", \"reason\": \"\", \"run_id\": 7, \"outcome\": \"\", \"project\": 1, \"caused_by\": \"obs:5\", \"check_kind\": \"\", \"question_key\": \"old\"}]",
+    "raised_ref_column": "0",
+    "evidence_ref_column": "0"
+  },
+  "failure_trigger": "The test pre-created question_events.evidence_ref to make migration 017's second ADD COLUMN fail after its first ADD COLUMN was attempted.",
+  "failed_migration": {
+    "exit_code_nonzero": true,
+    "version": 16,
+    "rows_unchanged": true,
+    "raised_ref_column": "0",
+    "evidence_ref_column": "1"
+  },
+  "final": {
+    "version": "17",
+    "rows_unchanged": true,
+    "raised_ref_null": "t",
+    "evidence_ref_null": "t",
+    "raised_ref_column_count": "1",
+    "evidence_ref_column_count": "1"
+  }
+}

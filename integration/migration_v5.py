@@ -7,7 +7,7 @@ import subprocess
 import tarfile
 import tempfile
 
-from acceptance import ROOT, database, run, service
+from acceptance import EXPECTED_CURRENT_SCHEMA, ROOT, database, run, service
 from agent_v040 import permission, request, start, wait
 from http_fixture import Client, must
 from migration_v4 import reviewed_fixture, compare_old, blob_backup
@@ -66,7 +66,7 @@ def exercise(tmp,dsn,sql):
         check(execution.raw(api,"viewer","GET",p+f"/artifacts/{item['id']}/versions/1/content"),body)
     run([new,"migrate"],env=env)
     run([new,"migrate"],env=env)
-    check(sql("SELECT version FROM aegis_version"),"12")
+    check(sql("SELECT version FROM aegis_version"),str(EXPECTED_CURRENT_SCHEMA))
     check(history(),before)
     sql("ALTER TABLE members DISABLE TRIGGER invalidate_agent_capability_role")
     guarded=subprocess.run([new,"serve"],env=env,capture_output=True,text=True,timeout=8)
@@ -82,7 +82,7 @@ def exercise(tmp,dsn,sql):
         result=wait(api,p,sid)
         check(result["state"],"succeeded")
     latest=tmp/"post-v5"
-    check(blob_backup.backup(dsn,blob,latest)["schema"],12)
+    check(blob_backup.backup(dsn,blob,latest)["schema"],EXPECTED_CURRENT_SCHEMA)
     sql("CREATE DATABASE post_upgrade")
     post=dsn.replace("dbname=postgres","dbname=post_upgrade")
     fresh=tmp/"v5-restore"
@@ -93,7 +93,7 @@ def exercise(tmp,dsn,sql):
         check(start(api,p,key),sid)
         check(execution.raw(api,"viewer","GET",p+f"/artifacts/{item['id']}/versions/1/content"),body)
     print(f"PASS e846c25 v4 real execution/legacy review/file, {len(tables)} historical tables compared, late DDL rollback")
-    print("PASS missing role-revocation guard blocks startup; separate v4 restore with old binary; v12 paired restore with exact archive snapshot, invocation and draft")
+    print(f"PASS missing role-revocation guard blocks startup; separate v4 restore with old binary; v{EXPECTED_CURRENT_SCHEMA} paired restore with exact archive snapshot, invocation and draft")
 
 
 if __name__=="__main__":

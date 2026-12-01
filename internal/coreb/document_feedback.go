@@ -36,11 +36,12 @@ type FeedbackAdvance struct {
 }
 
 type feedbackConfig struct {
-	catalog int64
-	job     int64
-	mode    string
-	task    string
-	expires time.Time
+	catalog        int64
+	job            int64
+	mode           string
+	task           string
+	expires        time.Time
+	profileVersion int
 }
 
 type feedbackCandidate struct {
@@ -79,6 +80,12 @@ type feedbackProjection struct {
 	Expires    time.Time           `json:"expires_at"`
 	Result     *feedbackTool       `json:"tool_result,omitempty"`
 	Hint       string              `json:"possible_gap,omitempty"`
+	ReadLimits *feedbackReadLimits `json:"read_limits,omitempty"`
+}
+
+type feedbackReadLimits struct {
+	MaxHandlesThisRead  int `json:"max_handles_this_read"`
+	RemainingReadRounds int `json:"remaining_read_rounds"`
 }
 
 func (s Store) AdvanceFeedback(ctx context.Context, p, id int64, q FeedbackAdvance) (AppendResult, error) {
@@ -170,11 +177,25 @@ func feedbackProjectionJSON(ctx context.Context, tx *sql.Tx, p int64, f feedback
 		}
 		v.WorkUnit = map[string]any{"state": state, "revision": revision}
 	}
-	if f.mode != "single" && turns > 0 && tools > 0 && (result == nil || result.Status == "ok") {
+	eligibleUnread := 0
+	for _, item := range items {
+		if !item.Read && (f.mode != confirmedRangesMode || item.Availability == "bounded_range") {
+			eligibleUnread++
+		}
+	}
+	canAct := f.mode != "single" && turns > 0 && tools > 0 && (result == nil || result.Status == "ok")
+	if f.profileVersion == 2 && f.mode != confirmedRangesMode {
+		limits := feedbackReadLimits{}
+		if canAct && eligibleUnread > 0 {
+			limits.MaxHandlesThisRead = min(eligibleUnread, tools, agentruntime.DocumentReadHandlesLimit)
+			limits.RemainingReadRounds = min(eligibleUnread, turns, tools)
+		}
+		v.ReadLimits = &limits
+	}
+	if canAct {
 		v.Available = append(v.Available, "search")
-		if f.mode != confirmedRangesMode || slices.ContainsFunc(items, func(item feedbackCandidate) bool {
-			return item.Availability == "bounded_range" && !item.Read
-		}) {
+		legacyRead := f.mode != confirmedRangesMode && f.profileVersion != 2
+		if legacyRead || eligibleUnread > 0 {
 			v.Available = append(v.Available, "read")
 		}
 	}
@@ -188,7 +209,7 @@ func feedbackProjectionJSON(ctx context.Context, tx *sql.Tx, p int64, f feedback
 	return string(raw), e
 }
 
-func (s Store) beginFeedback(ctx context.Context, tx *sql.Tx, p, c int64, q CreateRequest, b boundTurn) (string, error) {
+func (s Store) beginFeedback(ctx context.Context, tx *sql.Tx, p, c int64, q CreateRequest, b boundTurn, m Manifest) (string, error) {
 	f := q.Feedback
 	if f.CatalogSnapshotID < 1 || f.WorkUnitID < 0 || len([]rune(q.Message)) > 4000 ||
 		(f.Mode != "single" && f.Mode != "feedback" && f.Mode != "feedback-hints" && f.Mode != confirmedRangesMode) {
@@ -216,7 +237,11 @@ func (s Store) beginFeedback(ctx context.Context, tx *sql.Tx, p, c int64, q Crea
 	if err != nil {
 		return "", err
 	}
-	return feedbackProjectionJSON(ctx, tx, p, feedbackConfig{f.CatalogSnapshotID, f.WorkUnitID, f.Mode, q.Message, expires}, items,
+	profileVersion := 1
+	if m.Contracts != nil && m.Contracts.Profile.Key == agentruntime.DocumentFeedback {
+		profileVersion = m.Contracts.Profile.Version
+	}
+	return feedbackProjectionJSON(ctx, tx, p, feedbackConfig{catalog: f.CatalogSnapshotID, job: f.WorkUnitID, mode: f.Mode, task: q.Message, expires: expires, profileVersion: profileVersion}, items,
 		feedbackTokens, feedbackModels-1, feedbackTools, nil)
 }
 
@@ -282,6 +307,10 @@ func (s Store) applyFeedback(ctx context.Context, tx *sql.Tx, p, c int64, m Mani
 	}
 	if f.mode == "single" {
 		return 0, platform.Reason(platform.ErrConflict, "feedback_disabled")
+	}
+	f.profileVersion = 1
+	if m.Contracts != nil && m.Contracts.Profile.Key == agentruntime.DocumentFeedback {
+		f.profileVersion = m.Contracts.Profile.Version
 	}
 	progressive := f.mode == confirmedRangesMode
 	if progressive {

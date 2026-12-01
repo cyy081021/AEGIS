@@ -1,0 +1,16 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "question_key", "check", "outcome", "evidence"],
+  "properties": {
+    "schema_version": {"const": 1},
+    "question_key": {"type": "string", "minLength": 1, "maxLength": 128},
+    "check": {"enum": ["reproduce", "attribute", "exclude", "mechanism", "replay"]},
+    "evidence": {"type": "string", "minLength": 1, "maxLength": 128},
+    "outcome": {"enum": ["supports", "contradicts", "inconclusive"]},
+    "basis": {"type": "string", "maxLength": 400}
+  },
+  "if": {"properties": {"outcome": {"const": "inconclusive"}}, "required": ["outcome"]},
+  "then": {"properties": {"basis": {"maxLength": 400}}},
+  "else": {"required": ["basis"], "properties": {"basis": {"minLength": 1}}}
+}

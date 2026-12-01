@@ -15,6 +15,7 @@ import (
 	"path/filepath"
 	"runtime"
 	"strconv"
+	"strings"
 	"time"
 
 	"github.com/cyy081021/AEGIS/internal/checktool"
@@ -37,9 +38,12 @@ type FixtureRequest struct {
 
 // FixtureFence pins the authorizations and deployment used to accept a fixed
 // property check. A caller of the existing HTTP execution API cannot set it.
+// Declaration is the canonical digest of the tool's declaration, so a
+// configuration change invalidates a fence recorded under the old one.
 type FixtureFence struct {
 	Member, Tool, Execution int64
 	Deployment              string
+	Declaration             string
 }
 
 type FixtureScope struct {
@@ -75,36 +79,34 @@ func checkFixtureScope(ctx context.Context, q interface {
 }
 
 func (m *Manager) FixedResearchFence(ctx context.Context, tx *sql.Tx, p int64, tool string) (FixtureFence, error) {
-	if tool != r1fixture.ToolAExportV1 && tool != r1fixture.ToolAExportV2 && tool != r1fixture.ToolBCounter && tool != r1fixture.ToolBStructure {
-		return FixtureFence{}, platform.ErrInvalid
-	}
 	cfg, ok := m.fixtures[tool]
 	if !ok {
 		return FixtureFence{}, ErrUnavailable
+	}
+	decl, err := cfg.ResolveDeclaration(tool)
+	if err != nil || decl.Digest() == "" {
+		return FixtureFence{}, platform.ErrInvalid
 	}
 	execution, err := allowed(ctx, tx, p)
 	if err != nil {
 		return FixtureFence{}, err
 	}
 	toolEpoch, member, err := m.fixtureEpoch(ctx, tx, p, tool)
-	return FixtureFence{Member: member, Tool: toolEpoch, Execution: execution, Deployment: cfg.SHA256}, err
+	return FixtureFence{Member: member, Tool: toolEpoch, Execution: execution, Deployment: cfg.SHA256, Declaration: decl.Digest()}, err
 }
 
-func protocol(tool string) ([]byte, error) {
-	switch tool {
-	case r1fixture.ToolAExportV1, r1fixture.ToolAExportV2:
-		return protocols.ReadFile("protocols/export.json")
-	case r1fixture.ToolBCounter, r1fixture.ToolBStructure:
-		return protocols.ReadFile("protocols/counter.json")
+// protocol reads the embedded protocol document a registration names. The set
+// of documents stays an embedded allowlist; which tool uses which document is
+// deployment data, so adding a tool no longer edits this file.
+func protocol(name string) ([]byte, error) {
+	if name == "" || strings.ContainsAny(name, `/\`) || strings.Contains(name, "..") {
+		return nil, platform.ErrInvalid
 	}
-	return nil, platform.ErrInvalid
-}
-
-func fixtureAdapterVersion(tool string) string {
-	if tool == r1fixture.ToolBStructure {
-		return "r1@2"
+	body, err := protocols.ReadFile("protocols/" + name + ".json")
+	if err != nil {
+		return nil, platform.ErrInvalid
 	}
-	return "r1@1"
+	return body, nil
 }
 
 // ConfigureFixtures runs once during service startup before HTTP admission.
@@ -133,7 +135,11 @@ func (m *Manager) ConfigureFixtures(ctx context.Context, file string) error {
 	defer tx.Rollback()
 	envs := map[string]int64{}
 	for tool, cfg := range reg {
-		if _, e := protocol(tool); e != nil {
+		decl, e := cfg.ResolveDeclaration(tool)
+		if e != nil {
+			return e
+		}
+		if _, e := protocol(decl.Protocol); e != nil {
 			return e
 		}
 		decoded, e := hex.DecodeString(cfg.SHA256)
@@ -144,7 +150,7 @@ func (m *Manager) ConfigureFixtures(ctx context.Context, file string) error {
 			return err
 		}
 		var id int64
-		err = tx.QueryRowContext(ctx, `INSERT INTO execution_environments(adapter,tool,tool_version,digest,runtime_os,arch,cpu_count,slots,health,conditions) VALUES('builtin-local-fixture',$1,$7,$2,$3,$4,$5,$6,'ready','{"fixed_binary":true,"separate_tool_grant":true,"explicit_workflow_inputs":true}') RETURNING id`, tool, cfg.SHA256, runtime.GOOS, runtime.GOARCH, runtime.NumCPU(), Slots, fixtureAdapterVersion(tool)).Scan(&id)
+		err = tx.QueryRowContext(ctx, `INSERT INTO execution_environments(adapter,tool,tool_version,digest,runtime_os,arch,cpu_count,slots,health,conditions) VALUES('builtin-local-fixture',$1,$7,$2,$3,$4,$5,$6,'ready','{"fixed_binary":true,"separate_tool_grant":true,"explicit_workflow_inputs":true}') RETURNING id`, tool, cfg.SHA256, runtime.GOOS, runtime.GOARCH, runtime.NumCPU(), Slots, decl.Adapter).Scan(&id)
 		if err != nil {
 			return err
 		}
@@ -158,8 +164,12 @@ func (m *Manager) ConfigureFixtures(ctx context.Context, file string) error {
 	return nil
 }
 func (m *Manager) GrantFixture(ctx context.Context, p int64, actor, tool string, enable bool) error {
-	cfg, ok := m.fixtures[tool]
-	if !ok {
+	cfg, present := m.fixtures[tool]
+	if !present {
+		return platform.ErrInvalid
+	}
+	decl, declErr := cfg.ResolveDeclaration(tool)
+	if declErr != nil || decl.Digest() == "" {
 		return platform.ErrInvalid
 	}
 	tx, e := m.db.BeginTx(ctx, nil)
@@ -174,7 +184,7 @@ func (m *Manager) GrantFixture(ctx context.Context, p int64, actor, tool string,
 	if e != nil {
 		return e
 	}
-	_, e = tx.ExecContext(ctx, `INSERT INTO r1_fixture_grants(project_id,actor,tool,member_generation,generation,enabled,deployment_digest) VALUES($1,$2,$3,$4,1,$5,$6) ON CONFLICT(project_id,actor,tool) DO UPDATE SET member_generation=EXCLUDED.member_generation,deployment_digest=EXCLUDED.deployment_digest,enabled=EXCLUDED.enabled,generation=r1_fixture_grants.generation+1 WHERE (r1_fixture_grants.enabled,r1_fixture_grants.member_generation,r1_fixture_grants.deployment_digest) IS DISTINCT FROM (EXCLUDED.enabled,EXCLUDED.member_generation,EXCLUDED.deployment_digest)`, p, actor, tool, epoch, enable, cfg.SHA256)
+	_, e = tx.ExecContext(ctx, `INSERT INTO r1_fixture_grants(project_id,actor,tool,member_generation,generation,enabled,deployment_digest,declaration_digest) VALUES($1,$2,$3,$4,1,$5,$6,$7) ON CONFLICT(project_id,actor,tool) DO UPDATE SET member_generation=EXCLUDED.member_generation,deployment_digest=EXCLUDED.deployment_digest,declaration_digest=EXCLUDED.declaration_digest,enabled=EXCLUDED.enabled,generation=r1_fixture_grants.generation+1 WHERE (r1_fixture_grants.enabled,r1_fixture_grants.member_generation,r1_fixture_grants.deployment_digest,r1_fixture_grants.declaration_digest) IS DISTINCT FROM (EXCLUDED.enabled,EXCLUDED.member_generation,EXCLUDED.deployment_digest,EXCLUDED.declaration_digest)`, p, actor, tool, epoch, enable, cfg.SHA256, decl.Digest())
 	if e != nil {
 		return e
 	}
@@ -194,8 +204,18 @@ func (m *Manager) fixtureEpoch(ctx context.Context, tx *sql.Tx, p int64, tool st
 	if e != nil {
 		return 0, 0, e
 	}
+	cfg, ok := m.fixtures[tool]
+	if !ok {
+		return 0, 0, ErrUnavailable
+	}
+	decl, e := cfg.ResolveDeclaration(tool)
+	if e != nil {
+		return 0, 0, platform.ErrInvalid
+	}
 	var g int64
-	e = tx.QueryRowContext(ctx, `SELECT generation FROM r1_fixture_grants WHERE project_id=$1 AND actor=$2 AND tool=$3 AND member_generation=$4 AND deployment_digest=$5 AND enabled FOR SHARE`, p, platform.Actor(ctx), tool, member, m.fixtures[tool].SHA256).Scan(&g)
+	// A grant issued under a different declaration, or under the historic
+	// program-only binding, cannot authorise this execution.
+	e = tx.QueryRowContext(ctx, `SELECT generation FROM r1_fixture_grants WHERE project_id=$1 AND actor=$2 AND tool=$3 AND member_generation=$4 AND deployment_digest=$5 AND declaration_digest=$6 AND enabled FOR SHARE`, p, platform.Actor(ctx), tool, member, cfg.SHA256, decl.Digest()).Scan(&g)
 	if errors.Is(e, sql.ErrNoRows) {
 		e = platform.ErrForbidden
 	}
@@ -240,14 +260,17 @@ func (m *Manager) prepareFixture(ctx context.Context, tx *sql.Tx, a *attempt) er
 	if e != nil {
 		return e
 	}
-	reqRoles := map[string]bool{"program": true, "protocol": true}
-	if q.Tool == r1fixture.ToolBCounter {
-		reqRoles["fixture-input"] = true
-	} else if q.Tool != r1fixture.ToolBStructure {
-		reqRoles["test-input"] = true
-	}
 	config := m.fixtures[q.Tool]
-	spec, e := protocol(q.Tool)
+	decl, e := config.ResolveDeclaration(q.Tool)
+	if e != nil {
+		return platform.ErrInvalid
+	}
+	a.adapterVersion, a.outputMode, a.declarationDigest = decl.Adapter, decl.Mode, decl.Digest()
+	reqRoles := map[string]bool{}
+	for _, role := range decl.Roles {
+		reqRoles[role] = true
+	}
+	spec, e := protocol(decl.Protocol)
 	if e != nil {
 		return e
 	}
@@ -276,7 +299,7 @@ func (m *Manager) prepareFixture(ctx context.Context, tx *sql.Tx, a *attempt) er
 }
 func (m *Manager) recordFixture(ctx context.Context, tx *sql.Tx, a *attempt) error {
 	q := a.fixture
-	_, e := tx.ExecContext(ctx, `INSERT INTO r1_execution_requests(project_id,execution_id,run_id,tool,deployment_digest,tool_generation,member_generation) VALUES($1,$2,$3,$4,$5,$6,$7)`, a.project, a.id, q.Run, q.Tool, m.fixtures[q.Tool].SHA256, a.toolEpoch, a.memberEpoch)
+	_, e := tx.ExecContext(ctx, `INSERT INTO r1_execution_requests(project_id,execution_id,run_id,tool,deployment_digest,declaration_digest,tool_generation,member_generation) VALUES($1,$2,$3,$4,$5,$6,$7,$8)`, a.project, a.id, q.Run, q.Tool, m.fixtures[q.Tool].SHA256, a.declarationDigest, a.toolEpoch, a.memberEpoch)
 	if e != nil {
 		return e
 	}

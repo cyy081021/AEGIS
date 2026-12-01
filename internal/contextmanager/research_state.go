@@ -173,9 +173,10 @@ func RenderResearchState(project int64, state ResearchState, sources []ResearchC
 	case "":
 		return json.Marshal(full)
 	case CompactResearchPresentation:
-		if evidence != nil {
-			return json.Marshal(compactResearchState(full, sources))
-		}
+		// Compaction is about the size of the research record, not about whether
+		// experiment evidence exists yet. A run that has asked a question but run
+		// nothing still needs a bounded context.
+		return json.Marshal(compactResearchState(full, sources))
 	}
 	return nil, fmt.Errorf("unsupported research presentation")
 }

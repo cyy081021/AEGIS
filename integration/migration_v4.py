@@ -13,7 +13,7 @@ import threading
 import time
 from urllib.parse import urlsplit
 
-from acceptance import ROOT, database, run, service
+from acceptance import EXPECTED_CURRENT_SCHEMA, ROOT, database, run, service
 from http_fixture import Client, must
 from research_acceptance import check, prepare, node, environment
 from runtime_v030 import raw
@@ -108,7 +108,7 @@ def exercise(tmp,dsn,sql):
         check([must(api,"viewer","GET",x) for x in paths],old_reads)
     run([new,"migrate"],env=env)
     run([new,"migrate"],env=env)
-    check(sql("SELECT version FROM aegis_version"),"12")
+    check(sql("SELECT version FROM aegis_version"),str(EXPECTED_CURRENT_SCHEMA))
     check(history(sql),before)
     root=tmp/"source-blobs";root.mkdir(mode=0o700)
     env["AEGIS_BLOB_DIR"]=str(root)
@@ -219,7 +219,7 @@ def exercise(tmp,dsn,sql):
     check(blob_backup.once(refused_dsn,"SELECT to_regclass('aegis_version') IS NULL"),"t")
     check((tmp/"unpublished-store").exists(),False)
     print("PASS ab2c7a7 populated v3, failed v4 DDL rolls back, independent pre-upgrade restore readable by old binary")
-    print("PASS v3-to-v12 full historical row projection, legacy API and review acceptance preserved")
+    print(f"PASS v3-to-v{EXPECTED_CURRENT_SCHEMA} full historical row projection, legacy API and review acceptance preserved")
     print("PASS bundle blocked on active upload, restore pair committed, competing restore published no losing directory, corrupted backup refused")
 
 

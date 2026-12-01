@@ -7,7 +7,7 @@ import urllib.request
 
 from jsonschema import Draft202012Validator, FormatChecker
 
-from acceptance import ROOT, database, run, service
+from acceptance import EXPECTED_CURRENT_SCHEMA, ROOT, database, run, service
 from agent_v040 import configuration, create_fixture, permission, read, request, start, wait
 from http_fixture import Client, must
 from research_acceptance import environment
@@ -61,7 +61,7 @@ def exercise(tmp, dsn, sql):
         assert get("/identity") == {"actor": "viewer"}
         status = get("/system/status")
         assert status == {"api_version": "v1", "service_version": "0.4.1-core-a",
-                          "schema_version": 12, "database": "ready", "deployment": "single_host",
+                          "schema_version": EXPECTED_CURRENT_SCHEMA, "database": "ready", "deployment": "single_host",
                           "v040_endurance": "deferred"}
         auth = {"Authorization": "Bearer " + tokens["viewer"]}
         with urllib.request.build_opener(urllib.request.ProxyHandler({})).open(

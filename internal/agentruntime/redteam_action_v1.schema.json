@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "AEGIS red team action v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "thought", "action", "finished"],
+  "properties": {
+    "schema_version": { "type": "integer", "enum": [1] },
+    "thought": { "type": "string", "minLength": 1, "maxLength": 600 },
+    "finished": { "type": "boolean" },
+    "summary": { "type": "string", "maxLength": 800 },
+    "citations": {
+      "type": "array",
+      "maxItems": 16,
+      "items": { "type": "integer", "minimum": 1 }
+    },
+    "action": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["tool", "arguments"],
+      "properties": {
+        "tool": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "arguments": { "type": "object", "additionalProperties": true }
+      }
+    }
+  }
+}

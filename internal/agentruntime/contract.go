@@ -54,6 +54,14 @@ func ResultContract(key string) (ContractPin, json.RawMessage, bool) {
 		src = contextSelectionSchema
 	case ContextSelectionV2:
 		src = contextSelectionV2Schema
+	case RedTeamAction:
+		src = redTeamActionSchema
+	case QuestionProposal:
+		src = questionProposalSchema
+	case QuestionCheck:
+		src = questionCheckSchema
+	case ResearchStep:
+		src = researchStepSchema
 	default:
 		return ContractPin{}, nil, false
 	}
@@ -381,6 +389,36 @@ func validateContractResult(pin ContractPin, raw string, count int) (json.RawMes
 		}
 		if err != nil {
 			return nil, err
+		}
+		return json.RawMessage(raw), nil
+	}
+	if pin.Key == ResearchStep {
+		// Shape only: whether the proposed question cites a real observation, or
+		// whether the chosen tool is on the menu, belongs to the run.
+		if _, err := ValidateResearchStepRaw(json.RawMessage(raw)); err != nil {
+			return nil, errOutput
+		}
+		return json.RawMessage(raw), nil
+	}
+	if pin.Key == QuestionCheck {
+		if _, err := ValidateQuestionCheckRaw(json.RawMessage(raw)); err != nil {
+			return nil, errOutput
+		}
+		return json.RawMessage(raw), nil
+	}
+	if pin.Key == QuestionProposal {
+		// Shape only. Whether the cited observation exists belongs to the run,
+		// which holds the observation list; this layer never invents it.
+		if _, err := ValidateQuestionProposalRaw(json.RawMessage(raw)); err != nil {
+			return nil, errOutput
+		}
+		return json.RawMessage(raw), nil
+	}
+	if pin.Key == RedTeamAction {
+		// Shape only. Whether the named tool is allowed belongs to the run's own
+		// catalogue, which the model-connection layer does not hold.
+		if _, err := DecodeRedTeamStep(json.RawMessage(raw), count); err != nil {
+			return nil, errOutput
 		}
 		return json.RawMessage(raw), nil
 	}

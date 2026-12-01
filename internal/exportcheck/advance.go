@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"log"
 	"time"
 
 	"github.com/cyy081021/AEGIS/internal/agentcap"
@@ -155,12 +156,66 @@ func roundMessage(r run) (string, error) {
 		CallsRemaining      int                    `json:"model_calls_remaining_after_this"`
 		ExecutionsRemaining int                    `json:"executions_remaining"`
 		Skill               agentcap.SkillResource `json:"verified_integrity_skill"`
+		ResultProfile       string                 `json:"result_profile"`
+		Controls            []ControlBrief         `json:"available_controls,omitempty"`
+		Observations        []ObservationRef       `json:"observations,omitempty"`
+		Questions           []QuestionBrief        `json:"questions,omitempty"`
 	}{
 		r.GoalLabel, r.plan.GoalVersion, r.revision, r.plan.Tool, r.plan.Program.SHA256,
 		complete, r.plan.MaxCalls - len(r.Invocations) - 1, r.plan.MaxExecutions - len(r.Actions), r.Skill,
+		r.plan.resultProfile(), r.plan.controlBriefs(), observationRefs(r), questionBriefs(r.ledger),
 	})
 	if err != nil {
 		return "", err
+	}
+	if r.plan.resultProfile() == agentruntime.ResearchStep {
+		return "Decide the next step yourself and reply with one research-step object. " +
+			"kind is propose, check, act or finish, and each kind carries exactly one payload. " +
+			"act: {tool, arguments} - run one control from available_controls; observations lists what it produced. " +
+			"propose: {statement, raised_by, checks} - name a property that could be false, cite exactly one observations[].id, and list the mechanical checks that could settle it. " +
+			"checks is a list of these exact words, not prose: reproduce (the result repeats), attribute (the difference follows the declared variable), " +
+			"exclude (a competing explanation is ruled out), mechanism (the cause is located), replay (a third party can redo it). " +
+			"check: {question_key, check, evidence, outcome, basis} - report one pending check of questions[]; evidence must be an observations[].id and a decisive outcome needs a basis. " +
+			"finish: {summary} - say what the observations support and what remains unknown. " +
+			"Reading material is an ordinary control: the corpus authorises it, you decide which to read. " +
+			"Do not repeat a completed control. An execution receipt is not a property judgment. " +
+			"The payload is nested inside its own field, never at the top level. Exact shapes: " +
+			`{"schema_version":1,"kind":"act","thought":"...","action":{"tool":"read_vpn_log","arguments":{}}}` + " ; " +
+			`{"schema_version":1,"kind":"propose","thought":"...","proposal":{"statement":"...","raised_by":"obs:1","checks":["reproduce"]}}` + " ; " +
+			`{"schema_version":1,"kind":"check","thought":"...","check":{"question_key":"q-1","check":"exclude","evidence":"obs:1","outcome":"supports","basis":"..."}}` + " ; " +
+			`{"schema_version":1,"kind":"finish","thought":"...","summary":"supported: ...; unknown: ..."}` + ". " +
+			"Use the exact schema fields. State and constraints: " + string(data), nil
+	}
+	if r.plan.resultProfile() == agentruntime.QuestionCheck {
+		// The check step reports evidence for one pending check. It cannot state
+		// a conclusion: the ledger derives that from the set of outcomes.
+		return "Report the result of exactly one pending check listed in questions. " +
+			"question_key and check name a pending check. For evidence, quote the decimal citation_index of the current observation source. " +
+			"outcome is supports, contradicts or inconclusive. A decisive outcome must state the premise it rests on in basis; " +
+			"an inconclusive one needs none. " +
+			"Do not claim a conclusion: whether the question is answered or refuted is derived from your outcomes. " +
+			"Use the exact schema fields. State and constraints: " + string(data), nil
+	}
+	if r.plan.resultProfile() == agentruntime.QuestionProposal {
+		// The proposal step does not execute anything: it names what it wants
+		// checked and which observation raised the doubt.
+		return "Propose at most one research question about the target, using only the observations listed in observations. " +
+			"For raised_by, quote the decimal citation_index of the current observation source. " +
+			"statement names one property of the target that could turn out to be false. " +
+			"checks lists the mechanical checks that could settle it. " +
+			"If no listed check could settle what you suspect, propose no question. " +
+			"Use the exact schema fields. State and constraints: " + string(data), nil
+	}
+	if len(r.plan.Tools) > 0 {
+		// A declared run has no built-in wording: the plan owns the action space,
+		// so the prompt describes it instead of naming a fixed profile.
+		return "Research the pinned target using only the controls listed in available_controls. " +
+			"Each control runs one already registered local tool; its input artifacts are fixed and are not chosen by you. " +
+			"Act only when the current sources support the action, and cite them. " +
+			"Do not repeat a control that is already completed. " +
+			"Choose finish when the observations settle the question, and say in summary what is still unknown. " +
+			"An execution receipt is not a conformance judgment, and a control's failure is evidence too. " +
+			"Use the exact schema fields. State and constraints: " + string(data), nil
 	}
 	if r.plan.Counter != nil {
 		return "Review only the study of the pinned synthetic color counter. Eligible fixed operations: inspect_structure examines the program format only; compare_reference and compare_boundary run their already pinned input artifacts. Use the actual observations to decide whether another controlled observation is informative. The task material defines the stopping conditions. Finish with a scoped result, or request_evidence and describe a concrete gap. An execution receipt does not attest conformance. Use exact schema fields and cite the current sources. State and constraints: " + string(data), nil
@@ -177,6 +232,13 @@ func (s *Service) sendRound(ctx context.Context, r *run) error {
 	if len(r.Invocations) >= r.plan.MaxCalls {
 		return s.transition(ctx, r, "budget_exhausted", "model_calls")
 	}
+	// The ledger is read before the message is built: a round that cannot see
+	// its own open questions would start the research from scratch every time.
+	ledger, err := s.questionsFor(ctx, r.project, r.id)
+	if err != nil {
+		return err
+	}
+	r.ledger = ledger
 	content, err := roundMessage(*r)
 	if err != nil {
 		return err
@@ -208,6 +270,10 @@ func (s *Service) admissionError(ctx context.Context, r *run, err error, boundar
 	if errors.Is(err, execution.ErrBusy) {
 		return nil
 	}
+	// A blocked run keeps only the boundary name; the underlying cause stays in
+	// the local log so an operator can tell a contract mismatch from a missing
+	// grant without re-running the whole check.
+	log.Printf("research run %d: %s rejected: %v", r.id, boundary, err)
 	if errors.Is(err, platform.ErrConflict) || errors.Is(err, platform.ErrInvalid) ||
 		errors.Is(err, platform.ErrForbidden) || errors.Is(err, execution.ErrUnavailable) || errors.Is(err, sql.ErrNoRows) {
 		return s.transition(ctx, r, "blocked", boundary)
@@ -246,27 +312,59 @@ func (s *Service) readDecision(ctx context.Context, r *run) error {
 	if !isCurrent {
 		return s.transition(ctx, r, "blocked", "conversation_revision_changed")
 	}
-	draft, ok := agentruntime.DecodeFixedResearchDecision(raw, count, r.plan.resultProfile())
+	if r.plan.resultProfile() == agentruntime.ResearchStep {
+		return s.applyResearchStep(ctx, r, proposal, json.RawMessage(raw), revision)
+	}
+	if profile := r.plan.resultProfile(); profile == agentruntime.QuestionProposal || profile == agentruntime.QuestionCheck {
+		// These profiles do not choose among tools: each round either proposes a
+		// question or reports one check. The ledger decides what that means, and
+		// the result is written before the next round starts.
+		proposal.State = "decided"
+		r.ConversationRevision = revision
+		settled, stepErr := s.writeQuestionDecision(ctx, r, profile, json.RawMessage(raw))
+		if stepErr != nil {
+			log.Printf("research run %d: question step rejected: %v", r.id, stepErr)
+			return s.transition(ctx, r, "blocked", "question_step_rejected")
+		}
+		if profile == agentruntime.QuestionProposal && settled.Key == "" {
+			// The agent looked and proposed nothing: a decision, not a failure.
+			return s.transition(ctx, r, "finished", "model_declined_to_ask")
+		}
+		if len(r.Invocations) >= r.plan.MaxCalls {
+			return s.transition(ctx, r, "finished", "question_budget_reached")
+		}
+		if err := s.transition(ctx, r, "pending_model", ""); err != nil {
+			return err
+		}
+		return s.sendRound(ctx, r)
+	}
+	decision, ok := r.plan.DecodeDecision(raw, count)
 	if !ok {
 		return s.transition(ctx, r, "blocked", "unreadable_recorded_draft")
 	}
 	proposal.Judgment, proposal.Hypothesis, proposal.Action, proposal.Rationale =
-		draft.Judgment, draft.Hypothesis, draft.Action, draft.Rationale
-	proposal.References, proposal.Unresolved = draft.References, draft.Unresolved
-	proposal.Conditions = draft.Conditions
+		decision.Judgment, decision.Hypothesis, decision.Action, decision.Rationale
+	proposal.References, proposal.Unresolved = decision.References, decision.Unresolved
+	proposal.Conditions = decision.Conditions
 	r.ConversationRevision = revision
-	switch draft.Action {
+	switch decision.Action {
 	case "finish":
-		if len(r.Actions) == 0 || draft.Judgment == "pending" || draft.Judgment == "insufficient" {
+		if len(r.Actions) == 0 || decision.Judgment == "pending" || decision.Judgment == "insufficient" {
 			return s.transition(ctx, r, "needs_evidence", "draft_finished_with_open_conditions")
 		}
 		return s.transition(ctx, r, "finished", "bounded_model_stop")
 	case "request_evidence":
 		return s.transition(ctx, r, "needs_evidence", "model_requested_evidence")
 	}
+	return s.admitControl(ctx, r, decision.Action, decision.Rationale, decision.Hypothesis, decision.References, decision.Conditions)
+}
+
+// admitControl is shared by every profile that selects a declared control: the
+// run's budget, duplicate and registration rules must not vary by contract.
+func (s *Service) admitControl(ctx context.Context, r *run, name, rationale, hypothesis string, references []int, conditions []string) error {
 	var selected *fixedControl
 	for _, control := range r.plan.controls() {
-		if control.name == draft.Action {
+		if control.name == name {
 			selected = &control
 			break
 		}
@@ -275,7 +373,7 @@ func (s *Service) readDecision(ctx context.Context, r *run) error {
 		return s.transition(ctx, r, "blocked", "unregistered_action")
 	}
 	for _, action := range r.Actions {
-		if action.Control == draft.Action {
+		if action.Control == name {
 			return s.transition(ctx, r, "blocked", "duplicate_control")
 		}
 	}
@@ -283,10 +381,10 @@ func (s *Service) readDecision(ctx context.Context, r *run) error {
 		return s.transition(ctx, r, "budget_exhausted", "execution_or_followup_budget")
 	}
 	r.Actions = append(r.Actions, Action{
-		Ordinal: len(r.Actions) + 1, InvocationID: proposal.ID, Revision: r.revision,
+		Ordinal: len(r.Actions) + 1, InvocationID: r.Invocations[len(r.Invocations)-1].ID, Revision: r.revision,
 		Capability: selected.capability, Version: selected.version, Operation: selected.operation,
-		Control: draft.Action, Rationale: draft.Rationale, Hypothesis: draft.Hypothesis, References: draft.References,
-		Conditions: draft.Conditions,
+		Control: name, Rationale: rationale, Hypothesis: hypothesis, References: references,
+		Conditions: conditions,
 		Inputs:     selected.inputs, State: "admitted",
 		Environment:  &ActionEnvironment{"linux/amd64", r.fixtureFence(selected.capability).Deployment, toolTimeout.Milliseconds()},
 		ExecutionKey: r.key("execution", len(r.Actions)+1), RetryPolicy: "new_run_only_no_unknown_replay", Admission: "accepted",

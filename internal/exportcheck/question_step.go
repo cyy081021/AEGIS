@@ -1,0 +1,315 @@
+package exportcheck
+
+import (
+	"context"
+	"encoding/json"
+	"log"
+	"strings"
+
+	"github.com/cyy081021/AEGIS/internal/agentruntime"
+	"github.com/cyy081021/AEGIS/internal/platform"
+	"github.com/cyy081021/AEGIS/internal/question"
+)
+
+// ObservationRef is a display label and the parent output digest. It carries
+// no authority to record evidence in the ledger.
+type ObservationRef struct {
+	ID      string `json:"id"`
+	Control string `json:"control"`
+	Digest  string `json:"digest"`
+}
+
+// observationRefs lists the observations this run actually made, in commit order.
+// Nothing is synthesised: a control that ran without producing an observation
+// contributes nothing, so a model cannot cite a run that did not happen.
+func observationRefs(r run) []ObservationRef {
+	refs := make([]ObservationRef, 0, len(r.Actions))
+	for _, action := range r.Actions {
+		if action.Observation == nil || action.Observation.ObservationID <= 0 {
+			continue
+		}
+		refs = append(refs, ObservationRef{
+			ID:      observationLabel(action.Observation.ObservationID),
+			Control: action.Control,
+			Digest:  action.Observation.SHA256,
+		})
+	}
+	return refs
+}
+
+// admitQuestion turns a model proposal into a ledger entry, or rejects it.
+//
+// Source identity is resolved from the successful invocation before admission.
+func admitQuestion(r run, raw json.RawMessage) (question.Question, *question.Ledger, error) {
+	step, err := agentruntime.ValidateQuestionProposalRaw(raw)
+	if err != nil {
+		return question.Question{}, nil, platform.Reason(platform.ErrInvalid, "question_proposal_malformed")
+	}
+	ledger0 := r.ledger
+	if ledger0 == nil {
+		ledger0 = question.NewLedger()
+	}
+	// A declined proposal is a legal answer: the agent looked and found nothing
+	// worth asking. It records nothing and ends the run.
+	if step.Decline {
+		return question.Question{}, ledger0, nil
+	}
+	raised, observed, err := resolveQuestionCitation(r.questionSources, step.RaisedBy)
+	if err != nil {
+		return question.Question{}, nil, err
+	}
+	label := observationLabel(raised.ID)
+	// The ledger the round was opened with is the one the proposal is admitted
+	// into, so the new event continues the stored sequence instead of colliding
+	// with it.
+	ledger := ledger0
+	if _, err := question.Admit(ledger, question.Proposal{
+		Key:       label,
+		Statement: step.Statement,
+		Lenses:    step.Lenses,
+		RaisedBy:  label,
+		RaisedRef: raised,
+		Checks:    proposalChecks(step.Checks),
+		Rationale: step.Rationale,
+	}, observed); err != nil {
+		return question.Question{}, nil, err
+	}
+	admitted, ok := ledger.Get(label)
+	if !ok {
+		return question.Question{}, nil, platform.Reason(platform.ErrConflict, "question_was_not_recorded")
+	}
+	return admitted, ledger, nil
+}
+
+func proposalChecks(names []string) []question.CheckKind {
+	out := make([]question.CheckKind, 0, len(names))
+	for _, name := range names {
+		out = append(out, question.CheckKind(name))
+	}
+	return out
+}
+
+// QuestionBrief is the compact view of a question that fits in a round message:
+// what was asked, where it stands, and which checks it still owes. The full
+// record stays in the ledger.
+type QuestionBrief struct {
+	Key             string   `json:"key"`
+	Statement       string   `json:"statement"`
+	State           string   `json:"state"`
+	Pending         []string `json:"pending_checks,omitempty"`
+	LegacyLabelOnly bool     `json:"legacy_label_only,omitempty"`
+	LabelOnlyChecks []string `json:"label_only_checks,omitempty"`
+}
+
+func questionBriefs(ledger *question.Ledger) []QuestionBrief {
+	if ledger == nil {
+		return nil
+	}
+	questions := ledger.All()
+	if len(questions) == 0 {
+		return nil
+	}
+	out := make([]QuestionBrief, 0, len(questions))
+	for _, q := range questions {
+		brief := QuestionBrief{Key: q.Key, Statement: q.Statement, State: string(q.State), LegacyLabelOnly: q.RaisedRef == nil}
+		for _, check := range q.Checks {
+			if check.Evidence == "" {
+				brief.Pending = append(brief.Pending, string(check.Kind))
+			} else if check.Ref == nil {
+				brief.LabelOnlyChecks = append(brief.LabelOnlyChecks, string(check.Kind))
+			}
+		}
+		out = append(out, brief)
+	}
+	return out
+}
+
+// questionsFor reads the project ledger in its own short transaction. It is a
+// read: nothing here may move a question's state.
+func (s *Service) questionsFor(ctx context.Context, project, runID int64) (*question.Ledger, error) {
+	tx, err := s.DB.BeginTx(ctx, nil)
+	if err != nil {
+		return nil, err
+	}
+	defer tx.Rollback()
+	return loadLedger(ctx, tx, project, runID)
+}
+
+// recordQuestionCheck writes one completed check and lets the ledger decide what
+// it means. The model reports evidence and a verdict; it never states the
+// conclusion, so "answered" and "refuted" are always derived from the check set.
+func recordQuestionCheck(r run, raw json.RawMessage) (question.Question, *question.Ledger, error) {
+	step, err := agentruntime.ValidateQuestionCheckRaw(raw)
+	if err != nil {
+		return question.Question{}, nil, platform.Reason(platform.ErrInvalid, "question_check_malformed")
+	}
+	if r.ledger == nil {
+		return question.Question{}, nil, platform.Reason(platform.ErrConflict, "question_ledger_missing")
+	}
+	// A check may only cite an observation this run actually made. Without this,
+	// a model could refute a question by naming evidence that never existed, and
+	// the ledger would record the refutation as if it were supported.
+	ref, observed, err := resolveQuestionCitation(r.questionSources, step.Evidence)
+	if err != nil {
+		return question.Question{}, nil, err
+	}
+	ledger := r.ledger
+	if _, err := ledger.Record(step.QuestionKey, question.Check{
+		Kind:     question.CheckKind(step.Check),
+		Evidence: observationLabel(ref.ID),
+		Ref:      ref,
+		Outcome:  question.Outcome(step.Outcome),
+		Basis:    step.Basis,
+	}, observed...); err != nil {
+		return question.Question{}, nil, err
+	}
+	current, ok := ledger.Get(step.QuestionKey)
+	if !ok {
+		return question.Question{}, nil, platform.Reason(platform.ErrConflict, "question_unknown")
+	}
+	if err := closeIfSettled(ledger, current); err != nil {
+		return question.Question{}, nil, err
+	}
+	settled, _ := ledger.Get(step.QuestionKey)
+	return settled, ledger, nil
+}
+
+// closeIfSettled applies the derivation the ledger already enforces: one
+// contradiction refutes, every check supporting answers, anything else stays
+// open. A refused close is not an error here: it means the question is simply
+// not settled yet.
+func closeIfSettled(ledger *question.Ledger, q question.Question) error {
+	for _, check := range q.Checks {
+		if check.Outcome == question.Contradicts && check.Evidence != "" {
+			_, err := ledger.Close(q.Key, question.Refuted, "contradicted by "+string(check.Kind))
+			if err != nil && !isNotSettled(err) {
+				return err
+			}
+			return nil
+		}
+	}
+	_, err := ledger.Close(q.Key, question.Answered, "")
+	if err != nil && !isNotSettled(err) {
+		return err
+	}
+	return nil
+}
+
+// notSettledReasons are the ledger's ways of saying "the checks do not decide
+// this yet". They are a normal state during research, not failures.
+var notSettledReasons = []string{
+	"question_checks_incomplete",
+	"question_checks_inconclusive",
+	"question_has_a_contradicting_check",
+	"question_refutation_needs_a_contradicting_check",
+	"question_is_closed",
+}
+
+func isNotSettled(err error) bool {
+	if err == nil {
+		return false
+	}
+	text := err.Error()
+	for _, reason := range notSettledReasons {
+		if strings.Contains(text, reason) {
+			return true
+		}
+	}
+	return false
+}
+
+// applyResearchStep runs one round of the combined profile: the model decides
+// whether to ask, to check, to act or to stop, and the platform applies the same
+// rules regardless of which it chose.
+func (s *Service) applyResearchStep(ctx context.Context, r *run, proposal *Round, raw json.RawMessage, revision int64) error {
+	step, err := agentruntime.ValidateResearchStepRaw(raw)
+	if err != nil {
+		// Keep the rejected body in the local log: without it, every shape
+		// mismatch costs another provider call to diagnose.
+		log.Printf("research run %d: research-step rejected (%v): %.400s", r.id, err, string(raw))
+		return s.transition(ctx, r, "blocked", "research_step_malformed")
+	}
+	proposal.State = "decided"
+	r.ConversationRevision = revision
+	proposal.Rationale = step.Thought
+	ledger, loadErr := s.questionsFor(ctx, r.project, r.id)
+	if loadErr != nil {
+		return s.admissionError(ctx, r, loadErr, "question_ledger_load")
+	}
+	r.ledger = ledger
+
+	switch step.Kind {
+	case agentruntime.StepPropose:
+		rawProposal, encodeErr := proposalBlockJSON(step.Proposal)
+		if encodeErr != nil {
+			return s.transition(ctx, r, "blocked", "research_step_malformed")
+		}
+		admitted, admitErr := s.writeQuestionDecision(ctx, r, agentruntime.QuestionProposal, rawProposal)
+		if admitErr != nil {
+			log.Printf("research run %d: proposal rejected: %v", r.id, admitErr)
+			return s.transition(ctx, r, "blocked", "question_step_rejected")
+		}
+		if admitted.Key != "" {
+			proposal.Hypothesis = admitted.Statement
+		}
+	case agentruntime.StepCheck:
+		rawCheck, encodeErr := checkBlockJSON(step.Check)
+		if encodeErr != nil {
+			return s.transition(ctx, r, "blocked", "research_step_malformed")
+		}
+		settled, checkErr := s.writeQuestionDecision(ctx, r, agentruntime.QuestionCheck, rawCheck)
+		if checkErr != nil {
+			log.Printf("research run %d: check rejected: %v", r.id, checkErr)
+			return s.transition(ctx, r, "blocked", "question_step_rejected")
+		}
+		proposal.Judgment = string(settled.State)
+	case agentruntime.StepAct:
+		if step.Action == nil {
+			return s.transition(ctx, r, "blocked", "research_step_malformed")
+		}
+		return s.admitControl(ctx, r, step.Action.Tool, step.Thought, "", step.Citations, nil)
+	case agentruntime.StepFinish:
+		proposal.Judgment = "finished"
+		return s.transition(ctx, r, "finished", "model_finished")
+	}
+	if len(r.Invocations) >= r.plan.MaxCalls {
+		return s.transition(ctx, r, "finished", "question_budget_reached")
+	}
+	// The round that just ended left the run in awaiting_model. Sending the next
+	// round requires the state a dispatch is defined for, and the projection
+	// guard checks exactly that.
+	if err := s.transition(ctx, r, "pending_model", ""); err != nil {
+		return err
+	}
+	return s.sendRound(ctx, r)
+}
+
+// proposalBlockJSON rewrites the combined step's proposal into the shape the
+// ledger admits, so one admission path serves both contracts.
+func proposalBlockJSON(block *agentruntime.ResearchProposalBlock) (json.RawMessage, error) {
+	if block == nil {
+		return nil, platform.Reason(platform.ErrInvalid, "research_step_malformed")
+	}
+	return json.Marshal(map[string]any{
+		"schema_version": 1,
+		"statement":      block.Statement,
+		"lenses":         block.Lenses,
+		"raised_by":      block.RaisedBy,
+		"checks":         block.Checks,
+		"rationale":      block.Rationale,
+	})
+}
+
+func checkBlockJSON(block *agentruntime.ResearchCheckBlock) (json.RawMessage, error) {
+	if block == nil {
+		return nil, platform.Reason(platform.ErrInvalid, "research_step_malformed")
+	}
+	return json.Marshal(map[string]any{
+		"schema_version": 1,
+		"question_key":   block.QuestionKey,
+		"check":          block.Check,
+		"evidence":       block.Evidence,
+		"outcome":        block.Outcome,
+		"basis":          block.Basis,
+	})
+}

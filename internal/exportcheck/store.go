@@ -19,6 +19,7 @@ import (
 	"github.com/cyy081021/AEGIS/internal/coreb"
 	"github.com/cyy081021/AEGIS/internal/execution"
 	"github.com/cyy081021/AEGIS/internal/platform"
+	"github.com/cyy081021/AEGIS/internal/question"
 	"github.com/cyy081021/AEGIS/internal/r1fixture"
 	"github.com/cyy081021/AEGIS/internal/research"
 	"github.com/cyy081021/AEGIS/internal/workflow"
@@ -46,10 +47,14 @@ func CheckSchema(ctx context.Context, db *sql.DB) error {
 	if !table {
 		return errors.New("export check database component is missing (run migrate)")
 	}
-	if err := db.QueryRowContext(ctx, `SELECT EXISTS(SELECT FROM fixed_research_action_schema WHERE singleton AND version=1)
+	if err := db.QueryRowContext(ctx, `SELECT EXISTS(SELECT FROM fixed_research_action_schema WHERE singleton AND version=4)
 	    AND EXISTS (SELECT FROM pg_constraint WHERE conrelid='coreb_manifests'::regclass
 	      AND conname='coreb_manifest_contract_shape' AND convalidated
-	      AND strpos(pg_get_constraintdef(oid),'counter-comparison')>0)`).Scan(&table); err != nil {
+	      AND strpos(pg_get_constraintdef(oid),'counter-comparison')>0
+	      AND strpos(pg_get_constraintdef(oid),'redteam-action')>0
+	      AND strpos(pg_get_constraintdef(oid),'question-proposal')>0
+	      AND strpos(pg_get_constraintdef(oid),'question-check')>0
+	      AND strpos(pg_get_constraintdef(oid),'research-step')>0)`).Scan(&table); err != nil {
 		return err
 	}
 	if !table {
@@ -63,6 +68,41 @@ type Service struct {
 	Conversation coreb.Store
 	Workflow     *workflow.Core
 	Execution    *execution.Manager
+}
+
+// ToolPlan is one action the model may choose in this run. The control name is
+// what the model sees; the tool is the registered local capability that runs.
+// A run that declares its own tools no longer needs a profile branch in code.
+type ToolPlan struct {
+	Control string                     `json:"control"`
+	Tool    string                     `json:"tool"`
+	Version string                     `json:"version,omitempty"`
+	Inputs  []workflow.ArtifactBinding `json:"inputs"`
+}
+
+// BudgetLimits is the ceiling a run declares for itself. It never raises the
+// absolute ceiling below; it only replaces the historic fixed envelope, and only
+// upward. A run that omits it keeps exactly the historic 1-4 / 1-2 / 20-300.
+type BudgetLimits struct {
+	MaxCalls      int `json:"max_model_calls,omitempty"`
+	MaxExecutions int `json:"max_executions,omitempty"`
+	WallSeconds   int `json:"wall_seconds,omitempty"`
+}
+
+// Absolute ceilings. These bound what any declaration can ask for; they are a
+// resource guard, not a research policy.
+const (
+	MaxDeclarableCalls      = 64
+	MaxDeclarableExecutions = 32
+	MaxDeclarableWall       = 3600
+)
+
+// CorpusEntry is one authorised material a run may consult. The plan authorises
+// the set; which entry an action reads is chosen at action time, so a question
+// that points at material nobody scheduled can still be followed up.
+type CorpusEntry struct {
+	Name     string                   `json:"name"`
+	Artifact workflow.ArtifactBinding `json:"artifact"`
 }
 
 type Plan struct {
@@ -81,12 +121,82 @@ type Plan struct {
 	Normal              workflow.ArtifactBinding `json:"normal_input"`
 	Missing             workflow.ArtifactBinding `json:"missing_input"`
 	Counter             *CounterInputs           `json:"counter_inputs,omitempty"`
+	Tools               []ToolPlan               `json:"tools,omitempty"`
+	Corpus              []CorpusEntry            `json:"corpus,omitempty"`
+	ResultProfile       string                   `json:"result_profile,omitempty"`
+	Budget              *BudgetLimits            `json:"budget,omitempty"`
 	ContextEvidence     string                   `json:"context_evidence,omitempty"`
 	ContextPresentation string                   `json:"context_presentation,omitempty"`
 	ContextStderr       bool                     `json:"context_stderr,omitempty"`
 	MaxCalls            int                      `json:"max_model_calls"`
 	MaxExecutions       int                      `json:"max_executions"`
 	WallSeconds         int                      `json:"wall_seconds"`
+}
+
+// ceilings resolves the envelope this run may use: the declared value when it is
+// higher than the historic one, clamped by the absolute ceiling.
+func (p Plan) ceilings() (calls, executions, wall int) {
+	calls, executions, wall = 4, 2, 300
+	if b := p.Budget; b != nil {
+		if b.MaxCalls > calls {
+			calls = min(b.MaxCalls, MaxDeclarableCalls)
+		}
+		if b.MaxExecutions > executions {
+			executions = min(b.MaxExecutions, MaxDeclarableExecutions)
+		}
+		if b.WallSeconds > wall {
+			wall = min(b.WallSeconds, MaxDeclarableWall)
+		}
+	}
+	return calls, executions, wall
+}
+
+// validateCorpus checks that every authorised material is a real binding, that
+// names are usable as control names, and that something is declared to read it.
+// A corpus nobody can read is an authorisation that silently does nothing.
+func (p Plan) validateCorpus() error {
+	if len(p.Corpus) == 0 {
+		return nil
+	}
+	reader := false
+	for _, tool := range p.Tools {
+		if tool.Tool == MaterialReadTool {
+			reader = true
+			break
+		}
+	}
+	if !reader {
+		return platform.Reason(platform.ErrInvalid, "corpus_requires_a_material_reader")
+	}
+	seen := map[string]bool{}
+	for _, entry := range p.Corpus {
+		if !validControlName(entry.Name) || seen[entry.Name] {
+			return platform.Reason(platform.ErrInvalid, "corpus_entry_name_invalid")
+		}
+		seen[entry.Name] = true
+		// Each entry is one material, so it is validated on its own: the role
+		// uniqueness rule applies inside an action's binding set, not across the
+		// corpus, where every entry may play the same role in a different action.
+		if err := contextmanager.ValidateArtifactBindings([]workflow.ArtifactBinding{entry.Artifact}); err != nil {
+			return platform.Reason(platform.ErrInvalid, "corpus_entry_binding_invalid")
+		}
+	}
+	return nil
+}
+
+// validateBudget rejects a declaration that cannot authorise anything, and one
+// that asks beyond the absolute ceiling instead of silently clamping it down.
+func (p Plan) validateBudget() error {
+	b := p.Budget
+	if b == nil {
+		return nil
+	}
+	if b.MaxCalls < 0 || b.MaxExecutions < 0 || b.WallSeconds < 0 ||
+		b.MaxCalls > MaxDeclarableCalls || b.MaxExecutions > MaxDeclarableExecutions ||
+		b.WallSeconds > MaxDeclarableWall {
+		return platform.Reason(platform.ErrInvalid, "budget_ceiling_exceeded")
+	}
+	return nil
 }
 
 type Action struct {
@@ -133,19 +243,20 @@ type Round struct {
 }
 
 type checkpoint struct {
-	GoalLabel            string                  `json:"goal_label"`
-	CurrentSnapshot      int64                   `json:"current_snapshot_id"`
-	ConversationID       int64                   `json:"conversation_id,omitempty"`
-	ConversationRevision int64                   `json:"conversation_revision,omitempty"`
-	Actions              []Action                `json:"actions"`
-	Invocations          []Round                 `json:"invocations"`
-	Reason               string                  `json:"reason,omitempty"`
-	Fence                execution.FixtureFence  `json:"fixture_fence"`
-	StructureFence       *execution.FixtureFence `json:"structure_fence,omitempty"`
-	ModelEpoch           int64                   `json:"model_epoch"`
-	ModelCapability      string                  `json:"model_capability"`
-	CapabilityEpoch      int64                   `json:"capability_epoch"`
-	Skill                agentcap.SkillResource  `json:"skill"`
+	GoalLabel            string                            `json:"goal_label"`
+	CurrentSnapshot      int64                             `json:"current_snapshot_id"`
+	ConversationID       int64                             `json:"conversation_id,omitempty"`
+	ConversationRevision int64                             `json:"conversation_revision,omitempty"`
+	Actions              []Action                          `json:"actions"`
+	Invocations          []Round                           `json:"invocations"`
+	Reason               string                            `json:"reason,omitempty"`
+	Fence                execution.FixtureFence            `json:"fixture_fence"`
+	Fences               map[string]execution.FixtureFence `json:"fences,omitempty"`
+	StructureFence       *execution.FixtureFence           `json:"structure_fence,omitempty"`
+	ModelEpoch           int64                             `json:"model_epoch"`
+	ModelCapability      string                            `json:"model_capability"`
+	CapabilityEpoch      int64                             `json:"capability_epoch"`
+	Skill                agentcap.SkillResource            `json:"skill"`
 }
 
 type View struct {
@@ -171,6 +282,11 @@ type run struct {
 	deadline                     time.Time
 	plan                         Plan
 	checkpoint
+	// ledger is the project ledger as of this round, history included. Carrying
+	// the events matters: a question admitted in this round must continue the
+	// stored sequence, or the insert would collide and be dropped.
+	ledger          *question.Ledger
+	questionSources []questionCitation
 }
 
 type rowScanner interface{ Scan(...any) error }
@@ -213,12 +329,19 @@ func validatePlan(p Plan) error {
 	if p.ContextStderr && p.ContextEvidence != contextmanager.ExperimentEvidenceContract {
 		return platform.Reason(platform.ErrInvalid, "stderr_requires_experiment_evidence")
 	}
+	calls, executions, wall := p.ceilings()
 	if !workflow.IsRequestKey(p.RequestKey) || strings.TrimSpace(p.Purpose) == "" ||
 		utf8.RuneCountInString(p.Purpose) > 240 || p.GoalID <= 0 || p.GoalVersion <= 0 ||
 		p.ManifestID <= 0 || p.ManifestVersion <= 0 || p.DefinitionID <= 0 || p.DefinitionVersion <= 0 ||
-		p.InitialSnapshotID <= 0 || p.MaxCalls < 1 || p.MaxCalls > 4 ||
-		p.MaxExecutions < 1 || p.MaxExecutions > 2 || p.WallSeconds < 20 || p.WallSeconds > 300 {
+		p.InitialSnapshotID <= 0 || p.MaxCalls < 1 || p.MaxCalls > calls ||
+		p.MaxExecutions < 1 || p.MaxExecutions > executions || p.WallSeconds < 20 || p.WallSeconds > wall {
 		return platform.ErrInvalid
+	}
+	if err := p.validateBudget(); err != nil {
+		return err
+	}
+	if err := p.validateCorpus(); err != nil {
+		return err
 	}
 	return p.validateControls()
 }
@@ -239,23 +362,52 @@ func (s *Service) Start(ctx context.Context, project int64, p Plan) (View, error
 		return View{}, err
 	}
 	defer tx.Rollback()
-	fence, err := s.Execution.FixedResearchFence(ctx, tx, project, p.Tool)
-	if err != nil {
-		return View{}, err
-	}
-	if p.Program.SHA256 != fence.Deployment {
-		return View{}, platform.Reason(platform.ErrInvalid, "export_program_not_pinned")
-	}
+	// Every tool this run may use is fenced now, so a later configuration or
+	// authorization change is detected per tool instead of per profile.
+	fences := map[string]execution.FixtureFence{}
+	var fence execution.FixtureFence
 	var structureFence *execution.FixtureFence
-	if p.Counter != nil {
-		structure, err := s.Execution.FixedResearchFence(ctx, tx, project, r1fixture.ToolBStructure)
+	if len(p.Tools) > 0 {
+		for _, tool := range p.Tools {
+			if _, seen := fences[tool.Tool]; seen {
+				continue
+			}
+			current, e := s.Execution.FixedResearchFence(ctx, tx, project, tool.Tool)
+			if e != nil {
+				return View{}, e
+			}
+			program := ""
+			for _, input := range tool.Inputs {
+				if input.Role == "program" {
+					program = input.SHA256
+				}
+			}
+			if program == "" || program != current.Deployment {
+				return View{}, platform.Reason(platform.ErrInvalid, "export_program_not_pinned")
+			}
+			fences[tool.Tool] = current
+		}
+		fence = fences[p.Tools[0].Tool]
+	} else {
+		fence, err = s.Execution.FixedResearchFence(ctx, tx, project, p.Tool)
 		if err != nil {
 			return View{}, err
 		}
-		if structure.Member != fence.Member || structure.Execution != fence.Execution || structure.Deployment != p.Program.SHA256 {
-			return View{}, platform.ErrInvalid
+		if p.Program.SHA256 != fence.Deployment {
+			return View{}, platform.Reason(platform.ErrInvalid, "export_program_not_pinned")
 		}
-		structureFence = &structure
+		fences[p.Tool] = fence
+		if p.Counter != nil {
+			structure, e := s.Execution.FixedResearchFence(ctx, tx, project, r1fixture.ToolBStructure)
+			if e != nil {
+				return View{}, e
+			}
+			if structure.Member != fence.Member || structure.Execution != fence.Execution || structure.Deployment != p.Program.SHA256 {
+				return View{}, platform.ErrInvalid
+			}
+			structureFence = &structure
+			fences[r1fixture.ToolBStructure] = structure
+		}
 	}
 	modelEpoch, err := agentcap.GrantEpoch(ctx, tx, project, agentcap.ModelInvokeKey)
 	if err != nil {
@@ -285,7 +437,7 @@ func (s *Service) Start(ctx context.Context, project int64, p Plan) (View, error
 	if err != nil {
 		return View{}, execution.ErrUnavailable
 	}
-	cp := checkpoint{GoalLabel: label, CurrentSnapshot: snapshot.ID, Fence: fence, StructureFence: structureFence, Skill: resource,
+	cp := checkpoint{GoalLabel: label, CurrentSnapshot: snapshot.ID, Fence: fence, StructureFence: structureFence, Fences: fences, Skill: resource,
 		ModelEpoch: modelEpoch, ModelCapability: manifest.Snapshot.Capability, CapabilityEpoch: capabilityEpoch,
 		Actions: []Action{}, Invocations: []Round{}}
 	planRaw, err := json.Marshal(p)
@@ -351,11 +503,11 @@ func validateBindings(ctx context.Context, tx *sql.Tx, project int64, p Plan) er
 		return err
 	}
 	if !active {
-		return platform.ErrConflict
+		return platform.Reason(platform.ErrConflict, "fixed_definition_inactive")
 	}
 	for _, control := range p.controls() {
 		if err = contextmanager.VerifyArtifactBindings(ctx, tx, project, control.inputs); err != nil {
-			return err
+			return platform.Reason(platform.ErrInvalid, "fixed_input_not_verified")
 		}
 	}
 	return nil
@@ -367,11 +519,11 @@ func (s *Service) loadInitial(ctx context.Context, tx *sql.Tx, project int64, p 
 		return out, err
 	}
 	if out.ContractVersion != 2 || out.Search != 0 || len(out.TypedSources) == 0 || len(out.TypedSources) > 4 {
-		return out, platform.ErrInvalid
+		return out, platform.Reason(platform.ErrInvalid, "fixed_snapshot_not_admissible")
 	}
 	for _, src := range out.TypedSources {
 		if src.Kind != "material" || src.Origin != "explicit" || src.Optional || src.Representation != "original_excerpt" {
-			return out, platform.ErrInvalid
+			return out, platform.Reason(platform.ErrInvalid, "fixed_snapshot_source_not_admissible")
 		}
 	}
 	return out, nil

@@ -1,0 +1,156 @@
+package exportcheck
+
+import (
+	"encoding/json"
+	"strings"
+	"testing"
+
+	"github.com/cyy081021/AEGIS/internal/agentruntime"
+	"github.com/cyy081021/AEGIS/internal/question"
+	"github.com/cyy081021/AEGIS/internal/research"
+)
+
+func runWithObservations() run {
+	const snapshot, invocation = 40, 53
+	refs := make([]questionCitation, 0, 2)
+	for i, id := range []int64{11, 22} {
+		digest := strings.Repeat("a", 64)
+		refs = append(refs, questionCitation{2*i + 2, question.EvidenceRef{Kind: "observation", ID: id, Version: 1,
+			ProjectID: 1, RunID: 3, SnapshotID: snapshot, InvocationID: invocation, SHA256: digest, ExcerptSHA256: digest, Length: 10}})
+	}
+	return run{
+		id:              3,
+		questionSources: refs,
+		project:         1,
+		revision:        3,
+		checkpoint: checkpoint{
+			GoalLabel: "reduce uncertainty about the pinned target",
+			Actions: []Action{
+				{Control: "probe_root", State: "observed",
+					Observation: &research.ExecutionObservation{ObservationID: 11, SHA256: strings.Repeat("a", 64)}},
+				{Control: "compare_roles", State: "rejected"},
+				{Control: "compare_roles", State: "observed",
+					Observation: &research.ExecutionObservation{ObservationID: 22, SHA256: strings.Repeat("b", 64)}},
+			},
+		},
+		plan: Plan{
+			ResultProfile: agentruntime.QuestionProposal,
+			MaxCalls:      2,
+			MaxExecutions: 2,
+		},
+	}
+}
+
+// Only observations this run actually made can be cited, and each one carries the
+// digest a later replay would check against.
+func TestObservationRefsListOnlyMadeObservations(t *testing.T) {
+	refs := observationRefs(runWithObservations())
+	if len(refs) != 2 {
+		t.Fatalf("expected two observations, got %d: %+v", len(refs), refs)
+	}
+	if refs[0].ID != "obs:11" || refs[1].ID != "obs:22" {
+		t.Fatalf("identifiers are wrong: %+v", refs)
+	}
+	if refs[0].Control != "probe_root" || refs[0].Digest != strings.Repeat("a", 64) {
+		t.Fatalf("the reference lost its provenance: %+v", refs[0])
+	}
+}
+
+func proposalStep(t *testing.T, raisedBy string) json.RawMessage {
+	t.Helper()
+	raw, err := json.Marshal(map[string]any{
+		"schema_version": 1,
+		"statement":      "the second identity reads the first identity's document",
+		"lenses":         []string{"coverage"},
+		"raised_by":      raisedBy,
+		"checks":         []string{"reproduce", "exclude"},
+	})
+	if err != nil {
+		t.Fatalf("marshal: %v", err)
+	}
+	return raw
+}
+
+func TestAdmitQuestionAcceptsACitedObservation(t *testing.T) {
+	admitted, ledger, err := admitQuestion(runWithObservations(), proposalStep(t, "obs:11"))
+	if err != nil {
+		t.Fatalf("a proposal citing a real observation must be admitted: %v", err)
+	}
+	if admitted.RaisedBy != "obs:11" || len(admitted.Checks) != 2 {
+		t.Fatalf("the question lost its provenance or checks: %+v", admitted)
+	}
+	if string(admitted.Checks[0].Kind) != "reproduce" || string(admitted.Checks[1].Kind) != "exclude" {
+		t.Fatalf("check kinds were not mapped: %+v", admitted.Checks)
+	}
+	if ledger == nil || len(ledger.Events()) != 1 {
+		t.Fatalf("the admitted question must be recorded in an event log")
+	}
+}
+
+func TestAdmitQuestionRejectsAnUnmadeObservation(t *testing.T) {
+	if _, _, err := admitQuestion(runWithObservations(), proposalStep(t, "obs:999")); err == nil {
+		t.Fatalf("an observation the run never made must be refused")
+	}
+}
+
+func TestAdmitQuestionRejectsAMalformedProposal(t *testing.T) {
+	if _, _, err := admitQuestion(runWithObservations(), json.RawMessage(`{"schema_version":1}`)); err == nil {
+		t.Fatalf("a malformed proposal must be refused")
+	}
+}
+
+// The model cannot answer a question it has not been told how to cite.
+func TestProposalRoundMessageCarriesObservations(t *testing.T) {
+	message, err := roundMessage(runWithObservations())
+	if err != nil {
+		t.Fatalf("round message: %v", err)
+	}
+	for _, want := range []string{`"observations"`, "obs:11", "obs:22", "raised_by", "propose no question"} {
+		if !strings.Contains(message, want) {
+			t.Fatalf("the message is missing %q: %s", want, message)
+		}
+	}
+	if strings.Contains(message, "available_controls") {
+		t.Fatalf("a proposal run must not describe an action space it cannot use")
+	}
+}
+
+// A round that already carries questions must show them, with the checks they
+// still owe, so the next proposal builds on the record instead of restarting.
+func TestProposalRoundMessageShowsOpenQuestions(t *testing.T) {
+	r := runWithObservations()
+	r.ledger = question.NewLedger()
+	if _, err := r.ledger.Raise(question.Question{
+		Key:       "q-1",
+		Statement: "the second identity reads the first document",
+		Origin:    question.OriginAgent,
+		RaisedBy:  "obs:11",
+		RaisedRef: &r.questionSources[0].ref,
+		Checks: []question.Check{
+			{Kind: question.CheckReproduce},
+			{Kind: question.CheckExclude},
+		},
+	}); err != nil {
+		t.Fatalf("raise: %v", err)
+	}
+	// A question is admitted with every check pending; evidence is recorded
+	// afterwards, through the protocol.
+	if _, err := r.ledger.Record("q-1", question.Check{
+		Kind: question.CheckReproduce, Evidence: "obs:11", Outcome: question.Supports, Basis: "two runs agree",
+		Ref: &r.questionSources[0].ref,
+	}, r.questionSources[0].ref); err != nil {
+		t.Fatalf("record: %v", err)
+	}
+	message, err := roundMessage(r)
+	if err != nil {
+		t.Fatalf("round message: %v", err)
+	}
+	for _, want := range []string{`"questions"`, "q-1", "exclude"} {
+		if !strings.Contains(message, want) {
+			t.Fatalf("the message is missing %q: %s", want, message)
+		}
+	}
+	if strings.Contains(message, `"reproduce"`) {
+		t.Fatalf("a completed check must not be offered as pending: %s", message)
+	}
+}

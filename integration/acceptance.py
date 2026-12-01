@@ -14,6 +14,8 @@ import urllib.error
 import kernel_cases
 
 ROOT = Path(__file__).resolve().parents[1]
+# Explicit test target. Keep historical input versions and binary pins independent.
+EXPECTED_CURRENT_SCHEMA = 17
 FIXTURE = "AEGIS immutable material"
 EXPECTED = "sha256:93723cf03e3116bdf2b8b16a649de30683050f5afd72eb0a8bd22e84a7c8be97"
 

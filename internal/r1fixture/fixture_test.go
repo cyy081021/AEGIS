@@ -312,18 +312,30 @@ func TestSeccompRejectsX32ABIAndIoUringSetup(t *testing.T) {
 	if runtime.GOOS != "linux" || runtime.GOARCH != "amd64" {
 		t.Skip("sandbox implementation targets Linux amd64")
 	}
-	f := makeFilter()
-	foundX32Kill, foundIORing := false, false
-	for i := 0; i+1 < len(f); i++ {
-		if f[i].Code == bpfJSETK && f[i].K == seccompX32Bit && f[i+1].Code == bpfRETK && f[i+1].K == seccompRetKillProcess {
-			foundX32Kill = true
+	for _, profile := range []struct {
+		name         string
+		allowNetwork bool
+	}{{"local", false}, {"network", true}} {
+		f := makeFilter(profile.allowNetwork)
+		foundX32Kill, foundIORing := false, false
+		blocksSocket := false
+		for i := 0; i+1 < len(f); i++ {
+			if f[i].Code == bpfJSETK && f[i].K == seccompX32Bit && f[i+1].Code == bpfRETK && f[i+1].K == seccompRetKillProcess {
+				foundX32Kill = true
+			}
+			if f[i].Code == bpfJEQK && f[i].K == sysIoUringSetup && f[i+1].Code == bpfRETK && f[i+1].K == seccompRetErrno|uint32(syscall.EPERM) {
+				foundIORing = true
+			}
+			if f[i].Code == bpfJEQK && f[i].K == uint32(syscall.SYS_CONNECT) {
+				blocksSocket = true
+			}
 		}
-		if f[i].Code == bpfJEQK && f[i].K == sysIoUringSetup && f[i+1].Code == bpfRETK && f[i+1].K == seccompRetErrno|uint32(syscall.EPERM) {
-			foundIORing = true
+		if !foundX32Kill || !foundIORing {
+			t.Fatalf("%s: filter missing x32 or io_uring denial: x32=%t io_uring=%t", profile.name, foundX32Kill, foundIORing)
 		}
-	}
-	if !foundX32Kill || !foundIORing {
-		t.Fatalf("filter missing x32 or io_uring denial: x32=%t io_uring=%t", foundX32Kill, foundIORing)
+		if blocksSocket == profile.allowNetwork {
+			t.Fatalf("%s: network policy is inverted: blocksConnect=%t", profile.name, blocksSocket)
+		}
 	}
 }
 

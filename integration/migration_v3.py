@@ -8,7 +8,7 @@ import subprocess
 import tarfile
 import tempfile
 
-from acceptance import ROOT, database, run, service
+from acceptance import EXPECTED_CURRENT_SCHEMA, ROOT, database, run, service
 from http_fixture import Client, must
 
 V2 = "f2e4f13"
@@ -87,7 +87,7 @@ def exercise(tmp, dsn, sql):
     run([pg / "psql", "-XAt", "-v", "ON_ERROR_STOP=1", dsn, "-c", "DROP TABLE collision"])
     run([new, "migrate"], env=env)
     run([new, "init"], env=env)
-    check(sql("SELECT version FROM aegis_version"), "12")
+    check(sql("SELECT version FROM aegis_version"), str(EXPECTED_CURRENT_SCHEMA))
     check(snapshot(sql), before)
     revisions = json.loads(sql("SELECT json_agg(json_build_object('id',id,'revision',revision) ORDER BY id) FROM jobs"))
     check(revisions, [{"id": int(blocked), "revision": 1}, {"id": int(queued), "revision": 0}])
@@ -104,7 +104,7 @@ def exercise(tmp, dsn, sql):
                         {"material_id": material, "name": "new archive for old material", "filename": "sample.txt",
                          "content_base64": "djM="}, 201)
         check(must(api, "viewer", "GET", f"{project}/artifacts/{artifact['id']}/versions/1")["content_base64"], "djM=")
-    print("PASS v2→v12 migration preserves full legacy rows, rolls back late DDL conflict, and replays cleanly")
+    print(f"PASS v2→v{EXPECTED_CURRENT_SCHEMA} migration preserves full legacy rows, rolls back late DDL conflict, and replays cleanly")
 
     run([pg / "psql", "-XAt", "-v", "ON_ERROR_STOP=1", dsn, "-c", "CREATE DATABASE restored_v2"])
     restored = dsn.replace("dbname=postgres", "dbname=restored_v2")
@@ -121,9 +121,9 @@ def exercise(tmp, dsn, sql):
 
     sql("ALTER TABLE finding_reviews DISABLE TRIGGER retain_review")
     refused = subprocess.run([new, "serve"], env=env, text=True, capture_output=True, timeout=8)
-    if refused.returncode == 0 or "schema version 12 is incomplete" not in refused.stderr:
+    if refused.returncode == 0 or f"schema version {EXPECTED_CURRENT_SCHEMA} is incomplete" not in refused.stderr:
         raise AssertionError(("disabled review history guard", refused.stderr))
-    print("PASS service refuses v12 with disabled review history guard")
+    print(f"PASS service refuses v{EXPECTED_CURRENT_SCHEMA} with disabled review history guard")
 
 
 if __name__ == "__main__":

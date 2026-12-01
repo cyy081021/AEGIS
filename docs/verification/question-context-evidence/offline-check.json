@@ -1,0 +1,29 @@
+{
+  "mode": "independent offline replay of recorded service output",
+  "receipt_sha256": "4748737b879ae8890c0f3d4b6d2e1d7891a71e9686eabd4faab7693ec0bc96f1",
+  "readings": [
+    {
+      "invocation": 2,
+      "citation": 2,
+      "observation": 3,
+      "offset": 0,
+      "length": 73,
+      "text": "Exporter process state: succeeded; process exit code: 0; stdout bytes: 62"
+    },
+    {
+      "invocation": 3,
+      "citation": 2,
+      "observation": 3,
+      "offset": 0,
+      "length": 73,
+      "text": "Exporter process state: succeeded; process exit code: 0; stdout bytes: 62"
+    }
+  ],
+  "rejected_diagnostic_copies": {
+    "wrong_source": "expected exactly one matching source",
+    "wrong_original_digest": "stored reference digest differs",
+    "modified_delivered_bytes": "delivered excerpt bytes differ",
+    "different_snapshot": "the two records are from different batches",
+    "wrong_position": "step does not cite the delivered position"
+  }
+}

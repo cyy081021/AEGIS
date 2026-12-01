@@ -5,6 +5,7 @@ import (
 	"database/sql"
 	"encoding/json"
 	"errors"
+	"log"
 	"unicode/utf8"
 
 	"github.com/cyy081021/AEGIS/internal/agentruntime"
@@ -115,6 +116,10 @@ func (s Store) prepareTurn(ctx context.Context, tx *sql.Tx, p, conv, seq int64, 
 			}
 			for _, src := range sourceData.Sources {
 				if src.Provenance["content_omitted"] != nil {
+					// Name the source: without it the operator only learns that
+					// "something" was too large, and every rerun is another guess.
+					log.Printf("coreb admission: source omitted (%v) label=%v provenance=%v",
+						src.Provenance["content_omitted"], src.Provenance["filename"], src.Provenance)
 					result.status = "profile_byte_limit"
 					result.state = "input_rejected"
 					return result, nil
@@ -171,7 +176,7 @@ func (s Store) prepareTurn(ctx context.Context, tx *sql.Tx, p, conv, seq int64, 
 			return result, err
 		}
 	}
-	evaluate := func(limits map[int]int) (prepared, error) {
+	evaluate := func(limits map[int]int, working historySelection) (prepared, error) {
 		result := prepared{state: "accepted"}
 		selected, plan := selectFixed(fixed, limits)
 		h.selected.annotate(selected, len(b.Fixed))
@@ -181,7 +186,6 @@ func (s Store) prepareTurn(ctx context.Context, tx *sql.Tx, p, conv, seq int64, 
 		}
 		result.data = string(data)
 		result.count = len(selected)
-		working := h
 		if b.ResearchState != nil {
 			sources := make([]contextmanager.ResearchCitation, 0, len(selected))
 			for _, src := range selected {
@@ -254,9 +258,37 @@ func (s Store) prepareTurn(ctx context.Context, tx *sql.Tx, p, conv, seq int64, 
 		return result, nil
 	}
 
-	v, err := chooseOptional(fixed, evaluate)
+	v, err := chooseOptional(fixed, func(limits map[int]int) (prepared, error) {
+		return evaluate(limits, h)
+	})
 	if err != nil {
 		return v, err
+	}
+	// Preserve inputs already admitted by the existing capacity and optional-
+	// source policy. Try a lossless history view only for unsigned document review.
+	if isOverBudget(v) && m.Contracts != nil && m.Contracts.Result.Key == agentruntime.DocumentReview &&
+		m.Contracts.SignedReferenceGrant == "" && b.SignedReferenceGrant == 0 && b.ResearchState == nil &&
+		h.local == nil && h.imported == nil && seq > 1 {
+		if err := s.verifyWorkingHistoryParents(ctx, tx, p, conv, seq, 0); err != nil {
+			return v, err
+		}
+		view := h
+		view.compactReview = true
+		shorter, err := chooseOptional(fixed, func(limits map[int]int) (prepared, error) {
+			return evaluate(limits, view)
+		})
+		if err != nil {
+			return v, err
+		}
+		if shorter.state == "accepted" || (isOverBudget(shorter) && len(shorter.messages) < len(v.messages)) {
+			v = shorter
+			if report, ok := v.capacity.(string); ok {
+				v.capacity, err = markReviewHistory(report)
+				if err != nil {
+					return v, err
+				}
+			}
+		}
 	}
 	historyInput := v
 	h.researchView = v.researchView

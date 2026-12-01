@@ -16,6 +16,7 @@ func prepareMessages(ctx context.Context, tx *sql.Tx, p, conversation, userSeq i
 	msgs := []agentruntime.Message{{Role: "system", Content: system}}
 	var through int64
 	var blocks []historySourceBlock
+	var historyUsers []int
 	if h.local != nil {
 		through = h.local.ThroughSeq
 		msgs = append(msgs, agentruntime.Message{Role: "user", Content: h.local.Content})
@@ -46,6 +47,9 @@ func prepareMessages(ctx context.Context, tx *sql.Tx, p, conversation, userSeq i
 				blocks = append(blocks, block)
 			}
 		}
+		if h.compactReview && m.Role == "user" {
+			historyUsers = append(historyUsers, len(msgs))
+		}
 		msgs = append(msgs, m)
 	}
 	if err = rows.Err(); err != nil {
@@ -71,6 +75,9 @@ func prepareMessages(ctx context.Context, tx *sql.Tx, p, conversation, userSeq i
 		return nil, "", err
 	}
 	msgs = append(msgs, agentruntime.Message{Role: "user", Content: question})
+	if h.compactReview {
+		compactReviewQuestions(msgs, historyUsers, question)
+	}
 	if h.projectWorking != noWorkingHistory {
 		msgs = projectWorkingHistory(msgs, blocks, current, h.projectWorking)
 	}

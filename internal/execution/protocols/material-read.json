@@ -1,0 +1,8 @@
+{
+  "contract": "material-observation@1",
+  "input": "the authorised artifact's bytes on stdin",
+  "output": "sha256, byte length, truncation flag, a bounded text excerpt, or a binary marker",
+  "bounds": "reads at most 64 KiB; reports truncation rather than silently cutting",
+  "binary": "non-UTF-8 or NUL-containing material is marked binary and carries no excerpt",
+  "note": "this tool reports what the bytes are, not what they mean"
+}

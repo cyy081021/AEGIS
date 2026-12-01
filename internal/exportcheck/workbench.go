@@ -94,6 +94,10 @@ type ReviewDraft struct {
 	StopRationale     string                           `json:"stop_rationale"`
 	StopSourceIndices []int                            `json:"stop_source_indices"`
 	Sources           []ReviewSource                   `json:"sources"`
+	// Summary is the model's closing statement for a ledger-based run. The
+	// conclusion itself is in Questions: a summary is context, not evidence.
+	Summary   string           `json:"summary,omitempty"`
+	Questions []ReviewQuestion `json:"questions,omitempty"`
 }
 
 type ReviewSource struct {
@@ -131,6 +135,13 @@ func (s *Service) ReadReviewBrief(ctx context.Context, project, id int64) (Revie
 }
 
 func loadReviewDraft(ctx context.Context, tx *sql.Tx, r run) (*ReviewDraft, error) {
+	// A declared run concludes through the question ledger, not through a fixed
+	// result, so its draft is read from the record. The fixed-profile path below
+	// requires bounded_model_stop and a fixed context invocation; neither exists
+	// here.
+	if r.plan.resultProfile() == agentruntime.ResearchStep {
+		return loadLedgerReviewDraft(ctx, tx, r)
+	}
 	mismatch := platform.Reason(platform.ErrConflict, "review_draft_mismatch")
 	if len(r.Invocations) == 0 || r.Reason != "bounded_model_stop" {
 		return nil, mismatch
@@ -177,8 +188,15 @@ func loadReviewDraft(ctx context.Context, tx *sql.Tx, r run) (*ReviewDraft, erro
 	if !ok {
 		return nil, mismatch
 	}
-	return &ReviewDraft{last.ID, last.Snapshot, pin, decision.Judgment, decision.Hypothesis,
-		decision.Statements, decision.Conditions, decision.Unresolved, decision.Rationale, decision.References, sources}, nil
+	// A fixed-profile draft has no question ledger: the conclusion is the model's
+	// bounded judgment over pinned sources, and the new fields stay empty.
+	return &ReviewDraft{
+		InvocationID: last.ID, SnapshotID: last.Snapshot, ResultSchema: pin,
+		Judgment: decision.Judgment, Hypothesis: decision.Hypothesis,
+		Statements: decision.Statements, Conditions: decision.Conditions,
+		Unresolved: decision.Unresolved, StopRationale: decision.Rationale,
+		StopSourceIndices: decision.References, Sources: sources,
+	}, nil
 }
 
 func citedReviewSources(ledger []byte, draft agentruntime.ExportDecision, count int) ([]ReviewSource, bool) {
@@ -205,4 +223,15 @@ func citedReviewSources(ledger []byte, draft agentruntime.ExportDecision, count 
 		}
 	}
 	return cited, true
+}
+
+// loadLedgerReviewDraft renders the conclusions a research-step run actually
+// reached. It refuses to invent a draft: a run whose ledger cannot be read is an
+// error, not an empty review.
+func loadLedgerReviewDraft(ctx context.Context, tx *sql.Tx, r run) (*ReviewDraft, error) {
+	ledger, err := loadLedger(ctx, tx, r.project, r.id)
+	if err != nil {
+		return nil, err
+	}
+	return draftFromLedger(ledger, ""), nil
 }

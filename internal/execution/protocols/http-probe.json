@@ -1,0 +1,7 @@
+{
+  "contract": "http-observation@1",
+  "input": "one JSON object: url, method (GET or HEAD), timeout_ms (100..5000)",
+  "output": "status, selected response headers, body length, body sha256, redirect target",
+  "transport_error": "reported in the error field, exit code stays 0",
+  "bounds": "one request, no redirect following, at most 64 KiB of body"
+}

@@ -31,7 +31,11 @@ func withResearchProjection(ctx context.Context, expected run, blobs artifact.St
 			return contextmanager.ResearchState{}, err
 		}
 		if project != expected.project || r.revision != expected.revision || r.state != "pending_model" || r.CurrentSnapshot != fixed.ID {
-			return contextmanager.ResearchState{}, platform.ErrConflict
+			// Name which guard failed: a bare conflict here reads as "something
+			// changed" and costs a whole provider call to localise.
+			return contextmanager.ResearchState{}, platform.Reason(platform.ErrConflict,
+				fmt.Sprintf("research_projection_guard(project=%t revision=%t state=%q snapshot=%t)",
+					project == expected.project, r.revision == expected.revision, r.state, r.CurrentSnapshot == fixed.ID))
 		}
 		state, err := researchView(ctx, tx, r, fixed, r.revision, len(r.Invocations), blobs,
 			r.plan.ContextEvidence == contextmanager.ExperimentEvidenceContract)
@@ -123,6 +127,19 @@ func researchView(ctx context.Context, tx *sql.Tx, r run, fixed contextmanager.F
 		Capabilities: []contextmanager.ResearchNote{note(contextmanager.ResearchRecordRef{Kind: "fixed_capability", ID: r.plan.Tool, Revision: 1},
 			"Use the registered r1@1 exporter on either already bound input. Previous controls and authorization still constrain actual execution.")},
 	}
+	if len(r.plan.Tools) > 0 || len(r.plan.Corpus) > 0 {
+		// A declared run has no exporter profile to describe. Its capabilities are
+		// the controls the plan actually offers, so the state names them instead
+		// of a fixed tool that may not exist.
+		out.Capabilities = nil
+		for i, control := range r.plan.controls() {
+			out.Capabilities = append(out.Capabilities, note(
+				contextmanager.ResearchRecordRef{Kind: "fixed_capability", ID: fmt.Sprintf("control-%d", i+1), Revision: 1},
+				fmt.Sprintf("Control %q runs the registered %q capability; its inputs are already bound.", control.name, control.capability)))
+		}
+		out.Stop = append(out.Stop, note(anchor,
+			"Stop when the evidence settles the question or the budget ends. A receipt is not a property judgment."))
+	}
 	if r.plan.Counter != nil {
 		out.Capabilities = []contextmanager.ResearchNote{
 			note(contextmanager.ResearchRecordRef{Kind: "fixed_capability", ID: r1fixture.ToolBStructure, Revision: 2},
@@ -140,7 +157,7 @@ func researchView(ctx context.Context, tx *sql.Tx, r run, fixed contextmanager.F
 		}
 	}
 	if spec == nil {
-		return out, platform.ErrConflict
+		return out, platform.Reason(platform.ErrConflict, "research_state_has_no_material_source")
 	}
 	out.Acceptance = []contextmanager.ResearchNote{note(researchRef(spec.Kind, spec.ID, spec.Version), spec.Content)}
 	seen := map[contextmanager.ArtifactBinding]bool{}
@@ -162,7 +179,7 @@ func researchView(ctx context.Context, tx *sql.Tx, r run, fixed contextmanager.F
 	for _, action := range r.Actions {
 		if action.State != "observed" || action.Observation == nil {
 			// B03 stops before model dispatch on an interrupted/failed action.
-			return out, platform.ErrConflict
+			return out, platform.Reason(platform.ErrConflict, "research_state_action_not_settled")
 		}
 		obs := action.Observation
 		execution := researchRef("execution", action.ExecutionID, 1)
@@ -257,9 +274,18 @@ func observedInputPin(ctx context.Context, tx *sql.Tx, project int64, action Act
 	if action.Capability == r1fixture.ToolBStructure {
 		return nil, nil
 	}
-	role := "test-input"
-	if action.Capability == r1fixture.ToolBCounter {
-		role = "fixture-input"
+	// The data role belongs to the declaration, not to this function: a tool that
+	// reads a material names it "target", and hardcoding the historic two names
+	// made every new tool fail after its execution.
+	role := ""
+	for _, binding := range action.Inputs {
+		if binding.Role != "program" && binding.Role != "protocol" {
+			role = binding.Role
+			break
+		}
+	}
+	if role == "" {
+		return nil, nil
 	}
 	var artifactID, version, length int64
 	var digest string
