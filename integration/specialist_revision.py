@@ -17,7 +17,7 @@ import urllib.request
 from acceptance import ROOT, database
 from http_fixture import Client, must
 from provider_runtime_b01 import DEPLOYMENTS, FIXTURE_KEY, cloud_fixture
-from question_context_evidence import deployment, require, state_from_wire, step_response
+from question_context_evidence import deployment, read_artifact as read_execution_member, require, state_from_wire, step_response
 from specialist_delegation import LoggedService, prepare_case
 import specialist_initial_source as initial
 
@@ -397,7 +397,7 @@ def exercise(tmp, dsn, sql, out, *, max_input_bytes=32768):
                 receipt = must(api, "viewer", "GET", project + "/research-executions/" + str(action["execution_id"]))
                 (out / f"execution-{ordinal}.json").write_text(json.dumps(receipt, indent=2), encoding="utf-8")
                 member = next(item for item in receipt["output_members"] if item["role"] == "stdout")
-                raw = initial.read_artifact(api, project, member)
+                raw = read_execution_member(api, project, member)
                 count = json.loads(raw)[0]["count"]
                 require(count == (9 if ordinal == 1 else 7), "actual exporter stdout did not match input-specific count")
                 (out / f"stdout-{ordinal}-count-{count}.bin").write_bytes(raw)
