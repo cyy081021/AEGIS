@@ -196,3 +196,7 @@ func (d CloudDeployment) payload(messages json.RawMessage, pin ContractPin) ([]b
 func (d CloudDeployment) responseModel(model string) bool {
 	return model == d.Model || (d.Provider == "openai" && strings.HasPrefix(model, d.Model+"-"))
 }
+
+// ResponseModelMatches reports whether a response model is accepted by this
+// frozen deployment's existing response-model rule.
+func (d CloudDeployment) ResponseModelMatches(model string) bool { return d.responseModel(model) }

@@ -2,13 +2,16 @@ package exportcheck
 
 import (
 	"context"
+	"database/sql"
 	"errors"
+	"strconv"
 	"strings"
 	"unicode/utf8"
 
 	"github.com/cyy081021/AEGIS/internal/agentruntime"
 	"github.com/cyy081021/AEGIS/internal/coreb"
 	"github.com/cyy081021/AEGIS/internal/platform"
+	"github.com/cyy081021/AEGIS/internal/workflow"
 )
 
 // CorrectionContract opts a research run into one extra model turn after a
@@ -26,13 +29,20 @@ const correctionRejectedLimit = 4096
 // One record for the whole run, not one per invocation and not one per worker: a
 // correction loop that can rearm is a retry system, and this is not one.
 type CorrectionRecord struct {
-	SourceInvocation int64  `json:"source_invocation"`
-	ConversationID   int64  `json:"conversation_id,omitempty"`
-	Reason           string `json:"reason"`
-	Field            string `json:"field,omitempty"`
-	Reserved         bool   `json:"reserved,omitempty"`
-	NewInvocation    int64  `json:"new_invocation,omitempty"`
-	Outcome          string `json:"outcome,omitempty"`
+	SourceInvocation int64                `json:"source_invocation"`
+	ConversationID   int64                `json:"conversation_id,omitempty"`
+	SourceSnapshot   int64                `json:"source_snapshot,omitempty"`
+	Delegation       int                  `json:"delegation,omitempty"`
+	SourceSHA256     string               `json:"source_sha256,omitempty"`
+	Request          *coreb.AppendRequest `json:"request,omitempty"`
+	RequestSHA256    string               `json:"request_sha256,omitempty"`
+	Reason           string               `json:"reason"`
+	Field            string               `json:"field,omitempty"`
+	Reserved         bool                 `json:"reserved,omitempty"`
+	NewInvocation    int64                `json:"new_invocation,omitempty"`
+	InvocationState  string               `json:"invocation_state,omitempty"`
+	Outcome          string               `json:"outcome,omitempty"`
+	ResultReason     string               `json:"result_reason,omitempty"`
 }
 
 // correctionEnabled reports whether this plan asked for the extra turn.
@@ -80,7 +90,7 @@ func correctableIssue(issue *agentruntime.OutputIssue) bool {
 // an accepted answer, and not as an instruction.
 func correctionNotice(issue *agentruntime.OutputIssue, rejected []byte) string {
 	var b strings.Builder
-	b.WriteString("Your previous reply was rejected before it was accepted. It is not part of the record.\n")
+	b.WriteString("Your previous reply failed validation. Its original failure is retained in the audit record.\n")
 	b.WriteString("Reason: ")
 	b.WriteString(issue.Code)
 	if issue.Field != "" {
@@ -97,7 +107,7 @@ func correctionNotice(issue *agentruntime.OutputIssue, rejected []byte) string {
 		b.WriteString("Limit: ")
 		b.WriteString(strings.TrimSpace(issue.Actual))
 		b.WriteString(" exceeds ")
-		b.WriteString(itoa(issue.Limit))
+		b.WriteString(strconv.Itoa(issue.Limit))
 		b.WriteString("\n")
 	}
 	if len(rejected) > 0 {
@@ -113,25 +123,10 @@ func correctionNotice(issue *agentruntime.OutputIssue, rejected []byte) string {
 	return b.String()
 }
 
-func itoa(n int) string {
-	if n == 0 {
-		return "0"
-	}
-	var digits []byte
-	for n > 0 {
-		digits = append([]byte{byte('0' + n%10)}, digits...)
-		n /= 10
-	}
-	return string(digits)
-}
-
-// startCorrection offers the run's single extra turn after a repairable rejection.
-//
-// It reports whether a correction round was sent. False means the caller keeps the
-// baseline behaviour. The reservation and the new invocation are written by the
-// transition that follows, so a restart sees the turn as spent rather than pending.
+// startCorrection reserves one new request under the run and authorization
+// fences. Its exact Append arguments survive a restart after either commit.
 func (s *Service) startCorrection(ctx context.Context, r *run, proposal *Round, state string) (bool, error) {
-	if !r.plan.correctionEnabled() || r.Correction != nil || state != "invalid_output" {
+	if !r.plan.correctionEnabled() || r.Correction != nil || state != "invalid_output" || !r.correctionBudgetAvailable() {
 		return false, nil
 	}
 	tx, err := s.DB.BeginTx(ctx, nil)
@@ -139,78 +134,204 @@ func (s *Service) startCorrection(ctx context.Context, r *run, proposal *Round, 
 		return false, err
 	}
 	defer tx.Rollback()
-	raw, complete, err := coreb.RejectedOutput(ctx, tx, r.project, proposal.ID)
-	if err != nil || !complete {
-		// No intact reply means no honest feedback to give; keep the original stop.
+	current, err := loadResearchRun(ctx, tx, r.project, r.id)
+	if err != nil {
+		return false, err
+	}
+	if current.revision != r.revision || current.state != "awaiting_model" ||
+		current.Correction != nil || len(current.Invocations) == 0 ||
+		current.Invocations[len(current.Invocations)-1].ID != proposal.ID {
+		return false, platform.ErrConflict
+	}
+	if err := s.fenceTx(ctx, tx, current); err != nil {
+		return false, err
+	}
+	var revision int64
+	var sourceCount int
+	err = tx.QueryRowContext(ctx, `SELECT c.revision,i.source_count
+		FROM coreb_invocations i JOIN coreb_conversations c
+		ON (c.project_id,c.id)=(i.project_id,i.conversation_id)
+		JOIN fixed_context_invocations b ON (b.project_id,b.invocation_id)=(i.project_id,i.id)
+		WHERE i.project_id=$1 AND i.id=$2 AND i.conversation_id=$3 AND b.snapshot_id=$4
+		AND i.state='invalid_output' AND c.state='open' AND c.next_seq=i.user_seq+1
+		AND c.actor=$5 AND c.actor_generation=$6 AND i.actor_generation=$6
+		AND clock_timestamp()<$7 FOR SHARE OF c,i`,
+		current.project, proposal.ID, current.ConversationID, current.CurrentSnapshot,
+		current.actor, current.epoch, current.deadline).Scan(&revision, &sourceCount)
+	if errors.Is(err, sql.ErrNoRows) {
 		return false, nil
 	}
-	_, validation := agentruntime.ValidateResearchStepRaw(raw)
-	issue, ok := agentruntime.OutputIssueOf(validation)
+	if err != nil {
+		return false, err
+	}
+	raw, complete, err := coreb.RejectedOutput(ctx, tx, current.project, proposal.ID)
+	if err != nil || !complete {
+		return false, err
+	}
+	probe, issue, ok := agentruntime.ResearchStepCorrectionProbe(raw, sourceCount)
 	if !ok || !correctableIssue(issue) {
 		return false, nil
 	}
-	r.Correction = &CorrectionRecord{
-		SourceInvocation: proposal.ID,
-		ConversationID:   proposal.conversation(r.ConversationID),
-		Reason:           issue.Code,
-		Field:            issue.Field,
-		Reserved:         true,
+	// Verify the original delivery and the non-expression admission rules too.
+	// A valid shape alone cannot exclude a closed question or invented evidence.
+	delivered, err := s.Conversation.RejectedFixedCitations(ctx, tx, current.project,
+		current.ConversationID, proposal.ID, current.CurrentSnapshot)
+	if err != nil {
+		if errors.Is(err, platform.ErrInvalid) || errors.Is(err, platform.ErrConflict) || errors.Is(err, platform.ErrForbidden) {
+			return false, nil
+		}
+		return false, err
 	}
-	r.CorrectionNotice = correctionNotice(issue, raw)
-	// The projection guard reads the committed run: sending while it is still
-	// awaiting_model would be refused. Reserve first, then commit the state the
-	// send path expects, so a crash between the two leaves a spent record rather
-	// than a second chance.
-	if err := s.transition(ctx, r, "pending_model", ""); err != nil {
-		return true, err
+	if probe.Kind != agentruntime.StepFinish {
+		probeRun := current
+		probeRun.ledger, err = loadLedger(ctx, tx, current.project, current.id)
+		if err != nil {
+			return false, err
+		}
+		profile := agentruntime.QuestionProposal
+		if probe.Kind == agentruntime.StepCheck {
+			profile = agentruntime.QuestionCheck
+		}
+		probeRun.questionSources, err = questionEvidenceForDecision(current, *proposal, delivered, profile)
+		if err != nil || !correctionAdmissionProbe(probeRun, probe) {
+			return false, nil
+		}
 	}
-	return true, s.sendRound(ctx, r)
-}
-
-// safeReason reads the public contract identifier attached by platform.Reason.
-func safeReason(err error) string {
-	var reason interface{ SafeReason() string }
-	if errors.As(err, &reason) {
-		return reason.SafeReason()
+	current.ledger, err = loadLedger(ctx, tx, current.project, current.id)
+	if err != nil {
+		return false, err
 	}
-	return ""
-}
-
-// correctionReasons are the action-level rejections worth one more turn.
-//
-// The response-input action is refused when the draft leaves out the citation
-// array even though everything else about it is sound: the tool, the arguments,
-// the observation and its delivered body were all verified before this point. The
-// model can fill that in; it cannot fill in a source it was never given, which is
-// why the other response_input reasons stay where they are.
-// Withdrawn: an empty citations array short-circuits validateResponseInputCitations
-// before the observation pairing, body digest, template and duplicate-request
-// checks run, so "missing citations" does not prove the rest of the action was
-// sound. Offering a turn here could spend the run's single chance on a draft that
-// would fail again for an unrelated reason. The reason code stays listed so the
-// intent is visible, but no path consumes the chance until eligibility can be
-// established from the full admission result.
-var correctionReasons = map[string]bool{}
-
-// startCitationCorrection spends the run's single turn after an action that only
-// lacked its citation declaration. It never invents the citations: the model has to
-// submit them, and they are checked again against the sources delivered then.
-func (s *Service) startCitationCorrection(ctx context.Context, r *run, code string) (bool, error) {
-	if !r.plan.correctionEnabled() || r.Correction != nil || !correctionReasons[code] {
-		return false, nil
+	current.Invocations[len(current.Invocations)-1].State = state
+	current.ConversationRevision = revision
+	current.Correction = &CorrectionRecord{
+		SourceInvocation: proposal.ID, ConversationID: current.ConversationID,
+		SourceSnapshot: current.CurrentSnapshot, Delegation: proposal.Delegation,
+		SourceSHA256: workflow.SHA256(string(raw)), Reason: issue.Code, Field: issue.Field,
+		Reserved: true, Outcome: "reserved",
 	}
-	r.Correction = &CorrectionRecord{
-		ConversationID: r.ConversationID,
-		Reason:         code,
-		Field:          "citations",
-		Reserved:       true,
+	// The body describes the revision committed by save below.
+	projected := current
+	projected.revision++
+	content, err := roundMessage(projected)
+	if err != nil {
+		return false, err
 	}
-	r.CorrectionNotice = "Your previous reply was rejected before it was accepted: the action needs its citations.\n" +
-		"Reason: response_input_missing_citations in citations\n" +
-		"A response-input action requires a nonempty top-level citations array. Cite the current source index of the delivered observation and of its complete stdout from THIS turn. An obs:N identity or a JSON Pointer is not a citation index; instructions, templates, other observations and previous-turn indexes do not substitute.\n" +
-		"Nothing else about the action was rejected and no control ran. Reply again with exactly one json object for this turn, keeping the same tool and arguments and adding the citations you can justify from the sources you were given."
-	if err := s.sendRound(ctx, r); err != nil {
-		return true, err
+	content += "\n\n" + correctionNotice(issue, raw)
+	current.Correction.Request = &coreb.AppendRequest{
+		RequestKey: current.key("round", len(current.Invocations)+1),
+		Revision:   revision, Content: content, ContextSnapshotID: current.CurrentSnapshot,
 	}
+	current.Correction.RequestSHA256 = workflow.SHA256(content)
+	current.CorrectionNotice = ""
+	if err := s.save(ctx, tx, &current, "pending_model", ""); err != nil {
+		return false, err
+	}
+	if err := platform.Audit(ctx, tx, current.project, "export_check.correction_reserved", current.id); err != nil {
+		return false, err
+	}
+	if err := tx.Commit(); err != nil {
+		return false, err
+	}
+	*r = current
 	return true, nil
+}
+
+// This run owns a freshly loaded, disposable ledger. These helpers have no DB
+// writes; only the future model reply may enter the normal application path.
+func correctionAdmissionProbe(r run, probe agentruntime.ResearchStepValue) bool {
+	switch probe.Kind {
+	case agentruntime.StepPropose:
+		raw, err := proposalBlockJSON(probe.Proposal)
+		if err != nil {
+			return false
+		}
+		_, _, err = admitQuestion(r, raw)
+		return err == nil
+	case agentruntime.StepCheck:
+		raw, err := checkBlockJSON(probe.Check)
+		if err != nil {
+			return false
+		}
+		_, _, err = recordQuestionCheck(r, raw)
+		return err == nil
+	default:
+		return false
+	}
+}
+
+func (r run) correctionBudgetAvailable() bool {
+	if len(r.Invocations) >= r.plan.MaxCalls {
+		return false
+	}
+	if d := r.activeDelegation(); d != nil {
+		sp, ok := r.plan.specialist(d.Specialist)
+		return ok && r.assignedCalls(d.Ordinal) < sp.MaxCalls && len(r.Invocations)+1 < r.plan.MaxCalls
+	}
+	return true
+}
+
+func (r run) pendingCorrection() bool {
+	return r.Correction != nil && r.Correction.NewInvocation == 0 &&
+		(r.Correction.Outcome == "reserved" || r.Correction.Outcome == "")
+}
+
+// correctionRequest accepts only the frozen request for the original role and
+// snapshot. Older unbound reservations stop explicitly instead of guessing.
+func (r run) correctionRequest() (*coreb.AppendRequest, error) {
+	c := r.Correction
+	if c == nil || c.Request == nil || len(r.Invocations) == 0 {
+		return nil, platform.Reason(platform.ErrConflict, "correction_request_unavailable")
+	}
+	last := r.Invocations[len(r.Invocations)-1]
+	delegation := 0
+	if d := r.activeDelegation(); d != nil {
+		delegation = d.Ordinal
+	}
+	q := c.Request
+	if !c.Reserved || c.SourceInvocation != last.ID || c.ConversationID != r.ConversationID ||
+		c.SourceSnapshot != r.CurrentSnapshot || c.Delegation != delegation || last.Delegation != delegation ||
+		q.ContextSnapshotID != c.SourceSnapshot || q.Revision != r.ConversationRevision || q.Revision < 1 ||
+		q.RequestKey != r.key("round", len(r.Invocations)+1) || len(c.SourceSHA256) != 64 ||
+		q.Content == "" || workflow.SHA256(q.Content) != c.RequestSHA256 {
+		return nil, platform.Reason(platform.ErrConflict, "correction_request_changed")
+	}
+	return q, nil
+}
+
+func (r *run) endUnsentCorrection(reason string) {
+	if r.pendingCorrection() {
+		r.Correction.Outcome = "not_sent"
+		r.Correction.ResultReason = reason
+	}
+	r.CorrectionNotice = ""
+}
+
+// Called in the same transaction that commits the application decision.
+func (r *run) settleCorrection(state, reason string) {
+	c := r.Correction
+	if c == nil {
+		return
+	}
+	if c.NewInvocation == 0 {
+		if state != "pending_model" && state != "awaiting_model" {
+			r.endUnsentCorrection(reason)
+		}
+		return
+	}
+	if c.Outcome != "sent" && c.Outcome != "" && c.Outcome != "reserved" {
+		return
+	}
+	switch state {
+	case "blocked", "budget_exhausted", "needs_evidence":
+		c.Outcome, c.ResultReason = "rejected", reason
+	case "unknown":
+		c.Outcome, c.ResultReason = "unknown", reason
+	case "cancelling", "cancelled":
+		c.Outcome, c.ResultReason = "cancelled", reason
+	case "pending_model", "pending_work", "finished":
+		last := r.Invocations[len(r.Invocations)-1]
+		if last.ID == c.NewInvocation && last.State == "decided" {
+			c.Outcome = "accepted"
+		}
+	}
 }

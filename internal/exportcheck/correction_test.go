@@ -80,7 +80,9 @@ func TestCorrectionContractIsOptInAndNarrow(t *testing.T) {
 // otherwise sound, and that cannot be shown yet: the empty-citations check returns
 // before the delivery pairing, body digest, template and duplicate checks run.
 func TestCitationReasonIsNotYetEligible(t *testing.T) {
-	if correctionReasons["response_input_missing_citations"] {
-		t.Fatalf("a reason that cannot prove the rest of the action must not open a turn")
+	for _, code := range []string{"response_input_missing_citations", "response_input_source_not_delivered", "response_input_source_mismatch"} {
+		if correctableIssue(&agentruntime.OutputIssue{Code: code, Field: "citations"}) {
+			t.Fatalf("%s cannot prove eligibility", code)
+		}
 	}
 }

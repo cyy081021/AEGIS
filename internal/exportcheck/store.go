@@ -277,8 +277,8 @@ type checkpoint struct {
 	// Correction is the single extra turn this run was allowed, if it asked for
 	// one. It lives beside the round history so a restart cannot grant a second.
 	Correction *CorrectionRecord `json:"correction,omitempty"`
-	// CorrectionNotice is the diagnosis handed to the model for exactly one round.
-	// It is cleared once that round is on the wire, so a restart cannot replay it.
+	// CorrectionNotice is retained only to read older checkpoints. New runs use
+	// the frozen Correction.Request; an unbound legacy notice is never sent.
 	CorrectionNotice string `json:"correction_notice,omitempty"`
 }
 
@@ -638,6 +638,7 @@ func readOwnedRun(ctx context.Context, tx *sql.Tx, project, id int64) (run, erro
 }
 
 func (s *Service) save(ctx context.Context, tx *sql.Tx, r *run, state, reason string) error {
+	r.settleCorrection(state, reason)
 	r.Reason = reason
 	cp, err := json.Marshal(r.checkpoint)
 	if err != nil {

@@ -545,3 +545,8 @@ func uniqueKeys(raw []byte) error {
 	}
 	return nil
 }
+
+// ValidateUniqueJSON rejects malformed JSON and duplicate object members.
+// It exposes the strict envelope rule to receipt consumers without duplicating
+// a second JSON parser.
+func ValidateUniqueJSON(raw []byte) error { return uniqueKeys(raw) }

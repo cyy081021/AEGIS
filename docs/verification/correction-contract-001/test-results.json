@@ -1,0 +1,243 @@
+{
+  "baseline": "a02b44b6a2fa82afb11274010775ce833cb0727a",
+  "source_manifest": "docs/verification/correction-contract-001/source-manifest.json",
+  "working_tree": "uncommitted",
+  "real_model_calls": 0,
+  "research_target_requests": 0,
+  "deterministic_cases": [
+    {
+      "case": "A-main-only-correction-final02",
+      "state": "finished",
+      "provider_requests": 4,
+      "executions": 1,
+      "correction_outcome": "accepted",
+      "evidence": "work/correction-acceptance-001/A-main-only-correction-final02",
+      "verified": true
+    },
+    {
+      "case": "B-worker-correction-final02",
+      "state": "finished",
+      "provider_requests": 7,
+      "executions": 2,
+      "correction_outcome": "accepted",
+      "evidence": "work/correction-acceptance-001/B-worker-correction-final02",
+      "verified": true
+    },
+    {
+      "case": "C-main-then-worker-final02",
+      "state": "finished",
+      "provider_requests": 7,
+      "executions": 2,
+      "correction_outcome": "accepted",
+      "evidence": "work/correction-acceptance-001/C-main-then-worker-final02",
+      "verified": true
+    },
+    {
+      "case": "negative-worker-execution-budget-final01",
+      "state": "finished",
+      "provider_requests": 7,
+      "executions": 2,
+      "correction_outcome": "rejected",
+      "evidence": "work/correction-acceptance-001/negative-worker-execution-budget-final01",
+      "verified": true
+    },
+    {
+      "case": "negative-budget-final01",
+      "state": "blocked",
+      "provider_requests": 2,
+      "executions": 1,
+      "correction_outcome": null,
+      "evidence": "work/correction-acceptance-001/negative-budget-final01",
+      "verified": true
+    },
+    {
+      "case": "negative-opt-out",
+      "state": "blocked",
+      "provider_requests": 2,
+      "executions": 1,
+      "correction_outcome": null,
+      "evidence": "work/correction-acceptance-001/negative-opt-out",
+      "verified": true
+    },
+    {
+      "case": "negative-repeat-failure",
+      "state": "blocked",
+      "provider_requests": 3,
+      "executions": 1,
+      "correction_outcome": "rejected",
+      "evidence": "work/correction-acceptance-001/negative-repeat-failure",
+      "verified": true
+    },
+    {
+      "case": "provider-refused",
+      "state": "blocked",
+      "provider_requests": 2,
+      "executions": 1,
+      "correction_outcome": null,
+      "evidence": "work/correction-acceptance-001/provider-refused",
+      "verified": true
+    },
+    {
+      "case": "provider-unknown",
+      "state": "unknown",
+      "provider_requests": 2,
+      "executions": 1,
+      "correction_outcome": null,
+      "evidence": "work/correction-acceptance-001/provider-unknown",
+      "verified": true
+    },
+    {
+      "case": "provider-length",
+      "state": "blocked",
+      "provider_requests": 2,
+      "executions": 1,
+      "correction_outcome": null,
+      "evidence": "work/correction-acceptance-001/provider-length",
+      "verified": true
+    },
+    {
+      "case": "provider-tool-calls",
+      "state": "blocked",
+      "provider_requests": 2,
+      "executions": 1,
+      "correction_outcome": null,
+      "evidence": "work/correction-acceptance-001/provider-tool-calls",
+      "verified": true
+    },
+    {
+      "case": "provider-mixed",
+      "state": "blocked",
+      "provider_requests": 2,
+      "executions": 1,
+      "correction_outcome": null,
+      "evidence": "work/correction-acceptance-001/provider-mixed",
+      "verified": true
+    },
+    {
+      "case": "mixed-source",
+      "state": "blocked",
+      "provider_requests": 2,
+      "executions": 1,
+      "correction_outcome": null,
+      "evidence": "work/correction-acceptance-001/mixed-source",
+      "verified": true
+    },
+    {
+      "case": "reserved-restart",
+      "state": "finished",
+      "provider_requests": 2,
+      "executions": 0,
+      "correction_outcome": "accepted",
+      "evidence": "work/correction-recovery-002/reserved-restart",
+      "verified": true
+    },
+    {
+      "case": "append-restart",
+      "state": "finished",
+      "provider_requests": 2,
+      "executions": 0,
+      "correction_outcome": "accepted",
+      "evidence": "work/correction-recovery-002/append-restart",
+      "verified": true
+    },
+    {
+      "case": "reservation-rollback",
+      "state": "finished",
+      "provider_requests": 2,
+      "executions": 0,
+      "correction_outcome": "accepted",
+      "evidence": "work/correction-recovery-002/reservation-rollback",
+      "verified": true
+    },
+    {
+      "case": "concurrent",
+      "state": "finished",
+      "provider_requests": 2,
+      "executions": 0,
+      "correction_outcome": "accepted",
+      "evidence": "work/correction-recovery-002/concurrent",
+      "verified": true
+    },
+    {
+      "case": "revoke-before-send",
+      "state": "blocked",
+      "provider_requests": 1,
+      "executions": 0,
+      "correction_outcome": "not_sent",
+      "evidence": "work/correction-recovery-002/revoke-before-send",
+      "verified": true
+    },
+    {
+      "case": "cancel-orphan",
+      "state": "cancelled",
+      "provider_requests": 2,
+      "executions": 0,
+      "correction_outcome": "cancelled",
+      "evidence": "work/correction-recovery-003/cancel-orphan",
+      "verified": true
+    },
+    {
+      "case": "application-reject",
+      "state": "blocked",
+      "provider_requests": 2,
+      "executions": 0,
+      "correction_outcome": "rejected",
+      "evidence": "work/correction-recovery-003/application-reject",
+      "verified": true
+    },
+    {
+      "case": "unknown-correction",
+      "state": "unknown",
+      "provider_requests": 2,
+      "executions": 0,
+      "correction_outcome": "unknown",
+      "evidence": "work/correction-recovery-003/unknown-correction",
+      "verified": true
+    },
+    {
+      "case": "corrupt-receipt",
+      "state": "blocked",
+      "provider_requests": 1,
+      "executions": 0,
+      "correction_outcome": null,
+      "evidence": "work/correction-recovery-003/corrupt-receipt",
+      "verified": true
+    }
+  ],
+  "checks": [
+    {
+      "command": "go vet ./...",
+      "exit_code": 0,
+      "log": "work/correction-final-001/vet.log"
+    },
+    {
+      "command": "go test -race -count=1 ./...",
+      "exit_code": 0,
+      "tested_packages": 19,
+      "log": "work/correction-final-001/race.log"
+    },
+    {
+      "command": "go vet ./internal/exportcheck",
+      "exit_code": 0,
+      "log": "work/correction-final-001/final-exportcheck-vet.log"
+    },
+    {
+      "command": "sh integration/verify_v041.sh",
+      "exit_code": 1,
+      "reason": "Stopped at Go build VCS stamping hang; Go prerequisites passed",
+      "log": "work/correction-final-001/legacy.log"
+    },
+    {
+      "command": "sh work/correction-final-001/legacy-remaining.sh",
+      "exit_code": 0,
+      "passed": true,
+      "log": "work/correction-final-001/legacy-resumed.log"
+    }
+  ],
+  "scope_limits": [
+    "Missing-citation correction remains disabled",
+    "Complete inline chat receipts only",
+    "Unbound legacy reservations stop explicitly",
+    "No real-model success-rate or research-quality claim"
+  ]
+}

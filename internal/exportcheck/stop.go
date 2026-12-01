@@ -46,6 +46,14 @@ func (s *Service) stop(ctx context.Context, r *run) error {
 		err := s.DB.QueryRowContext(ctx, `SELECT id,state FROM coreb_invocations WHERE project_id=$1 AND conversation_id=$2 AND request_key=$3`,
 			r.project, r.ConversationID, r.key("round", len(r.Invocations)+1)).Scan(&recovered.ID, &recovered.State)
 		if err == nil {
+			// Append may have committed before the run checkpoint. Cancellation
+			// must retain that invocation as spent, even if it first recorded an
+			// apparently unsent reservation.
+			if c := r.Correction; c != nil && c.NewInvocation == 0 && c.Request != nil &&
+				c.ConversationID == r.ConversationID && c.Request.RequestKey == r.key("round", len(r.Invocations)+1) {
+				c.NewInvocation, c.InvocationState, c.Outcome = recovered.ID, recovered.State, "sent"
+				c.ResultReason = ""
+			}
 			recovered.Snapshot = r.CurrentSnapshot
 			recovered.ConversationID = r.ConversationID
 			if d := r.activeDelegation(); d != nil {
@@ -80,6 +88,9 @@ func (s *Service) stop(ctx context.Context, r *run) error {
 				return err
 			}
 			pending = pending || v.State == "running" || v.State == "accepted"
+			if c := r.Correction; c != nil && c.NewInvocation == v.ID {
+				c.InvocationState = v.State
+			}
 		}
 	}
 	if len(r.Actions) > 0 {

@@ -351,6 +351,7 @@ func (r *run) returnDelegation(state, summary string, invocationID int64, citati
 	if d == nil {
 		return platform.ErrConflict
 	}
+	r.endUnsentCorrection("worker_" + state)
 	d.State, d.Summary = state, summary
 	d.ConversationID, d.ResultInvocationID, d.ResultSnapshotID = r.ConversationID, invocationID, r.CurrentSnapshot
 	d.Citations = append([]int(nil), citations...)

@@ -315,12 +315,22 @@ func roundMessage(r run) (string, error) {
 }
 
 func (s *Service) sendRound(ctx context.Context, r *run) error {
+	var correctionRequest *coreb.AppendRequest
+	if r.pendingCorrection() {
+		var err error
+		correctionRequest, err = r.correctionRequest()
+		if err != nil {
+			r.endUnsentCorrection("correction_request_unavailable")
+			return s.transition(ctx, r, "blocked", "correction_request_unavailable")
+		}
+	}
 	if assignment := r.activeDelegation(); assignment != nil {
 		sp, ok := r.plan.specialist(assignment.Specialist)
 		if !ok {
 			return s.transition(ctx, r, "blocked", "specialist_configuration_missing")
 		}
 		if r.assignedCalls(assignment.Ordinal) >= sp.MaxCalls || len(r.Invocations)+1 >= r.plan.MaxCalls {
+			r.endUnsentCorrection("worker_budget_exhausted")
 			if err := r.returnDelegation("budget_exhausted", "", 0, nil); err != nil {
 				return err
 			}
@@ -328,6 +338,7 @@ func (s *Service) sendRound(ctx context.Context, r *run) error {
 		}
 	}
 	if len(r.Invocations) >= r.plan.MaxCalls {
+		r.endUnsentCorrection("model_calls")
 		return s.transition(ctx, r, "budget_exhausted", "model_calls")
 	}
 	// The ledger is read before the message is built: a round that cannot see
@@ -337,12 +348,14 @@ func (s *Service) sendRound(ctx context.Context, r *run) error {
 		return err
 	}
 	r.ledger = ledger
-	content, err := roundMessage(*r)
-	if err != nil {
-		return err
-	}
-	if r.CorrectionNotice != "" {
-		content += "\n\n" + r.CorrectionNotice
+	var content string
+	if correctionRequest != nil {
+		content = correctionRequest.Content
+	} else {
+		content, err = roundMessage(*r)
+		if err != nil {
+			return err
+		}
 	}
 	n := len(r.Invocations) + 1
 	ctx = coreb.WithInvocationAuthority(ctx, coreb.InvocationAuthority{
@@ -357,17 +370,26 @@ func (s *Service) sendRound(ctx context.Context, r *run) error {
 		}
 		result, createErr := s.Conversation.Create(ctx, r.project, q)
 		err, id, r.ConversationID = createErr, result.InvocationID, result.ID
+		r.ConversationRevision = result.Revision
 	} else {
-		result, appendErr := s.Conversation.Append(ctx, r.project, r.ConversationID, coreb.AppendRequest{
+		q := coreb.AppendRequest{
 			RequestKey: r.key("round", n), Revision: r.ConversationRevision, Content: content, ContextSnapshotID: r.CurrentSnapshot,
-		})
+		}
+		if correctionRequest != nil {
+			q = *correctionRequest
+		}
+		result, appendErr := s.Conversation.Append(ctx, r.project, r.ConversationID, q)
 		err, id = appendErr, result.InvocationID
+		if appendErr == nil {
+			r.ConversationRevision = result.Revision
+		}
 	}
 	if err != nil {
 		return s.admissionError(ctx, r, err, "model_admission")
 	}
-	if r.Correction != nil && r.Correction.NewInvocation == 0 {
+	if correctionRequest != nil {
 		r.Correction.NewInvocation = id
+		r.Correction.Outcome = "sent"
 	}
 	r.CorrectionNotice = ""
 	round := Round{ID: id, ConversationID: r.ConversationID, Snapshot: r.CurrentSnapshot, State: "accepted"}
@@ -387,11 +409,6 @@ func (s *Service) admissionError(ctx context.Context, r *run, err error, boundar
 	// the local log so an operator can tell a contract mismatch from a missing
 	// grant without re-running the whole check.
 	log.Printf("research run %d: %s rejected: %v", r.id, boundary, err)
-	if code := safeReason(err); correctionReasons[code] {
-		if corrected, cErr := s.startCitationCorrection(ctx, r, code); cErr != nil || corrected {
-			return cErr
-		}
-	}
 	if errors.Is(err, platform.ErrConflict) || errors.Is(err, platform.ErrInvalid) ||
 		errors.Is(err, platform.ErrForbidden) || errors.Is(err, execution.ErrUnavailable) || errors.Is(err, sql.ErrNoRows) {
 		return s.transition(ctx, r, "blocked", boundary)
@@ -414,14 +431,14 @@ func (s *Service) readDecision(ctx context.Context, r *run) error {
 	if err != nil {
 		return err
 	}
+	if c := r.Correction; c != nil && c.NewInvocation == proposal.ID {
+		c.InvocationState = state
+	}
 	switch state {
 	case "accepted", "running":
 		return nil
 	case "succeeded":
 		// Passed to exact schema below, with only this turn's pinned citation count.
-		if c := r.Correction; c != nil && c.NewInvocation == proposal.ID && c.Outcome == "" {
-			c.Outcome = "accepted"
-		}
 	case "unknown":
 		proposal.State = state
 		if d := r.activeDelegation(); d != nil {
@@ -432,9 +449,10 @@ func (s *Service) readDecision(ctx context.Context, r *run) error {
 		return s.transition(ctx, r, "unknown", "invocation_unknown")
 	default:
 		proposal.State = state
-		if c := r.Correction; c != nil && c.NewInvocation == proposal.ID && c.Outcome == "" {
+		if c := r.Correction; c != nil && c.NewInvocation == proposal.ID {
 			// The corrective turn was spent and did not produce a usable reply.
 			c.Outcome = "rejected"
+			c.ResultReason = "invocation_" + state
 		}
 		// A rejected invocation never became a message, so the conversation is
 		// still at the revision this read returned. Without this the corrective
@@ -525,6 +543,9 @@ func (s *Service) admitControlArguments(ctx context.Context, r *run, name, ratio
 			return platform.ErrConflict
 		}
 		if r.assignedExecutions(assignment.Ordinal) >= sp.MaxExecutions {
+			if c := r.Correction; c != nil && c.NewInvocation == r.Invocations[len(r.Invocations)-1].ID && c.Outcome == "sent" {
+				c.Outcome, c.ResultReason = "rejected", "worker_execution_budget"
+			}
 			if err := r.returnDelegation("budget_exhausted", "", 0, nil); err != nil {
 				return err
 			}
