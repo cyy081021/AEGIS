@@ -113,7 +113,7 @@ def response(_payload, wire, _mode):
                 "reopen step lacks both actual observation and stdout records")
         citations = [material["citation_index"]] + [item["citation_index"] for item in obs_sources + outputs]
         step = dict(base, kind="act", citations=citations, action={"tool": "reopen_question", "arguments": {
-            "question_key": questions[0]["key"], "evidence": "obs:" + str(observation["id"]),
+            "question_key": questions[0]["key"], "evidence": observation["id"],
             "reason": "Sample 1 returned 7, challenging the universal claim.",
         }})
     elif questions[0]["state"] == "open" and "first_sample" in completed:
@@ -329,7 +329,8 @@ def exercise(tmp, dsn, sql, out, *, max_input_bytes=32768):
             require(brief["model_findings"] == findings and brief["draft"]["questions"][0]["state"] == "refuted",
                     "ReviewBrief disagrees with the run checkpoint or final counter-observation")
             report = brief["report_markdown"].lower()
-            require("withdrawn" in report and "not a current active finding" in report and "count=7" in report,
+            require("withdrawn" in report and "not a current active finding" in report and
+                    "sample 1 output contains 7" in report and "state: refuted" in report,
                     "report does not clearly present the withdrawal and counterexample")
 
             project_findings = must(api, "viewer", "GET", project + "/findings")

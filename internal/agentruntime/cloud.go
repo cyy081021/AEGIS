@@ -19,6 +19,11 @@ import (
 const OpenAIProtocol = "openai-chat-completions-json-object@1"
 const DeepSeekProtocol = "deepseek-direct-json-object@1"
 
+// maxCloudDeploymentInputBytes is the largest serialized-message byte budget
+// this service accepts in a cloud deployment configuration. It is a local
+// deployment safeguard, not a provider token or model context-window limit.
+const maxCloudDeploymentInputBytes = 64 << 10
+
 type CloudDeployment struct {
 	Provider       string `json:"provider"`
 	Model          string `json:"model"`
@@ -88,7 +93,7 @@ func ConfigureCloud(ps Providers, configPath string, env func(string) string) er
 }
 
 func (d CloudDeployment) valid() bool {
-	if d.MaxInputBytes < 1024 || d.MaxInputBytes > 32<<10 || d.MaxOutput < 128 || d.MaxOutput > 8192 ||
+	if d.MaxInputBytes < 1024 || d.MaxInputBytes > maxCloudDeploymentInputBytes || d.MaxOutput < 128 || d.MaxOutput > 8192 ||
 		d.TimeoutSeconds < 1 || d.TimeoutSeconds > 100 {
 		return false
 	}
