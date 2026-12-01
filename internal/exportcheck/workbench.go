@@ -78,10 +78,36 @@ func (s *Service) List(ctx context.Context, project, after int64, limit int) (Ru
 
 type ReviewBrief struct {
 	ModelFindings   []ModelFinding `json:"model_findings,omitempty"`
+	RecordedActions []ReviewAction `json:"recorded_actions,omitempty"`
 	ContractVersion int            `json:"contract_version"`
 	Run             RunSummary     `json:"run"`
 	Draft           *ReviewDraft   `json:"draft"`
 	ReportMarkdown  string         `json:"report_markdown,omitempty"`
+}
+
+// ReviewAction contains only references already saved in this run's checkpoint.
+type ReviewAction struct {
+	Ordinal         int    `json:"ordinal"`
+	Control         string `json:"control"`
+	State           string `json:"state"`
+	ExecutionID     int64  `json:"execution_id,string,omitempty"`
+	ObservationID   int64  `json:"observation_id,string,omitempty"`
+	ArtifactID      int64  `json:"artifact_id,string,omitempty"`
+	ArtifactVersion int64  `json:"artifact_version,omitempty"`
+	SHA256          string `json:"sha256,omitempty"`
+}
+
+func recordedActions(actions []Action) []ReviewAction {
+	var records []ReviewAction
+	for _, a := range actions {
+		record := ReviewAction{Ordinal: a.Ordinal, Control: a.Control, State: a.State, ExecutionID: a.ExecutionID}
+		if o := a.Observation; o != nil {
+			record.ObservationID = o.ObservationID
+			record.ArtifactID, record.ArtifactVersion, record.SHA256 = o.ArtifactID, o.ArtifactVersion, o.SHA256
+		}
+		records = append(records, record)
+	}
+	return records
 }
 
 type ReviewDraft struct {
@@ -115,8 +141,8 @@ type ReviewSource struct {
 	Output         *contextmanager.FixedOutputRef `json:"output,omitempty"`
 }
 
-// ReadReviewBrief reads the final draft for human review. It never creates a Finding or
-// changes the standing of a run, Invocation, or research decision.
+// ReadReviewBrief exports the saved checkpoint or the verified final draft
+// for human review. Reading it does not advance the run.
 func (s *Service) ReadReviewBrief(ctx context.Context, project, id int64) (ReviewBrief, error) {
 	tx, err := s.DB.BeginTx(ctx, nil)
 	if err != nil {
@@ -133,6 +159,8 @@ func (s *Service) ReadReviewBrief(ctx context.Context, project, id int64) (Revie
 		if err != nil {
 			return ReviewBrief{}, err
 		}
+	} else {
+		brief.RecordedActions = recordedActions(r.Actions)
 	}
 	brief.ReportMarkdown, err = RenderReviewReport(brief)
 	if err != nil {

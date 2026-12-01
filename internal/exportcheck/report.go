@@ -31,6 +31,29 @@ func RenderReviewReport(brief ReviewBrief) (string, error) {
 	}
 
 	if brief.Draft == nil {
+		b.WriteString("## Actions at this revision\n\n")
+		if len(brief.RecordedActions) == 0 {
+			b.WriteString("No action references are included in this brief.\n")
+		}
+		for _, a := range brief.RecordedActions {
+			fmt.Fprintf(&b, "- Action %d: %s (%s)", a.Ordinal, plain(a.Control), plain(a.State))
+			if a.ExecutionID > 0 {
+				fmt.Fprintf(&b, "; execution #%d", a.ExecutionID)
+			}
+			if a.ObservationID > 0 {
+				fmt.Fprintf(&b, "; observation #%d", a.ObservationID)
+			} else {
+				b.WriteString("; no observation recorded")
+			}
+			if a.ArtifactID > 0 && a.ArtifactVersion > 0 {
+				fmt.Fprintf(&b, "; artifact #%d v%d", a.ArtifactID, a.ArtifactVersion)
+				if a.SHA256 != "" {
+					fmt.Fprintf(&b, "; SHA-256 %s", plain(a.SHA256))
+				}
+			}
+			b.WriteByte('\n')
+		}
+		b.WriteByte('\n')
 		b.WriteString("## Review draft\n\nNo concluding review draft is available in this brief. No additional conclusion has been inferred.\n")
 		return b.String(), nil
 	}

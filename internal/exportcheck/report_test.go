@@ -63,6 +63,35 @@ func TestRenderReviewReportWithoutDraftDoesNotInventConclusion(t *testing.T) {
 	}
 }
 
+func TestPartialReviewKeepsCheckpointEvidenceAndUnknownSeparate(t *testing.T) {
+	digest := strings.Repeat("b", 64)
+	actions := []Action{
+		{Ordinal: 1, Control: "compare", State: "observed", ExecutionID: 42,
+			Rationale: "private rationale", Observation: &research.ExecutionObservation{
+				ObservationID: 7, ArtifactID: 18, ArtifactVersion: 2, SHA256: digest, Label: "private label"}},
+		{Ordinal: 2, Control: "read\n# forged", State: "unknown", ExecutionID: 43},
+		{Ordinal: 3, Control: "review", State: "admitted"},
+	}
+	brief := ReviewBrief{ContractVersion: 1, Run: RunSummary{ID: 9, State: "blocked", Revision: 4},
+		RecordedActions: recordedActions(actions)}
+	got, err := RenderReviewReport(brief)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, want := range []string{"Revision: 4", "execution #42; observation #7; artifact #18 v2; SHA-256 " + digest,
+		"read \\# forged (unknown); execution #43; no observation recorded", "review (admitted); no observation recorded",
+		"No concluding review draft is available"} {
+		if !strings.Contains(got, want) {
+			t.Errorf("missing %q in %s", want, got)
+		}
+	}
+	for _, unwanted := range []string{"private label", "private rationale", "execution #0", "observation #0", "Model judgment"} {
+		if strings.Contains(got, unwanted) {
+			t.Errorf("unexpected %q in %s", unwanted, got)
+		}
+	}
+}
+
 func TestRenderReviewReportPreservesUnknownAndEscapesUntrustedText(t *testing.T) {
 	brief := ReviewBrief{
 		ContractVersion: 1,

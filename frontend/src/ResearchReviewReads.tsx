@@ -328,7 +328,7 @@ export function AgentModelFindings({ findings }: { findings: AgentModelFinding[]
   </section>;
 }
 
-function Draft({ draft, runID, reportMarkdown }: { draft: ReviewDraft; runID: ID; reportMarkdown?: string }) {
+function Draft({ draft }: { draft: ReviewDraft }) {
   const { navigate, params } = useWorkbench();
   function readSource(source: ReviewSource) {
     const limit = sourcePreviewLength(source.range);
@@ -340,22 +340,8 @@ function Draft({ draft, runID, reportMarkdown }: { draft: ReviewDraft; runID: ID
     next.set("limit", limit);
     navigate("research-workbench", Object.fromEntries(next));
   }
-  function downloadReport() {
-    if (!reportMarkdown) return;
-    const blob = new Blob([reportMarkdown], { type: "text/markdown;charset=utf-8" });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = `research-run-${runID}.md`;
-    try {
-      link.click();
-    } finally {
-      window.setTimeout(() => URL.revokeObjectURL(url), 0);
-    }
-  }
   return <div className="stack">
     <p><Badge>正式独立复核草稿</Badge> · 结果契约 {draft.result_schema_ref.key} v{draft.result_schema_ref.version} · 快照 #{draft.snapshot_id}</p>
-    {reportMarkdown && <button type="button" onClick={downloadReport}>下载复核报告（Markdown）</button>}
     <button type="button" onClick={() => navigate("context", { invocation: String(draft.invocation_id) })}>
       查看来源调用 #{draft.invocation_id}
     </button>
@@ -398,13 +384,27 @@ function Draft({ draft, runID, reportMarkdown }: { draft: ReviewDraft; runID: ID
   </div>;
 }
 
+function downloadReport(markdown: string, filename: string) {
+  const blob = new Blob([markdown], { type: "text/markdown;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  try {
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = filename;
+    link.click();
+  } finally {
+    window.setTimeout(() => URL.revokeObjectURL(url), 0);
+  }
+}
+
 export function ResearchReviewBrief({ run }: { run: string }) {
   const { project, role } = useWorkbench();
   const allowed = canReadRuns(role);
   const result = useRead<Brief>(allowed ? researchReadPaths(project, "", run).brief : null, "private");
-  const brief = result.loading ? null : result.data;
+  const brief = result.loading || result.error ? null : result.data;
   if (!allowed || !idPattern.test(run)) return null;
   const current = brief && brief.contract_version === 1 && String(brief.run.id) === run;
+  const markdown = brief?.report_markdown;
   return <Panel title="研究运行与证据" action={<button type="button" onClick={result.reload}>重新核验记录</button>}>
     {result.loading && <p role="status">正在核验已接纳结果与引用…</p>}
     {result.error && <p role="alert">{result.error}</p>}
@@ -412,8 +412,12 @@ export function ResearchReviewBrief({ run }: { run: string }) {
     {brief && current && <>
       <AgentModelFindings findings={brief.model_findings ?? []} />
       {brief.draft
-        ? <Draft draft={brief.draft} runID={brief.run.id} reportMarkdown={brief.report_markdown} />
+        ? <Draft draft={brief.draft} />
         : <p>该运行当前没有可供复核的草稿。<Badge>{researchStatus(brief.run.state, brief.run.reason)}</Badge></p>}
+      {markdown && <button type="button" onClick={() => downloadReport(markdown,
+        brief.draft ? `research-run-${run}.md` : `research-run-${run}-revision-${brief.run.revision}.md`)}>
+        {brief.draft ? "下载复核报告（Markdown）" : "下载阶段记录（Markdown）"}
+      </button>}
     </>}
   </Panel>;
 }
