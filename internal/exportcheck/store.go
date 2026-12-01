@@ -312,6 +312,10 @@ type run struct {
 	// stored sequence, or the insert would collide and be dropped.
 	ledger          *question.Ledger
 	questionSources []questionCitation
+	// deliveredKinds is every source this turn actually delivered, keyed by the
+	// citation index the model was shown. It exists to tell "you were never given
+	// that" apart from "you were given it, but this action cannot use it".
+	deliveredKinds map[int]string
 }
 
 type rowScanner interface{ Scan(...any) error }

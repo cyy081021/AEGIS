@@ -281,3 +281,19 @@ func TestMaterialBasedQuestionAdmissionPersistsExactDeliveredReference(t *testin
 		t.Fatalf("restored question lost original source binding: %+v", stored)
 	}
 }
+
+// A number the model was shown, but which this action cannot use, must not be
+// reported as a source that was never delivered: the first sends the reader to
+// fix delivery, the second tells them to pick another citation.
+func TestCitationRejectionNamesTheRealProblem(t *testing.T) {
+	r := run{deliveredKinds: map[int]string{1: "execution_output", 3: "material"}}
+	if got := contractReason(r.citationRejection("1")); got != "ledger_citation_not_usable_for_action" {
+		t.Fatalf("a delivered but unusable source was reported as %s", got)
+	}
+	if got := contractReason(r.citationRejection("9")); got != "ledger_citation_not_delivered" {
+		t.Fatalf("an undelivered index was reported as %s", got)
+	}
+	if got := contractReason(r.citationRejection("material:3")); got != "ledger_citation_not_delivered" {
+		t.Fatalf("a label that did not resolve was reported as %s", got)
+	}
+}

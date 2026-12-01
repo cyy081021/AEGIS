@@ -58,6 +58,9 @@ func admitQuestion(r run, raw json.RawMessage) (question.Question, *question.Led
 	}
 	raised, observed, err := resolveQuestionCitation(r.questionSources, step.RaisedBy)
 	if err != nil {
+		if contractReason(err) == "ledger_citation_not_delivered" {
+			return question.Question{}, nil, r.citationRejection(step.RaisedBy)
+		}
 		return question.Question{}, nil, err
 	}
 	label := evidenceLabel(*raised)

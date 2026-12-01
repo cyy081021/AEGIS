@@ -3,6 +3,7 @@ package exportcheck
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"strconv"
 	"unicode/utf8"
 
@@ -127,6 +128,19 @@ func questionEvidenceForDecision(r run, turn Round, delivered []contextmanager.R
 
 // The existing v1 wire contracts use strings. A decimal citation addresses
 // this one invocation. Old display labels must resolve in the same table.
+// citationRejection names why a locator did not resolve. A number that was
+// delivered but cannot ground this action is a different problem from a number
+// that was never delivered, and reporting both as "not delivered" sends the
+// reader looking for a missing source that is right there.
+func (r run) citationRejection(locator string) error {
+	if index, err := strconv.Atoi(locator); err == nil {
+		if _, ok := r.deliveredKinds[index]; ok {
+			return platform.Reason(platform.ErrInvalid, "ledger_citation_not_usable_for_action")
+		}
+	}
+	return platform.Reason(platform.ErrInvalid, "ledger_citation_not_delivered")
+}
+
 func resolveQuestionCitation(items []questionCitation, locator string) (*question.EvidenceRef, []question.EvidenceRef, error) {
 	refs := make([]question.EvidenceRef, 0, len(items))
 	var matched *question.EvidenceRef
@@ -180,6 +194,12 @@ func (s *Service) writeQuestionDecision(ctx context.Context, r *run, profile str
 		return question.Question{}, err
 	}
 	current.questionSources, err = questionEvidenceForDecision(current, turn, delivered, profile)
+	if err == nil {
+		current.deliveredKinds = make(map[int]string, len(delivered))
+		for _, entry := range delivered {
+			current.deliveredKinds[entry.Index] = entry.Source.Kind
+		}
+	}
 	if err != nil {
 		return question.Question{}, err
 	}
@@ -225,4 +245,14 @@ func (s *Service) writeQuestionDecision(ctx context.Context, r *run, profile str
 	}
 	r.ledger = current.ledger
 	return q, nil
+}
+
+// contractReason reads the public identifier attached by platform.Reason through
+// any number of wrappers.
+func contractReason(err error) string {
+	var reason interface{ SafeReason() string }
+	if errors.As(err, &reason) {
+		return reason.SafeReason()
+	}
+	return ""
 }
