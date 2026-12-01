@@ -63,6 +63,9 @@ func loadResearchRun(ctx context.Context, tx *sql.Tx, project, id int64) (run, e
 	if label != r.GoalLabel {
 		return r, platform.ErrConflict
 	}
+	if err := checkDelegationParent(ctx, tx, r); err != nil {
+		return r, err
+	}
 	return r, nil
 }
 

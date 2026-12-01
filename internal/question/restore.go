@@ -32,7 +32,7 @@ func Restore(questions []Question, events []Event) (*Ledger, error) {
 				if err := check.Ref.Validate(); err != nil {
 					return nil, err
 				}
-				if copied.RaisedRef == nil || !sameBatch(*copied.RaisedRef, *check.Ref) {
+				if copied.RaisedRef == nil || !sameRun(*copied.RaisedRef, *check.Ref) {
 					return nil, platform.Reason(platform.ErrConflict, "stored_check_outside_question_snapshot")
 				}
 			}
@@ -60,7 +60,7 @@ func Restore(questions []Question, events []Event) (*Ledger, error) {
 				return nil, err
 			}
 			origin := q.RaisedRef
-			if origin == nil || !sameBatch(*origin, *event.EvidenceRef) ||
+			if origin == nil || !sameRun(*origin, *event.EvidenceRef) ||
 				(event.Kind == EventRaised && *origin != *event.EvidenceRef) {
 				return nil, platform.Reason(platform.ErrConflict, "stored_event_outside_question_snapshot")
 			}

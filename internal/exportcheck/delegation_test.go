@@ -1,0 +1,290 @@
+package exportcheck
+
+import (
+	"encoding/json"
+	"reflect"
+	"testing"
+
+	"github.com/cyy081021/AEGIS/internal/agentruntime"
+	"github.com/cyy081021/AEGIS/internal/question"
+	"github.com/cyy081021/AEGIS/internal/research"
+)
+
+func delegationTestPlan() Plan {
+	return Plan{
+		DelegationContract: SpecialistDelegationContract,
+		ResultProfile:      agentruntime.ResearchStep,
+		MaxCalls:           8,
+		MaxExecutions:      4,
+		Tools: []ToolPlan{
+			{Control: "read_alpha", Tool: "tool-alpha"},
+			{Control: "read_beta", Tool: "tool-beta"},
+		},
+		Specialists: []SpecialistPlan{{
+			Name: "reviewer", Description: "Reviews a fixed research question",
+			ManifestID: 20, ManifestVersion: 3,
+			Controls: []string{"read_alpha"}, MaxCalls: 3, MaxExecutions: 2,
+		}},
+	}
+}
+
+func delegationTestLedger(t *testing.T) *question.Ledger {
+	t.Helper()
+	ledger := question.NewLedger()
+	ref := &question.EvidenceRef{
+		Kind: "observation", ID: 7, Version: 1,
+		ProjectID: 2, RunID: 3, SnapshotID: 4, InvocationID: 5,
+		Offset: 0, Length: 1,
+		SHA256: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+		ExcerptSHA256: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+	}
+	if _, err := ledger.Raise(question.Question{
+		Key: "q-export", Statement: "Does the exporter omit this field?",
+		Origin: question.OriginAgent, RaisedBy: "observation:7", RaisedRef: ref,
+		Checks: []question.Check{{Kind: question.CheckReproduce}},
+	}); err != nil {
+		t.Fatalf("raise test question: %v", err)
+	}
+	return ledger
+}
+
+func delegationTestRun(t *testing.T) run {
+	t.Helper()
+	p := delegationTestPlan()
+	if err := p.validateSpecialists(); err != nil {
+		t.Fatalf("test plan should be valid: %v", err)
+	}
+	return run{
+		id: 3, project: 2, revision: 12, actor: "owner",
+		plan: p,
+		checkpoint: checkpoint{
+			CurrentSnapshot: 44, ConversationID: 55, ConversationRevision: 9,
+			ModelCapability: "cap.parent", CapabilityEpoch: 6,
+			ModelEpoch: 8,
+			SpecialistPins: map[string]SpecialistPin{
+				"reviewer": {ManifestID: 20, ManifestVersion: 3,
+					ManifestSHA256: "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+					Capability: "cap.specialist", CapabilityEpoch: 11},
+			},
+			Invocations: []Round{{ID: 70, ConversationID: 55, Snapshot: 44, State: "succeeded"}},
+		},
+		ledger: delegationTestLedger(t),
+	}
+}
+
+func TestValidateSpecialistsPinsAResearchStepSubset(t *testing.T) {
+	p := delegationTestPlan()
+	if err := p.validateSpecialists(); err != nil {
+		t.Fatalf("valid specialist declaration rejected: %v", err)
+	}
+
+	bad := delegationTestPlan()
+	bad.Specialists[0].Controls = []string{"unregistered"}
+	if err := bad.validateSpecialists(); err == nil {
+		t.Fatal("specialist control outside the parent allowlist was accepted")
+	}
+
+	bad = delegationTestPlan()
+	bad.Specialists[0].MaxCalls = bad.MaxCalls - 1
+	if err := bad.validateSpecialists(); err == nil {
+		t.Fatal("specialist budget that leaves no parent follow-up was accepted")
+	}
+
+	legacy := Plan{ResultProfile: agentruntime.ResearchStep}
+	if err := legacy.validateSpecialists(); err != nil {
+		t.Fatalf("legacy plan without delegation fields changed meaning: %v", err)
+	}
+}
+
+func TestBeginDelegationPinsQuestionAndParentState(t *testing.T) {
+	r := delegationTestRun(t)
+	args := map[string]json.RawMessage{"question_key": json.RawMessage(`"q-export"`)}
+	if err := r.beginDelegation("reviewer", args, "Check the export boundary"); err != nil {
+		t.Fatalf("begin delegation: %v", err)
+	}
+	if len(r.Delegations) != 1 {
+		t.Fatalf("got %d assignments, want one", len(r.Delegations))
+	}
+	d := r.Delegations[0]
+	if d.Ordinal != 1 || d.Specialist != "reviewer" || d.QuestionKey != "q-export" ||
+		d.SourceInvocationID != 70 || d.InputSnapshotID != 44 || d.ParentConversationID != 55 || d.ParentRevision != 9 {
+		t.Fatalf("assignment did not preserve its source and parent state: %+v", d)
+	}
+	if r.ConversationID != 0 || r.ConversationRevision != 0 ||
+		r.ModelCapability != "cap.specialist" || r.CapabilityEpoch != 11 {
+		t.Fatalf("run did not switch to the pinned specialist authority: %+v", r.checkpoint)
+	}
+}
+
+func TestBeginDelegationRejectsNestedOrUnfundedAssignment(t *testing.T) {
+	args := map[string]json.RawMessage{"question_key": json.RawMessage(`"q-export"`)}
+	r := delegationTestRun(t)
+	if err := r.beginDelegation("reviewer", args, "first"); err != nil {
+		t.Fatal(err)
+	}
+	if err := r.beginDelegation("reviewer", args, "nested"); err == nil {
+		t.Fatal("nested specialist assignment was accepted")
+	}
+
+	r = delegationTestRun(t)
+	r.Invocations = append(r.Invocations, Round{ID: 71}, Round{ID: 72}, Round{ID: 73}, Round{ID: 74}, Round{ID: 75}, Round{ID: 76})
+	if err := r.beginDelegation("reviewer", args, "no remaining follow-up"); err == nil {
+		t.Fatal("assignment without budget for specialist plus parent follow-up was accepted")
+	}
+}
+
+func TestDelegationRestrictsControlsAndCountsAssignedBudget(t *testing.T) {
+	r := delegationTestRun(t)
+	r.Delegations = []Delegation{{Ordinal: 1, Specialist: "reviewer", State: "active"}}
+	if !r.controlAllowed("read_alpha") || r.controlAllowed("read_beta") {
+		t.Fatal("specialist controls did not match its declared subset")
+	}
+	visible := r.visibleControls()
+	if len(visible) != 1 || visible[0].Control != "read_alpha" {
+		t.Fatalf("visible controls = %+v, want only read_alpha", visible)
+	}
+	if len(r.visibleSpecialists()) != 0 {
+		t.Fatal("an active specialist can see nested delegation choices")
+	}
+
+	r.Invocations = append(r.Invocations,
+		Round{Delegation: 1}, Round{Delegation: 1}, Round{Delegation: 2}, Round{},
+	)
+	r.Actions = append(r.Actions,
+		Action{Delegation: 1}, Action{Delegation: 2}, Action{Delegation: 1},
+	)
+	if got := r.assignedCalls(1); got != 2 {
+		t.Fatalf("assigned calls = %d, want 2", got)
+	}
+	if got := r.assignedExecutions(1); got != 2 {
+		t.Fatalf("assigned executions = %d, want 2", got)
+	}
+}
+
+func TestDelegationDoesNotDuplicateObservationReferences(t *testing.T) {
+	r := delegationTestRun(t)
+	r.Actions = []Action{{
+		Ordinal: 1, Control: "read_alpha", State: "observed",
+		Observation: &research.ExecutionObservation{ObservationID: 91, Label: "fixed observation", SHA256: "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"},
+	}}
+	before := observationRefs(r)
+	args := map[string]json.RawMessage{"question_key": json.RawMessage(`"q-export"`)}
+	if err := r.beginDelegation("reviewer", args, "Check the export boundary"); err != nil {
+		t.Fatal(err)
+	}
+	if after := observationRefs(r); !reflect.DeepEqual(after, before) {
+		t.Fatalf("starting an assignment changed evidence references: before=%+v after=%+v", before, after)
+	}
+}
+
+func TestReturnDelegationRestoresParentAndStoresResult(t *testing.T) {
+	r := delegationTestRun(t)
+	args := map[string]json.RawMessage{"question_key": json.RawMessage(`"q-export"`)}
+	if err := r.beginDelegation("reviewer", args, "Check the export boundary"); err != nil {
+		t.Fatal(err)
+	}
+	r.ConversationID, r.ConversationRevision, r.CurrentSnapshot = 88, 14, 49
+	if err := r.returnDelegation("returned", "The field is absent in this sample.", 93, []int{1, 3}); err != nil {
+		t.Fatalf("return delegation: %v", err)
+	}
+	d := r.Delegations[0]
+	if d.State != "returned" || d.ConversationID != 88 || d.ResultInvocationID != 93 || d.ResultSnapshotID != 49 ||
+		d.Summary != "The field is absent in this sample." || !reflect.DeepEqual(d.Citations, []int{1, 3}) {
+		t.Fatalf("assignment result was not retained: %+v", d)
+	}
+	if r.ConversationID != 55 || r.ConversationRevision != 9 ||
+		r.ModelCapability != "cap.parent" || r.CapabilityEpoch != 6 {
+		t.Fatalf("parent conversation authority was not restored: %+v", r.checkpoint)
+	}
+	if r.activeDelegation() != nil {
+		t.Fatal("returned assignment remains active")
+	}
+}
+
+func TestReturnDelegationRestoresSavedParentRevisionAfterCheckpointRoundTrip(t *testing.T) {
+	r := delegationTestRun(t)
+	args := map[string]json.RawMessage{"question_key": json.RawMessage(`"q-export"`)}
+	if err := r.beginDelegation("reviewer", args, "Check the export boundary"); err != nil {
+		t.Fatal(err)
+	}
+
+	raw, err := json.Marshal(r.checkpoint)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var restored checkpoint
+	if err := json.Unmarshal(raw, &restored); err != nil {
+		t.Fatal(err)
+	}
+	r.checkpoint = restored
+	r.ConversationID, r.ConversationRevision = 88, 14
+	if err := r.returnDelegation("returned", "review complete", 93, nil); err != nil {
+		t.Fatal(err)
+	}
+	if r.ConversationID != 55 || r.ConversationRevision != 9 {
+		t.Fatalf("checkpoint recovery lost parent conversation revision: id=%d revision=%d", r.ConversationID, r.ConversationRevision)
+	}
+	if r.ModelCapability != "cap.parent" || r.CapabilityEpoch != 6 {
+		t.Fatalf("checkpoint recovery lost parent capability generation: capability=%q epoch=%d", r.ModelCapability, r.CapabilityEpoch)
+	}
+}
+
+func TestRemainingRoundBudgetCountsWorkerCallsAndRestoresParentBudget(t *testing.T) {
+	r := delegationTestRun(t)
+	r.plan.MaxCalls, r.plan.MaxExecutions = 10, 5
+	r.plan.Specialists[0].MaxCalls, r.plan.Specialists[0].MaxExecutions = 6, 4
+	r.Invocations = []Round{
+		{ID: 70, Delegation: 0},
+		{ID: 71, Delegation: 1},
+		{ID: 72, Delegation: 1},
+		{ID: 73, Delegation: 1},
+	}
+	r.Actions = []Action{{Ordinal: 1}, {Ordinal: 2, Delegation: 1}}
+	r.Delegations = []Delegation{{Ordinal: 1, Specialist: "reviewer", State: "active"}}
+
+	calls, executions := r.remainingRoundBudget()
+	if calls != 2 || executions != 3 {
+		t.Fatalf("worker budget = (%d calls, %d executions), want (2, 3)", calls, executions)
+	}
+	if err := r.returnDelegation("returned", "done", 73, nil); err != nil {
+		t.Fatal(err)
+	}
+	calls, executions = r.remainingRoundBudget()
+	if calls != 5 || executions != 3 {
+		t.Fatalf("restored parent budget = (%d calls, %d executions), want (5, 3)", calls, executions)
+	}
+}
+
+func TestUnknownDelegationIsTerminalAndCannotBeReconciled(t *testing.T) {
+	r := delegationTestRun(t)
+	r.state = "unknown"
+	r.Delegations = []Delegation{{Ordinal: 1, Specialist: "reviewer", State: "unknown", ResultInvocationID: 71}}
+	if active(r.state) {
+		t.Fatal("unknown run remains in the scheduler's active states")
+	}
+	if r.activeDelegation() != nil {
+		t.Fatal("unknown assignment remains eligible to send another specialist round")
+	}
+}
+
+func TestWorkUnitRequestKeyIsStableAcrossCheckpointRecovery(t *testing.T) {
+	r := delegationTestRun(t)
+	r.Actions = []Action{{Ordinal: 2, Control: "read_alpha", State: "admitted"}}
+	key := r.key("work", r.Actions[0].Ordinal)
+
+	raw, err := json.Marshal(r.checkpoint)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var restored checkpoint
+	if err := json.Unmarshal(raw, &restored); err != nil {
+		t.Fatal(err)
+	}
+	r.checkpoint = restored
+	if got := r.key("work", r.Actions[0].Ordinal); got != key {
+		t.Fatalf("work request key changed after recovery: got %q, want %q", got, key)
+	}
+	if other := r.key("work", r.Actions[0].Ordinal+1); other == key {
+		t.Fatalf("distinct work ordinal reused request key %q", key)
+	}
+}

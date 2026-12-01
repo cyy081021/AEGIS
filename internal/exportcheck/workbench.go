@@ -80,6 +80,7 @@ type ReviewBrief struct {
 	ContractVersion int          `json:"contract_version"`
 	Run             RunSummary   `json:"run"`
 	Draft           *ReviewDraft `json:"draft"`
+	ReportMarkdown  string       `json:"report_markdown,omitempty"`
 }
 
 type ReviewDraft struct {
@@ -96,8 +97,9 @@ type ReviewDraft struct {
 	Sources           []ReviewSource                   `json:"sources"`
 	// Summary is the model's closing statement for a ledger-based run. The
 	// conclusion itself is in Questions: a summary is context, not evidence.
-	Summary   string           `json:"summary,omitempty"`
-	Questions []ReviewQuestion `json:"questions,omitempty"`
+	Summary     string           `json:"summary,omitempty"`
+	Questions   []ReviewQuestion `json:"questions,omitempty"`
+	Delegations []Delegation     `json:"delegations,omitempty"`
 }
 
 type ReviewSource struct {
@@ -130,6 +132,10 @@ func (s *Service) ReadReviewBrief(ctx context.Context, project, id int64) (Revie
 		if err != nil {
 			return ReviewBrief{}, err
 		}
+	}
+	brief.ReportMarkdown, err = RenderReviewReport(brief)
+	if err != nil {
+		return ReviewBrief{}, err
 	}
 	return brief, tx.Commit()
 }
@@ -233,5 +239,49 @@ func loadLedgerReviewDraft(ctx context.Context, tx *sql.Tx, r run) (*ReviewDraft
 	if err != nil {
 		return nil, err
 	}
-	return draftFromLedger(ledger, ""), nil
+	if len(r.Invocations) == 0 {
+		return nil, platform.Reason(platform.ErrConflict, "review_draft_mismatch")
+	}
+	last := r.Invocations[len(r.Invocations)-1]
+	if last.Snapshot != r.CurrentSnapshot || last.conversation(r.ConversationID) != r.ConversationID || r.activeDelegation() != nil {
+		return nil, platform.Reason(platform.ErrConflict, "review_draft_mismatch")
+	}
+	var raw, refs, pinRaw []byte
+	err = tx.QueryRowContext(ctx, `SELECT m.content,i.source_refs,b.contracts->'result_schema_ref'
+		FROM coreb_invocations i JOIN coreb_conversations c ON (c.project_id,c.id)=(i.project_id,i.conversation_id)
+		JOIN coreb_manifests b ON (b.project_id,b.id,b.profile_version)=(c.project_id,c.manifest_id,c.manifest_version)
+		JOIN coreb_messages m ON (m.project_id,m.conversation_id,m.seq,m.role)=(i.project_id,i.conversation_id,i.user_seq+1,'assistant')
+		JOIN fixed_context_invocations f ON (f.project_id,f.invocation_id)=(i.project_id,i.id)
+		WHERE i.project_id=$1 AND i.id=$2 AND i.conversation_id=$3 AND i.state='succeeded'
+		AND c.actor=$4 AND c.actor_generation=$5 AND i.actor_generation=$5
+		AND f.snapshot_id=$6 AND i.result_use_contract IS NULL
+		AND c.revision=$7 AND c.next_seq=i.user_seq+2 AND c.manifest_id=$8 AND c.manifest_version=$9 FOR SHARE OF c`,
+		r.project, last.ID, last.conversation(r.ConversationID), r.actor, r.epoch, last.Snapshot,
+		r.ConversationRevision, r.plan.ManifestID, r.plan.ManifestVersion).Scan(&raw, &refs, &pinRaw)
+	if err == sql.ErrNoRows {
+		return nil, platform.Reason(platform.ErrConflict, "review_draft_mismatch")
+	}
+	if err != nil {
+		return nil, err
+	}
+	if err := coreb.CheckInvocationHistoryAccess(ctx, tx, r.project, last.ID); err != nil {
+		return nil, err
+	}
+	step, err := agentruntime.ValidateResearchStepRaw(raw)
+	if err != nil || (r.Reason == "model_finished" && step.Kind != agentruntime.StepFinish) {
+		return nil, platform.Reason(platform.ErrConflict, "review_draft_mismatch")
+	}
+	var pin agentruntime.ContractPin
+	expected, _, ok := agentruntime.ResultContract(agentruntime.ResearchStep)
+	if !ok || json.Unmarshal(pinRaw, &pin) != nil || pin != expected {
+		return nil, platform.Reason(platform.ErrConflict, "review_draft_mismatch")
+	}
+	draft := draftFromLedger(ledger, step.Summary)
+	draft.ResultSchema = pin
+	draft.InvocationID, draft.SnapshotID = last.ID, last.Snapshot
+	draft.Delegations = append([]Delegation(nil), r.Delegations...)
+	if err := json.Unmarshal(refs, &draft.Sources); err != nil {
+		return nil, err
+	}
+	return draft, nil
 }

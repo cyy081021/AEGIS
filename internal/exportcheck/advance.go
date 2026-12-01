@@ -89,6 +89,15 @@ func (s *Service) fence(ctx context.Context, r run) error {
 	if epoch != r.CapabilityEpoch {
 		return platform.ErrForbidden
 	}
+	if assignment := r.activeDelegation(); assignment != nil {
+		epoch, err = agentcap.GrantEpoch(ctx, tx, r.project, assignment.ParentCapability)
+		if err != nil {
+			return err
+		}
+		if epoch != assignment.ParentCapabilityEpoch {
+			return platform.ErrForbidden
+		}
+	}
 	if err = platform.Authorize(platform.WithActor(ctx, workflow.SchedulerActor), tx, r.project, "editor"); err != nil {
 		return err
 	}
@@ -146,6 +155,7 @@ func roundMessage(r run) (string, error) {
 			complete = append(complete, action.Control)
 		}
 	}
+	callsRemaining, executionsRemaining := r.remainingRoundBudget()
 	data, err := json.Marshal(struct {
 		Goal                string                 `json:"goal"`
 		GoalVersion         int64                  `json:"goal_version"`
@@ -160,16 +170,29 @@ func roundMessage(r run) (string, error) {
 		Controls            []ControlBrief         `json:"available_controls,omitempty"`
 		Observations        []ObservationRef       `json:"observations,omitempty"`
 		Questions           []QuestionBrief        `json:"questions,omitempty"`
+		Specialists         []SpecialistPlan       `json:"available_specialists,omitempty"`
+		Assignment          *DelegationBrief       `json:"assignment,omitempty"`
+		Delegations         []DelegationBrief      `json:"delegations,omitempty"`
 	}{
 		r.GoalLabel, r.plan.GoalVersion, r.revision, r.plan.Tool, r.plan.Program.SHA256,
-		complete, r.plan.MaxCalls - len(r.Invocations) - 1, r.plan.MaxExecutions - len(r.Actions), r.Skill,
-		r.plan.resultProfile(), r.plan.controlBriefs(), observationRefs(r), questionBriefs(r.ledger),
+		complete, callsRemaining, executionsRemaining, r.Skill,
+		r.plan.resultProfile(), r.visibleControls(), observationRefs(r), questionBriefs(r.ledger),
+		r.visibleSpecialists(), r.assignmentBrief(), r.completedDelegationBriefs(),
 	})
 	if err != nil {
 		return "", err
 	}
 	if r.plan.resultProfile() == agentruntime.ResearchStep {
-		return "Decide the next step yourself and reply with one research-step object. " +
+		delegationGuidance := ""
+		if r.plan.DelegationContract == SpecialistDelegationContract {
+			delegationGuidance = "When an open question needs another specialty, choose act with tool delegate_<specialist name> and arguments {question_key: the open key}. Select by the declared specialty. An assignment uses a separate pinned Agent conversation. If assignment is present, work on that question using only available_controls, then finish with your evidence-backed result and citations. Delegation summaries are attributed interpretations; examine the underlying observations before deciding. "
+			if r.ConversationID != 0 {
+				// The original instructions and strict result schema remain in this
+				// same conversation. Repeat changed state, not the entire examples.
+				return delegationGuidance + "Continue with research-step@1 using the established payload shapes. Choose propose, check, act or finish from current evidence. Do not repeat completed controls. A receipt is not a property judgment. Cite current source indices; previous turn indices have their own mappings. State and constraints: " + string(data), nil
+			}
+		}
+		return delegationGuidance + "Decide the next step yourself and reply with one research-step object. " +
 			"kind is propose, check, act or finish, and each kind carries exactly one payload. " +
 			"act: {tool, arguments} - run one control from available_controls; observations lists what it produced. " +
 			"propose: {statement, raised_by, checks} - name a property that could be false, cite exactly one observations[].id, and list the mechanical checks that could settle it. " +
@@ -229,6 +252,18 @@ func roundMessage(r run) (string, error) {
 }
 
 func (s *Service) sendRound(ctx context.Context, r *run) error {
+	if assignment := r.activeDelegation(); assignment != nil {
+		sp, ok := r.plan.specialist(assignment.Specialist)
+		if !ok {
+			return s.transition(ctx, r, "blocked", "specialist_configuration_missing")
+		}
+		if r.assignedCalls(assignment.Ordinal) >= sp.MaxCalls || len(r.Invocations)+1 >= r.plan.MaxCalls {
+			if err := r.returnDelegation("budget_exhausted", "", 0, nil); err != nil {
+				return err
+			}
+			return s.transition(ctx, r, "pending_model", "")
+		}
+	}
 	if len(r.Invocations) >= r.plan.MaxCalls {
 		return s.transition(ctx, r, "budget_exhausted", "model_calls")
 	}
@@ -251,6 +286,9 @@ func (s *Service) sendRound(ctx context.Context, r *run) error {
 	if r.ConversationID == 0 {
 		q := coreb.CreateRequest{RequestKey: r.key("round", n), Message: content, ContextSnapshotID: r.CurrentSnapshot}
 		q.Manifest.ID, q.Manifest.Version = r.plan.ManifestID, r.plan.ManifestVersion
+		if assignment := r.activeDelegation(); assignment != nil {
+			q.Manifest.ID, q.Manifest.Version = assignment.Pin.ManifestID, assignment.Pin.ManifestVersion
+		}
 		result, createErr := s.Conversation.Create(ctx, r.project, q)
 		err, id, r.ConversationID = createErr, result.InvocationID, result.ID
 	} else {
@@ -262,7 +300,12 @@ func (s *Service) sendRound(ctx context.Context, r *run) error {
 	if err != nil {
 		return s.admissionError(ctx, r, err, "model_admission")
 	}
-	r.Invocations = append(r.Invocations, Round{ID: id, Snapshot: r.CurrentSnapshot, State: "accepted"})
+	round := Round{ID: id, ConversationID: r.ConversationID, Snapshot: r.CurrentSnapshot, State: "accepted"}
+	if assignment := r.activeDelegation(); assignment != nil {
+		assignment.ConversationID = r.ConversationID
+		round.Delegation = assignment.Ordinal
+	}
+	r.Invocations = append(r.Invocations, round)
 	return s.transition(ctx, r, "awaiting_model", "")
 }
 
@@ -292,7 +335,7 @@ func (s *Service) readDecision(ctx context.Context, r *run) error {
 		FROM coreb_invocations i JOIN coreb_conversations c ON (c.project_id,c.id)=(i.project_id,i.conversation_id)
 		LEFT JOIN coreb_messages m ON (m.project_id,m.conversation_id,m.seq,m.role)=(i.project_id,i.conversation_id,i.user_seq+1,'assistant')
 		WHERE i.project_id=$1 AND i.id=$2 AND i.conversation_id=$3 AND c.actor=$4`,
-		r.project, proposal.ID, r.ConversationID, r.actor).Scan(&state, &revision, &raw, &count, &isCurrent)
+		r.project, proposal.ID, proposal.conversation(r.ConversationID), r.actor).Scan(&state, &revision, &raw, &count, &isCurrent)
 	if err != nil {
 		return err
 	}
@@ -303,9 +346,20 @@ func (s *Service) readDecision(ctx context.Context, r *run) error {
 		// Passed to exact schema below, with only this turn's pinned citation count.
 	case "unknown":
 		proposal.State = state
+		if d := r.activeDelegation(); d != nil {
+			d.State = "unknown"
+			d.ResultInvocationID = proposal.ID
+			d.ResultSnapshotID = proposal.Snapshot
+		}
 		return s.transition(ctx, r, "unknown", "invocation_unknown")
 	default:
 		proposal.State = state
+		if r.activeDelegation() != nil {
+			if err := r.returnDelegation(state, "", proposal.ID, nil); err != nil {
+				return err
+			}
+			return s.transition(ctx, r, "pending_model", "")
+		}
 		return s.transition(ctx, r, "blocked", "invocation_"+state)
 	}
 	proposal.State = state
@@ -362,6 +416,23 @@ func (s *Service) readDecision(ctx context.Context, r *run) error {
 // admitControl is shared by every profile that selects a declared control: the
 // run's budget, duplicate and registration rules must not vary by contract.
 func (s *Service) admitControl(ctx context.Context, r *run, name, rationale, hypothesis string, references []int, conditions []string) error {
+	if !r.controlAllowed(name) {
+		return s.transition(ctx, r, "blocked", "specialist_control_not_permitted")
+	}
+	assignmentNumber := 0
+	if assignment := r.activeDelegation(); assignment != nil {
+		sp, ok := r.plan.specialist(assignment.Specialist)
+		if !ok {
+			return platform.ErrConflict
+		}
+		if r.assignedExecutions(assignment.Ordinal) >= sp.MaxExecutions {
+			if err := r.returnDelegation("budget_exhausted", "", 0, nil); err != nil {
+				return err
+			}
+			return s.transition(ctx, r, "pending_model", "")
+		}
+		assignmentNumber = assignment.Ordinal
+	}
 	var selected *fixedControl
 	for _, control := range r.plan.controls() {
 		if control.name == name {
@@ -381,7 +452,8 @@ func (s *Service) admitControl(ctx context.Context, r *run, name, rationale, hyp
 		return s.transition(ctx, r, "budget_exhausted", "execution_or_followup_budget")
 	}
 	r.Actions = append(r.Actions, Action{
-		Ordinal: len(r.Actions) + 1, InvocationID: r.Invocations[len(r.Invocations)-1].ID, Revision: r.revision,
+		Delegation: assignmentNumber,
+		Ordinal:    len(r.Actions) + 1, InvocationID: r.Invocations[len(r.Invocations)-1].ID, Revision: r.revision,
 		Capability: selected.capability, Version: selected.version, Operation: selected.operation,
 		Control: name, Rationale: rationale, Hypothesis: hypothesis, References: references,
 		Conditions: conditions,

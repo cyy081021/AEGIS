@@ -13,9 +13,30 @@ import (
 // execution by its key is read-only: a missing record never starts the tool.
 func (s *Service) stop(ctx context.Context, r *run) error {
 	pending := false
+	// A worker may not have created its own conversation yet. The saved parent
+	// still belongs to this run and must stop with it, not remain writable.
+	if d := r.activeDelegation(); d != nil && d.ParentConversationID != 0 && d.ParentConversationID != r.ConversationID {
+		var state string
+		var revision int64
+		err := s.DB.QueryRowContext(ctx, "SELECT state,revision FROM coreb_conversations WHERE project_id=$1 AND id=$2 AND actor=$3",
+			r.project, d.ParentConversationID, r.actor).Scan(&state, &revision)
+		if err != nil {
+			return err
+		}
+		if state == "open" {
+			err = s.Conversation.Stop(ctx, r.project, d.ParentConversationID, revision, r.key("stop_parent", d.Ordinal))
+			if err != nil && !errors.Is(err, platform.ErrForbidden) && !errors.Is(err, sql.ErrNoRows) {
+				return err
+			}
+		}
+	}
 	if r.ConversationID == 0 {
+		first := 1
+		if r.activeDelegation() != nil {
+			first = len(r.Invocations) + 1
+		}
 		err := s.DB.QueryRowContext(ctx, "SELECT id FROM coreb_conversations WHERE project_id=$1 AND actor=$2 AND request_key=$3",
-			r.project, r.actor, r.key("round", 1)).Scan(&r.ConversationID)
+			r.project, r.actor, r.key("round", first)).Scan(&r.ConversationID)
 		if err != nil && !errors.Is(err, sql.ErrNoRows) {
 			return err
 		}
@@ -26,6 +47,11 @@ func (s *Service) stop(ctx context.Context, r *run) error {
 			r.project, r.ConversationID, r.key("round", len(r.Invocations)+1)).Scan(&recovered.ID, &recovered.State)
 		if err == nil {
 			recovered.Snapshot = r.CurrentSnapshot
+			recovered.ConversationID = r.ConversationID
+			if d := r.activeDelegation(); d != nil {
+				recovered.Delegation = d.Ordinal
+				d.ConversationID = r.ConversationID
+			}
 			r.Invocations = append(r.Invocations, recovered)
 		} else if !errors.Is(err, sql.ErrNoRows) {
 			return err
@@ -45,8 +71,12 @@ func (s *Service) stop(ctx context.Context, r *run) error {
 		}
 		for n := range r.Invocations {
 			v := &r.Invocations[n]
+			conversationID := v.ConversationID
+			if conversationID == 0 {
+				conversationID = r.ConversationID
+			}
 			if err = s.DB.QueryRowContext(ctx, "SELECT state FROM coreb_invocations WHERE project_id=$1 AND id=$2 AND conversation_id=$3",
-				r.project, v.ID, r.ConversationID).Scan(&v.State); err != nil {
+				r.project, v.ID, conversationID).Scan(&v.State); err != nil {
 				return err
 			}
 			pending = pending || v.State == "running" || v.State == "accepted"
@@ -67,6 +97,9 @@ func (s *Service) stop(ctx context.Context, r *run) error {
 	}
 	if pending {
 		return nil
+	}
+	if d := r.activeDelegation(); d != nil {
+		d.State = "stopped"
 	}
 	switch r.Reason {
 	case "wall_budget":

@@ -212,7 +212,7 @@ func (l *Ledger) Record(key string, check Check, observed ...EvidenceRef) (Event
 	if err := validateBatch(*check.Ref, observed); err != nil {
 		return Event{}, err
 	}
-	if !sameBatch(*q.RaisedRef, *check.Ref) {
+	if !sameRun(*q.RaisedRef, *check.Ref) {
 		return Event{}, platform.Reason(platform.ErrInvalid, "question_check_batch_mismatch")
 	}
 	if !validOutcome(check.Outcome) {

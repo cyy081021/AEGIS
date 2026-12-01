@@ -57,6 +57,13 @@ func sameBatch(a, b EvidenceRef) bool {
 	return a.ProjectID == b.ProjectID && a.RunID == b.RunID && a.SnapshotID == b.SnapshotID
 }
 
+// sameRun preserves the lineage of a research question across rounds. The
+// question may be raised from one snapshot and checked against a later one, but
+// evidence cannot cross project or run boundaries.
+func sameRun(a, b EvidenceRef) bool {
+	return a.ProjectID == b.ProjectID && a.RunID == b.RunID
+}
+
 func inObserved(ref EvidenceRef, observed []EvidenceRef) bool {
 	for _, candidate := range observed {
 		if ref == candidate {

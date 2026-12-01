@@ -27,6 +27,57 @@ type ReviewSource = {
   excerpt_sha256?: string;
   output?: { execution_id: string; role: string; ordinal: number };
 };
+type ReviewEvidence = {
+  kind: string;
+  id: ID;
+  version: ID;
+  offset: ID;
+  length: ID;
+  sha256: string;
+  excerpt_sha256: string;
+};
+type ReviewCheck = { kind: string; outcome: string; basis?: string; evidence?: ReviewEvidence | null };
+type ReviewQuestion = {
+  key: string;
+  statement: string;
+  state: string;
+  reason?: string;
+  checks: ReviewCheck[];
+  pending_checks?: string[];
+  legacy_label_only?: boolean;
+  label_only_checks?: string[];
+};
+type FixedDelegationSource = {
+  kind: string;
+  id: ID;
+  version: ID;
+  origin: string;
+  role: string;
+  representation: string;
+  original_sha256: string;
+  range?: { start: ID; end: ID };
+  excerpt_sha256?: string;
+};
+type Delegation = {
+  result_citation_index: number;
+  invocation_id: ID;
+  snapshot_id: ID;
+  fixed_source: FixedDelegationSource;
+};
+type SpecialistAssignment = {
+  ordinal: number;
+  specialist: string;
+  question_key: string;
+  purpose: string;
+  source_invocation_id: ID;
+  input_snapshot_id: ID;
+  manifest: { manifest_id: ID; manifest_version: ID; manifest_sha256: string; capability: string; capability_epoch: ID };
+  state: string;
+  result_invocation_id?: ID;
+  result_snapshot_id?: ID;
+  summary?: string;
+  result_sources?: Delegation[];
+};
 type ReviewDraft = {
   invocation_id: ID;
   snapshot_id: ID;
@@ -39,8 +90,11 @@ type ReviewDraft = {
   stop_rationale: string;
   stop_source_indices: number[];
   sources: ReviewSource[];
+  summary?: string;
+  questions?: ReviewQuestion[];
+  delegations?: SpecialistAssignment[];
 };
-type Brief = { contract_version: number; run: RunSummary; draft: ReviewDraft | null };
+type Brief = { contract_version: number; run: RunSummary; draft: ReviewDraft | null; report_markdown?: string };
 
 export const workbenchPreviewMax = 16384;
 const idPattern = /^[1-9]\d*$/;
@@ -109,7 +163,59 @@ function Citations({ indices }: { indices: number[] }) {
   return indices.length ? <span className="muted"> · 引用 {indices.map(n => "#" + n).join("、")}</span> : null;
 }
 
-function Draft({ draft }: { draft: ReviewDraft }) {
+export function ReviewQuestions({ questions }: { questions: ReviewQuestion[] }) {
+  if (!questions.length) return null;
+  return <section>
+    <h3>问题记录与判定</h3>
+    <ul className="research-workbench-runs">{questions.map(question => <li key={question.key}>
+      <p><strong>{question.key}</strong> · <Badge>{question.state}</Badge></p>
+      <p>{question.statement}</p>
+      {question.reason && <p>记录原因：{question.reason}</p>}
+      {question.legacy_label_only && <p className="muted">此问题没有绑定来源引用，无法从原始字节追溯。</p>}
+      {!question.checks?.length && <p className="muted">没有记录检查项。</p>}
+      {!!question.checks?.length && <ul>{question.checks.map((check, i) => <li key={`${check.kind}-${i}`}>
+        <p>检查 {check.kind} · 结果：{check.outcome || "未记录"}{check.basis ? ` · 依据：${check.basis}` : ""}</p>
+        {check.evidence
+          ? <p className="muted">固定证据：{check.evidence.kind} #{check.evidence.id} v{check.evidence.version} · 字节偏移 {check.evidence.offset}，长度 {check.evidence.length} · 原文 SHA-256 <code>{check.evidence.sha256}</code> · 摘录 SHA-256 <code>{check.evidence.excerpt_sha256}</code></p>
+          : check.outcome
+            ? <p className="muted">此结果未绑定固定来源，当前无法独立追溯。</p>
+            : <p className="muted">结果尚未记录。</p>}
+      </li>)}</ul>}
+      {!!question.pending_checks?.length && <p>待检查：{question.pending_checks.join("、")}</p>}
+      {!!question.label_only_checks?.length && <p className="muted">未绑定来源的标签式判定：{question.label_only_checks.join("、")}</p>}
+    </li>)}</ul>
+  </section>;
+}
+
+export function SpecialistAssignments({ assignments }: { assignments: SpecialistAssignment[] }) {
+  if (!assignments.length) return null;
+  return <section>
+    <h3>Specialist 分工记录</h3>
+    <p className="muted">分工摘要仅作上下文，不是原始证据；请按下列固定结果来源追溯材料。</p>
+    <ul className="research-workbench-runs">{assignments.map(assignment => <li key={assignment.ordinal}>
+      <p><strong>{assignment.specialist}</strong> · <Badge>{assignment.state}</Badge> · 问题 {assignment.question_key}</p>
+      <p>任务：{assignment.purpose}</p>
+      <p>起始调用 #{assignment.source_invocation_id} · 输入快照 #{assignment.input_snapshot_id}</p>
+      <p>Manifest #{assignment.manifest.manifest_id} v{assignment.manifest.manifest_version} · SHA-256 <code>{assignment.manifest.manifest_sha256}</code></p>
+      <p>Capability {assignment.manifest.capability} · 授权代次 {assignment.manifest.capability_epoch}</p>
+      {assignment.result_invocation_id && <p>最终 worker 调用 #{assignment.result_invocation_id}
+        {assignment.result_snapshot_id ? ` · 结果快照 #${assignment.result_snapshot_id}` : ""}</p>}
+      {!assignment.result_invocation_id && <p className="muted">尚无最终 worker 调用。</p>}
+      {assignment.summary && <p>Worker 摘要（上下文，不是原始证据）：{assignment.summary}</p>}
+      {!!assignment.result_sources?.length
+        ? <ul>{assignment.result_sources.map((item, i) => <li key={`${item.invocation_id}-${item.result_citation_index}-${i}`}>
+          固定结果来源 #{item.result_citation_index} · 调用 #{item.invocation_id} · 快照 #{item.snapshot_id} · {item.fixed_source.kind} #{item.fixed_source.id} v{item.fixed_source.version} · {item.fixed_source.role} · {item.fixed_source.representation}
+          {item.fixed_source.range && <> · 字节范围 [{item.fixed_source.range.start}, {item.fixed_source.range.end})</>}
+          <div>原文 SHA-256 <code>{item.fixed_source.original_sha256}</code>
+            {item.fixed_source.excerpt_sha256 && <> · 摘录 SHA-256 <code>{item.fixed_source.excerpt_sha256}</code></>}
+          </div>
+        </li>)}</ul>
+        : <p className="muted">没有固定结果来源记录。</p>}
+    </li>)}</ul>
+  </section>;
+}
+
+function Draft({ draft, runID, reportMarkdown }: { draft: ReviewDraft; runID: ID; reportMarkdown?: string }) {
   const { navigate, params } = useWorkbench();
   function readSource(source: ReviewSource) {
     const limit = sourcePreviewLength(source.range);
@@ -121,8 +227,22 @@ function Draft({ draft }: { draft: ReviewDraft }) {
     next.set("limit", limit);
     navigate("research-workbench", Object.fromEntries(next));
   }
+  function downloadReport() {
+    if (!reportMarkdown) return;
+    const blob = new Blob([reportMarkdown], { type: "text/markdown;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `research-run-${runID}.md`;
+    try {
+      link.click();
+    } finally {
+      window.setTimeout(() => URL.revokeObjectURL(url), 0);
+    }
+  }
   return <div className="stack">
     <p><Badge>待人工复核</Badge> · 结果契约 {draft.result_schema_ref.key} v{draft.result_schema_ref.version} · 快照 #{draft.snapshot_id}</p>
+    {reportMarkdown && <button type="button" onClick={downloadReport}>下载复核报告（Markdown）</button>}
     <button type="button" onClick={() => navigate("context", { invocation: String(draft.invocation_id) })}>
       查看来源调用 #{draft.invocation_id}
     </button>
@@ -133,6 +253,9 @@ function Draft({ draft }: { draft: ReviewDraft }) {
       {!!draft.conditions?.length && <><dt>适用条件</dt><dd>{draft.conditions.join("；")}</dd></>}
       {!!draft.unresolved?.length && <><dt>未决事项</dt><dd>{draft.unresolved.join("；")}</dd></>}
     </dl>
+    {draft.summary && <section><h3>账本摘要</h3><p>{draft.summary}</p><p className="muted">这是运行摘要，不替代问题判定或固定来源。</p></section>}
+    <ReviewQuestions questions={draft.questions ?? []} />
+    <SpecialistAssignments assignments={draft.delegations ?? []} />
     {!!draft.model_statements?.length && <section>
       <h3>模型陈述</h3>
       <ul>{draft.model_statements.map((statement, i) => <li key={i}>
@@ -174,7 +297,7 @@ export function ResearchReviewBrief({ run }: { run: string }) {
     {result.error && <p role="alert">{result.error}</p>}
     {brief && !current && <p role="alert">复核草稿的版本或运行编号不匹配。</p>}
     {brief && current && (brief.draft
-      ? <Draft draft={brief.draft} />
+      ? <Draft draft={brief.draft} runID={brief.run.id} reportMarkdown={brief.report_markdown} />
       : <p>该运行当前没有可供复核的草稿。<Badge>{researchStatus(brief.run.state, brief.run.reason)}</Badge></p>)}
   </Panel>;
 }

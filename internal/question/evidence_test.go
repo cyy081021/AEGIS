@@ -47,7 +47,7 @@ func TestAdmitRequiresExactObservedReferenceIndependentOfOrder(t *testing.T) {
 	}
 }
 
-func TestRecordRequiresSameSnapshotAndObservedReference(t *testing.T) {
+func TestRecordAllowsLaterSnapshotButRequiresObservedReferenceInSameRun(t *testing.T) {
 	ledger := NewLedger()
 	raised := testEvidence()
 	_, err := ledger.Raise(Question{Key: "q", Statement: "claim", Origin: OriginAgent, RaisedBy: "readable label", RaisedRef: &raised, Checks: []Check{{Kind: CheckReproduce}}})
@@ -55,18 +55,73 @@ func TestRecordRequiresSameSnapshotAndObservedReference(t *testing.T) {
 		t.Fatal(err)
 	}
 	ref := raised
-	ref.InvocationID++ // a later invocation may use the same pinned snapshot.
-	check := Check{Kind: CheckReproduce, Evidence: "check label", Ref: &ref, Outcome: Supports, Basis: "same batch"}
+	ref.SnapshotID++
+	ref.InvocationID++ // a later round may have a newer fixed snapshot and invocation.
+	check := Check{Kind: CheckReproduce, Evidence: "check label", Ref: &ref, Outcome: Supports, Basis: "same run, later snapshot"}
 	if _, err := ledger.Record("q", check, ref); err != nil {
-		t.Fatalf("same snapshot later invocation rejected: %v", err)
+		t.Fatalf("later snapshot in the same run rejected: %v", err)
 	}
-	ledger2 := NewLedger()
-	_, _ = ledger2.Raise(Question{Key: "q", Statement: "claim", Origin: OriginAgent, RaisedBy: "label", RaisedRef: &raised, Checks: []Check{{Kind: CheckReproduce}}})
-	other := ref
-	other.SnapshotID++
-	check.Ref = &other
-	if _, err := ledger2.Record("q", check, other); !errors.Is(err, platform.ErrInvalid) {
-		t.Fatalf("different snapshot accepted: %v", err)
+
+	if _, err := Restore(ledger.All(), ledger.Events()); err != nil {
+		t.Fatalf("restore rejected later-snapshot check history: %v", err)
+	}
+
+	for name, change := range map[string]func(*EvidenceRef){
+		"unobserved source": func(r *EvidenceRef) { r.ID++ },
+		"cross-run source":  func(r *EvidenceRef) { r.RunID++ },
+		"cross-project source": func(r *EvidenceRef) { r.ProjectID++ },
+	} {
+		other := ref
+		change(&other)
+		check.Ref = &other
+		if _, err := ledger.Record("q", check, ref); !errors.Is(err, platform.ErrInvalid) {
+			t.Errorf("%s accepted: %v", name, err)
+		}
+	}
+
+	otherBatch := ref
+	otherBatch.SnapshotID++
+	otherInvocation := ref
+	otherInvocation.InvocationID++
+	check.Ref = &ref
+	if _, err := ledger.Record("q", check, otherBatch, otherInvocation); !errors.Is(err, platform.ErrInvalid) {
+		t.Fatalf("mixed observed batches accepted: %v", err)
+	}
+}
+
+func TestRestoreAllowsLaterCheckSnapshotButRejectsCrossRunAndChangedOrigin(t *testing.T) {
+	ledger := NewLedger()
+	raised := testEvidence()
+	if _, err := ledger.Raise(Question{Key: "q", Statement: "claim", Origin: OriginAgent, RaisedBy: "label", RaisedRef: &raised, Checks: []Check{{Kind: CheckReproduce}}}); err != nil {
+		t.Fatal(err)
+	}
+	later := raised
+	later.SnapshotID++
+	later.InvocationID++
+	if _, err := ledger.Record("q", Check{Kind: CheckReproduce, Evidence: "later check", Ref: &later, Outcome: Contradicts, Basis: "reproduced counterexample"}, later); err != nil {
+		t.Fatalf("record later-snapshot counterevidence: %v", err)
+	}
+	questions, events := ledger.All(), ledger.Events()
+	if _, err := Restore(questions, events); err != nil {
+		t.Fatalf("restore later-snapshot counterevidence: %v", err)
+	}
+
+	crossRunQuestions := ledger.All()
+	crossRunQuestions[0].Checks[0].Ref.RunID++
+	if _, err := Restore(crossRunQuestions, events); !errors.Is(err, platform.ErrConflict) {
+		t.Fatalf("restored check from another run accepted: %v", err)
+	}
+
+	crossRunEvents := ledger.Events()
+	crossRunEvents[1].EvidenceRef.RunID++
+	if _, err := Restore(questions, crossRunEvents); !errors.Is(err, platform.ErrConflict) {
+		t.Fatalf("restored check event from another run accepted: %v", err)
+	}
+
+	changedOrigin := ledger.Events()
+	changedOrigin[0].EvidenceRef.SnapshotID++
+	if _, err := Restore(questions, changedOrigin); !errors.Is(err, platform.ErrConflict) {
+		t.Fatalf("restored raised event that changed the original evidence accepted: %v", err)
 	}
 }
 

@@ -106,6 +106,8 @@ type CorpusEntry struct {
 }
 
 type Plan struct {
+	DelegationContract  string                   `json:"delegation_contract,omitempty"`
+	Specialists         []SpecialistPlan         `json:"specialists,omitempty"`
 	RequestKey          string                   `json:"request_key"`
 	Purpose             string                   `json:"purpose"`
 	GoalID              int64                    `json:"goal_id"`
@@ -200,6 +202,7 @@ func (p Plan) validateBudget() error {
 }
 
 type Action struct {
+	Delegation    int                            `json:"delegation,omitempty"`
 	Ordinal       int                            `json:"ordinal"`
 	InvocationID  int64                          `json:"invocation_id"`
 	Revision      int64                          `json:"admitted_at_revision"`
@@ -226,23 +229,27 @@ type Action struct {
 }
 
 type Round struct {
-	ID         int64           `json:"id"`
-	Snapshot   int64           `json:"snapshot_id"`
-	State      string          `json:"state"`
-	Judgment   string          `json:"judgment,omitempty"`
-	Hypothesis string          `json:"hypothesis,omitempty"`
-	Action     string          `json:"suggested_action,omitempty"`
-	Rationale  string          `json:"rationale,omitempty"`
-	References []int           `json:"source_indices,omitempty"`
-	Unresolved []string        `json:"unresolved,omitempty"`
-	Conditions []string        `json:"conditions,omitempty"`
-	Provider   string          `json:"provider,omitempty"`
-	Model      string          `json:"model,omitempty"`
-	WireSHA256 string          `json:"request_sha256,omitempty"`
-	Receipt    json.RawMessage `json:"provider_receipt,omitempty"`
+	ConversationID int64           `json:"conversation_id,omitempty"`
+	Delegation     int             `json:"delegation,omitempty"`
+	ID             int64           `json:"id"`
+	Snapshot       int64           `json:"snapshot_id"`
+	State          string          `json:"state"`
+	Judgment       string          `json:"judgment,omitempty"`
+	Hypothesis     string          `json:"hypothesis,omitempty"`
+	Action         string          `json:"suggested_action,omitempty"`
+	Rationale      string          `json:"rationale,omitempty"`
+	References     []int           `json:"source_indices,omitempty"`
+	Unresolved     []string        `json:"unresolved,omitempty"`
+	Conditions     []string        `json:"conditions,omitempty"`
+	Provider       string          `json:"provider,omitempty"`
+	Model          string          `json:"model,omitempty"`
+	WireSHA256     string          `json:"request_sha256,omitempty"`
+	Receipt        json.RawMessage `json:"provider_receipt,omitempty"`
 }
 
 type checkpoint struct {
+	SpecialistPins       map[string]SpecialistPin          `json:"specialist_pins,omitempty"`
+	Delegations          []Delegation                      `json:"delegations,omitempty"`
 	GoalLabel            string                            `json:"goal_label"`
 	CurrentSnapshot      int64                             `json:"current_snapshot_id"`
 	ConversationID       int64                             `json:"conversation_id,omitempty"`
@@ -260,20 +267,21 @@ type checkpoint struct {
 }
 
 type View struct {
-	ContractVersion int       `json:"contract_version"`
-	ID              int64     `json:"id"`
-	ProjectID       int64     `json:"project_id"`
-	Revision        int64     `json:"revision"`
-	State           string    `json:"state"`
-	Deadline        time.Time `json:"deadline"`
-	Plan            Plan      `json:"plan"`
-	GoalLabel       string    `json:"goal_label"`
-	CurrentSnapshot int64     `json:"current_snapshot_id"`
-	ConversationID  int64     `json:"conversation_id,omitempty"`
-	Actions         []Action  `json:"actions"`
-	Invocations     []Round   `json:"invocations"`
-	Reason          string    `json:"reason,omitempty"`
-	SkillSHA256     string    `json:"skill_sha256"`
+	Delegations     []Delegation `json:"delegations,omitempty"`
+	ContractVersion int          `json:"contract_version"`
+	ID              int64        `json:"id"`
+	ProjectID       int64        `json:"project_id"`
+	Revision        int64        `json:"revision"`
+	State           string       `json:"state"`
+	Deadline        time.Time    `json:"deadline"`
+	Plan            Plan         `json:"plan"`
+	GoalLabel       string       `json:"goal_label"`
+	CurrentSnapshot int64        `json:"current_snapshot_id"`
+	ConversationID  int64        `json:"conversation_id,omitempty"`
+	Actions         []Action     `json:"actions"`
+	Invocations     []Round      `json:"invocations"`
+	Reason          string       `json:"reason,omitempty"`
+	SkillSHA256     string       `json:"skill_sha256"`
 }
 
 type run struct {
@@ -314,7 +322,7 @@ func (r run) contractVersion() int {
 }
 
 func (r run) view() View {
-	return View{r.contractVersion(), r.id, r.project, r.revision, r.state, r.deadline, r.plan, r.GoalLabel, r.CurrentSnapshot,
+	return View{r.Delegations, r.contractVersion(), r.id, r.project, r.revision, r.state, r.deadline, r.plan, r.GoalLabel, r.CurrentSnapshot,
 		r.ConversationID, r.Actions, r.Invocations, r.Reason, r.Skill.SHA256}
 }
 
@@ -343,11 +351,18 @@ func validatePlan(p Plan) error {
 	if err := p.validateCorpus(); err != nil {
 		return err
 	}
+	if err := p.validateSpecialists(); err != nil {
+		return err
+	}
 	return p.validateControls()
 }
 
 func (s *Service) Start(ctx context.Context, project int64, p Plan) (View, error) {
 	if err := validatePlan(p); err != nil {
+		return View{}, err
+	}
+	specialists, err := s.readSpecialistManifests(ctx, project, p)
+	if err != nil {
 		return View{}, err
 	}
 	manifest, err := s.Conversation.ReadManifest(ctx, project, p.ManifestID)
@@ -437,7 +452,11 @@ func (s *Service) Start(ctx context.Context, project int64, p Plan) (View, error
 	if err != nil {
 		return View{}, execution.ErrUnavailable
 	}
-	cp := checkpoint{GoalLabel: label, CurrentSnapshot: snapshot.ID, Fence: fence, StructureFence: structureFence, Fences: fences, Skill: resource,
+	specialistPins, err := pinSpecialists(ctx, tx, project, specialists)
+	if err != nil {
+		return View{}, err
+	}
+	cp := checkpoint{SpecialistPins: specialistPins, GoalLabel: label, CurrentSnapshot: snapshot.ID, Fence: fence, StructureFence: structureFence, Fences: fences, Skill: resource,
 		ModelEpoch: modelEpoch, ModelCapability: manifest.Snapshot.Capability, CapabilityEpoch: capabilityEpoch,
 		Actions: []Action{}, Invocations: []Round{}}
 	planRaw, err := json.Marshal(p)
@@ -544,7 +563,7 @@ func (s *Service) Read(ctx context.Context, project, id int64) (View, error) {
 		err = tx.QueryRowContext(ctx, `SELECT i.provider,i.model,coalesce(i.wire_request_sha256,''),coalesce(d.receipt,'null'::jsonb)
 			FROM coreb_invocations i LEFT JOIN coreb_provider_dispatches d ON (d.project_id,d.invocation_id)=(i.project_id,i.id)
 			WHERE i.project_id=$1 AND i.conversation_id=$2 AND i.id=$3 AND i.actor_generation=$4`,
-			project, out.ConversationID, round.ID, out.epoch).Scan(&round.Provider, &round.Model, &round.WireSHA256, &round.Receipt)
+			project, round.conversation(out.ConversationID), round.ID, out.epoch).Scan(&round.Provider, &round.Model, &round.WireSHA256, &round.Receipt)
 		if err != nil {
 			return View{}, err
 		}

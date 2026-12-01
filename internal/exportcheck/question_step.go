@@ -267,10 +267,44 @@ func (s *Service) applyResearchStep(ctx context.Context, r *run, proposal *Round
 		if step.Action == nil {
 			return s.transition(ctx, r, "blocked", "research_step_malformed")
 		}
+		name := strings.TrimPrefix(step.Action.Tool, "delegate_")
+		_, isSpecialist := r.plan.specialist(name)
+		if strings.HasPrefix(step.Action.Tool, "delegate_") && isSpecialist && r.plan.DelegationContract == SpecialistDelegationContract {
+			if err := r.beginDelegation(name, step.Action.Arguments, step.Thought); err != nil {
+				return s.admissionError(ctx, r, err, "specialist_admission")
+			}
+			return s.transition(ctx, r, "pending_model", "")
+		}
+		if len(step.Action.Arguments) != 0 {
+			return s.transition(ctx, r, "blocked", "control_arguments_unsupported")
+		}
 		return s.admitControl(ctx, r, step.Action.Tool, step.Thought, "", step.Citations, nil)
 	case agentruntime.StepFinish:
 		proposal.Judgment = "finished"
+		if r.activeDelegation() != nil {
+			sources, err := s.delegationSources(ctx, *r, *proposal, step.Citations)
+			if err != nil {
+				return s.admissionError(ctx, r, err, "specialist_result_sources")
+			}
+			r.activeDelegation().Evidence = sources
+			if err := r.returnDelegation("returned", step.Summary, proposal.ID, step.Citations); err != nil {
+				return err
+			}
+			return s.transition(ctx, r, "pending_model", "")
+		}
 		return s.transition(ctx, r, "finished", "model_finished")
+	}
+	if assignment := r.activeDelegation(); assignment != nil {
+		sp, ok := r.plan.specialist(assignment.Specialist)
+		if !ok {
+			return platform.ErrConflict
+		}
+		if r.assignedCalls(assignment.Ordinal) >= sp.MaxCalls || len(r.Invocations)+1 >= r.plan.MaxCalls {
+			if err := r.returnDelegation("budget_exhausted", "", 0, nil); err != nil {
+				return err
+			}
+			return s.transition(ctx, r, "pending_model", "")
+		}
 	}
 	if len(r.Invocations) >= r.plan.MaxCalls {
 		return s.transition(ctx, r, "finished", "question_budget_reached")

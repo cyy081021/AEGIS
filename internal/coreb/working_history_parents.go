@@ -83,6 +83,12 @@ func (s Store) verifyRawWorkingDispatch(ctx context.Context, tx *sql.Tx, p pendi
 	WHERE (i.project_id,i.id,i.conversation_id)=($1,$2,$3)`, p.project, p.invocation, p.conversation).Scan(&seq, &count, &profile, &historyView); err != nil {
 		return "", err
 	}
+	// Research state is an application binding, not a property of the result
+	// profile. Every bound projection must survive the authority/revision fence
+	// on resumed accepted calls too. Inputs without that projection are unchanged.
+	if reason, err := s.verifyResearchStateFence(ctx, tx, p.project, input, count); reason != "" || err != nil {
+		return reason, err
+	}
 	if historyView != "" {
 		if profile != agentruntime.DocumentReview || historyView != reviewHistoryVersion {
 			return "input_changed", nil
@@ -99,10 +105,8 @@ func (s Store) verifyRawWorkingDispatch(ctx context.Context, tx *sql.Tx, p pendi
 		if err != nil || f.mode != confirmedRangesMode {
 			return "", err
 		}
-	} else if !agentruntime.IsFixedResearchResult(profile) {
+	} else if !agentruntime.IsFixedResearchResult(profile) && profile != agentruntime.ResearchStep {
 		return "", nil
-	} else if reason, err := s.verifyResearchStateFence(ctx, tx, p.project, input, count); reason != "" || err != nil {
-		return reason, err
 	}
 	err := s.verifyWorkingHistoryParents(ctx, tx, p.project, p.conversation, seq, after)
 	if invalidHistoryInput(err) || errors.Is(err, platform.ErrInvalid) {
