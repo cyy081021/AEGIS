@@ -154,6 +154,13 @@ func (s *Service) applyResearchRevision(ctx context.Context, r *run, step agentr
 			return platform.ErrInvalid
 		}
 		newRef, ok := newerReopenEvidence(current, q.Key, previous.InvocationID)
+		if !ok && args.Disposition == "withdrawn" {
+			// Withdrawing a finding because its evidence was read wrongly needs no
+			// later observation: the mistake is the reason, and the evidence was
+			// already delivered when the finding was recorded. Replacing the
+			// assessment still requires something new.
+			newRef, ok = reopenEvidenceForWithdrawal(current, q.Key)
+		}
 		if !ok {
 			return platform.Reason(platform.ErrInvalid, "finding_revision_requires_new_observation")
 		}
@@ -239,6 +246,20 @@ func latestModelFinding(items []ModelFinding, id int64) (ModelFinding, bool) {
 
 func publicFindingEvidence(ref question.EvidenceRef) FindingEvidence {
 	return FindingEvidence{ref.Kind, ref.ID, ref.Version, ref.SHA256, ref.ExcerptSHA256, ref.Offset, ref.Length}
+}
+
+// reopenEvidenceForWithdrawal returns the latest reopen evidence for a question
+// regardless of when it was produced, so a misreading can be corrected.
+func reopenEvidenceForWithdrawal(r run, key string) (question.EvidenceRef, bool) {
+	events := r.ledger.Events()
+	for i := len(events) - 1; i >= 0; i-- {
+		e := events[i]
+		if e.QuestionKey == key && e.Kind == question.EventReopened && e.EvidenceRef != nil &&
+			e.EvidenceRef.Kind == "observation" {
+			return *e.EvidenceRef, true
+		}
+	}
+	return question.EvidenceRef{}, false
 }
 
 func newerReopenEvidence(r run, key string, oldInvocation int64) (question.EvidenceRef, bool) {
