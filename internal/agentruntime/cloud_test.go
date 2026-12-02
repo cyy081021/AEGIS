@@ -149,9 +149,9 @@ func TestCloudInputByteBudgetConfigurationAndPreparedMessages(t *testing.T) {
 	checkAndPrepare(t, sixtyFour, makeMessages(sixtyFourKiB+1), modelcapacity.ErrBudgetExceeded)
 
 	tooLarge := base
-	tooLarge.MaxInputBytes = sixtyFourKiB + 1
+	tooLarge.MaxInputBytes = maxCloudDeploymentInputBytes + 1
 	if tooLarge.valid() {
-		t.Fatal("deployment above 64 KiB hard ceiling was accepted")
+		t.Fatal("deployment above the hard ceiling was accepted")
 	}
 	if old.Digest() == fortyEight.Digest() || fortyEight.Digest() == sixtyFour.Digest() || old.Digest() == sixtyFour.Digest() {
 		t.Fatal("MaxInputBytes change did not alter deployment digest")

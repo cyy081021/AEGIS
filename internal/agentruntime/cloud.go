@@ -22,7 +22,7 @@ const DeepSeekProtocol = "deepseek-direct-json-object@1"
 // maxCloudDeploymentInputBytes is the largest serialized-message byte budget
 // this service accepts in a cloud deployment configuration. It is a local
 // deployment safeguard, not a provider token or model context-window limit.
-const maxCloudDeploymentInputBytes = 64 << 10
+const maxCloudDeploymentInputBytes = 80 << 10
 
 type CloudDeployment struct {
 	Provider       string `json:"provider"`
