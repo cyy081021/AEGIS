@@ -18,6 +18,9 @@ import (
 
 const SpecialistDelegationContract = "specialist-delegation@1"
 
+// exploreScopeLimit bounds what an exploratory assignment may ask for.
+const exploreScopeLimit = 400
+
 type DelegationEvidence struct {
 	Citation     int                          `json:"result_citation_index"`
 	InvocationID int64                        `json:"invocation_id"`
@@ -82,25 +85,28 @@ type SpecialistPin struct {
 // Delegation records one model-selected assignment. The authoritative request,
 // response and tool receipts remain in Core-B and Execution.
 type Delegation struct {
-	Evidence              []DelegationEvidence `json:"result_sources,omitempty"`
-	Ordinal               int                  `json:"ordinal"`
-	Specialist            string               `json:"specialist"`
-	QuestionKey           string               `json:"question_key"`
-	Purpose               string               `json:"purpose"`
-	SourceInvocationID    int64                `json:"source_invocation_id"`
-	AssignedAtRevision    int64                `json:"assigned_at_revision"`
-	InputSnapshotID       int64                `json:"input_snapshot_id"`
-	Pin                   SpecialistPin        `json:"manifest"`
-	State                 string               `json:"state"`
-	ConversationID        int64                `json:"conversation_id,omitempty"`
-	ResultInvocationID    int64                `json:"result_invocation_id,omitempty"`
-	ResultSnapshotID      int64                `json:"result_snapshot_id,omitempty"`
-	Summary               string               `json:"summary,omitempty"`
-	Citations             []int                `json:"citations,omitempty"`
-	ParentConversationID  int64                `json:"parent_conversation_id"`
-	ParentRevision        int64                `json:"parent_conversation_revision"`
-	ParentCapability      string               `json:"parent_capability"`
-	ParentCapabilityEpoch int64                `json:"parent_capability_epoch"`
+	Evidence    []DelegationEvidence `json:"result_sources,omitempty"`
+	Ordinal     int                  `json:"ordinal"`
+	Specialist  string               `json:"specialist"`
+	QuestionKey string               `json:"question_key"`
+	// Scope marks an exploratory assignment: what the specialist was asked to
+	// find out, when the agent had no falsifiable question yet.
+	Scope                 string        `json:"scope,omitempty"`
+	Purpose               string        `json:"purpose"`
+	SourceInvocationID    int64         `json:"source_invocation_id"`
+	AssignedAtRevision    int64         `json:"assigned_at_revision"`
+	InputSnapshotID       int64         `json:"input_snapshot_id"`
+	Pin                   SpecialistPin `json:"manifest"`
+	State                 string        `json:"state"`
+	ConversationID        int64         `json:"conversation_id,omitempty"`
+	ResultInvocationID    int64         `json:"result_invocation_id,omitempty"`
+	ResultSnapshotID      int64         `json:"result_snapshot_id,omitempty"`
+	Summary               string        `json:"summary,omitempty"`
+	Citations             []int         `json:"citations,omitempty"`
+	ParentConversationID  int64         `json:"parent_conversation_id"`
+	ParentRevision        int64         `json:"parent_conversation_revision"`
+	ParentCapability      string        `json:"parent_capability"`
+	ParentCapabilityEpoch int64         `json:"parent_capability_epoch"`
 }
 
 // DelegationBrief is the model-facing handoff. Recovery revisions and grant
@@ -314,19 +320,28 @@ func (r *run) beginDelegation(name string, arguments map[string]json.RawMessage,
 	if !ok {
 		return platform.Reason(platform.ErrInvalid, "specialist_not_registered")
 	}
-	var key string
-	if len(arguments) != 1 || json.Unmarshal(arguments["question_key"], &key) != nil || strings.TrimSpace(key) == "" || r.ledger == nil {
-		return platform.Reason(platform.ErrInvalid, "delegation_question_required")
-	}
-	q, ok := r.ledger.Get(key)
-	if !ok || q.State != question.Open {
-		return platform.Reason(platform.ErrInvalid, "delegation_question_not_open")
+	var key, scope string
+	// An agent may send a specialist to understand the object before it has a
+	// falsifiable question. That assignment names what to find out instead of a
+	// question key; everything else about the delegation is unchanged.
+	if raw, ok := arguments["explore"]; ok && len(arguments) == 1 {
+		if json.Unmarshal(raw, &scope) != nil || strings.TrimSpace(scope) == "" || utf8.RuneCountInString(scope) > exploreScopeLimit {
+			return platform.Reason(platform.ErrInvalid, "delegation_explore_scope_invalid")
+		}
+	} else {
+		if len(arguments) != 1 || json.Unmarshal(arguments["question_key"], &key) != nil || strings.TrimSpace(key) == "" || r.ledger == nil {
+			return platform.Reason(platform.ErrInvalid, "delegation_question_required")
+		}
+		q, ok := r.ledger.Get(key)
+		if !ok || q.State != question.Open {
+			return platform.Reason(platform.ErrInvalid, "delegation_question_not_open")
+		}
 	}
 	if len(r.Invocations)+2 > r.plan.MaxCalls {
 		return platform.Reason(platform.ErrInvalid, "delegation_followup_budget")
 	}
 	for _, old := range r.Delegations {
-		if old.Specialist == name && old.QuestionKey == key && old.InputSnapshotID == r.CurrentSnapshot {
+		if old.Specialist == name && old.QuestionKey == key && old.Scope == scope && old.InputSnapshotID == r.CurrentSnapshot {
 			return platform.Reason(platform.ErrConflict, "delegation_without_new_evidence")
 		}
 	}
@@ -335,7 +350,7 @@ func (r *run) beginDelegation(name string, arguments map[string]json.RawMessage,
 		return platform.Reason(platform.ErrConflict, "specialist_pin_missing")
 	}
 	r.Delegations = append(r.Delegations, Delegation{
-		Ordinal: len(r.Delegations) + 1, Specialist: name, QuestionKey: key, Purpose: purpose,
+		Ordinal: len(r.Delegations) + 1, Specialist: name, QuestionKey: key, Scope: scope, Purpose: purpose,
 		SourceInvocationID: r.Invocations[len(r.Invocations)-1].ID, AssignedAtRevision: r.revision,
 		InputSnapshotID: r.CurrentSnapshot, Pin: pin, State: "active",
 		ParentConversationID: r.ConversationID, ParentRevision: r.ConversationRevision,
