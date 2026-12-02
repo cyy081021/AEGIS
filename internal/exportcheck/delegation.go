@@ -113,8 +113,11 @@ type Delegation struct {
 // generations stay in the authoritative ledger rather than repeated messages.
 // Evidence references remain qualified by their originating turn and snapshot.
 type DelegationBrief struct {
-	Specialist         string               `json:"specialist"`
-	QuestionKey        string               `json:"question_key"`
+	Specialist  string `json:"specialist"`
+	QuestionKey string `json:"question_key"`
+	// Scope carries the exploratory task to the worker. Without it the worker is
+	// told it owns an assignment but not what to find out.
+	Scope              string               `json:"scope,omitempty"`
 	Purpose            string               `json:"purpose"`
 	State              string               `json:"state"`
 	ResultInvocationID int64                `json:"result_invocation_id,omitempty"`
@@ -123,7 +126,9 @@ type DelegationBrief struct {
 }
 
 func (d Delegation) brief() DelegationBrief {
-	return DelegationBrief{d.Specialist, d.QuestionKey, d.Purpose, d.State, d.ResultInvocationID, d.Summary, d.Evidence}
+	return DelegationBrief{Specialist: d.Specialist, QuestionKey: d.QuestionKey, Scope: d.Scope,
+		Purpose: d.Purpose, State: d.State, ResultInvocationID: d.ResultInvocationID,
+		Summary: d.Summary, Evidence: d.Evidence}
 }
 
 func (r *run) assignmentBrief() *DelegationBrief {

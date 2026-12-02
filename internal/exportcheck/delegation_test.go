@@ -330,3 +330,21 @@ func TestExploratoryDelegationRejectsBadArguments(t *testing.T) {
 		})
 	}
 }
+
+// The worker must receive the task description, not just the fact that it was
+// given an assignment.
+func TestExploratoryScopeReachesTheWorkerBrief(t *testing.T) {
+	r := delegationTestRun(t)
+	scope := "查清记录的归属与可见性，带回实际响应"
+	args := map[string]json.RawMessage{"explore": json.RawMessage(`"` + scope + `"`)}
+	if err := r.beginDelegation("reviewer", args, "understand the object"); err != nil {
+		t.Fatalf("exploratory assignment rejected: %v", err)
+	}
+	brief := r.assignmentBrief()
+	if brief == nil || brief.Scope != scope {
+		t.Fatalf("the worker brief does not carry the scope: %+v", brief)
+	}
+	if brief.QuestionKey != "" {
+		t.Fatalf("an exploratory brief must not carry a question key")
+	}
+}
