@@ -269,6 +269,8 @@ func roundMessage(r run) (string, error) {
 			"Objects in the same listing can still differ, so an untested similarity is a known unknown rather than a result. " +
 			"Reading material is an ordinary control: the corpus authorises it, you decide which to read. " +
 			repeatGuide + "An execution receipt is not a property judgment. " +
+			"An observation and the stdout it came from are two different sources with two different indexes. " +
+			"Cite the observation's index — the one printed next to its obs:<id> in the state — never the stdout's index, even though both appear in the list. " +
 			"A record_finding action nests three levels deep: root, action, arguments. Both the action and its arguments close before the root does, so the reply ends with three braces: " +
 			`{"schema_version":1,"kind":"act","thought":"...","citations":[2],"action":{"tool":"record_finding","arguments":{"question_key":"q-1","question_outcome":"contradicts","title":"...","severity":"medium","severity_basis":"...","impact":"...","conditions":["..."],"reproduction":["..."],"remediation":"..."}}}` + " " +
 			"The payload is nested inside its own field, never at the top level. Exact shapes: " +
