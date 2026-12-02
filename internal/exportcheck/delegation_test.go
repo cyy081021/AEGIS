@@ -395,3 +395,28 @@ func TestExploratoryDelegationReturnsToTheParent(t *testing.T) {
 		t.Fatalf("the parent was not restored: id=%d cap=%s", r.ConversationID, r.ModelCapability)
 	}
 }
+
+// After an exploratory assignment starts, the next turn must be built for the
+// worker: its own subset of controls and an assignment brief. If this fails, the
+// product path is wrong regardless of what a test script does.
+func TestExploratoryAssignmentRebuildsTheNextTurnForTheWorker(t *testing.T) {
+	r := delegationTestRun(t)
+	if err := r.beginDelegation("reviewer", map[string]json.RawMessage{
+		"explore": json.RawMessage(`"查清归属与可见性"`)}, "understand"); err != nil {
+		t.Fatalf("exploratory assignment rejected: %v", err)
+	}
+	if r.activeDelegation() == nil {
+		t.Fatalf("the assignment is not active after it was accepted")
+	}
+	visible := r.visibleControls()
+	names := make([]string, 0, len(visible))
+	for _, c := range visible {
+		names = append(names, c.Control)
+	}
+	if len(names) != 1 || names[0] != "read_alpha" {
+		t.Fatalf("the worker would see %v, not only its pinned subset", names)
+	}
+	if brief := r.assignmentBrief(); brief == nil || brief.Scope == "" {
+		t.Fatalf("the worker turn would carry no exploratory brief")
+	}
+}
