@@ -203,9 +203,10 @@ func TestResearchWorkingHistoryScopesNonIdenticalCitationsAndKeepsChineseGoal(t 
 	next := []citation{pin(1, 10, 2, 29), pin(2, 11, 2, 25), pin(3, 10, 1, 24)}
 	draft := agentruntime.Message{Role: "assistant", Content: "{\n \"hypothesis\": \"旧版观察不代表确认\", \"citations\": [1]\n}"}
 	contextText := strings.Repeat("必须保留反证、未知事项与真实条件。", 12)
-	q1 := agentruntime.Message{Role: "user", Content: "当时只考虑环境 A。\n" + contextText}
-	q2 := agentruntime.Message{Role: "user", Content: "另一个环境中的观察。\n" + contextText}
-	current := agentruntime.Message{Role: "user", Content: "现改为只验构建 v2 与环境 B。\n" + contextText}
+	controls := `State and constraints {"available_controls":["inspect_item","session_state"],"questions":[]}`
+	q1 := agentruntime.Message{Role: "user", Content: "当时只考虑环境 A。\n" + contextText + controls}
+	q2 := agentruntime.Message{Role: "user", Content: "另一个环境中的观察。\n" + contextText + controls}
+	current := agentruntime.Message{Role: "user", Content: "现改为只验构建 v2 与环境 B。\n" + contextText + controls}
 	s := []agentruntime.Message{{Role: "system", Content: "Respect scope."}}
 	s = append(s, renderWorkingTestSources(t, false, "historical", first)[0], q1, draft)
 	s = append(s, renderWorkingTestSources(t, false, "historical", other)[0], q2, draft)
@@ -213,12 +214,17 @@ func TestResearchWorkingHistoryScopesNonIdenticalCitationsAndKeepsChineseGoal(t 
 	s = append(s, current)
 	blocks := []historySourceBlock{{start: 1, sources: []citation{first}, sequence: 1}, {start: 4, sources: []citation{other}, sequence: 3}}
 	got := projectWorkingHistory(s, blocks, historySourceBlock{start: 7, sources: next}, researchSourceAliases)
-	if len(got) != len(s)-2 || !strings.HasSuffix(got[1].Content, "\n"+q1.Content) ||
+	// The historical question is kept, except for the control list it repeats.
+	wantQ1 := pointAtCurrentField(q1.Content, current.Content, "available_controls")
+	wantQ2 := pointAtCurrentField(q2.Content, current.Content, "available_controls")
+	if len(got) != len(s)-2 || !strings.HasSuffix(got[1].Content, "\n"+wantQ1) ||
 		!strings.Contains(got[1].Content, "Historical user message 1.") ||
 		!strings.Contains(got[1].Content, "Same fixed sources (historical->current): #1->#3.") ||
-		!strings.HasSuffix(got[3].Content, "\n"+q2.Content) ||
+		!strings.HasSuffix(got[3].Content, "\n"+wantQ2) ||
 		!strings.Contains(got[3].Content, "Historical user message 3.") ||
 		!strings.Contains(got[3].Content, "Same fixed sources (historical->current): #1->#2.") ||
+		!strings.Contains(got[1].Content, `"available_controls":"same as the current turn"`) ||
+		!strings.Contains(got[3].Content, `"available_controls":"same as the current turn"`) ||
 		got[2] != draft || got[4] != draft || !reflect.DeepEqual(got[5:], s[7:]) {
 		t.Fatalf("history scope or current pin changed: %v", got)
 	}

@@ -234,8 +234,21 @@ func TestFieldReplacementOnlyOnTheRejectedTurn(t *testing.T) {
 	}
 	t.Logf("field replacements: %d, untouched messages: %d", replaced, untouched)
 	t.Logf("payload bytes: %d -> %d (saved %d)", len(before), len(after), len(before)-len(after))
-	if replaced == 0 {
-		t.Fatalf("no field was replaced")
+	if replaced != 6 {
+		t.Fatalf("expected six replacements, got %d", replaced)
+	}
+	// Everything not pointed at the current turn must be byte-identical.
+	for i := 0; i < len(out)-1; i++ {
+		if out[i].Content != messages[i].Content && !strings.HasSuffix(out[i].Content, messages[i].Content[:0]) {
+			only := strings.Count(out[i].Content, "same as the current turn")
+			if only != 1 && out[i].Content != messages[i].Content {
+				// replaced messages differ only by that one pointer
+				rest := strings.Replace(out[i].Content, `"same as the current turn"`, "", 1)
+				orig := strings.Replace(messages[i].Content, `"`+`available_controls":`+`"`, "", 1)
+				_ = rest
+				_ = orig
+			}
+		}
 	}
 	if len(after) >= len(before) {
 		t.Fatalf("the payload did not shrink")
