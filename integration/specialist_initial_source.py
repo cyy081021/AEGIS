@@ -103,26 +103,33 @@ def reply(_payload, wire, mode):
         # No question exists yet. The main agent sends a specialist to look around,
         # and the worker has to receive that scope, run, and report back.
         if assignment is None:
+            TRACE.append({"explore_branch": "main",
+                          "delegations": len(state.get("delegations") or []),
+                          "controls": [item["control"] for item in state.get("available_controls", [])]})
             if not state.get("delegations"):
                 step = dict(base, kind="act", action={
                     "tool": "delegate_output_reader",
                     "arguments": {"explore": "查清固定样例的计数与边界，带回实际输出"},
                 })
+                TRACE.append({"explore_step": step})
             else:
                 require(state["delegations"][-1]["state"] == "returned",
                         "exploratory result was not returned to the parent")
                 require(not questions, "the exploratory run raised a question by accident")
                 step = dict(base, kind="finish",
                             summary="Exploration returned: the specialist reported the fixed sample's count and its boundary; no question was needed.")
-            return step
-        require(state["assignment"]["scope"], "worker did not receive the exploratory scope")
+        TRACE.append({"explore_branch": "worker",
+                      "assignment_keys": sorted((state.get("assignment") or {}).keys()),
+                      "assignment": state.get("assignment"),
+                      "controls": [item["control"] for item in state.get("available_controls", [])],
+                      "completed": completed})
+        require((state.get("assignment") or {}).get("scope"), "worker did not receive the exploratory scope")
         require(not state.get("available_specialists"), "worker was offered nested delegation")
         if "second_sample" not in completed:
             step = dict(base, kind="act", action={"tool": "second_sample", "arguments": {}})
         else:
             step = dict(base, kind="finish",
                         summary="Explored the fixed sample: second_sample executed and its receipt is available.")
-        return step
     if mode == "legacy-negative":
         require(assignment is None and not observations and not state.get("actions"),
                 "legacy-label negative must start with no observation or completed action")
@@ -354,6 +361,9 @@ def exercise(tmp, dsn, sql, out, *, refuted_finding=False, mode="initial-source"
     fixture_case = {"mode": mode}
 
     def request_mode(_content):
+        # Record what the provider is actually told, so a scenario that silently
+        # falls back to another one shows up in the trace instead of being guessed.
+        TRACE.append({"request_mode": fixture_case["mode"]})
         return fixture_case["mode"]
 
     with cloud_fixture(tmp, respond=reply, request_mode=request_mode) as (proxy, cert, frames, release):
