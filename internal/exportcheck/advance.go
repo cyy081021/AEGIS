@@ -263,6 +263,8 @@ func roundMessage(r run) (string, error) {
 			"exclude (a competing explanation is ruled out), mechanism (the cause is located), replay (a third party can redo it). " +
 			"check: {question_key, check, evidence, outcome, basis} - report one pending check of questions[]; evidence must be an observations[].id and a decisive outcome needs a basis. " +
 			"finish: {summary} - say what the observations support and what remains unknown. " +
+			"Before finishing, name every object the current listing showed and say for each one whether you examined it or not, and why. " +
+			"Concluding about the whole while a listed object was never looked at is a coverage gap, not a clean result; a deliberate stop with the reason is accepted. " +
 			"Reading material is an ordinary control: the corpus authorises it, you decide which to read. " +
 			repeatGuide + "An execution receipt is not a property judgment. " +
 			"The payload is nested inside its own field, never at the top level. Exact shapes: " +
