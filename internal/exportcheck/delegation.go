@@ -413,7 +413,10 @@ func (r *run) visibleControls() []ControlBrief {
 		}
 		if r.plan.DelegationContract == SpecialistDelegationContract {
 			for _, sp := range r.plan.Specialists {
-				controls = append(controls, ControlBrief{Control: "delegate_" + sp.Name, Tool: SpecialistDelegationContract, Roles: []string{"question_key"}})
+				// An assignment may settle an open question or explore before one
+				// exists; the declared roles have to name both.
+				controls = append(controls, ControlBrief{Control: "delegate_" + sp.Name, Tool: SpecialistDelegationContract,
+					Roles: []string{"question_key", "explore"}})
 			}
 		}
 		return controls
