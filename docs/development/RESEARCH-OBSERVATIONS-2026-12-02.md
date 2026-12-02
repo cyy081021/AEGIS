@@ -263,3 +263,22 @@ findings   : 0
 单次运行输入在 4.5 万–9.8 万 token 之间。按此前批次归档的峰值费率折算，**每次约 ¥0.08–0.17**，远低于每批 5 元的上限。
 
 因此：**限制研究深度的是 64,000 字节的输入上限，不是钱。** 把上限提到 80 KB 后单次费用仍在 ¥0.2 量级，5 元/批的约束依然宽松。
+
+## 十七、上限是服务内部的硬常量，不是外部限制
+
+`internal/agentruntime/cloud.go`：
+
+```go
+// maxCloudDeploymentInputBytes is the largest serialized-message byte budget
+// this service accepts in a cloud deployment configuration. It is a local
+// deployment safeguard, not a provider token or model context-window limit.
+const maxCloudDeploymentInputBytes = 64 << 10     // 65,536
+```
+
+含义有三层：
+
+1. 任何部署配置声明的 `max_input_bytes` 超过 65,536 会**在校验阶段被拒**，不是运行时才发现；
+2. 代码注释明确写着：**这不是模型的上下文窗口限制**，是 AEGIS 自己的部署保护；
+3. 因此要把研究时域从 6–7 轮提到 9–10 轮，需要改这个常量，而不是改某次运行的参数。
+
+这把问题从"阶段配置"明确成"产品自设的保护边界"。是否放宽属于产品决策，且放宽后仍受 5 元/批的预算约束（实测每次仅 ¥0.1 量级）。
