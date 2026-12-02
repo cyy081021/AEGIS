@@ -279,7 +279,7 @@ func roundMessage(r run) (string, error) {
 		// a conclusion: the ledger derives that from the set of outcomes.
 		return "Report the result of exactly one pending check listed in questions. " +
 			"question_key and check name a pending check. For evidence, quote the decimal citation_index of the current observation source. " +
-			"outcome is supports, contradicts or inconclusive. A decisive outcome must state the premise it rests on in basis; " +
+			"outcome is supports, contradicts or inconclusive. supports means the evidence agrees with the proposition exactly as written, contradicts means the evidence shows that proposition false, and inconclusive means it settles neither. A proposition is a statement, not a suspicion: if you wrote that a leak does not happen, evidence that it does not happen is supports. A decisive outcome must state the premise it rests on in basis; " +
 			"an inconclusive one needs none. " +
 			"Do not claim a conclusion: whether the question is answered or refuted is derived from your outcomes. " +
 			"Use the exact schema fields. State and constraints: " + string(data), nil
