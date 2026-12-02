@@ -2,6 +2,8 @@ package exportcheck
 
 import (
 	"encoding/json"
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 
@@ -181,5 +183,57 @@ func TestProposalRoundMessageShowsOpenQuestions(t *testing.T) {
 	}
 	if strings.Contains(message, `"reproduce"`) {
 		t.Fatalf("a completed check must not be offered as pending: %s", message)
+	}
+}
+
+// A real run proposed a falsifiable question, the invocation succeeded, and yet
+// no question reached the ledger and nothing was logged. This drives that exact
+// draft through the same two steps the run uses.
+func TestFrozenProposalAdmissionOutcome(t *testing.T) {
+	path := filepath.Join("..", "..", "work", "shared-reports-live-007", "rounds", "round-01.json")
+	body, err := os.ReadFile(path)
+	if err != nil {
+		t.Skipf("frozen turn not available: %v", err)
+	}
+	var receipt struct {
+		Invocation struct {
+			Raw string `json:"raw_result"`
+		} `json:"invocation_receipt"`
+	}
+	if err := json.Unmarshal(body, &receipt); err != nil {
+		t.Fatalf("decode: %v", err)
+	}
+	var envelope struct {
+		Choices []struct {
+			Message struct {
+				Content string `json:"content"`
+			} `json:"message"`
+		} `json:"choices"`
+	}
+	if err := json.Unmarshal([]byte(receipt.Invocation.Raw), &envelope); err != nil || len(envelope.Choices) != 1 {
+		t.Fatalf("decode envelope: %v", err)
+	}
+	step, err := agentruntime.ValidateResearchStepRaw([]byte(envelope.Choices[0].Message.Content))
+	if err != nil {
+		t.Fatalf("the frozen draft does not validate as a research step: %v", err)
+	}
+	if step.Kind != agentruntime.StepPropose || step.Proposal == nil {
+		t.Fatalf("the frozen draft is %s, not a proposal", step.Kind)
+	}
+	rawProposal, err := proposalBlockJSON(step.Proposal)
+	if err != nil {
+		t.Fatalf("re-encoding the proposal block failed: %v", err)
+	}
+	r := run{id: 3, project: 2, revision: 12, actor: "owner"}
+	r.plan.QuestionSourcesContract = FixedSourceQuestionsContract
+	r.plan.ResultProfile = "research-step"
+	admitted, _, err := admitQuestion(r, rawProposal)
+	if err != nil {
+		t.Logf("admission returned an error, which the run would have logged: %v", err)
+		return
+	}
+	t.Logf("admitted key=%q statement=%q", admitted.Key, admitted.Statement)
+	if admitted.Key == "" {
+		t.Fatalf("admission returned no question and no error, which is the silent drop")
 	}
 }
