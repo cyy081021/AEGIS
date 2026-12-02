@@ -411,6 +411,15 @@ func (r *run) visibleControls() []ControlBrief {
 			}
 			controls = append(controls, ControlBrief{Control: RecordFindingControl, Tool: r.plan.FindingsContract, Roles: roles})
 		}
+		if r.plan.RevisionContract == ResearchRevisionContract {
+			// Revision is implemented in the ledger, but the model can only use it
+			// if the two controls are in front of it.
+			controls = append(controls,
+				ControlBrief{Control: ReopenQuestionControl, Tool: ResearchRevisionContract,
+					Roles: []string{"question_key", "evidence", "reason"}},
+				ControlBrief{Control: ReviseFindingControl, Tool: ResearchRevisionContract,
+					Roles: []string{"question_key", "finding_id", "expected_revision", "expected_conclusion_version", "disposition", "reason"}})
+		}
 		if r.plan.DelegationContract == SpecialistDelegationContract {
 			for _, sp := range r.plan.Specialists {
 				// An assignment may settle an open question or explore before one

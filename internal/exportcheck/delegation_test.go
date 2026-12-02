@@ -474,3 +474,21 @@ func TestRoundMessageCarriesExploratoryAssignment(t *testing.T) {
 		t.Fatalf("the worker message still offers delegation")
 	}
 }
+
+// A plan that enables revision advertises the controls to withdraw or revise. If
+// the message does not list them, the capability cannot be used however it is
+// implemented underneath.
+func TestRevisionControlsReachTheModel(t *testing.T) {
+	r := delegationTestRun(t)
+	r.plan.RevisionContract = ResearchRevisionContract
+	r.plan.FindingsContract = FindingAssessmentContractV2
+	msg, err := roundMessage(r)
+	if err != nil {
+		t.Fatalf("roundMessage: %v", err)
+	}
+	for _, want := range []string{ReopenQuestionControl, ReviseFindingControl} {
+		if !strings.Contains(msg, `"control":"`+want+`"`) {
+			t.Fatalf("%s is not offered in the message", want)
+		}
+	}
+}
