@@ -237,17 +237,22 @@ func TestFieldReplacementOnlyOnTheRejectedTurn(t *testing.T) {
 	if replaced != 6 {
 		t.Fatalf("expected six replacements, got %d", replaced)
 	}
-	// Everything not pointed at the current turn must be byte-identical.
+	// A rewritten question must reconstruct byte for byte once the pointer is put
+	// back to the value the original message carried. Anything not rewritten is
+	// compared directly.
 	for i := 0; i < len(out)-1; i++ {
-		if out[i].Content != messages[i].Content && !strings.HasSuffix(out[i].Content, messages[i].Content[:0]) {
-			only := strings.Count(out[i].Content, "same as the current turn")
-			if only != 1 && out[i].Content != messages[i].Content {
-				// replaced messages differ only by that one pointer
-				rest := strings.Replace(out[i].Content, `"same as the current turn"`, "", 1)
-				orig := strings.Replace(messages[i].Content, `"`+`available_controls":`+`"`, "", 1)
-				_ = rest
-				_ = orig
-			}
+		if out[i].Content == messages[i].Content {
+			continue
+		}
+		original, ok := stateMemberValue(messages[i].Content, "available_controls")
+		if !ok {
+			t.Fatalf("message %d has no control list to restore", i)
+		}
+		restored := strings.Replace(out[i].Content,
+			`"available_controls":"same as the current turn"`,
+			`"available_controls":`+original, 1)
+		if restored != messages[i].Content {
+			t.Fatalf("message %d did not reconstruct byte for byte", i)
 		}
 	}
 	if len(after) >= len(before) {
