@@ -118,18 +118,19 @@ def reply(_payload, wire, mode):
                 require(not questions, "the exploratory run raised a question by accident")
                 step = dict(base, kind="finish",
                             summary="Exploration returned: the specialist reported the fixed sample's count and its boundary; no question was needed.")
-        TRACE.append({"explore_branch": "worker",
-                      "assignment_keys": sorted((state.get("assignment") or {}).keys()),
-                      "assignment": state.get("assignment"),
-                      "controls": [item["control"] for item in state.get("available_controls", [])],
-                      "completed": completed})
-        require((state.get("assignment") or {}).get("scope"), "worker did not receive the exploratory scope")
-        require(not state.get("available_specialists"), "worker was offered nested delegation")
-        if "second_sample" not in completed:
-            step = dict(base, kind="act", action={"tool": "second_sample", "arguments": {}})
         else:
-            step = dict(base, kind="finish",
-                        summary="Explored the fixed sample: second_sample executed and its receipt is available.")
+            TRACE.append({"explore_branch": "worker",
+                          "assignment_keys": sorted((state.get("assignment") or {}).keys()),
+                          "assignment": state.get("assignment"),
+                          "controls": [item["control"] for item in state.get("available_controls", [])],
+                          "completed": completed})
+            require((state.get("assignment") or {}).get("scope"), "worker did not receive the exploratory scope")
+            require(not state.get("available_specialists"), "worker was offered nested delegation")
+            if "second_sample" not in completed:
+                step = dict(base, kind="act", action={"tool": "second_sample", "arguments": {}})
+            else:
+                step = dict(base, kind="finish",
+                            summary="Explored the fixed sample: second_sample executed and its receipt is available.")
     if mode == "legacy-negative":
         require(assignment is None and not observations and not state.get("actions"),
                 "legacy-label negative must start with no observation or completed action")
