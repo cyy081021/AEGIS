@@ -117,7 +117,7 @@ def create_plan(api, project, material, cfg, lab, tools, *, mission=None, manual
         "context_evidence": "experiment-evidence@1", "context_presentation": "research-view-compact@1",
         "control_inputs_contract": "fixed-control-inputs@1", "delegation_contract": "specialist-delegation@1",
         "question_sources_contract": "fixed-source-questions@1", "findings_contract": "finding-assessment@2",
-        "research_state_version": 3, "correction_contract": "research-step-correction@1",
+        "research_state_version": 3, "correction_contract": "research-step-correction@1", "revision_contract": "research-revision@1",
         "specialists": [{"name": "api_identity", "description": "API and identity specialist: investigates assigned questions using actual HTTP observations and fixed synthetic identities; distinguishes business policy, access, object contents and inconclusive tests.",
                          "manifest_id": int(manifests[1]["id"]), "manifest_version": int(manifests[1]["version"]),
                          "controls": list(targets), "max_model_calls": 10, "max_executions": EXECUTIONS}],
