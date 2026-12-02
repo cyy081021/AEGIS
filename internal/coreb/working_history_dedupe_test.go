@@ -268,3 +268,16 @@ func TestFieldReplacementOnlyOnTheRejectedTurn(t *testing.T) {
 		}
 	}
 }
+
+func TestDropDuplicatedSentencesInText(t *testing.T) {
+	shared := "Save supported security findings with record_finding before finish and keep the current citations intact."
+	unique := "This turn also recorded that the second sample kept its count."
+	history := shared + " " + unique
+	got := dropDuplicatedSentencesInText(history, "prefix "+shared+" suffix")
+	if got != unique {
+		t.Fatalf("expected only the unique sentence to survive, got %q", got)
+	}
+	if dropDuplicatedSentencesInText(history, "") != history {
+		t.Fatalf("an empty current turn must leave history untouched")
+	}
+}

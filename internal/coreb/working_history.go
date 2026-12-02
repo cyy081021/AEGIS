@@ -304,3 +304,29 @@ func topLevelMember(body, field string) int {
 	}
 	return -1
 }
+
+// dropDuplicatedSentencesInText removes sentences the current turn already carries
+// verbatim. It only ever sees prose: callers pass decoded string values, so the
+// surrounding structure is never at risk here.
+func dropDuplicatedSentencesInText(text, current string) string {
+	if text == "" || current == "" {
+		return text
+	}
+	var out strings.Builder
+	rest := text
+	for {
+		cut := strings.Index(rest, ". ")
+		if cut < 0 {
+			out.WriteString(rest)
+			break
+		}
+		sentence := rest[:cut+1]
+		rest = rest[cut+2:]
+		if len(sentence) >= 80 && strings.Contains(current, sentence) {
+			continue
+		}
+		out.WriteString(sentence)
+		out.WriteByte(' ')
+	}
+	return strings.TrimRight(out.String(), " ")
+}
