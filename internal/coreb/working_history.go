@@ -81,6 +81,9 @@ func projectWorkingHistory(messages []agentruntime.Message, blocks []historySour
 		end := block.start + len(block.sources)
 		question := messages[end].Content
 		if style == researchSourceAliases {
+			// A field the model already receives in full this turn is not history:
+			// repeating it in every earlier question buys nothing and costs bytes.
+			question = pointAtCurrentField(question, messages[len(messages)-1].Content, "available_controls")
 			aliases[end] = describeResearchHistory(block.sequence, mapping) + "\n" + question
 			continue
 		}
@@ -118,14 +121,17 @@ func projectWorkingHistory(messages []agentruntime.Message, blocks []historySour
 
 func describeResearchHistory(seq int64, mapping map[string]int) string {
 	var text strings.Builder
-	fmt.Fprintf(&text, "Historical user message %d. Source numbers in this turn are historical.", seq)
+	fmt.Fprintf(&text, "Historical user message %d. Source numbers here are historical. Same fixed sources (historical->current):", seq)
 	var numbers []string
 	for old := range mapping {
 		numbers = append(numbers, old)
 	}
 	slices.Sort(numbers)
 	for _, old := range numbers {
-		fmt.Fprintf(&text, " Historical source #%s is the same fixed source as current source #%d.", old, mapping[old])
+		fmt.Fprintf(&text, " #%s->#%d", old, mapping[old])
+	}
+	if len(numbers) > 0 {
+		text.WriteByte('.')
 	}
 	return text.String()
 }
@@ -158,4 +164,143 @@ func sharedTaskEnding(prior, current string) (retained string, sharedBytes int) 
 		}
 	}
 	return prior, 0
+}
+
+// pointAtCurrentField replaces a JSON member whose value is byte-identical to the
+// current turn's value with a pointer to it. Only exact matches are touched: a
+// historical value that differs is a state change and stays as written.
+func pointAtCurrentField(history, current, field string) string {
+	at := strings.Index(history, researchStateAnchor)
+	if at < 0 {
+		return history
+	}
+	section := history[at:]
+	offset := topLevelMember(section, field)
+	if offset < 0 {
+		return history
+	}
+	valueStart := offset + len(field) + 3
+	oldValue, ok := jsonValueAt(section, valueStart)
+	if !ok || oldValue == "" {
+		return history
+	}
+	newValue, ok := stateMemberValue(current, field)
+	if !ok || oldValue != newValue {
+		return history
+	}
+	return history[:at] + section[:valueStart] + `"same as the current turn"` + section[valueStart+len(oldValue):]
+}
+
+// stateMemberValue reads the same member from the current turn, anchored the same
+// way, so both sides are compared as the state section defines them.
+func stateMemberValue(current, field string) (string, bool) {
+	at := strings.Index(current, researchStateAnchor)
+	if at < 0 {
+		at = 0
+	}
+	return jsonMemberValue(current[at:], field)
+}
+
+// jsonMemberValue returns the raw serialized value of one top-level member.
+func jsonMemberValue(body, field string) (string, bool) {
+	offset := topLevelMember(body, field)
+	if offset < 0 {
+		return "", false
+	}
+	return jsonValueAt(body, offset+len(field)+3)
+}
+
+// jsonValueAt returns the raw value that starts at or after start.
+func jsonValueAt(body string, start int) (string, bool) {
+	if start >= len(body) {
+		return "", false
+	}
+	switch body[start] {
+	case '"':
+		for i := start + 1; i < len(body); i++ {
+			if body[i] == '\\' {
+				i++
+				continue
+			}
+			if body[i] == '"' {
+				return body[start : i+1], true
+			}
+		}
+		return "", false
+	case '[', '{':
+		open, close := body[start], byte(']')
+		if open == '{' {
+			close = '}'
+		}
+		depth := 0
+		inString := false
+		for i := start; i < len(body); i++ {
+			c := body[i]
+			if inString {
+				if c == '\\' {
+					i++
+					continue
+				}
+				if c == '"' {
+					inString = false
+				}
+				continue
+			}
+			switch c {
+			case '"':
+				inString = true
+			case open:
+				depth++
+			case close:
+				depth--
+				if depth == 0 {
+					return body[start : i+1], true
+				}
+			}
+		}
+		return "", false
+	default:
+		for i := start; i < len(body); i++ {
+			if body[i] == ',' || body[i] == '}' {
+				return strings.TrimSpace(body[start:i]), true
+			}
+		}
+		return strings.TrimSpace(body[start:]), true
+	}
+}
+
+// researchStateAnchor marks the only part of a historical question that describes
+// current state; a same-named member outside it is a different thing.
+const researchStateAnchor = "State and constraints"
+
+// topLevelMember finds a member only at depth 1 of the outer object. A same-named
+// member nested inside another object is a different value and must not be used.
+func topLevelMember(body, field string) int {
+	depth := 0
+	inString := false
+	for i := 0; i < len(body); i++ {
+		c := body[i]
+		if inString {
+			if c == '\\' {
+				i++
+				continue
+			}
+			if c == '"' {
+				inString = false
+			}
+			continue
+		}
+		switch c {
+		case '"':
+			if depth == 1 && strings.HasPrefix(body[i+1:], field+`":`) {
+				return i
+			}
+			inString = true
+		case '{', '[':
+			depth++
+		case '}', ']':
+			depth--
+		}
+	}
+	return -1
 }
