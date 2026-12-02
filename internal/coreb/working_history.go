@@ -332,68 +332,15 @@ func dropDuplicatedSentencesInText(text, current string) string {
 	return strings.TrimRight(out.String(), " ")
 }
 
-// dropDuplicatedProse removes prose the current turn already carries, reaching it
-// through decoded values so the encoder alone decides the serialized form.
+// dropDuplicatedProse removes prose the current turn already carries.
+//
+// Historical messages are prose with embedded JSON, so the text path is the one
+// that applies. A JSON branch also lived here: it never changed any frozen turn,
+// and it compared interface values that can hold maps or slices, which panics.
+// It is removed rather than repaired, because nothing measured depended on it.
 func dropDuplicatedProse(history, current string) string {
 	if history == "" || current == "" {
 		return history
 	}
-	var value any
-	if json.Unmarshal([]byte(history), &value) != nil {
-		return dropDuplicatedSentencesInText(history, current)
-	}
-	if !dropInValues(value, current) {
-		return history
-	}
-	out, err := json.Marshal(value)
-	if err != nil {
-		return history
-	}
-	return string(out)
-}
-
-func dropInValues(value any, current string) bool {
-	switch node := value.(type) {
-	case string:
-		// The caller writes the value back only when this reports a change, so the
-		// trimmed string has to reach it. Returning true alone dropped it.
-		return dropDuplicatedSentencesInText(node, current) != node
-	case map[string]any:
-		changed := false
-		for key, item := range node {
-			node[key] = dropValue(item, current)
-			if node[key] != item {
-				changed = true
-			}
-		}
-		return changed
-	case []any:
-		changed := false
-		for i, item := range node {
-			node[i] = dropValue(item, current)
-			if node[i] != item {
-				changed = true
-			}
-		}
-		return changed
-	default:
-		return false
-	}
-}
-
-// dropValue returns the value with duplicated prose removed, at any depth.
-func dropValue(value any, current string) any {
-	switch node := value.(type) {
-	case string:
-		return dropDuplicatedSentencesInText(node, current)
-	case map[string]any:
-		for key, item := range node {
-			node[key] = dropValue(item, current)
-		}
-	case []any:
-		for i, item := range node {
-			node[i] = dropValue(item, current)
-		}
-	}
-	return value
+	return dropDuplicatedSentencesInText(history, current)
 }
