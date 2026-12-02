@@ -131,7 +131,7 @@ def reply(_payload, wire, mode):
             else:
                 step = dict(base, kind="finish",
                             summary="Explored the fixed sample: second_sample executed and its receipt is available.")
-    if mode == "legacy-negative":
+    elif mode == "legacy-negative":
         require(assignment is None and not observations and not state.get("actions"),
                 "legacy-label negative must start with no observation or completed action")
         source = citation(sources, kind="material", contains="FIXTURE_CASE=legacy-negative")
