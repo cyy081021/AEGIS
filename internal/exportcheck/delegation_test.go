@@ -450,3 +450,27 @@ func TestExploratoryAssignmentSurvivesCheckpointRoundTrip(t *testing.T) {
 		t.Fatalf("the delegation lost its scope: %+v", a)
 	}
 }
+
+// The worker's message is built by roundMessage. If the assignment or the
+// narrowed controls are missing there, no script plumbing can help.
+func TestRoundMessageCarriesExploratoryAssignment(t *testing.T) {
+	r := delegationTestRun(t)
+	scope := "查清归属与可见性"
+	if err := r.beginDelegation("reviewer", map[string]json.RawMessage{
+		"explore": json.RawMessage(`"` + scope + `"`)}, "understand"); err != nil {
+		t.Fatalf("begin: %v", err)
+	}
+	msg, err := roundMessage(r)
+	if err != nil {
+		t.Fatalf("roundMessage: %v", err)
+	}
+	if !strings.Contains(msg, `"scope":"`+scope+`"`) {
+		t.Fatalf("the assignment does not carry the scope")
+	}
+	if !strings.Contains(msg, `"control":"read_alpha"`) {
+		t.Fatalf("the worker message does not list its pinned control")
+	}
+	if strings.Contains(msg, `"control":"delegate_reviewer"`) {
+		t.Fatalf("the worker message still offers delegation")
+	}
+}
