@@ -3,6 +3,7 @@ package exportcheck
 import (
 	"encoding/json"
 	"reflect"
+	"strings"
 	"testing"
 
 	"github.com/cyy081021/AEGIS/internal/agentruntime"
@@ -35,7 +36,7 @@ func delegationTestLedger(t *testing.T) *question.Ledger {
 		Kind: "observation", ID: 7, Version: 1,
 		ProjectID: 2, RunID: 3, SnapshotID: 4, InvocationID: 5,
 		Offset: 0, Length: 1,
-		SHA256: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+		SHA256:        "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
 		ExcerptSHA256: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
 	}
 	if _, err := ledger.Raise(question.Question{
@@ -64,7 +65,7 @@ func delegationTestRun(t *testing.T) run {
 			SpecialistPins: map[string]SpecialistPin{
 				"reviewer": {ManifestID: 20, ManifestVersion: 3,
 					ManifestSHA256: "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
-					Capability: "cap.specialist", CapabilityEpoch: 11},
+					Capability:     "cap.specialist", CapabilityEpoch: 11},
 			},
 			Invocations: []Round{{ID: 70, ConversationID: 55, Snapshot: 44, State: "succeeded"}},
 		},
@@ -286,5 +287,46 @@ func TestWorkUnitRequestKeyIsStableAcrossCheckpointRecovery(t *testing.T) {
 	}
 	if other := r.key("work", r.Actions[0].Ordinal+1); other == key {
 		t.Fatalf("distinct work ordinal reused request key %q", key)
+	}
+}
+
+// An agent that has not yet formed a question may still send a specialist to look
+// around. Everything else about the assignment stays as it was.
+func TestExploratoryDelegationNeedsNoOpenQuestion(t *testing.T) {
+	r := delegationTestRun(t)
+	explore := map[string]json.RawMessage{"explore": json.RawMessage(`"查清记录的归属与可见性，带回实际响应"`)}
+	if err := r.beginDelegation("reviewer", explore, "understand the object"); err != nil {
+		t.Fatalf("exploratory assignment rejected: %v", err)
+	}
+	if len(r.Delegations) != 1 {
+		t.Fatalf("the assignment was not recorded")
+	}
+	d := r.Delegations[0]
+	if d.QuestionKey != "" || d.Scope == "" || d.State != "active" {
+		t.Fatalf("exploratory assignment recorded wrongly: %+v", d)
+	}
+	if r.ConversationID != 0 || r.ModelCapability != "cap.specialist" {
+		t.Fatalf("the parent was not handed over to the specialist")
+	}
+}
+
+func TestExploratoryDelegationRejectsBadArguments(t *testing.T) {
+	long := strings.Repeat("长", exploreScopeLimit+1)
+	cases := map[string]map[string]json.RawMessage{
+		"empty scope":     {"explore": json.RawMessage(`"  "`)},
+		"over long scope": {"explore": json.RawMessage(`"` + long + `"`)},
+		"both arguments":  {"explore": json.RawMessage(`"x"`), "question_key": json.RawMessage(`"q-1"`)},
+		"no arguments":    {},
+	}
+	for name, args := range cases {
+		t.Run(name, func(t *testing.T) {
+			r := delegationTestRun(t)
+			if err := r.beginDelegation("reviewer", args, "purpose"); err == nil {
+				t.Fatalf("invalid exploratory arguments were accepted")
+			}
+			if len(r.Delegations) != 0 {
+				t.Fatalf("a rejected assignment was recorded")
+			}
+		})
 	}
 }
