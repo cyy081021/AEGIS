@@ -99,6 +99,30 @@ def reply(_payload, wire, mode):
                     "guidance omitted the current committed observation locator")
     base = {"schema_version": 1, "thought": "Deterministic initial-source acceptance fixture."}
 
+    if mode == "explore-first":
+        # No question exists yet. The main agent sends a specialist to look around,
+        # and the worker has to receive that scope, run, and report back.
+        if assignment is None:
+            if not state.get("delegations"):
+                step = dict(base, kind="act", action={
+                    "tool": "delegate_output_reader",
+                    "arguments": {"explore": "查清固定样例的计数与边界，带回实际输出"},
+                })
+            else:
+                require(state["delegations"][-1]["state"] == "returned",
+                        "exploratory result was not returned to the parent")
+                require(not questions, "the exploratory run raised a question by accident")
+                step = dict(base, kind="finish",
+                            summary="Exploration returned: the specialist reported the fixed sample's count and its boundary; no question was needed.")
+            return step
+        require(state["assignment"]["scope"], "worker did not receive the exploratory scope")
+        require(not state.get("available_specialists"), "worker was offered nested delegation")
+        if "second_sample" not in completed:
+            step = dict(base, kind="act", action={"tool": "second_sample", "arguments": {}})
+        else:
+            step = dict(base, kind="finish",
+                        summary="Explored the fixed sample: second_sample executed and its receipt is available.")
+        return step
     if mode == "legacy-negative":
         require(assignment is None and not observations and not state.get("actions"),
                 "legacy-label negative must start with no observation or completed action")
@@ -317,7 +341,7 @@ def no_partial_finding_counts(sql, project_id, goal_id, run_id):
     }
 
 
-def exercise(tmp, dsn, sql, out, *, refuted_finding=False):
+def exercise(tmp, dsn, sql, out, *, refuted_finding=False, mode="initial-source"):
     binary, env, tokens, program = deployment(tmp, dsn)
     cfg = dict(DEPLOYMENTS["openai"], max_input_bytes=32768, provider_max_generation_tokens=1024)
     provider_file = tmp / "providers.json"
@@ -327,7 +351,7 @@ def exercise(tmp, dsn, sql, out, *, refuted_finding=False):
     out.mkdir(parents=True, exist_ok=False)
     app = LoggedService(binary, env, out / "service.log")
 
-    fixture_case = {"mode": "initial-source"}
+    fixture_case = {"mode": mode}
 
     def request_mode(_content):
         return fixture_case["mode"]
@@ -648,11 +672,14 @@ def main():
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--refuted-finding", action="store_true",
                         help="run the v2 case where actual count 9 refutes the suspected count-8 behavior")
+    parser.add_argument("--mode", default="initial-source",
+                        help="acceptance scenario; explore-first delegates before any question exists")
     args = parser.parse_args()
     with TemporaryDirectory(prefix="codex-initial-source-pg-", dir="/tmp") as pg, \
             TemporaryDirectory(prefix="codex-initial-source-app-", dir="/tmp") as tmp:
         with database(Path(pg)) as (dsn, sql, _restart):
-            result = exercise(Path(tmp), dsn, sql, args.out.resolve(), refuted_finding=args.refuted_finding)
+            result = exercise(Path(tmp), dsn, sql, args.out.resolve(),
+                              refuted_finding=args.refuted_finding, mode=args.mode)
     print(json.dumps(result, indent=2))
 
 
