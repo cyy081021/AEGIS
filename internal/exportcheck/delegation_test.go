@@ -348,3 +348,22 @@ func TestExploratoryScopeReachesTheWorkerBrief(t *testing.T) {
 		t.Fatalf("an exploratory brief must not carry a question key")
 	}
 }
+
+// The brief is serialized into the worker's message as its assignment member, so
+// the scope must survive that serialization under its own field name.
+func TestExploratoryScopeIsSerializedForTheWorkerMessage(t *testing.T) {
+	r := delegationTestRun(t)
+	scope := "查清记录的归属与可见性"
+	if err := r.beginDelegation("reviewer", map[string]json.RawMessage{"explore": json.RawMessage(`"` + scope + `"`)}, "understand"); err != nil {
+		t.Fatalf("exploratory assignment rejected: %v", err)
+	}
+	raw, err := json.Marshal(struct {
+		Assignment *DelegationBrief `json:"assignment,omitempty"`
+	}{Assignment: r.assignmentBrief()})
+	if err != nil {
+		t.Fatalf("marshal: %v", err)
+	}
+	if !strings.Contains(string(raw), `"scope":"`+scope+`"`) {
+		t.Fatalf("the worker message would not carry the scope: %s", raw)
+	}
+}
