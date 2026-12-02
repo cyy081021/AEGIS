@@ -7,6 +7,7 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"errors"
+	"log"
 	"net"
 	"time"
 
@@ -438,6 +439,9 @@ func failedInvocationState(err error, metered, providerUnavailable bool) string 
 	case agentruntime.IsInvalidOutput(err):
 		return "invalid_output"
 	default:
+		// An error outside the known classes leaves the invocation unknown, which is
+		// correct but undiagnosable on its own; keep the cause in the local log.
+		log.Printf("coreb: unrecognised provider outcome, recording unknown: %v", err)
 		return "unknown"
 	}
 }
