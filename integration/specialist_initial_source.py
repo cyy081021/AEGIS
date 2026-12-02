@@ -476,6 +476,23 @@ def exercise(tmp, dsn, sql, out, *, refuted_finding=False, mode="initial-source"
                 if result["state"] not in {"pending_model", "awaiting_model", "pending_work", "awaiting_work",
                                           "awaiting_workflow", "awaiting_execution", "cancelling"}:
                     save_run(api, project, result, out, "pre-retry-terminal")
+                    if mode == "explore-first":
+                        # This scenario produces no Finding, so the audit-fault stage
+                        # below does not apply. What it must show is the handover.
+                        require(result["state"] == "finished",
+                                f"exploratory run ended as {result['state']} {result.get('reason')}")
+                        delegations = result.get("delegations") or []
+                        require(len(delegations) == 1, "the exploratory run did not delegate exactly once")
+                        require(delegations[0]["state"] == "returned", "the worker result was not returned")
+                        require((delegations[0].get("scope") or "").strip() != "",
+                                "the recorded delegation has no scope")
+                        require(not delegations[0].get("question_key"),
+                                "an exploratory delegation carried a question key")
+                        return {"status": "PASS", "scenario": "explore-first",
+                                "run_state": result["state"], "run_reason": result.get("reason"),
+                                "delegation": delegations[0],
+                                "limitations": ["Scripted sequence validates the handover and the "
+                                                "return, not whether a model would choose to delegate."]}
                     raise AssertionError(f"run terminated before finding audit fault was captured: {result['state']} {result.get('reason')}")
                 time.sleep(0.05)
             require(fault is not None, "record_finding did not reach the injected audit fault")
