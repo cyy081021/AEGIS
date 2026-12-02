@@ -143,7 +143,7 @@ func renderExperimentEvidence(e *ExperimentEvidence, observations []researchObse
 					rv.ObservationCitation != 0 {
 					return nil, evidenceIntegrity("experiment_observation_mismatch")
 				}
-				index, err := researchObservationCitation(source.FixedSourceV2, nil, sources)
+				index, err := researchObservationCitation(*run.Observation, source.FixedSourceV2, nil, sources)
 				if err != nil {
 					return nil, evidenceIntegrity("experiment_observation_content_invalid")
 				}

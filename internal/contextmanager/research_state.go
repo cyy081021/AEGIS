@@ -148,13 +148,13 @@ func RenderResearchState(project int64, state ResearchState, sources []ResearchC
 			(observation.Execution != nil && !validResearchRef(*observation.Execution)) {
 			return nil, fmt.Errorf("invalid research observation")
 		}
-		index, err := researchObservationCitation(observation.Source, observation.Execution, sources)
+		index, err := researchObservationCitation(observation.Record, observation.Source, observation.Execution, sources)
 		if err != nil {
 			return nil, err
 		}
 		view := researchObservationView{ResearchObservation: observation, Citation: index}
 		if observation.Input != nil {
-			view.InputCitation, err = researchObservationCitation(*observation.Input, nil, sources)
+			view.InputCitation, err = researchObservationCitation(ResearchRecordRef{}, *observation.Input, nil, sources)
 			if err != nil {
 				return nil, fmt.Errorf("recorded experiment input: %w", err)
 			}
@@ -191,7 +191,19 @@ func RenderResearchState(project int64, state ResearchState, sources []ResearchC
 	return nil, fmt.Errorf("unsupported research presentation")
 }
 
-func researchObservationCitation(ref FixedSourceV2, execution *ResearchRecordRef, sources []ResearchCitation) (int, error) {
+func researchObservationCitation(record ResearchRecordRef, ref FixedSourceV2, execution *ResearchRecordRef, sources []ResearchCitation) (int, error) {
+	// The delivered source that *is* this observation wins over the fixed source
+	// it was derived from: a finding must cite the observation, and the derived
+	// stdout sits at a different index.
+	if record.Kind == "observation" {
+		if id, convErr := strconv.ParseInt(record.ID, 10, 64); convErr == nil {
+			for _, selected := range sources {
+				if selected.Source.Kind == "observation" && selected.Source.ID == id {
+					return selected.Index, nil
+				}
+			}
+		}
+	}
 	match := 0
 	found := false
 	for _, selected := range sources {
