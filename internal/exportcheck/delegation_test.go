@@ -367,3 +367,31 @@ func TestExploratoryScopeIsSerializedForTheWorkerMessage(t *testing.T) {
 		t.Fatalf("the worker message would not carry the scope: %s", raw)
 	}
 }
+
+// The return half of an exploratory assignment: the worker's summary and citations
+// come back, the scope survives, and the parent is restored.
+func TestExploratoryDelegationReturnsToTheParent(t *testing.T) {
+	r := delegationTestRun(t)
+	scope := "查清记录的归属与可见性"
+	if err := r.beginDelegation("reviewer", map[string]json.RawMessage{"explore": json.RawMessage(`"` + scope + `"`)}, "understand"); err != nil {
+		t.Fatalf("exploratory assignment rejected: %v", err)
+	}
+	// The worker starts without a conversation of its own; it is created when the
+	// worker sends its first round.
+	if r.ConversationID != 0 || r.ModelCapability != "cap.specialist" {
+		t.Fatalf("the parent was not handed over cleanly: id=%d cap=%s", r.ConversationID, r.ModelCapability)
+	}
+	if err := r.returnDelegation("completed", "两条租户边界已确认", 91, []int{2}); err != nil {
+		t.Fatalf("return rejected: %v", err)
+	}
+	d := r.Delegations[0]
+	if d.State != "completed" || d.Summary == "" || d.Scope != scope || d.QuestionKey != "" {
+		t.Fatalf("the return lost part of the assignment: %+v", d)
+	}
+	if len(d.Citations) != 1 || d.Citations[0] != 2 || d.ResultInvocationID != 91 {
+		t.Fatalf("the returned evidence was not recorded: %+v", d)
+	}
+	if r.ConversationID != 55 || r.ModelCapability != "cap.parent" {
+		t.Fatalf("the parent was not restored: id=%d cap=%s", r.ConversationID, r.ModelCapability)
+	}
+}
