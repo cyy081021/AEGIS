@@ -420,3 +420,33 @@ func TestExploratoryAssignmentRebuildsTheNextTurnForTheWorker(t *testing.T) {
 		t.Fatalf("the worker turn would carry no exploratory brief")
 	}
 }
+
+// If a checkpoint round trip dropped the assignment, the worker turn would be
+// built from an empty brief — which is what the scripted run showed.
+func TestExploratoryAssignmentSurvivesCheckpointRoundTrip(t *testing.T) {
+	r := delegationTestRun(t)
+	scope := "查清归属与可见性"
+	if err := r.beginDelegation("reviewer", map[string]json.RawMessage{
+		"explore": json.RawMessage(`"` + scope + `"`)}, "understand"); err != nil {
+		t.Fatalf("begin: %v", err)
+	}
+	raw, err := json.Marshal(r.checkpoint)
+	if err != nil {
+		t.Fatalf("marshal: %v", err)
+	}
+	var restored checkpoint
+	if err := json.Unmarshal(raw, &restored); err != nil {
+		t.Fatalf("unmarshal: %v", err)
+	}
+	r.checkpoint = restored
+	brief := r.assignmentBrief()
+	if brief == nil {
+		t.Fatalf("the assignment disappeared after the round trip")
+	}
+	if brief.Specialist == "" || brief.Scope != scope {
+		t.Fatalf("the round trip emptied the brief: %+v", brief)
+	}
+	if a := r.activeDelegation(); a == nil || a.Scope != scope {
+		t.Fatalf("the delegation lost its scope: %+v", a)
+	}
+}
