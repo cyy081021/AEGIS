@@ -383,7 +383,10 @@ def exercise(tmp, dsn, sql, out, *, refuted_finding=False, mode="initial-source"
                 "manifests_before_after": [before_manifests, after_manifests],
                 "existing_config_version": base_plan["manifest_version"], "requested_prompt_profile_version": 2,
             }, indent=2), encoding="utf-8")
-            mode = "initial-source-refuted" if refuted_finding else "initial-source"
+            # Only the refuted variant overrides the caller's scenario; anything else
+            # keeps the mode it was started with.
+            if refuted_finding:
+                mode = "initial-source-refuted"
             mission = REFUTED_MISSION if refuted_finding else MISSION
             source_body = REFUTED_SOURCE_BODY if refuted_finding else SOURCE_BODY
             plan, old_plan, source, snapshot, main_manifest, worker_manifest = prepare_plans(
