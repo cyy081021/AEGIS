@@ -143,6 +143,7 @@ def reply(_payload, wire, mode):
         })
     elif assignment:
         controls = [item["control"] for item in state.get("available_controls", [])]
+        TRACE.append({"worker_controls": controls, "mode": mode})
         require(controls == ["second_sample"], "worker received a control outside its pinned subset")
         require(not state.get("available_specialists"), "worker was offered nested delegation")
         if "second_sample" not in completed:
