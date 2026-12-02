@@ -84,6 +84,7 @@ func projectWorkingHistory(messages []agentruntime.Message, blocks []historySour
 			// A field the model already receives in full this turn is not history:
 			// repeating it in every earlier question buys nothing and costs bytes.
 			question = pointAtCurrentField(question, messages[len(messages)-1].Content, "available_controls")
+			question = dropDuplicatedProse(question, messages[len(messages)-1].Content)
 			aliases[end] = describeResearchHistory(block.sequence, mapping) + "\n" + question
 			continue
 		}
@@ -329,4 +330,55 @@ func dropDuplicatedSentencesInText(text, current string) string {
 		out.WriteByte(' ')
 	}
 	return strings.TrimRight(out.String(), " ")
+}
+
+// dropDuplicatedProse removes prose the current turn already carries, reaching it
+// through decoded values so the encoder alone decides the serialized form.
+func dropDuplicatedProse(history, current string) string {
+	if history == "" || current == "" {
+		return history
+	}
+	var value any
+	if json.Unmarshal([]byte(history), &value) != nil {
+		return dropDuplicatedSentencesInText(history, current)
+	}
+	if !dropInValues(value, current) {
+		return history
+	}
+	out, err := json.Marshal(value)
+	if err != nil {
+		return history
+	}
+	return string(out)
+}
+
+func dropInValues(value any, current string) bool {
+	switch node := value.(type) {
+	case string:
+		trimmed := dropDuplicatedSentencesInText(node, current)
+		if trimmed != node {
+			return true
+		}
+		return false
+	case map[string]any:
+		changed := false
+		for key, item := range node {
+			if dropInValues(item, current) {
+				node[key] = item
+				changed = true
+			}
+		}
+		return changed
+	case []any:
+		changed := false
+		for i, item := range node {
+			if dropInValues(item, current) {
+				node[i] = item
+				changed = true
+			}
+		}
+		return changed
+	default:
+		return false
+	}
 }

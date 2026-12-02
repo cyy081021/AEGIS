@@ -281,3 +281,52 @@ func TestDropDuplicatedSentencesInText(t *testing.T) {
 		t.Fatalf("an empty current turn must leave history untouched")
 	}
 }
+
+// Measure the projection as the sender runs it: the whole turn marshalled, after
+// both the field pointer and the duplicated prose have been removed.
+func TestProjectionPayloadAfterProseRemoval(t *testing.T) {
+	path := filepath.Join("..", "..", "work", "shared-reports-live-002", "rounds", "round-08.json")
+	body, err := os.ReadFile(path)
+	if err != nil {
+		t.Skipf("frozen turn not available: %v", err)
+	}
+	var receipt struct {
+		Invocation struct {
+			Messages string `json:"effective_messages_utf8"`
+		} `json:"invocation_receipt"`
+	}
+	if err := json.Unmarshal(body, &receipt); err != nil {
+		t.Fatalf("decode: %v", err)
+	}
+	var messages []agentruntime.Message
+	var blocks []historySourceBlock
+	var raw []struct {
+		Role    string `json:"role"`
+		Content string `json:"content"`
+	}
+	if err := json.Unmarshal([]byte(receipt.Invocation.Messages), &raw); err != nil {
+		t.Fatalf("decode messages: %v", err)
+	}
+	for i, m := range raw {
+		if i < len(raw)-1 && m.Role == "user" && strings.HasPrefix(m.Content, "Historical user message") {
+			blocks = append(blocks, historySourceBlock{start: len(messages)})
+		}
+		messages = append(messages, agentruntime.Message{Role: m.Role, Content: m.Content})
+	}
+	before, err := json.Marshal(messages)
+	if err != nil {
+		t.Fatalf("marshal before: %v", err)
+	}
+	out := projectWorkingHistory(messages, blocks, historySourceBlock{start: len(messages)}, researchSourceAliases)
+	after, err := json.Marshal(out)
+	if err != nil {
+		t.Fatalf("marshal after: %v", err)
+	}
+	t.Logf("payload bytes: %d -> %d (saved %d)", len(before), len(after), len(before)-len(after))
+	if !json.Valid(after) {
+		t.Fatalf("the projected payload is not valid json")
+	}
+	if len(after) >= 64_000 {
+		t.Fatalf("still over the profile limit: %d", len(after))
+	}
+}
