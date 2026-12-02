@@ -215,10 +215,10 @@ func TestResearchWorkingHistoryScopesNonIdenticalCitationsAndKeepsChineseGoal(t 
 	got := projectWorkingHistory(s, blocks, historySourceBlock{start: 7, sources: next}, researchSourceAliases)
 	if len(got) != len(s)-2 || !strings.HasSuffix(got[1].Content, "\n"+q1.Content) ||
 		!strings.Contains(got[1].Content, "Historical user message 1.") ||
-		!strings.Contains(got[1].Content, "Historical source #1 is the same fixed source as current source #3.") ||
+		!strings.Contains(got[1].Content, "Same fixed sources (historical->current): #1->#3.") ||
 		!strings.HasSuffix(got[3].Content, "\n"+q2.Content) ||
 		!strings.Contains(got[3].Content, "Historical user message 3.") ||
-		!strings.Contains(got[3].Content, "Historical source #1 is the same fixed source as current source #2.") ||
+		!strings.Contains(got[3].Content, "Same fixed sources (historical->current): #1->#2.") ||
 		got[2] != draft || got[4] != draft || !reflect.DeepEqual(got[5:], s[7:]) {
 		t.Fatalf("history scope or current pin changed: %v", got)
 	}
@@ -226,5 +226,17 @@ func TestResearchWorkingHistoryScopesNonIdenticalCitationsAndKeepsChineseGoal(t 
 	prefix, n := sharedTaskEnding(q1.Content, current.Content)
 	if n <= 0 || prefix+current.Content[len(current.Content)-n:] != q1.Content {
 		t.Fatal("shared UTF-8 tail cannot be reconstructed")
+	}
+}
+
+func TestDescribeResearchHistoryKeepsEmptyAndSortedSourceAttribution(t *testing.T) {
+	empty := describeResearchHistory(4, nil)
+	if empty != "Historical user message 4. Source numbers here are historical. Same fixed sources (historical->current):" {
+		t.Fatalf("empty source attribution lost historical scope: %q", empty)
+	}
+	got := describeResearchHistory(5, map[string]int{"3": 9, "1": 7, "2": 4})
+	want := "Historical user message 5. Source numbers here are historical. Same fixed sources (historical->current): #1->#7 #2->#4 #3->#9."
+	if got != want {
+		t.Fatalf("source aliases are not complete and stable: got %q, want %q", got, want)
 	}
 }
