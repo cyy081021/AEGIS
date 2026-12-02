@@ -355,16 +355,14 @@ func dropDuplicatedProse(history, current string) string {
 func dropInValues(value any, current string) bool {
 	switch node := value.(type) {
 	case string:
-		trimmed := dropDuplicatedSentencesInText(node, current)
-		if trimmed != node {
-			return true
-		}
-		return false
+		// The caller writes the value back only when this reports a change, so the
+		// trimmed string has to reach it. Returning true alone dropped it.
+		return dropDuplicatedSentencesInText(node, current) != node
 	case map[string]any:
 		changed := false
 		for key, item := range node {
-			if dropInValues(item, current) {
-				node[key] = item
+			node[key] = dropValue(item, current)
+			if node[key] != item {
 				changed = true
 			}
 		}
@@ -372,8 +370,8 @@ func dropInValues(value any, current string) bool {
 	case []any:
 		changed := false
 		for i, item := range node {
-			if dropInValues(item, current) {
-				node[i] = item
+			node[i] = dropValue(item, current)
+			if node[i] != item {
 				changed = true
 			}
 		}
@@ -381,4 +379,21 @@ func dropInValues(value any, current string) bool {
 	default:
 		return false
 	}
+}
+
+// dropValue returns the value with duplicated prose removed, at any depth.
+func dropValue(value any, current string) any {
+	switch node := value.(type) {
+	case string:
+		return dropDuplicatedSentencesInText(node, current)
+	case map[string]any:
+		for key, item := range node {
+			node[key] = dropValue(item, current)
+		}
+	case []any:
+		for i, item := range node {
+			node[i] = dropValue(item, current)
+		}
+	}
+	return value
 }
