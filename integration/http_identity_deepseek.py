@@ -53,10 +53,12 @@ def configure_accounting():
     ds.PLANNING_COST_CEILING_USD = CALLS * ((INPUT_BYTES + 1024) * .30 + GENERATION * 1.20) / 1_000_000
 
 
-def create_plan(api, project, material, cfg, lab, tools):
-    text = MANUAL + "\nPinned target origin: " + lab.base + "\n"
-    goal_artifact = upload(api, project, material, "goal-source", "identity-goal", MISSION.encode())
-    goal = node(api, project, int(goal_artifact["id"]), "goal", "identity-security", MISSION)
+def create_plan(api, project, material, cfg, lab, tools, *, mission=None, manual=None, item_path=None):
+    mission = mission or MISSION
+    manual_text = manual or MANUAL
+    text = manual_text + "\nPinned target origin: " + lab.base + "\n"
+    goal_artifact = upload(api, project, material, "goal-source", "identity-goal", mission.encode())
+    goal = node(api, project, int(goal_artifact["id"]), "goal", "identity-security", mission)
     manual = must(api, "editor", "POST", project + "/materials", {"name": "service-handbook", "body": text}, 201)
     typed = Client(api.base.replace("/v1/projects", "/v2/projects"), api.tokens)
     snapshot = freeze(typed, project, [pin("material", int(manual["id"]), "service-handbook", text.encode())])
@@ -65,7 +67,8 @@ def create_plan(api, project, material, cfg, lab, tools):
     programs = {name: upload(api, project, material, "program", name, value["bytes"]) for name, value in tools.items()}
     identities = [{"name": name, "headers": {"X-Lab-Identity": name}} for name in ("mira", "oren")]
     targets = {}
-    for name, path in (("catalog", "/catalog"), ("session_state", "/session"), ("inspect_item", "/items/{resource_id}")):
+    for name, path in (("catalog", "/catalog"), ("session_state", "/session"),
+                       ("inspect_item", item_path or "/items/{resource_id}")):
         value = {"url": lab.base + path, "method": "GET", "timeout_ms": 2000,
                  "allow": [lab.hostport], "response_body_contract": "http-response-body@1"}
         if name != "catalog":
@@ -125,18 +128,21 @@ def create_plan(api, project, material, cfg, lab, tools):
                   "protocol_sha256": ds.sha(protocol_body), "definition": definition}
 
 
-def execute(out, credential, prepare_only=False):
+def execute(out, credential, prepare_only=False, *, mission=None, manual=None,
+            entrypoint_source=None, batch=None, lab_factory=None, item_path=None,
+            plan_doc=None, target_source=None):
     require(not out.exists(), "Evidence directory already exists; select a new first-run identity")
     out.mkdir(parents=True)
     configure_accounting()
-    result = {"status": "NOT_ASSESSED", "batch": "http-identity-live@1", "quality": "NOT_ASSESSED",
+    result = {"status": "NOT_ASSESSED", "batch": batch or "http-identity-live@1", "quality": "NOT_ASSESSED",
               "max_model_calls": CALLS, "max_tool_executions": EXECUTIONS, "max_input_bytes": INPUT_BYTES,
               "max_generation_tokens": GENERATION, "budget_cny": 5,
               "planned_peak_cost_cny": CALLS * ((INPUT_BYTES + 1024) * 2 + GENERATION * 8) / 1_000_000,
               "model_calls": 0, "tool_executions": 0, "automatic_retry": False}
     source = {"git": ds.git_source_stamp(), "files": ds.source_file_hashes(),
-              "driver_sha256": ds.file_sha(Path(__file__)), "plan_doc_sha256": ds.file_sha(PLAN_DOC),
-              "target_source_sha256": ds.file_sha(ROOT / "integration/fixtures/http_identity_lab.py")}
+              "driver_sha256": ds.file_sha(Path(entrypoint_source or __file__)),
+              "plan_doc_sha256": ds.file_sha(Path(plan_doc or PLAN_DOC)),
+              "target_source_sha256": ds.file_sha(Path(target_source or (ROOT / "integration/fixtures/http_identity_lab.py")))}
     save(out / "source-identity.json", source)
     app = api = project = view = lab = None
     with tempfile.TemporaryDirectory(prefix="http-identity-pg-", dir="/tmp") as pg, \
@@ -162,8 +168,8 @@ def execute(out, credential, prepare_only=False):
                 permission(api, project, "words@1", True)
                 for tool in tools:
                     must(api, "owner", "PUT", project + "/research-tool-grants", {"tool": tool, "actor": "editor", "enabled": True}, 204)
-                lab = HTTPIdentityLab().start()
-                plan, inputs = create_plan(api, project, material, cfg, lab, tools)
+                lab = (lab_factory or HTTPIdentityLab)().start()
+                plan, inputs = create_plan(api, project, material, cfg, lab, tools, mission=mission, manual=manual, item_path=item_path)
                 save(out / "frozen-plan.json", {"plan": plan, "inputs": inputs, "provider": cfg,
                     "service_sha256": ds.file_sha(binary), "tools": {key: {"sha256": value["sha256"], "bytes": len(value["bytes"])} for key, value in tools.items()},
                     "frozen_before_run_admission": True, "source": source, "bounds": result})
