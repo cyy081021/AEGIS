@@ -265,6 +265,8 @@ func roundMessage(r run) (string, error) {
 			"finish: {summary} - say what the observations support and what remains unknown. " +
 			"Before finishing, name every object the current listing showed and say for each one whether you examined it or not, and why. " +
 			"Concluding about the whole while a listed object was never looked at is a coverage gap, not a clean result; a deliberate stop with the reason is accepted. " +
+			"If you skip an object because you expect it to behave like one you did check, say whether that expectation was tested or is an assumption. " +
+			"Objects in the same listing can still differ, so an untested similarity is a known unknown rather than a result. " +
 			"Reading material is an ordinary control: the corpus authorises it, you decide which to read. " +
 			repeatGuide + "An execution receipt is not a property judgment. " +
 			"The payload is nested inside its own field, never at the top level. Exact shapes: " +
