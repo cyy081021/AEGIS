@@ -365,8 +365,16 @@ func readAgentFindingRevisionReplay(ctx context.Context, tx *sql.Tx, project, ma
 	if err != nil {
 		return AgentFindingRecord{}, false, err
 	}
+	// The stored document is read back through a map, whose keys come out sorted,
+	// while the expected document is written from a struct in field order. Compare
+	// both after the same normalisation, so a replay is judged on what it says
+	// rather than on how Go happened to order the members.
 	deleteDecisionEvidenceVersion(stored)
-	storedBase, err := json.Marshal(stored)
+	storedBase, err := canonicalFindingDocument(stored)
+	if err != nil {
+		return AgentFindingRecord{}, false, err
+	}
+	expectedBase, err = canonicalFindingBytes(expectedBase)
 	if err != nil {
 		return AgentFindingRecord{}, false, err
 	}
@@ -392,6 +400,22 @@ func readAgentFindingRevisionReplay(ctx context.Context, tx *sql.Tx, project, ma
 		ArtifactID: found.artifactID, ArtifactVersion: found.artifactVersion,
 		AssessmentSHA256: found.sha, EvidenceSetVersion: decision.EvidenceSetVersion,
 	}, true, nil
+}
+
+// canonicalFindingDocument re-encodes a stored document through the same map the
+// comparison uses, dropping the field that is expected to differ.
+func canonicalFindingDocument(document map[string]json.RawMessage) ([]byte, error) {
+	deleteDecisionEvidenceVersion(document)
+	return json.Marshal(document)
+}
+
+// canonicalFindingBytes applies the same treatment to an expected document.
+func canonicalFindingBytes(raw []byte) ([]byte, error) {
+	var document map[string]json.RawMessage
+	if err := json.Unmarshal(raw, &document); err != nil {
+		return nil, err
+	}
+	return canonicalFindingDocument(document)
 }
 
 func deleteDecisionEvidenceVersion(document map[string]json.RawMessage) {
