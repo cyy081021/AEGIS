@@ -4,6 +4,7 @@ import (
 	"context"
 	"database/sql"
 	"encoding/json"
+	"log"
 	"slices"
 	"strings"
 	"unicode/utf8"
@@ -319,6 +320,8 @@ func (r *run) assignedExecutions(ordinal int) int {
 // the existing run lock is held. A saved active assignment resumes locally.
 func (r *run) beginDelegation(name string, arguments map[string]json.RawMessage, purpose string) error {
 	if r.plan.DelegationContract != SpecialistDelegationContract || r.activeDelegation() != nil {
+		log.Printf("delegation refused: contract=%q specialists=%d active=%v",
+			r.plan.DelegationContract, len(r.plan.Specialists), r.activeDelegation() != nil)
 		return platform.Reason(platform.ErrInvalid, "delegation_not_available")
 	}
 	sp, ok := r.plan.specialist(name)
