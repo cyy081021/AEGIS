@@ -20,6 +20,7 @@ const ResearchRevisionContract = "research-revision@1"
 const FindingRevisionContract = "finding-revision@1"
 const ReopenQuestionControl = "reopen_question"
 const ReviseFindingControl = "revise_finding"
+const CorrectCheckControl = "correct_question_check"
 
 // Revision is an Agent assessment, never an independent Review or Acceptance.
 // Previous points to the immutable assessment that this one supersedes.
@@ -33,6 +34,14 @@ type FindingRevisionBasis struct {
 type reopenQuestionArguments struct {
 	QuestionKey string `json:"question_key"`
 	Evidence    string `json:"evidence"`
+	Reason      string `json:"reason"`
+}
+
+type correctCheckArguments struct {
+	QuestionKey string `json:"question_key"`
+	Check       string `json:"check"`
+	Outcome     string `json:"outcome"`
+	Basis       string `json:"basis"`
 	Reason      string `json:"reason"`
 }
 
@@ -131,6 +140,22 @@ func (s *Service) applyResearchRevision(ctx context.Context, r *run, step agentr
 		if err := saveLedger(ctx, tx, current.project, current.id, current.ledger); err != nil {
 			return err
 		}
+	case CorrectCheckControl:
+		var args correctCheckArguments
+		if err := decodeRevisionArguments(step.Action.Arguments, &args); err != nil {
+			return err
+		}
+		if !revisionText(args.QuestionKey, 100) || !revisionText(args.Reason, 1200) {
+			return platform.ErrInvalid
+		}
+		if _, err := current.ledger.Correct(args.QuestionKey, args.Reason, question.Check{
+			Kind: question.CheckKind(args.Check), Outcome: question.Outcome(args.Outcome), Basis: args.Basis,
+		}); err != nil {
+			return err
+		}
+		if err := saveLedger(ctx, tx, current.project, current.id, current.ledger); err != nil {
+			return err
+		}
 	case ReviseFindingControl:
 		var args reviseFindingArguments
 		if err := decodeRevisionArguments(step.Action.Arguments, &args); err != nil {
@@ -154,12 +179,11 @@ func (s *Service) applyResearchRevision(ctx context.Context, r *run, step agentr
 			return platform.ErrInvalid
 		}
 		newRef, ok := newerReopenEvidence(current, q.Key, previous.InvocationID)
-		if !ok && args.Disposition == "withdrawn" {
-			// Withdrawing a finding because its evidence was read wrongly needs no
-			// later observation: the mistake is the reason, and the evidence was
-			// already delivered when the finding was recorded. Replacing the
-			// assessment still requires something new.
-			newRef, ok = reopenEvidenceForWithdrawal(current, q.Key)
+		if !ok {
+			// A corrected check stands in for new evidence: the finding was wrong
+			// because the observation was read wrongly, and the correction records
+			// that reading beside the original.
+			newRef, ok = lastCorrectionEvidence(current, q.Key)
 		}
 		if !ok {
 			return platform.Reason(platform.ErrInvalid, "finding_revision_requires_new_observation")
@@ -246,6 +270,19 @@ func latestModelFinding(items []ModelFinding, id int64) (ModelFinding, bool) {
 
 func publicFindingEvidence(ref question.EvidenceRef) FindingEvidence {
 	return FindingEvidence{ref.Kind, ref.ID, ref.Version, ref.SHA256, ref.ExcerptSHA256, ref.Offset, ref.Length}
+}
+
+// lastCorrectionEvidence returns the evidence behind the most recent correction
+// of this question, which is the observation that was read wrongly.
+func lastCorrectionEvidence(r run, key string) (question.EvidenceRef, bool) {
+	events := r.ledger.Events()
+	for i := len(events) - 1; i >= 0; i-- {
+		e := events[i]
+		if e.QuestionKey == key && e.Kind == question.EventCorrected && e.EvidenceRef != nil {
+			return *e.EvidenceRef, true
+		}
+	}
+	return question.EvidenceRef{}, false
 }
 
 // reopenEvidenceForWithdrawal returns the latest reopen evidence for a question

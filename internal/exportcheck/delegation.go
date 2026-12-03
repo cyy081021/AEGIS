@@ -421,7 +421,9 @@ func (r *run) visibleControls() []ControlBrief {
 				ControlBrief{Control: ReopenQuestionControl, Tool: ResearchRevisionContract,
 					Roles: []string{"question_key", "evidence", "reason"}},
 				ControlBrief{Control: ReviseFindingControl, Tool: ResearchRevisionContract,
-					Roles: []string{"question_key", "finding_id", "expected_revision", "expected_conclusion_version", "disposition", "reason"}})
+					Roles: []string{"question_key", "finding_id", "expected_revision", "expected_conclusion_version", "disposition", "reason"}},
+				ControlBrief{Control: CorrectCheckControl, Tool: ResearchRevisionContract,
+					Roles: []string{"question_key", "check", "outcome", "basis", "reason"}})
 		}
 		if r.plan.DelegationContract == SpecialistDelegationContract {
 			for _, sp := range r.plan.Specialists {
