@@ -120,6 +120,7 @@ const (
 	EventUnanswerable EventKind = "unanswerable"
 	EventUnresolved   EventKind = "unresolved"
 	EventReopened     EventKind = "reopened"
+	EventCorrected    EventKind = "corrected"
 )
 
 // Event is append-only. CausedBy records the observation behind the change, so
@@ -293,6 +294,74 @@ func (l *Ledger) Close(key string, state State, reason string) (Event, error) {
 		Unanswerable: EventUnanswerable, Unresolved: EventUnresolved,
 	}[state]
 	return l.append(Event{Kind: kind, QuestionKey: key, Reason: reason}), nil
+}
+
+// Correct replaces the outcome of a check whose evidence was read wrongly.
+//
+// Reopening cannot express this: it insists on an observation that was not cited
+// before, while a misreading is about the very observation already in hand. The
+// earlier events stay, so the record keeps the mistake beside its correction, and
+// the question is re-settled from the corrected checks by the same bar Close uses.
+func (l *Ledger) Correct(key, reason string, check Check) (Event, error) {
+	q, ok := l.questions[key]
+	if !ok {
+		return Event{}, platform.Reason(platform.ErrConflict, "question_unknown")
+	}
+	if q.State == Open {
+		return Event{}, platform.Reason(platform.ErrConflict, "question_is_open")
+	}
+	reason = strings.TrimSpace(reason)
+	if reason == "" {
+		return Event{}, platform.Reason(platform.ErrInvalid, "question_correction_requires_a_reason")
+	}
+	if !validKind(check.Kind) || !validOutcome(check.Outcome) {
+		return Event{}, platform.Reason(platform.ErrInvalid, "question_correction_unknown_outcome")
+	}
+	if check.Outcome != Inconclusive && strings.TrimSpace(check.Basis) == "" {
+		return Event{}, platform.Reason(platform.ErrInvalid, "question_correction_requires_a_basis")
+	}
+	replaced := false
+	for i := range q.Checks {
+		if q.Checks[i].Kind != check.Kind {
+			continue
+		}
+		if q.Checks[i].Ref == nil {
+			return Event{}, platform.Reason(platform.ErrConflict, "question_correction_requires_bound_evidence")
+		}
+		check.Ref = cloneRef(q.Checks[i].Ref)
+		check.Evidence = q.Checks[i].Evidence
+		q.Checks[i] = cloneCheck(check)
+		replaced = true
+		break
+	}
+	if !replaced {
+		return Event{}, platform.Reason(platform.ErrInvalid, "question_check_was_not_declared")
+	}
+	switch {
+	case anyContradiction(q.Checks):
+		q.State = Refuted
+	case allSupport(q.Checks):
+		q.State = Answered
+	default:
+		// Neither bar is met now, so the question is open again rather than
+		// left standing on a conclusion its checks no longer support.
+		q.State = Open
+	}
+	q.Reason = reason
+	return l.append(Event{Kind: EventCorrected, QuestionKey: key, CausedBy: check.Evidence,
+		Check: check.Kind, Outcome: check.Outcome, Reason: reason, EvidenceRef: cloneRef(check.Ref)}), nil
+}
+
+func allSupport(checks []Check) bool {
+	if len(checks) == 0 {
+		return false
+	}
+	for _, check := range checks {
+		if !check.done() || check.Outcome != Supports {
+			return false
+		}
+	}
+	return true
 }
 
 // Reopen returns a concluded question to open research. It requires an
