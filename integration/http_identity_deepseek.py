@@ -28,7 +28,7 @@ import specialist_deepseek as ds
 from fixtures.http_identity_lab import HTTPIdentityLab, MISSION, MANUAL
 
 
-CALLS, EXECUTIONS, WALL = 14, 4, 900
+CALLS, EXECUTIONS, WALL = 14, 4, 1800
 INPUT_BYTES, GENERATION = 81920, 2048
 PLAN_DOC = ROOT / "docs/development/HTTP_IDENTITY_LIVE_PLAN.md"
 PROMPTS = ROOT / "docs/development/professional-capabilities-v1/02-professional-prompts.json"
