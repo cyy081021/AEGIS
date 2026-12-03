@@ -192,18 +192,26 @@ func attempt(client *http.Client, method string, target *url.URL, headers map[st
 			// Naming the top-level keys lets a reader see which fields a given
 			// identity received without re-reading the body, which is where two
 			// runs attributed one identity's field to the other.
-			var object map[string]json.RawMessage
-			if json.Unmarshal(captured, &object) == nil {
-				keys := make([]string, 0, len(object))
-				for key := range object {
-					keys = append(keys, key)
-				}
-				sort.Strings(keys)
-				out.BodyKeys = keys
-			}
+			out.BodyKeys = bodyKeys(captured)
 		}
 	}
 	return out
+}
+
+// bodyKeys names the top-level members of a JSON object body, in a stable order,
+// so a reader can tell which fields an identity received without re-reading it.
+// A body that is not a JSON object has no keys.
+func bodyKeys(body []byte) []string {
+	var object map[string]json.RawMessage
+	if json.Unmarshal(body, &object) != nil || object == nil {
+		return nil
+	}
+	keys := make([]string, 0, len(object))
+	for key := range object {
+		keys = append(keys, key)
+	}
+	sort.Strings(keys)
+	return keys
 }
 
 func validResponseBodyContract(contract string) bool {
