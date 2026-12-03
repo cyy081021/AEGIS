@@ -610,3 +610,21 @@ if sameSourceRange(*q.RaisedRef, ref) {
 仓库已有 `integration/specialist_revision.py`：启动真实服务、创建真实 run、使用确定性 Provider、触发修订并检查数据库记录（findings 表、checkpoint、节点版本、证据集、审计）。它就是可复用的基座。
 
 另外，checkpoint 保存的是运行中的 `ModelFindings`，底层另有独立的 findings 表与修订事务——"需要完整运行上下文"不等于"没有可测试入口"。
+
+## 三十二、`specialist_revision.py` 的失败是既有的
+
+在 `3849e3f`（本批 schema 升版之前）的独立工作树上跑同一脚本：
+
+```
+AssertionError: revision helper integration test failed
+  agent_finding_revision_integration_test.go:107: revision replay: {全零} state conflict
+  --- FAIL: TestAgentFindingRevisionStoredReplay
+```
+
+与 HEAD 上的报错**完全一致**。因此：
+
+- 该失败**不是**本批 schema 升版、Core-B 兼容范围或窄范围改动引入的
+- 我是先把它归因给"窄范围放宽"，又是靠一次**没加 `-tags integration` 的空跑**"证明"移除后恢复——两次归因都错
+- 该测试在本基座上**始终失败**，`specialist_revision.py` 目前不能作为可用基座，除非先解决它
+
+这也意味着：018/009 的应用入口验收，需要一个能跑通的基座，而不是这个。
