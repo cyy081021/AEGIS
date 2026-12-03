@@ -4,6 +4,7 @@ import (
 	"context"
 	"database/sql"
 	"encoding/json"
+	"github.com/cyy081021/AEGIS/internal/question"
 	"slices"
 
 	"github.com/cyy081021/AEGIS/internal/agentruntime"
@@ -77,12 +78,15 @@ func (s *Service) List(ctx context.Context, project, after int64, limit int) (Ru
 }
 
 type ReviewBrief struct {
-	ModelFindings   []ModelFinding `json:"model_findings,omitempty"`
-	RecordedActions []ReviewAction `json:"recorded_actions,omitempty"`
-	ContractVersion int            `json:"contract_version"`
-	Run             RunSummary     `json:"run"`
-	Draft           *ReviewDraft   `json:"draft"`
-	ReportMarkdown  string         `json:"report_markdown,omitempty"`
+	// LedgerCorrections records checks corrected after the last reply, whose
+	// narration the draft quotes.
+	LedgerCorrections []string       `json:"ledger_corrections,omitempty"`
+	ModelFindings     []ModelFinding `json:"model_findings,omitempty"`
+	RecordedActions   []ReviewAction `json:"recorded_actions,omitempty"`
+	ContractVersion   int            `json:"contract_version"`
+	Run               RunSummary     `json:"run"`
+	Draft             *ReviewDraft   `json:"draft"`
+	ReportMarkdown    string         `json:"report_markdown,omitempty"`
 }
 
 // ReviewAction contains only references already saved in this run's checkpoint.
@@ -154,6 +158,12 @@ func (s *Service) ReadReviewBrief(ctx context.Context, project, id int64) (Revie
 		return ReviewBrief{}, err
 	}
 	brief := ReviewBrief{ContractVersion: 1, Run: r.summary(), ModelFindings: r.ModelFindings}
+	// A correction can land after the last reply, which is what the draft quotes.
+	// The ledger is authoritative, so say so instead of letting the narrative
+	// stand as the conclusion.
+	if ledger, ledgerErr := loadLedger(ctx, tx, r.project, r.id); ledgerErr == nil {
+		brief.LedgerCorrections = correctionNotes(ledger)
+	}
 	if r.state == "finished" {
 		brief.Draft, err = loadReviewDraft(ctx, tx, r)
 		if err != nil {
@@ -167,6 +177,23 @@ func (s *Service) ReadReviewBrief(ctx context.Context, project, id int64) (Revie
 		return ReviewBrief{}, err
 	}
 	return brief, tx.Commit()
+}
+
+// correctionNotes lists the corrections recorded against a question, in the order
+// they happened, so a reader can see what changed and why.
+func correctionNotes(ledger *question.Ledger) []string {
+	var notes []string
+	for _, event := range ledger.Events() {
+		if event.Kind != question.EventCorrected {
+			continue
+		}
+		note := string(event.Check) + " -> " + string(event.Outcome)
+		if event.Reason != "" {
+			note += ": " + event.Reason
+		}
+		notes = append(notes, note)
+	}
+	return notes
 }
 
 func loadReviewDraft(ctx context.Context, tx *sql.Tx, r run) (*ReviewDraft, error) {

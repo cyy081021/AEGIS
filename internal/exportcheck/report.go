@@ -17,6 +17,14 @@ func RenderReviewReport(brief ReviewBrief) (string, error) {
 	var b strings.Builder
 	b.WriteString("# Research run review\n\n")
 	b.WriteString("This report combines saved agent assessments, their fixed evidence, and the research ledger. A saved model finding is an agent-assessed candidate supported by the listed evidence; it is not a formal independent review decision. Formal review is separate and does not gate continued research execution. Answered questions, model statements, and worker summaries do not alone establish a vulnerability.\n\n")
+	if len(brief.LedgerCorrections) > 0 {
+		b.WriteString("## Corrections\n\n")
+		b.WriteString("A check was corrected after the conclusions below were written. The ledger is authoritative; where a statement here disagrees with a correction, the correction stands.\n\n")
+		for _, note := range brief.LedgerCorrections {
+			b.WriteString("- " + note + "\n")
+		}
+		b.WriteString("\n")
+	}
 	b.WriteString("## Run\n\n")
 	fmt.Fprintf(&b, "- Brief contract version: %d\n- Run ID: %d\n- Run contract version: %d\n- Revision: %d\n- State: %s\n- Goal ID: %d (version %d)\n",
 		brief.ContractVersion, brief.Run.ID, brief.Run.ContractVersion, brief.Run.Revision,
