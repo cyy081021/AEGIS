@@ -514,3 +514,30 @@ findings 1    question refuted（attribute = contradicts）
 ## 结论
 
 在书面判据下，这一次算通过。但按你的要求，这只是"一个领域内可用"的必要条件之一，**不构成"可以放心交出去做全面研究"的证据**。
+
+## 二十八、"读错证据"无法撤回：卡在账本不变量
+
+`internal/question/question.go:357`：
+
+```go
+if sameSourceRange(*q.RaisedRef, ref) {
+    return platform.Reason(platform.ErrConflict, "question_reopen_without_new_evidence")
+}
+```
+
+`ReopenWithEvidence` 要求新证据与提问时的**来源区间不同**。因此：
+
+- `live-018`、`narrow-009` 那种"重读同一份证据发现自己读错了"**产生不了 reopen 事件**
+- 我在 `f60e2f5` 里加的 `reopenEvidenceForWithdrawal` 回退，**对这种情形完全无效**——它依赖一个不可能出现的事件
+
+它唯一可能生效的场景是：某个问题因别的原因被 reopen 过，随后再撤回更早的成果。这与"纠正误读"无关。
+
+## 因此"纠正已保存结论"目前只有一条真实可用路径
+
+用**新的独立观察**推翻。误读本身不构成撤回依据。
+
+这与初衷里"新证据应能改变既有判断"是对的，但它默认了"判断错误一定伴随新证据"。`live-018` 证明这个默认不成立。
+
+## 要支持误读纠正，需要的是账本语义
+
+不是改前置条件，而是让账本能表达：**同一份证据，此前的解读是错误的**。这需要一个新的记录类型（它取代既有检查结论，但不要求新证据），属于账本语义变更，需要产品决策。
