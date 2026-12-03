@@ -239,3 +239,82 @@ func TestQuestionLedgerRoundTrip(t *testing.T) {
 		}
 	}
 }
+
+func TestQuestionCorrectionSurvivesStorage(t *testing.T) {
+	dsn := os.Getenv("AEGIS_FIXTURE_DSN")
+	project, err := strconv.ParseInt(os.Getenv("AEGIS_FIXTURE_PROJECT"), 10, 64)
+	if dsn == "" || err != nil || project <= 0 {
+		t.Skip("AEGIS_FIXTURE_DSN and AEGIS_FIXTURE_PROJECT are required")
+	}
+	db, err := sql.Open("postgres", dsn)
+	if err != nil {
+		t.Fatalf("open: %v", err)
+	}
+	defer db.Close()
+	ctx := context.Background()
+	const runID = 9002
+	ref := question.EvidenceRef{
+		Kind: "observation", ID: 3, Version: 1, Length: 145,
+		ProjectID: project, RunID: runID, SnapshotID: 1, InvocationID: 7,
+		SHA256: strings.Repeat("a", 64), ExcerptSHA256: strings.Repeat("b", 64),
+	}
+	ledger := question.NewLedger()
+	if _, err := ledger.Raise(question.Question{
+		Key: "q-persist", Statement: "第二份报告会向跨租户返回 tenant_details",
+		Origin: question.OriginAgent, RaisedBy: "obs:3", RaisedRef: &ref,
+		Checks: []question.Check{{Kind: question.CheckAttribute}},
+	}); err != nil {
+		t.Fatalf("raise: %v", err)
+	}
+	if _, err := ledger.Record("q-persist", question.Check{
+		Kind: question.CheckAttribute, Evidence: "obs:3", Ref: &ref, Outcome: question.Supports,
+		Basis: "误读：把 mira 的字段当成 oren 的",
+	}, ref); err != nil {
+		t.Fatalf("record: %v", err)
+	}
+	if _, err := ledger.Close("q-persist", question.Answered, ""); err != nil {
+		t.Fatalf("close: %v", err)
+	}
+	if _, err := ledger.Correct("q-persist", "oren 的响应 145 字节且不含该字段", question.Check{
+		Kind: question.CheckAttribute, Outcome: question.Contradicts, Basis: "跨租户响应不含该字段",
+	}); err != nil {
+		t.Fatalf("correct: %v", err)
+	}
+	tx, err := db.BeginTx(ctx, nil)
+	if err != nil {
+		t.Fatalf("begin: %v", err)
+	}
+	if err := saveLedger(ctx, tx, project, runID, ledger); err != nil {
+		tx.Rollback()
+		t.Fatalf("save: %v", err)
+	}
+	if err := tx.Commit(); err != nil {
+		t.Fatalf("commit: %v", err)
+	}
+	readTx, err := db.BeginTx(ctx, nil)
+	if err != nil {
+		t.Fatalf("begin read: %v", err)
+	}
+	defer readTx.Rollback()
+	stored, err := loadLedger(ctx, readTx, project, runID)
+	if err != nil {
+		t.Fatalf("load: %v", err)
+	}
+	got, ok := stored.Get("q-persist")
+	if !ok || got.State != question.Refuted {
+		t.Fatalf("stored question %v in state %s, want refuted", ok, got.State)
+	}
+	notes := correctionNotes(stored)
+	if len(notes) != 1 || !strings.Contains(notes[0], "contradicts") {
+		t.Fatalf("the correction did not survive storage: %v", notes)
+	}
+	report, err := RenderReviewReport(ReviewBrief{
+		ContractVersion: 1, Run: RunSummary{ID: runID}, LedgerCorrections: notes,
+	})
+	if err != nil {
+		t.Fatalf("render: %v", err)
+	}
+	if !strings.Contains(report, "## Corrections") || !strings.Contains(report, "oren 的响应") {
+		t.Fatalf("the report does not carry the correction")
+	}
+}
