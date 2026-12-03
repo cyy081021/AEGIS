@@ -154,7 +154,8 @@ func saveLedger(ctx context.Context, tx *sql.Tx, project, runID int64, ledger *q
 			var updates []question.Event
 			for _, event := range events {
 				if event.Seq > lastSeq && event.QuestionKey == q.Key &&
-					(event.Kind == question.EventChecked || event.Kind == question.EventReopened) {
+					(event.Kind == question.EventChecked || event.Kind == question.EventReopened ||
+						event.Kind == question.EventCorrected) {
 					updates = append(updates, event)
 				}
 			}
@@ -313,9 +314,17 @@ func mergeChecks(stored, incoming []byte, newEvents ...question.Event) ([]byte, 
 
 func hasCheckEvent(events []question.Event, check question.Check) bool {
 	for _, event := range events {
-		if event.Kind == question.EventChecked && event.EvidenceRef != nil && check.Ref != nil &&
-			*event.EvidenceRef == *check.Ref && event.Check == check.Kind &&
-			event.Outcome == check.Outcome && event.CausedBy == check.Evidence && event.Reason == check.Basis {
+		// A correction is the authorisation for a changed check on the same evidence.
+		if event.EvidenceRef == nil || check.Ref == nil || *event.EvidenceRef != *check.Ref ||
+			event.Check != check.Kind || event.Outcome != check.Outcome || event.CausedBy != check.Evidence {
+			continue
+		}
+		// A checked event states the basis it rested on; a corrected event states
+		// why the earlier reading changed, which is a different sentence.
+		if event.Kind == question.EventChecked && event.Reason == check.Basis {
+			return true
+		}
+		if event.Kind == question.EventCorrected {
 			return true
 		}
 	}

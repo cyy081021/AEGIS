@@ -125,6 +125,22 @@ def response(_payload, wire, _mode):
             "question_key": questions[0]["key"], "check": "reproduce", "evidence": observation["id"],
             "outcome": "contradicts", "basis": "Sample 1 output contains 7, contradicting the universal claim.",
         })
+    elif (os.environ.get("AEGIS_SCENARIO") == "correction"
+          and questions[0]["state"] == "refuted" and findings
+          and findings[-1].get("disposition") != "withdrawn"
+          and not any((item.get("action") or {}).get("tool") == "correct_question_check" for item in TRACE)):
+        # The same observation, judged the wrong way round. No new evidence is
+        # introduced: what changes is how the existing stdout was read.
+        obs_source = source(sources, kind="observation", ref_id=observations[-1]["id"])
+        output = source(sources, kind="execution_output", contains='"count":9')
+        material = source(sources, kind="material", role="revision-claim")
+        require(obs_source and output and material, "correction needs the observation, its stdout and the material")
+        citations = [material["citation_index"], obs_source["citation_index"], output["citation_index"]]
+        step = dict(base, kind="act", citations=citations, action={"tool": "correct_question_check", "arguments": {
+            "question_key": questions[0]["key"], "check": "reproduce", "outcome": "supports",
+            "basis": "The same count-9 stdout supports the claim; the earlier reading applied sample 1's 7 to it.",
+            "reason": "Re-read the same evidence and corrected the earlier misreading.",
+        }})
     elif questions[0]["state"] == "refuted" and findings and findings[-1].get("disposition") != "withdrawn":
         finding = findings[-1]
         material = source(sources, kind="material", role="revision-claim")
