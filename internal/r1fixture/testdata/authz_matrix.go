@@ -17,6 +17,7 @@ import (
 	"net/http"
 	"net/url"
 	"os"
+	"sort"
 	"strings"
 	"time"
 	"unicode/utf8"
@@ -39,14 +40,15 @@ type request struct {
 }
 
 type result struct {
-	Status             int     `json:"status"`
-	BodyBytes          int     `json:"body_bytes"`
-	BodySHA256         string  `json:"body_sha256"`
-	Error              string  `json:"error,omitempty"`
-	ResponseBodyBase64 *string `json:"response_body_base64,omitempty"`
-	ResponseBodyUTF8   *string `json:"response_body_utf8,omitempty"`
-	BodyTruncated      *bool   `json:"body_truncated,omitempty"`
-	BodyComplete       *bool   `json:"body_complete,omitempty"`
+	Status             int      `json:"status"`
+	BodyBytes          int      `json:"body_bytes"`
+	BodySHA256         string   `json:"body_sha256"`
+	Error              string   `json:"error,omitempty"`
+	ResponseBodyBase64 *string  `json:"response_body_base64,omitempty"`
+	ResponseBodyUTF8   *string  `json:"response_body_utf8,omitempty"`
+	BodyTruncated      *bool    `json:"body_truncated,omitempty"`
+	BodyComplete       *bool    `json:"body_complete,omitempty"`
+	BodyKeys           []string `json:"body_keys,omitempty"`
 }
 
 type observation struct {
@@ -187,6 +189,18 @@ func attempt(client *http.Client, method string, target *url.URL, headers map[st
 		if utf8.Valid(captured) {
 			text := string(captured)
 			out.ResponseBodyUTF8 = &text
+			// Naming the top-level keys lets a reader see which fields a given
+			// identity received without re-reading the body, which is where two
+			// runs attributed one identity's field to the other.
+			var object map[string]json.RawMessage
+			if json.Unmarshal(captured, &object) == nil {
+				keys := make([]string, 0, len(object))
+				for key := range object {
+					keys = append(keys, key)
+				}
+				sort.Strings(keys)
+				out.BodyKeys = keys
+			}
 		}
 	}
 	return out
