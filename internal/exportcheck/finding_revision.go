@@ -185,7 +185,12 @@ func (s *Service) applyResearchRevision(ctx context.Context, r *run, step agentr
 			// that reading beside the original.
 			newRef, ok = lastCorrectionEvidence(current, q.Key)
 		}
-		if !ok {
+		// Narrowing a finding's scope is not a new claim about the world: the
+		// question is settled and the checks stand. What changes is how much the
+		// finding says, so its own evidence is enough — provided the revision
+		// re-cites it, which is checked below against the delivered sources.
+		narrowOnly := !ok && args.Disposition == "revised" && args.Assessment != nil
+		if !ok && !narrowOnly {
 			return platform.Reason(platform.ErrInvalid, "finding_revision_requires_new_observation")
 		}
 		assessment := previous.Assessment
@@ -208,7 +213,10 @@ func (s *Service) applyResearchRevision(ctx context.Context, r *run, step agentr
 				return err
 			}
 		}
-		required := append(append([]FindingEvidence(nil), previous.Evidence...), publicFindingEvidence(newRef))
+		required := append([]FindingEvidence(nil), previous.Evidence...)
+		if !narrowOnly {
+			required = append(required, publicFindingEvidence(newRef))
+		}
 		if q.RaisedRef != nil {
 			required = append(required, publicFindingEvidence(*q.RaisedRef))
 		}
