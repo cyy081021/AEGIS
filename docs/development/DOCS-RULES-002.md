@@ -57,7 +57,26 @@ findings: 0（在被拒之前没有登记）
 - 协议失败（引用错配 5 次、结案后检查 1 次、提前记录成果 1 次）已经成为
   **比研究能力更大的损失来源**。
 
-## 6. 局限
+## 6. 追加证据：提醒就在它眼前
+
+逐轮核对最后一条用户消息里提醒字段的取值：
+
+```
+round-05..08: not-available      （问题还没结案）
+round-09:     empty-reminder     ← 问题已结案、尚无成果
+round-10:     empty-reminder     ← 模型在这一轮仍然选择记 check，被 question_is_closed 拒绝
+```
+
+也就是说，第 9、10 两轮报文里明确写着
+“No finding is recorded yet; an answered question is not a recorded finding, …”，
+第 10 轮它还是去记检查。
+
+**结论：这一类的披露手段已经用完。** 加上前面 `record_finding_outcome`、
+`delegation_state`、`recorded_findings`、`obs→citation` 映射的经验，
+“把规则写进状态”能让部分运行变好，但无法约束“规则已知仍然违规”的情况。
+剩下两条路（可修正回合 / 更硬的约束）都是产品决定，本轮不动。
+
+## 7. 局限
 
 - 单实例；便宜提议已两次让覆盖提升（live-011 是 2/4 且结案成功，本次 4/4 但结案失败），
   两次失败点不同，不能把功劳或过失单独归给某一处。

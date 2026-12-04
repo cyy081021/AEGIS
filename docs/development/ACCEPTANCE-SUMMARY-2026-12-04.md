@@ -173,11 +173,13 @@ cover-001  finished 12/5  4/4 文档 1 Finding（要求逐份结论后全覆盖�
    （narrow-013/015/022、archive-001、cover-002），其中两次发生在已看到缺陷之后；
    按 `correction_test.go` 的设计它不可修正。两条候选改法（以 `source_observation` 为权威定位、
    或纳入可修正白名单）都涉及产品决定，本轮未实施。详见 [DOCS-COVER-002.md](DOCS-COVER-002.md)。
-8. **协议纪律是当前最大的损失来源**：引用错配 5 次、结案后继续 check 1 次（`docs-rules-002`）、
-   问题未结案就记成果 1 次（`docs-live-009`）、空成果被当已登记 1 次（021）。
-   与前面几项不同，这一类**不是状态缺信息**：简报里本来就写着问题的 `state`，
-   指引也写明闭态不能再 check。信息齐全而规则未被遵守，只能靠可修正回合或更硬的约束解决，
-   两者都涉及产品决定。
+8. **协议纪律是当前最大的损失来源，且披露手段已用尽**：引用错配 5 次、结案后继续 check 1 次
+   （`docs-rules-002`）、问题未结案就记成果 1 次（`docs-live-009`）、空成果被当已登记 1 次（021）。
+   与前面几项不同，这一类**不是状态缺信息**：`docs-rules-002` 第 9、10 两轮报文里明确写着
+   “No finding is recorded yet; an answered question is not a recorded finding”，
+   第 10 轮它仍然去记 check。五个“把规则写进状态”的修复（`delegation_state`、
+   `recorded_findings`、`record_finding_outcome`、三态提醒、obs→citation 映射）能改善一部分运行，
+   但约束不了“规则已知仍然违规”。剩余两条路——可修正回合、更硬的约束——都是产品决定。
 
 ## 7. 需要人工签收
 
