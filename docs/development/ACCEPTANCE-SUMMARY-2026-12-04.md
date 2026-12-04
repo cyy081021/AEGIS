@@ -130,10 +130,12 @@ clean-001 为 `supports`，两个方向都验证过。
    022 的提醒与登记一致（详见 3.4）。
 7. **对象形状**：第二个对象跑了两次：021 只读 1/2 且未读到缺陷；022 读满 2/2 并找到缺陷。
    覆盖行为随实例波动，样本量不足以判定稳定。
-8. **引用映射缺失（新发现，未修）**：状态里的 `observations` 只给 `id/control/digest`，
+8. **引用映射缺失（已修，已由真实运行验证）**：状态里的 `observations` 只给 `id/control/digest`，
    没有成果指引声称的 `current_citation`；模型只能猜 obs 编号与 citation 序号的对应关系，
-   猜错即 `response_input_source_mismatch` 终止整批（历史 4 次，本次直接葬送了已看到的归档缺陷）。
-   修法见 [DOCS-ARCHIVE-001.md](DOCS-ARCHIVE-001.md) 第 6 节，需要单独一轮实施。
+   猜错即 `response_input_source_mismatch` 终止整批（历史 4 次，`docs-archive-001` 直接葬送了
+   已看到的归档缺陷）。`8d2462d` 在逐轮引用指引里打印
+   “Observation labels and their citation this turn: obs:N=citation K, …”，
+   `docs-archive-002` 复测：映射行出现、未再发生 mismatch、12 次调用全部走完。
 
 ## 7. 需要人工签收
 
