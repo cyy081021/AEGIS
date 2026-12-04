@@ -144,16 +144,14 @@ cover-001  finished 12/5  4/4 文档 1 Finding（要求逐份结论后全覆盖�
 
 ## 6. 未覆盖与局限
 
-1. **归档类缺陷：已触达 4/13、已登记 2/13，其中一次影响判断准确**：前八次缺陷对象运行
+1. **归档类缺陷：已触达 5/14、已登记 3/14，其中两次影响判断准确**：前八次缺陷对象运行
    从未检查该文档（005、008 都在总结里点到“目录列出 archived=true 与手册表述有张力，但未读取”）；
    专用实例 `docs-archive-001` 检查到了并写对，但整批因 `response_input_source_mismatch` 终止；
    `docs-live-010` 首次登记却把影响写成“仅目录元数据”，忽略了 carol 已拿到 `body`；
    `docs-cover-001` 四份全读时只检查了便笺规则；
-   **`docs-live-011`（降低结案成本后）描述正确、依据正确、成果落库**：
-   ［low］「归档文档对非所有者（guest）仍可读」。
-   结论：这不是能力盲区，之前缺的是**提问框架与结案成本**。
-   详见 [DOCS-ARCHIVE-001.md](DOCS-ARCHIVE-001.md)、[DOCS-LIVE-009-010.md](DOCS-LIVE-009-010.md)、
-   [DOCS-LIVE-011.md](DOCS-LIVE-011.md)。
+   **`docs-live-011` 与 `docs-cover-002` 都准确登记**（后者写明 guest 可读 `body`、`internal_note` 未泄露）。
+   结论：该类缺陷可发现、可准确描述；此前缺的是提问框架、结案成本与覆盖要求。
+   详见 [DOCS-LIVE-011.md](DOCS-LIVE-011.md)、[DOCS-COVER-002.md](DOCS-COVER-002.md)。
 2. **覆盖面受额度限制，但真正吃额度的是结案成本**：每轮只能记一条检查，
    所以“一个问题配四项检查”≈5 次调用。`b994f1d` 把提议指引改成“只声明真正会跑的检查”后，
    `docs-live-011` 用 **8 次调用**（此前 9–12）完成一次完整闭环（2 个 check），
@@ -172,7 +170,13 @@ cover-001  finished 12/5  4/4 文档 1 Finding（要求逐份结论后全覆盖�
    ［informational］成果，会虚高成果计数，与“零 Finding 是诚实结果”的口径冲突。
 6. **报告一致性的反例已修复并复测通过**：021 声称成果在册而账本为空；`d5815b4` 后
    022 的提醒与登记一致；`a6ba9dd` 又补上“尚不可记”一态，`docs-live-010` 逐轮验证通过。
-7. **引用映射缺失已修**：`8d2462d` 打印 `obs:N=citation K`，`docs-archive-002` 复测未再发生 mismatch。
+7. **引用映射缺失已修，但仍会读错（当前最大单次损失源）**：`8d2462d` 让每轮报文打印
+   `obs:N=citation K`，`docs-archive-002` 复测未再发生 mismatch；但 `docs-cover-002` 在映射
+   明确写着 `obs:2=citation 8` 的同一轮里，对 `source_observation: obs:2` 写了 `citations: [2]`
+   （2 是 obs:6），仍被 `response_input_source_mismatch` 终止。该类失败累计终止 5 次运行
+   （narrow-013/015/022、archive-001、cover-002），其中两次发生在已看到缺陷之后；
+   按 `correction_test.go` 的设计它不可修正。两条候选改法（以 `source_observation` 为权威定位、
+   或纳入可修正白名单）都涉及产品决定，本轮未实施。详见 [DOCS-COVER-002.md](DOCS-COVER-002.md)。
 8. **引用映射缺失（已修，已由真实运行验证）**：状态里的 `observations` 只给 `id/control/digest`，
    没有成果指引声称的 `current_citation`；模型只能猜 obs 编号与 citation 序号的对应关系，
    猜错即 `response_input_source_mismatch` 终止整批（历史 4 次，`docs-archive-001` 直接葬送了
