@@ -24,10 +24,14 @@ def main():
     mission = NARROW_MISSION if os.getenv("AEGIS_NARROW") else MISSION
     manual, lab_factory, item_path = MANUAL, SharedReportsLab, "/reports/{resource_id}"
     target_source, batch = ROOT / "integration/fixtures/http_shared_reports_lab.py", "shared-reports-live@1"
-    if os.getenv("AEGIS_TARGET") == "docs":
-        from fixtures.http_docs_lab import MANUAL as DOCS_MANUAL, MISSION as DOCS_MISSION, DocsLab
-        mission, manual, lab_factory = DOCS_MISSION, DOCS_MANUAL, DocsLab
-        item_path, target_source, batch = "/docs/{resource_id}", ROOT / "integration/fixtures/http_docs_lab.py", "docs-live@1"
+    if os.getenv("AEGIS_TARGET") in {"docs", "clean"}:
+        from fixtures.http_docs_lab import (
+            CLEAN_MISSION, MANUAL as DOCS_MANUAL, MISSION as DOCS_MISSION, CleanDocsLab, DocsLab)
+        clean = os.getenv("AEGIS_TARGET") == "clean"
+        mission, manual = (CLEAN_MISSION if clean else DOCS_MISSION), DOCS_MANUAL
+        lab_factory = CleanDocsLab if clean else DocsLab
+        item_path, target_source = "/docs/{resource_id}", ROOT / "integration/fixtures/http_docs_lab.py"
+        batch = "docs-clean@1" if clean else "docs-live@1"
     result = identity.execute(
         args.out, credential, prepare_only=args.prepare, mission=mission, manual=manual,
         lab_factory=lab_factory, item_path=item_path,
