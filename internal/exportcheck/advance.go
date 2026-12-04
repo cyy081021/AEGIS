@@ -153,6 +153,21 @@ func (s *Service) advance(ctx context.Context, r *run) error {
 	}
 }
 
+// anyRecordableFinding reports whether some question is already settled in a
+// direction record_finding would accept. It uses the same projection the round
+// message prints, so the reminder and the state cannot disagree.
+func anyRecordableFinding(r run) bool {
+	if r.ledger == nil {
+		return false
+	}
+	for _, q := range r.ledger.All() {
+		if recordableFindingOutcome(q) != "" {
+			return true
+		}
+	}
+	return false
+}
+
 func roundMessage(r run) (string, error) {
 	// The only operation selectors are the two fixed cases already pinned by the
 	// initiating actor. Prompts and evidence cannot register a new operation.
@@ -267,13 +282,19 @@ func roundMessage(r run) (string, error) {
 				// same conversation. Repeat changed state, not the entire examples.
 				findingReminder := ""
 				if r.plan.findingsEnabled() && r.activeDelegation() == nil {
-					// An empty recorded_findings is omitted from the wire, so the
-					// absence has to be said out loud: a run that settles a question
-					// as answered can still have no finding, and a summary claiming
-					// one that was never recorded breaks the report.
-					if len(r.ModelFindings) == 0 {
+					switch {
+					case !anyRecordableFinding(r):
+						// The most common refused action: saving a finding while the
+						// question is still open, which admission rejects as
+						// finding_question_not_supported and ends the run.
+						findingReminder = "record_finding is not available yet: no question is settled by a bound check, so it would be refused as finding_question_not_supported. Record the check that settles the question first. "
+					case len(r.ModelFindings) == 0:
+						// An empty recorded_findings is omitted from the wire, so the
+						// absence has to be said out loud: a run that settles a question
+						// as answered can still have no finding, and a summary claiming
+						// one that was never recorded breaks the report.
 						findingReminder = "No finding is recorded yet; an answered question is not a recorded finding, so use record_finding if the evidence supports a security issue. "
-					} else {
+					default:
 						findingReminder = "Save supported security findings with record_finding before finish. "
 					}
 				}
