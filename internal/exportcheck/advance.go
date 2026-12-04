@@ -224,7 +224,7 @@ func roundMessage(r run) (string, error) {
 		repeatGuide := "Do not repeat a completed control. "
 		for _, tool := range r.plan.Tools {
 			if tool.ResponseInput != nil {
-				repeatGuide = "A completed response_input control may test a different observed resource ID; do not repeat an identical derived request. Other completed controls cannot be repeated. "
+				repeatGuide = "A completed response_input control may test a different observed resource ID; only an identical derived request is refused, so another object is a new request. A control whose inputs are all fixed cannot be repeated. "
 				break
 			}
 		}
