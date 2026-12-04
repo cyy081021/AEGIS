@@ -14,9 +14,13 @@ import (
 	"time"
 
 	"github.com/lib/pq"
+
+	"github.com/cyy081021/AEGIS/internal/agentruntime"
 )
 
-const providerLedgerWireLimit = 80*1024 + 1024
+// Derived from the production bound so this stays correct when the wire limit
+// changes; the constraint is rebuilt from the same constant at migrate time.
+const providerLedgerWireLimit = agentruntime.MaxCloudRequestBytes
 
 func TestProviderLedgerWireCapacityIntegration(t *testing.T) {
 	dsn := os.Getenv("AEGIS_FIXTURE_DSN")
@@ -108,10 +112,10 @@ func TestProviderLedgerWireCapacityIntegration(t *testing.T) {
 		t.Fatalf("migration changed legacy dispatch evidence: body=%q digest=%q receipt=%q", preservedBody, preservedDigest, preservedReceipt)
 	}
 	var exactConstraint bool
-	if err = db.QueryRowContext(ctx, `SELECT EXISTS (
+	if err = db.QueryRowContext(ctx, fmt.Sprintf(`SELECT EXISTS (
 		SELECT 1 FROM pg_constraint WHERE conrelid='coreb_provider_dispatches'::regclass
 		AND conname='coreb_provider_request_bytes' AND contype='c' AND convalidated
-		AND pg_get_constraintdef(oid) LIKE '%82944%')`).Scan(&exactConstraint); err != nil || !exactConstraint {
+		AND pg_get_constraintdef(oid) LIKE '%%%d%%')`, providerLedgerWireLimit)).Scan(&exactConstraint); err != nil || !exactConstraint {
 		t.Fatalf("missing validated wire-size constraint: exists=%v err=%v", exactConstraint, err)
 	}
 	var oldConstraintPresent bool

@@ -28,8 +28,8 @@ import specialist_deepseek as ds
 from fixtures.http_identity_lab import HTTPIdentityLab, MISSION, MANUAL
 
 
-CALLS, EXECUTIONS, WALL = 14, 4, 1800
-INPUT_BYTES, GENERATION = 81920, 2048
+CALLS, EXECUTIONS, WALL = 12, 6, 1800
+INPUT_BYTES, GENERATION = 163840, 2048
 PLAN_DOC = ROOT / "docs/development/HTTP_IDENTITY_LIVE_PLAN.md"
 PROMPTS = ROOT / "docs/development/professional-capabilities-v1/02-professional-prompts.json"
 ACTIVE = ds.ACTIVE
@@ -98,7 +98,7 @@ def create_plan(api, project, material, cfg, lab, tools, *, mission=None, manual
     base = must(api, "owner", "GET", project + "/agent-configs/document-review")["config"]
     manifests, configs = [], []
     for version, name in enumerate(selected, 1):
-        config = dict(base, provider="deepseek", model=cfg["model"], budget=81920, goal=MISSION, capability="words@1")
+        config = dict(base, provider="deepseek", model=cfg["model"], budget=INPUT_BYTES, goal=MISSION, capability="words@1")
         config.update(patches[name])
         if version == 1:
             must(api, "owner", "POST", project + "/agent-configs", {"profile": "research-step", "config": config}, 201)

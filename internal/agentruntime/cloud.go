@@ -22,7 +22,13 @@ const DeepSeekProtocol = "deepseek-direct-json-object@1"
 // maxCloudDeploymentInputBytes is the largest serialized-message byte budget
 // this service accepts in a cloud deployment configuration. It is a local
 // deployment safeguard, not a provider token or model context-window limit.
-const maxCloudDeploymentInputBytes = 80 << 10
+//
+// Measured against the document target: a research round grows by roughly 5-8
+// KiB each time an execution or a check is recorded, so 80 KiB stopped a run at
+// its tenth round while the plan still had model calls left. 160 KiB covers a
+// full six-execution run of that object and stays far below the provider
+// window (deepseek-flash reports a 1M-token context).
+const maxCloudDeploymentInputBytes = 160 << 10
 
 // MaxCloudRequestBytes bounds the stored wire request, including the provider
 // envelope around the already-bounded messages. Keep the dispatch ledger in
