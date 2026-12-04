@@ -38,6 +38,9 @@ func questionStateGuidance(r run) string {
 		return findingQuestionStateGuidance()
 	case ResearchStateVersionV3:
 		guidance := "research_state_version=3: A check is allowed only while the question state is open. For any non-open question, unperformed_checks means those checks were not run; it does not mean they were excluded or settled. Continue with a legitimate available control or finish when appropriate. Reopen a settled question only through reopen_question when research-revision@1 is enabled, citing fresh evidence and giving a reason. Decide the next step yourself; do not force a finish or propose a synonym merely to replace an unresolved check. "
+		if r.plan.RevisionContract == ResearchRevisionContract {
+			guidance = "research_state_version=3 with research-revision@1: On open questions, use check normally. On refuted questions, check may record only a declared unperformed_check; it preserves the refutation and all completed checks. Refutation does not mean remaining coverage is complete. To change a completed check, use correct_question_check for a misreading or reopen_question with fresh evidence. Other closed states cannot accept check. Decide whether further evidence is needed; do not duplicate questions or force a finish. "
+		}
 		if r.plan.findingsEnabled() {
 			guidance += findingQuestionStateGuidance()
 		}

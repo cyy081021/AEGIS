@@ -22,7 +22,7 @@ var steps = [...][]string{{"migrations/001_initial.sql"}, {"migrations/002_jobs_
 	{"migrations/010a_component_assembly.sql", "migrations/010b_skill_trust.sql"}, {"migrations/011_workflow_context.sql"},
 	{"migrations/012_workflow_typed.sql"}, {"migrations/013_compatibility.sql"}, {"migrations/014_signed_result_use.sql"}, {"migrations/015_fixture_declaration.sql"},
 	{"migrations/016_question_ledger.sql"}, {"migrations/017_question_evidence.sql"},
-	{"migrations/r2_question_correction_v1.sql"}}
+	{"migrations/018_question_correction.sql"}}
 
 // CurrentVersion is the last migration supported by this binary.
 func CurrentVersion() int { return len(steps) }

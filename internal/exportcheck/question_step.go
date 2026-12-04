@@ -232,7 +232,11 @@ func recordQuestionCheck(r run, raw json.RawMessage) (question.Question, *questi
 		return question.Question{}, nil, err
 	}
 	ledger := r.ledger
-	if _, err := ledger.Record(step.QuestionKey, question.Check{
+	record := ledger.Record
+	if q, ok := ledger.Get(step.QuestionKey); ok && q.State == question.Refuted && r.plan.RevisionContract == ResearchRevisionContract {
+		record = ledger.Supplement
+	}
+	if _, err := record(step.QuestionKey, question.Check{
 		Kind:     question.CheckKind(step.Check),
 		Evidence: observationLabel(ref.ID),
 		Ref:      ref,

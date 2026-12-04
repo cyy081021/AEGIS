@@ -162,10 +162,10 @@ func saveLedger(ctx context.Context, tx *sql.Tx, project, runID int64, ledger *q
 			if checks, err = mergeChecks(stored, checks, updates...); err != nil {
 				return err
 			}
-			// A concluded question stays concluded. Only an explicit reopen event
-			// may move it, so a stale snapshot cannot silently undo a conclusion.
+			// Only a newly appended reopen or correction may change a settled
+			// question. Historical events cannot authorize a stale snapshot.
 			if storedState != string(question.Open) && string(q.State) != storedState {
-				if !hasReopenAfter(ledger, q.Key, lastSeq) {
+				if !hasReopenAfter(ledger, q.Key, lastSeq) && !hasCorrectionAfter(ledger, q.Key, lastSeq) {
 					q.State = question.State(storedState)
 					q.Reason = storedReason
 					if frozen, freezeErr := question.DecodeChecks(stored); freezeErr == nil {
@@ -336,6 +336,15 @@ func hasCheckEvent(events []question.Event, check question.Check) bool {
 func hasReopenAfter(ledger *question.Ledger, key string, lastSeq int) bool {
 	for _, event := range ledger.Events() {
 		if event.Seq > lastSeq && event.QuestionKey == key && event.Kind == question.EventReopened {
+			return true
+		}
+	}
+	return false
+}
+
+func hasCorrectionAfter(ledger *question.Ledger, key string, lastSeq int) bool {
+	for _, event := range ledger.Events() {
+		if event.Seq > lastSeq && event.QuestionKey == key && event.Kind == question.EventCorrected {
 			return true
 		}
 	}

@@ -5,13 +5,16 @@ package exportcheck
 import (
 	"context"
 	"database/sql"
+	"errors"
 	"os"
+	"reflect"
 	"strconv"
 	"strings"
 	"testing"
 
 	_ "github.com/lib/pq"
 
+	"github.com/cyy081021/AEGIS/internal/platform"
 	"github.com/cyy081021/AEGIS/internal/question"
 )
 
@@ -275,34 +278,63 @@ func TestQuestionCorrectionSurvivesStorage(t *testing.T) {
 	if _, err := ledger.Close("q-persist", question.Answered, ""); err != nil {
 		t.Fatalf("close: %v", err)
 	}
+	save := func(l *question.Ledger) error {
+		tx, err := db.BeginTx(ctx, nil)
+		if err != nil {
+			return err
+		}
+		defer tx.Rollback()
+		// applyResearchRevision and the run checkpoint save both persist the
+		// ledger in one transaction. The second save must be idempotent.
+		for i := 0; i < 2; i++ {
+			if err := saveLedger(ctx, tx, project, runID, l); err != nil {
+				return err
+			}
+		}
+		return tx.Commit()
+	}
+	load := func() *question.Ledger {
+		t.Helper()
+		tx, err := db.BeginTx(ctx, nil)
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer tx.Rollback()
+		l, err := loadLedger(ctx, tx, project, runID)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return l
+	}
+	// Persist the incorrect conclusion first. Correcting before the first save
+	// never exercises the settled-row update guard that failed in production.
+	if err := save(ledger); err != nil {
+		t.Fatalf("save initial: %v", err)
+	}
+	stale := load()
+	ledger = load()
 	if _, err := ledger.Correct("q-persist", "oren 的响应 145 字节且不含该字段", question.Check{
 		Kind: question.CheckAttribute, Outcome: question.Contradicts, Basis: "跨租户响应不含该字段",
 	}); err != nil {
 		t.Fatalf("correct: %v", err)
 	}
-	tx, err := db.BeginTx(ctx, nil)
-	if err != nil {
-		t.Fatalf("begin: %v", err)
-	}
-	if err := saveLedger(ctx, tx, project, runID, ledger); err != nil {
-		tx.Rollback()
+	if err := save(ledger); err != nil {
 		t.Fatalf("save: %v", err)
 	}
-	if err := tx.Commit(); err != nil {
-		t.Fatalf("commit: %v", err)
-	}
-	readTx, err := db.BeginTx(ctx, nil)
-	if err != nil {
-		t.Fatalf("begin read: %v", err)
-	}
-	defer readTx.Rollback()
-	stored, err := loadLedger(ctx, readTx, project, runID)
-	if err != nil {
-		t.Fatalf("load: %v", err)
-	}
+	stored := load()
 	got, ok := stored.Get("q-persist")
-	if !ok || got.State != question.Refuted {
+	if !ok || got.State != question.Refuted || got.Checks[0].Outcome != question.Contradicts ||
+		got.Checks[0].Basis != "跨租户响应不含该字段" || !reflect.DeepEqual(got.Checks[0].Ref, &ref) {
 		t.Fatalf("stored question %v in state %s, want refuted", ok, got.State)
+	}
+	if err := save(stored); err != nil {
+		t.Fatalf("idempotent correction save: %v", err)
+	}
+	if err := save(stale); !errors.Is(err, platform.ErrConflict) {
+		t.Fatalf("stale conclusion replaced corrected check: %v", err)
+	}
+	if !reflect.DeepEqual(stored.All(), load().All()) || !reflect.DeepEqual(stored.Events(), load().Events()) {
+		t.Fatal("replay or stale save changed the stored correction/history")
 	}
 	notes := correctionNotes(stored)
 	if len(notes) != 1 || !strings.Contains(notes[0], "contradicts") {
@@ -316,5 +348,24 @@ func TestQuestionCorrectionSurvivesStorage(t *testing.T) {
 	}
 	if !strings.Contains(report, "## Corrections") || !strings.Contains(report, "oren 的响应") {
 		t.Fatalf("the report does not carry the correction")
+	}
+	// A correction can also remove the basis for either final direction. Keep
+	// it open, and do not let an older concluded snapshot close it again.
+	stale = load()
+	if _, err := stored.Correct("q-persist", "The same observation is insufficient", question.Check{
+		Kind: question.CheckAttribute, Outcome: question.Inconclusive, Basis: "Identity attribution remains unknown",
+	}); err != nil {
+		t.Fatal(err)
+	}
+	if err := save(stored); err != nil {
+		t.Fatal(err)
+	}
+	if err := save(stale); !errors.Is(err, platform.ErrConflict) {
+		t.Fatalf("historical correction authorized a stale snapshot: %v", err)
+	}
+	open, _ := load().Get("q-persist")
+	if open.State != question.Open || open.Checks[0].Outcome != question.Inconclusive ||
+		!reflect.DeepEqual(open.Checks[0].Ref, &ref) {
+		t.Fatalf("inconclusive correction did not survive storage: %+v", open)
 	}
 }

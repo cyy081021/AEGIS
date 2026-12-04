@@ -194,11 +194,35 @@ func (l *Ledger) Raise(q Question) (Event, error) {
 // Record attaches the result of one declared check. Evidence is mandatory, and a
 // decisive outcome must state the premise it rests on.
 func (l *Ledger) Record(key string, check Check, observed ...EvidenceRef) (Event, error) {
+	return l.record(key, check, false, observed...)
+}
+
+// Supplement records an unfinished declared check after a counterexample has
+// refuted the question. It preserves that conclusion and every completed check;
+// revising an existing check still requires Correct or Reopen.
+func (l *Ledger) Supplement(key string, check Check, observed ...EvidenceRef) (Event, error) {
+	return l.record(key, check, true, observed...)
+}
+
+func (l *Ledger) record(key string, check Check, supplement bool, observed ...EvidenceRef) (Event, error) {
 	q, ok := l.questions[key]
 	if !ok {
 		return Event{}, platform.Reason(platform.ErrConflict, "question_unknown")
 	}
-	if q.State != Open {
+	if supplement {
+		boundCounterexample := false
+		for _, previous := range q.Checks {
+			boundCounterexample = boundCounterexample || (previous.Outcome == Contradicts && previous.done() && previous.Ref != nil)
+		}
+		if q.State != Refuted || !boundCounterexample {
+			return Event{}, platform.Reason(platform.ErrConflict, "question_supplement_requires_refutation")
+		}
+		for _, existing := range q.Checks {
+			if existing.Kind == check.Kind && (existing.Evidence != "" || existing.Ref != nil) {
+				return Event{}, platform.Reason(platform.ErrConflict, "question_supplement_check_completed")
+			}
+		}
+	} else if q.State != Open {
 		return Event{}, platform.Reason(platform.ErrConflict, "question_is_closed")
 	}
 	if !validKind(check.Kind) {

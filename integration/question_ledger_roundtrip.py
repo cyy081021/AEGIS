@@ -31,12 +31,12 @@ class QuestionLedgerRoundTrip(unittest.TestCase):
                     project_id = project.strip("/")
                     result = subprocess.run(
                         ["go", "test", "-tags", "integration", "-count=1",
-                         "-run", "TestQuestion(LedgerRoundTrip|CorrectionSurvivesStorage)", "-v", "./internal/exportcheck"],
+                         "-run", "TestQuestion(LedgerRoundTrip|CorrectionSurvivesStorage|SupplementSurvivesStorage)", "-v", "./internal/exportcheck"],
                         cwd=str(ROOT),
                         env=dict(os.environ, AEGIS_FIXTURE_DSN=dsn, AEGIS_FIXTURE_PROJECT=project_id,
-                                 GOFLAGS="", GOTOOLCHAIN="local", GOPROXY="off"),
+                                 GOFLAGS="-buildvcs=false", GOTOOLCHAIN="local", GOPROXY="off"),
                         capture_output=True, text=True)
-                    keep = ROOT / "work/verify/go-test.log"
+                    keep = Path(os.environ.get("AEGIS_QUESTION_LEDGER_LOG", str(ROOT / "work/verify/go-test.log")))
                     keep.parent.mkdir(parents=True, exist_ok=True)
                     keep.write_text(result.stdout + result.stderr, encoding="utf-8")
                     self.assertEqual(result.returncode, 0,

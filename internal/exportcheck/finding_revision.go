@@ -6,6 +6,7 @@ import (
 	"database/sql"
 	"encoding/json"
 	"io"
+	"reflect"
 	"strings"
 	"unicode/utf8"
 
@@ -72,7 +73,7 @@ func (p Plan) validateResearchRevision() error {
 		return platform.Reason(platform.ErrInvalid, "unsupported_research_revision")
 	}
 	for _, control := range p.controls() {
-		if control.name == ReopenQuestionControl || control.name == ReviseFindingControl {
+		if control.name == ReopenQuestionControl || control.name == ReviseFindingControl || control.name == CorrectCheckControl {
 			return platform.Reason(platform.ErrInvalid, "reserved_revision_control")
 		}
 	}
@@ -148,6 +149,19 @@ func (s *Service) applyResearchRevision(ctx context.Context, r *run, step agentr
 		if !revisionText(args.QuestionKey, 100) || !revisionText(args.Reason, 1200) {
 			return platform.ErrInvalid
 		}
+		q, ok := current.ledger.Get(args.QuestionKey)
+		if !ok {
+			return platform.Reason(platform.ErrInvalid, "question_unknown")
+		}
+		// Correct reinterprets the bound observation; it cannot silently use a
+		// different source or an observation absent from this model delivery.
+		for _, check := range q.Checks {
+			if string(check.Kind) == args.Check && check.Ref != nil {
+				if _, err := matchRevisionEvidence([]FindingEvidence{publicFindingEvidence(*check.Ref)}, sources, step.Citations); err != nil {
+					return err
+				}
+			}
+		}
 		if _, err := current.ledger.Correct(args.QuestionKey, args.Reason, question.Check{
 			Kind: question.CheckKind(args.Check), Outcome: question.Outcome(args.Outcome), Basis: args.Basis,
 		}); err != nil {
@@ -183,9 +197,9 @@ func (s *Service) applyResearchRevision(ctx context.Context, r *run, step agentr
 			// A corrected check stands in for new evidence: the finding was wrong
 			// because the observation was read wrongly, and the correction records
 			// that reading beside the original.
-			newRef, ok = lastCorrectionEvidence(current, q.Key)
+			newRef, ok = lastCorrectionEvidence(current, q.Key, previous.Question)
 		}
-		if !ok {
+		if !ok && !sameEvidenceReassessment(previous, q, args) {
 			return platform.Reason(platform.ErrInvalid, "finding_revision_requires_new_observation")
 		}
 		assessment := previous.Assessment
@@ -208,7 +222,10 @@ func (s *Service) applyResearchRevision(ctx context.Context, r *run, step agentr
 				return err
 			}
 		}
-		required := append(append([]FindingEvidence(nil), previous.Evidence...), publicFindingEvidence(newRef))
+		required := append([]FindingEvidence(nil), previous.Evidence...)
+		if ok {
+			required = append(required, publicFindingEvidence(newRef))
+		}
 		if q.RaisedRef != nil {
 			required = append(required, publicFindingEvidence(*q.RaisedRef))
 		}
@@ -268,13 +285,29 @@ func latestModelFinding(items []ModelFinding, id int64) (ModelFinding, bool) {
 	return ModelFinding{}, false
 }
 
+// An assessment may overstate the scope or impact even when its question and
+// checks are correct. Reassess that interpretation without inventing new
+// evidence or mutating the ledger. The caller still validates the complete
+// assessment, current question direction, citations, grants and revision CAS.
+// This proves provenance, not the truth of the model's revised prose.
+func sameEvidenceReassessment(previous ModelFinding, q question.Question, args reviseFindingArguments) bool {
+	return args.Disposition == "revised" && args.Assessment != nil &&
+		args.Assessment.QuestionOutcome == previous.Assessment.QuestionOutcome &&
+		previous.Question != nil && reflect.DeepEqual(previous.Question, freezeFindingQuestion(q))
+}
+
 func publicFindingEvidence(ref question.EvidenceRef) FindingEvidence {
 	return FindingEvidence{ref.Kind, ref.ID, ref.Version, ref.SHA256, ref.ExcerptSHA256, ref.Offset, ref.Length}
 }
 
-// lastCorrectionEvidence returns the evidence behind the most recent correction
-// of this question, which is the observation that was read wrongly.
-func lastCorrectionEvidence(r run, key string) (question.EvidenceRef, bool) {
+// A correction must change the question/check basis frozen in this assessment.
+// A Finding created after a correction cannot reuse that historical correction
+// as authority to withdraw itself without a further change of judgment.
+func lastCorrectionEvidence(r run, key string, previous *FindingQuestionBasis) (question.EvidenceRef, bool) {
+	q, ok := r.ledger.Get(key)
+	if !ok || previous == nil || reflect.DeepEqual(previous, freezeFindingQuestion(q)) {
+		return question.EvidenceRef{}, false
+	}
 	events := r.ledger.Events()
 	for i := len(events) - 1; i >= 0; i-- {
 		e := events[i]
@@ -433,5 +466,5 @@ func researchRevisionGuidance(r run) string {
 	if r.plan.RevisionContract != ResearchRevisionContract || r.activeDelegation() != nil {
 		return ""
 	}
-	return "research-revision@1: If a genuinely new delivered observation calls a settled question into doubt, use act tool reopen_question with arguments {question_key, evidence: current observation ID or quoted citation index, reason}. Cite that new observation; changing the invocation or renaming an old observation is not new evidence. Reopening preserves the proposition and old events, and resets its current checks. After examining the new evidence, use revise_finding for an existing recorded finding with arguments {question_key, finding_id, expected_revision: finding_revision, expected_conclusion_version: conclusion_version, disposition: withdrawn or revised, reason}. Cite the old assessment's evidence and the new observation. For withdrawn, omit assessment: this withdraws your previous assessment without claiming a new proven issue. For revised, include a complete record_finding assessment using the same question_key and the newly settled question's direction. Explain the narrower or corrected conditions and impact. Old assessments stay historical; this never performs independent Review or Acceptance. Do not create a duplicate Finding to hide a revision. "
+	return "research-revision@1: New evidence: use reopen_question {question_key,evidence,reason}, cite the new delivered observation, then check it. Renaming old evidence is not new evidence. Misread existing evidence: use correct_question_check {question_key,check,outcome,basis,reason} on a closed question and cite that check's delivered observation; this keeps its evidence and recomputes the question state. To change a saved Finding, use revise_finding {question_key,finding_id,expected_revision:finding_revision,expected_conclusion_version:conclusion_version,disposition:withdrawn|revised,reason}. Cite all previous and current check evidence. withdrawn needs a reopen or correction basis; omit assessment. revised needs a complete record_finding assessment consistent with the current question. If only the assessment overstated scope or impact, revise it on the same evidence and unchanged question/checks/outcome; do not fabricate a new observation or correction. Explain conditions, impact and remaining uncertainty. All old assessments/events remain historical; no independent Review or Acceptance is created. Do not duplicate a Finding to hide a revision. "
 }

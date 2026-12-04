@@ -22,7 +22,7 @@ def setup(tmp, dsn):
     binary, env, tokens = environment(tmp, dsn)
     helper = tmp / "aegis-checksum"
     run(["go", "build", "-o", helper, "./cmd/aegis-checksum"], cwd=ROOT,
-        env=dict(os.environ, CGO_ENABLED="0", GOFLAGS=""))
+        env=dict(os.environ, CGO_ENABLED="0", GOFLAGS="-buildvcs=false"))
     stage = tmp / "stage"
     stage.mkdir(mode=0o700)
     blobs = tmp / "blobs"
