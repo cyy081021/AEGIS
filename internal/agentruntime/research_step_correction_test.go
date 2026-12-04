@@ -12,8 +12,8 @@ func TestCorrectionDiagnosisRequiresOnlyWhitelistedShapeErrors(t *testing.T) {
 		step ResearchStepValue
 		want bool
 	}{
-		{"summary", ResearchStepValue{SchemaVersion: 1, Kind: StepFinish, Thought: "inspect", Summary: strings.Repeat("界", 829)}, true},
-		{"summary and bad citation", ResearchStepValue{SchemaVersion: 1, Kind: StepFinish, Thought: "inspect", Summary: strings.Repeat("x", 829), Citations: []int{2}}, false},
+		{"summary", ResearchStepValue{SchemaVersion: 1, Kind: StepFinish, Thought: "inspect", Summary: strings.Repeat("界", stepSummaryLimit+29)}, true},
+		{"summary and bad citation", ResearchStepValue{SchemaVersion: 1, Kind: StepFinish, Thought: "inspect", Summary: strings.Repeat("x", stepSummaryLimit+29), Citations: []int{2}}, false},
 		{"outcome", ResearchStepValue{SchemaVersion: 1, Kind: StepCheck, Thought: "inspect",
 			Check: &ResearchCheckBlock{QuestionKey: "q-1", Check: "reproduce", Evidence: "obs:1", Outcome: "refutes", Basis: "observed"}}, true},
 		{"outcome and overlong basis", ResearchStepValue{SchemaVersion: 1, Kind: StepCheck, Thought: "inspect",

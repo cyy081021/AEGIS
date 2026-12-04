@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 )
 
@@ -48,8 +49,6 @@ func TestFrozenDraftsClassifyAsExpected(t *testing.T) {
 	}{
 		// A real reply that wrote outcome=refutes; the accepted enum is narrower.
 		"illegal outcome": {file: "deepseek-material-001/rounds/round-04.json", code: "enum_invalid", field: "check.outcome"},
-		// A real worker reply whose summary ran past the 800 code point limit.
-		"overlong summary": {file: "deepseek-contract-repair-001/rounds/round-05.json", code: "summary_too_long", field: "summary"},
 	}
 	for name, tc := range cases {
 		t.Run(name, func(t *testing.T) {
@@ -66,6 +65,23 @@ func TestFrozenDraftsClassifyAsExpected(t *testing.T) {
 				t.Fatalf("got %s in %s, want %s in %s", issue.Code, issue.Field, tc.code, tc.field)
 			}
 		})
+	}
+}
+
+// The closing-statement limit rose from 800 to 1200 code points after two runs
+// stopped at 828 and 816. The real reply that used to overrun it now validates,
+// and the typed diagnosis must still fire above the new limit.
+func TestSummaryOverrunFollowsTheRaisedLimit(t *testing.T) {
+	historical := frozenDraft(t, "deepseek-contract-repair-001/rounds/round-05.json")
+	if _, err := ValidateResearchStepRaw(historical); err != nil {
+		t.Fatalf("the historical reply should now be within the limit: %v", err)
+	}
+	over := []byte(`{"schema_version":1,"kind":"finish","thought":"inspect","summary":"` +
+		strings.Repeat("x", stepSummaryLimit+1) + `"}`)
+	_, err := ValidateResearchStepRaw(over)
+	issue, ok := OutputIssueOf(err)
+	if !ok || issue.Code != "summary_too_long" || issue.Limit != stepSummaryLimit {
+		t.Fatalf("above the limit the diagnosis must still be typed: %v", err)
 	}
 }
 
