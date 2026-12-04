@@ -2,6 +2,7 @@ package exportcheck
 
 import (
 	"fmt"
+	"sort"
 	"strconv"
 	"strings"
 
@@ -50,5 +51,39 @@ func questionCitationGuidance(r run, selected []contextmanager.ResearchCitation)
 	if len(entries) == 0 {
 		return "No current source can raise a question.", nil
 	}
-	return "For propose.raised_by, use this turn's mapping: " + strings.Join(entries, "; ") + ". Earlier citation numbers do not carry over.", nil
+	guidance := "For propose.raised_by, use this turn's mapping: " + strings.Join(entries, "; ") + ". Earlier citation numbers do not carry over."
+	if mapping := observationCitationMap(usable); mapping != "" {
+		// An action that derives its request from an observation has to name that
+		// observation and cite its source. The state lists observations by label
+		// only, so without this line the number has to be guessed: a run that
+		// guessed obs:2 -> citation 2 while the source sat at 8 was refused and
+		// lost everything it had already observed.
+		guidance += " Observation labels and their citation this turn: " + mapping + "."
+	}
+	return guidance, nil
+}
+
+// observationCitationMap names every observation this turn offers and the
+// citation number its source carries now. Labels are stable; numbers are not.
+func observationCitationMap(usable []questionCitation) string {
+	type pair struct {
+		id    int64
+		index int
+	}
+	var pairs []pair
+	for _, item := range usable {
+		if item.ref.Kind != "observation" {
+			continue
+		}
+		pairs = append(pairs, pair{id: item.ref.ID, index: item.index})
+	}
+	if len(pairs) == 0 {
+		return ""
+	}
+	sort.Slice(pairs, func(i, j int) bool { return pairs[i].id < pairs[j].id })
+	parts := make([]string, 0, len(pairs))
+	for _, item := range pairs {
+		parts = append(parts, fmt.Sprintf("%s=citation %d", observationLabel(item.id), item.index))
+	}
+	return strings.Join(parts, ", ")
 }
