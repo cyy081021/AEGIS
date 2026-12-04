@@ -130,6 +130,17 @@ func (s Store) invoke(ctx context.Context, p pending) {
 		}
 		return
 	}
+	// Resume uses this path too: an expired admission must not gain a fresh
+	// dispatch window merely because the process restarted.
+	if expired, expiryErr := settleAcceptedTimeout(ctx, tx, p.project, p.invocation); expiryErr != nil {
+		log.Printf("coreb invocation %d: accepted expiry failed: %v", p.invocation, expiryErr)
+		return
+	} else if expired {
+		if err = tx.Commit(); err != nil {
+			log.Printf("coreb invocation %d: accepted expiry commit failed: %v", p.invocation, err)
+		}
+		return
+	}
 	if err = tx.QueryRowContext(ctx, `SELECT m.snapshot->'config'->>'capability',coalesce(m.snapshot->'assembly','null'::jsonb)
 		FROM coreb_manifests m JOIN coreb_conversations c ON(c.project_id,c.manifest_id)=(m.project_id,m.id) WHERE c.project_id=$1 AND c.id=$2`, p.project, p.conversation).Scan(&capability, &rawAssembly); err != nil {
 		return

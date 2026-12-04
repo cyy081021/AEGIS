@@ -1,0 +1,17 @@
+{
+  "base_head": "24b4d198f6da3d071322d7c76f09874e5b5be850",
+  "real_model_calls": 0,
+  "go_vet": "PASS",
+  "go_race_tested_packages": 19,
+  "postgres_tests": "PASS (4)",
+  "source_sha256": {
+    "internal/coreb/accepted_expiry.go": "80d492f7e665c90477cc5881a2bff94ba2bafa7349458c7a982005d38e8c21de",
+    "internal/coreb/invoke.go": "d029e503d1dcf394b6b3f06ab6a6f0e62a2058d2977ed8412155bd38121907de",
+    "internal/exportcheck/accepted_expiry_integration_test.go": "46d0f20daf72b641fcaf009df0cee91a30c647e7acc1988df7086752ad81b02f",
+    "integration/question_ledger_roundtrip.py": "789873f1ec8d6e385c4bb7b194bd86bc022872800029c57659ba52035565014a",
+    "docs/development/STALLED-INVOCATION-REPAIR-2026-12-04.md": "a1dc14e380360fae7fdf5369530cbda06c9d88350d7576ae1a411727498bef93",
+    "internal/exportcheck/advance.go": "402d9d54e390269f1c1e90231737a73ad8ea90cc346f1b4255ec1c4e626bd7b9"
+  },
+  "limitation": "Historical narrow-020 checkpoint does not prove underlying accepted state; original run not replayed.",
+  "source_hash_scope": "Tested working tree; pre-existing citation prose and equivalent string concatenation remain unstaged."
+}

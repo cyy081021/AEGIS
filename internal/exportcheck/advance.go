@@ -426,6 +426,9 @@ func (s *Service) admissionError(ctx context.Context, r *run, err error, boundar
 
 func (s *Service) readDecision(ctx context.Context, r *run) error {
 	proposal := &r.Invocations[len(r.Invocations)-1]
+	if _, err := s.Conversation.ExpireAccepted(ctx, r.project, proposal.conversation(r.ConversationID), proposal.ID); err != nil {
+		return err
+	}
 	var state string
 	var raw []byte
 	var count int

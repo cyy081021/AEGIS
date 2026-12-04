@@ -31,7 +31,7 @@ class QuestionLedgerRoundTrip(unittest.TestCase):
                     project_id = project.strip("/")
                     result = subprocess.run(
                         ["go", "test", "-tags", "integration", "-count=1",
-                         "-run", "TestQuestion(LedgerRoundTrip|CorrectionSurvivesStorage|SupplementSurvivesStorage)", "-v", "./internal/exportcheck"],
+                         "-run", "TestQuestion(LedgerRoundTrip|CorrectionSurvivesStorage|SupplementSurvivesStorage)|TestExpireAcceptedIntegration", "-v", "./internal/exportcheck"],
                         cwd=str(ROOT),
                         env=dict(os.environ, AEGIS_FIXTURE_DSN=dsn, AEGIS_FIXTURE_PROJECT=project_id,
                                  GOFLAGS="-buildvcs=false", GOTOOLCHAIN="local", GOPROXY="off"),
