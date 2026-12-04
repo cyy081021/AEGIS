@@ -465,7 +465,11 @@ func (s *Service) applyResearchStep(ctx context.Context, r *run, proposal *Round
 		}
 	}
 	if len(r.Invocations) >= r.plan.MaxCalls {
-		return s.transition(ctx, r, "finished", "question_budget_reached")
+		// The run stopped because the call allowance ran out, not because the model
+		// chose to stop: there is no finish turn and therefore no coverage
+		// statement. Recording it as finished would let a truncated run be counted
+		// as a completed one.
+		return s.transition(ctx, r, "budget_exhausted", "question_budget_reached")
 	}
 	// The round that just ended left the run in awaiting_model. Sending the next
 	// round requires the state a dispatch is defined for, and the projection
