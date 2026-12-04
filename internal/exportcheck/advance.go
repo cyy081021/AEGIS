@@ -267,7 +267,15 @@ func roundMessage(r run) (string, error) {
 				// same conversation. Repeat changed state, not the entire examples.
 				findingReminder := ""
 				if r.plan.findingsEnabled() && r.activeDelegation() == nil {
-					findingReminder = "Save supported security findings with record_finding before finish. "
+					// An empty recorded_findings is omitted from the wire, so the
+					// absence has to be said out loud: a run that settles a question
+					// as answered can still have no finding, and a summary claiming
+					// one that was never recorded breaks the report.
+					if len(r.ModelFindings) == 0 {
+						findingReminder = "No finding is recorded yet; an answered question is not a recorded finding, so use record_finding if the evidence supports a security issue. "
+					} else {
+						findingReminder = "Save supported security findings with record_finding before finish. "
+					}
 				}
 				if delegationState == "active" {
 					findingReminder += "A delegation is active: the specialist controls are closed, and asking again is refused and ends the run. "
