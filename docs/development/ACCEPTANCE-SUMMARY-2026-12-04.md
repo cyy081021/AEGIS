@@ -45,6 +45,12 @@ HEAD          5a21652  Require a verdict for every listed document and get four 
 说明此前“只读 1–3 份”是**使命边界**问题，不是能力问题；使命只要求“说明未覆盖”时，
 模型会把未覆盖当成合法收尾。详见 [DOCS-COVER-001.md](DOCS-COVER-001.md)。
 
+**但要记下反例（`docs-rules-001`）**：在同一使命上再加“逐条手册声明都要核对”，
+覆盖反而掉到 **1/4**——它把调用花在“一个问题 × 四项检查”上，没留给再读文档。
+三次实验同额度对照：原版 1–3/4、cover **4/4**、rules 1/4。
+结论：调用预算按“问题数 × 检查数”线性消耗，覆盖对使命措辞敏感，
+不是“要求越多越好”。详见 [DOCS-RULES-001.md](DOCS-RULES-001.md)。
+
 ### 3.2 判断准确性 —— 部分通过
 
 - 方向正确：`docs-live-008` 的 Finding 依据 `execution-03-stdout.txt` 可逐字节复核
@@ -156,6 +162,8 @@ cover-001  finished 12/5  4/4 文档 1 Finding（要求逐份结论后全覆盖�
    样本量不足以判定稳定。
 5. **身份归属错误**：见 3.2。含此错误的成果为 `docs-live-003`、`docs-live-008`；
    `docs-live-007` 与 `shared-reports-live-022` 没有该错误。
+   **另有一处类别错误（`docs-rules-001`）**：它把“性质成立、没有缺陷”登记成
+   ［informational］成果，会虚高成果计数，与“零 Finding 是诚实结果”的口径冲突。
 6. **报告一致性的反例已修复并复测通过**：021 声称成果在册而账本为空；`d5815b4` 后
    022 的提醒与登记一致；`a6ba9dd` 又补上“尚不可记”一态，`docs-live-010` 逐轮验证通过。
 7. **引用映射缺失已修**：`8d2462d` 打印 `obs:N=citation K`，`docs-archive-002` 复测未再发生 mismatch。
