@@ -163,6 +163,17 @@ func roundMessage(r run) (string, error) {
 		}
 	}
 	callsRemaining, executionsRemaining := r.remainingRoundBudget()
+	// A delegation that is already running hides the specialist controls, but the
+	// control name stays in the plan the first turn delivered. Asking again is
+	// refused as delegation_not_available and ends the run, so the state has to
+	// say the control is closed rather than let the absence imply it is free.
+	delegationState := ""
+	if r.plan.DelegationContract != "" {
+		delegationState = "available"
+		if (&r).activeDelegation() != nil {
+			delegationState = "active"
+		}
+	}
 	controls := r.visibleControls()
 	if r.plan.ControlInputsContract != "" && r.ConversationID != 0 {
 		// These exact immutable input identities were delivered in this
@@ -192,12 +203,14 @@ func roundMessage(r run) (string, error) {
 		Specialists         []SpecialistPlan       `json:"available_specialists,omitempty"`
 		Assignment          *DelegationBrief       `json:"assignment,omitempty"`
 		Delegations         []DelegationBrief      `json:"delegations,omitempty"`
+		DelegationState     string                 `json:"delegation_state,omitempty"`
 		Findings            []findingBrief         `json:"recorded_findings,omitempty"`
 	}{
 		r.GoalLabel, r.plan.GoalVersion, r.revision, r.plan.Tool, r.plan.Program.SHA256,
 		complete, callsRemaining, executionsRemaining, r.Skill,
 		r.plan.resultProfile(), r.plan.QuestionSourcesContract, r.plan.ControlInputsContract, r.plan.ResearchStateVersion, controls, observationRefs(r), questionBriefsAtVersion(r.ledger, r.plan.ResearchStateVersion),
 		r.visibleSpecialists(), r.assignmentBrief(), r.completedDelegationBriefs(),
+		delegationState,
 		r.findingBriefs(),
 	})
 	if err != nil {
@@ -243,6 +256,10 @@ func roundMessage(r run) (string, error) {
 			}
 		}
 		delegationGuidance := findingGuidance(r) + researchRevisionGuidance(r) + controlInputsGuidance(r) + questionStateGuidance(r) + responseInputGuidance(r)
+		delegationDoor := ""
+		if r.plan.DelegationContract == SpecialistDelegationContract {
+			delegationDoor = "Check delegation_state before naming a specialist: while it is active the specialist controls are closed, and asking again is refused as delegation_not_available and ends the run. "
+		}
 		if r.plan.DelegationContract == SpecialistDelegationContract {
 			delegationGuidance += "A specialist may be sent for two different reasons, and neither is required: to settle an open question, with arguments {question_key: the open key}; or, before any question exists, to understand the object and its boundaries, with arguments {explore: one short paragraph naming what to find out and what to bring back}. Choose whichever this task needs. When an open question needs another specialty, choose act with tool delegate_<specialist name> and arguments {question_key: the open key}. Select by the declared specialty. An assignment uses a separate pinned Agent conversation. If assignment is present, work on that question using only available_controls, then finish with your evidence-backed result and citations. A delegation attempted while an assignment is active is refused, and the refusal ends the run, so do not delegate from an assignment. Delegation summaries are attributed interpretations; examine the underlying observations before deciding. "
 			if r.ConversationID != 0 {
@@ -251,6 +268,9 @@ func roundMessage(r run) (string, error) {
 				findingReminder := ""
 				if r.plan.findingsEnabled() && r.activeDelegation() == nil {
 					findingReminder = "Save supported security findings with record_finding before finish. "
+				}
+				if delegationState == "active" {
+					findingReminder += "A delegation is active: the specialist controls are closed, and asking again is refused and ends the run. "
 				}
 				return findingReminder + "Continue research-step@1, one payload, current citations. Use the pinned specialist catalog and available_controls; a worker finishes by returning its evidence. Fixed instructions remain in this conversation. State and constraints: " + string(data), nil
 			}
@@ -268,6 +288,7 @@ func roundMessage(r run) (string, error) {
 			"If you skip an object because you expect it to behave like one you did check, say whether that expectation was tested or is an assumption. " +
 			"Objects in the same listing can still differ, so an untested similarity is a known unknown rather than a result. " +
 			"Reading material is an ordinary control: the corpus authorises it, you decide which to read. " +
+			delegationDoor +
 			repeatGuide + "An execution receipt is not a property judgment. " +
 			"An observation and the stdout it came from are two different sources with two different indexes. " +
 			"Cite the observation's index — the one printed next to its obs:<id> in the state — never the stdout's index, even though both appear in the list. " +
