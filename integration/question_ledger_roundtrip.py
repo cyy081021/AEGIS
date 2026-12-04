@@ -44,7 +44,7 @@ class QuestionLedgerRoundTrip(unittest.TestCase):
                     self.assertIn("PASS", result.stdout)
                     diagnostics = subprocess.run(
                         ["go", "test", "-tags", "integration", "-count=1",
-                         "-run", "TestDispatch(ErrorClass|TraceRedacts|DiagnosticsIntegration)", "-v", "./internal/coreb"],
+                         "-run", "TestDispatch(ErrorClass|TraceRedacts|DiagnosticsIntegration)|TestProviderLedgerWireCapacityIntegration", "-v", "./internal/coreb"],
                         cwd=str(ROOT),
                         env=dict(os.environ, AEGIS_FIXTURE_DSN=dsn, AEGIS_FIXTURE_PROJECT=project_id,
                                  GOFLAGS="-buildvcs=false", GOTOOLCHAIN="local", GOPROXY="off"),

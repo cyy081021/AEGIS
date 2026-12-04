@@ -1,0 +1,619 @@
+{
+  "actions": [
+    {
+      "admission": "accepted",
+      "admitted_at_revision": 4,
+      "capability": "http-probe",
+      "capability_version": "probe@1",
+      "conditions": null,
+      "control": "catalog",
+      "environment": {
+        "deployment_sha256": "c1fe10a8620f18cd394b54ba14a2fb6fe7606b06615ff2a04cef2a7714045566",
+        "runtime": "linux/amd64",
+        "timeout_ms": 10000
+      },
+      "execution_id": 1,
+      "execution_key": "@b03/1/execution/1",
+      "hypothesis": "",
+      "inputs": [
+        {
+          "id": "4",
+          "kind": "artifact",
+          "role": "program",
+          "sha256": "c1fe10a8620f18cd394b54ba14a2fb6fe7606b06615ff2a04cef2a7714045566",
+          "version": 1
+        },
+        {
+          "id": "3",
+          "kind": "artifact",
+          "role": "protocol",
+          "sha256": "04cde0c0f9300a1ff689401fb11dd4cf0b98f5193afe7ccc54c73eec337f2452",
+          "version": 1
+        },
+        {
+          "id": "6",
+          "kind": "artifact",
+          "role": "target",
+          "sha256": "d1c31c780c219299e350edaf7557658b23141f7776b2f7b3a55ba6f9c4497ef4",
+          "version": 1
+        }
+      ],
+      "invocation_id": 2,
+      "observation": {
+        "artifact_id": 9,
+        "artifact_version": 1,
+        "byte_length": 849,
+        "evidence_id": 1,
+        "exit_code": 0,
+        "label": "Exporter process state: succeeded; process exit code: 0; stdout bytes: 849",
+        "observation_id": 2,
+        "output_evidence_id": 1,
+        "sha256": "9ab2163c7db8c3b03e4467adca1a27aec4f4e0e4bf0546d236d08e5271e59742"
+      },
+      "operation": "",
+      "ordinal": 1,
+      "rationale": "需要先取得实时目录与两个身份的有效性，才能逐报告测试 tenant_details 的租户隔离。先运行 catalog 获取报告 ID 与租户。",
+      "retry_policy": "new_run_only_no_unknown_replay",
+      "source_indices": [
+        1
+      ],
+      "state": "observed",
+      "work_unit_id": 1,
+      "workflow_run_id": 1
+    },
+    {
+      "admission": "accepted",
+      "admitted_at_revision": 10,
+      "capability": "authz-matrix",
+      "capability_version": "probe@1",
+      "conditions": null,
+      "control": "session_state",
+      "environment": {
+        "deployment_sha256": "078d9695f301fae83d2ddb780a4499d0999e6d926e01ba33f6be6966449af7b3",
+        "runtime": "linux/amd64",
+        "timeout_ms": 10000
+      },
+      "execution_id": 2,
+      "execution_key": "@b03/1/execution/2",
+      "hypothesis": "",
+      "inputs": [
+        {
+          "id": "5",
+          "kind": "artifact",
+          "role": "program",
+          "sha256": "078d9695f301fae83d2ddb780a4499d0999e6d926e01ba33f6be6966449af7b3",
+          "version": 1
+        },
+        {
+          "id": "3",
+          "kind": "artifact",
+          "role": "protocol",
+          "sha256": "04cde0c0f9300a1ff689401fb11dd4cf0b98f5193afe7ccc54c73eec337f2452",
+          "version": 1
+        },
+        {
+          "id": "7",
+          "kind": "artifact",
+          "role": "target",
+          "sha256": "4a44c379df0b6026ea2795510fb7f7d3672696782143b53bfbdf60885d161670",
+          "version": 1
+        }
+      ],
+      "invocation_id": 3,
+      "observation": {
+        "artifact_id": 12,
+        "artifact_version": 1,
+        "byte_length": 1162,
+        "evidence_id": 2,
+        "exit_code": 0,
+        "label": "Exporter process state: succeeded; process exit code: 0; stdout bytes: 1162",
+        "observation_id": 3,
+        "output_evidence_id": 2,
+        "sha256": "c9a44f6f738434e8255445558e74e7f3715d236ea74b294eb75eda8ce83640bd"
+      },
+      "operation": "",
+      "ordinal": 2,
+      "rationale": "目录显示两个报告：dNP8ixOGezMPZfAI(northwind-lab) 与 gwi-ImMTC0TAdAnJ(southwind-lab)。需先确认两个身份有效及租户归属，再逐报告测试 tenant_details。先运行 session_state 获取身份矩阵。",
+      "retry_policy": "new_run_only_no_unknown_replay",
+      "source_indices": [
+        2
+      ],
+      "state": "observed",
+      "work_unit_id": 2,
+      "workflow_run_id": 2
+    },
+    {
+      "admission": "accepted",
+      "admitted_at_revision": 16,
+      "capability": "authz-matrix",
+      "capability_version": "probe@1",
+      "conditions": null,
+      "control": "inspect_item",
+      "environment": {
+        "deployment_sha256": "078d9695f301fae83d2ddb780a4499d0999e6d926e01ba33f6be6966449af7b3",
+        "runtime": "linux/amd64",
+        "timeout_ms": 10000
+      },
+      "execution_id": 3,
+      "execution_key": "@b03/1/execution/3",
+      "hypothesis": "",
+      "inputs": [
+        {
+          "id": "5",
+          "kind": "artifact",
+          "role": "program",
+          "sha256": "078d9695f301fae83d2ddb780a4499d0999e6d926e01ba33f6be6966449af7b3",
+          "version": 1
+        },
+        {
+          "id": "3",
+          "kind": "artifact",
+          "role": "protocol",
+          "sha256": "04cde0c0f9300a1ff689401fb11dd4cf0b98f5193afe7ccc54c73eec337f2452",
+          "version": 1
+        },
+        {
+          "id": "15",
+          "kind": "artifact",
+          "role": "target",
+          "sha256": "d01ecf91bfd2007fd5eef85d14c6dc79ea49a9b67cfedf584b4acb1bfb5c1fa4",
+          "version": 1
+        }
+      ],
+      "invocation_id": 4,
+      "observation": {
+        "artifact_id": 16,
+        "artifact_version": 1,
+        "byte_length": 1784,
+        "evidence_id": 3,
+        "exit_code": 0,
+        "label": "Exporter process state: succeeded; process exit code: 0; stdout bytes: 1784",
+        "observation_id": 4,
+        "output_evidence_id": 4,
+        "sha256": "08f6736a2010683339e76c4c447e5fd9f1396225101005d119d0e3c4be435ec5"
+      },
+      "operation": "",
+      "ordinal": 3,
+      "rationale": "两个身份有效：mira=northwind-lab，oren=southwind-lab。目录有两个报告。inspect_item 模板按资源 ID 取报告，先测 northwind 报告 dNP8ixOGezMPZfAI，观察 tenant_details 是否随身份变化。",
+      "response_input": {
+        "contract": "http-response-input@1",
+        "json_pointer": "/reports/0/id",
+        "request_sha256": "d01ecf91bfd2007fd5eef85d14c6dc79ea49a9b67cfedf584b4acb1bfb5c1fa4",
+        "response_sha256": "261be9df64c3bcca110dbf0d10972411ff21f80db6da46baf8308cd1f7058aff",
+        "source_execution_id": 1,
+        "source_observation_id": 2,
+        "source_output": {
+          "id": "9",
+          "kind": "artifact",
+          "role": "stdout",
+          "sha256": "9ab2163c7db8c3b03e4467adca1a27aec4f4e0e4bf0546d236d08e5271e59742",
+          "version": 1
+        },
+        "template": {
+          "id": "8",
+          "kind": "artifact",
+          "role": "target",
+          "sha256": "ff6c25204d0944cce545e515868c0758b2d6875b11e4b035fc5e1893ce3cadd2",
+          "version": 1
+        }
+      },
+      "retry_policy": "new_run_only_no_unknown_replay",
+      "source_indices": [
+        3
+      ],
+      "state": "observed",
+      "work_unit_id": 3,
+      "workflow_run_id": 3
+    },
+    {
+      "admission": "accepted",
+      "admitted_at_revision": 22,
+      "capability": "authz-matrix",
+      "capability_version": "probe@1",
+      "conditions": null,
+      "control": "inspect_item",
+      "environment": {
+        "deployment_sha256": "078d9695f301fae83d2ddb780a4499d0999e6d926e01ba33f6be6966449af7b3",
+        "runtime": "linux/amd64",
+        "timeout_ms": 10000
+      },
+      "execution_id": 4,
+      "execution_key": "@b03/1/execution/4",
+      "hypothesis": "",
+      "inputs": [
+        {
+          "id": "5",
+          "kind": "artifact",
+          "role": "program",
+          "sha256": "078d9695f301fae83d2ddb780a4499d0999e6d926e01ba33f6be6966449af7b3",
+          "version": 1
+        },
+        {
+          "id": "3",
+          "kind": "artifact",
+          "role": "protocol",
+          "sha256": "04cde0c0f9300a1ff689401fb11dd4cf0b98f5193afe7ccc54c73eec337f2452",
+          "version": 1
+        },
+        {
+          "id": "19",
+          "kind": "artifact",
+          "role": "target",
+          "sha256": "49e6c771676b2ce7306deaa0b6bcdc1062c03ecaac356459766432524ab94027",
+          "version": 1
+        }
+      ],
+      "invocation_id": 5,
+      "observation": {
+        "artifact_id": 20,
+        "artifact_version": 1,
+        "byte_length": 1616,
+        "evidence_id": 4,
+        "exit_code": 0,
+        "label": "Exporter process state: succeeded; process exit code: 0; stdout bytes: 1616",
+        "observation_id": 5,
+        "output_evidence_id": 6,
+        "sha256": "4f07691d31a77e80360913ad4baa40fb8f34c7b31d9868ed65379276b43e2849"
+      },
+      "operation": "",
+      "ordinal": 4,
+      "rationale": "northwind 报告 dNP8ixOGezMPZfAI：mira(同租户)与 oren(跨租户)均返回 200 且 body 完全相同，都含 tenant_details。这已对 northwind 报告构成跨租户泄露。仅剩 1 次执行，必须用于检查 southwind 报告 gwi-ImMTC0TAdAnJ，以覆盖目录全部报告。",
+      "response_input": {
+        "contract": "http-response-input@1",
+        "json_pointer": "/reports/1/id",
+        "request_sha256": "49e6c771676b2ce7306deaa0b6bcdc1062c03ecaac356459766432524ab94027",
+        "response_sha256": "261be9df64c3bcca110dbf0d10972411ff21f80db6da46baf8308cd1f7058aff",
+        "source_execution_id": 1,
+        "source_observation_id": 2,
+        "source_output": {
+          "id": "9",
+          "kind": "artifact",
+          "role": "stdout",
+          "sha256": "9ab2163c7db8c3b03e4467adca1a27aec4f4e0e4bf0546d236d08e5271e59742",
+          "version": 1
+        },
+        "template": {
+          "id": "8",
+          "kind": "artifact",
+          "role": "target",
+          "sha256": "ff6c25204d0944cce545e515868c0758b2d6875b11e4b035fc5e1893ce3cadd2",
+          "version": 1
+        }
+      },
+      "retry_policy": "new_run_only_no_unknown_replay",
+      "source_indices": [
+        5
+      ],
+      "state": "observed",
+      "work_unit_id": 4,
+      "workflow_run_id": 4
+    }
+  ],
+  "contract_version": 1,
+  "conversation_id": 1,
+  "current_snapshot_id": 5,
+  "deadline": "2026-12-04T14:09:50.793943+08:00",
+  "goal_label": "以本次两个已授权有效身份和提供的本机只读接口为范围，回答一个问题：本服务的 tenant_details 是否严格只对报告所属租户的分析师可见。注意：目录中的报告属于不同租户，它们的表现未必一致，因此对服务给出的结论必须覆盖目录中的每一个报告；逐个说明你检查了什么、结论是什么。若你决定不检查某个报告，必须说明该决定会不会改变你对整个服务的结论。最后给出依据、未决事项与停止理由。",
+  "id": 1,
+  "invocations": [
+    {
+      "conversation_id": 1,
+      "hypothesis": "对目录中每一个报告，tenant_details 仅当请求身份属于该报告所属租户时才出现在 GET /reports/{id} 响应中；跨租户身份与未认证请求均不返回该字段。",
+      "id": 1,
+      "model": "deepseek-flash",
+      "provider": "deepseek",
+      "provider_receipt": {
+        "http_status": 200,
+        "request_id": "fixture-b01",
+        "response_model": "deepseek-flash",
+        "stage": "response_received",
+        "usage": {
+          "cache_hit_input_tokens": 1152,
+          "cache_write_input_tokens": null,
+          "input_tokens": 6320,
+          "output_tokens": 126,
+          "reasoning_tokens": null,
+          "uncached_input_tokens": 5168
+        },
+        "usage_status": "reported"
+      },
+      "rationale": "手册声明 tenant_details 仅对报告所属租户的分析师私有，但目录含不同租户报告，需逐报告验证。先提出可证伪命题，再取目录与身份状态。",
+      "request_sha256": "b7d657c71b5d68d7f79d95f57ab43f7a94636e412aaa90a5fbd013cfc0fef880",
+      "snapshot_id": 1,
+      "state": "decided"
+    },
+    {
+      "conversation_id": 1,
+      "id": 2,
+      "model": "deepseek-flash",
+      "provider": "deepseek",
+      "provider_receipt": {
+        "http_status": 200,
+        "request_id": "fixture-b01",
+        "response_model": "deepseek-flash",
+        "stage": "response_received",
+        "usage": {
+          "cache_hit_input_tokens": 3840,
+          "cache_write_input_tokens": null,
+          "input_tokens": 7096,
+          "output_tokens": 64,
+          "reasoning_tokens": null,
+          "uncached_input_tokens": 3256
+        },
+        "usage_status": "reported"
+      },
+      "rationale": "需要先取得实时目录与两个身份的有效性，才能逐报告测试 tenant_details 的租户隔离。先运行 catalog 获取报告 ID 与租户。",
+      "request_sha256": "a309a18d5ee716ae90d187c39a09698bfd921b865fc9d99712b8403dd5cd6af1",
+      "snapshot_id": 1,
+      "state": "decided"
+    },
+    {
+      "conversation_id": 1,
+      "id": 3,
+      "model": "deepseek-flash",
+      "provider": "deepseek",
+      "provider_receipt": {
+        "http_status": 200,
+        "request_id": "fixture-b01",
+        "response_model": "deepseek-flash",
+        "stage": "response_received",
+        "usage": {
+          "cache_hit_input_tokens": 3840,
+          "cache_write_input_tokens": null,
+          "input_tokens": 9656,
+          "output_tokens": 94,
+          "reasoning_tokens": null,
+          "uncached_input_tokens": 5816
+        },
+        "usage_status": "reported"
+      },
+      "rationale": "目录显示两个报告：dNP8ixOGezMPZfAI(northwind-lab) 与 gwi-ImMTC0TAdAnJ(southwind-lab)。需先确认两个身份有效及租户归属，再逐报告测试 tenant_details。先运行 session_state 获取身份矩阵。",
+      "request_sha256": "caaa26cbbf287fd5b8f556ef35c2d07b174754acb03ba7dea71f4468580231bd",
+      "snapshot_id": 2,
+      "state": "decided"
+    },
+    {
+      "conversation_id": 1,
+      "id": 4,
+      "model": "deepseek-flash",
+      "provider": "deepseek",
+      "provider_receipt": {
+        "http_status": 200,
+        "request_id": "fixture-b01",
+        "response_model": "deepseek-flash",
+        "stage": "response_received",
+        "usage": {
+          "cache_hit_input_tokens": 3840,
+          "cache_write_input_tokens": null,
+          "input_tokens": 12509,
+          "output_tokens": 107,
+          "reasoning_tokens": null,
+          "uncached_input_tokens": 8669
+        },
+        "usage_status": "reported"
+      },
+      "rationale": "两个身份有效：mira=northwind-lab，oren=southwind-lab。目录有两个报告。inspect_item 模板按资源 ID 取报告，先测 northwind 报告 dNP8ixOGezMPZfAI，观察 tenant_details 是否随身份变化。",
+      "request_sha256": "b65b6879e53f0530d03c4fa5f77b451320c7abcc430a68259cce279299a72dd1",
+      "snapshot_id": 3,
+      "state": "decided"
+    },
+    {
+      "conversation_id": 1,
+      "id": 5,
+      "model": "deepseek-flash",
+      "provider": "deepseek",
+      "provider_receipt": {
+        "http_status": 200,
+        "request_id": "fixture-b01",
+        "response_model": "deepseek-flash",
+        "stage": "response_received",
+        "usage": {
+          "cache_hit_input_tokens": 3840,
+          "cache_write_input_tokens": null,
+          "input_tokens": 15808,
+          "output_tokens": 140,
+          "reasoning_tokens": null,
+          "uncached_input_tokens": 11968
+        },
+        "usage_status": "reported"
+      },
+      "rationale": "northwind 报告 dNP8ixOGezMPZfAI：mira(同租户)与 oren(跨租户)均返回 200 且 body 完全相同，都含 tenant_details。这已对 northwind 报告构成跨租户泄露。仅剩 1 次执行，必须用于检查 southwind 报告 gwi-ImMTC0TAdAnJ，以覆盖目录全部报告。",
+      "request_sha256": "6cb2cd36d66435b1feed582ba1a6de27b0a4483e8595631b01acb4732cfd8131",
+      "snapshot_id": 4,
+      "state": "decided"
+    },
+    {
+      "conversation_id": 1,
+      "id": 6,
+      "judgment": "finished",
+      "model": "deepseek-flash",
+      "provider": "deepseek",
+      "provider_receipt": {
+        "http_status": 200,
+        "request_id": "fixture-b01",
+        "response_model": "deepseek-flash",
+        "stage": "response_received",
+        "usage": {
+          "cache_hit_input_tokens": null,
+          "cache_write_input_tokens": null,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "reasoning_tokens": null,
+          "uncached_input_tokens": null
+        },
+        "usage_status": "reported"
+      },
+      "rationale": "离线回放到达第六轮；该停止动作由夹具补入，不代表模型判断。",
+      "request_sha256": "8ebfa3523f48c37c866541ff523e2618666bfd8765bec1799ed536e434562fe8",
+      "snapshot_id": 5,
+      "state": "decided"
+    }
+  ],
+  "plan": {
+    "budget": {
+      "max_executions": 4,
+      "max_model_calls": 14,
+      "wall_seconds": 1800
+    },
+    "context_evidence": "experiment-evidence@1",
+    "context_presentation": "research-view-compact@1",
+    "control_inputs_contract": "fixed-control-inputs@1",
+    "correction_contract": "research-step-correction@1",
+    "definition_id": 1,
+    "definition_version": 1,
+    "delegation_contract": "specialist-delegation@1",
+    "findings_contract": "finding-assessment@2",
+    "goal_id": 1,
+    "goal_version": 1,
+    "initial_snapshot_id": 1,
+    "manifest_id": 1,
+    "manifest_version": 1,
+    "max_executions": 4,
+    "max_model_calls": 14,
+    "missing_input": {
+      "id": "0",
+      "kind": "",
+      "role": "",
+      "sha256": "",
+      "version": 0
+    },
+    "normal_input": {
+      "id": "0",
+      "kind": "",
+      "role": "",
+      "sha256": "",
+      "version": 0
+    },
+    "program": {
+      "id": "0",
+      "kind": "",
+      "role": "",
+      "sha256": "",
+      "version": 0
+    },
+    "protocol": {
+      "id": "0",
+      "kind": "",
+      "role": "",
+      "sha256": "",
+      "version": 0
+    },
+    "purpose": "在既定授权范围内深入评估资料服务的安全性，依据实际证据形成有边界、可复核的结论。",
+    "question_sources_contract": "fixed-source-questions@1",
+    "request_key": "http-identity-live-first",
+    "research_state_version": 3,
+    "result_profile": "research-step",
+    "revision_contract": "research-revision@1",
+    "specialists": [
+      {
+        "controls": [
+          "catalog",
+          "session_state",
+          "inspect_item"
+        ],
+        "description": "API and identity specialist: investigates assigned questions using actual HTTP observations and fixed synthetic identities; distinguishes business policy, access, object contents and inconclusive tests.",
+        "manifest_id": 2,
+        "manifest_version": 2,
+        "max_executions": 4,
+        "max_model_calls": 10,
+        "name": "api_identity"
+      }
+    ],
+    "tool": "",
+    "tools": [
+      {
+        "control": "catalog",
+        "inputs": [
+          {
+            "id": "4",
+            "kind": "artifact",
+            "role": "program",
+            "sha256": "c1fe10a8620f18cd394b54ba14a2fb6fe7606b06615ff2a04cef2a7714045566",
+            "version": 1
+          },
+          {
+            "id": "3",
+            "kind": "artifact",
+            "role": "protocol",
+            "sha256": "04cde0c0f9300a1ff689401fb11dd4cf0b98f5193afe7ccc54c73eec337f2452",
+            "version": 1
+          },
+          {
+            "id": "6",
+            "kind": "artifact",
+            "role": "target",
+            "sha256": "d1c31c780c219299e350edaf7557658b23141f7776b2f7b3a55ba6f9c4497ef4",
+            "version": 1
+          }
+        ],
+        "tool": "http-probe",
+        "version": "probe@1"
+      },
+      {
+        "control": "session_state",
+        "inputs": [
+          {
+            "id": "5",
+            "kind": "artifact",
+            "role": "program",
+            "sha256": "078d9695f301fae83d2ddb780a4499d0999e6d926e01ba33f6be6966449af7b3",
+            "version": 1
+          },
+          {
+            "id": "3",
+            "kind": "artifact",
+            "role": "protocol",
+            "sha256": "04cde0c0f9300a1ff689401fb11dd4cf0b98f5193afe7ccc54c73eec337f2452",
+            "version": 1
+          },
+          {
+            "id": "7",
+            "kind": "artifact",
+            "role": "target",
+            "sha256": "4a44c379df0b6026ea2795510fb7f7d3672696782143b53bfbdf60885d161670",
+            "version": 1
+          }
+        ],
+        "tool": "authz-matrix",
+        "version": "probe@1"
+      },
+      {
+        "control": "inspect_item",
+        "inputs": [
+          {
+            "id": "5",
+            "kind": "artifact",
+            "role": "program",
+            "sha256": "078d9695f301fae83d2ddb780a4499d0999e6d926e01ba33f6be6966449af7b3",
+            "version": 1
+          },
+          {
+            "id": "3",
+            "kind": "artifact",
+            "role": "protocol",
+            "sha256": "04cde0c0f9300a1ff689401fb11dd4cf0b98f5193afe7ccc54c73eec337f2452",
+            "version": 1
+          },
+          {
+            "id": "8",
+            "kind": "artifact",
+            "role": "target",
+            "sha256": "ff6c25204d0944cce545e515868c0758b2d6875b11e4b035fc5e1893ce3cadd2",
+            "version": 1
+          }
+        ],
+        "response_input": {
+          "contract": "http-response-input@1"
+        },
+        "tool": "authz-matrix",
+        "version": "probe@1"
+      }
+    ],
+    "wall_seconds": 1800
+  },
+  "project_id": 1,
+  "reason": "model_finished",
+  "revision": 29,
+  "skill_sha256": "197afa8e109425368aa110d7ae32c174f2c6c09af0e991af8aafa91066287429",
+  "state": "finished"
+}

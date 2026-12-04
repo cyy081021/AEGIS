@@ -1,0 +1,218 @@
+{
+  "action": {
+    "admission": "accepted",
+    "admitted_at_revision": 10,
+    "capability": "authz-matrix",
+    "capability_version": "probe@1",
+    "conditions": null,
+    "control": "session_state",
+    "environment": {
+      "deployment_sha256": "078d9695f301fae83d2ddb780a4499d0999e6d926e01ba33f6be6966449af7b3",
+      "runtime": "linux/amd64",
+      "timeout_ms": 10000
+    },
+    "execution_id": 2,
+    "execution_key": "@b03/1/execution/2",
+    "hypothesis": "",
+    "inputs": [
+      {
+        "id": "5",
+        "kind": "artifact",
+        "role": "program",
+        "sha256": "078d9695f301fae83d2ddb780a4499d0999e6d926e01ba33f6be6966449af7b3",
+        "version": 1
+      },
+      {
+        "id": "3",
+        "kind": "artifact",
+        "role": "protocol",
+        "sha256": "04cde0c0f9300a1ff689401fb11dd4cf0b98f5193afe7ccc54c73eec337f2452",
+        "version": 1
+      },
+      {
+        "id": "7",
+        "kind": "artifact",
+        "role": "target",
+        "sha256": "69ea6a902d803b26826fbd500976f35917e77bae2690b741e6d01baaf86b7f7c",
+        "version": 1
+      }
+    ],
+    "invocation_id": 3,
+    "observation": {
+      "artifact_id": 12,
+      "artifact_version": 1,
+      "byte_length": 1162,
+      "evidence_id": 2,
+      "exit_code": 0,
+      "label": "Exporter process state: succeeded; process exit code: 0; stdout bytes: 1162",
+      "observation_id": 3,
+      "output_evidence_id": 2,
+      "sha256": "5d01886c5016f78f2835ccac91457df3546554e8c98adba08c376ef97ef0ccd3"
+    },
+    "operation": "",
+    "ordinal": 2,
+    "rationale": "目录显示两个报告：dNP8ixOGezMPZfAI(northwind-lab) 与 gwi-ImMTC0TAdAnJ(southwind-lab)。需先确认两个身份有效及租户归属，再逐报告测试 tenant_details。先运行 session_state 获取身份矩阵。",
+    "retry_policy": "new_run_only_no_unknown_replay",
+    "source_indices": [
+      2
+    ],
+    "state": "observed",
+    "work_unit_id": 2,
+    "workflow_run_id": 2
+  },
+  "execution_receipt": {
+    "deployment_sha256": "078d9695f301fae83d2ddb780a4499d0999e6d926e01ba33f6be6966449af7b3",
+    "derivations": [
+      {
+        "output_ordinal": 0,
+        "output_role": "parsed",
+        "raw_ordinal": 0,
+        "raw_role": "stdout",
+        "recipe": "authz-matrix/decode@1"
+      },
+      {
+        "input_ordinal": 0,
+        "input_role": "program",
+        "output_ordinal": 0,
+        "output_role": "stderr",
+        "recipe": "authz-matrix/capture@1"
+      },
+      {
+        "input_ordinal": 1,
+        "input_role": "protocol",
+        "output_ordinal": 0,
+        "output_role": "stderr",
+        "recipe": "authz-matrix/capture@1"
+      },
+      {
+        "input_ordinal": 2,
+        "input_role": "target",
+        "output_ordinal": 0,
+        "output_role": "stderr",
+        "recipe": "authz-matrix/capture@1"
+      },
+      {
+        "input_ordinal": 0,
+        "input_role": "program",
+        "output_ordinal": 0,
+        "output_role": "stdout",
+        "recipe": "authz-matrix/capture@1"
+      },
+      {
+        "input_ordinal": 1,
+        "input_role": "protocol",
+        "output_ordinal": 0,
+        "output_role": "stdout",
+        "recipe": "authz-matrix/capture@1"
+      },
+      {
+        "input_ordinal": 2,
+        "input_role": "target",
+        "output_ordinal": 0,
+        "output_role": "stdout",
+        "recipe": "authz-matrix/capture@1"
+      }
+    ],
+    "engineering_receipt": {
+      "adapter": "authz-matrix",
+      "adapter_version": "probe@1",
+      "attestation_kind": "engineering_capture",
+      "declaration_sha256": "286aee2e92e0348936082e1631e36b71e7e50665a2bba26e30ab61cd72c848ae",
+      "exit_code": 0,
+      "fixture_sha256": "078d9695f301fae83d2ddb780a4499d0999e6d926e01ba33f6be6966449af7b3",
+      "recorded_by": "editor",
+      "stderr_truncated": false,
+      "stdout_truncated": false,
+      "workflow_run_id": 2
+    },
+    "environment_id": 3,
+    "evidence_id": 2,
+    "execution_id": 2,
+    "exit_code": 0,
+    "input_members": [
+      {
+        "artifact_id": 5,
+        "artifact_version": 1,
+        "byte_length": 6152318,
+        "execution_id": 2,
+        "ordinal": 0,
+        "project_id": 1,
+        "role": "program",
+        "sha256": "078d9695f301fae83d2ddb780a4499d0999e6d926e01ba33f6be6966449af7b3"
+      },
+      {
+        "artifact_id": 3,
+        "artifact_version": 1,
+        "byte_length": 2567,
+        "execution_id": 2,
+        "ordinal": 1,
+        "project_id": 1,
+        "role": "protocol",
+        "sha256": "04cde0c0f9300a1ff689401fb11dd4cf0b98f5193afe7ccc54c73eec337f2452"
+      },
+      {
+        "artifact_id": 7,
+        "artifact_version": 1,
+        "byte_length": 268,
+        "execution_id": 2,
+        "ordinal": 2,
+        "project_id": 1,
+        "role": "target",
+        "sha256": "69ea6a902d803b26826fbd500976f35917e77bae2690b741e6d01baaf86b7f7c"
+      }
+    ],
+    "output_members": [
+      {
+        "artifact_id": 14,
+        "artifact_version": 1,
+        "byte_length": 1162,
+        "execution_id": 2,
+        "ordinal": 0,
+        "project_id": 1,
+        "role": "parsed",
+        "sha256": "5d01886c5016f78f2835ccac91457df3546554e8c98adba08c376ef97ef0ccd3"
+      },
+      {
+        "artifact_id": 13,
+        "artifact_version": 1,
+        "byte_length": 0,
+        "execution_id": 2,
+        "ordinal": 0,
+        "project_id": 1,
+        "role": "stderr",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "artifact_id": 12,
+        "artifact_version": 1,
+        "byte_length": 1162,
+        "execution_id": 2,
+        "ordinal": 0,
+        "project_id": 1,
+        "role": "stdout",
+        "sha256": "5d01886c5016f78f2835ccac91457df3546554e8c98adba08c376ef97ef0ccd3"
+      }
+    ],
+    "reason": "",
+    "run_id": 2,
+    "state": "succeeded",
+    "tool": "authz-matrix"
+  },
+  "output_files": [
+    {
+      "bytes": 1162,
+      "name": "execution-02-parsed.bin",
+      "sha256": "5d01886c5016f78f2835ccac91457df3546554e8c98adba08c376ef97ef0ccd3"
+    },
+    {
+      "bytes": 0,
+      "name": "execution-02-stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 1162,
+      "name": "execution-02-stdout.txt",
+      "sha256": "5d01886c5016f78f2835ccac91457df3546554e8c98adba08c376ef97ef0ccd3"
+    }
+  ]
+}

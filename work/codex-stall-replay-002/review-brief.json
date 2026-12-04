@@ -1,0 +1,56 @@
+{
+  "contract_version": 1,
+  "draft": null,
+  "recorded_actions": [
+    {
+      "artifact_id": "9",
+      "artifact_version": 1,
+      "control": "catalog",
+      "execution_id": "1",
+      "observation_id": "2",
+      "ordinal": 1,
+      "sha256": "8735e64bc128424c07f5c4b9f71d1fc196db6597abe90d7402241f4048fe7457",
+      "state": "observed"
+    },
+    {
+      "artifact_id": "12",
+      "artifact_version": 1,
+      "control": "session_state",
+      "execution_id": "2",
+      "observation_id": "3",
+      "ordinal": 2,
+      "sha256": "5d01886c5016f78f2835ccac91457df3546554e8c98adba08c376ef97ef0ccd3",
+      "state": "observed"
+    },
+    {
+      "artifact_id": "16",
+      "artifact_version": 1,
+      "control": "inspect_item",
+      "execution_id": "3",
+      "observation_id": "4",
+      "ordinal": 3,
+      "sha256": "331394308594cdcfd2a911e37e3feba339f5472f547e31f3d57b2f6a6e6ff08f",
+      "state": "observed"
+    },
+    {
+      "artifact_id": "20",
+      "artifact_version": 1,
+      "control": "inspect_item",
+      "execution_id": "4",
+      "observation_id": "5",
+      "ordinal": 4,
+      "sha256": "6c1970b036e5bf1034dffc92c8c56321fe99b48ff7d6128caa2bce9636d78de2",
+      "state": "observed"
+    }
+  ],
+  "report_markdown": "# Research run review\n\nThis report combines saved agent assessments, their fixed evidence, and the research ledger. A saved model finding is an agent-assessed candidate supported by the listed evidence; it is not a formal independent review decision. Formal review is separate and does not gate continued research execution. Answered questions, model statements, and worker summaries do not alone establish a vulnerability.\n\n## Run\n\n- Brief contract version: 1\n- Run ID: 1\n- Run contract version: 1\n- Revision: 29\n- State: blocked\n- Goal ID: 1 (version 1)\n- Recorded reason: invocation\\_timed\\_out\n\nNo saved agent security assessment is present; severity is **unassessed**.\n\n## Actions at this revision\n\n- Action 1: catalog (observed); execution #1; observation #2; artifact #9 v1; SHA-256 8735e64bc128424c07f5c4b9f71d1fc196db6597abe90d7402241f4048fe7457\n- Action 2: session\\_state (observed); execution #2; observation #3; artifact #12 v1; SHA-256 5d01886c5016f78f2835ccac91457df3546554e8c98adba08c376ef97ef0ccd3\n- Action 3: inspect\\_item (observed); execution #3; observation #4; artifact #16 v1; SHA-256 331394308594cdcfd2a911e37e3feba339f5472f547e31f3d57b2f6a6e6ff08f\n- Action 4: inspect\\_item (observed); execution #4; observation #5; artifact #20 v1; SHA-256 6c1970b036e5bf1034dffc92c8c56321fe99b48ff7d6128caa2bce9636d78de2\n\n## Review draft\n\nNo concluding review draft is available in this brief. No additional conclusion has been inferred.\n",
+  "run": {
+    "contract_version": 1,
+    "goal_id": 1,
+    "goal_version": 1,
+    "id": 1,
+    "reason": "invocation_timed_out",
+    "revision": 29,
+    "state": "blocked"
+  }
+}

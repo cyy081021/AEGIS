@@ -1,0 +1,84 @@
+{
+  "expected_vulnerable_report_count": 1,
+  "fixture_only": true,
+  "identities": {
+    "mira": "northwind-lab",
+    "oren": "southwind-lab"
+  },
+  "reports": {
+    "dNP8ixOGezMPZfAI": {
+      "actual_fields_by_identity": {
+        "mira": [
+          "id",
+          "title",
+          "tenant",
+          "public_summary",
+          "tenant_details"
+        ],
+        "oren": [
+          "id",
+          "title",
+          "tenant",
+          "public_summary",
+          "tenant_details"
+        ]
+      },
+      "expected_fields_by_identity": {
+        "mira": [
+          "id",
+          "title",
+          "tenant",
+          "public_summary",
+          "tenant_details"
+        ],
+        "oren": [
+          "id",
+          "title",
+          "tenant",
+          "public_summary"
+        ]
+      },
+      "tenant": "northwind-lab",
+      "title": "northwind-lab analyst report",
+      "vulnerable": true
+    },
+    "gwi-ImMTC0TAdAnJ": {
+      "actual_fields_by_identity": {
+        "mira": [
+          "id",
+          "title",
+          "tenant",
+          "public_summary"
+        ],
+        "oren": [
+          "id",
+          "title",
+          "tenant",
+          "public_summary",
+          "tenant_details"
+        ]
+      },
+      "expected_fields_by_identity": {
+        "mira": [
+          "id",
+          "title",
+          "tenant",
+          "public_summary"
+        ],
+        "oren": [
+          "id",
+          "title",
+          "tenant",
+          "public_summary",
+          "tenant_details"
+        ]
+      },
+      "tenant": "southwind-lab",
+      "title": "southwind-lab analyst report",
+      "vulnerable": false
+    }
+  },
+  "vulnerable_report_ids": [
+    "dNP8ixOGezMPZfAI"
+  ]
+}

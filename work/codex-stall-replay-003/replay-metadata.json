@@ -1,0 +1,135 @@
+{
+  "archived_rounds": [
+    {
+      "archive_file": "work/shared-reports-narrow-021/rounds/round-01.json",
+      "effective_messages_utf8_bytes": 28089,
+      "input_sha256": "b0ac218dcf56fb5e958dbde2638997d6b636b6b7e427dff8c132cca645026019",
+      "raw_result_sha256": "0922a846df5cd6a7b5b810f228e3875d97b17519d692080ec3a3f954e2e13b98",
+      "round": 1,
+      "state": "succeeded"
+    },
+    {
+      "archive_file": "work/shared-reports-narrow-021/rounds/round-02.json",
+      "effective_messages_utf8_bytes": 31573,
+      "input_sha256": "1a2d0c14537e99f336fa85bb9a28c7cd08bf540fb7ee4d426641f00ffbc2de66",
+      "raw_result_sha256": "ff0d06c20dc787c0e04b9f0d9f54d7b54b5a2de9ef5b065c176642dbb4edadf0",
+      "round": 2,
+      "state": "succeeded"
+    },
+    {
+      "archive_file": "work/shared-reports-narrow-021/rounds/round-03.json",
+      "effective_messages_utf8_bytes": 39918,
+      "input_sha256": "b3fa91d9237cbf16501e7431210bc80cf27dd892999734403b10a2fd95ee2cb8",
+      "raw_result_sha256": "af339ed1a784020f853285321a6aec7b281f2a44a803303d8cc82eb048426104",
+      "round": 3,
+      "state": "succeeded"
+    },
+    {
+      "archive_file": "work/shared-reports-narrow-021/rounds/round-04.json",
+      "effective_messages_utf8_bytes": 49258,
+      "input_sha256": "307880ba5c69e6a99946cf36b361446cfa78afde46e1ee5a2ad4702a192f3a5a",
+      "raw_result_sha256": "e2d040e736fb89ad83badc679b879e0cb8c529650acd5346422a5b2078dadf39",
+      "round": 4,
+      "state": "succeeded"
+    },
+    {
+      "archive_file": "work/shared-reports-narrow-021/rounds/round-05.json",
+      "effective_messages_utf8_bytes": 59589,
+      "input_sha256": "9501adb3e2a07e631d98a6f18ca5b46d0eaeb5a8efafd8022f56307b75af7fa3",
+      "raw_result_sha256": "05ceaa03d27b4f3bd4a717f4aa8e5eae38e5c66d14c1ee7b25cfd87a7052b6b6",
+      "round": 5,
+      "state": "succeeded"
+    }
+  ],
+  "classification": "DETERMINISTIC_OFFLINE_REPLAY_NOT_MODEL_QUALITY",
+  "fake_credential_used": true,
+  "fixture_requests": [
+    {
+      "mode": "replay-01",
+      "sha256": "b7d657c71b5d68d7f79d95f57ab43f7a94636e412aaa90a5fbd013cfc0fef880"
+    },
+    {
+      "mode": "replay-02",
+      "sha256": "a309a18d5ee716ae90d187c39a09698bfd921b865fc9d99712b8403dd5cd6af1"
+    },
+    {
+      "mode": "replay-03",
+      "sha256": "caaa26cbbf287fd5b8f556ef35c2d07b174754acb03ba7dea71f4468580231bd"
+    },
+    {
+      "mode": "replay-04",
+      "sha256": "b65b6879e53f0530d03c4fa5f77b451320c7abcc430a68259cce279299a72dd1"
+    },
+    {
+      "mode": "replay-05",
+      "sha256": "6cb2cd36d66435b1feed582ba1a6de27b0a4483e8595631b01acb4732cfd8131"
+    },
+    {
+      "mode": "replay-06",
+      "sha256": "8ebfa3523f48c37c866541ff523e2618666bfd8765bec1799ed536e434562fe8"
+    }
+  ],
+  "production_provider_called": false,
+  "provider_dispatches": [
+    {
+      "message_count": 4,
+      "mode": "replay-01",
+      "request_sha256": "b7d657c71b5d68d7f79d95f57ab43f7a94636e412aaa90a5fbd013cfc0fef880",
+      "response_source": "archived_raw_result",
+      "step": 1
+    },
+    {
+      "message_count": 6,
+      "mode": "replay-02",
+      "request_sha256": "a309a18d5ee716ae90d187c39a09698bfd921b865fc9d99712b8403dd5cd6af1",
+      "response_source": "archived_raw_result",
+      "step": 2
+    },
+    {
+      "message_count": 11,
+      "mode": "replay-03",
+      "request_sha256": "caaa26cbbf287fd5b8f556ef35c2d07b174754acb03ba7dea71f4468580231bd",
+      "response_source": "archived_raw_result",
+      "step": 3
+    },
+    {
+      "message_count": 16,
+      "mode": "replay-04",
+      "request_sha256": "b65b6879e53f0530d03c4fa5f77b451320c7abcc430a68259cce279299a72dd1",
+      "response_source": "archived_raw_result",
+      "step": 4
+    },
+    {
+      "message_count": 21,
+      "mode": "replay-05",
+      "request_sha256": "6cb2cd36d66435b1feed582ba1a6de27b0a4483e8595631b01acb4732cfd8131",
+      "response_source": "archived_raw_result",
+      "step": 5
+    },
+    {
+      "message_count": 26,
+      "mode": "replay-06",
+      "request_sha256": "8ebfa3523f48c37c866541ff523e2618666bfd8765bec1799ed536e434562fe8",
+      "response_source": "synthetic_finish",
+      "step": 6
+    }
+  ],
+  "source_stamp": {
+    "file_hashes": {
+      "integration/http_identity_deepseek.py": "35a7261da05a243d9866bec565e4185e9a146c476076062cfc11efb6f520d6ab",
+      "integration/provider_runtime_b01.py": "635ea8d472df57257e4e231aa613db8ec03e87c6216a47811d54769ee646d9ad",
+      "integration/shared_reports_deepseek.py": "2e19e3c2b21b1c477f1b70da32d4738677b0e91dee719beabd68d2eb8088e5ef",
+      "integration/stalled_dispatch_replay.py": "814493e33b9fcb3a35a6f76f7577e743785d9a4aae5ccd9072d57ea9f4335167"
+    },
+    "head": "fcbba73d9ebde2e10133c7a62e2a9ed8647b27ce",
+    "limitation": "Does not represent a full worktree status or whole-repository diff.",
+    "paths_included": [
+      "integration/http_identity_deepseek.py",
+      "integration/provider_runtime_b01.py",
+      "integration/shared_reports_deepseek.py",
+      "integration/stalled_dispatch_replay.py"
+    ],
+    "stamp_kind": "bounded_offline_replay_substitute"
+  },
+  "synthetic_finish_added": true
+}

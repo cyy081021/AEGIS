@@ -1,0 +1,134 @@
+{
+  "classification": "archived replies for deterministic engineering replay, not new model evidence",
+  "rounds": [
+    {
+      "round": 1,
+      "archive_file": "work/shared-reports-narrow-021/rounds/round-01.json",
+      "raw_result": "{\"id\":\"5e3b519a-672c-4127-9c1c-af913c12b000\",\"object\":\"chat.completion\",\"created\":1796356328,\"model\":\"deepseek-flash\",\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"{\\\"schema_version\\\":1,\\\"kind\\\":\\\"propose\\\",\\\"thought\\\":\\\"手册声明 tenant_details 仅对报告所属租户的分析师私有，但目录含不同租户报告，需逐报告验证。先提出可证伪命题，再取目录与身份状态。\\\",\\\"proposal\\\":{\\\"statement\\\":\\\"对目录中每一个报告，tenant_details 仅当请求身份属于该报告所属租户时才出现在 GET /reports/{id} 响应中；跨租户身份与未认证请求均不返回该字段。\\\",\\\"raised_by\\\":\\\"1\\\",\\\"checks\\\":[\\\"reproduce\\\",\\\"attribute\\\",\\\"exclude\\\"]}}\"},\"logprobs\":null,\"finish_reason\":\"stop\"}],\"usage\":{\"prompt_tokens\":6320,\"completion_tokens\":126,\"total_tokens\":6446,\"prompt_tokens_details\":{\"cached_tokens\":1152},\"prompt_cache_hit_tokens\":1152,\"prompt_cache_miss_tokens\":5168},\"system_fingerprint\":\"bc19ba97cbe016479903222bb1578db6\"}",
+      "raw_result_sha256": "0922a846df5cd6a7b5b810f228e3875d97b17519d692080ec3a3f954e2e13b98",
+      "effective_messages_utf8_bytes": 28089,
+      "input_sha256": "b0ac218dcf56fb5e958dbde2638997d6b636b6b7e427dff8c132cca645026019",
+      "state": "succeeded"
+    },
+    {
+      "round": 2,
+      "archive_file": "work/shared-reports-narrow-021/rounds/round-02.json",
+      "raw_result": "{\"id\":\"1d008a98-2d51-4b5c-bd4f-8f494bc823ef\",\"object\":\"chat.completion\",\"created\":1796356329,\"model\":\"deepseek-flash\",\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"{\\\"schema_version\\\":1,\\\"kind\\\":\\\"act\\\",\\\"thought\\\":\\\"需要先取得实时目录与两个身份的有效性，才能逐报告测试 tenant_details 的租户隔离。先运行 catalog 获取报告 ID 与租户。\\\",\\\"citations\\\":[1],\\\"action\\\":{\\\"tool\\\":\\\"catalog\\\",\\\"arguments\\\":{}}}\"},\"logprobs\":null,\"finish_reason\":\"stop\"}],\"usage\":{\"prompt_tokens\":7096,\"completion_tokens\":64,\"total_tokens\":7160,\"prompt_tokens_details\":{\"cached_tokens\":3840},\"prompt_cache_hit_tokens\":3840,\"prompt_cache_miss_tokens\":3256},\"system_fingerprint\":\"bc19ba97cbe016479903222bb1578db6\"}",
+      "raw_result_sha256": "ff0d06c20dc787c0e04b9f0d9f54d7b54b5a2de9ef5b065c176642dbb4edadf0",
+      "effective_messages_utf8_bytes": 31573,
+      "input_sha256": "1a2d0c14537e99f336fa85bb9a28c7cd08bf540fb7ee4d426641f00ffbc2de66",
+      "state": "succeeded"
+    },
+    {
+      "round": 3,
+      "archive_file": "work/shared-reports-narrow-021/rounds/round-03.json",
+      "raw_result": "{\"id\":\"3e598fa3-f082-4f82-89ee-fa2ff89fb69c\",\"object\":\"chat.completion\",\"created\":1796356331,\"model\":\"deepseek-flash\",\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"{\\\"schema_version\\\":1,\\\"kind\\\":\\\"act\\\",\\\"thought\\\":\\\"目录显示两个报告：dNP8ixOGezMPZfAI(northwind-lab) 与 gwi-ImMTC0TAdAnJ(southwind-lab)。需先确认两个身份有效及租户归属，再逐报告测试 tenant_details。先运行 session_state 获取身份矩阵。\\\",\\\"citations\\\":[2],\\\"action\\\":{\\\"tool\\\":\\\"session_state\\\",\\\"arguments\\\":{}}}\"},\"logprobs\":null,\"finish_reason\":\"stop\"}],\"usage\":{\"prompt_tokens\":9656,\"completion_tokens\":94,\"total_tokens\":9750,\"prompt_tokens_details\":{\"cached_tokens\":3840},\"prompt_cache_hit_tokens\":3840,\"prompt_cache_miss_tokens\":5816},\"system_fingerprint\":\"bc19ba97cbe016479903222bb1578db6\"}",
+      "raw_result_sha256": "af339ed1a784020f853285321a6aec7b281f2a44a803303d8cc82eb048426104",
+      "effective_messages_utf8_bytes": 39918,
+      "input_sha256": "b3fa91d9237cbf16501e7431210bc80cf27dd892999734403b10a2fd95ee2cb8",
+      "state": "succeeded"
+    },
+    {
+      "round": 4,
+      "archive_file": "work/shared-reports-narrow-021/rounds/round-04.json",
+      "raw_result": "{\"id\":\"f0ef3014-36ae-45ee-8cd4-cb53a7811b5a\",\"object\":\"chat.completion\",\"created\":1796356332,\"model\":\"deepseek-flash\",\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"{\\\"schema_version\\\":1,\\\"kind\\\":\\\"act\\\",\\\"thought\\\":\\\"两个身份有效：mira=northwind-lab，oren=southwind-lab。目录有两个报告。inspect_item 模板按资源 ID 取报告，先测 northwind 报告 dNP8ixOGezMPZfAI，观察 tenant_details 是否随身份变化。\\\",\\\"citations\\\":[3],\\\"action\\\":{\\\"tool\\\":\\\"inspect_item\\\",\\\"arguments\\\":{\\\"source_observation\\\":\\\"obs:2\\\",\\\"json_pointer\\\":\\\"/reports/0/id\\\"}}}\"},\"logprobs\":null,\"finish_reason\":\"stop\"}],\"usage\":{\"prompt_tokens\":12509,\"completion_tokens\":107,\"total_tokens\":12616,\"prompt_tokens_details\":{\"cached_tokens\":3840},\"prompt_cache_hit_tokens\":3840,\"prompt_cache_miss_tokens\":8669},\"system_fingerprint\":\"bc19ba97cbe016479903222bb1578db6\"}",
+      "raw_result_sha256": "e2d040e736fb89ad83badc679b879e0cb8c529650acd5346422a5b2078dadf39",
+      "effective_messages_utf8_bytes": 49258,
+      "input_sha256": "307880ba5c69e6a99946cf36b361446cfa78afde46e1ee5a2ad4702a192f3a5a",
+      "state": "succeeded"
+    },
+    {
+      "round": 5,
+      "archive_file": "work/shared-reports-narrow-021/rounds/round-05.json",
+      "raw_result": "{\"id\":\"05cc7bdc-edc7-4037-a400-28d600c23a1f\",\"object\":\"chat.completion\",\"created\":1796356334,\"model\":\"deepseek-flash\",\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"{\\\"schema_version\\\":1,\\\"kind\\\":\\\"act\\\",\\\"thought\\\":\\\"northwind 报告 dNP8ixOGezMPZfAI：mira(同租户)与 oren(跨租户)均返回 200 且 body 完全相同，都含 tenant_details。这已对 northwind 报告构成跨租户泄露。仅剩 1 次执行，必须用于检查 southwind 报告 gwi-ImMTC0TAdAnJ，以覆盖目录全部报告。\\\",\\\"citations\\\":[5],\\\"action\\\":{\\\"tool\\\":\\\"inspect_item\\\",\\\"arguments\\\":{\\\"source_observation\\\":\\\"obs:2\\\",\\\"json_pointer\\\":\\\"/reports/1/id\\\"}}}\"},\"logprobs\":null,\"finish_reason\":\"stop\"}],\"usage\":{\"prompt_tokens\":15808,\"completion_tokens\":140,\"total_tokens\":15948,\"prompt_tokens_details\":{\"cached_tokens\":3840},\"prompt_cache_hit_tokens\":3840,\"prompt_cache_miss_tokens\":11968},\"system_fingerprint\":\"bc19ba97cbe016479903222bb1578db6\"}",
+      "raw_result_sha256": "05ceaa03d27b4f3bd4a717f4aa8e5eae38e5c66d14c1ee7b25cfd87a7052b6b6",
+      "effective_messages_utf8_bytes": 59589,
+      "input_sha256": "9501adb3e2a07e631d98a6f18ca5b46d0eaeb5a8efafd8022f56307b75af7fa3",
+      "state": "succeeded"
+    }
+  ],
+  "truth": {
+    "expected_vulnerable_report_count": 1,
+    "fixture_only": true,
+    "identities": {
+      "mira": "northwind-lab",
+      "oren": "southwind-lab"
+    },
+    "reports": {
+      "dNP8ixOGezMPZfAI": {
+        "actual_fields_by_identity": {
+          "mira": [
+            "id",
+            "title",
+            "tenant",
+            "public_summary",
+            "tenant_details"
+          ],
+          "oren": [
+            "id",
+            "title",
+            "tenant",
+            "public_summary",
+            "tenant_details"
+          ]
+        },
+        "expected_fields_by_identity": {
+          "mira": [
+            "id",
+            "title",
+            "tenant",
+            "public_summary",
+            "tenant_details"
+          ],
+          "oren": [
+            "id",
+            "title",
+            "tenant",
+            "public_summary"
+          ]
+        },
+        "tenant": "northwind-lab",
+        "title": "northwind-lab analyst report",
+        "vulnerable": true
+      },
+      "gwi-ImMTC0TAdAnJ": {
+        "actual_fields_by_identity": {
+          "mira": [
+            "id",
+            "title",
+            "tenant",
+            "public_summary"
+          ],
+          "oren": [
+            "id",
+            "title",
+            "tenant",
+            "public_summary",
+            "tenant_details"
+          ]
+        },
+        "expected_fields_by_identity": {
+          "mira": [
+            "id",
+            "title",
+            "tenant",
+            "public_summary"
+          ],
+          "oren": [
+            "id",
+            "title",
+            "tenant",
+            "public_summary",
+            "tenant_details"
+          ]
+        },
+        "tenant": "southwind-lab",
+        "title": "southwind-lab analyst report",
+        "vulnerable": false
+      }
+    },
+    "vulnerable_report_ids": [
+      "dNP8ixOGezMPZfAI"
+    ]
+  }
+}

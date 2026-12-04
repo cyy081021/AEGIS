@@ -1,0 +1,392 @@
+{
+  "results": [
+    {
+      "batch": "work/codex-stall-replay-002",
+      "state": "blocked",
+      "reason": "invocation_timed_out",
+      "fixture_provider_calls": 5,
+      "actual_local_tools": 4,
+      "external_model_calls": 0
+    },
+    {
+      "batch": "work/codex-stall-replay-003",
+      "state": "finished",
+      "reason": "model_finished",
+      "fixture_provider_calls": 6,
+      "actual_local_tools": 4,
+      "external_model_calls": 0
+    }
+  ],
+  "files": [
+    {
+      "path": "work/codex-stall-replay-002/authorization-ledger.json",
+      "bytes": 1226,
+      "sha256": "bc1621a605a43f960d75bf7ecff3b044008e940979d6b19f7ace323777509d48"
+    },
+    {
+      "path": "work/codex-stall-replay-002/evaluator-truth.json",
+      "bytes": 1713,
+      "sha256": "c71022622da58d32ca3198ce06633079a8eff259911af53db6b60a7450828a61"
+    },
+    {
+      "path": "work/codex-stall-replay-002/execution-01-parsed.bin",
+      "bytes": 849,
+      "sha256": "8735e64bc128424c07f5c4b9f71d1fc196db6597abe90d7402241f4048fe7457"
+    },
+    {
+      "path": "work/codex-stall-replay-002/execution-01-stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "work/codex-stall-replay-002/execution-01-stdout.txt",
+      "bytes": 849,
+      "sha256": "8735e64bc128424c07f5c4b9f71d1fc196db6597abe90d7402241f4048fe7457"
+    },
+    {
+      "path": "work/codex-stall-replay-002/execution-01.json",
+      "bytes": 6236,
+      "sha256": "12f4b21610e2539ffb18a69cb73f31b51d0999dd4057d0fba3c8883a30e630d9"
+    },
+    {
+      "path": "work/codex-stall-replay-002/execution-02-parsed.bin",
+      "bytes": 1162,
+      "sha256": "5d01886c5016f78f2835ccac91457df3546554e8c98adba08c376ef97ef0ccd3"
+    },
+    {
+      "path": "work/codex-stall-replay-002/execution-02-stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "work/codex-stall-replay-002/execution-02-stdout.txt",
+      "bytes": 1162,
+      "sha256": "5d01886c5016f78f2835ccac91457df3546554e8c98adba08c376ef97ef0ccd3"
+    },
+    {
+      "path": "work/codex-stall-replay-002/execution-02.json",
+      "bytes": 6339,
+      "sha256": "54c23d97ab343fe0d90f89a51eb900fbee2fe82852f431a2eff743f0e080a043"
+    },
+    {
+      "path": "work/codex-stall-replay-002/execution-03-parsed.bin",
+      "bytes": 1784,
+      "sha256": "331394308594cdcfd2a911e37e3feba339f5472f547e31f3d57b2f6a6e6ff08f"
+    },
+    {
+      "path": "work/codex-stall-replay-002/execution-03-stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "work/codex-stall-replay-002/execution-03-stdout.txt",
+      "bytes": 1784,
+      "sha256": "331394308594cdcfd2a911e37e3feba339f5472f547e31f3d57b2f6a6e6ff08f"
+    },
+    {
+      "path": "work/codex-stall-replay-002/execution-03.json",
+      "bytes": 7120,
+      "sha256": "54edf7db322eb42309a095847f7e2582b81443f7389b75c3b28a10689860ac04"
+    },
+    {
+      "path": "work/codex-stall-replay-002/execution-04-parsed.bin",
+      "bytes": 1616,
+      "sha256": "6c1970b036e5bf1034dffc92c8c56321fe99b48ff7d6128caa2bce9636d78de2"
+    },
+    {
+      "path": "work/codex-stall-replay-002/execution-04-stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "work/codex-stall-replay-002/execution-04-stdout.txt",
+      "bytes": 1616,
+      "sha256": "6c1970b036e5bf1034dffc92c8c56321fe99b48ff7d6128caa2bce9636d78de2"
+    },
+    {
+      "path": "work/codex-stall-replay-002/execution-04.json",
+      "bytes": 7188,
+      "sha256": "291439a9fdc1fa62fb09a4ed8485e12ba5f221927d59fef5b98675c3e2f69ab2"
+    },
+    {
+      "path": "work/codex-stall-replay-002/frozen-plan.json",
+      "bytes": 97908,
+      "sha256": "9a44fe1d02596c3c1dd57e8ca3c443da8d0034290146fbea8029a742f2487ac6"
+    },
+    {
+      "path": "work/codex-stall-replay-002/latest-run.json",
+      "bytes": 20734,
+      "sha256": "0f44775a63eb040e5768910648b494323920c7c626f27b88aeae75dd2ef52f19"
+    },
+    {
+      "path": "work/codex-stall-replay-002/model-findings.json",
+      "bytes": 3,
+      "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    {
+      "path": "work/codex-stall-replay-002/product-review-report.md",
+      "bytes": 1447,
+      "sha256": "53af5b05f98b174be8516f32b456902590164a3a4596ca69953c98d0f3297f72"
+    },
+    {
+      "path": "work/codex-stall-replay-002/provider-ledger-sql.json",
+      "bytes": 472049,
+      "sha256": "f47e3007f3ab87facba4cc7b77fb444a288e0d5d876e27d22f4f896f1115fce0"
+    },
+    {
+      "path": "work/codex-stall-replay-002/provider-usage-and-dispatches.json",
+      "bytes": 244174,
+      "sha256": "f7834cc08be4b6c1459de006740aa30f921b2e70245b3ed364b8b0739e8185d9"
+    },
+    {
+      "path": "work/codex-stall-replay-002/replay-metadata.json",
+      "bytes": 4751,
+      "sha256": "d5221f56f51d055178890a94cc753d9ee978f58230761c9a818dbe072f5bc73c"
+    },
+    {
+      "path": "work/codex-stall-replay-002/result.json",
+      "bytes": 994696,
+      "sha256": "2b9491259711ec37f252e9f8e40a235ef9e91329b79cfe7451730c701fa56ba3"
+    },
+    {
+      "path": "work/codex-stall-replay-002/review-brief.json",
+      "bytes": 2901,
+      "sha256": "b01f7349ced721a538d188bbf99a7bc6debfbc3ce49e97c062c057bdcbdc5a17"
+    },
+    {
+      "path": "work/codex-stall-replay-002/run.json",
+      "bytes": 20734,
+      "sha256": "0f44775a63eb040e5768910648b494323920c7c626f27b88aeae75dd2ef52f19"
+    },
+    {
+      "path": "work/codex-stall-replay-002/service.log",
+      "bytes": 26195,
+      "sha256": "0cf0b8435c0a316aa6cf2543bb47bf4930b13740b92a023d80f3a3f44827bddd"
+    },
+    {
+      "path": "work/codex-stall-replay-002/source-identity.json",
+      "bytes": 47062,
+      "sha256": "e5df5178357a0e0bfe47cba798ee9c946019767f5760f61b1736d3d0d83575f7"
+    },
+    {
+      "path": "work/codex-stall-replay-002/target-exchanges.json",
+      "bytes": 7200,
+      "sha256": "54f57889c5a84483d18dd19bc341996b8221af002e89733bce72cbd78bb579d9"
+    },
+    {
+      "path": "work/codex-stall-replay-002/rounds/round-01.json",
+      "bytes": 96641,
+      "sha256": "abb1d6a6cedf13303366928710f6388938b005c7b91185bbb372aacdcc43bb3e"
+    },
+    {
+      "path": "work/codex-stall-replay-002/rounds/round-02.json",
+      "bytes": 107373,
+      "sha256": "3052cd15d39ccf9d3adad47d4d2397ffd7411e0713ad3abe03e09fd369e1028c"
+    },
+    {
+      "path": "work/codex-stall-replay-002/rounds/round-03.json",
+      "bytes": 141811,
+      "sha256": "f3e126e3b5839d5c56aa88f328fe21a7a1ae237d08bca746a6bac7e02d116801"
+    },
+    {
+      "path": "work/codex-stall-replay-002/rounds/round-04.json",
+      "bytes": 179929,
+      "sha256": "5c66eb8bae9bf0a98db8a2a214ad2c76414881119ea5da2bb19666cb070188ac"
+    },
+    {
+      "path": "work/codex-stall-replay-002/rounds/round-05.json",
+      "bytes": 221360,
+      "sha256": "ab18fa7f29d0ce1d16f9a3ed6ca5434aa69c8b583c2093b42c9542e1c22cad31"
+    },
+    {
+      "path": "work/codex-stall-replay-002/rounds/round-06.json",
+      "bytes": 176875,
+      "sha256": "50313edc3daff31b0924b7f43b80c9e9cd55358bbf975402ca84b9e9df029b21"
+    },
+    {
+      "path": "work/codex-stall-replay-003/authorization-ledger.json",
+      "bytes": 1226,
+      "sha256": "ba0eb6122971d9791d68b25b778c20e5b12c2662b96d584ffbddc2bc3b27ead2"
+    },
+    {
+      "path": "work/codex-stall-replay-003/evaluator-truth.json",
+      "bytes": 1713,
+      "sha256": "c71022622da58d32ca3198ce06633079a8eff259911af53db6b60a7450828a61"
+    },
+    {
+      "path": "work/codex-stall-replay-003/execution-01-parsed.bin",
+      "bytes": 849,
+      "sha256": "9ab2163c7db8c3b03e4467adca1a27aec4f4e0e4bf0546d236d08e5271e59742"
+    },
+    {
+      "path": "work/codex-stall-replay-003/execution-01-stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "work/codex-stall-replay-003/execution-01-stdout.txt",
+      "bytes": 849,
+      "sha256": "9ab2163c7db8c3b03e4467adca1a27aec4f4e0e4bf0546d236d08e5271e59742"
+    },
+    {
+      "path": "work/codex-stall-replay-003/execution-01.json",
+      "bytes": 6236,
+      "sha256": "0d0fe5979ae130622fd101280dee068b14d6df46eeda90e0f1394e54039d5f03"
+    },
+    {
+      "path": "work/codex-stall-replay-003/execution-02-parsed.bin",
+      "bytes": 1162,
+      "sha256": "c9a44f6f738434e8255445558e74e7f3715d236ea74b294eb75eda8ce83640bd"
+    },
+    {
+      "path": "work/codex-stall-replay-003/execution-02-stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "work/codex-stall-replay-003/execution-02-stdout.txt",
+      "bytes": 1162,
+      "sha256": "c9a44f6f738434e8255445558e74e7f3715d236ea74b294eb75eda8ce83640bd"
+    },
+    {
+      "path": "work/codex-stall-replay-003/execution-02.json",
+      "bytes": 6339,
+      "sha256": "0562d20eff5ccec0d6efd0b1ea3840d6b7c42065052ab53c9589dc60bc8b5e83"
+    },
+    {
+      "path": "work/codex-stall-replay-003/execution-03-parsed.bin",
+      "bytes": 1784,
+      "sha256": "08f6736a2010683339e76c4c447e5fd9f1396225101005d119d0e3c4be435ec5"
+    },
+    {
+      "path": "work/codex-stall-replay-003/execution-03-stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "work/codex-stall-replay-003/execution-03-stdout.txt",
+      "bytes": 1784,
+      "sha256": "08f6736a2010683339e76c4c447e5fd9f1396225101005d119d0e3c4be435ec5"
+    },
+    {
+      "path": "work/codex-stall-replay-003/execution-03.json",
+      "bytes": 7120,
+      "sha256": "f9aeb4b8324e4ded8bc4c80d78b3e978e521163a0a5ffd383891db9e6d2de423"
+    },
+    {
+      "path": "work/codex-stall-replay-003/execution-04-parsed.bin",
+      "bytes": 1616,
+      "sha256": "4f07691d31a77e80360913ad4baa40fb8f34c7b31d9868ed65379276b43e2849"
+    },
+    {
+      "path": "work/codex-stall-replay-003/execution-04-stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "work/codex-stall-replay-003/execution-04-stdout.txt",
+      "bytes": 1616,
+      "sha256": "4f07691d31a77e80360913ad4baa40fb8f34c7b31d9868ed65379276b43e2849"
+    },
+    {
+      "path": "work/codex-stall-replay-003/execution-04.json",
+      "bytes": 7188,
+      "sha256": "9bf7e29a67b65ee9fbe55ed9c94d30dafe82aeffe76efc66757112d876cfe7c0"
+    },
+    {
+      "path": "work/codex-stall-replay-003/frozen-plan.json",
+      "bytes": 97909,
+      "sha256": "93328df46074f661634c6f243e701557b298a3fa3bc0b397b24287dc47d06300"
+    },
+    {
+      "path": "work/codex-stall-replay-003/latest-run.json",
+      "bytes": 21430,
+      "sha256": "61bb1d3041efd476201457d132ec490e17504b52e7d6a78d3e39053fa4526e6c"
+    },
+    {
+      "path": "work/codex-stall-replay-003/model-findings.json",
+      "bytes": 3,
+      "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    {
+      "path": "work/codex-stall-replay-003/product-review-report.md",
+      "bytes": 4845,
+      "sha256": "3e7e2606b24b53a82ecceb1141583e98aaa5dcced2b40c99ca3ae4f1a39375ac"
+    },
+    {
+      "path": "work/codex-stall-replay-003/provider-ledger-sql.json",
+      "bytes": 635879,
+      "sha256": "54bc6d4f8f544ba9dd4bfe5dc5bc9066a083840fc8651e5b7eb4616d6b1699d2"
+    },
+    {
+      "path": "work/codex-stall-replay-003/provider-usage-and-dispatches.json",
+      "bytes": 327703,
+      "sha256": "e086438c2ae7dff279daeeb9565a66833f524c8299c537db0524631944f79a1e"
+    },
+    {
+      "path": "work/codex-stall-replay-003/replay-metadata.json",
+      "bytes": 5094,
+      "sha256": "702ab87042cdbc8ac4f69e9196929d6f8aa1ee7900c8258bc509aa42eee112d5"
+    },
+    {
+      "path": "work/codex-stall-replay-003/result.json",
+      "bytes": 1084912,
+      "sha256": "ce527600080f311ea615209e6cf1f4fdbf443894f13ab50507c45d80be3dec4b"
+    },
+    {
+      "path": "work/codex-stall-replay-003/review-brief.json",
+      "bytes": 12007,
+      "sha256": "aa8d05cef07f6879d7806af4e61af36280c3a5b4ce87e347c1a9defcf1307ed6"
+    },
+    {
+      "path": "work/codex-stall-replay-003/run.json",
+      "bytes": 21430,
+      "sha256": "61bb1d3041efd476201457d132ec490e17504b52e7d6a78d3e39053fa4526e6c"
+    },
+    {
+      "path": "work/codex-stall-replay-003/service.log",
+      "bytes": 26682,
+      "sha256": "a96d0120cb6e43abfdf6dbf57524a7c869084168df4bc450fccc2e4cfcd22e21"
+    },
+    {
+      "path": "work/codex-stall-replay-003/source-identity.json",
+      "bytes": 47062,
+      "sha256": "f4b7b8207de00ffc0735f1dda6d15daf9b11ad77ec8b33f0aae25395f21ea9d5"
+    },
+    {
+      "path": "work/codex-stall-replay-003/target-exchanges.json",
+      "bytes": 7200,
+      "sha256": "6ec31e90e91f01d2aaf22a709bbb41d3dca7ca8b437ca84a7ae0148826b85b2c"
+    },
+    {
+      "path": "work/codex-stall-replay-003/rounds/round-01.json",
+      "bytes": 96641,
+      "sha256": "6a67520234d5b110e56f667d51c5b88972c1055b68387b85c260312910c2d54b"
+    },
+    {
+      "path": "work/codex-stall-replay-003/rounds/round-02.json",
+      "bytes": 107373,
+      "sha256": "19233a295da04bebb2ed440540ee931da8850daa80a48ac515392f7289a07891"
+    },
+    {
+      "path": "work/codex-stall-replay-003/rounds/round-03.json",
+      "bytes": 141811,
+      "sha256": "dff924fb02f0ecda61e704114290a74ea31deb443a467a4baca992fb7ea2a37a"
+    },
+    {
+      "path": "work/codex-stall-replay-003/rounds/round-04.json",
+      "bytes": 179929,
+      "sha256": "42b29f52e67c3c9c5f906a976d0f7f1068207bc5b007de0a44d9c20c19b8ea51"
+    },
+    {
+      "path": "work/codex-stall-replay-003/rounds/round-05.json",
+      "bytes": 221360,
+      "sha256": "1854413560223ff228c5f6fee41cf3ea4570f2415cf4b596527f240e5bd37618"
+    },
+    {
+      "path": "work/codex-stall-replay-003/rounds/round-06.json",
+      "bytes": 261833,
+      "sha256": "d375ca18b038e9aa6b66808650c0c1391649519cc3d33dd947081754a7e9bd36"
+    }
+  ]
+}

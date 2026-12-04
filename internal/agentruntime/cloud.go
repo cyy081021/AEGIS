@@ -24,6 +24,11 @@ const DeepSeekProtocol = "deepseek-direct-json-object@1"
 // deployment safeguard, not a provider token or model context-window limit.
 const maxCloudDeploymentInputBytes = 80 << 10
 
+// MaxCloudRequestBytes bounds the stored wire request, including the provider
+// envelope around the already-bounded messages. Keep the dispatch ledger in
+// sync with this limit; a larger admitted message must not fail at persistence.
+const MaxCloudRequestBytes = maxCloudDeploymentInputBytes + 1024
+
 type CloudDeployment struct {
 	Provider       string `json:"provider"`
 	Model          string `json:"model"`
@@ -190,7 +195,11 @@ func (d CloudDeployment) payload(messages json.RawMessage, pin ContractPin) ([]b
 		wire["temperature"] = 0
 		wire["max_tokens"] = d.MaxOutput
 	}
-	return json.Marshal(wire)
+	payload, err := json.Marshal(wire)
+	if err == nil && len(payload) > MaxCloudRequestBytes {
+		return nil, errProviderInputRejected
+	}
+	return payload, err
 }
 
 func (d CloudDeployment) responseModel(model string) bool {
