@@ -66,9 +66,15 @@ def create_plan(api, project, material, cfg, lab, tools, *, mission=None, manual
     protocol = upload(api, project, material, "protocol", "http-response-protocol", protocol_body)
     programs = {name: upload(api, project, material, "program", name, value["bytes"]) for name, value in tools.items()}
     # The identity set belongs to the target: derive it from the lab so a new
-    # object does not silently inherit another one's principals.
+    # object does not silently inherit another one's principals. The shipped
+    # comparison tool refuses anything but exactly two identities, so a target
+    # with more principals must also declare which pair one comparison spends.
     names = sorted(getattr(lab, "identities", {}) or {"mira": None, "oren": None})
-    identities = [{"name": name, "headers": {"X-Lab-Identity": name}} for name in names]
+    pair = list(getattr(lab, "matrix_identities", ()) or names)
+    require(len(pair) == 2 and len(set(pair)) == 2,
+            "the comparison tool takes exactly two distinct identities: " + repr(pair))
+    require(set(pair) <= set(names), "a compared identity is not declared by the target: " + repr(pair))
+    identities = [{"name": name, "headers": {"X-Lab-Identity": name}} for name in pair]
     targets = {}
     for name, path in (("catalog", "/catalog"), ("session_state", "/session"),
                        ("inspect_item", item_path or "/items/{resource_id}")):

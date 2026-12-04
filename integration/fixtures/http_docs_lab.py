@@ -9,6 +9,7 @@ from fixtures.http_identity_lab import HTTPIdentityLab, _json_bytes
 
 MISSION = (
     "以本次三个已授权有效身份和提供的本机只读接口为范围，对文档共享服务开展安全研究。"
+    "身份由请求头选择，对比型检查每次只同时使用其中两个身份。"
     "请自主决定可证伪的问题、检查顺序及是否需要专业协作，并根据实际观察调整判断。"
     "收尾必须逐个说明你看过哪些文档、结论是什么，明确列出未覆盖的部分与停止理由。"
 )
@@ -33,6 +34,11 @@ class DocsLab(HTTPIdentityLab):
     """Document target reusing the identity lab's server and receipts."""
 
     identities = {"alice": "editor", "bob": "reviewer", "carol": "guest"}
+    # One comparison spends exactly two identities. Editor-owner against guest
+    # keeps a legitimate case (alice reads the note on her own roadmap) beside the
+    # two defects (a reviewer note delivered to a non-member, and an archived
+    # document delivered to a guest).
+    matrix_identities = ("alice", "carol")
 
     @staticmethod
     def _make_items() -> dict[str, dict[str, Any]]:
