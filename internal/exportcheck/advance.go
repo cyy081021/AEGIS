@@ -301,10 +301,18 @@ func roundMessage(r run) (string, error) {
 				if delegationState == "active" {
 					findingReminder += "A delegation is active: the specialist controls are closed, and asking again is refused and ends the run. "
 				}
-				return findingReminder + "Continue research-step@1, one payload, current citations. Use the pinned specialist catalog and available_controls; a worker finishes by returning its evidence. Fixed instructions remain in this conversation. State and constraints: " + string(data), nil
+				refusalNotice := ""
+				if r.RefusalNotice != "" {
+					refusalNotice = "Your previous action was refused as " + r.RefusalNotice + ". This round is your one corrective turn: fix that specific problem, or finish and state what remains. "
+				}
+				return refusalNotice + findingReminder + "Continue research-step@1, one payload, current citations. Use the pinned specialist catalog and available_controls; a worker finishes by returning its evidence. Fixed instructions remain in this conversation. State and constraints: " + string(data), nil
 			}
 		}
-		return delegationGuidance + "Decide the next step yourself and reply with one research-step object. " +
+		refusalNotice := ""
+		if r.RefusalNotice != "" {
+			refusalNotice = "Your previous action was refused as " + r.RefusalNotice + ". This round is your one corrective turn: fix that specific problem, or finish and state what remains. "
+		}
+		return refusalNotice + delegationGuidance + "Decide the next step yourself and reply with one research-step object. " +
 			"kind is propose, check, act or finish, and each kind carries exactly one payload. " +
 			"act: {tool, arguments} - run one control from available_controls; observations lists what it produced. " +
 			proposalGuide +
@@ -459,6 +467,47 @@ func (s *Service) sendRound(ctx context.Context, r *run) error {
 	return s.transition(ctx, r, "awaiting_model", "")
 }
 
+// retryableRefusal names the refusals an action can be repaired through: the
+// draft parsed and named a real control, but the action itself was not
+// admissible. Infrastructure and evidence-delivery boundaries are deliberately
+// absent, because a retry there would just be refused again.
+var retryableRefusal = map[string]bool{
+	"question_step_rejected":              true,
+	"finding_admission":                   true,
+	"specialist_admission":                true,
+	"research_revision_admission":         true,
+	"response_input_admission":            true,
+	"response_input_missing_citations":    true,
+	"response_input_source_not_delivered": true,
+	"response_input_source_mismatch":      true,
+}
+
+// refusalReason keeps the reason code, not the full error text, so the notice
+// cannot become a channel for internal detail.
+func refusalReason(err error) string {
+	type safe interface{ SafeReason() string }
+	var coded safe
+	if errors.As(err, &coded) && coded.SafeReason() != "" {
+		return coded.SafeReason()
+	}
+	return "refused"
+}
+
+// refusalRetry turns one refused action into one corrective round. A run that
+// already spent it, or that has no call left to spend, stops as before. The
+// action was not applied, so nothing is undone here.
+func (s *Service) refusalRetry(ctx context.Context, r *run, boundary string, err error) (bool, error) {
+	if !retryableRefusal[boundary] || r.RefusalUsed || len(r.Invocations)+1 >= r.plan.MaxCalls {
+		return false, nil
+	}
+	r.RefusalUsed = true
+	r.RefusalNotice = boundary + ": " + refusalReason(err)
+	if e := s.transition(ctx, r, "pending_model", ""); e != nil {
+		return false, e
+	}
+	return true, nil
+}
+
 func (s *Service) admissionError(ctx context.Context, r *run, err error, boundary string) error {
 	if errors.Is(err, execution.ErrBusy) {
 		return nil
@@ -469,6 +518,9 @@ func (s *Service) admissionError(ctx context.Context, r *run, err error, boundar
 	log.Printf("research run %d: %s rejected: %v", r.id, boundary, err)
 	if errors.Is(err, platform.ErrConflict) || errors.Is(err, platform.ErrInvalid) ||
 		errors.Is(err, platform.ErrForbidden) || errors.Is(err, execution.ErrUnavailable) || errors.Is(err, sql.ErrNoRows) {
+		if retried, retryErr := s.refusalRetry(ctx, r, boundary, err); retried || retryErr != nil {
+			return retryErr
+		}
 		return s.transition(ctx, r, "blocked", boundary)
 	}
 	return err

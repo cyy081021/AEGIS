@@ -371,6 +371,9 @@ func (s *Service) applyResearchStep(ctx context.Context, r *run, proposal *Round
 	proposal.State = "decided"
 	r.ConversationRevision = revision
 	proposal.Rationale = step.Thought
+	// A new decision replaces whatever the last refusal said; if this one is
+	// refused too, refusalRetry fills the notice again.
+	r.RefusalNotice = ""
 	ledger, loadErr := s.questionsFor(ctx, r.project, r.id)
 	if loadErr != nil {
 		return s.admissionError(ctx, r, loadErr, "question_ledger_load")
@@ -386,6 +389,9 @@ func (s *Service) applyResearchStep(ctx context.Context, r *run, proposal *Round
 		admitted, admitErr := s.writeQuestionDecision(ctx, r, agentruntime.QuestionProposal, rawProposal)
 		if admitErr != nil {
 			log.Printf("research run %d: proposal rejected: %v", r.id, admitErr)
+			if retried, retryErr := s.refusalRetry(ctx, r, "question_step_rejected", admitErr); retried || retryErr != nil {
+				return retryErr
+			}
 			return s.transition(ctx, r, "blocked", "question_step_rejected")
 		}
 		if admitted.Key != "" {
@@ -399,6 +405,9 @@ func (s *Service) applyResearchStep(ctx context.Context, r *run, proposal *Round
 		settled, checkErr := s.writeQuestionDecision(ctx, r, agentruntime.QuestionCheck, rawCheck)
 		if checkErr != nil {
 			log.Printf("research run %d: check rejected: %v", r.id, checkErr)
+			if retried, retryErr := s.refusalRetry(ctx, r, "question_step_rejected", checkErr); retried || retryErr != nil {
+				return retryErr
+			}
 			return s.transition(ctx, r, "blocked", "question_step_rejected")
 		}
 		proposal.Judgment = string(settled.State)

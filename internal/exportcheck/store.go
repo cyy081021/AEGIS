@@ -277,6 +277,11 @@ type checkpoint struct {
 	// Correction is the single extra turn this run was allowed, if it asked for
 	// one. It lives beside the round history so a restart cannot grant a second.
 	Correction *CorrectionRecord `json:"correction,omitempty"`
+	// RefusalNotice is what the next message must say about a refused action.
+	// RefusalUsed records that the one corrective round has been spent, so a
+	// restart cannot hand out another.
+	RefusalNotice string `json:"refusal_notice,omitempty"`
+	RefusalUsed   bool   `json:"refusal_used,omitempty"`
 	// CorrectionNotice is retained only to read older checkpoints. New runs use
 	// the frozen Correction.Request; an unbound legacy notice is never sent.
 	CorrectionNotice string `json:"correction_notice,omitempty"`
