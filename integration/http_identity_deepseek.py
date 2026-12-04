@@ -75,9 +75,13 @@ def create_plan(api, project, material, cfg, lab, tools, *, mission=None, manual
             "the comparison tool takes exactly two distinct identities: " + repr(pair))
     require(set(pair) <= set(names), "a compared identity is not declared by the target: " + repr(pair))
     identities = [{"name": name, "headers": {"X-Lab-Identity": name}} for name in pair]
+    # A target may declare further read surfaces beyond the three defaults; each
+    # one becomes its own derived-input control, so the plan stays generic.
+    declared = [("catalog", "/catalog"), ("session_state", "/session"),
+                ("inspect_item", item_path or "/items/{resource_id}")]
+    declared += list(getattr(lab, "extra_targets", ()) or ())
     targets = {}
-    for name, path in (("catalog", "/catalog"), ("session_state", "/session"),
-                       ("inspect_item", item_path or "/items/{resource_id}")):
+    for name, path in declared:
         value = {"url": lab.base + path, "method": "GET", "timeout_ms": 2000,
                  "allow": [lab.hostport], "response_body_contract": "http-response-body@1"}
         if name != "catalog":
@@ -89,7 +93,7 @@ def create_plan(api, project, material, cfg, lab, tools, *, mission=None, manual
         tool = "http-probe" if name == "catalog" else "authz-matrix"
         control = {"control": name, "tool": tool, "version": "probe@1",
                    "inputs": [programs[tool], protocol, targets[name]["binding"]]}
-        if name == "inspect_item":
+        if name != "catalog" and name != "session_state":
             control["response_input"] = {"contract": "http-response-input@1"}
         controls.append(control)
     package = json.loads(PROMPTS.read_text(encoding="utf-8"))
@@ -115,6 +119,20 @@ def create_plan(api, project, material, cfg, lab, tools, *, mission=None, manual
         "contract_version": 2, "key": "http-identity-inputs", "request_key": "http-identity-definition",
         "steps": [{"key": "pin", "kind": "source.bind@2", "needs": [], "outputs": ["fixed_sources"]}],
     }, 201)
+    # A target may declare its own specialist roster. Each entry names the controls
+    # that specialist may run, so a task that spans two surfaces can offer two
+    # scoped workers instead of one that owns everything.
+    declared_specialists = list(getattr(lab, "specialists", ()) or ())
+    if not declared_specialists:
+        declared_specialists = [("api_identity",
+                                 "API and identity specialist: investigates assigned questions using actual HTTP observations and fixed synthetic identities; distinguishes business policy, access, object contents and inconclusive tests.",
+                                 list(targets))]
+    specialists = []
+    for name, description, allowed in declared_specialists:
+        require(set(allowed) <= set(targets), "a specialist claims an undeclared control: " + repr(allowed))
+        specialists.append({"name": name, "description": description,
+                            "manifest_id": int(manifests[1]["id"]), "manifest_version": int(manifests[1]["version"]),
+                            "controls": list(allowed), "max_model_calls": 10, "max_executions": EXECUTIONS})
     plan = {
         "request_key": "http-identity-live-first", "purpose": MISSION,
         "goal_id": int(goal["id"]), "goal_version": 1,
@@ -127,9 +145,7 @@ def create_plan(api, project, material, cfg, lab, tools, *, mission=None, manual
         "control_inputs_contract": "fixed-control-inputs@1", "delegation_contract": "specialist-delegation@1",
         "question_sources_contract": "fixed-source-questions@1", "findings_contract": "finding-assessment@2",
         "research_state_version": 3, "correction_contract": "research-step-correction@1", "revision_contract": "research-revision@1",
-        "specialists": [{"name": "api_identity", "description": "API and identity specialist: investigates assigned questions using actual HTTP observations and fixed synthetic identities; distinguishes business policy, access, object contents and inconclusive tests.",
-                         "manifest_id": int(manifests[1]["id"]), "manifest_version": int(manifests[1]["version"]),
-                         "controls": list(targets), "max_model_calls": 10, "max_executions": EXECUTIONS}],
+        "specialists": specialists,
     }
     return plan, {"goal": goal, "manual": {"id": manual["id"], "body": text, "sha256": ds.sha(text.encode())},
                   "snapshot": snapshot, "manifests": manifests, "configs": configs, "targets": targets,
