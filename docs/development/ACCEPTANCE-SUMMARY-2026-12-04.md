@@ -46,10 +46,11 @@ HEAD          5a21652  Require a verdict for every listed document and get four 
 模型会把未覆盖当成合法收尾。详见 [DOCS-COVER-001.md](DOCS-COVER-001.md)。
 
 **但要记下反例（`docs-rules-001`）**：在同一使命上再加“逐条手册声明都要核对”，
-覆盖反而掉到 **1/4**——它把调用花在“一个问题 × 四项检查”上，没留给再读文档。
+覆盖反而掉到 **1/4**——它只做了 3 次 act 就转去结案。
 三次实验同额度对照：原版 1–3/4、cover **4/4**、rules 1/4。
-结论：调用预算按“问题数 × 检查数”线性消耗，覆盖对使命措辞敏感，
-不是“要求越多越好”。详见 [DOCS-RULES-001.md](DOCS-RULES-001.md)。
+**逐轮账（14 次运行）显示覆盖跟着 `act` 次数走，不跟着 `check` 次数走**：
+5 次 act 的三次覆盖 3/4–4/4；2 次 act 的两次都是 1/4；cover-001 用 5 act + 4 check
+照样读满，所以“检查吃光预算”不是主因，**早停**才是。详见 [CALL-BUDGET-ANALYSIS.md](CALL-BUDGET-ANALYSIS.md)。
 
 ### 3.2 判断准确性 —— 部分通过
 
