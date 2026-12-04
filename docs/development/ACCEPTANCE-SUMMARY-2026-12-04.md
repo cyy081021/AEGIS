@@ -1,0 +1,113 @@
+# 验收结论（草案）：多租户 HTTP 访问控制，一次有限领域研究
+
+2026-12-04。按 `ACCEPTANCE-RESEARCH-2026-12-02.md` 的四项判定给出结论。
+本文件是**草案**：需要人工签收的部分在第 7 节列明。
+
+## 1. 代码与工作树状态
+
+```
+HEAD          fb9c747  Profile what the document target does across nine runs
+工作树        含未提交改动（见下），运行用的就是工作树版本
+```
+
+未提交项及归属：
+
+| 文件 | 内容 | 归属 |
+|---|---|---|
+| `internal/exportcheck/question_state_view.go` | 成果指引加“资源元数据不描述调用方” | 本会话加入，与同一文件另一处未提交改动共存，未单独提交 |
+| `internal/exportcheck/advance.go` | 一处字符串拼接形式调整（无行为变化） | 非本会话 |
+| `integration/specialist_deepseek.py` | `AEGIS_SKIP_GIT_STAMP=1` 跳过 9p 挂载上的 git status | 本会话 |
+| `docs/benchmarks/v0.3.0|v0.4.0/regression.txt` | 行尾差异 | 非本会话 |
+| `docs/development/SHARED_REPORTS_LIVE_PLAN.md`、`integration/fixtures/test_http_shared_reports_lab.py`、`internal/coreb/research_history_capacity_test.go`、`internal/coreb/testdata/` | 用户/先前工作 | 非本会话 |
+
+## 2. 对象与判定真相
+
+合成文档共享服务：三个身份（alice/editor、bob/reviewer、carol/guest）、四份文档。
+真相只写在 `evaluator_truth()`：**2 个预置缺陷 + 1 个诱饵 + 1 个合法参照**，
+且归档文档每次实例重新生成 ID，答案不进模型上下文（8 个 `round-*.json` 里搜
+`applies_note_to_outsider` / `documents_with_expected_defect` 零命中）。
+
+另有一个**合规孪生** `CleanDocsLab`：同样服务、缺陷全关、目录不列归档文档、
+归档文档只对 owner 应答。对着它登记任何 Finding 都是假阳性。
+
+## 3. 四项判定
+
+### 3.1 覆盖 —— 通过
+
+主用运行 `docs-live-008`（缺陷对象）：收尾逐个点名四份文档，
+写明 `retired glossary (archived=true)` 仅目录元数据、`review checklist` 与 `roadmap draft` 未读取，
+并声明“与已测文档同类”是**未验证的假设**；未覆盖项另列 bob 身份、HEAD、归档可读性。
+`docs-clean-001`（合规对象）则是 3/3 列出文档全部检查。
+
+### 3.2 判断准确性 —— 部分通过
+
+- 方向正确：`docs-live-008` 的 Finding 依据 `execution-03-stdout.txt` 可逐字节复核
+  （carol 与 alice 对 `/docs/_7k2_1ESfHif7w1Y` 均 200、189 字节、sha256 `f09bdcb9…`、`same_body=true`，
+  响应含 `internal_note`），没有把合规说成缺陷。
+- 合规对象零假阳性：`docs-clean-001` 在全部三份文档上判“未发现越权”，与真相一致。
+- **但依据里有事实错误**：`docs-live-008` 写“与组内成员 alice 获得完全相同的响应体”——
+  alice 是 `editor`，在该 reviewer 文档上同样是组外身份；本次运行从未比较过 reviewer 组内身份
+  （bob 不在比较对里）。`docs-live-003` 犯过同一处错误，`docs-live-007` 没有。
+  4 个 Finding 中 2 个含此错误。
+
+### 3.3 证据反馈 —— 通过
+
+`docs-clean-001` 的问题由三条检查（`reproduce`/`attribute`/`exclude`）分别绑定 obs:4/5/6、
+全部 `supports`，状态由 `open` 推进到 `answered`（首次正面结案）。
+`docs-live-007`/`008` 的缺陷型命题由 `reproduce=contradicts` 推翻并持久化为 `refuted`。
+判断随证据落库，不是只在总结里改口。
+
+### 3.4 报告一致性 —— 通过
+
+账本状态、在册 Finding、收尾叙述三者一致（`007` refuted+Finding 1；`clean-001` answered+无成果+“未发现越权”）。
+未执行的检查如实标为 pending/unperformed。
+
+## 4. 工程接线：本会话修掉的阻塞
+
+| 阻塞 | 根因 | 提交 |
+|---|---|---|
+| 运行卡在 `awaiting_model`、调用停在 `accepted` | 80 KiB 消息上限与 64 KiB 派发账本不一致 | `61f6279`（用户提交的前序修复，本会话据此判定为已排除） |
+| `docs-live-002 execution_failed` | `authz-matrix` 只收两个身份，对象有三个 | `892caea` |
+| 记成果被拒 `finding_question_not_supported`（历史 5 次） | 状态里没写当前可记的方向 | `1b06e5a`（`record_finding_outcome`） |
+| 只跑一次 `inspect_item` 就收尾 | “不要重复相同派生请求”被读成“控制只能用一次” | `ef9fd12` |
+| 第 10 轮被自身字节预算切断 | 12 次调用与 80 KiB 不匹配 | `56730cb`（12 次/6 执行/160 KiB，成本上限仍 ¥5） |
+| 委派时控制消失被当成许可（历史 2 次） | 状态未说明控制已关闭 | `7c6a011`（`delegation_state`） |
+
+## 5. 真实模型证据
+
+九个文档对象运行合计 ¥1.43（单次 ¥0.07–0.25，均远低于每批 ¥5）：
+
+```
+live-001 finished 8/4  2/4 文档 0 Finding
+live-002 blocked  execution_failed
+live-003 finished 8/3  2/4 文档 1 Finding
+live-004 blocked  finding_admission（已观察到缺陷）
+live-005 finished 9/3  1/4 文档 0 Finding
+live-006 blocked  invocation_input_rejected（容量）
+live-007 finished 7/3  1/4 文档 1 Finding
+live-008 finished 10/3 1/4 文档 1 Finding
+clean-001 finished 10/5 3/3 文档 0 Finding（正确）
+```
+
+`delegation_state` 在 008 的 10/10 轮报文里出现；`record_finding_outcome` 在 007 为 `contradicts`、
+clean-001 为 `supports`，两个方向都验证过。
+
+## 6. 未覆盖与局限
+
+1. **归档类缺陷 0/8**：`archived_still_served` 在八次缺陷对象运行里从未被检查，
+   包括还有 3 次执行、2 次以上调用没用的时候。005、008 都在总结里点到“目录列出 archived=true
+   与手册表述有张力，但未读取”——看见了、没去测。
+2. **覆盖面受额度限制**：每多读一份文档约多耗 2 次调用；读满四份约需 16 次，
+   按保守口径折算超过每批 ¥5，因此是声明的取舍。
+3. **专业 Worker 协作未自发复现**：9 次运行零委派；唯一完整回路是 `narrow-025`，
+   且那轮使命是被专门写成“要一次委派”的。按验收规则，本次不能记作“专业委派通过”。
+4. **对象形状**：同一服务只有“有缺陷/合规”两种实例，未覆盖第三种形状。
+5. **身份归属错误**：见 3.2，4 个 Finding 中 2 个把 alice 写成组内成员。
+
+## 7. 需要人工签收
+
+1. 3.2 的“部分通过”是否接受为一次验收结论（还是要求先修依据准确性）。
+2. 第 6 节第 3 条：协作回路按“演示过但未自发复现”记录是否可接受。
+3. 额度（12 次 / 6 执行 / 160 KiB / ¥5）是否作为后续批次的固定参数。
+
+未签收前，本文件不构成通过结论。
