@@ -107,9 +107,14 @@ invocations  最后三条均为 decided
 
 ## 5. 记录在案、不在本轮修的问题
 
-1. `transfer-split-001` 的 9 轮连续 check（与 `docs-archive-003` 同类）。
+1. **`transfer-split-001` 的 9 轮重复检查** —— 已定位到引擎机制，不是模型纪律问题：
+   `internal/question/question.go:249-259` 对"该检查种类已有绑定证据"是**静默覆盖**而非拒绝，
+   与同文件 supplement 路径（:220-224）的拒绝行为不一致；模型因此得不到任何信号，
+   8 次调用空转。它还直接违反 `AGENTS.md` 的"保留旧结论依据"。
+   详见 [DUPLICATE-CHECK-2026-12-04.md](DUPLICATE-CHECK-2026-12-04.md)。
 2. 覆盖 1–2/4（与此前所有对象一致）。
 3. 委派未自发发生（与 `docs` 系列 9 次一致）。
+4. `transfer-001` 读了 `conference fee` 的 `/requests` 面却没读 `/audit` 面，漏掉轨迹泄露。
 
 按要求，这些只记录；修与不修、怎么修，等批次结论与授权。
 
