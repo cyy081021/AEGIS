@@ -64,6 +64,11 @@ invocation_timed_out            1
    raised source 与每条检查的观察"，**不校验成果文本所描述的现象是否就是该问题/该证据所显示的现象**。
    所以一个讲另一处缺陷的成果，可以搭在一个已被支持的安全性质问题上通过准入。
 
+   已验证一条可机器校验的判据：**成果 conditions/reproduction/impact 中点名的每个生成资源标识，
+   必须出现在至少一条所引观察的正文里**。对现存 10 条成果验证：9 条通过、唯一被拒的正是这条错挂、
+   零假阳性。实现需要在准入事务里读观察正文，属于判定门槛变更，未实施。
+   详见 [MISATTACHED-FINDING-2026-12-04.md](MISATTACHED-FINDING-2026-12-04.md)。
+
 2. **身份归属错误**：`docs-live-003`、`docs-live-008` 把 alice（editor）写成 reviewer 文档的"组内成员"。
 3. **影响误判**：`docs-live-010` 把归档类缺陷写成"仅目录元数据泄露"，漏掉 guest 已能读正文。
 4. **把"无缺陷"登记成成果**：`docs-rules-001` 登记了 informational「性质成立」。
