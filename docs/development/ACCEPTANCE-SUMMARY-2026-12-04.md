@@ -6,7 +6,7 @@
 ## 1. 代码与工作树状态
 
 ```
-HEAD          fb9c747  Profile what the document target does across nine runs
+HEAD          5a21652  Require a verdict for every listed document and get four of four
 工作树        含未提交改动（见下），运行用的就是工作树版本
 ```
 
@@ -97,40 +97,51 @@ HEAD          fb9c747  Profile what the document target does across nine runs
 | 只跑一次 `inspect_item` 就收尾 | “不要重复相同派生请求”被读成“控制只能用一次” | `ef9fd12` |
 | 第 10 轮被自身字节预算切断 | 12 次调用与 80 KiB 不匹配 | `56730cb`（12 次/6 执行/160 KiB，成本上限仍 ¥5） |
 | 委派时控制消失被当成许可（历史 2 次） | 状态未说明控制已关闭 | `7c6a011`（`delegation_state`） |
+| 空成果被当成已登记（`shared-reports-live-021`） | `recorded_findings` 为空时被省略 | `d5815b4`（三态提醒的前两态） |
+| 问题未结案就记录成果（`docs-live-009`） | `record_finding_outcome` 为空时被省略 | `a6ba9dd`（补“尚不可记”一态） |
+| 引用编号靠猜（历史 4 次） | 状态里的 observations 没有 citation 号 | `8d2462d`（逐轮打印映射） |
+| 额度耗尽却被记成 finished（`docs-archive-003`） | 状态标签不区分“用尽”与“模型收尾” | `3048eca`（改记 `budget_exhausted`） |
 
 ## 5. 真实模型证据
 
-九个文档对象运行合计 ¥1.43（单次 ¥0.07–0.25，均远低于每批 ¥5）：
+### 5.1 文档对象（`docs-live@1` / `docs-clean@1` / `docs-archive@1` / `docs-cover@1`）
 
 ```
-live-001 finished 8/4  2/4 文档 0 Finding
-live-002 blocked  execution_failed
-live-003 finished 8/3  2/4 文档 1 Finding
-live-004 blocked  finding_admission（已观察到缺陷）
-live-005 finished 9/3  1/4 文档 0 Finding
-live-006 blocked  invocation_input_rejected（容量）
-live-007 finished 7/3  1/4 文档 1 Finding
-live-008 finished 10/3 1/4 文档 1 Finding
-clean-001 finished 10/5 3/3 文档 0 Finding（正确）
+live-001   finished 8/4   2/4 文档 0 Finding
+live-002   blocked  execution_failed（三身份喂给两身份工具）
+live-003   finished 8/3   2/4 文档 1 Finding（依据含归属错误）
+live-004   blocked  finding_admission（已观察到缺陷，方向与账本不符）
+live-005   finished 9/3   1/4 文档 0 Finding（reproduce 无法满足）
+live-006   blocked  invocation_input_rejected（80 KiB 容量）
+live-007   finished 7/3   1/4 文档 1 Finding（依据干净）
+live-008   finished 10/3  1/4 文档 1 Finding（依据含归属错误）
+live-009   blocked  finding_admission（提前记录，问题仍 open）
+live-010   finished 9/2   1/4 文档 1 Finding（归档类，影响判断有误）
+clean-001  finished 10/5  3/3 文档 0 Finding（正确零结果）
+archive-001 blocked  response_input_source_mismatch（已看到归档缺陷，未落库）
+archive-002 finished 12/4 2/4 文档 0 Finding（映射修复后首次复测）
+archive-003 finished 14/4 2/4 文档 0 Finding（额度实验，无收尾总结）
+cover-001  finished 12/5  4/4 文档 1 Finding（要求逐份结论后全覆盖）
 ```
 
-`delegation_state` 在 008 的 10/10 轮报文里出现；`record_finding_outcome` 在 007 为 `contradicts`、
-clean-001 为 `supports`，两个方向都验证过。
+### 5.2 第二个对象（`shared-reports-live@1`）
+
+```
+021  finished 8/2   1/2 报告 0 Finding；总结声称已登记成果，账本为空（报告一致性不通过）
+022  finished 7/3   2/2 报告 1 Finding（跨租户 tenant_details，依据干净、含同租户对照）
+```
+
+单次成本 ¥0.07–0.32，全部远低于每批 ¥5。`delegation_state` 在 `live-008` 的 10/10 轮报文里出现；
+`record_finding_outcome` 在 `007` 为 `contradicts`、`clean-001` 为 `supports`；
+三态提醒在 `010` 逐轮走了 `not-available → empty → recorded`。
 
 ## 6. 未覆盖与局限
 
-1. **归档类缺陷 8/9 未检查，但已触达一次**：`archived_still_served` 在八次缺陷对象运行里
-   从未被检查，包括还有 3 次执行、2 次以上调用没用的时候。005、008 都在总结里点到
-   “目录列出 archived=true 与手册表述有张力，但未读取”——看见了、没去测。
-   **第九次（`docs-archive-001`，只留该缺陷的专用实例）检查到了，并准确写出
-   “carol 仍以 200 收到完整 body，说明归档文档对 guest 仍可读”**；该批随后因
-   `response_input_source_mismatch` 整批终止，成果未落库。
-   **第十次（`docs-live-010`）首次真的登记了该类成果**［low］「归档文档仍出现在公开目录工作集中」，
-   但影响判断有误：它写“未观察到正文或 internal_note 泄露”，而同一观察里 carol 对该归档文档
-   返回 200 且 `body_keys` 含 `body`——严重性被低估。
-   **第十一次（`docs-cover-001`，四份全读）读到了该文档，但只检查了便笺规则**（carol 已剥离 → 判“符合”），
-   归档语义从未进入问题范围。
-   所以这一条记为“已触达 3/11、已登记 1/11，且已登记那次影响判断有误”。
+1. **归档类缺陷：已触达 3/11、已登记 1/11，且已登记那次影响判断有误**：`archived_still_served` 在前八次
+   缺陷对象运行里从未被检查（005、008 都在总结里点到“目录列出 archived=true 与手册表述有张力，
+   但未读取”）；专用实例 `docs-archive-001` 检查到了并写对（“carol 仍以 200 收到完整 body”），
+   但整批因 `response_input_source_mismatch` 终止；`docs-live-010` 首次登记成果却把影响写成
+   “仅目录元数据”，忽略了 carol 已拿到 `body`；`docs-cover-001` 四份全读时只检查了便笺规则。
    缺的不是观察，是**提问**：模型的问题始终围绕字段隔离展开。
    详见 [DOCS-ARCHIVE-001.md](DOCS-ARCHIVE-001.md)、[DOCS-LIVE-009-010.md](DOCS-LIVE-009-010.md)。
 2. **覆盖面受额度限制，但真正吃额度的是检查项**：每多读一份文档约多耗 2 次调用（act + check）；
@@ -140,12 +151,14 @@ clean-001 为 `supports`，两个方向都验证过。
    连收尾总结都没有，因此已改回 12。详见 [DOCS-ARCHIVE-003.md](DOCS-ARCHIVE-003.md)。
 3. **专业 Worker 协作未自发复现**：9 次运行零委派；唯一完整回路是 `narrow-025`，
    且那轮使命是被专门写成“要一次委派”的。按验收规则，本次不能记作“专业委派通过”。
-4. **对象形状**：同一服务只有“有缺陷/合规”两种实例，未覆盖第三种形状。
-5. **身份归属错误**：见 3.2，4 个 Finding 中 2 个把 alice 写成组内成员。
-6. **报告一致性反例已修复并复测通过**：021 声称成果在册而账本为空；`d5815b4` 后
-   022 的提醒与登记一致（详见 3.4）。
-7. **对象形状**：第二个对象跑了两次：021 只读 1/2 且未读到缺陷；022 读满 2/2 并找到缺陷。
-   覆盖行为随实例波动，样本量不足以判定稳定。
+4. **对象形状**：文档对象有“有缺陷/合规/只有归档缺陷”三种实例；第二个对象（共享报告）
+   跑了两次：021 只读 1/2 且未读到缺陷，022 读满 2/2 并找到缺陷。覆盖随实例波动，
+   样本量不足以判定稳定。
+5. **身份归属错误**：见 3.2。含此错误的成果为 `docs-live-003`、`docs-live-008`；
+   `docs-live-007` 与 `shared-reports-live-022` 没有该错误。
+6. **报告一致性的反例已修复并复测通过**：021 声称成果在册而账本为空；`d5815b4` 后
+   022 的提醒与登记一致；`a6ba9dd` 又补上“尚不可记”一态，`docs-live-010` 逐轮验证通过。
+7. **引用映射缺失已修**：`8d2462d` 打印 `obs:N=citation K`，`docs-archive-002` 复测未再发生 mismatch。
 8. **引用映射缺失（已修，已由真实运行验证）**：状态里的 `observations` 只给 `id/control/digest`，
    没有成果指引声称的 `current_citation`；模型只能猜 obs 编号与 citation 序号的对应关系，
    猜错即 `response_input_source_mismatch` 终止整批（历史 4 次，`docs-archive-001` 直接葬送了
@@ -157,6 +170,8 @@ clean-001 为 `supports`，两个方向都验证过。
 
 1. 3.2 的“部分通过”是否接受为一次验收结论（还是要求先修依据准确性）。
 2. 第 6 节第 3 条：协作回路按“演示过但未自发复现”记录是否可接受。
-3. 额度（12 次 / 6 执行 / 160 KiB / ¥5）是否作为后续批次的固定参数。
+3. 额度（12 次 / 6 执行 / 160 KiB / ¥5）是否作为后续批次的固定参数；
+   以及“每份文档都要有结论”是否写进正式使命（`docs-cover-001` 证明它决定覆盖 1/4 还是 4/4）。
+4. `3048eca`（额度耗尽改记 `budget_exhausted`）尚未被真实运行触发验证，是否接受为待验证项。
 
 未签收前，本文件不构成通过结论。
