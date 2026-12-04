@@ -1,0 +1,18 @@
+=== RUN   TestExpireAcceptedIntegration
+2026/12/04 12:41:28 coreb_dispatch project=1 conversation=2 invocation=2 stage=scheduled outcome=queued elapsed_ms=0 error_class=none sqlstate=none
+2026/12/04 12:41:28 coreb_dispatch project=1 conversation=2 invocation=2 stage=db_connection outcome=enter elapsed_ms=0 error_class=none sqlstate=none
+2026/12/04 12:41:28 coreb_dispatch project=1 conversation=2 invocation=2 stage=owner_lock outcome=enter elapsed_ms=2 error_class=none sqlstate=none
+2026/12/04 12:41:28 coreb_dispatch project=1 conversation=2 invocation=2 stage=begin_tx outcome=enter elapsed_ms=3 error_class=none sqlstate=none
+2026/12/04 12:41:28 coreb_dispatch project=1 conversation=2 invocation=2 stage=conversation_lock outcome=enter elapsed_ms=3 error_class=none sqlstate=none
+2026/12/04 12:41:28 coreb_dispatch project=1 conversation=2 invocation=2 stage=invocation_lock outcome=enter elapsed_ms=4 error_class=none sqlstate=none
+2026/12/04 12:41:28 coreb_dispatch project=1 conversation=2 invocation=2 stage=accepted_expiry outcome=enter elapsed_ms=5 error_class=none sqlstate=none
+2026/12/04 12:41:28 coreb_dispatch project=1 conversation=2 invocation=2 stage=accepted_expiry outcome=accepted_expired elapsed_ms=8 error_class=none sqlstate=none
+--- PASS: TestExpireAcceptedIntegration (0.08s)
+=== RUN   TestQuestionLedgerRoundTrip
+--- PASS: TestQuestionLedgerRoundTrip (0.07s)
+=== RUN   TestQuestionCorrectionSurvivesStorage
+--- PASS: TestQuestionCorrectionSurvivesStorage (0.04s)
+=== RUN   TestQuestionSupplementSurvivesStorage
+--- PASS: TestQuestionSupplementSurvivesStorage (0.02s)
+PASS
+ok  	github.com/cyy081021/AEGIS/internal/exportcheck	0.225s

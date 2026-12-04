@@ -25,6 +25,9 @@ type pending struct {
 
 func (s Store) dispatch(project, conversation, invocation int64, actor string) {
 	ctx, cancel := context.WithTimeout(context.Background(), 120*time.Second)
+	ctx, trace := startDispatchTrace(ctx, pending{project, conversation, invocation, actor})
+	trace.stage = "scheduled"
+	trace.write("queued", nil)
 	if s.cancels != nil {
 		s.cancels.Store(invocation, cancel)
 	}
@@ -67,12 +70,20 @@ func (s Store) Resume(ctx context.Context) error {
 }
 
 func (s Store) invocationOwner(ctx context.Context, invocation int64) (*sql.Conn, func()) {
+	dispatchStage(ctx, "db_connection")
 	conn, err := s.DB.Conn(ctx)
 	if err != nil {
+		dispatchFailure(ctx, err)
 		return nil, nil
 	}
 	var locked bool
+	dispatchStage(ctx, "owner_lock")
 	if err = conn.QueryRowContext(ctx, `SELECT pg_try_advisory_lock(hashtextextended('coreb:invocation:'||$1::text,0))`, invocation).Scan(&locked); err != nil || !locked {
+		if err != nil {
+			dispatchFailure(ctx, err)
+		} else {
+			dispatchOutcome(ctx, "owner_busy")
+		}
 		_ = conn.Close()
 		return nil, nil
 	}
@@ -84,11 +95,15 @@ func (s Store) invocationOwner(ctx context.Context, invocation int64) (*sql.Conn
 
 func (s Store) invoke(ctx context.Context, p pending) {
 	ctx = platform.WithActor(ctx, p.actor)
+	ctx, trace := startDispatchTrace(ctx, p)
+	var err error
+	defer func() { trace.finish(ctx, err) }()
 	conn, release := s.invocationOwner(ctx, p.invocation)
 	if conn == nil {
 		return
 	}
 	defer release()
+	dispatchStage(ctx, "begin_tx")
 	tx, err := conn.BeginTx(ctx, nil)
 	if err != nil {
 		return
@@ -100,13 +115,16 @@ func (s Store) invoke(ctx context.Context, p pending) {
 	var capGen, modelGen, actorGen int64
 	var count int
 	var metered bool
+	dispatchStage(ctx, "conversation_lock")
 	if err = tx.QueryRowContext(ctx, `SELECT state FROM coreb_conversations WHERE project_id=$1 AND id=$2 AND actor=$3 FOR UPDATE`, p.project, p.conversation, p.actor).Scan(&convState); err != nil {
 		return
 	}
+	dispatchStage(ctx, "invocation_lock")
 	if err = tx.QueryRowContext(ctx, `SELECT state,provider,model,prompt,effective_messages,input_sha256,source_count,actor_generation,model_generation,grant_generation,capacity_status IS NOT NULL,coalesce(result_use_contract,'') FROM coreb_invocations WHERE project_id=$1 AND conversation_id=$2 AND id=$3 FOR UPDATE`, p.project, p.conversation, p.invocation).Scan(&state, &provider, &model, &prompt, &effective, &expectedHash, &count, &actorGen, &modelGen, &capGen, &metered, &resultUse); err != nil {
 		return
 	}
 	if state == "running" {
+		dispatchOutcome(ctx, "running_recovery")
 		if resultUse == signedResultUse {
 			_ = tx.Rollback()
 			s.settleSignedResult(conn, p)
@@ -118,145 +136,188 @@ func (s Store) invoke(ctx context.Context, p pending) {
 		if err = platform.Audit(ctx, tx, p.project, "coreb.invocation.unknown", p.invocation); err != nil {
 			return
 		}
-		_ = tx.Commit()
+		err = tx.Commit()
 		return
 	}
 	if state != "accepted" {
+		dispatchOutcome(ctx, "already_terminal")
 		return
 	}
 	if convState != "open" {
+		dispatchOutcome(ctx, "conversation_closed")
 		if _, err = tx.ExecContext(ctx, `UPDATE coreb_invocations SET state='cancelled',finished_at=clock_timestamp() WHERE project_id=$1 AND id=$2 AND state='accepted'`, p.project, p.invocation); err == nil {
-			_ = tx.Commit()
+			err = tx.Commit()
 		}
 		return
 	}
 	// Resume uses this path too: an expired admission must not gain a fresh
 	// dispatch window merely because the process restarted.
+	dispatchStage(ctx, "accepted_expiry")
 	if expired, expiryErr := settleAcceptedTimeout(ctx, tx, p.project, p.invocation); expiryErr != nil {
-		log.Printf("coreb invocation %d: accepted expiry failed: %v", p.invocation, expiryErr)
+		dispatchFailure(ctx, expiryErr)
 		return
 	} else if expired {
+		dispatchOutcome(ctx, "accepted_expired")
 		if err = tx.Commit(); err != nil {
-			log.Printf("coreb invocation %d: accepted expiry commit failed: %v", p.invocation, err)
+			dispatchFailure(ctx, err)
 		}
 		return
 	}
+	dispatchStage(ctx, "manifest")
 	if err = tx.QueryRowContext(ctx, `SELECT m.snapshot->'config'->>'capability',coalesce(m.snapshot->'assembly','null'::jsonb)
 		FROM coreb_manifests m JOIN coreb_conversations c ON(c.project_id,c.manifest_id)=(m.project_id,m.id) WHERE c.project_id=$1 AND c.id=$2`, p.project, p.conversation).Scan(&capability, &rawAssembly); err != nil {
 		return
 	}
+	dispatchStage(ctx, "assembly_decode")
 	if err = json.Unmarshal(rawAssembly, &assembly); err != nil {
 		return
 	}
+	dispatchStage(ctx, "model_grant")
 	modelNow, e := agentcap.GrantEpoch(ctx, tx, p.project, agentcap.ModelInvokeKey)
 	if e != nil && !errors.Is(e, platform.ErrForbidden) {
+		dispatchFailure(ctx, e)
 		return
 	}
+	dispatchStage(ctx, "capability_grant")
 	capNow, capErr := agentcap.GrantEpoch(ctx, tx, p.project, capability)
 	if capErr != nil && !errors.Is(capErr, platform.ErrForbidden) {
+		dispatchFailure(ctx, capErr)
 		return
 	}
+	dispatchStage(ctx, "actor_epoch")
 	var actorNow int64
 	actorErr := tx.QueryRowContext(ctx, `SELECT generation FROM project_member_epochs WHERE project_id=$1 AND actor=$2 AND present`, p.project, p.actor).Scan(&actorNow)
+	dispatchFailure(ctx, actorErr)
+	dispatchStage(ctx, "history_access")
 	historyErr := CheckInvocationHistoryAccess(ctx, tx, p.project, p.invocation)
 	if historyErr != nil && !errors.Is(historyErr, platform.ErrForbidden) {
+		dispatchFailure(ctx, historyErr)
 		return
 	}
+	dispatchStage(ctx, "assembly_check")
 	assemblyErr := agentconfig.CheckAssembly(ctx, tx, p.project, assembly)
 	if assemblyErr != nil && !errors.Is(assemblyErr, platform.ErrConflict) {
+		dispatchFailure(ctx, assemblyErr)
 		return
 	}
 	if assemblyErr != nil || historyErr != nil || errors.Is(e, platform.ErrForbidden) || errors.Is(capErr, platform.ErrForbidden) || actorErr != nil || modelNow != modelGen || capNow != capGen || actorNow != actorGen {
+		dispatchOutcome(ctx, "authority_revoked")
 		if _, err = tx.ExecContext(ctx, `UPDATE coreb_invocations SET state='revoked',finished_at=clock_timestamp() WHERE project_id=$1 AND id=$2 AND state='accepted'`, p.project, p.invocation); err == nil {
 			if err = platform.Audit(ctx, tx, p.project, "coreb.invocation.revoked", p.invocation); err == nil {
-				_ = tx.Commit()
+				err = tx.Commit()
 			}
 		}
 		return
 	}
+	dispatchStage(ctx, "feedback_expiry")
 	deadline, err := feedbackExpiry(ctx, tx, p.project, p.conversation)
 	if err != nil {
 		return
 	}
 	if !deadline.IsZero() && !time.Now().Before(deadline) {
-		_ = rejectPrepared(ctx, tx, p, "budget_exceeded")
+		dispatchOutcome(ctx, "budget_exceeded")
+		err = rejectPrepared(ctx, tx, p, "budget_exceeded")
+		dispatchFailure(ctx, err)
 		return
 	}
+	dispatchStage(ctx, "input_integrity")
 	raw := []byte(effective)
 	sum := sha256.Sum256(raw)
 	var messages []agentruntime.Message
 	if hex.EncodeToString(sum[:]) != expectedHash || json.Unmarshal(raw, &messages) != nil || len(messages) < 2 || messages[0].Role != "system" || messages[0].Content != prompt {
+		dispatchOutcome(ctx, "input_integrity_rejected")
 		if metered {
-			_ = rejectPrepared(ctx, tx, p, "input_changed")
+			err = rejectPrepared(ctx, tx, p, "input_changed")
+			dispatchFailure(ctx, err)
 		}
 		return
 	}
 	if !deadline.IsZero() {
+		dispatchStage(ctx, "feedback_sources")
 		reason, e := s.verifyFixedTurnSources(ctx, tx, p, messages, count, true)
 		if e != nil {
+			dispatchFailure(ctx, e)
 			return
 		}
 		if reason != "" {
-			_ = rejectPrepared(ctx, tx, p, reason)
+			dispatchOutcome(ctx, "input_rejected")
+			err = rejectPrepared(ctx, tx, p, reason)
+			dispatchFailure(ctx, err)
 			return
 		}
 	}
+	dispatchStage(ctx, "workflow_fence")
 	linked, active, err := lockWorkflowStepFence(ctx, tx, p)
 	if err != nil {
 		return
 	}
 	if linked && !active {
-		_ = failStaleWorkflowInvocation(ctx, tx, p, "accepted", "cancelled")
+		dispatchOutcome(ctx, "workflow_inactive")
+		err = failStaleWorkflowInvocation(ctx, tx, p, "accepted", "cancelled")
 		return
 	}
 	if linked {
+		dispatchStage(ctx, "workflow_sources")
 		reason, err := s.verifyFixedTurnSources(ctx, tx, p, messages, count, false)
 		if err != nil {
+			dispatchFailure(ctx, err)
 			return
 		}
 		if reason != "" {
-			_ = rejectPrepared(ctx, tx, p, reason)
+			dispatchOutcome(ctx, "input_rejected")
+			err = rejectPrepared(ctx, tx, p, reason)
+			dispatchFailure(ctx, err)
 			return
 		}
 	}
+	dispatchStage(ctx, "preflight")
 	dispatch, reason, err := s.preflight(ctx, tx, p, raw, provider, model, count)
 	if err != nil {
 		return
 	}
 	if reason != "" {
-		_ = rejectPrepared(ctx, tx, p, reason)
+		dispatchOutcome(ctx, "input_rejected")
+		err = rejectPrepared(ctx, tx, p, reason)
+		dispatchFailure(ctx, err)
 		return
 	}
 	var signedProvider agentruntime.SignedReceiptProvider
 	if dispatch.signedReference && resultUse != signedResultUse {
 		// An earlier signed experiment may have an unmarked accepted row.
 		// Preserve its pre-dispatch rejection without upgrading or sending it.
-		_ = rejectPrepared(ctx, tx, p, "unsupported_result_contract")
+		err = rejectPrepared(ctx, tx, p, "unsupported_result_contract")
+		dispatchFailure(ctx, err)
 		return
 	}
 	if resultUse == signedResultUse {
 		signedProvider, _ = dispatch.provider.(agentruntime.SignedReceiptProvider)
 		if !dispatch.signedReference || signedProvider == nil || linked {
-			_ = rejectPrepared(ctx, tx, p, "unsupported_result_contract")
+			err = rejectPrepared(ctx, tx, p, "unsupported_result_contract")
+			dispatchFailure(ctx, err)
 			return
 		}
 	}
 	if dispatch.signedReference {
+		dispatchStage(ctx, "signed_sources")
 		sources, err := s.verifySignedInputs(ctx, tx, p, messages, count)
 		if err != nil {
+			dispatchFailure(ctx, err)
 			rejectSignedInputs(ctx, tx, p, err)
 			return
 		}
 		// Do not keep a timestamp decision made before waiting for the
 		// project's audit cursor. The following check uses the current clock.
 		if _, err = tx.ExecContext(ctx, "SELECT pg_advisory_xact_lock($1)", p.project); err != nil {
+			dispatchFailure(ctx, err)
 			return
 		}
 		if err = contextmanager.CheckSignedReferencesCurrent(ctx, tx, p.project, sources); err != nil {
+			dispatchFailure(ctx, err)
 			rejectSignedInputs(ctx, tx, p, err)
 			return
 		}
 	}
+	dispatchStage(ctx, "dispatch_record")
 	if dispatch.metered {
 		var selectorWire any
 		if dispatch.selectionJSONObject {
@@ -271,15 +332,20 @@ func (s Store) invoke(ctx context.Context, p pending) {
 			return
 		}
 	}
+	dispatchStage(ctx, "running_update")
 	if _, err = tx.ExecContext(ctx, `UPDATE coreb_invocations SET state='running' WHERE project_id=$1 AND id=$2 AND state='accepted'`, p.project, p.invocation); err != nil {
 		return
 	}
+	dispatchStage(ctx, "dispatch_audit")
 	if err = platform.Audit(ctx, tx, p.project, "coreb.invocation.dispatch", p.invocation); err != nil {
 		return
 	}
+	dispatchStage(ctx, "dispatch_commit")
 	if err = tx.Commit(); err != nil {
 		return
 	}
+	dispatchOutcome(ctx, "dispatch_committed")
+	trace.finish(ctx, nil)
 	if !deadline.IsZero() {
 		var cancel context.CancelFunc
 		ctx, cancel = context.WithDeadline(ctx, deadline)

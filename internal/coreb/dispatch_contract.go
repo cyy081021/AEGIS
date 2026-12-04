@@ -30,12 +30,15 @@ type dispatchContract struct {
 // messages after an accepted call acquires its invocation owner lock.
 func (s Store) preflight(ctx context.Context, tx *sql.Tx, p pending, input []byte, provider, model string, count int) (dispatchContract, string, error) {
 	var d dispatchContract
+	dispatchStage(ctx, "preflight_wire")
 	if reason, err := s.verifyWireImport(ctx, tx, p, input, count); err != nil || reason != "" {
 		return d, reason, err
 	}
+	dispatchStage(ctx, "preflight_history")
 	if reason, err := s.verifyDispatchHistory(ctx, tx, p, input); err != nil || reason != "" {
 		return d, reason, err
 	}
+	dispatchStage(ctx, "preflight_contract")
 	var version int
 	var raw, r []byte
 	var pinned sql.NullString
@@ -99,6 +102,7 @@ func (s Store) preflight(ctx context.Context, tx *sql.Tx, p pending, input []byt
 			d.selectionJSONObject = true
 		}
 	}
+	dispatchStage(ctx, "preflight_sources")
 	if agentruntime.IsContextSelection(registered.Key) || agentruntime.IsFixedResearchResult(registered.Key) {
 		var messages []agentruntime.Message
 		if json.Unmarshal(input, &messages) != nil {
@@ -108,11 +112,13 @@ func (s Store) preflight(ctx context.Context, tx *sql.Tx, p pending, input []byt
 			return d, reason, err
 		}
 	}
+	dispatchStage(ctx, "preflight_capacity")
 	counted, err := counter.Check(ctx, input)
 	if errors.Is(err, modelcapacity.ErrBudgetExceeded) {
 		return d, "budget_exceeded", nil
 	}
 	if err != nil {
+		dispatchFailure(ctx, err)
 		return d, "counter_unavailable", nil
 	}
 	if counted.CountMode != prior.CountMode || counted.MessagesSHA256 != prior.MessagesSHA256 || counted.RenderedSHA256 != prior.RenderedSHA256 ||
@@ -120,6 +126,7 @@ func (s Store) preflight(ctx context.Context, tx *sql.Tx, p pending, input []byt
 		counted.InputBytes != prior.InputBytes || counted.MaxInputBytes != prior.MaxInputBytes {
 		return d, "input_changed", nil
 	}
+	dispatchStage(ctx, "preflight_request_prepare")
 	var payload []byte
 	if d.selectionJSONObject {
 		payload, err = prov.PrepareSelectionJSONObject(input, registered, counted.OutputReserve, p.invocation, count)
@@ -129,6 +136,7 @@ func (s Store) preflight(ctx context.Context, tx *sql.Tx, p pending, input []byt
 		payload, err = prov.PrepareArchive(input, count, counted.OutputReserve)
 	}
 	if err != nil {
+		dispatchFailure(ctx, err)
 		return d, "unsupported_result_contract", nil
 	}
 	if d.cloud != nil {

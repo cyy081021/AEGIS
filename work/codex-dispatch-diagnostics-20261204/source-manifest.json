@@ -1,0 +1,43 @@
+{
+  "baseline": "9381ac9",
+  "external_model_calls": 0,
+  "tested_tree_contains_preexisting_changes": true,
+  "source_files": [
+    {
+      "path": "internal/coreb/invoke.go",
+      "sha256": "77cf32b1b13b31707e6ec13a6c860df4ec32b669c24d9c359e0685d846c89a7f"
+    },
+    {
+      "path": "internal/coreb/dispatch_contract.go",
+      "sha256": "ec13615188fc53505bc37f5ab868a87dd27f004437b39c9809bf43b3409e1956"
+    },
+    {
+      "path": "internal/coreb/dispatch_trace.go",
+      "sha256": "73c494155a989fe5b277efbc6d559c225202677e9cba414cf9ae54e291004e09"
+    },
+    {
+      "path": "internal/coreb/dispatch_trace_test.go",
+      "sha256": "00135fd38786281f85ea7efdb92376b72c0d8d216a0430f0e11466a508b18db8"
+    },
+    {
+      "path": "internal/coreb/dispatch_trace_integration_test.go",
+      "sha256": "a70d2439375dfbdeee145cdba41c8fb5db55a2b841b1a333472169961791a380"
+    },
+    {
+      "path": "integration/question_ledger_roundtrip.py",
+      "sha256": "e5f30c4b316913ec20b59bdb28a90e86e85eae28ec35203f38441ffe7a425fd7"
+    },
+    {
+      "path": "internal/exportcheck/advance.go",
+      "sha256": "402d9d54e390269f1c1e90231737a73ad8ea90cc346f1b4255ec1c4e626bd7b9"
+    },
+    {
+      "path": "internal/exportcheck/question_state_view.go",
+      "sha256": "876c050e70f4841c744d7db36ef32ad6ccb5e86468964e113d33fab2cf3dd412"
+    },
+    {
+      "path": "integration/specialist_deepseek.py",
+      "sha256": "8dee0dbdedc9d50841e2987a5a65f290d45291aeb5473c120093bd7097d74523"
+    }
+  ]
+}

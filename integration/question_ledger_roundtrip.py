@@ -42,6 +42,20 @@ class QuestionLedgerRoundTrip(unittest.TestCase):
                     self.assertEqual(result.returncode, 0,
                                      f"round trip failed:\n{result.stdout[-3000:]}\n{result.stderr[-3000:]}")
                     self.assertIn("PASS", result.stdout)
+                    diagnostics = subprocess.run(
+                        ["go", "test", "-tags", "integration", "-count=1",
+                         "-run", "TestDispatch(ErrorClass|TraceRedacts|DiagnosticsIntegration)", "-v", "./internal/coreb"],
+                        cwd=str(ROOT),
+                        env=dict(os.environ, AEGIS_FIXTURE_DSN=dsn, AEGIS_FIXTURE_PROJECT=project_id,
+                                 GOFLAGS="-buildvcs=false", GOTOOLCHAIN="local", GOPROXY="off"),
+                        capture_output=True, text=True)
+                    trace_log = Path(os.environ.get("AEGIS_DISPATCH_DIAGNOSTICS_LOG",
+                                                    str(ROOT / "work/verify/dispatch-diagnostics-go.log")))
+                    trace_log.parent.mkdir(parents=True, exist_ok=True)
+                    trace_log.write_text(diagnostics.stdout + diagnostics.stderr, encoding="utf-8")
+                    self.assertEqual(diagnostics.returncode, 0,
+                                     f"dispatch diagnostics failed:\n{diagnostics.stdout[-3000:]}\n{diagnostics.stderr[-3000:]}")
+                    self.assertIn("PASS", diagnostics.stdout)
 
 
 if __name__ == "__main__":
