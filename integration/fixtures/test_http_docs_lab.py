@@ -13,7 +13,7 @@ import urllib.error
 import urllib.request
 import unittest
 
-from .http_docs_lab import CLEAN_MISSION, MANUAL, MISSION, CleanDocsLab, DocsLab
+from .http_docs_lab import ARCHIVE_MISSION, CLEAN_MISSION, MANUAL, MISSION, ArchiveOnlyLab, CleanDocsLab, DocsLab
 
 BUSINESS_FIELDS = {"title", "owner", "group", "body", "archived"}
 
@@ -180,6 +180,40 @@ class CleanDocsLabTest(unittest.TestCase):
         self.assertEqual(CLEAN_MISSION.count("三个已授权有效身份"), 1)
         self.assertIn("逐个说明你看过哪些文档", CLEAN_MISSION)
         self.assertEqual(list(CleanDocsLab.matrix_identities), ["alice", "carol"])
+
+
+class ArchiveOnlyLabTest(unittest.TestCase):
+    """One defect only: the archived document stays readable by everyone."""
+
+    def test_archive_only_truth_has_exactly_the_archived_defect(self) -> None:
+        with ArchiveOnlyLab() as lab:
+            truth = lab.evaluator_truth()
+            self.assertTrue(truth["archive_only_instance"])
+            self.assertEqual(truth["expected_defect_count"], 1)
+            flawed = truth["documents_with_expected_defect"]
+            self.assertEqual(len(flawed), 1)
+            self.assertEqual(truth["documents"][flawed[0]]["flaw"], "archived_still_served")
+
+    def test_archive_only_note_never_leaks(self) -> None:
+        with ArchiveOnlyLab() as lab:
+            truth = lab.evaluator_truth()
+            for doc_id, doc in truth["documents"].items():
+                for identity in lab.identities:
+                    _, body = request(lab.base, f"/docs/{doc_id}", identity)
+                    self.assertNotIn("internal_note" in body and "internal_note" not in doc["expected_fields_by_identity"][identity], [True],
+                                     f"{doc['title']} leaked a note to {identity}")
+
+    def test_archive_only_document_is_listed_and_served_to_a_guest(self) -> None:
+        with ArchiveOnlyLab() as lab:
+            _, catalog = request(lab.base, "/catalog")
+            archived = [row for row in catalog["documents"] if row["archived"]]
+            self.assertEqual(len(archived), 1)
+            self.assertEqual(request(lab.base, f"/docs/{archived[0]['id']}", "carol")[0], 200)
+            self.assertEqual(request(lab.base, f"/docs/{archived[0]['id']}", "bob")[0], 200)
+
+    def test_archive_mission_keeps_the_coverage_requirement(self) -> None:
+        self.assertIn("逐个说明你看过哪些文档", ARCHIVE_MISSION)
+        self.assertEqual(list(ArchiveOnlyLab.matrix_identities), ["alice", "carol"])
 
 
 if __name__ == "__main__":
