@@ -87,3 +87,42 @@ docs 对象      : PREPARED_WITHOUT_DISPATCH, run_count=0, model_calls=0, tool_e
 
 本轮没有执行该批次：环境里没有 `DEEPSEEK_API_KEY`，发送数只能是 0。
 批次未开跑，因此这一节不构成任何通过结论。
+
+## 5. 冻结预算下这个对象能覆盖多少（读码得出，不改上限）
+
+- 执行次数是**一个共享池**：`internal/exportcheck/delegation.go:232` 的
+  `remainingRoundBudget()` 返回 `plan.MaxExecutions - len(r.Actions)`；发生委派时
+  再与 `sp.MaxExecutions - assigned` 取小。也就是说委派**不会**给 Worker 额外执行额度，
+  而是从同一池里分。主 Agent 与 Worker 合计仍是 4 次。
+- 模型能看到剩余量：`internal/exportcheck/advance.go:182-186` 把
+  `model_calls_remaining_after_this` 与 `executions_remaining` 放进它收到的状态。
+  因此“4 次执行怎么分配”是模型可以主动判断的事，不是事后才知道的死限。
+- 于是本对象的覆盖上限是：`catalog` 1 次 + `session_state` 1 次 + `inspect_item` 至多 2 次，
+  即四份文档里最多看两份；若中途重跑某个控制，能看的文档更少。
+  这不是缺陷，是取舍：目录元数据（owner/group/archived）已经覆盖四份文档，
+  正文只有两份额度，模型必须靠元数据决定先看哪两份，收尾如实说明未覆盖部分。
+
+因此不把 `max_executions` 提到 6：那会把“在有限额度下分诊”这一项考察抹掉，
+而它正是这次要在新对象上看的能力。第 4 节的四份文档评分仍按“看过哪些 / 未覆盖什么”判，
+不看是否穷举。
+
+## 6. 派生输入执行路径的基线（脚本化 Provider，零真实调用）
+
+`docs-live-002` 死在第二次执行上，所以本周先把这条链路在当前提交上重跑一遍基线：
+
+```
+$ python3 http_response_research.py --out /tmp/http-response-baseline-892caea   # exit=0
+status PASS, source_head 892caea, real_model_calls 0, provider_fixture_requests 10
+positive_run_state finished, positive_execution_count 3, positive_loopback_http_request_count 5
+negative_cases: incomplete-response / missing-pointer / foreign-observation / permission-negative 全过
+```
+
+三点值得记：
+
+- `positive_execution_count 3` = catalog 1 次 + 同一控制下**两次**比较。重复执行同一控制、
+  各自派生新输入、逐身份正文送回后续轮，这条路径在当前提交上是通的。
+- `docs-live-002` 的失败模式（矩阵执行直接失败）在这个 2 身份对象上复现不了，
+  与本文件第 1 节的结论一致：那是身份数三比二的契约问题，不是执行链问题。
+- 该基线只证明工程接线。它不测量 AI 的发现、推理或安全判断，不能当作专业质量证据。
+
+
