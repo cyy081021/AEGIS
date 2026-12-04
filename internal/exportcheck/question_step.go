@@ -120,6 +120,12 @@ type QuestionBrief struct {
 	LabelOnlyChecks []string                 `json:"label_only_checks,omitempty"`
 	RaisedSource    *QuestionSourceIdentity  `json:"raised_source,omitempty"`
 	CompletedChecks []CompletedQuestionCheck `json:"completed_checks,omitempty"`
+	// RecordFindingOutcome is the only question_outcome a record_finding for
+	// this question would be admitted with right now. Empty means none: the
+	// question must be checked, reopened or corrected first. It is derived from
+	// the same preconditions findingEvidenceForOutcome enforces, so a request in
+	// the other direction is not discovered by refusal.
+	RecordFindingOutcome string `json:"record_finding_outcome,omitempty"`
 }
 
 // QuestionSourceIdentity exposes only the stable public object identity needed
@@ -137,6 +143,54 @@ type CompletedQuestionCheck struct {
 	Check    string `json:"check"`
 	Outcome  string `json:"outcome"`
 	Evidence string `json:"evidence"`
+}
+
+// recordableFindingOutcome mirrors the preconditions of findingEvidenceForOutcome.
+// It answers "which outcome would be admitted right now" without resolving
+// citations, so the round message can state it instead of letting the model find
+// out by being refused and losing the run.
+func recordableFindingOutcome(q question.Question) string {
+	if q.RaisedRef == nil || len(q.Checks) == 0 {
+		return ""
+	}
+	bound, contradictions := 0, 0
+	for _, check := range q.Checks {
+		if check.Evidence == "" && check.Ref == nil && check.Outcome == "" && check.Basis == "" {
+			continue // declared but never performed
+		}
+		if check.Evidence == "" || check.Ref == nil || check.Ref.Kind != "observation" {
+			return ""
+		}
+		switch check.Outcome {
+		case question.Supports, question.Contradicts, question.Inconclusive:
+		default:
+			return ""
+		}
+		if check.Outcome != question.Inconclusive && check.Basis == "" {
+			return ""
+		}
+		if check.Outcome == question.Contradicts {
+			contradictions++
+		}
+		bound++
+	}
+	if bound == 0 {
+		return ""
+	}
+	switch q.State {
+	case question.Answered:
+		for _, check := range q.Checks {
+			if check.Ref != nil && check.Outcome != question.Supports {
+				return ""
+			}
+		}
+		return string(question.Supports)
+	case question.Refuted:
+		if contradictions > 0 {
+			return string(question.Contradicts)
+		}
+	}
+	return ""
 }
 
 func questionBriefs(ledger *question.Ledger) []QuestionBrief {
@@ -179,6 +233,9 @@ func questionBriefsAtVersion(ledger *question.Ledger, version int) []QuestionBri
 	}
 	for i := range briefs {
 		q := byKey[briefs[i].Key]
+		if version == ResearchStateVersionV3 {
+			briefs[i].RecordFindingOutcome = recordableFindingOutcome(q)
+		}
 		if version == ResearchStateVersionV3 && q.State != question.Open {
 			briefs[i].Unperformed = briefs[i].Pending
 			briefs[i].Pending = nil
