@@ -180,6 +180,10 @@ cover-001  finished 12/5  4/4 文档 1 Finding（要求逐份结论后全覆盖�
    第 10 轮它仍然去记 check。五个“把规则写进状态”的修复（`delegation_state`、
    `recorded_findings`、`record_finding_outcome`、三态提醒、obs→citation 映射）能改善一部分运行，
    但约束不了“规则已知仍然违规”。剩余两条路——可修正回合、更硬的约束——都是产品决定。
+   逐例审计见 [PROTOCOL-LOSS-DECISION.md](PROTOCOL-LOSS-DECISION.md)：
+   7 次协议终止中，**可修正回合能救回 7/7，更硬约束只能减少未来发生、救回 0/7**；
+   其中 2 例在终止前已明确观察到缺陷。按 25 次文档对象运行的分布，
+   约 28% 以协议拒绝终止、约 14% 发生在已观察缺陷之后。
 
 ## 7. 需要人工签收
 
