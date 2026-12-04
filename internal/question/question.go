@@ -246,6 +246,22 @@ func (l *Ledger) record(key string, check Check, supplement bool, observed ...Ev
 	if check.Outcome != Inconclusive && strings.TrimSpace(check.Basis) == "" {
 		return Event{}, platform.Reason(platform.ErrInvalid, "question_decisive_check_requires_a_basis")
 	}
+	if !supplement {
+		// Re-recording a check with the same evidence and the same outcome
+		// changes nothing, and the round would report success while the state
+		// stayed the same. transfer-split-001 did exactly that nine times and
+		// spent eight of twelve calls on it. A genuine update is still allowed:
+		// new evidence or a different outcome both pass here, and the
+		// supplement path above refuses its own duplicate outright.
+		for _, existing := range q.Checks {
+			if existing.Kind != check.Kind || existing.Ref == nil || existing.Outcome != check.Outcome {
+				continue
+			}
+			if *existing.Ref == *check.Ref {
+				return Event{}, platform.Reason(platform.ErrConflict, "question_check_already_completed")
+			}
+		}
+	}
 	replaced := false
 	for i := range q.Checks {
 		if q.Checks[i].Kind != check.Kind {

@@ -69,20 +69,54 @@ for _, existing := range q.Checks {
 本例是披露已经足够（`pending_checks` 写得很清楚）而**引擎接受了无效动作**，
 属于第三类：既不是缺信息，也不是模型违规，而是准入本身放行。
 
-## 5. 建议的修法（未实施）
+## 5. 已实施的修法（比初稿更窄）
 
-把 `record` 对"该种类已有绑定证据"的处理改成与 supplement 一致：
-返回 `platform.Reason(platform.ErrConflict, "question_check_already_completed")`，
-由 `question_step_rejected` 这条**已存在的可修复拒绝路径**接手——
-模型会收到一次拒绝通知和一次修正回合（`683acb9`），从而改去提交 `reproduce` 或 `exclude`。
+初稿打算"该种类已有绑定证据就拒绝"。跑全量时发现两个既有测试依赖重复记录
+（`TestRecordRequiresDeclaredCheckEvidenceOutcomeAndBasis` 用它把 `inconclusive` 升级为 `supports`；
+`TestRecordAllowsLaterSnapshotButRequiresObservedReferenceInSameRun` 用它触达 ref 校验），
+说明**同种类重记本身是合法的更新路径**，不是缺陷。
 
-需要同时确认的两点：
+因此收紧为只拒绝**真正的空转**：
 
-- `docs-live-005` 曾出现"一个观察反复记四个不同检查"——那是不同种类，不受影响；
-- 现有测试里是否有依赖"重复记录会覆盖"这一行为的用例（需要跑全量确认）。
+```go
+// internal/question/question.go，置于全部形状校验之后
+if !supplement {
+    for _, existing := range q.Checks {
+        if existing.Kind != check.Kind || existing.Ref == nil || existing.Outcome != check.Outcome {
+            continue
+        }
+        if *existing.Ref == *check.Ref {
+            return Event{}, platform.Reason(platform.ErrConflict, "question_check_already_completed")
+        }
+    }
+}
+```
 
-**这属于账本语义变更**，且与 `AGENTS.md` 的"保留旧结论依据"直接相关，
-因此本轮只定位与记录，未改动。
+即：**同种类 + 同证据引用 + 同 outcome** 才拒绝。仍然允许的：
+
+- 同证据但 outcome 改变（`inconclusive` → `supports`，即测试 1 的升级场景）；
+- 新证据重检（测试 2 的 ref 校验场景）；
+- reopen 之后重答（槽位已被清空）。
+
+拒绝落在 `question_step_rejected` 这条**已存在**的可修复拒绝路径上，
+模型会收到拒绝通知与一次修正回合（`683acb9`），从而改去提交 `pending_checks` 里的项。
+
+### 验证
+
+```
+go vet ./...                      干净
+go test -count=1 ./...            无失败
+internal/question                 ok（含 3 个新测试）
+```
+
+新增测试（`internal/question/duplicate_check_test.go`）：
+
+- `TestRecordingAFinishedCheckIsRefused`：同 ref 同 outcome 被拒，且**不追加事件**；
+  不同种类仍可提交。
+- `TestUpdatingAFinishedCheckWithNewEvidenceOrOutcomeIsAllowed`：升级 outcome 与新证据重检都允许。
+- `TestReopenedQuestionCanRecordTheSameKindAgain`：reopen 后可重答同种类。
+
+**尚未被真实运行验证**：需要一次新对象实例确认预算不再被空转吃掉。
 
 ## 6. 本轮未修的其余三项（按批次要求只记录）
 
