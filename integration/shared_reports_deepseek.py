@@ -21,12 +21,19 @@ def main():
     parser.add_argument("--out", type=lambda value: Path(value).resolve(), required=True)
     args = parser.parse_args()
     credential = "unused-preflight-key" if args.prepare else identity.ds.obtain_credential()[0]
+    mission = NARROW_MISSION if os.getenv("AEGIS_NARROW") else MISSION
+    manual, lab_factory, item_path = MANUAL, SharedReportsLab, "/reports/{resource_id}"
+    target_source, batch = ROOT / "integration/fixtures/http_shared_reports_lab.py", "shared-reports-live@1"
+    if os.getenv("AEGIS_TARGET") == "docs":
+        from fixtures.http_docs_lab import MANUAL as DOCS_MANUAL, MISSION as DOCS_MISSION, DocsLab
+        mission, manual, lab_factory = DOCS_MISSION, DOCS_MANUAL, DocsLab
+        item_path, target_source, batch = "/docs/{resource_id}", ROOT / "integration/fixtures/http_docs_lab.py", "docs-live@1"
     result = identity.execute(
-        args.out, credential, prepare_only=args.prepare, mission=(NARROW_MISSION if os.getenv('AEGIS_NARROW') else MISSION), manual=MANUAL,
-        lab_factory=SharedReportsLab, item_path="/reports/{resource_id}",
+        args.out, credential, prepare_only=args.prepare, mission=mission, manual=manual,
+        lab_factory=lab_factory, item_path=item_path,
         plan_doc=ROOT / "docs/development/SHARED_REPORTS_LIVE_PLAN.md",
-        target_source=ROOT / "integration/fixtures/http_shared_reports_lab.py",
-        entrypoint_source=Path(__file__).resolve(), batch="shared-reports-live@1",
+        target_source=target_source,
+        entrypoint_source=Path(__file__).resolve(), batch=batch,
     )
     print(json.dumps({key: result.get(key) for key in (
         "status", "run_state", "run_reason", "model_calls", "tool_executions",

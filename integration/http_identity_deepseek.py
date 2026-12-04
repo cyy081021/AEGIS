@@ -65,7 +65,10 @@ def create_plan(api, project, material, cfg, lab, tools, *, mission=None, manual
     protocol_body = (ROOT / "internal/execution/protocols/http-response-body-v2.json").read_bytes()
     protocol = upload(api, project, material, "protocol", "http-response-protocol", protocol_body)
     programs = {name: upload(api, project, material, "program", name, value["bytes"]) for name, value in tools.items()}
-    identities = [{"name": name, "headers": {"X-Lab-Identity": name}} for name in ("mira", "oren")]
+    # The identity set belongs to the target: derive it from the lab so a new
+    # object does not silently inherit another one's principals.
+    names = sorted(getattr(lab, "identities", {}) or {"mira": None, "oren": None})
+    identities = [{"name": name, "headers": {"X-Lab-Identity": name}} for name in names]
     targets = {}
     for name, path in (("catalog", "/catalog"), ("session_state", "/session"),
                        ("inspect_item", item_path or "/items/{resource_id}")):
