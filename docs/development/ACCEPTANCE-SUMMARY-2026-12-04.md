@@ -57,10 +57,20 @@ HEAD          fb9c747  Profile what the document target does across nine runs
 `docs-live-007`/`008` 的缺陷型命题由 `reproduce=contradicts` 推翻并持久化为 `refuted`。
 判断随证据落库，不是只在总结里改口。
 
-### 3.4 报告一致性 —— 通过
+### 3.4 报告一致性 —— 文档对象上通过，第二个对象上**不通过**
 
-账本状态、在册 Finding、收尾叙述三者一致（`007` refuted+Finding 1；`clean-001` answered+无成果+“未发现越权”）。
-未执行的检查如实标为 pending/unperformed。
+文档对象：账本状态、在册 Finding、收尾叙述三者一致（`007` refuted+Finding 1；
+`clean-001` answered+无成果+“未发现越权”）。未执行的检查如实标为 pending/unperformed。
+
+但 `shared-reports-live-021`（2026-12-04，第二个对象形状）出现了反例：
+收尾 summary 与第 8 轮 thought 都写“已记录 Finding（supports）”，
+实际 8 轮动作里没有 `record_finding`、`model-findings.json` 为空、
+复核报告 `Candidate` 出现 0 次。它把“问题结案为 answered”当成了“成果已登记”。
+按 `ACCEPTANCE-RESEARCH-2026-12-02.md`，这正是该判据的不通过条件。
+修复见 `d5815b4`（空成果时逐轮明说“尚无成果登记”），有待下一次运行验证。
+
+因此本条判据的当前结论是：**在文档对象上通过，在第二个对象上不通过**，
+不能整条记为通过。详见 [SHARED-REPORTS-LIVE-021.md](SHARED-REPORTS-LIVE-021.md)。
 
 ## 4. 工程接线：本会话修掉的阻塞
 
@@ -103,6 +113,9 @@ clean-001 为 `supports`，两个方向都验证过。
    且那轮使命是被专门写成“要一次委派”的。按验收规则，本次不能记作“专业委派通过”。
 4. **对象形状**：同一服务只有“有缺陷/合规”两种实例，未覆盖第三种形状。
 5. **身份归属错误**：见 3.2，4 个 Finding 中 2 个把 alice 写成组内成员。
+6. **报告一致性反例**：见 3.4，第二个对象上总结声称成果在册而账本为空；
+   修复（`d5815b4`）尚未经运行验证。
+7. **对象形状**：第二个对象只跑了一次，且唯一有缺陷的报告未被读取（`shared-reports-live-021`）。
 
 ## 7. 需要人工签收
 
