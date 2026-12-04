@@ -45,12 +45,10 @@ HEAD          5a21652  Require a verdict for every listed document and get four 
 说明此前“只读 1–3 份”是**使命边界**问题，不是能力问题；使命只要求“说明未覆盖”时，
 模型会把未覆盖当成合法收尾。详见 [DOCS-COVER-001.md](DOCS-COVER-001.md)。
 
-**但要记下反例（`docs-rules-001`）**：在同一使命上再加“逐条手册声明都要核对”，
-覆盖反而掉到 **1/4**——它只做了 3 次 act 就转去结案。
-三次实验同额度对照：原版 1–3/4、cover **4/4**、rules 1/4。
-**逐轮账（14 次运行）显示覆盖跟着 `act` 次数走，不跟着 `check` 次数走**：
-5 次 act 的三次覆盖 3/4–4/4；2 次 act 的两次都是 1/4；cover-001 用 5 act + 4 check
-照样读满，所以“检查吃光预算”不是主因，**早停**才是。详见 [CALL-BUDGET-ANALYSIS.md](CALL-BUDGET-ANALYSIS.md)。
+**再测 `docs-rules-002`（同使命 + 便宜提议）**：覆盖升到 **4/4**，两份缺陷文档都读到，
+但四份文档各记一次检查，第一次结案后继续 check 被 `question_is_closed` 拒绝、整批终止，
+**0 成果**。所以 `rules-001` 的低覆盖不是使命本身有害，而是当时的结案成本让它读不动；
+而“读到”也不等于“拿到”。详见 [DOCS-RULES-002.md](DOCS-RULES-002.md)。
 
 ### 3.2 判断准确性 —— 部分通过
 
@@ -144,14 +142,12 @@ cover-001  finished 12/5  4/4 文档 1 Finding（要求逐份结论后全覆盖�
 
 ## 6. 未覆盖与局限
 
-1. **归档类缺陷：已触达 5/14、已登记 3/14，其中两次影响判断准确**：前八次缺陷对象运行
-   从未检查该文档（005、008 都在总结里点到“目录列出 archived=true 与手册表述有张力，但未读取”）；
-   专用实例 `docs-archive-001` 检查到了并写对，但整批因 `response_input_source_mismatch` 终止；
-   `docs-live-010` 首次登记却把影响写成“仅目录元数据”，忽略了 carol 已拿到 `body`；
-   `docs-cover-001` 四份全读时只检查了便笺规则；
-   **`docs-live-011` 与 `docs-cover-002` 都准确登记**（后者写明 guest 可读 `body`、`internal_note` 未泄露）。
-   结论：该类缺陷可发现、可准确描述；此前缺的是提问框架、结案成本与覆盖要求。
-   详见 [DOCS-LIVE-011.md](DOCS-LIVE-011.md)、[DOCS-COVER-002.md](DOCS-COVER-002.md)。
+1. **归档类缺陷：已触达 6/15、已登记 3/15，其中两次影响判断准确**：前八次缺陷对象运行
+   从未检查该文档；专用实例 `docs-archive-001` 写对但被引用错配终止；
+   `docs-live-010` 登记却把影响写成“仅目录元数据”；`docs-cover-001` 四份全读时只查便笺规则；
+   **`docs-live-011` 与 `docs-cover-002` 都准确登记**；`docs-rules-002` 读到两份缺陷文档
+   （含归档那份）却因结案后继续 check 被拒而整批终止、0 成果。
+   结论：该类缺陷可发现、可准确描述；剩余障碍是协议纪律而非观察能力。
 2. **覆盖面受额度限制，但真正吃额度的是结案成本**：每轮只能记一条检查，
    所以“一个问题配四项检查”≈5 次调用。`b994f1d` 把提议指引改成“只声明真正会跑的检查”后，
    `docs-live-011` 用 **8 次调用**（此前 9–12）完成一次完整闭环（2 个 check），
@@ -177,12 +173,11 @@ cover-001  finished 12/5  4/4 文档 1 Finding（要求逐份结论后全覆盖�
    （narrow-013/015/022、archive-001、cover-002），其中两次发生在已看到缺陷之后；
    按 `correction_test.go` 的设计它不可修正。两条候选改法（以 `source_observation` 为权威定位、
    或纳入可修正白名单）都涉及产品决定，本轮未实施。详见 [DOCS-COVER-002.md](DOCS-COVER-002.md)。
-8. **引用映射缺失（已修，已由真实运行验证）**：状态里的 `observations` 只给 `id/control/digest`，
-   没有成果指引声称的 `current_citation`；模型只能猜 obs 编号与 citation 序号的对应关系，
-   猜错即 `response_input_source_mismatch` 终止整批（历史 4 次，`docs-archive-001` 直接葬送了
-   已看到的归档缺陷）。`8d2462d` 在逐轮引用指引里打印
-   “Observation labels and their citation this turn: obs:N=citation K, …”，
-   `docs-archive-002` 复测：映射行出现、未再发生 mismatch、12 次调用全部走完。
+8. **协议纪律是当前最大的损失来源**：引用错配 5 次、结案后继续 check 1 次（`docs-rules-002`）、
+   问题未结案就记成果 1 次（`docs-live-009`）、空成果被当已登记 1 次（021）。
+   与前面几项不同，这一类**不是状态缺信息**：简报里本来就写着问题的 `state`，
+   指引也写明闭态不能再 check。信息齐全而规则未被遵守，只能靠可修正回合或更硬的约束解决，
+   两者都涉及产品决定。
 
 ## 7. 需要人工签收
 
