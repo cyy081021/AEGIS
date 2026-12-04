@@ -4,6 +4,7 @@ import (
 	"bytes"
 	_ "embed"
 	"encoding/json"
+	"fmt"
 	"strconv"
 	"strings"
 	"unicode/utf8"
@@ -209,6 +210,28 @@ func validateActionBlock(step ResearchStepValue) error {
 		return errOutput
 	}
 	return nil
+}
+
+// ResearchStepSummaryLimit is the closing-statement limit, exported so the prompt
+// that tells the model about it is built from the same number.
+func ResearchStepSummaryLimit() int { return stepSummaryLimit }
+
+// ResearchStepLengthGuidance states the validation limits to the model. It is
+// built from the constants the validator actually enforces, because a prompt that
+// names a different number than the validator is a contract the model cannot
+// satisfy: the summary limit rose to 1200 while the prompt kept saying 800, and
+// a run whose closing statement obeyed the prompt was still refused.
+func ResearchStepLengthGuidance() string {
+	return fmt.Sprintf(
+		" Length limits are Unicode code points: thought at most %d; finish.summary at most %d; "+
+			"proposal.statement at most %d, proposal.raised_by at most %d and proposal.rationale at most %d; "+
+			"check.question_key at most %d, check.evidence at most %d, check.basis at most %d; action.tool at most %d. "+
+			"citations has at most %d distinct positive current source indices. Keep the entire JSON result within %d UTF-8 bytes. "+
+			"These are strict validation limits; write concise evidence-based explanations within them.",
+		stepThoughtLimit, stepSummaryLimit,
+		proposalStatementLimit, proposalSourceLimit, proposalRationaleLimit,
+		checkKeyLimit, checkEvidenceLimit, checkBasisLimit,
+		stepToolMaxRunes, stepCitationLimit, stepPayloadBytes)
 }
 
 // ValidateResearchStepRaw is shape-only, for callers that hold no catalogue.

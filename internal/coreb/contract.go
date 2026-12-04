@@ -27,7 +27,10 @@ const feedbackReadGuidanceV2 = " When the current task projection supplies read_
 
 const researchStepCheckOutcomeGuidanceV3 = " For check.outcome use exactly one of supports, contradicts or inconclusive. Judge the evidence against the original question statement: supports means it supports that statement; contradicts means it contradicts that statement; inconclusive means this check cannot decide it. Do not substitute synonyms such as refutes for a contract value."
 
-const researchStepLengthGuidanceV4 = " Length limits are Unicode code points: thought at most 1200; finish.summary at most 800; proposal.statement at most 400, proposal.raised_by at most 128 and proposal.rationale at most 600; check.question_key and check.evidence at most 128 each, check.basis at most 400; action.tool at most 64. citations has at most 16 distinct positive current source indices. Keep the entire JSON result within 24000 UTF-8 bytes. These are strict validation limits; write concise evidence-based explanations within them."
+// researchStepLengthGuidanceV4 is derived from the limits the validator enforces,
+// so the prompt cannot drift from them again. It used to name 800 code points for
+// finish.summary while the validator allowed 1200.
+var researchStepLengthGuidanceV4 = agentruntime.ResearchStepLengthGuidance()
 
 const exportFieldGuidanceV2 = `
 Return exactly one JSON object with all seven fields and no extras:

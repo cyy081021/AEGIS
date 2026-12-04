@@ -1,6 +1,7 @@
 package coreb
 
 import (
+	"fmt"
 	"strings"
 	"testing"
 
@@ -57,8 +58,10 @@ func TestResearchSourcePromptVersionPreservesOriginalManifest(t *testing.T) {
 	if err != nil || v4.Profile.Version != 4 || v4.Result != v3.Result || v4.Policy != v3.Policy || v4.Protocol != v3.Protocol || v4.Profile.SHA256 == v3.Profile.SHA256 {
 		t.Fatalf("v4 must change only the prompt pin: %v", err)
 	}
-	if strings.Contains(v3Text, researchStepLengthGuidanceV4) || !strings.Contains(v4Text, researchStepCheckOutcomeGuidanceV3) || !strings.Contains(v4Text, "finish.summary at most 800") || !strings.Contains(v4Text, "Unicode code points") {
-		t.Fatal("v4 bounds missing or historical v3 changed")
+	if strings.Contains(v3Text, researchStepLengthGuidanceV4) || !strings.Contains(v4Text, researchStepCheckOutcomeGuidanceV3) ||
+		!strings.Contains(v4Text, "Unicode code points") ||
+		!strings.Contains(v4Text, fmt.Sprintf("finish.summary at most %d", agentruntime.ResearchStepSummaryLimit())) {
+		t.Fatal("v4 bounds missing, drifted from the validator, or historical v3 changed")
 	}
 	if _, _, err := v2ProfileAtVersion(snap, agentruntime.ResearchStep, strictProtocol(), 4, 5); err == nil {
 		t.Fatal("unknown prompt version accepted")
