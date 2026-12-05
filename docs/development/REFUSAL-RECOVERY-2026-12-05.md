@@ -14,7 +14,7 @@
 - `internal/exportcheck/refusal_retry_test.go`：补原因说明、硬失败、一次机会与预算边界检查。
 - `integration/refusal_case_recovery.py`：只用于这两个已知归档案例的隔离验证；复用现有服务、临时 PostgreSQL、本机工具和 Provider 夹具。`--live-tail` 只将拒绝后的请求原样转发真实 DeepSeek，每次请求最多发送一次，未知结果不重试。
 
-本轮开始前的 `integration/specialist_deepseek.py` 和 `internal/exportcheck/question_state_view.go` 两处修改没有改动。其 SHA-256 仍为 `8dee0dbd…d74523`、`c8942f2f…15c928`。未提交、未推送。
+本轮开始前的 `integration/specialist_deepseek.py` 和 `internal/exportcheck/question_state_view.go` 两处修改没有改动。其 SHA-256 仍为 `8dee0dbd…d74523`、`c8942f2f…15c928`。本记录初次写作时尚未提交；用户随后明确要求将工作区全部改动提交并推送 main，包含这两处既有修改。发布时同时纳入本轮原件、两个原失败案例及短回归所需的历史请求夹具；提交号与远端状态以 Git 历史和交付回执为准。
 
 ## 2. 原失败与真实续行
 
