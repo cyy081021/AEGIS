@@ -1,101 +1,118 @@
-# `observation_context_rejected` 诊断：触发条件已确定，机制未定
+# `observation_context_rejected` 根因：pin 上限 16 在第 6 次执行后被触发，运行无法收尾
 
 2026-12-06。**外部模型调用 0**。
-两个案例：`docs-cover-v3-002`、`docs-cover-v5-001`。
+上一轮我只确定了触发条件；本轮确定机制，并发现它比"一次拒绝"严重。
 
-## 1. 两次案例完全同型
+## 1. 机制
 
-| | v3-002 | v5-001 |
-|---|---|---|
-| 目标 | cover | cover |
-| 已完成 action | 6 | 6 |
-| 构成 | catalog + session_state + 4× inspect_item | 同 |
-| 被拒轮次 | round-10（第 7 次执行尝试） | 同 |
-| 被拒 act | `inspect_item` | 同 |
-| 参数 | `{"json_pointer": "/documents/3/id", "source_observation": "obs:2"}` | **完全相同** |
-| citations | `[9]` | `[9]` |
-| 覆盖 | 4/4 | 4/4 |
-
-**不是偶发**：8 次 cover 运行里 2 次，且形状逐项一致。
-
-## 2. 关键事实：它派生的是已用过的目标
-
-exec 3–6 的 `response_input.json_pointer` 依次是：
-
-```
-exec 3  /documents/0/id
-exec 4  /documents/1/id
-exec 5  /documents/2/id
-exec 6  /documents/3/id   ← 已经被用过
-```
-
-被拒的 round-10 act **也用 `/documents/3/id`，源观察也是 `obs:2`**。
-所以它在重复派生 exec 6 已经执行过的目标。
-
-两次的模型 thought 都显示它**误以为还有一个对象没查**：
-
-- v3-002：「第4份 onboarding plan（`CiJITgzJcnpLz5Hk`）从未单独检查」
-- v5-001：「剩余 1 次执行用于覆盖目录中**唯一未检查**的文档 `kQnrq0zSvaXUX45n`」
-
-**根因链的上游是"模型记错自己的覆盖"**——上一轮已单独确认过这个行为
-（见 `FALSE-COVERAGE-CLAIM-ATTEMPT.md`）。本轮看到它的**下游后果**：终止运行。
-
-## 3. 机制：与预期不符，这是未解决的部分
-
-按代码，重复派生应当由 `admitResponseInput` 拦下：
+`internal/contextmanager/fixed_v2.go:157-159`：
 
 ```go
-// http_response_input.go:569-573
-for _, previous := range current.Actions {
-    if previous.Control == action.Control && previous.ResponseInput != nil &&
-        previous.ResponseInput.RequestSHA256 == requestSHA {
-        return responseInputError("duplicate_request")
-    }
+func (q PinRequestV2) validate() (map[string]bool, error) {
+	if q.ContractVersion != 2 || len(q.Sources) > 16 || q.Search < 0 ||
+		q.NoSources != (len(q.Sources) == 0) || q.Sources == nil {
+		return nil, platform.ErrInvalid          // 裸 ErrInvalid，无 reason
+	}
+```
+
+**pin 集合硬上限 16**，超限返回裸 `platform.ErrInvalid`。
+
+`internal/exportcheck/advance.go:880-896` 为下一次模型轮构建 pins：
+
+```go
+for i := len(r.Actions) - 1; i >= 0; i-- {           // 每个有观察的 action：
+	pins = append(pins,
+		sourcePin("execution_output", ...),         //   1 个
+		sourcePin("observation", ...))              //   1 个
+}
+for _, record := range seed.TypedSources {           // 种子源（手册材料等）
+	pins = append(pins, record.FixedSourceV2)
+}
+for _, action := range r.Actions {                   // 每个有观察的 action：
+	if input, err := observedInputPin(...); input != nil {
+		pins = append(pins, *input)                 //   派生输入 1 个
+	}
 }
 ```
 
-执行顺序是 `admitAction`（line 714-715 先调 `admitResponseInput`）
-→ 之后 `observe()`（line 854）才构建 pins 并调 `FreezeV2`（line 927）。
+## 2. 算术与实测
 
-**但实际拒绝来自 `observe()` 的 `FreezeV2`，不是 `duplicate_request`。**
-这说明 `admitResponseInput` **通过了**——即 round-10 派生出的 `requestSHA`
-**与 exec 6 的 `11ce4aa0…` 不同**，尽管指针与源观察都相同。
+| 运行 | 完成 action | 观察 pin | 派生输入 pin | 小计 | 结果 |
+|---|---|---|---|---|---|
+| `docs-cover-v4-001` | 4 | 8 | 2 | **10** | budget_exhausted（正常） |
+| `docs-cover-v5-002` | 5 | 10 | 4 | **14** | finished（正常） |
+| **`docs-cover-v3-002`** | **6** | **12** | **4** | **16** | **blocked** |
+| **`docs-cover-v5-001`** | **6** | **12** | **4** | **16** | **blocked** |
 
-**为什么不同，我没有确定。** 可能的方向（均未验证）：
-- 派生请求里含有随轮次变化的成分；
-- `obs:2` 的 artifact 字节在两次读取间不同；
-- `resolveTyped` 对某个 pin 返回 `ErrInvalid`，与重复无关。
+**小计 16 + 任何 1 个种子材料源 = 17 > 16 → 拒绝。**
+两个被 block 的运行小计恰好都是 16；完成的都是 10 与 14。
 
-`FreezeV2` 的 `ErrInvalid` 来源很多（`fixed_v2.go` 里 20 余处），
-我没有逐条排除。**不猜。**
+## 3. 为什么预算检查没有先拦住
 
-## 4. 为什么这值得优先处理
+两个运行的 plan 都是 `max_executions = 6`，且都完成了 6 次执行。
+`advance.go:684` 的预算检查 `len(r.Actions) >= r.plan.MaxExecutions` 应当返回 `budget_exhausted`。
 
-- 两次都发生在**覆盖最好的运行**上（4/4），且都让它**没有收尾总结**。
-- `observation_context_rejected` 不在 `retryableRefusal` 里，**没有修正回合**。
-- 它的上游（模型记错覆盖）无法靠改措辞解决（`ef9fd12`、`13d7c53` 两次教训），
-  但它的**下游**（一个重复派生就终止整批运行）可能是一个可以修的边界问题：
-  如果这是重复派生，就应当落到 `duplicate_request` 这条已有明确语义的路径上。
+**但 `observe()`（line 854）是在一次执行完成之后、为下一轮模型构建快照时调用的**，
+不是在第 7 次执行的准入路径上。所以：
 
-## 5. 本轮没有改代码
+```
+第 6 次执行完成
+  → observe() 为下一轮构建 pins
+  → 12 + 4 + 种子源 > 16
+  → FreezeV2 返回裸 ErrInvalid
+  → admissionError 记为 observation_context_rejected（不在 retryableRefusal，无修正回合）
+  → 运行 blocked，**没有收尾总结**
+```
 
-理由：机制未确定。两次案例的**触发条件**已经清楚（6 个 action 之后、
-从 `obs:2` 用已用过的指针派生），但**为什么 `FreezeV2` 拒绝**还不知道。
-在不知道原因的情况下改边界分类，只会把问题挪到别处。
+## 4. 这为什么是缺陷，而不只是"一次拒绝"
 
-## 6. 建议的下一步
+1. **声明的额度不可达**。`max_executions = 6` 写在 plan 里，但 6 次执行完成后
+   运行**无法再产生任何模型轮**——包括 `finish`。实际有效上限是 5 次执行（当有 4 个派生输入时）。
+2. **失败分类误导**。`observation_context_rejected` 表示"上下文被拒"，
+   而真实原因是"已达执行上限后无法构建快照"。
+3. **摧毁最好的运行**。两次都发生在 **4/4 覆盖**之后——模型查完了所有对象，
+   却拿不到收尾机会，**整份报告丢失**。
+4. **模型无从得知**。状态里 `executions_remaining` 仍显示可用（v5-001 的 thought
+   写「剩余 1 次执行用于覆盖…」），因为额度是按声明值算的。
 
-**先让原因可读**：在这条路径上把 `FreezeV2` 的具体失败原因记录下来
-（当前 `admissionError` 只留 `observation_context_rejected` 这一个码，
-丢掉了 `resolveTyped`/`resolvePins` 的具体 reason）。
-有了原因再判断是：
-- (a) 真实的 pin 冲突（那 `duplicate_request` 的检查漏了），还是
-- (b) 重复派生导致的 pin 重复（那应当归到已有的重复语义）。
+## 5. 与模型行为的关系：不是模型的错
 
-这属于**可观测性补强**，不是新增门或调度框架。
+上一轮我确认过上游是"模型记错自己的覆盖"（它以为还有对象没查）。
+但**即使模型判断正确**，只要它用满 6 次执行，运行同样会在 `observe()` 被终止。
+所以：
 
-原始材料：`work/docs-cover-v3-002/`、`work/docs-cover-v5-001/`
-（`rounds/round-10.json`、`run.json`）、
-`internal/exportcheck/advance.go:706-718, 854-933`、
-`internal/exportcheck/http_response_input.go:467-573`、
-`internal/contextmanager/fixed_v2.go:248-360`。
+- 上一轮定位的"模型记错覆盖"是**触发时机**（它选择在此时再查一次）；
+- **根因是平台**：用满声明额度后无法收尾。
+
+## 6. 建议的修复方向（未实施）
+
+最小改动是**让第 6 次执行完成后的终止走正确的边界**：
+
+- 在 `observe()` 之前判断 `len(r.Actions) >= r.plan.MaxExecutions`，
+  若已达上限则直接 `budget_exhausted`（或直接允许一次仅含 `finish` 的模型轮），
+  而不是构建快照失败后落成 `observation_context_rejected`。
+
+这样运行能拿到收尾总结，而不是整份报告丢失。
+**这属于修正一个错误的边界分类，不新增门、不扩容量、不建调度框架。**
+
+另一个方向是让 `validate()` 的 16 上限与 `max_executions` 协调，
+但那会改变上下文容量语义，范围更大。
+
+## 7. 本轮没有改代码
+
+理由：需要先确认修复方向——是"允许用满额度后收尾"（改 `observe()` 的边界判断），
+还是"协调 16 与 max_executions"。两者范围不同，且都改变运行时行为，
+应当在有明确授权后实施。**本轮只把根因确定并记录。**
+
+## 8. 诚实的限制
+
+- pin 上限 16 与算术是从代码与 `run.json` 推出来的，
+  **我没有在运行中直接读出 `len(q.Sources)` 的实际值**（`admissionError` 的日志只留了
+  `invalid input`，丢掉了具体 reason——这也是我上一轮建议补可观测性的原因）。
+- 种子源数量按"至少 1 个材料"计；实际数量未逐项核对。
+- 两次案例都是 cover 目标且都是 4 个派生输入；
+  **其他目标在 6 次执行后是否同样触发，未验证**。
+
+原始材料：`work/docs-cover-v3-002/`、`work/docs-cover-v5-001/`（`run.json`、`frozen-plan.json`）、
+`internal/contextmanager/fixed_v2.go:157-159, 248-299, 313-347`、
+`internal/exportcheck/advance.go:679-686, 854-933`。
