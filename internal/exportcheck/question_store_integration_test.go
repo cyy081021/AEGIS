@@ -132,6 +132,20 @@ func TestQuestionLedgerRoundTrip(t *testing.T) {
 		t.Fatalf("record partial check: %v", err)
 	}
 	save(partial)
+	// A restarted run rebinds the same bytes to the current model invocation.
+	// Reject that duplicate without replacing the first receipt in PostgreSQL.
+	restarted := load()
+	redelivered := first
+	redelivered.InvocationID, redelivered.SnapshotID = 5, 3
+	if _, err := restarted.Record("q-answered", question.Check{Kind: question.CheckReproduce,
+		Evidence: "obs:1", Outcome: question.Supports, Basis: "two runs agree", Ref: &redelivered}, redelivered); !errors.Is(err, platform.ErrConflict) {
+		t.Fatalf("duplicate after restart accepted: %v", err)
+	}
+	save(restarted)
+	unchanged := load()
+	if !reflect.DeepEqual(unchanged.All(), partial.All()) || !reflect.DeepEqual(unchanged.Events(), partial.Events()) {
+		t.Fatal("re-delivery changed stored evidence or audit events")
+	}
 	stalePartial, err := question.Restore(partial.All(), partial.Events())
 	if err != nil {
 		t.Fatalf("copy partial snapshot: %v", err)

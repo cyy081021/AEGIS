@@ -27,7 +27,7 @@ func (p Plan) checkQuestionSourceManifest(m coreb.Manifest) error {
 		return nil
 	}
 	if m.Contracts == nil || m.Contracts.Profile.Key != agentruntime.ResearchStep ||
-		(m.Contracts.Profile.Version != 2 && m.Contracts.Profile.Version != 3 && m.Contracts.Profile.Version != 4) {
+		(m.Contracts.Profile.Version < 2 || m.Contracts.Profile.Version > 5) {
 		return platform.Reason(platform.ErrInvalid, "question_source_prompt_incompatible")
 	}
 	return nil

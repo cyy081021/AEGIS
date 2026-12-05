@@ -252,14 +252,10 @@ func roundMessage(r run) (string, error) {
 		repeatGuide := "Do not repeat a completed control. "
 		for _, tool := range r.plan.Tools {
 			if tool.ResponseInput != nil {
-				// The last sentence must not be droppable: repeating a control that
-				// takes no observation-derived input is refused as duplicate_control
-				// and ends the run without a corrective turn. It also must not read
-				// as applying to derived controls: one run that received this text
-				// still called a derived control "fixed" and stopped with calls
-				// enough for another object, so the condition names the input kind
-				// and the sentence states the consequence.
-				repeatGuide = "A completed response_input control may test a different observed resource ID; only an identical derived request is refused, so another object is a new request. A completed control that takes no input derived from an observation cannot run again, and asking for it ends the run. "
+				// Use the same execution-control rule as the v5 system prompt.
+				// Fixed-input controls remain single-use; a different derived
+				// request is not a duplicate of the previous request.
+				repeatGuide = coreb.ResearchStepControlReuseGuidanceV5
 				break
 			}
 		}

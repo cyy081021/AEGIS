@@ -32,6 +32,10 @@ const researchStepCheckOutcomeGuidanceV3 = " For check.outcome use exactly one o
 // finish.summary while the validator allowed 1200.
 var researchStepLengthGuidanceV4 = agentruntime.ResearchStepLengthGuidance()
 
+// ResearchStepControlReuseGuidanceV5 is shared by the system and application
+// messages. Earlier profile versions retain their published prompt bytes.
+const ResearchStepControlReuseGuidanceV5 = "For execution controls, follow available_controls and each control's input contract. A response_input control may test a different observed resource ID even after it has run; an identical derived request is refused. A completed control with no observation-derived input cannot run again. "
+
 const exportFieldGuidanceV2 = `
 Return exactly one JSON object with all seven fields and no extras:
 - schema_version: integer 1.
@@ -137,28 +141,35 @@ func v2ProfileAtVersion(snap agentconfig.Snapshot, key string, protocol agentrun
 	}
 	if key == agentruntime.ResearchStep {
 		proposalGuide := "propose: {statement, raised_by, checks} - one sentence naming a property that could be false, the observations[].id that raised it, and the mechanical checks that could settle it. "
-		if requestedProfileVersion == 2 || requestedProfileVersion == 3 || requestedProfileVersion == 4 {
+		if requestedProfileVersion >= 2 && requestedProfileVersion <= 5 {
 			proposalGuide = "propose: {statement, raised_by, checks} - name a property that could be false and the checks that could settle it. When the run enables fixed-source-questions@1, raised_by may be the quoted decimal citation_index of an actually delivered ordinary material or artifact, before any tool is run. Otherwise cite an existing observations[].id. A material-grounded question remains unverified; it is not an execution observation. Never invent an obs identifier. "
 		}
 		if requestedProfileVersion == 2 {
 			profileVersion = 2
 		}
+		actGuide := "act: {tool, arguments} - run one control from available_controls. Cite the controls you already ran and do not repeat them. "
+		if requestedProfileVersion == 5 {
+			actGuide = "act: {tool, arguments} - run one control from available_controls. Cite the current sources that justify the action. " + ResearchStepControlReuseGuidanceV5
+		}
 		task = sourceGuide + "The result contract is research-step@1. Reply with exactly one json object and nothing else. " +
 			"Required fields: schema_version (1), kind, thought. kind is one of propose, check, act, finish, and each kind carries exactly one payload. " +
 			proposalGuide +
 			"check: {question_key, check, evidence, outcome, basis} - report one pending check of a question you raised; evidence must be an observations[].id, and a decisive outcome must state its premise in basis. " +
-			"act: {tool, arguments} - run one control from available_controls. Cite the controls you already ran and do not repeat them. " +
+			actGuide +
 			"finish: {summary} - say what the observations support and what remains unknown. " +
 			"It is your decision whether the next step is to ask, to check, to act or to stop; the platform records what you chose and derives the conclusion from the check outcomes. " +
 			"An execution receipt is not a property judgment, and an observation you were not given does not exist. " +
 			"Use the exact schema fields."
-		if requestedProfileVersion == 3 || requestedProfileVersion == 4 {
+		if requestedProfileVersion >= 3 && requestedProfileVersion <= 5 {
 			task += researchStepCheckOutcomeGuidanceV3
 			profileVersion = 3
 		}
-		if requestedProfileVersion == 4 {
+		if requestedProfileVersion == 4 || requestedProfileVersion == 5 {
 			task += researchStepLengthGuidanceV4
 			profileVersion = 4
+		}
+		if requestedProfileVersion == 5 {
+			profileVersion = 5
 		}
 	}
 	if key == agentruntime.QuestionProposal {
@@ -272,7 +283,7 @@ func (s Store) createManifest(ctx context.Context, p int64, q ManifestRequest) (
 		case agentruntime.DocumentFeedback:
 			maxVersion = 2
 		case agentruntime.ResearchStep:
-			maxVersion = 4
+			maxVersion = 5
 		}
 		if q.ContractVersion != 2 || q.PromptProfileVersion < 1 || q.PromptProfileVersion > maxVersion {
 			return Manifest{}, platform.Reason(platform.ErrInvalid, "unsupported_prompt_profile_version")

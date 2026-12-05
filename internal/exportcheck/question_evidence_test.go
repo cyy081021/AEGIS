@@ -133,6 +133,25 @@ func TestQuestionEvidenceUsesDeliveredObservationBytes(t *testing.T) {
 	if _, _, err := resolveQuestionCitation(again, "3"); err == nil {
 		t.Fatal("stale ordinal accepted")
 	}
+	// The application's actual binding changes delivery IDs and citation numbers,
+	// not the observation bytes. Re-delivery must not overwrite a completed check.
+	ledger := question.NewLedger()
+	if _, err := ledger.Raise(question.Question{Key: "redelivery", Statement: "claim", Origin: question.OriginAgent,
+		RaisedBy: "obs:41", RaisedRef: ref, Checks: []question.Check{{Kind: question.CheckAttribute}, {Kind: question.CheckExclude}}}); err != nil {
+		t.Fatal(err)
+	}
+	check := question.Check{Kind: question.CheckAttribute, Evidence: "obs:41", Ref: ref, Outcome: question.Supports, Basis: "observed"}
+	if _, err := ledger.Record("redelivery", check, *ref); err != nil {
+		t.Fatal(err)
+	}
+	check.Ref = fresh
+	if _, err := ledger.Record("redelivery", check, *fresh); !errors.Is(err, platform.ErrConflict) {
+		t.Fatalf("application-bound re-delivery repeated a completed check: %v", err)
+	}
+	stored, _ := ledger.Get("redelivery")
+	if len(ledger.Events()) != 2 || *stored.Checks[0].Ref != before {
+		t.Fatal("re-delivery rewrote the first receipt or added an event")
+	}
 	if _, _, err := resolveQuestionCitation(append(citations, citations...), "obs:41"); err == nil {
 		t.Fatal("ambiguous locator accepted")
 	}

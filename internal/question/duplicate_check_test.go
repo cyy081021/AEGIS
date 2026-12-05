@@ -2,10 +2,90 @@ package question
 
 import (
 	"errors"
+	"reflect"
+	"strings"
 	"testing"
 
 	"github.com/cyy081021/AEGIS/internal/platform"
 )
+
+func TestRedeliveredEvidenceDoesNotRepeatCheck(t *testing.T) {
+	for _, change := range []struct {
+		name string
+		edit func(*EvidenceRef)
+	}{
+		{"next invocation", func(r *EvidenceRef) { r.InvocationID++ }},
+		{"next snapshot and invocation", func(r *EvidenceRef) { r.SnapshotID++; r.InvocationID++ }},
+	} {
+		t.Run(change.name, func(t *testing.T) {
+			l := NewLedger()
+			first := testEvidence()
+			if _, err := l.Raise(Question{Key: "q", Statement: "claim", Origin: OriginAgent,
+				RaisedBy: "obs:1", RaisedRef: &first, Checks: []Check{{Kind: CheckAttribute}, {Kind: CheckExclude}}}); err != nil {
+				t.Fatal(err)
+			}
+			check := Check{Kind: CheckAttribute, Evidence: "obs:1", Ref: &first, Outcome: Supports, Basis: "observed"}
+			if _, err := l.Record("q", check, first); err != nil {
+				t.Fatal(err)
+			}
+			questions, events := l.All(), l.Events()
+			fresh := first
+			change.edit(&fresh)
+			check.Ref, check.Basis = &fresh, "the same observation, restated"
+			if _, err := l.Record("q", check, fresh); !errors.Is(err, platform.ErrConflict) {
+				t.Fatalf("redelivery was treated as new evidence: %v", err)
+			}
+			if !reflect.DeepEqual(l.All(), questions) || !reflect.DeepEqual(l.Events(), events) {
+				t.Fatal("refused redelivery changed the historical check or events")
+			}
+		})
+	}
+}
+
+func TestDuplicateGuardPreservesEvidenceAndDeliveryBoundaries(t *testing.T) {
+	for _, tc := range []struct {
+		name        string
+		edit        func(*EvidenceRef)
+		wantInvalid bool
+	}{
+		{"another source", func(r *EvidenceRef) { r.ID++ }, false},
+		{"another version", func(r *EvidenceRef) { r.Version++ }, false},
+		{"another range offset", func(r *EvidenceRef) { r.Offset++ }, false},
+		{"another range length", func(r *EvidenceRef) { r.Length++ }, false},
+		{"another source digest", func(r *EvidenceRef) { r.SHA256 = strings.Repeat("c", 64) }, false},
+		{"another excerpt digest", func(r *EvidenceRef) { r.ExcerptSHA256 = strings.Repeat("d", 64) }, false},
+		{"another project", func(r *EvidenceRef) { r.ProjectID++ }, true},
+		{"another run", func(r *EvidenceRef) { r.RunID++ }, true},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			l := NewLedger()
+			first := testEvidence()
+			if _, err := l.Raise(Question{Key: "q", Statement: "claim", Origin: OriginAgent,
+				RaisedBy: "obs:1", RaisedRef: &first, Checks: []Check{{Kind: CheckAttribute}}}); err != nil {
+				t.Fatal(err)
+			}
+			check := Check{Kind: CheckAttribute, Evidence: "obs:1", Ref: &first, Outcome: Supports, Basis: "observed"}
+			if _, err := l.Record("q", check, first); err != nil {
+				t.Fatal(err)
+			}
+			fresh := first
+			fresh.InvocationID++
+			tc.edit(&fresh)
+			check.Ref = &fresh
+			if _, err := l.Record("q", check, first); !errors.Is(err, platform.ErrInvalid) {
+				t.Fatalf("an undelivered reference must still fail before duplicate classification: %v", err)
+			}
+			_, err := l.Record("q", check, fresh)
+			if tc.wantInvalid {
+				if !errors.Is(err, platform.ErrInvalid) || len(l.Events()) != 2 {
+					t.Fatalf("cross-scope evidence was not rejected: %v", err)
+				}
+			} else if err != nil || len(l.Events()) != 3 {
+				t.Fatalf("new delivered evidence was refused: %v", err)
+			}
+		})
+	}
+}
 
 // transfer-split-001 filed the same check nine times. The ledger replaced the
 // finished check each round and reported success, so the model had no signal

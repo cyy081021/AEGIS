@@ -161,8 +161,11 @@ func TestProviderLedgerWireCapacityIntegration(t *testing.T) {
 	if err = CheckProviderLedger(ctx, db); err == nil {
 		t.Fatal("startup check accepted a missing size constraint")
 	}
-	if _, err = db.ExecContext(ctx, `ALTER TABLE coreb_provider_dispatches
-		ADD CONSTRAINT coreb_provider_request_bytes CHECK (octet_length(request_body) BETWEEN 1 AND 90000)`); err != nil {
+	// Keep this deliberately weaker than the current production limit. The
+	// old hardcoded 90000 became restrictive after the 160 KiB limit change
+	// and rejected the already stored maximum-size row before startup was tested.
+	if _, err = db.ExecContext(ctx, fmt.Sprintf(`ALTER TABLE coreb_provider_dispatches
+		ADD CONSTRAINT coreb_provider_request_bytes CHECK (octet_length(request_body) BETWEEN 1 AND %d)`, providerLedgerWireLimit+1)); err != nil {
 		t.Fatal(err)
 	}
 	if err = CheckProviderLedger(ctx, db); err == nil {

@@ -63,7 +63,23 @@ func TestResearchSourcePromptVersionPreservesOriginalManifest(t *testing.T) {
 		!strings.Contains(v4Text, fmt.Sprintf("finish.summary at most %d", agentruntime.ResearchStepSummaryLimit())) {
 		t.Fatal("v4 bounds missing, drifted from the validator, or historical v3 changed")
 	}
-	if _, _, err := v2ProfileAtVersion(snap, agentruntime.ResearchStep, strictProtocol(), 4, 5); err == nil {
+	v5, v5Text, err := v2ProfileAtVersion(snap, agentruntime.ResearchStep, strictProtocol(), 4, 5)
+	if err != nil || v5.Profile.Version != 5 || v5.Profile.SHA256 == v4.Profile.SHA256 ||
+		v5.Result != v4.Result || v5.Policy != v4.Policy || v5.Protocol != v4.Protocol {
+		t.Fatalf("v5 must change only the prompt pin: %v", err)
+	}
+	const legacyAct = "act: {tool, arguments} - run one control from available_controls. Cite the controls you already ran and do not repeat them. "
+	const currentAct = "act: {tool, arguments} - run one control from available_controls. Cite the current sources that justify the action. "
+	if !strings.Contains(v4Text, legacyAct) || strings.Contains(v4Text, ResearchStepControlReuseGuidanceV5) ||
+		v5Text != strings.Replace(v4Text, legacyAct, currentAct+ResearchStepControlReuseGuidanceV5, 1) {
+		t.Fatal("v5 must replace the conflicting execution-control rule without rewriting legacy profiles or other instructions")
+	}
+	for _, text := range []string{"different observed resource ID", "identical derived request is refused", "with no observation-derived input cannot run again"} {
+		if !strings.Contains(v5Text, text) {
+			t.Fatalf("v5 missing execution boundary: %q", text)
+		}
+	}
+	if _, _, err := v2ProfileAtVersion(snap, agentruntime.ResearchStep, strictProtocol(), 4, 6); err == nil {
 		t.Fatal("unknown prompt version accepted")
 	}
 }

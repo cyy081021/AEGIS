@@ -257,7 +257,10 @@ func (l *Ledger) record(key string, check Check, supplement bool, observed ...Ev
 			if existing.Kind != check.Kind || existing.Ref == nil || existing.Outcome != check.Outcome {
 				continue
 			}
-			if *existing.Ref == *check.Ref {
+			// A later invocation/snapshot is a new delivery, not new evidence.
+			// Delivery and run scope were already validated above; compare the
+			// immutable source range while retaining the first recorded receipt.
+			if sameSourceRange(*existing.Ref, *check.Ref) {
 				return Event{}, platform.Reason(platform.ErrConflict, "question_check_already_completed")
 			}
 		}

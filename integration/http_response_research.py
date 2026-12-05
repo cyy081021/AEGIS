@@ -233,13 +233,13 @@ def make_plan(api, typed, project, material, binaries, server, cfg, key):
     must(api, "owner", "POST", project + "/agent-configs", {"profile": PROFILE, "config": base}, 201)
     main_manifest = must(api, "owner", "POST", project + "/agent-manifests", {
         "profile": PROFILE, "version": 1, "request_key": "http-response-main-" + key,
-        "contract_version": 2, "result_profile": PROFILE, "provider_protocol": cfg["protocol"],
+        "contract_version": 2, "result_profile": PROFILE, "provider_protocol": cfg["protocol"], "prompt_profile_version": 5,
     }, 201)
     worker_config = dict(base, system="Review a delegated fixed HTTP comparison.")
     must(api, "owner", "PUT", project + "/agent-configs/research-step", {"revision": 1, "config": worker_config}, 200)
     worker_manifest = must(api, "owner", "POST", project + "/agent-manifests", {
         "profile": PROFILE, "version": 2, "request_key": "http-response-specialist-" + key,
-        "contract_version": 2, "result_profile": PROFILE, "provider_protocol": cfg["protocol"],
+        "contract_version": 2, "result_profile": PROFILE, "provider_protocol": cfg["protocol"], "prompt_profile_version": 5,
     }, 201)
     definition = must(api, "owner", "POST", project + "/workflow-definitions", {
         "contract_version": 2, "key": "http-response-workflow-" + key,
@@ -274,6 +274,22 @@ DECISION_TRACE = []
 
 
 def provider_reply(_payload, wire, _mode):
+    # Inspect the actual serialized messages, including the higher-priority
+    # system contract. An application-only hint cannot override its old ban.
+    system = "\n".join(str(m.get("content", "")) for m in wire["messages"] if m.get("role") == "system")
+    # Follow-up rounds intentionally retain the initial instructions in history
+    # and send only changed state. Check the effective application instructions,
+    # not that the complete rules are redundantly repeated in the final message.
+    application = "\n".join(str(m.get("content", "")) for m in wire["messages"]
+                            if m.get("role") == "user" and MARKER in str(m.get("content", "")))
+    for message in (system, application):
+        require("A response_input control may test a different observed resource ID even after it has run" in message and
+                "an identical derived request is refused" in message and
+                "A completed control with no observation-derived input cannot run again" in message,
+                "system/application messages disagree about execution-control reuse")
+        require("Cite the controls you already ran and do not repeat them" not in message and
+                "Do not repeat a completed control." not in message,
+                "blanket no-repeat instruction survived in the current execution contract")
     state = state_from_wire(wire)
     sources = observation_sources(wire)
     completed = state.get("completed_controls") or []
@@ -615,6 +631,7 @@ def exercise(tmp, dsn, sql, out):
             summary = {
                 "status": "PASS", "source_head": git_source_stamp()["head"],
                 "provider": "deterministic local fixture", "real_model_calls": 0,
+                "prompt_profile_version": 5, "system_and_application_reuse_rules_checked": True,
                 "provider_fixture_requests": len(PROVIDER_FRAMES), "external_provider_requests": 0,
                 "positive_run_state": result["state"], "positive_execution_count": len(result["actions"]),
                 "positive_loopback_http_request_count": 5,

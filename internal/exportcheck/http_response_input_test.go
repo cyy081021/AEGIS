@@ -8,6 +8,7 @@ import (
 
 	"github.com/cyy081021/AEGIS/internal/agentruntime"
 	"github.com/cyy081021/AEGIS/internal/contextmanager"
+	"github.com/cyy081021/AEGIS/internal/coreb"
 	"github.com/cyy081021/AEGIS/internal/workflow"
 )
 
@@ -125,7 +126,7 @@ func TestHTTPResponseInputIsExplicitAndVisible(t *testing.T) {
 	}
 	message, err := roundMessage(run{plan: p})
 	if err != nil || strings.Contains(message, "Do not repeat a completed control.") ||
-		!strings.Contains(message, "may test a different observed resource ID") {
+		!strings.Contains(message, coreb.ResearchStepControlReuseGuidanceV5) {
 		t.Fatal("HTTP argument guidance contradicted by the generic no-repeat rule", err)
 	}
 	old := p

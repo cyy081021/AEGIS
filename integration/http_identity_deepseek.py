@@ -110,7 +110,7 @@ def create_plan(api, project, material, cfg, lab, tools, *, mission=None, manual
             must(api, "owner", "PUT", project + "/agent-configs/research-step", {"revision": version - 1, "config": config}, 200)
         manifest = must(api, "owner", "POST", project + "/agent-manifests", {
             "profile": "research-step", "version": version, "request_key": "http-identity-manifest-" + str(version),
-            "contract_version": 2, "result_profile": "research-step", "prompt_profile_version": 4,
+            "contract_version": 2, "result_profile": "research-step", "prompt_profile_version": 5,
             "provider_protocol": cfg["protocol"],
         }, 201)
         manifests.append(manifest)
