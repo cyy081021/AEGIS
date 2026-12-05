@@ -35,6 +35,24 @@ func TestFindingRefusalFeedbackStatesWhatKeepsAQuestionOpen(t *testing.T) {
 	}
 }
 
+// docs-live-v7-001 filed a finding on a question raised from the catalogue
+// observation and cited the material, the check's observation and an unrelated
+// one. The raising observation sat at a different current index and was not
+// cited, so the finding was refused twice. The generic preamble names the
+// boundary but not what has to be cited.
+func TestEvidenceRefusalFeedbackNamesTheRaisingSource(t *testing.T) {
+	got := refusalFeedback("finding_admission: finding_evidence_not_delivered_or_cited")
+	for _, want := range []string{
+		"the question was raised from",
+		"must cite that observation, not only the material",
+		"Source indices are per turn",
+	} {
+		if !strings.Contains(got, want) {
+			t.Fatalf("the feedback does not state %q: %s", want, got)
+		}
+	}
+}
+
 func TestRefusalFeedbackForAnUnrelatedBoundaryIsUnchanged(t *testing.T) {
 	got := refusalFeedback("specialist_admission")
 	if strings.Contains(got, "every declared check has outcome supports") {
