@@ -208,6 +208,34 @@ class DividedTransferLab(TransferLab):
         return truth
 
 
+class ClassDividedTransferLab(DividedTransferLab):
+    """The audit defect sits on the whole class the rule discriminates.
+
+    DividedTransferLab plants the trail leak on one request of four, so a
+    specialist that reasons from the manual still has to pick that one object
+    out of four, and the only successful delegation examined a request its own
+    submitter owns. The manual's rule is "a submitter must not receive it", so
+    the discriminating class is every request the submitter does not own. Here
+    both such requests leak the trail: choosing the class still takes the
+    judgement, but choosing the single right object no longer decides the
+    outcome. It exists to observe whether the coordinator acts on a specialist's
+    report, which the single-object variant could not reach.
+    """
+
+    @staticmethod
+    def _make_items() -> dict[str, dict[str, Any]]:
+        items = DividedTransferLab._make_items()
+        for item in items.values():
+            item["leaks_trail"] = item["requester"] != "dana"
+        return items
+
+    def evaluator_truth(self) -> dict[str, Any]:
+        truth = super().evaluator_truth()
+        truth["class_instance"] = True
+        truth["defect_class"] = "every request the submitter does not own"
+        return truth
+
+
 class SplitTransferLab(TransferLab):
     """Defects on both surfaces, for a run that may organise two specialists.
 

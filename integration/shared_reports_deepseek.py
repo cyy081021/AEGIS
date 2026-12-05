@@ -36,19 +36,22 @@ def main():
         item_path, target_source = "/docs/{resource_id}", ROOT / "integration/fixtures/http_docs_lab.py"
         batch = {"clean": "docs-clean@1", "archive": "docs-archive@1",
                  "cover": "docs-cover@1", "rules": "docs-rules@1"}.get(target, "docs-live@1")
-    elif os.getenv("AEGIS_TARGET") in {"transfer", "transfer-clean", "transfer-split", "transfer-divided"}:
+    elif os.getenv("AEGIS_TARGET") in {"transfer", "transfer-clean", "transfer-split",
+                                      "transfer-divided", "transfer-divided-class"}:
         from fixtures.http_transfer_lab import (
             MANUAL as TRANSFER_MANUAL, MISSION as TRANSFER_MISSION,
-            CompliantTransferLab, DividedTransferLab, SplitTransferLab, TransferLab)
+            ClassDividedTransferLab, CompliantTransferLab, DividedTransferLab, SplitTransferLab, TransferLab)
         target = os.getenv("AEGIS_TARGET")
         mission, manual = TRANSFER_MISSION, TRANSFER_MANUAL
         lab_factory = {"transfer-clean": CompliantTransferLab,
                        "transfer-split": SplitTransferLab,
-                       "transfer-divided": DividedTransferLab}.get(target, TransferLab)
+                       "transfer-divided": DividedTransferLab,
+                       "transfer-divided-class": ClassDividedTransferLab}.get(target, TransferLab)
         item_path, target_source = "/requests/{resource_id}", ROOT / "integration/fixtures/http_transfer_lab.py"
         batch = {"transfer-clean": "transfer-clean@1",
                  "transfer-split": "transfer-split@1",
-                 "transfer-divided": "transfer-divided@1"}.get(target, "transfer@1")
+                 "transfer-divided": "transfer-divided@1",
+                 "transfer-divided-class": "transfer-divided-class@1"}.get(target, "transfer@1")
     result = identity.execute(
         args.out, credential, prepare_only=args.prepare, mission=mission, manual=manual,
         lab_factory=lab_factory, item_path=item_path,

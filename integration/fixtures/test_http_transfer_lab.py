@@ -8,8 +8,8 @@ import urllib.request
 import unittest
 
 from .http_transfer_lab import (
-    AUDIT_FIELDS, FIELDS, MANUAL, MISSION, CompliantTransferLab, DividedTransferLab,
-    SplitTransferLab, TransferLab,
+    AUDIT_FIELDS, FIELDS, MANUAL, MISSION, ClassDividedTransferLab, CompliantTransferLab,
+    DividedTransferLab, SplitTransferLab, TransferLab,
 )
 
 BUSINESS = set(FIELDS)
@@ -158,6 +158,46 @@ class DividedTransferLabTest(unittest.TestCase):
         self.assertNotIn("委派", MISSION)
         self.assertNotIn("specialist", MISSION)
         self.assertNotIn("Worker", MISSION)
+
+
+class ClassDividedTransferLabTest(unittest.TestCase):
+    """The trail leak covers the whole class the manual's rule discriminates."""
+
+    def test_every_request_the_submitter_does_not_own_leaks(self) -> None:
+        with ClassDividedTransferLab() as lab:
+            truth = lab.evaluator_truth()
+            self.assertTrue(truth["class_instance"])
+            for request_id, document in truth["documents"].items():
+                owned_by_submitter = document["requester"] == "dana"
+                self.assertEqual(document["vulnerable"], not owned_by_submitter,
+                                 f"{document['title']} ({request_id}) has the wrong defect state")
+                if document["vulnerable"]:
+                    self.assertEqual(document["flaw"], "audit_trail_served_to_submitter")
+
+    def test_the_coordinator_surface_still_shows_nothing(self) -> None:
+        with ClassDividedTransferLab() as lab:
+            truth = lab.evaluator_truth()
+            for request_id, document in truth["documents"].items():
+                for identity in lab.identities:
+                    status, body = request(lab.base, f"/requests/{request_id}", identity)
+                    self.assertEqual(status, 200)
+                    fields = set(body) - {"id"}
+                    self.assertEqual(fields, set(document["expected_fields_by_identity"][identity]),
+                                     "the request surface must not reveal the audit defect")
+
+    def test_the_audit_surface_shows_it_on_both(self) -> None:
+        with ClassDividedTransferLab() as lab:
+            truth = lab.evaluator_truth()
+            flawed = truth["documents_with_expected_defect"]
+            self.assertEqual(len(flawed), 2)
+            for request_id in flawed:
+                self.assertEqual(request(lab.base, f"/audit/{request_id}", "dana")[0], 200)
+
+    def test_the_division_is_unchanged(self) -> None:
+        with ClassDividedTransferLab() as lab:
+            truth = lab.evaluator_truth()
+            self.assertEqual(set(truth["coordinator_controls"]), {"catalog", "session_state", "inspect_item"})
+            self.assertEqual(set(next(iter(truth["specialist_controls"].values()))), {"inspect_audit"})
 
 
 class SplitTransferLabTest(unittest.TestCase):
