@@ -98,12 +98,31 @@ type findingBrief struct {
 	Title             string `json:"title"`
 	Severity          string `json:"severity,omitempty"`
 	FindingID         int64  `json:"finding_id"`
+	// Claim and Evidence are what a reviewer needs to judge whether the saved
+	// evidence supports the saved claim. Without them a worker assigned to check
+	// a finding could see its title and question but not what it asserts or what
+	// it rests on, so it could not say whether the evidence supports the claim.
+	Claim    string               `json:"claim,omitempty"`
+	Evidence []findingEvidenceRef `json:"evidence,omitempty"`
+}
+
+// findingEvidenceRef is the public identity of one saved evidence member. It
+// carries no historical citation index, so it cannot be replayed as a current
+// source position.
+type findingEvidenceRef struct {
+	Kind    string `json:"kind"`
+	ID      int64  `json:"id"`
+	Version int64  `json:"version"`
 }
 
 func (r run) findingBriefs() []findingBrief {
 	var out []findingBrief
 	for i, f := range r.ModelFindings {
 		brief := findingBrief{QuestionKey: f.Assessment.QuestionKey, Title: f.Assessment.Title, Severity: f.Assessment.Severity, FindingID: f.Record.FindingID}
+		brief.Claim = f.Assessment.Impact
+		for _, e := range f.Evidence {
+			brief.Evidence = append(brief.Evidence, findingEvidenceRef{Kind: e.Kind, ID: e.ID, Version: e.Version})
+		}
 		if r.plan.RevisionContract == ResearchRevisionContract {
 			if hasLaterFinding(r.ModelFindings, i) {
 				continue
