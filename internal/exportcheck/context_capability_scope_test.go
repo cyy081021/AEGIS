@@ -36,6 +36,30 @@ func TestCapabilityNotesOmitAControlTheCoordinatorMayNotRun(t *testing.T) {
 	}
 }
 
+// A response_input control substitutes only the resource ID. transfer-divided-002
+// spent its one correctable refusal trying to reach an audit surface through a
+// request control, because nothing said the path comes from the template.
+func TestCapabilityNotesSayTheDerivedPathIsNotSelectable(t *testing.T) {
+	plan := Plan{
+		ResultProfile:      "research-step",
+		DelegationContract: SpecialistDelegationContract,
+		Tools: []ToolPlan{
+			{Control: "inspect_item", Tool: "authz-matrix", ResponseInput: &HTTPResponseInput{Contract: HTTPResponseInputContract}},
+			{Control: "catalog", Tool: "http-probe"},
+		},
+	}
+	text := capabilityText(run{plan: plan})
+	if !strings.Contains(text, "not selectable") {
+		t.Fatalf("the derived-path limit is not stated: %s", text)
+	}
+	// A control with bound inputs must not be described as deriving anything.
+	for _, line := range strings.Split(text, "\n") {
+		if strings.Contains(line, `"catalog"`) && strings.Contains(line, "resource ID") {
+			t.Fatalf("a bound-input control was described as deriving a request: %s", line)
+		}
+	}
+}
+
 func TestCapabilityNotesDescribeEveryControlWhenUnrestricted(t *testing.T) {
 	text := capabilityText(run{plan: Plan{
 		ResultProfile:      "research-step",

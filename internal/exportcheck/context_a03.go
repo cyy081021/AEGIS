@@ -137,7 +137,10 @@ func capabilityNotes(r run) []contextmanager.ResearchNote {
 		}
 		inputNote := "its inputs are already bound."
 		if r.plan.responseInput(control.name) != nil {
-			inputNote = "a fixed target template accepts a resource ID from a delivered HTTP observation via http-response-input@1."
+			// The path is not a free parameter. transfer-divided-002 spent its one
+			// correctable refusal trying to reach an audit surface through a
+			// request control, because nothing said the template fixes the path.
+			inputNote = "a fixed target template accepts a resource ID from a delivered HTTP observation via http-response-input@1; the request path comes from that template and is not selectable, so this control reaches only the surface its template names."
 		}
 		out = append(out, note(
 			contextmanager.ResearchRecordRef{Kind: "fixed_capability", ID: fmt.Sprintf("control-%d", i+1), Revision: 1},
