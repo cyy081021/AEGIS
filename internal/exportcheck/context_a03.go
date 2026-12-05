@@ -124,6 +124,28 @@ func ContextFence(blobs artifact.Store) coreb.ResearchStateFence {
 	}
 }
 
+// capabilityNotes describes the controls this actor may actually run. A control
+// the coordinator may not run used to be described anyway, so the model learned
+// its name and input shape from the state, used it correctly, was refused, and
+// the run ended; transfer-divided-001 did exactly that. Describing a control
+// belongs to the specialist roster, which already names who owns it.
+func capabilityNotes(r run) []contextmanager.ResearchNote {
+	var out []contextmanager.ResearchNote
+	for i, control := range r.plan.controls() {
+		if !r.controlAllowed(control.name) {
+			continue
+		}
+		inputNote := "its inputs are already bound."
+		if r.plan.responseInput(control.name) != nil {
+			inputNote = "a fixed target template accepts a resource ID from a delivered HTTP observation via http-response-input@1."
+		}
+		out = append(out, note(
+			contextmanager.ResearchRecordRef{Kind: "fixed_capability", ID: fmt.Sprintf("control-%d", i+1), Revision: 1},
+			fmt.Sprintf("Control %q runs the registered %q capability; %s", control.name, control.capability, inputNote)))
+	}
+	return out
+}
+
 func researchView(ctx context.Context, tx *sql.Tx, r run, fixed contextmanager.FixedSnapshot, revision int64, past int, blobs artifact.Store, withEvidence bool) (contextmanager.ResearchState, error) {
 	anchor := researchRef("export_check_run", r.id, revision)
 	goal := note(researchRef("goal", r.plan.GoalID, r.plan.GoalVersion), r.GoalLabel)
@@ -140,16 +162,7 @@ func researchView(ctx context.Context, tx *sql.Tx, r run, fixed contextmanager.F
 		// A declared run has no exporter profile to describe. Its capabilities are
 		// the controls the plan actually offers, so the state names them instead
 		// of a fixed tool that may not exist.
-		out.Capabilities = nil
-		for i, control := range r.plan.controls() {
-			inputNote := "its inputs are already bound."
-			if r.plan.responseInput(control.name) != nil {
-				inputNote = "a fixed target template accepts a resource ID from a delivered HTTP observation via http-response-input@1."
-			}
-			out.Capabilities = append(out.Capabilities, note(
-				contextmanager.ResearchRecordRef{Kind: "fixed_capability", ID: fmt.Sprintf("control-%d", i+1), Revision: 1},
-				fmt.Sprintf("Control %q runs the registered %q capability; %s", control.name, control.capability, inputNote)))
-		}
+		out.Capabilities = capabilityNotes(r)
 		out.Stop = append(out.Stop, note(anchor,
 			"Stop when the evidence settles the question or the budget ends. A receipt is not a property judgment."))
 	}
