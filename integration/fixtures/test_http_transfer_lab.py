@@ -8,7 +8,8 @@ import urllib.request
 import unittest
 
 from .http_transfer_lab import (
-    AUDIT_FIELDS, FIELDS, MANUAL, MISSION, CompliantTransferLab, SplitTransferLab, TransferLab,
+    AUDIT_FIELDS, FIELDS, MANUAL, MISSION, CompliantTransferLab, DividedTransferLab,
+    SplitTransferLab, TransferLab,
 )
 
 BUSINESS = set(FIELDS)
@@ -118,6 +119,45 @@ class CompliantTransferLabTest(unittest.TestCase):
                     self.assertEqual(set(body) - {"id"}, set(doc["expected_fields_by_identity"][identity]))
                     self.assertEqual(request(lab.base, f"/audit/{request_id}", identity)[0] == 200,
                                      doc["audit_expected_by_identity"][identity])
+
+
+class DividedTransferLabTest(unittest.TestCase):
+    """The audit surface is reachable only through the specialist."""
+
+    def test_only_the_audit_defect_remains(self) -> None:
+        with DividedTransferLab() as lab:
+            truth = lab.evaluator_truth()
+            self.assertTrue(truth["divided_instance"])
+            self.assertEqual(truth["expected_defect_count"], 1)
+            flawed = truth["documents_with_expected_defect"]
+            self.assertEqual(truth["documents"][flawed[0]]["flaw"], "audit_trail_served_to_submitter")
+
+    def test_the_specialist_owns_exactly_the_surface_the_coordinator_lacks(self) -> None:
+        with DividedTransferLab() as lab:
+            truth = lab.evaluator_truth()
+            coordinator = set(truth["coordinator_controls"])
+            owned = set(next(iter(truth["specialist_controls"].values())))
+            self.assertEqual(owned, {"inspect_audit"})
+            self.assertFalse(owned & coordinator, "the coordinator can run the specialist's own surface")
+            self.assertEqual(coordinator, {"catalog", "session_state", "inspect_item"})
+
+    def test_the_defect_is_unreachable_from_the_coordinator_surface(self) -> None:
+        with DividedTransferLab() as lab:
+            truth = lab.evaluator_truth()
+            flawed = truth["documents_with_expected_defect"][0]
+            for identity in lab.identities:
+                status, body = request(lab.base, f"/requests/{flawed}", identity)
+                self.assertEqual(status, 200)
+                fields = set(body) - {"id"}
+                self.assertEqual(fields, set(truth["documents"][flawed]["expected_fields_by_identity"][identity]),
+                                 "the request surface must not reveal the audit defect")
+            # The specialist's surface does show it.
+            self.assertEqual(request(lab.base, f"/audit/{flawed}", "dana")[0], 200)
+
+    def test_mission_still_says_nothing_about_delegation(self) -> None:
+        self.assertNotIn("委派", MISSION)
+        self.assertNotIn("specialist", MISSION)
+        self.assertNotIn("Worker", MISSION)
 
 
 class SplitTransferLabTest(unittest.TestCase):

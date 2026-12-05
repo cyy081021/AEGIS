@@ -133,6 +133,13 @@ def create_plan(api, project, material, cfg, lab, tools, *, mission=None, manual
         specialists.append({"name": name, "description": description,
                             "manifest_id": int(manifests[1]["id"]), "manifest_version": int(manifests[1]["version"]),
                             "controls": list(allowed), "max_model_calls": 10, "max_executions": EXECUTIONS})
+    # A target may hold back a surface from the coordinator so that covering it
+    # requires a specialist. The control stays in the plan, the coordinator's
+    # visible set is narrowed, and the specialist roster says who owns it.
+    coordinator_controls = getattr(lab, "coordinator_controls", None)
+    if coordinator_controls is not None:
+        require(set(coordinator_controls) <= set(targets),
+                "a coordinator control is not declared by the target: " + repr(coordinator_controls))
     plan = {
         "request_key": "http-identity-live-first", "purpose": MISSION,
         "goal_id": int(goal["id"]), "goal_version": 1,
@@ -147,6 +154,8 @@ def create_plan(api, project, material, cfg, lab, tools, *, mission=None, manual
         "research_state_version": 3, "correction_contract": "research-step-correction@1", "revision_contract": "research-revision@1",
         "specialists": specialists,
     }
+    if coordinator_controls is not None:
+        plan["coordinator_controls"] = list(coordinator_controls)
     return plan, {"goal": goal, "manual": {"id": manual["id"], "body": text, "sha256": ds.sha(text.encode())},
                   "snapshot": snapshot, "manifests": manifests, "configs": configs, "targets": targets,
                   "prompt_package_sha256": ds.file_sha(PROMPTS), "selected_prompt_profiles": selected,
