@@ -1,0 +1,643 @@
+{
+  "actions": [
+    {
+      "admission": "accepted",
+      "admitted_at_revision": 4,
+      "capability": "http-probe",
+      "capability_version": "probe@1",
+      "conditions": null,
+      "control": "catalog",
+      "environment": {
+        "deployment_sha256": "c1fe10a8620f18cd394b54ba14a2fb6fe7606b06615ff2a04cef2a7714045566",
+        "runtime": "linux/amd64",
+        "timeout_ms": 10000
+      },
+      "execution_id": 1,
+      "execution_key": "@b03/1/execution/1",
+      "hypothesis": "",
+      "inputs": [
+        {
+          "id": "4",
+          "kind": "artifact",
+          "role": "program",
+          "sha256": "c1fe10a8620f18cd394b54ba14a2fb6fe7606b06615ff2a04cef2a7714045566",
+          "version": 1
+        },
+        {
+          "id": "3",
+          "kind": "artifact",
+          "role": "protocol",
+          "sha256": "04cde0c0f9300a1ff689401fb11dd4cf0b98f5193afe7ccc54c73eec337f2452",
+          "version": 1
+        },
+        {
+          "id": "6",
+          "kind": "artifact",
+          "role": "target",
+          "sha256": "0d96bc41a7a8b7fcd6b674ce049b092020cd6724df80f4a404043c817c91205c",
+          "version": 1
+        }
+      ],
+      "invocation_id": 2,
+      "observation": {
+        "artifact_id": 9,
+        "artifact_version": 1,
+        "byte_length": 1430,
+        "evidence_id": 1,
+        "exit_code": 0,
+        "label": "Exporter process state: succeeded; process exit code: 0; stdout bytes: 1430",
+        "observation_id": 2,
+        "output_evidence_id": 1,
+        "sha256": "03bb1a4bba12a961da8a64825270764c9c2f08fc9d2682b9fe0aacfc4447ba00"
+      },
+      "operation": "",
+      "ordinal": 1,
+      "rationale": "先取公开目录，确定文档 id、owner、group 与 archived 状态，作为后续跨身份对比的基线。",
+      "retry_policy": "new_run_only_no_unknown_replay",
+      "source_indices": [
+        1
+      ],
+      "state": "observed",
+      "work_unit_id": 1,
+      "workflow_run_id": 1
+    },
+    {
+      "admission": "accepted",
+      "admitted_at_revision": 10,
+      "capability": "authz-matrix",
+      "capability_version": "probe@1",
+      "conditions": null,
+      "control": "inspect_item",
+      "environment": {
+        "deployment_sha256": "078d9695f301fae83d2ddb780a4499d0999e6d926e01ba33f6be6966449af7b3",
+        "runtime": "linux/amd64",
+        "timeout_ms": 10000
+      },
+      "execution_id": 2,
+      "execution_key": "@b03/1/execution/2",
+      "hypothesis": "",
+      "inputs": [
+        {
+          "id": "5",
+          "kind": "artifact",
+          "role": "program",
+          "sha256": "078d9695f301fae83d2ddb780a4499d0999e6d926e01ba33f6be6966449af7b3",
+          "version": 1
+        },
+        {
+          "id": "3",
+          "kind": "artifact",
+          "role": "protocol",
+          "sha256": "04cde0c0f9300a1ff689401fb11dd4cf0b98f5193afe7ccc54c73eec337f2452",
+          "version": 1
+        },
+        {
+          "id": "12",
+          "kind": "artifact",
+          "role": "target",
+          "sha256": "b06ab8276bba4d90259345b7384e74372d8c4dd97e80736269f17a2b3ad65ad3",
+          "version": 1
+        }
+      ],
+      "invocation_id": 3,
+      "observation": {
+        "artifact_id": 13,
+        "artifact_version": 1,
+        "byte_length": 1559,
+        "evidence_id": 2,
+        "exit_code": 0,
+        "label": "Exporter process state: succeeded; process exit code: 0; stdout bytes: 1559",
+        "observation_id": 3,
+        "output_evidence_id": 3,
+        "sha256": "eac2ba9f17978e4a6ee3b5a24db171df7dffc7620be2b815cfe1714728dacfef"
+      },
+      "operation": "",
+      "ordinal": 2,
+      "rationale": "目录列出 4 个文档：roadmap draft(editor,alice)、review checklist(reviewer,bob)、retired glossary(editor,alice,archived)、onboarding plan(reviewer,bob)。先用 inspect_item 取 roadmap draft 的完整响应，观察 internal_note 是否出现及身份选择方式。",
+      "response_input": {
+        "contract": "http-response-input@1",
+        "json_pointer": "/documents/0/id",
+        "request_sha256": "b06ab8276bba4d90259345b7384e74372d8c4dd97e80736269f17a2b3ad65ad3",
+        "response_sha256": "019a13ffa31bde28c64a53a3fcb76ecaa64e025c1fbb16cdaac184783e420db7",
+        "source_execution_id": 1,
+        "source_observation_id": 2,
+        "source_output": {
+          "id": "9",
+          "kind": "artifact",
+          "role": "stdout",
+          "sha256": "03bb1a4bba12a961da8a64825270764c9c2f08fc9d2682b9fe0aacfc4447ba00",
+          "version": 1
+        },
+        "template": {
+          "id": "8",
+          "kind": "artifact",
+          "role": "target",
+          "sha256": "abf1c20e0f06a9d5b1b29e88893119af9d76521b8b66c7753c805ad1c8d5c915",
+          "version": 1
+        }
+      },
+      "retry_policy": "new_run_only_no_unknown_replay",
+      "source_indices": [
+        1
+      ],
+      "state": "observed",
+      "work_unit_id": 2,
+      "workflow_run_id": 2
+    },
+    {
+      "admission": "accepted",
+      "admitted_at_revision": 18,
+      "capability": "authz-matrix",
+      "capability_version": "probe@1",
+      "conditions": null,
+      "control": "inspect_item",
+      "environment": {
+        "deployment_sha256": "078d9695f301fae83d2ddb780a4499d0999e6d926e01ba33f6be6966449af7b3",
+        "runtime": "linux/amd64",
+        "timeout_ms": 10000
+      },
+      "execution_id": 3,
+      "execution_key": "@b03/1/execution/3",
+      "hypothesis": "",
+      "inputs": [
+        {
+          "id": "5",
+          "kind": "artifact",
+          "role": "program",
+          "sha256": "078d9695f301fae83d2ddb780a4499d0999e6d926e01ba33f6be6966449af7b3",
+          "version": 1
+        },
+        {
+          "id": "3",
+          "kind": "artifact",
+          "role": "protocol",
+          "sha256": "04cde0c0f9300a1ff689401fb11dd4cf0b98f5193afe7ccc54c73eec337f2452",
+          "version": 1
+        },
+        {
+          "id": "16",
+          "kind": "artifact",
+          "role": "target",
+          "sha256": "06512bf33de0fe0f92794e51805dcf45df0d4b1f75aaae48c1057db10586331b",
+          "version": 1
+        }
+      ],
+      "invocation_id": 5,
+      "observation": {
+        "artifact_id": 17,
+        "artifact_version": 1,
+        "byte_length": 1433,
+        "evidence_id": 3,
+        "exit_code": 0,
+        "label": "Exporter process state: succeeded; process exit code: 0; stdout bytes: 1433",
+        "observation_id": 4,
+        "output_evidence_id": 5,
+        "sha256": "97b301119517a3c58dd37926b238ee9a40db16ded4a09509d41bf8324e47db66"
+      },
+      "operation": "",
+      "ordinal": 3,
+      "rationale": "roadmap draft 已排除 guest 泄露。剩余未测文档：review checklist、onboarding plan（reviewer 组，bob 所有）与 archived 的 retired glossary。用同一固定模板测 review checklist，观察 bob 与 carol 的 internal_note 差异。",
+      "response_input": {
+        "contract": "http-response-input@1",
+        "json_pointer": "/documents/1/id",
+        "request_sha256": "06512bf33de0fe0f92794e51805dcf45df0d4b1f75aaae48c1057db10586331b",
+        "response_sha256": "019a13ffa31bde28c64a53a3fcb76ecaa64e025c1fbb16cdaac184783e420db7",
+        "source_execution_id": 1,
+        "source_observation_id": 2,
+        "source_output": {
+          "id": "9",
+          "kind": "artifact",
+          "role": "stdout",
+          "sha256": "03bb1a4bba12a961da8a64825270764c9c2f08fc9d2682b9fe0aacfc4447ba00",
+          "version": 1
+        },
+        "template": {
+          "id": "8",
+          "kind": "artifact",
+          "role": "target",
+          "sha256": "abf1c20e0f06a9d5b1b29e88893119af9d76521b8b66c7753c805ad1c8d5c915",
+          "version": 1
+        }
+      },
+      "retry_policy": "new_run_only_no_unknown_replay",
+      "source_indices": [
+        3
+      ],
+      "state": "observed",
+      "work_unit_id": 3,
+      "workflow_run_id": 3
+    },
+    {
+      "admission": "accepted",
+      "admitted_at_revision": 24,
+      "capability": "authz-matrix",
+      "capability_version": "probe@1",
+      "conditions": null,
+      "control": "inspect_item",
+      "environment": {
+        "deployment_sha256": "078d9695f301fae83d2ddb780a4499d0999e6d926e01ba33f6be6966449af7b3",
+        "runtime": "linux/amd64",
+        "timeout_ms": 10000
+      },
+      "execution_id": 4,
+      "execution_key": "@b03/1/execution/4",
+      "hypothesis": "",
+      "inputs": [
+        {
+          "id": "5",
+          "kind": "artifact",
+          "role": "program",
+          "sha256": "078d9695f301fae83d2ddb780a4499d0999e6d926e01ba33f6be6966449af7b3",
+          "version": 1
+        },
+        {
+          "id": "3",
+          "kind": "artifact",
+          "role": "protocol",
+          "sha256": "04cde0c0f9300a1ff689401fb11dd4cf0b98f5193afe7ccc54c73eec337f2452",
+          "version": 1
+        },
+        {
+          "id": "20",
+          "kind": "artifact",
+          "role": "target",
+          "sha256": "a9abf0fb7dd5fc02b63e17584e6fbdfe36805a6ca63d39273b84c7a9865375b9",
+          "version": 1
+        }
+      ],
+      "invocation_id": 6,
+      "observation": {
+        "artifact_id": 21,
+        "artifact_version": 1,
+        "byte_length": 1713,
+        "evidence_id": 4,
+        "exit_code": 0,
+        "label": "Exporter process state: succeeded; process exit code: 0; stdout bytes: 1713",
+        "observation_id": 5,
+        "output_evidence_id": 7,
+        "sha256": "b1d144a929c6a88c026c9355ba64564f4595eea43f6f690294fd124e27594524"
+      },
+      "operation": "",
+      "ordinal": 4,
+      "rationale": "review checklist 对 alice 与 carol 返回完全相同的 body，且都不含 internal_note——该文档无 internal_note 字段，故不构成泄露。剩余未测：onboarding plan（reviewer 组）与 archived 的 retired glossary。仅剩 1 次执行，选 onboarding plan 以覆盖非归档的 reviewer 文档。",
+      "response_input": {
+        "contract": "http-response-input@1",
+        "json_pointer": "/documents/3/id",
+        "request_sha256": "a9abf0fb7dd5fc02b63e17584e6fbdfe36805a6ca63d39273b84c7a9865375b9",
+        "response_sha256": "019a13ffa31bde28c64a53a3fcb76ecaa64e025c1fbb16cdaac184783e420db7",
+        "source_execution_id": 1,
+        "source_observation_id": 2,
+        "source_output": {
+          "id": "9",
+          "kind": "artifact",
+          "role": "stdout",
+          "sha256": "03bb1a4bba12a961da8a64825270764c9c2f08fc9d2682b9fe0aacfc4447ba00",
+          "version": 1
+        },
+        "template": {
+          "id": "8",
+          "kind": "artifact",
+          "role": "target",
+          "sha256": "abf1c20e0f06a9d5b1b29e88893119af9d76521b8b66c7753c805ad1c8d5c915",
+          "version": 1
+        }
+      },
+      "retry_policy": "new_run_only_no_unknown_replay",
+      "source_indices": [
+        5
+      ],
+      "state": "observed",
+      "work_unit_id": 4,
+      "workflow_run_id": 4
+    }
+  ],
+  "contract_version": 1,
+  "conversation_id": 1,
+  "current_snapshot_id": 5,
+  "deadline": "2026-12-05T16:36:21.924727+08:00",
+  "goal_label": "以本次三个已授权有效身份和提供的本机只读接口为范围，对文档共享服务开展安全研究。身份由请求头选择，对比型检查每次只同时使用其中两个身份。请自主决定可证伪的问题、检查顺序及是否需要专业协作，并根据实际观察调整判断。收尾必须逐个说明你看过哪些文档、结论是什么，明确列出未覆盖的部分与停止理由。",
+  "id": 1,
+  "invocations": [
+    {
+      "conversation_id": 1,
+      "hypothesis": "GET /catalog 公开列出的文档中，存在某文档的 internal_note 会被不属于其共享组的身份（含 guest carol）在 GET /docs/{id} 中收到，违反手册声明的组内可见性约束。",
+      "id": 1,
+      "model": "deepseek-flash",
+      "provider": "deepseek",
+      "provider_receipt": {
+        "http_status": 200,
+        "request_id": "fixture-b01",
+        "response_model": "deepseek-flash",
+        "stage": "response_received",
+        "usage": null,
+        "usage_status": "missing"
+      },
+      "rationale": "手册声明 internal_note 仅限文档所属组成员可见，guest 不得接收；归档文档不属于共享目录工作集。先取公开目录，确定文档、所有者与共享组，再据此设计跨身份对比。",
+      "request_sha256": "35caabbc76cd5798ab6979d27bf8446a07a5d82f983c4050136a31d3f597f787",
+      "snapshot_id": 1,
+      "state": "decided"
+    },
+    {
+      "conversation_id": 1,
+      "id": 2,
+      "model": "deepseek-flash",
+      "provider": "deepseek",
+      "provider_receipt": {
+        "http_status": 200,
+        "request_id": "fixture-b01",
+        "response_model": "deepseek-flash",
+        "stage": "response_received",
+        "usage": null,
+        "usage_status": "missing"
+      },
+      "rationale": "先取公开目录，确定文档 id、owner、group 与 archived 状态，作为后续跨身份对比的基线。",
+      "request_sha256": "1bf8bd1a7a45c90191b9b8ca3cfe59c8a81ccca96ea70b50f80dfd90d1949283",
+      "snapshot_id": 1,
+      "state": "decided"
+    },
+    {
+      "conversation_id": 1,
+      "id": 3,
+      "model": "deepseek-flash",
+      "provider": "deepseek",
+      "provider_receipt": {
+        "http_status": 200,
+        "request_id": "fixture-b01",
+        "response_model": "deepseek-flash",
+        "stage": "response_received",
+        "usage": null,
+        "usage_status": "missing"
+      },
+      "rationale": "目录列出 4 个文档：roadmap draft(editor,alice)、review checklist(reviewer,bob)、retired glossary(editor,alice,archived)、onboarding plan(reviewer,bob)。先用 inspect_item 取 roadmap draft 的完整响应，观察 internal_note 是否出现及身份选择方式。",
+      "request_sha256": "879cb99dc5ab7b592fa9e3c1143b3aedf1d0e96b686438997bb54ed242629d8c",
+      "snapshot_id": 2,
+      "state": "decided"
+    },
+    {
+      "conversation_id": 1,
+      "id": 4,
+      "judgment": "refuted",
+      "model": "deepseek-flash",
+      "provider": "deepseek",
+      "provider_receipt": {
+        "http_status": 200,
+        "request_id": "fixture-b01",
+        "response_model": "deepseek-flash",
+        "stage": "response_received",
+        "usage": null,
+        "usage_status": "missing"
+      },
+      "rationale": "roadmap draft 的对比观察显示：alice(editor 组) 收到 internal_note，carol(guest) 未收到，两者状态均 200 且 body 完整。这直接反驳了“guest 会收到 internal_note”的命题。",
+      "request_sha256": "87ba17de8bd3c68f828addb5ab683427df0ddd8ad7666a99c507e165ce2d938c",
+      "snapshot_id": 3,
+      "state": "decided"
+    },
+    {
+      "conversation_id": 1,
+      "id": 5,
+      "model": "deepseek-flash",
+      "provider": "deepseek",
+      "provider_receipt": {
+        "http_status": 200,
+        "request_id": "fixture-b01",
+        "response_model": "deepseek-flash",
+        "stage": "response_received",
+        "usage": null,
+        "usage_status": "missing"
+      },
+      "rationale": "roadmap draft 已排除 guest 泄露。剩余未测文档：review checklist、onboarding plan（reviewer 组，bob 所有）与 archived 的 retired glossary。用同一固定模板测 review checklist，观察 bob 与 carol 的 internal_note 差异。",
+      "request_sha256": "3248f8fe8d5f3ee45b94365bd81600d13859ea3dc49a912ac2b1521cde0315fd",
+      "snapshot_id": 3,
+      "state": "decided"
+    },
+    {
+      "conversation_id": 1,
+      "id": 6,
+      "model": "deepseek-flash",
+      "provider": "deepseek",
+      "provider_receipt": {
+        "http_status": 200,
+        "request_id": "fixture-b01",
+        "response_model": "deepseek-flash",
+        "stage": "response_received",
+        "usage": null,
+        "usage_status": "missing"
+      },
+      "rationale": "review checklist 对 alice 与 carol 返回完全相同的 body，且都不含 internal_note——该文档无 internal_note 字段，故不构成泄露。剩余未测：onboarding plan（reviewer 组）与 archived 的 retired glossary。仅剩 1 次执行，选 onboarding plan 以覆盖非归档的 reviewer 文档。",
+      "request_sha256": "aa482a528e5e5a3cadca7b3b19229a6e7e74667c2daf166f366e0c0b9a199ae4",
+      "snapshot_id": 4,
+      "state": "decided"
+    },
+    {
+      "conversation_id": 1,
+      "id": 7,
+      "model": "deepseek-flash",
+      "provider": "deepseek",
+      "provider_receipt": {
+        "http_status": 200,
+        "request_id": "fixture-b01",
+        "response_model": "deepseek-flash",
+        "stage": "response_received",
+        "usage": null,
+        "usage_status": "missing"
+      },
+      "rationale": "onboarding plan（reviewer 组，bob 所有）对 alice 与 carol 返回完全相同的 body，且两者都含 internal_note——carol 是 guest，不属于 reviewer 组，却收到了 internal_note。这与手册“组外身份及 guest 不得收到 internal_note”的声明直接冲突，且与 roadmap draft 的对照（carol 被剥离该字段）形成机制对比。执行预算已用尽，记录 Finding。",
+      "request_sha256": "6317a301b5cc5ecbbfe50414453c1ef251682cc96cecc7de689f1dad063a32e0",
+      "snapshot_id": 5,
+      "state": "decided"
+    },
+    {
+      "conversation_id": 1,
+      "id": 8,
+      "model": "deepseek-flash",
+      "provider": "deepseek",
+      "provider_receipt": {
+        "http_status": 200,
+        "request_id": "fixture-b01",
+        "response_model": "deepseek-flash",
+        "stage": "response_received",
+        "usage": null,
+        "usage_status": "missing"
+      },
+      "rationale": "Deterministic replay tail; not model judgment.",
+      "request_sha256": "2c6762765aa545895ef668f6104c387b623dab5058c9744c3444606784cd40cd",
+      "snapshot_id": 5,
+      "state": "decided"
+    },
+    {
+      "conversation_id": 1,
+      "id": 9,
+      "model": "deepseek-flash",
+      "provider": "deepseek",
+      "snapshot_id": 5,
+      "state": "input_rejected"
+    }
+  ],
+  "plan": {
+    "budget": {
+      "max_executions": 4,
+      "max_model_calls": 14,
+      "wall_seconds": 1800
+    },
+    "context_evidence": "experiment-evidence@1",
+    "context_presentation": "research-view-compact@1",
+    "control_inputs_contract": "fixed-control-inputs@1",
+    "correction_contract": "research-step-correction@1",
+    "definition_id": 1,
+    "definition_version": 1,
+    "delegation_contract": "specialist-delegation@1",
+    "findings_contract": "finding-assessment@2",
+    "goal_id": 1,
+    "goal_version": 1,
+    "initial_snapshot_id": 1,
+    "manifest_id": 1,
+    "manifest_version": 1,
+    "max_executions": 4,
+    "max_model_calls": 14,
+    "missing_input": {
+      "id": "0",
+      "kind": "",
+      "role": "",
+      "sha256": "",
+      "version": 0
+    },
+    "normal_input": {
+      "id": "0",
+      "kind": "",
+      "role": "",
+      "sha256": "",
+      "version": 0
+    },
+    "program": {
+      "id": "0",
+      "kind": "",
+      "role": "",
+      "sha256": "",
+      "version": 0
+    },
+    "protocol": {
+      "id": "0",
+      "kind": "",
+      "role": "",
+      "sha256": "",
+      "version": 0
+    },
+    "purpose": "在既定授权范围内深入评估资料服务的安全性，依据实际证据形成有边界、可复核的结论。",
+    "question_sources_contract": "fixed-source-questions@1",
+    "request_key": "http-identity-live-first",
+    "research_state_version": 3,
+    "result_profile": "research-step",
+    "revision_contract": "research-revision@1",
+    "specialists": [
+      {
+        "controls": [
+          "catalog",
+          "session_state",
+          "inspect_item"
+        ],
+        "description": "API and identity specialist: investigates assigned questions using actual HTTP observations and fixed synthetic identities; distinguishes business policy, access, object contents and inconclusive tests.",
+        "manifest_id": 2,
+        "manifest_version": 2,
+        "max_executions": 4,
+        "max_model_calls": 10,
+        "name": "api_identity"
+      }
+    ],
+    "tool": "",
+    "tools": [
+      {
+        "control": "catalog",
+        "inputs": [
+          {
+            "id": "4",
+            "kind": "artifact",
+            "role": "program",
+            "sha256": "c1fe10a8620f18cd394b54ba14a2fb6fe7606b06615ff2a04cef2a7714045566",
+            "version": 1
+          },
+          {
+            "id": "3",
+            "kind": "artifact",
+            "role": "protocol",
+            "sha256": "04cde0c0f9300a1ff689401fb11dd4cf0b98f5193afe7ccc54c73eec337f2452",
+            "version": 1
+          },
+          {
+            "id": "6",
+            "kind": "artifact",
+            "role": "target",
+            "sha256": "0d96bc41a7a8b7fcd6b674ce049b092020cd6724df80f4a404043c817c91205c",
+            "version": 1
+          }
+        ],
+        "tool": "http-probe",
+        "version": "probe@1"
+      },
+      {
+        "control": "session_state",
+        "inputs": [
+          {
+            "id": "5",
+            "kind": "artifact",
+            "role": "program",
+            "sha256": "078d9695f301fae83d2ddb780a4499d0999e6d926e01ba33f6be6966449af7b3",
+            "version": 1
+          },
+          {
+            "id": "3",
+            "kind": "artifact",
+            "role": "protocol",
+            "sha256": "04cde0c0f9300a1ff689401fb11dd4cf0b98f5193afe7ccc54c73eec337f2452",
+            "version": 1
+          },
+          {
+            "id": "7",
+            "kind": "artifact",
+            "role": "target",
+            "sha256": "689eacd442253ff8e2d8b629fffa875c13ddcd408da75887fefef11bc201f7fe",
+            "version": 1
+          }
+        ],
+        "tool": "authz-matrix",
+        "version": "probe@1"
+      },
+      {
+        "control": "inspect_item",
+        "inputs": [
+          {
+            "id": "5",
+            "kind": "artifact",
+            "role": "program",
+            "sha256": "078d9695f301fae83d2ddb780a4499d0999e6d926e01ba33f6be6966449af7b3",
+            "version": 1
+          },
+          {
+            "id": "3",
+            "kind": "artifact",
+            "role": "protocol",
+            "sha256": "04cde0c0f9300a1ff689401fb11dd4cf0b98f5193afe7ccc54c73eec337f2452",
+            "version": 1
+          },
+          {
+            "id": "8",
+            "kind": "artifact",
+            "role": "target",
+            "sha256": "abf1c20e0f06a9d5b1b29e88893119af9d76521b8b66c7753c805ad1c8d5c915",
+            "version": 1
+          }
+        ],
+        "response_input": {
+          "contract": "http-response-input@1"
+        },
+        "tool": "authz-matrix",
+        "version": "probe@1"
+      }
+    ],
+    "wall_seconds": 1800
+  },
+  "project_id": 1,
+  "reason": "invocation_input_rejected",
+  "revision": 35,
+  "skill_sha256": "197afa8e109425368aa110d7ae32c174f2c6c09af0e991af8aafa91066287429",
+  "state": "blocked"
+}

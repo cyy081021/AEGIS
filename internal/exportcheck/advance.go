@@ -306,14 +306,14 @@ func roundMessage(r run) (string, error) {
 				}
 				refusalNotice := ""
 				if r.RefusalNotice != "" {
-					refusalNotice = "Your previous action was refused as " + r.RefusalNotice + ". This round is your one corrective turn: fix that specific problem, or finish and state what remains. "
+					refusalNotice = refusalFeedback(r.RefusalNotice)
 				}
 				return refusalNotice + findingReminder + "Continue research-step@1, one payload, current citations. Use the pinned specialist catalog and available_controls; a worker finishes by returning its evidence. Fixed instructions remain in this conversation. State and constraints: " + string(data), nil
 			}
 		}
 		refusalNotice := ""
 		if r.RefusalNotice != "" {
-			refusalNotice = "Your previous action was refused as " + r.RefusalNotice + ". This round is your one corrective turn: fix that specific problem, or finish and state what remains. "
+			refusalNotice = refusalFeedback(r.RefusalNotice)
 		}
 		return refusalNotice + delegationGuidance + "Decide the next step yourself and reply with one research-step object. " +
 			"kind is propose, check, act or finish, and each kind carries exactly one payload. " +
@@ -496,11 +496,25 @@ func refusalReason(err error) string {
 	return "refused"
 }
 
+// Explain the rejected operation, not a replacement research conclusion. The
+// next decision must still pass the same ledger and evidence admission rules.
+func refusalFeedback(notice string) string {
+	text := "Your previous action was refused as " + notice + ". This round is your one corrective turn within the existing budget. The refused action was not accepted; inspect current questions and evidence before deciding again. "
+	switch notice {
+	case "finding_admission: finding_question_not_supported":
+		text += "record_finding requires a settled question and a question_outcome that agrees with its recorded judgment. Compare the original statement, current state and bound checks. If newer evidence changes a closed judgment, use the available reopen_question action with that evidence, then check it; a misread existing check uses correct_question_check when available. Do not flip question_outcome merely to pass admission or claim the refused finding was saved. "
+	case "question_step_rejected: question_is_closed":
+		text += "check cannot add a result to a closed question. A new observation may justify the available reopen_question action before check; a misread existing check uses correct_question_check when available. Preserve the original statement and earlier evidence. "
+	}
+	return text + "Choose a legal next research action supported by the delivered evidence, or finish with the unresolved limitations if none is justified. "
+}
+
 // refusalRetry turns one refused action into one corrective round. A run that
 // already spent it, or that has no call left to spend, stops as before. The
 // action was not applied, so nothing is undone here.
 func (s *Service) refusalRetry(ctx context.Context, r *run, boundary string, err error) (bool, error) {
-	if !retryableRefusal[boundary] || r.RefusalUsed || len(r.Invocations)+1 >= r.plan.MaxCalls {
+	if !retryableRefusal[boundary] || r.RefusalUsed || !r.correctionBudgetAvailable() ||
+		errors.Is(err, platform.ErrForbidden) || errors.Is(err, execution.ErrUnavailable) || errors.Is(err, sql.ErrNoRows) {
 		return false, nil
 	}
 	r.RefusalUsed = true

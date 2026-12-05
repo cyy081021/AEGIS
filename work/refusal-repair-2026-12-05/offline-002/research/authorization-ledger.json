@@ -1,0 +1,44 @@
+{
+  "agent_grants": [
+    {
+      "actor": "editor",
+      "capability_key": "model.invoke@1",
+      "changed_at": "2026-12-05T16:06:21.558312+08:00",
+      "changed_by": "owner",
+      "enabled": true,
+      "generation": 1,
+      "project_id": 1
+    },
+    {
+      "actor": "editor",
+      "capability_key": "words@1",
+      "changed_at": "2026-12-05T16:06:21.568175+08:00",
+      "changed_by": "owner",
+      "enabled": true,
+      "generation": 1,
+      "project_id": 1
+    }
+  ],
+  "execution_grants": [
+    {
+      "actor": "editor",
+      "declaration_digest": "286aee2e92e0348936082e1631e36b71e7e50665a2bba26e30ab61cd72c848ae",
+      "deployment_digest": "078d9695f301fae83d2ddb780a4499d0999e6d926e01ba33f6be6966449af7b3",
+      "enabled": true,
+      "generation": 1,
+      "member_generation": 1,
+      "project_id": 1,
+      "tool": "authz-matrix"
+    },
+    {
+      "actor": "editor",
+      "declaration_digest": "286aee2e92e0348936082e1631e36b71e7e50665a2bba26e30ab61cd72c848ae",
+      "deployment_digest": "c1fe10a8620f18cd394b54ba14a2fb6fe7606b06615ff2a04cef2a7714045566",
+      "enabled": true,
+      "generation": 1,
+      "member_generation": 1,
+      "project_id": 1,
+      "tool": "http-probe"
+    }
+  ]
+}

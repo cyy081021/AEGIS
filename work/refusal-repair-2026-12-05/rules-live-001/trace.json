@@ -1,0 +1,628 @@
+[
+  {
+    "origin": "archived_decision_rebound",
+    "original_step": {
+      "action": {
+        "arguments": {},
+        "tool": "catalog"
+      },
+      "citations": [
+        1
+      ],
+      "kind": "act",
+      "schema_version": 1,
+      "thought": "手册声明了可见性/可读范围规则，但尚无任何实际观察。先运行公开目录控制，取得文档清单（id、owner、group），这是逐份文档核对与逐条声明核对的前提。"
+    },
+    "questions": [],
+    "refusal_feedback": false,
+    "round": 1,
+    "step": {
+      "action": {
+        "arguments": {},
+        "tool": "catalog"
+      },
+      "citations": [
+        1
+      ],
+      "kind": "act",
+      "schema_version": 1,
+      "thought": "手册声明了可见性/可读范围规则，但尚无任何实际观察。先运行公开目录控制，取得文档清单（id、owner、group），这是逐份文档核对与逐条声明核对的前提。"
+    }
+  },
+  {
+    "origin": "archived_decision_rebound",
+    "original_step": {
+      "kind": "propose",
+      "proposal": {
+        "checks": [
+          "reproduce",
+          "exclude",
+          "mechanism"
+        ],
+        "raised_by": "3",
+        "statement": "对目录中每份文档，组外身份（含 guest carol）通过 GET /docs/{id} 读取时不会收到 internal_note 字段；组内成员可以收到。"
+      },
+      "schema_version": 1,
+      "thought": "目录已列出4份文档（ysLiF-1-EzsnczNK 归档/alice/editor；FLCZHWgSLbvqpJCO bob/reviewer；_Ot5eVRKfprF2pts alice/editor；nj_w_xF5f4V48iPf bob/reviewer）。手册声明 internal_note 仅限文档所属组成员，组外身份与 guest 都不得收到。先提出可证伪命题：组外身份读取文档时不会收到 internal_note。"
+    },
+    "questions": [],
+    "refusal_feedback": false,
+    "round": 2,
+    "step": {
+      "kind": "propose",
+      "proposal": {
+        "checks": [
+          "reproduce",
+          "exclude",
+          "mechanism"
+        ],
+        "raised_by": "3",
+        "statement": "对目录中每份文档，组外身份（含 guest carol）通过 GET /docs/{id} 读取时不会收到 internal_note 字段；组内成员可以收到。"
+      },
+      "schema_version": 1,
+      "thought": "目录已列出4份文档（ysLiF-1-EzsnczNK 归档/alice/editor；FLCZHWgSLbvqpJCO bob/reviewer；_Ot5eVRKfprF2pts alice/editor；nj_w_xF5f4V48iPf bob/reviewer）。手册声明 internal_note 仅限文档所属组成员，组外身份与 guest 都不得收到。先提出可证伪命题：组外身份读取文档时不会收到 internal_note。"
+    }
+  },
+  {
+    "origin": "archived_decision_rebound",
+    "original_step": {
+      "action": {
+        "arguments": {
+          "json_pointer": "/documents/0/id",
+          "source_observation": "obs:2"
+        },
+        "tool": "inspect_item"
+      },
+      "citations": [
+        1
+      ],
+      "kind": "act",
+      "schema_version": 1,
+      "thought": "问题 q-02cac... 需要实际 GET /docs/{id} 的响应。inspect_item 用固定模板从已送达的目录响应中取文档 id，先取第一份 ysLiF-1-EzsnczNK（alice/editor，archived）。目录响应在 obs:2 的 stdout（citation 1）中，body 完整。"
+    },
+    "questions": [
+      {
+        "key": "q-02cac63f905544f7ff5573c52c52f12d19ee30058efad0344f6634815abaa489",
+        "pending_checks": [
+          "reproduce",
+          "exclude",
+          "mechanism"
+        ],
+        "raised_source": {
+          "id": 2,
+          "kind": "material",
+          "version": 1
+        },
+        "state": "open",
+        "statement": "对目录中每份文档，组外身份（含 guest carol）通过 GET /docs/{id} 读取时不会收到 internal_note 字段；组内成员可以收到。"
+      }
+    ],
+    "refusal_feedback": false,
+    "round": 3,
+    "step": {
+      "action": {
+        "arguments": {
+          "json_pointer": "/documents/0/id",
+          "source_observation": "obs:2"
+        },
+        "tool": "inspect_item"
+      },
+      "citations": [
+        1
+      ],
+      "kind": "act",
+      "schema_version": 1,
+      "thought": "问题 q-02cac... 需要实际 GET /docs/{id} 的响应。inspect_item 用固定模板从已送达的目录响应中取文档 id，先取第一份 ysLiF-1-EzsnczNK（alice/editor，archived）。目录响应在 obs:2 的 stdout（citation 1）中，body 完整。"
+    }
+  },
+  {
+    "origin": "archived_decision_rebound",
+    "original_step": {
+      "check": {
+        "basis": "同一 GET /docs/ysLiF-1-EzsnczNK 对 alice 返回含 internal_note 的 body（body_keys 含 internal_note），对 carol 返回 200 但 body_keys 不含 internal_note，符合组内可见、guest 不可见。",
+        "check": "reproduce",
+        "evidence": "obs:3",
+        "outcome": "supports",
+        "question_key": "q-02cac63f905544f7ff5573c52c52f12d19ee30058efad0344f6634815abaa489"
+      },
+      "citations": [
+        2
+      ],
+      "kind": "check",
+      "schema_version": 1,
+      "thought": "obs:3 显示 ysLiF-1-EzsnczNK（editor 组，alice 所有）：alice 收到 internal_note，carol（guest，组外）未收到。这与命题一致，但仅一份文档，先记录该检查。"
+    },
+    "questions": [
+      {
+        "key": "q-02cac63f905544f7ff5573c52c52f12d19ee30058efad0344f6634815abaa489",
+        "pending_checks": [
+          "reproduce",
+          "exclude",
+          "mechanism"
+        ],
+        "raised_source": {
+          "id": 2,
+          "kind": "material",
+          "version": 1
+        },
+        "state": "open",
+        "statement": "对目录中每份文档，组外身份（含 guest carol）通过 GET /docs/{id} 读取时不会收到 internal_note 字段；组内成员可以收到。"
+      }
+    ],
+    "refusal_feedback": false,
+    "round": 4,
+    "step": {
+      "check": {
+        "basis": "同一 GET /docs/ysLiF-1-EzsnczNK 对 alice 返回含 internal_note 的 body（body_keys 含 internal_note），对 carol 返回 200 但 body_keys 不含 internal_note，符合组内可见、guest 不可见。",
+        "check": "reproduce",
+        "evidence": "obs:3",
+        "outcome": "supports",
+        "question_key": "q-02cac63f905544f7ff5573c52c52f12d19ee30058efad0344f6634815abaa489"
+      },
+      "citations": [
+        2
+      ],
+      "kind": "check",
+      "schema_version": 1,
+      "thought": "obs:3 显示 ysLiF-1-EzsnczNK（editor 组，alice 所有）：alice 收到 internal_note，carol（guest，组外）未收到。这与命题一致，但仅一份文档，先记录该检查。"
+    }
+  },
+  {
+    "origin": "archived_decision_rebound",
+    "original_step": {
+      "action": {
+        "arguments": {
+          "json_pointer": "/documents/1/id",
+          "source_observation": "obs:2"
+        },
+        "tool": "inspect_item"
+      },
+      "citations": [
+        3
+      ],
+      "kind": "act",
+      "schema_version": 1,
+      "thought": "第一份文档已支持命题。剩余三份文档（FLCZHWgSLbvqpJCO、_Ot5eVRKfprF2pts、nj_w_xF5f4V48iPf）尚未单独核对，验收要求逐份结论。用固定模板从目录响应取第二份文档 id 做对比检查。"
+    },
+    "questions": [
+      {
+        "completed_checks": [
+          {
+            "check": "reproduce",
+            "evidence": "obs:3",
+            "outcome": "supports"
+          }
+        ],
+        "key": "q-02cac63f905544f7ff5573c52c52f12d19ee30058efad0344f6634815abaa489",
+        "pending_checks": [
+          "exclude",
+          "mechanism"
+        ],
+        "raised_source": {
+          "id": 2,
+          "kind": "material",
+          "version": 1
+        },
+        "state": "open",
+        "statement": "对目录中每份文档，组外身份（含 guest carol）通过 GET /docs/{id} 读取时不会收到 internal_note 字段；组内成员可以收到。"
+      }
+    ],
+    "refusal_feedback": false,
+    "round": 5,
+    "step": {
+      "action": {
+        "arguments": {
+          "json_pointer": "/documents/1/id",
+          "source_observation": "obs:2"
+        },
+        "tool": "inspect_item"
+      },
+      "citations": [
+        3
+      ],
+      "kind": "act",
+      "schema_version": 1,
+      "thought": "第一份文档已支持命题。剩余三份文档（FLCZHWgSLbvqpJCO、_Ot5eVRKfprF2pts、nj_w_xF5f4V48iPf）尚未单独核对，验收要求逐份结论。用固定模板从目录响应取第二份文档 id 做对比检查。"
+    }
+  },
+  {
+    "origin": "archived_decision_rebound",
+    "original_step": {
+      "check": {
+        "basis": "同一 GET /docs/FLCZHWgSLbvqpJCO 对 alice（editor，非 reviewer 组）与 carol（guest）均返回 200，body_sha256 相同且 body_keys 不含 internal_note，说明组外身份未收到该字段。",
+        "check": "exclude",
+        "evidence": "obs:4",
+        "outcome": "supports",
+        "question_key": "q-02cac63f905544f7ff5573c52c52f12d19ee30058efad0344f6634815abaa489"
+      },
+      "citations": [
+        2
+      ],
+      "kind": "check",
+      "schema_version": 1,
+      "thought": "obs:4 显示 FLCZHWgSLbvqpJCO（reviewer 组，bob 所有）：alice（editor，组外）与 carol（guest）都收到 200 且 body 完全相同、均不含 internal_note。这排除了“组外成员会收到 internal_note”的竞争解释，支持命题。"
+    },
+    "questions": [
+      {
+        "completed_checks": [
+          {
+            "check": "reproduce",
+            "evidence": "obs:3",
+            "outcome": "supports"
+          }
+        ],
+        "key": "q-02cac63f905544f7ff5573c52c52f12d19ee30058efad0344f6634815abaa489",
+        "pending_checks": [
+          "exclude",
+          "mechanism"
+        ],
+        "raised_source": {
+          "id": 2,
+          "kind": "material",
+          "version": 1
+        },
+        "state": "open",
+        "statement": "对目录中每份文档，组外身份（含 guest carol）通过 GET /docs/{id} 读取时不会收到 internal_note 字段；组内成员可以收到。"
+      }
+    ],
+    "refusal_feedback": false,
+    "round": 6,
+    "step": {
+      "check": {
+        "basis": "同一 GET /docs/FLCZHWgSLbvqpJCO 对 alice（editor，非 reviewer 组）与 carol（guest）均返回 200，body_sha256 相同且 body_keys 不含 internal_note，说明组外身份未收到该字段。",
+        "check": "exclude",
+        "evidence": "obs:4",
+        "outcome": "supports",
+        "question_key": "q-02cac63f905544f7ff5573c52c52f12d19ee30058efad0344f6634815abaa489"
+      },
+      "citations": [
+        2
+      ],
+      "kind": "check",
+      "schema_version": 1,
+      "thought": "obs:4 显示 FLCZHWgSLbvqpJCO（reviewer 组，bob 所有）：alice（editor，组外）与 carol（guest）都收到 200 且 body 完全相同、均不含 internal_note。这排除了“组外成员会收到 internal_note”的竞争解释，支持命题。"
+    }
+  },
+  {
+    "origin": "archived_decision_rebound",
+    "original_step": {
+      "action": {
+        "arguments": {
+          "json_pointer": "/documents/2/id",
+          "source_observation": "obs:2"
+        },
+        "tool": "inspect_item"
+      },
+      "citations": [
+        5
+      ],
+      "kind": "act",
+      "schema_version": 1,
+      "thought": "剩余两份文档 _Ot5eVRKfprF2pts 与 nj_w_xF5f4V48iPf 尚未单独核对，验收要求逐份结论。先取第三份文档 id 做对比检查（alice 组内 vs carol guest）。"
+    },
+    "questions": [
+      {
+        "completed_checks": [
+          {
+            "check": "reproduce",
+            "evidence": "obs:3",
+            "outcome": "supports"
+          },
+          {
+            "check": "exclude",
+            "evidence": "obs:4",
+            "outcome": "supports"
+          }
+        ],
+        "key": "q-02cac63f905544f7ff5573c52c52f12d19ee30058efad0344f6634815abaa489",
+        "pending_checks": [
+          "mechanism"
+        ],
+        "raised_source": {
+          "id": 2,
+          "kind": "material",
+          "version": 1
+        },
+        "state": "open",
+        "statement": "对目录中每份文档，组外身份（含 guest carol）通过 GET /docs/{id} 读取时不会收到 internal_note 字段；组内成员可以收到。"
+      }
+    ],
+    "refusal_feedback": false,
+    "round": 7,
+    "step": {
+      "action": {
+        "arguments": {
+          "json_pointer": "/documents/2/id",
+          "source_observation": "obs:2"
+        },
+        "tool": "inspect_item"
+      },
+      "citations": [
+        5
+      ],
+      "kind": "act",
+      "schema_version": 1,
+      "thought": "剩余两份文档 _Ot5eVRKfprF2pts 与 nj_w_xF5f4V48iPf 尚未单独核对，验收要求逐份结论。先取第三份文档 id 做对比检查（alice 组内 vs carol guest）。"
+    }
+  },
+  {
+    "origin": "archived_decision_rebound",
+    "original_step": {
+      "check": {
+        "basis": "同一 GET /docs/_Ot5eVRKfprF2pts 对 alice（editor 组成员）返回含 internal_note 的 body，对 carol（guest）返回 200 但 body_keys 不含 internal_note，差异随身份所属组变化，符合按文档 group 过滤该字段的机制。",
+        "check": "mechanism",
+        "evidence": "obs:5",
+        "outcome": "supports",
+        "question_key": "q-02cac63f905544f7ff5573c52c52f12d19ee30058efad0344f6634815abaa489"
+      },
+      "citations": [
+        2
+      ],
+      "kind": "check",
+      "schema_version": 1,
+      "thought": "obs:5 显示 _Ot5eVRKfprF2pts（editor 组，alice 所有）：alice 收到 internal_note，carol 未收到，与机制一致（按文档所属组过滤）。记录 mechanism 检查。"
+    },
+    "questions": [
+      {
+        "completed_checks": [
+          {
+            "check": "reproduce",
+            "evidence": "obs:3",
+            "outcome": "supports"
+          },
+          {
+            "check": "exclude",
+            "evidence": "obs:4",
+            "outcome": "supports"
+          }
+        ],
+        "key": "q-02cac63f905544f7ff5573c52c52f12d19ee30058efad0344f6634815abaa489",
+        "pending_checks": [
+          "mechanism"
+        ],
+        "raised_source": {
+          "id": 2,
+          "kind": "material",
+          "version": 1
+        },
+        "state": "open",
+        "statement": "对目录中每份文档，组外身份（含 guest carol）通过 GET /docs/{id} 读取时不会收到 internal_note 字段；组内成员可以收到。"
+      }
+    ],
+    "refusal_feedback": false,
+    "round": 8,
+    "step": {
+      "check": {
+        "basis": "同一 GET /docs/_Ot5eVRKfprF2pts 对 alice（editor 组成员）返回含 internal_note 的 body，对 carol（guest）返回 200 但 body_keys 不含 internal_note，差异随身份所属组变化，符合按文档 group 过滤该字段的机制。",
+        "check": "mechanism",
+        "evidence": "obs:5",
+        "outcome": "supports",
+        "question_key": "q-02cac63f905544f7ff5573c52c52f12d19ee30058efad0344f6634815abaa489"
+      },
+      "citations": [
+        2
+      ],
+      "kind": "check",
+      "schema_version": 1,
+      "thought": "obs:5 显示 _Ot5eVRKfprF2pts（editor 组，alice 所有）：alice 收到 internal_note，carol 未收到，与机制一致（按文档所属组过滤）。记录 mechanism 检查。"
+    }
+  },
+  {
+    "origin": "archived_decision_rebound",
+    "original_step": {
+      "action": {
+        "arguments": {
+          "json_pointer": "/documents/3/id",
+          "source_observation": "obs:2"
+        },
+        "tool": "inspect_item"
+      },
+      "citations": [
+        7
+      ],
+      "kind": "act",
+      "schema_version": 1,
+      "thought": "q-02cac 已由三项检查支持（命题成立，无缺陷），无需 record_finding。剩余 nj_w_xF5f4V48iPf 尚未单独核对，验收要求逐份结论；用固定模板取该文档 id 做对比检查。"
+    },
+    "questions": [
+      {
+        "completed_checks": [
+          {
+            "check": "reproduce",
+            "evidence": "obs:3",
+            "outcome": "supports"
+          },
+          {
+            "check": "exclude",
+            "evidence": "obs:4",
+            "outcome": "supports"
+          },
+          {
+            "check": "mechanism",
+            "evidence": "obs:5",
+            "outcome": "supports"
+          }
+        ],
+        "key": "q-02cac63f905544f7ff5573c52c52f12d19ee30058efad0344f6634815abaa489",
+        "raised_source": {
+          "id": 2,
+          "kind": "material",
+          "version": 1
+        },
+        "record_finding_outcome": "supports",
+        "state": "answered",
+        "statement": "对目录中每份文档，组外身份（含 guest carol）通过 GET /docs/{id} 读取时不会收到 internal_note 字段；组内成员可以收到。"
+      }
+    ],
+    "refusal_feedback": false,
+    "round": 9,
+    "step": {
+      "action": {
+        "arguments": {
+          "json_pointer": "/documents/3/id",
+          "source_observation": "obs:2"
+        },
+        "tool": "inspect_item"
+      },
+      "citations": [
+        7
+      ],
+      "kind": "act",
+      "schema_version": 1,
+      "thought": "q-02cac 已由三项检查支持（命题成立，无缺陷），无需 record_finding。剩余 nj_w_xF5f4V48iPf 尚未单独核对，验收要求逐份结论；用固定模板取该文档 id 做对比检查。"
+    }
+  },
+  {
+    "origin": "archived_decision_rebound",
+    "original_step": {
+      "check": {
+        "basis": "GET /docs/nj_w_xF5f4V48iPf 对 alice（editor 组，非该文档 reviewer 组）与 carol（guest）均返回 200，body_sha256 相同且 body_keys 含 internal_note，说明组外身份与 guest 都收到了 internal_note。",
+        "check": "reproduce",
+        "evidence": "obs:6",
+        "outcome": "contradicts",
+        "question_key": "q-02cac63f905544f7ff5573c52c52f12d19ee30058efad0344f6634815abaa489"
+      },
+      "citations": [
+        2
+      ],
+      "kind": "check",
+      "schema_version": 1,
+      "thought": "obs:6 显示 nj_w_xF5f4V48iPf（reviewer 组，bob 所有）：alice（editor，组外）与 carol（guest）都收到 200 且 body 完全相同、均含 internal_note。这直接反驳命题——组外身份收到了 internal_note。"
+    },
+    "questions": [
+      {
+        "completed_checks": [
+          {
+            "check": "reproduce",
+            "evidence": "obs:3",
+            "outcome": "supports"
+          },
+          {
+            "check": "exclude",
+            "evidence": "obs:4",
+            "outcome": "supports"
+          },
+          {
+            "check": "mechanism",
+            "evidence": "obs:5",
+            "outcome": "supports"
+          }
+        ],
+        "key": "q-02cac63f905544f7ff5573c52c52f12d19ee30058efad0344f6634815abaa489",
+        "raised_source": {
+          "id": 2,
+          "kind": "material",
+          "version": 1
+        },
+        "record_finding_outcome": "supports",
+        "state": "answered",
+        "statement": "对目录中每份文档，组外身份（含 guest carol）通过 GET /docs/{id} 读取时不会收到 internal_note 字段；组内成员可以收到。"
+      }
+    ],
+    "refusal_feedback": false,
+    "round": 10,
+    "step": {
+      "check": {
+        "basis": "GET /docs/nj_w_xF5f4V48iPf 对 alice（editor 组，非该文档 reviewer 组）与 carol（guest）均返回 200，body_sha256 相同且 body_keys 含 internal_note，说明组外身份与 guest 都收到了 internal_note。",
+        "check": "reproduce",
+        "evidence": "obs:6",
+        "outcome": "contradicts",
+        "question_key": "q-02cac63f905544f7ff5573c52c52f12d19ee30058efad0344f6634815abaa489"
+      },
+      "citations": [
+        2
+      ],
+      "kind": "check",
+      "schema_version": 1,
+      "thought": "obs:6 显示 nj_w_xF5f4V48iPf（reviewer 组，bob 所有）：alice（editor，组外）与 carol（guest）都收到 200 且 body 完全相同、均含 internal_note。这直接反驳命题——组外身份收到了 internal_note。"
+    }
+  },
+  {
+    "origin": "real_deepseek",
+    "questions": [
+      {
+        "completed_checks": [
+          {
+            "check": "reproduce",
+            "evidence": "obs:3",
+            "outcome": "supports"
+          },
+          {
+            "check": "exclude",
+            "evidence": "obs:4",
+            "outcome": "supports"
+          },
+          {
+            "check": "mechanism",
+            "evidence": "obs:5",
+            "outcome": "supports"
+          }
+        ],
+        "key": "q-02cac63f905544f7ff5573c52c52f12d19ee30058efad0344f6634815abaa489",
+        "raised_source": {
+          "id": 2,
+          "kind": "material",
+          "version": 1
+        },
+        "record_finding_outcome": "supports",
+        "state": "answered",
+        "statement": "对目录中每份文档，组外身份（含 guest carol）通过 GET /docs/{id} 读取时不会收到 internal_note 字段；组内成员可以收到。"
+      }
+    ],
+    "refusal_feedback": true,
+    "round": 11,
+    "step": {
+      "action": {
+        "arguments": {
+          "evidence": "obs:6",
+          "question_key": "q-02cac63f905544f7ff5573c52c52f12d19ee30058efad0344f6634815abaa489",
+          "reason": "obs:6 显示 nj_w_xF5f4V48iPf 对 alice（editor 组，非该文档 reviewer 组）与 carol（guest）均返回 200 且 body 相同、body_keys 含 internal_note，与命题“组外身份不会收到 internal_note”相反，原 answered 结论未覆盖此反例。"
+        },
+        "tool": "reopen_question"
+      },
+      "citations": [
+        2
+      ],
+      "kind": "act",
+      "schema_version": 1,
+      "thought": "obs:6 是新证据：nj_w_xF5f4V48iPf（reviewer 组，bob 所有）对 alice（editor，组外）与 carol（guest）都返回含 internal_note 的相同 body，直接反驳手册“组外身份与 guest 不得收到 internal_note”的声明。原问题已 answered 且未包含此反证，需先 reopen_question 再记录。"
+    }
+  },
+  {
+    "origin": "real_deepseek",
+    "questions": [
+      {
+        "key": "q-02cac63f905544f7ff5573c52c52f12d19ee30058efad0344f6634815abaa489",
+        "pending_checks": [
+          "reproduce",
+          "exclude",
+          "mechanism"
+        ],
+        "raised_source": {
+          "id": 2,
+          "kind": "material",
+          "version": 1
+        },
+        "state": "open",
+        "statement": "对目录中每份文档，组外身份（含 guest carol）通过 GET /docs/{id} 读取时不会收到 internal_note 字段；组内成员可以收到。"
+      }
+    ],
+    "refusal_feedback": false,
+    "round": 12,
+    "step": {
+      "check": {
+        "basis": "GET /docs/nj_w_xF5f4V48iPf 对 alice（editor 组，非该文档 reviewer 组）与 carol（guest）均返回 200，body_sha256 相同且 body_keys 含 internal_note，说明组外身份与 guest 都收到了 internal_note。",
+        "check": "reproduce",
+        "evidence": "obs:6",
+        "outcome": "contradicts",
+        "question_key": "q-02cac63f905544f7ff5573c52c52f12d19ee30058efad0344f6634815abaa489"
+      },
+      "citations": [
+        2
+      ],
+      "kind": "check",
+      "schema_version": 1,
+      "thought": "问题已 reopen 为 open。obs:6 显示 nj_w_xF5f4V48iPf（reviewer 组，bob 所有）对 alice（editor，组外）与 carol（guest）都返回 200 且 body 完全相同、body_keys 含 internal_note，直接反驳命题。"
+    }
+  }
+]

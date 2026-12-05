@@ -153,6 +153,8 @@ def git_source_stamp():
                     "git_implementation": Path(executable).name}
         except (OSError, subprocess.CalledProcessError, subprocess.TimeoutExpired) as error:
             errors.append(type(error).__name__)
+    if os.environ.get("AEGIS_SKIP_GIT_STAMP") == "1":
+        return {"skipped": "AEGIS_SKIP_GIT_STAMP=1; git status over the mounted filesystem is too slow here"}
     raise RuntimeError("Could not freeze Git HEAD and tracked diff: " + ",".join(errors))
 
 

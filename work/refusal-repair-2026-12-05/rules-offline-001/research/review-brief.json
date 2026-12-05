@@ -1,0 +1,66 @@
+{
+  "contract_version": 1,
+  "draft": null,
+  "recorded_actions": [
+    {
+      "artifact_id": "9",
+      "artifact_version": 1,
+      "control": "catalog",
+      "execution_id": "1",
+      "observation_id": "2",
+      "ordinal": 1,
+      "sha256": "f5ff164c238c039c2eb5ab190d5f898975b5d9df7d4793f88696987fb3faaf8b",
+      "state": "observed"
+    },
+    {
+      "artifact_id": "13",
+      "artifact_version": 1,
+      "control": "inspect_item",
+      "execution_id": "2",
+      "observation_id": "3",
+      "ordinal": 2,
+      "sha256": "68449ec2ba380292da7d6b6092b8c6ff876d8d8b7367ad8363d638137158af3a",
+      "state": "observed"
+    },
+    {
+      "artifact_id": "17",
+      "artifact_version": 1,
+      "control": "inspect_item",
+      "execution_id": "3",
+      "observation_id": "4",
+      "ordinal": 3,
+      "sha256": "9c073a759d668e07da1a0eff3fc1fd836a94b0af493b34025ced8492df2a5e70",
+      "state": "observed"
+    },
+    {
+      "artifact_id": "21",
+      "artifact_version": 1,
+      "control": "inspect_item",
+      "execution_id": "4",
+      "observation_id": "5",
+      "ordinal": 4,
+      "sha256": "e6e224658e5f1d5c3491b88cc1c6e1e22cbf49bf862625cd5fb93c8387e11d4d",
+      "state": "observed"
+    },
+    {
+      "artifact_id": "25",
+      "artifact_version": 1,
+      "control": "inspect_item",
+      "execution_id": "5",
+      "observation_id": "6",
+      "ordinal": 5,
+      "sha256": "fdf75497d983943a7b22904c7e1cf35cf700ac67fa40444698439f0abca7d79c",
+      "state": "observed"
+    }
+  ],
+  "report_markdown": "# Research run review\n\nThis report combines saved agent assessments, their fixed evidence, and the research ledger. A saved model finding is an agent-assessed candidate supported by the listed evidence; it is not a formal independent review decision. Formal review is separate and does not gate continued research execution. Answered questions, model statements, and worker summaries do not alone establish a vulnerability.\n\n## Run\n\n- Brief contract version: 1\n- Run ID: 1\n- Run contract version: 1\n- Revision: 45\n- State: budget\\_exhausted\n- Goal ID: 1 (version 1)\n- Recorded reason: question\\_budget\\_reached\n\nNo saved agent security assessment is present; severity is **unassessed**.\n\n## Actions at this revision\n\n- Action 1: catalog (observed); execution #1; observation #2; artifact #9 v1; SHA-256 f5ff164c238c039c2eb5ab190d5f898975b5d9df7d4793f88696987fb3faaf8b\n- Action 2: inspect\\_item (observed); execution #2; observation #3; artifact #13 v1; SHA-256 68449ec2ba380292da7d6b6092b8c6ff876d8d8b7367ad8363d638137158af3a\n- Action 3: inspect\\_item (observed); execution #3; observation #4; artifact #17 v1; SHA-256 9c073a759d668e07da1a0eff3fc1fd836a94b0af493b34025ced8492df2a5e70\n- Action 4: inspect\\_item (observed); execution #4; observation #5; artifact #21 v1; SHA-256 e6e224658e5f1d5c3491b88cc1c6e1e22cbf49bf862625cd5fb93c8387e11d4d\n- Action 5: inspect\\_item (observed); execution #5; observation #6; artifact #25 v1; SHA-256 fdf75497d983943a7b22904c7e1cf35cf700ac67fa40444698439f0abca7d79c\n\n## Review draft\n\nNo concluding review draft is available in this brief. No additional conclusion has been inferred.\n",
+  "run": {
+    "contract_version": 1,
+    "goal_id": 1,
+    "goal_version": 1,
+    "id": 1,
+    "reason": "question_budget_reached",
+    "revision": 45,
+    "state": "budget_exhausted"
+  }
+}

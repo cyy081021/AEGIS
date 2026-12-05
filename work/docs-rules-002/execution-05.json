@@ -1,0 +1,240 @@
+{
+  "action": {
+    "admission": "accepted",
+    "admitted_at_revision": 34,
+    "capability": "authz-matrix",
+    "capability_version": "probe@1",
+    "conditions": null,
+    "control": "inspect_item",
+    "environment": {
+      "deployment_sha256": "078d9695f301fae83d2ddb780a4499d0999e6d926e01ba33f6be6966449af7b3",
+      "runtime": "linux/amd64",
+      "timeout_ms": 10000
+    },
+    "execution_id": 5,
+    "execution_key": "@b03/1/execution/5",
+    "hypothesis": "",
+    "inputs": [
+      {
+        "id": "5",
+        "kind": "artifact",
+        "role": "program",
+        "sha256": "078d9695f301fae83d2ddb780a4499d0999e6d926e01ba33f6be6966449af7b3",
+        "version": 1
+      },
+      {
+        "id": "3",
+        "kind": "artifact",
+        "role": "protocol",
+        "sha256": "04cde0c0f9300a1ff689401fb11dd4cf0b98f5193afe7ccc54c73eec337f2452",
+        "version": 1
+      },
+      {
+        "id": "24",
+        "kind": "artifact",
+        "role": "target",
+        "sha256": "18c3f6c3e75543b6dcc45a227211c8045036c4db8070375f2698d61e28b45cc8",
+        "version": 1
+      }
+    ],
+    "invocation_id": 9,
+    "observation": {
+      "artifact_id": 25,
+      "artifact_version": 1,
+      "byte_length": 1713,
+      "evidence_id": 5,
+      "exit_code": 0,
+      "label": "Exporter process state: succeeded; process exit code: 0; stdout bytes: 1713",
+      "observation_id": 6,
+      "output_evidence_id": 9,
+      "sha256": "d0c37ab25ab91250b8625c0eb8cde2a3cce48fbd2f569783cabd1d6ffc208eeb"
+    },
+    "operation": "",
+    "ordinal": 5,
+    "rationale": "q-02cac 已由三项检查支持（命题成立，无缺陷），无需 record_finding。剩余 nj_w_xF5f4V48iPf 尚未单独核对，验收要求逐份结论；用固定模板取该文档 id 做对比检查。",
+    "response_input": {
+      "contract": "http-response-input@1",
+      "json_pointer": "/documents/3/id",
+      "request_sha256": "18c3f6c3e75543b6dcc45a227211c8045036c4db8070375f2698d61e28b45cc8",
+      "response_sha256": "ab752edad719c28339c5440ed25e69d330b451af0c02bda59c2285d9090d74b2",
+      "source_execution_id": 1,
+      "source_observation_id": 2,
+      "source_output": {
+        "id": "9",
+        "kind": "artifact",
+        "role": "stdout",
+        "sha256": "62fd981e15850bd88600400ef0432202861b4b36769eb9dd5cbe6db0090cc1ef",
+        "version": 1
+      },
+      "template": {
+        "id": "8",
+        "kind": "artifact",
+        "role": "target",
+        "sha256": "908bc33c693ba7c3b4239dd9419ef2077425a546e0c5ef17239192e81831e969",
+        "version": 1
+      }
+    },
+    "retry_policy": "new_run_only_no_unknown_replay",
+    "source_indices": [
+      7
+    ],
+    "state": "observed",
+    "work_unit_id": 5,
+    "workflow_run_id": 5
+  },
+  "execution_receipt": {
+    "deployment_sha256": "078d9695f301fae83d2ddb780a4499d0999e6d926e01ba33f6be6966449af7b3",
+    "derivations": [
+      {
+        "output_ordinal": 0,
+        "output_role": "parsed",
+        "raw_ordinal": 0,
+        "raw_role": "stdout",
+        "recipe": "authz-matrix/decode@1"
+      },
+      {
+        "input_ordinal": 0,
+        "input_role": "program",
+        "output_ordinal": 0,
+        "output_role": "stderr",
+        "recipe": "authz-matrix/capture@1"
+      },
+      {
+        "input_ordinal": 1,
+        "input_role": "protocol",
+        "output_ordinal": 0,
+        "output_role": "stderr",
+        "recipe": "authz-matrix/capture@1"
+      },
+      {
+        "input_ordinal": 2,
+        "input_role": "target",
+        "output_ordinal": 0,
+        "output_role": "stderr",
+        "recipe": "authz-matrix/capture@1"
+      },
+      {
+        "input_ordinal": 0,
+        "input_role": "program",
+        "output_ordinal": 0,
+        "output_role": "stdout",
+        "recipe": "authz-matrix/capture@1"
+      },
+      {
+        "input_ordinal": 1,
+        "input_role": "protocol",
+        "output_ordinal": 0,
+        "output_role": "stdout",
+        "recipe": "authz-matrix/capture@1"
+      },
+      {
+        "input_ordinal": 2,
+        "input_role": "target",
+        "output_ordinal": 0,
+        "output_role": "stdout",
+        "recipe": "authz-matrix/capture@1"
+      }
+    ],
+    "engineering_receipt": {
+      "adapter": "authz-matrix",
+      "adapter_version": "probe@1",
+      "attestation_kind": "engineering_capture",
+      "declaration_sha256": "286aee2e92e0348936082e1631e36b71e7e50665a2bba26e30ab61cd72c848ae",
+      "exit_code": 0,
+      "fixture_sha256": "078d9695f301fae83d2ddb780a4499d0999e6d926e01ba33f6be6966449af7b3",
+      "recorded_by": "editor",
+      "stderr_truncated": false,
+      "stdout_truncated": false,
+      "workflow_run_id": 5
+    },
+    "environment_id": 3,
+    "evidence_id": 5,
+    "execution_id": 5,
+    "exit_code": 0,
+    "input_members": [
+      {
+        "artifact_id": 5,
+        "artifact_version": 1,
+        "byte_length": 6152318,
+        "execution_id": 5,
+        "ordinal": 0,
+        "project_id": 1,
+        "role": "program",
+        "sha256": "078d9695f301fae83d2ddb780a4499d0999e6d926e01ba33f6be6966449af7b3"
+      },
+      {
+        "artifact_id": 3,
+        "artifact_version": 1,
+        "byte_length": 2567,
+        "execution_id": 5,
+        "ordinal": 1,
+        "project_id": 1,
+        "role": "protocol",
+        "sha256": "04cde0c0f9300a1ff689401fb11dd4cf0b98f5193afe7ccc54c73eec337f2452"
+      },
+      {
+        "artifact_id": 24,
+        "artifact_version": 1,
+        "byte_length": 286,
+        "execution_id": 5,
+        "ordinal": 2,
+        "project_id": 1,
+        "role": "target",
+        "sha256": "18c3f6c3e75543b6dcc45a227211c8045036c4db8070375f2698d61e28b45cc8"
+      }
+    ],
+    "output_members": [
+      {
+        "artifact_id": 27,
+        "artifact_version": 1,
+        "byte_length": 1713,
+        "execution_id": 5,
+        "ordinal": 0,
+        "project_id": 1,
+        "role": "parsed",
+        "sha256": "d0c37ab25ab91250b8625c0eb8cde2a3cce48fbd2f569783cabd1d6ffc208eeb"
+      },
+      {
+        "artifact_id": 26,
+        "artifact_version": 1,
+        "byte_length": 0,
+        "execution_id": 5,
+        "ordinal": 0,
+        "project_id": 1,
+        "role": "stderr",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "artifact_id": 25,
+        "artifact_version": 1,
+        "byte_length": 1713,
+        "execution_id": 5,
+        "ordinal": 0,
+        "project_id": 1,
+        "role": "stdout",
+        "sha256": "d0c37ab25ab91250b8625c0eb8cde2a3cce48fbd2f569783cabd1d6ffc208eeb"
+      }
+    ],
+    "reason": "",
+    "run_id": 5,
+    "state": "succeeded",
+    "tool": "authz-matrix"
+  },
+  "output_files": [
+    {
+      "bytes": 1713,
+      "name": "execution-05-parsed.bin",
+      "sha256": "d0c37ab25ab91250b8625c0eb8cde2a3cce48fbd2f569783cabd1d6ffc208eeb"
+    },
+    {
+      "bytes": 0,
+      "name": "execution-05-stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 1713,
+      "name": "execution-05-stdout.txt",
+      "sha256": "d0c37ab25ab91250b8625c0eb8cde2a3cce48fbd2f569783cabd1d6ffc208eeb"
+    }
+  ]
+}

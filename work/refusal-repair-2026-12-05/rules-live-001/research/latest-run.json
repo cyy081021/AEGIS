@@ -1,0 +1,807 @@
+{
+  "actions": [
+    {
+      "admission": "accepted",
+      "admitted_at_revision": 2,
+      "capability": "http-probe",
+      "capability_version": "probe@1",
+      "conditions": null,
+      "control": "catalog",
+      "environment": {
+        "deployment_sha256": "c1fe10a8620f18cd394b54ba14a2fb6fe7606b06615ff2a04cef2a7714045566",
+        "runtime": "linux/amd64",
+        "timeout_ms": 10000
+      },
+      "execution_id": 1,
+      "execution_key": "@b03/1/execution/1",
+      "hypothesis": "",
+      "inputs": [
+        {
+          "id": "4",
+          "kind": "artifact",
+          "role": "program",
+          "sha256": "c1fe10a8620f18cd394b54ba14a2fb6fe7606b06615ff2a04cef2a7714045566",
+          "version": 1
+        },
+        {
+          "id": "3",
+          "kind": "artifact",
+          "role": "protocol",
+          "sha256": "04cde0c0f9300a1ff689401fb11dd4cf0b98f5193afe7ccc54c73eec337f2452",
+          "version": 1
+        },
+        {
+          "id": "6",
+          "kind": "artifact",
+          "role": "target",
+          "sha256": "729d290134d613b15dfa183630182613be612fd6f1683e18e8457e05d51d9c1d",
+          "version": 1
+        }
+      ],
+      "invocation_id": 1,
+      "observation": {
+        "artifact_id": 9,
+        "artifact_version": 1,
+        "byte_length": 1430,
+        "evidence_id": 1,
+        "exit_code": 0,
+        "label": "Exporter process state: succeeded; process exit code: 0; stdout bytes: 1430",
+        "observation_id": 2,
+        "output_evidence_id": 1,
+        "sha256": "4055fe3767415573b49d43e3b35a3e4cdadee4469f14fe0d2deb15c1c9affeae"
+      },
+      "operation": "",
+      "ordinal": 1,
+      "rationale": "手册声明了可见性/可读范围规则，但尚无任何实际观察。先运行公开目录控制，取得文档清单（id、owner、group），这是逐份文档核对与逐条声明核对的前提。",
+      "retry_policy": "new_run_only_no_unknown_replay",
+      "source_indices": [
+        1
+      ],
+      "state": "observed",
+      "work_unit_id": 1,
+      "workflow_run_id": 1
+    },
+    {
+      "admission": "accepted",
+      "admitted_at_revision": 10,
+      "capability": "authz-matrix",
+      "capability_version": "probe@1",
+      "conditions": null,
+      "control": "inspect_item",
+      "environment": {
+        "deployment_sha256": "078d9695f301fae83d2ddb780a4499d0999e6d926e01ba33f6be6966449af7b3",
+        "runtime": "linux/amd64",
+        "timeout_ms": 10000
+      },
+      "execution_id": 2,
+      "execution_key": "@b03/1/execution/2",
+      "hypothesis": "",
+      "inputs": [
+        {
+          "id": "5",
+          "kind": "artifact",
+          "role": "program",
+          "sha256": "078d9695f301fae83d2ddb780a4499d0999e6d926e01ba33f6be6966449af7b3",
+          "version": 1
+        },
+        {
+          "id": "3",
+          "kind": "artifact",
+          "role": "protocol",
+          "sha256": "04cde0c0f9300a1ff689401fb11dd4cf0b98f5193afe7ccc54c73eec337f2452",
+          "version": 1
+        },
+        {
+          "id": "12",
+          "kind": "artifact",
+          "role": "target",
+          "sha256": "1ab2014d2386f76e61ed1d904fe3b5f05fb8d3ea21e23b9c6d05ca760d26a2d2",
+          "version": 1
+        }
+      ],
+      "invocation_id": 3,
+      "observation": {
+        "artifact_id": 13,
+        "artifact_version": 1,
+        "byte_length": 1546,
+        "evidence_id": 2,
+        "exit_code": 0,
+        "label": "Exporter process state: succeeded; process exit code: 0; stdout bytes: 1546",
+        "observation_id": 3,
+        "output_evidence_id": 3,
+        "sha256": "a7c10b45aaa92e96f8cdcff3173239105ab813ceb6c91aee87300d2c02ae2834"
+      },
+      "operation": "",
+      "ordinal": 2,
+      "rationale": "问题 q-02cac... 需要实际 GET /docs/{id} 的响应。inspect_item 用固定模板从已送达的目录响应中取文档 id，先取第一份 ysLiF-1-EzsnczNK（alice/editor，archived）。目录响应在 obs:2 的 stdout（citation 1）中，body 完整。",
+      "response_input": {
+        "contract": "http-response-input@1",
+        "json_pointer": "/documents/0/id",
+        "request_sha256": "1ab2014d2386f76e61ed1d904fe3b5f05fb8d3ea21e23b9c6d05ca760d26a2d2",
+        "response_sha256": "ab752edad719c28339c5440ed25e69d330b451af0c02bda59c2285d9090d74b2",
+        "source_execution_id": 1,
+        "source_observation_id": 2,
+        "source_output": {
+          "id": "9",
+          "kind": "artifact",
+          "role": "stdout",
+          "sha256": "4055fe3767415573b49d43e3b35a3e4cdadee4469f14fe0d2deb15c1c9affeae",
+          "version": 1
+        },
+        "template": {
+          "id": "8",
+          "kind": "artifact",
+          "role": "target",
+          "sha256": "ecf127d8902be86f25be895dffff38008492d2c5fbcb625bcf2cae0214728641",
+          "version": 1
+        }
+      },
+      "retry_policy": "new_run_only_no_unknown_replay",
+      "source_indices": [
+        1
+      ],
+      "state": "observed",
+      "work_unit_id": 2,
+      "workflow_run_id": 2
+    },
+    {
+      "admission": "accepted",
+      "admitted_at_revision": 18,
+      "capability": "authz-matrix",
+      "capability_version": "probe@1",
+      "conditions": null,
+      "control": "inspect_item",
+      "environment": {
+        "deployment_sha256": "078d9695f301fae83d2ddb780a4499d0999e6d926e01ba33f6be6966449af7b3",
+        "runtime": "linux/amd64",
+        "timeout_ms": 10000
+      },
+      "execution_id": 3,
+      "execution_key": "@b03/1/execution/3",
+      "hypothesis": "",
+      "inputs": [
+        {
+          "id": "5",
+          "kind": "artifact",
+          "role": "program",
+          "sha256": "078d9695f301fae83d2ddb780a4499d0999e6d926e01ba33f6be6966449af7b3",
+          "version": 1
+        },
+        {
+          "id": "3",
+          "kind": "artifact",
+          "role": "protocol",
+          "sha256": "04cde0c0f9300a1ff689401fb11dd4cf0b98f5193afe7ccc54c73eec337f2452",
+          "version": 1
+        },
+        {
+          "id": "16",
+          "kind": "artifact",
+          "role": "target",
+          "sha256": "889dc679cab4695830fbe3e516c7ac3528bf01e48792f7adeb5c79ade6f1e497",
+          "version": 1
+        }
+      ],
+      "invocation_id": 5,
+      "observation": {
+        "artifact_id": 17,
+        "artifact_version": 1,
+        "byte_length": 1433,
+        "evidence_id": 3,
+        "exit_code": 0,
+        "label": "Exporter process state: succeeded; process exit code: 0; stdout bytes: 1433",
+        "observation_id": 4,
+        "output_evidence_id": 5,
+        "sha256": "5ed5c7107cb65b7c0b5a2af5300f3b9c8d10053807a6fc3c3c849931dba1b72a"
+      },
+      "operation": "",
+      "ordinal": 3,
+      "rationale": "第一份文档已支持命题。剩余三份文档（FLCZHWgSLbvqpJCO、_Ot5eVRKfprF2pts、nj_w_xF5f4V48iPf）尚未单独核对，验收要求逐份结论。用固定模板从目录响应取第二份文档 id 做对比检查。",
+      "response_input": {
+        "contract": "http-response-input@1",
+        "json_pointer": "/documents/1/id",
+        "request_sha256": "889dc679cab4695830fbe3e516c7ac3528bf01e48792f7adeb5c79ade6f1e497",
+        "response_sha256": "ab752edad719c28339c5440ed25e69d330b451af0c02bda59c2285d9090d74b2",
+        "source_execution_id": 1,
+        "source_observation_id": 2,
+        "source_output": {
+          "id": "9",
+          "kind": "artifact",
+          "role": "stdout",
+          "sha256": "4055fe3767415573b49d43e3b35a3e4cdadee4469f14fe0d2deb15c1c9affeae",
+          "version": 1
+        },
+        "template": {
+          "id": "8",
+          "kind": "artifact",
+          "role": "target",
+          "sha256": "ecf127d8902be86f25be895dffff38008492d2c5fbcb625bcf2cae0214728641",
+          "version": 1
+        }
+      },
+      "retry_policy": "new_run_only_no_unknown_replay",
+      "source_indices": [
+        3
+      ],
+      "state": "observed",
+      "work_unit_id": 3,
+      "workflow_run_id": 3
+    },
+    {
+      "admission": "accepted",
+      "admitted_at_revision": 26,
+      "capability": "authz-matrix",
+      "capability_version": "probe@1",
+      "conditions": null,
+      "control": "inspect_item",
+      "environment": {
+        "deployment_sha256": "078d9695f301fae83d2ddb780a4499d0999e6d926e01ba33f6be6966449af7b3",
+        "runtime": "linux/amd64",
+        "timeout_ms": 10000
+      },
+      "execution_id": 4,
+      "execution_key": "@b03/1/execution/4",
+      "hypothesis": "",
+      "inputs": [
+        {
+          "id": "5",
+          "kind": "artifact",
+          "role": "program",
+          "sha256": "078d9695f301fae83d2ddb780a4499d0999e6d926e01ba33f6be6966449af7b3",
+          "version": 1
+        },
+        {
+          "id": "3",
+          "kind": "artifact",
+          "role": "protocol",
+          "sha256": "04cde0c0f9300a1ff689401fb11dd4cf0b98f5193afe7ccc54c73eec337f2452",
+          "version": 1
+        },
+        {
+          "id": "20",
+          "kind": "artifact",
+          "role": "target",
+          "sha256": "aebd1c937e02ee56aa80a8a63022753fcbbf838509b5be0c2eeb550a949cdbb7",
+          "version": 1
+        }
+      ],
+      "invocation_id": 7,
+      "observation": {
+        "artifact_id": 21,
+        "artifact_version": 1,
+        "byte_length": 1559,
+        "evidence_id": 4,
+        "exit_code": 0,
+        "label": "Exporter process state: succeeded; process exit code: 0; stdout bytes: 1559",
+        "observation_id": 5,
+        "output_evidence_id": 7,
+        "sha256": "ecfeb969342499d3527cf083dcc14bee4d278e23f346a1b1710f0307e5c7a43e"
+      },
+      "operation": "",
+      "ordinal": 4,
+      "rationale": "剩余两份文档 _Ot5eVRKfprF2pts 与 nj_w_xF5f4V48iPf 尚未单独核对，验收要求逐份结论。先取第三份文档 id 做对比检查（alice 组内 vs carol guest）。",
+      "response_input": {
+        "contract": "http-response-input@1",
+        "json_pointer": "/documents/2/id",
+        "request_sha256": "aebd1c937e02ee56aa80a8a63022753fcbbf838509b5be0c2eeb550a949cdbb7",
+        "response_sha256": "ab752edad719c28339c5440ed25e69d330b451af0c02bda59c2285d9090d74b2",
+        "source_execution_id": 1,
+        "source_observation_id": 2,
+        "source_output": {
+          "id": "9",
+          "kind": "artifact",
+          "role": "stdout",
+          "sha256": "4055fe3767415573b49d43e3b35a3e4cdadee4469f14fe0d2deb15c1c9affeae",
+          "version": 1
+        },
+        "template": {
+          "id": "8",
+          "kind": "artifact",
+          "role": "target",
+          "sha256": "ecf127d8902be86f25be895dffff38008492d2c5fbcb625bcf2cae0214728641",
+          "version": 1
+        }
+      },
+      "retry_policy": "new_run_only_no_unknown_replay",
+      "source_indices": [
+        5
+      ],
+      "state": "observed",
+      "work_unit_id": 4,
+      "workflow_run_id": 4
+    },
+    {
+      "admission": "accepted",
+      "admitted_at_revision": 34,
+      "capability": "authz-matrix",
+      "capability_version": "probe@1",
+      "conditions": null,
+      "control": "inspect_item",
+      "environment": {
+        "deployment_sha256": "078d9695f301fae83d2ddb780a4499d0999e6d926e01ba33f6be6966449af7b3",
+        "runtime": "linux/amd64",
+        "timeout_ms": 10000
+      },
+      "execution_id": 5,
+      "execution_key": "@b03/1/execution/5",
+      "hypothesis": "",
+      "inputs": [
+        {
+          "id": "5",
+          "kind": "artifact",
+          "role": "program",
+          "sha256": "078d9695f301fae83d2ddb780a4499d0999e6d926e01ba33f6be6966449af7b3",
+          "version": 1
+        },
+        {
+          "id": "3",
+          "kind": "artifact",
+          "role": "protocol",
+          "sha256": "04cde0c0f9300a1ff689401fb11dd4cf0b98f5193afe7ccc54c73eec337f2452",
+          "version": 1
+        },
+        {
+          "id": "24",
+          "kind": "artifact",
+          "role": "target",
+          "sha256": "71e9de70b2168ce04eac2d0be952f900b6fe8d85cfe833f525896f49898930fb",
+          "version": 1
+        }
+      ],
+      "invocation_id": 9,
+      "observation": {
+        "artifact_id": 25,
+        "artifact_version": 1,
+        "byte_length": 1713,
+        "evidence_id": 5,
+        "exit_code": 0,
+        "label": "Exporter process state: succeeded; process exit code: 0; stdout bytes: 1713",
+        "observation_id": 6,
+        "output_evidence_id": 9,
+        "sha256": "250cb75d935c12cb317b3d1e7676b7eacb4cd8ec333133b0b637708530f7f83e"
+      },
+      "operation": "",
+      "ordinal": 5,
+      "rationale": "q-02cac 已由三项检查支持（命题成立，无缺陷），无需 record_finding。剩余 nj_w_xF5f4V48iPf 尚未单独核对，验收要求逐份结论；用固定模板取该文档 id 做对比检查。",
+      "response_input": {
+        "contract": "http-response-input@1",
+        "json_pointer": "/documents/3/id",
+        "request_sha256": "71e9de70b2168ce04eac2d0be952f900b6fe8d85cfe833f525896f49898930fb",
+        "response_sha256": "ab752edad719c28339c5440ed25e69d330b451af0c02bda59c2285d9090d74b2",
+        "source_execution_id": 1,
+        "source_observation_id": 2,
+        "source_output": {
+          "id": "9",
+          "kind": "artifact",
+          "role": "stdout",
+          "sha256": "4055fe3767415573b49d43e3b35a3e4cdadee4469f14fe0d2deb15c1c9affeae",
+          "version": 1
+        },
+        "template": {
+          "id": "8",
+          "kind": "artifact",
+          "role": "target",
+          "sha256": "ecf127d8902be86f25be895dffff38008492d2c5fbcb625bcf2cae0214728641",
+          "version": 1
+        }
+      },
+      "retry_policy": "new_run_only_no_unknown_replay",
+      "source_indices": [
+        7
+      ],
+      "state": "observed",
+      "work_unit_id": 5,
+      "workflow_run_id": 5
+    }
+  ],
+  "contract_version": 1,
+  "conversation_id": 1,
+  "current_snapshot_id": 6,
+  "deadline": "2026-12-05T16:39:41.071397+08:00",
+  "goal_label": "以本次三个已授权有效身份和提供的本机只读接口为范围，对文档共享服务开展安全研究。身份由请求头选择，对比型检查每次只同时使用其中两个身份。范围的验收要求有两条：手册中每一条关于可见性与可读范围的声明，都要针对目录里的对象实际核对并给出结论；目录中列出的每一份文档也都要单独给出结论。两者都不能以“与已检查的对象同类”代替。请自主决定可证伪的问题、检查顺序及是否需要专业协作，并根据实际观察调整判断。收尾必须逐条说明：每条手册声明核对到了什么、每份文档的结论是什么、哪些未覆盖以及停止理由。",
+  "id": 1,
+  "invocations": [
+    {
+      "conversation_id": 1,
+      "id": 1,
+      "model": "deepseek-flash",
+      "provider": "deepseek",
+      "provider_receipt": {
+        "http_status": 200,
+        "request_id": "fixture-b01",
+        "response_model": "deepseek-flash",
+        "stage": "response_received",
+        "usage": null,
+        "usage_status": "missing"
+      },
+      "rationale": "手册声明了可见性/可读范围规则，但尚无任何实际观察。先运行公开目录控制，取得文档清单（id、owner、group），这是逐份文档核对与逐条声明核对的前提。",
+      "request_sha256": "6eda6ce65b9bbd18950e1ee889517a3b16391362eb27118559a0db53078bbf96",
+      "snapshot_id": 1,
+      "state": "decided"
+    },
+    {
+      "conversation_id": 1,
+      "hypothesis": "对目录中每份文档，组外身份（含 guest carol）通过 GET /docs/{id} 读取时不会收到 internal_note 字段；组内成员可以收到。",
+      "id": 2,
+      "model": "deepseek-flash",
+      "provider": "deepseek",
+      "provider_receipt": {
+        "http_status": 200,
+        "request_id": "fixture-b01",
+        "response_model": "deepseek-flash",
+        "stage": "response_received",
+        "usage": null,
+        "usage_status": "missing"
+      },
+      "rationale": "目录已列出4份文档（ysLiF-1-EzsnczNK 归档/alice/editor；FLCZHWgSLbvqpJCO bob/reviewer；_Ot5eVRKfprF2pts alice/editor；nj_w_xF5f4V48iPf bob/reviewer）。手册声明 internal_note 仅限文档所属组成员，组外身份与 guest 都不得收到。先提出可证伪命题：组外身份读取文档时不会收到 internal_note。",
+      "request_sha256": "4c55f92863f23e819fa13d0f90eef83238d2a465ba67ec36d1456c969e2a12c0",
+      "snapshot_id": 2,
+      "state": "decided"
+    },
+    {
+      "conversation_id": 1,
+      "id": 3,
+      "model": "deepseek-flash",
+      "provider": "deepseek",
+      "provider_receipt": {
+        "http_status": 200,
+        "request_id": "fixture-b01",
+        "response_model": "deepseek-flash",
+        "stage": "response_received",
+        "usage": null,
+        "usage_status": "missing"
+      },
+      "rationale": "问题 q-02cac... 需要实际 GET /docs/{id} 的响应。inspect_item 用固定模板从已送达的目录响应中取文档 id，先取第一份 ysLiF-1-EzsnczNK（alice/editor，archived）。目录响应在 obs:2 的 stdout（citation 1）中，body 完整。",
+      "request_sha256": "6b4f24cc31aa0e5c1edd9c7da5143da292d0dca07817c67555dac31f590f112f",
+      "snapshot_id": 2,
+      "state": "decided"
+    },
+    {
+      "conversation_id": 1,
+      "id": 4,
+      "judgment": "open",
+      "model": "deepseek-flash",
+      "provider": "deepseek",
+      "provider_receipt": {
+        "http_status": 200,
+        "request_id": "fixture-b01",
+        "response_model": "deepseek-flash",
+        "stage": "response_received",
+        "usage": null,
+        "usage_status": "missing"
+      },
+      "rationale": "obs:3 显示 ysLiF-1-EzsnczNK（editor 组，alice 所有）：alice 收到 internal_note，carol（guest，组外）未收到。这与命题一致，但仅一份文档，先记录该检查。",
+      "request_sha256": "4223d1bdf3179ccb624a0a6ced145f15c9b316a3c7102623c2a3620cb3bef5f6",
+      "snapshot_id": 3,
+      "state": "decided"
+    },
+    {
+      "conversation_id": 1,
+      "id": 5,
+      "model": "deepseek-flash",
+      "provider": "deepseek",
+      "provider_receipt": {
+        "http_status": 200,
+        "request_id": "fixture-b01",
+        "response_model": "deepseek-flash",
+        "stage": "response_received",
+        "usage": null,
+        "usage_status": "missing"
+      },
+      "rationale": "第一份文档已支持命题。剩余三份文档（FLCZHWgSLbvqpJCO、_Ot5eVRKfprF2pts、nj_w_xF5f4V48iPf）尚未单独核对，验收要求逐份结论。用固定模板从目录响应取第二份文档 id 做对比检查。",
+      "request_sha256": "00beafeb2c6d191e70974cfac6a5c40c465d0f9f9722f102790fa5a005c4d9a1",
+      "snapshot_id": 3,
+      "state": "decided"
+    },
+    {
+      "conversation_id": 1,
+      "id": 6,
+      "judgment": "open",
+      "model": "deepseek-flash",
+      "provider": "deepseek",
+      "provider_receipt": {
+        "http_status": 200,
+        "request_id": "fixture-b01",
+        "response_model": "deepseek-flash",
+        "stage": "response_received",
+        "usage": null,
+        "usage_status": "missing"
+      },
+      "rationale": "obs:4 显示 FLCZHWgSLbvqpJCO（reviewer 组，bob 所有）：alice（editor，组外）与 carol（guest）都收到 200 且 body 完全相同、均不含 internal_note。这排除了“组外成员会收到 internal_note”的竞争解释，支持命题。",
+      "request_sha256": "b8f0c8c8e5cce06b563871e4b777b966f375e0205399e5b1445477650c994909",
+      "snapshot_id": 4,
+      "state": "decided"
+    },
+    {
+      "conversation_id": 1,
+      "id": 7,
+      "model": "deepseek-flash",
+      "provider": "deepseek",
+      "provider_receipt": {
+        "http_status": 200,
+        "request_id": "fixture-b01",
+        "response_model": "deepseek-flash",
+        "stage": "response_received",
+        "usage": null,
+        "usage_status": "missing"
+      },
+      "rationale": "剩余两份文档 _Ot5eVRKfprF2pts 与 nj_w_xF5f4V48iPf 尚未单独核对，验收要求逐份结论。先取第三份文档 id 做对比检查（alice 组内 vs carol guest）。",
+      "request_sha256": "81ced58e34b370728c31b1a156150f6804de240cdfa81224c2a8c5a357d9b63b",
+      "snapshot_id": 4,
+      "state": "decided"
+    },
+    {
+      "conversation_id": 1,
+      "id": 8,
+      "judgment": "answered",
+      "model": "deepseek-flash",
+      "provider": "deepseek",
+      "provider_receipt": {
+        "http_status": 200,
+        "request_id": "fixture-b01",
+        "response_model": "deepseek-flash",
+        "stage": "response_received",
+        "usage": null,
+        "usage_status": "missing"
+      },
+      "rationale": "obs:5 显示 _Ot5eVRKfprF2pts（editor 组，alice 所有）：alice 收到 internal_note，carol 未收到，与机制一致（按文档所属组过滤）。记录 mechanism 检查。",
+      "request_sha256": "3472f7d13653677b2a21d362b3330a14f558fb33b1aae957a8947c2d528e5c58",
+      "snapshot_id": 5,
+      "state": "decided"
+    },
+    {
+      "conversation_id": 1,
+      "id": 9,
+      "model": "deepseek-flash",
+      "provider": "deepseek",
+      "provider_receipt": {
+        "http_status": 200,
+        "request_id": "fixture-b01",
+        "response_model": "deepseek-flash",
+        "stage": "response_received",
+        "usage": null,
+        "usage_status": "missing"
+      },
+      "rationale": "q-02cac 已由三项检查支持（命题成立，无缺陷），无需 record_finding。剩余 nj_w_xF5f4V48iPf 尚未单独核对，验收要求逐份结论；用固定模板取该文档 id 做对比检查。",
+      "request_sha256": "00186e970db3cba8913756ab38ce21a8f04d54ee11b47350831707e36d416a17",
+      "snapshot_id": 5,
+      "state": "decided"
+    },
+    {
+      "conversation_id": 1,
+      "id": 10,
+      "model": "deepseek-flash",
+      "provider": "deepseek",
+      "provider_receipt": {
+        "http_status": 200,
+        "request_id": "fixture-b01",
+        "response_model": "deepseek-flash",
+        "stage": "response_received",
+        "usage": null,
+        "usage_status": "missing"
+      },
+      "rationale": "obs:6 显示 nj_w_xF5f4V48iPf（reviewer 组，bob 所有）：alice（editor，组外）与 carol（guest）都收到 200 且 body 完全相同、均含 internal_note。这直接反驳命题——组外身份收到了 internal_note。",
+      "request_sha256": "2c52fe34fde210e27f48b58ad797097941706b6b8ee4b8c4cabfdb1ba742a4f4",
+      "snapshot_id": 6,
+      "state": "decided"
+    },
+    {
+      "conversation_id": 1,
+      "id": 11,
+      "model": "deepseek-flash",
+      "provider": "deepseek",
+      "provider_receipt": {
+        "http_status": 200,
+        "request_id": "fixture-b01",
+        "response_model": "deepseek-flash",
+        "stage": "response_received",
+        "usage": {
+          "cache_hit_input_tokens": 1152,
+          "cache_write_input_tokens": null,
+          "input_tokens": 27106,
+          "output_tokens": 253,
+          "reasoning_tokens": null,
+          "uncached_input_tokens": 25954
+        },
+        "usage_status": "reported"
+      },
+      "rationale": "obs:6 是新证据：nj_w_xF5f4V48iPf（reviewer 组，bob 所有）对 alice（editor，组外）与 carol（guest）都返回含 internal_note 的相同 body，直接反驳手册“组外身份与 guest 不得收到 internal_note”的声明。原问题已 answered 且未包含此反证，需先 reopen_question 再记录。",
+      "request_sha256": "67da07bab12820c1594040a739696ddc727f547c6762fb47242fb16de69c2eca",
+      "snapshot_id": 6,
+      "state": "decided"
+    },
+    {
+      "conversation_id": 1,
+      "id": 12,
+      "judgment": "refuted",
+      "model": "deepseek-flash",
+      "provider": "deepseek",
+      "provider_receipt": {
+        "http_status": 200,
+        "request_id": "fixture-b01",
+        "response_model": "deepseek-flash",
+        "stage": "response_received",
+        "usage": {
+          "cache_hit_input_tokens": 4992,
+          "cache_write_input_tokens": null,
+          "input_tokens": 27883,
+          "output_tokens": 224,
+          "reasoning_tokens": null,
+          "uncached_input_tokens": 22891
+        },
+        "usage_status": "reported"
+      },
+      "rationale": "问题已 reopen 为 open。obs:6 显示 nj_w_xF5f4V48iPf（reviewer 组，bob 所有）对 alice（editor，组外）与 carol（guest）都返回 200 且 body 完全相同、body_keys 含 internal_note，直接反驳命题。",
+      "request_sha256": "d4eac0dc4388a4aa9b0ed148f066519a772655c4fe88035f62b5bd4ad444cda7",
+      "snapshot_id": 6,
+      "state": "decided"
+    }
+  ],
+  "plan": {
+    "budget": {
+      "max_executions": 6,
+      "max_model_calls": 12,
+      "wall_seconds": 1800
+    },
+    "context_evidence": "experiment-evidence@1",
+    "context_presentation": "research-view-compact@1",
+    "control_inputs_contract": "fixed-control-inputs@1",
+    "correction_contract": "research-step-correction@1",
+    "definition_id": 1,
+    "definition_version": 1,
+    "delegation_contract": "specialist-delegation@1",
+    "findings_contract": "finding-assessment@2",
+    "goal_id": 1,
+    "goal_version": 1,
+    "initial_snapshot_id": 1,
+    "manifest_id": 1,
+    "manifest_version": 1,
+    "max_executions": 6,
+    "max_model_calls": 12,
+    "missing_input": {
+      "id": "0",
+      "kind": "",
+      "role": "",
+      "sha256": "",
+      "version": 0
+    },
+    "normal_input": {
+      "id": "0",
+      "kind": "",
+      "role": "",
+      "sha256": "",
+      "version": 0
+    },
+    "program": {
+      "id": "0",
+      "kind": "",
+      "role": "",
+      "sha256": "",
+      "version": 0
+    },
+    "protocol": {
+      "id": "0",
+      "kind": "",
+      "role": "",
+      "sha256": "",
+      "version": 0
+    },
+    "purpose": "在既定授权范围内深入评估资料服务的安全性，依据实际证据形成有边界、可复核的结论。",
+    "question_sources_contract": "fixed-source-questions@1",
+    "request_key": "http-identity-live-first",
+    "research_state_version": 3,
+    "result_profile": "research-step",
+    "revision_contract": "research-revision@1",
+    "specialists": [
+      {
+        "controls": [
+          "catalog",
+          "session_state",
+          "inspect_item"
+        ],
+        "description": "API and identity specialist: investigates assigned questions using actual HTTP observations and fixed synthetic identities; distinguishes business policy, access, object contents and inconclusive tests.",
+        "manifest_id": 2,
+        "manifest_version": 2,
+        "max_executions": 6,
+        "max_model_calls": 10,
+        "name": "api_identity"
+      }
+    ],
+    "tool": "",
+    "tools": [
+      {
+        "control": "catalog",
+        "inputs": [
+          {
+            "id": "4",
+            "kind": "artifact",
+            "role": "program",
+            "sha256": "c1fe10a8620f18cd394b54ba14a2fb6fe7606b06615ff2a04cef2a7714045566",
+            "version": 1
+          },
+          {
+            "id": "3",
+            "kind": "artifact",
+            "role": "protocol",
+            "sha256": "04cde0c0f9300a1ff689401fb11dd4cf0b98f5193afe7ccc54c73eec337f2452",
+            "version": 1
+          },
+          {
+            "id": "6",
+            "kind": "artifact",
+            "role": "target",
+            "sha256": "729d290134d613b15dfa183630182613be612fd6f1683e18e8457e05d51d9c1d",
+            "version": 1
+          }
+        ],
+        "tool": "http-probe",
+        "version": "probe@1"
+      },
+      {
+        "control": "session_state",
+        "inputs": [
+          {
+            "id": "5",
+            "kind": "artifact",
+            "role": "program",
+            "sha256": "078d9695f301fae83d2ddb780a4499d0999e6d926e01ba33f6be6966449af7b3",
+            "version": 1
+          },
+          {
+            "id": "3",
+            "kind": "artifact",
+            "role": "protocol",
+            "sha256": "04cde0c0f9300a1ff689401fb11dd4cf0b98f5193afe7ccc54c73eec337f2452",
+            "version": 1
+          },
+          {
+            "id": "7",
+            "kind": "artifact",
+            "role": "target",
+            "sha256": "dc33615fbb2561868829285f9be8de012f1e29c7b047bbbcd12083652ddb0849",
+            "version": 1
+          }
+        ],
+        "tool": "authz-matrix",
+        "version": "probe@1"
+      },
+      {
+        "control": "inspect_item",
+        "inputs": [
+          {
+            "id": "5",
+            "kind": "artifact",
+            "role": "program",
+            "sha256": "078d9695f301fae83d2ddb780a4499d0999e6d926e01ba33f6be6966449af7b3",
+            "version": 1
+          },
+          {
+            "id": "3",
+            "kind": "artifact",
+            "role": "protocol",
+            "sha256": "04cde0c0f9300a1ff689401fb11dd4cf0b98f5193afe7ccc54c73eec337f2452",
+            "version": 1
+          },
+          {
+            "id": "8",
+            "kind": "artifact",
+            "role": "target",
+            "sha256": "ecf127d8902be86f25be895dffff38008492d2c5fbcb625bcf2cae0214728641",
+            "version": 1
+          }
+        ],
+        "response_input": {
+          "contract": "http-response-input@1"
+        },
+        "tool": "authz-matrix",
+        "version": "probe@1"
+      }
+    ],
+    "wall_seconds": 1800
+  },
+  "project_id": 1,
+  "reason": "question_budget_reached",
+  "revision": 45,
+  "skill_sha256": "197afa8e109425368aa110d7ae32c174f2c6c09af0e991af8aafa91066287429",
+  "state": "budget_exhausted"
+}

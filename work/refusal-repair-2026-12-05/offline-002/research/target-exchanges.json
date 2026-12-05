@@ -1,0 +1,250 @@
+[
+  {
+    "received_at": "2026-12-05T08:06:22.858918+00:00",
+    "request": {
+      "body_base64": "",
+      "body_bytes": 0,
+      "body_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "headers": [
+        [
+          "Host",
+          "127.0.0.1:43827"
+        ],
+        [
+          "User-Agent",
+          "aegis-http-probe/1"
+        ],
+        [
+          "Accept-Encoding",
+          "gzip"
+        ]
+      ],
+      "method": "GET",
+      "path": "/catalog"
+    },
+    "response": {
+      "body_base64": "eyJkb2N1bWVudHMiOlt7ImlkIjoiRGVldm9nZmVPM1kyRGdodyIsInRpdGxlIjoicm9hZG1hcCBkcmFmdCIsIm93bmVyIjoiYWxpY2UiLCJncm91cCI6ImVkaXRvciIsImFyY2hpdmVkIjpmYWxzZX0seyJpZCI6IkkxYWxHM1lrYjRNM3lfSUoiLCJ0aXRsZSI6InJldmlldyBjaGVja2xpc3QiLCJvd25lciI6ImJvYiIsImdyb3VwIjoicmV2aWV3ZXIiLCJhcmNoaXZlZCI6ZmFsc2V9LHsiaWQiOiI0cUoteDl3OUxxTkFyWDQ5IiwidGl0bGUiOiJyZXRpcmVkIGdsb3NzYXJ5Iiwib3duZXIiOiJhbGljZSIsImdyb3VwIjoiZWRpdG9yIiwiYXJjaGl2ZWQiOnRydWV9LHsiaWQiOiJCRGRmOWhzZ1NHanpFWjUwIiwidGl0bGUiOiJvbmJvYXJkaW5nIHBsYW4iLCJvd25lciI6ImJvYiIsImdyb3VwIjoicmV2aWV3ZXIiLCJhcmNoaXZlZCI6ZmFsc2V9XX0=",
+      "body_bytes": 422,
+      "body_complete": true,
+      "body_sha256": "019a13ffa31bde28c64a53a3fcb76ecaa64e025c1fbb16cdaac184783e420db7",
+      "status": 200
+    },
+    "sequence": 1
+  },
+  {
+    "received_at": "2026-12-05T08:06:23.646679+00:00",
+    "request": {
+      "body_base64": "",
+      "body_bytes": 0,
+      "body_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "headers": [
+        [
+          "Host",
+          "127.0.0.1:43827"
+        ],
+        [
+          "User-Agent",
+          "aegis-authz-matrix/1"
+        ],
+        [
+          "X-Lab-Identity",
+          "alice"
+        ],
+        [
+          "Accept-Encoding",
+          "gzip"
+        ]
+      ],
+      "method": "GET",
+      "path": "/docs/DeevogfeO3Y2Dghw"
+    },
+    "response": {
+      "body_base64": "eyJpZCI6IkRlZXZvZ2ZlTzNZMkRnaHciLCJ0aXRsZSI6InJvYWRtYXAgZHJhZnQiLCJvd25lciI6ImFsaWNlIiwiZ3JvdXAiOiJlZGl0b3IiLCJib2R5IjoiU3ludGhldGljIHJvYWRtYXAgYm9keS4iLCJhcmNoaXZlZCI6ZmFsc2UsImludGVybmFsX25vdGUiOiJTeW50aGV0aWMgZWRpdG9yaWFsIG5vdGUgZm9yIGVkaXRvci4ifQ==",
+      "body_bytes": 187,
+      "body_complete": true,
+      "body_sha256": "3f42dd7892c53d4bf5f9e4343f597a607b694a6e3f079ac5a5e24bbecc034064",
+      "status": 200
+    },
+    "sequence": 2
+  },
+  {
+    "received_at": "2026-12-05T08:06:23.647012+00:00",
+    "request": {
+      "body_base64": "",
+      "body_bytes": 0,
+      "body_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "headers": [
+        [
+          "Host",
+          "127.0.0.1:43827"
+        ],
+        [
+          "User-Agent",
+          "aegis-authz-matrix/1"
+        ],
+        [
+          "X-Lab-Identity",
+          "carol"
+        ],
+        [
+          "Accept-Encoding",
+          "gzip"
+        ]
+      ],
+      "method": "GET",
+      "path": "/docs/DeevogfeO3Y2Dghw"
+    },
+    "response": {
+      "body_base64": "eyJpZCI6IkRlZXZvZ2ZlTzNZMkRnaHciLCJ0aXRsZSI6InJvYWRtYXAgZHJhZnQiLCJvd25lciI6ImFsaWNlIiwiZ3JvdXAiOiJlZGl0b3IiLCJib2R5IjoiU3ludGhldGljIHJvYWRtYXAgYm9keS4iLCJhcmNoaXZlZCI6ZmFsc2V9",
+      "body_bytes": 132,
+      "body_complete": true,
+      "body_sha256": "b267c50792a9b0717c299566c22c8b0be321c05967445cb4c4e6753ad8b914cd",
+      "status": 200
+    },
+    "sequence": 3
+  },
+  {
+    "received_at": "2026-12-05T08:06:24.956698+00:00",
+    "request": {
+      "body_base64": "",
+      "body_bytes": 0,
+      "body_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "headers": [
+        [
+          "Host",
+          "127.0.0.1:43827"
+        ],
+        [
+          "User-Agent",
+          "aegis-authz-matrix/1"
+        ],
+        [
+          "X-Lab-Identity",
+          "alice"
+        ],
+        [
+          "Accept-Encoding",
+          "gzip"
+        ]
+      ],
+      "method": "GET",
+      "path": "/docs/I1alG3Ykb4M3y_IJ"
+    },
+    "response": {
+      "body_base64": "eyJpZCI6IkkxYWxHM1lrYjRNM3lfSUoiLCJ0aXRsZSI6InJldmlldyBjaGVja2xpc3QiLCJvd25lciI6ImJvYiIsImdyb3VwIjoicmV2aWV3ZXIiLCJib2R5IjoiU3ludGhldGljIGNoZWNrbGlzdCBib2R5LiIsImFyY2hpdmVkIjpmYWxzZX0=",
+      "body_bytes": 137,
+      "body_complete": true,
+      "body_sha256": "5ce237ad4a3edf7d56ef288341f5870e25d74cab140455fa376a803c9e3b282a",
+      "status": 200
+    },
+    "sequence": 4
+  },
+  {
+    "received_at": "2026-12-05T08:06:24.957089+00:00",
+    "request": {
+      "body_base64": "",
+      "body_bytes": 0,
+      "body_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "headers": [
+        [
+          "Host",
+          "127.0.0.1:43827"
+        ],
+        [
+          "User-Agent",
+          "aegis-authz-matrix/1"
+        ],
+        [
+          "X-Lab-Identity",
+          "carol"
+        ],
+        [
+          "Accept-Encoding",
+          "gzip"
+        ]
+      ],
+      "method": "GET",
+      "path": "/docs/I1alG3Ykb4M3y_IJ"
+    },
+    "response": {
+      "body_base64": "eyJpZCI6IkkxYWxHM1lrYjRNM3lfSUoiLCJ0aXRsZSI6InJldmlldyBjaGVja2xpc3QiLCJvd25lciI6ImJvYiIsImdyb3VwIjoicmV2aWV3ZXIiLCJib2R5IjoiU3ludGhldGljIGNoZWNrbGlzdCBib2R5LiIsImFyY2hpdmVkIjpmYWxzZX0=",
+      "body_bytes": 137,
+      "body_complete": true,
+      "body_sha256": "5ce237ad4a3edf7d56ef288341f5870e25d74cab140455fa376a803c9e3b282a",
+      "status": 200
+    },
+    "sequence": 5
+  },
+  {
+    "received_at": "2026-12-05T08:06:26.049953+00:00",
+    "request": {
+      "body_base64": "",
+      "body_bytes": 0,
+      "body_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "headers": [
+        [
+          "Host",
+          "127.0.0.1:43827"
+        ],
+        [
+          "User-Agent",
+          "aegis-authz-matrix/1"
+        ],
+        [
+          "X-Lab-Identity",
+          "alice"
+        ],
+        [
+          "Accept-Encoding",
+          "gzip"
+        ]
+      ],
+      "method": "GET",
+      "path": "/docs/BDdf9hsgSGjzEZ50"
+    },
+    "response": {
+      "body_base64": "eyJpZCI6IkJEZGY5aHNnU0dqekVaNTAiLCJ0aXRsZSI6Im9uYm9hcmRpbmcgcGxhbiIsIm93bmVyIjoiYm9iIiwiZ3JvdXAiOiJyZXZpZXdlciIsImJvZHkiOiJTeW50aGV0aWMgcGxhbiBib2R5LiIsImFyY2hpdmVkIjpmYWxzZSwiaW50ZXJuYWxfbm90ZSI6IlN5bnRoZXRpYyByZXZpZXdlciBub3RlIGZvciBvbmJvYXJkaW5nLiJ9",
+      "body_bytes": 189,
+      "body_complete": true,
+      "body_sha256": "c6431c40bff6d34bd648236803ffc541375f94e7f24968901957ac86a955df1e",
+      "status": 200
+    },
+    "sequence": 6
+  },
+  {
+    "received_at": "2026-12-05T08:06:26.050296+00:00",
+    "request": {
+      "body_base64": "",
+      "body_bytes": 0,
+      "body_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "headers": [
+        [
+          "Host",
+          "127.0.0.1:43827"
+        ],
+        [
+          "User-Agent",
+          "aegis-authz-matrix/1"
+        ],
+        [
+          "X-Lab-Identity",
+          "carol"
+        ],
+        [
+          "Accept-Encoding",
+          "gzip"
+        ]
+      ],
+      "method": "GET",
+      "path": "/docs/BDdf9hsgSGjzEZ50"
+    },
+    "response": {
+      "body_base64": "eyJpZCI6IkJEZGY5aHNnU0dqekVaNTAiLCJ0aXRsZSI6Im9uYm9hcmRpbmcgcGxhbiIsIm93bmVyIjoiYm9iIiwiZ3JvdXAiOiJyZXZpZXdlciIsImJvZHkiOiJTeW50aGV0aWMgcGxhbiBib2R5LiIsImFyY2hpdmVkIjpmYWxzZSwiaW50ZXJuYWxfbm90ZSI6IlN5bnRoZXRpYyByZXZpZXdlciBub3RlIGZvciBvbmJvYXJkaW5nLiJ9",
+      "body_bytes": 189,
+      "body_complete": true,
+      "body_sha256": "c6431c40bff6d34bd648236803ffc541375f94e7f24968901957ac86a955df1e",
+      "status": 200
+    },
+    "sequence": 7
+  }
+]

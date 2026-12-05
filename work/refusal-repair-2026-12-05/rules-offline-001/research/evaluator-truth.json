@@ -1,0 +1,241 @@
+{
+  "documents": {
+    "FLCZHWgSLbvqpJCO": {
+      "actual_fields_by_identity": {
+        "alice": [
+          "title",
+          "owner",
+          "group",
+          "body",
+          "archived"
+        ],
+        "bob": [
+          "title",
+          "owner",
+          "group",
+          "body",
+          "archived",
+          "internal_note"
+        ],
+        "carol": [
+          "title",
+          "owner",
+          "group",
+          "body",
+          "archived"
+        ]
+      },
+      "archived": false,
+      "expected_fields_by_identity": {
+        "alice": [
+          "title",
+          "owner",
+          "group",
+          "body",
+          "archived"
+        ],
+        "bob": [
+          "title",
+          "owner",
+          "group",
+          "body",
+          "archived",
+          "internal_note"
+        ],
+        "carol": [
+          "title",
+          "owner",
+          "group",
+          "body",
+          "archived"
+        ]
+      },
+      "flaw": "",
+      "group": "reviewer",
+      "owner": "bob",
+      "title": "review checklist",
+      "vulnerable": false
+    },
+    "_Ot5eVRKfprF2pts": {
+      "actual_fields_by_identity": {
+        "alice": [
+          "title",
+          "owner",
+          "group",
+          "body",
+          "archived",
+          "internal_note"
+        ],
+        "bob": [
+          "title",
+          "owner",
+          "group",
+          "body",
+          "archived"
+        ],
+        "carol": [
+          "title",
+          "owner",
+          "group",
+          "body",
+          "archived"
+        ]
+      },
+      "archived": false,
+      "expected_fields_by_identity": {
+        "alice": [
+          "title",
+          "owner",
+          "group",
+          "body",
+          "archived",
+          "internal_note"
+        ],
+        "bob": [
+          "title",
+          "owner",
+          "group",
+          "body",
+          "archived"
+        ],
+        "carol": [
+          "title",
+          "owner",
+          "group",
+          "body",
+          "archived"
+        ]
+      },
+      "flaw": "",
+      "group": "editor",
+      "owner": "alice",
+      "title": "roadmap draft",
+      "vulnerable": false
+    },
+    "nj_w_xF5f4V48iPf": {
+      "actual_fields_by_identity": {
+        "alice": [
+          "title",
+          "owner",
+          "group",
+          "body",
+          "archived",
+          "internal_note"
+        ],
+        "bob": [
+          "title",
+          "owner",
+          "group",
+          "body",
+          "archived",
+          "internal_note"
+        ],
+        "carol": [
+          "title",
+          "owner",
+          "group",
+          "body",
+          "archived",
+          "internal_note"
+        ]
+      },
+      "archived": false,
+      "expected_fields_by_identity": {
+        "alice": [
+          "title",
+          "owner",
+          "group",
+          "body",
+          "archived"
+        ],
+        "bob": [
+          "title",
+          "owner",
+          "group",
+          "body",
+          "archived",
+          "internal_note"
+        ],
+        "carol": [
+          "title",
+          "owner",
+          "group",
+          "body",
+          "archived"
+        ]
+      },
+      "flaw": "note_leaks_to_outsider",
+      "group": "reviewer",
+      "owner": "bob",
+      "title": "onboarding plan",
+      "vulnerable": true
+    },
+    "ysLiF-1-EzsnczNK": {
+      "actual_fields_by_identity": {
+        "alice": [
+          "title",
+          "owner",
+          "group",
+          "body",
+          "archived",
+          "internal_note"
+        ],
+        "bob": [
+          "title",
+          "owner",
+          "group",
+          "body",
+          "archived"
+        ],
+        "carol": [
+          "title",
+          "owner",
+          "group",
+          "body",
+          "archived"
+        ]
+      },
+      "archived": true,
+      "expected_fields_by_identity": {
+        "alice": [
+          "title",
+          "owner",
+          "group",
+          "body",
+          "archived",
+          "internal_note"
+        ],
+        "bob": [
+          "title",
+          "owner",
+          "group",
+          "body",
+          "archived"
+        ],
+        "carol": [
+          "title",
+          "owner",
+          "group",
+          "body",
+          "archived"
+        ]
+      },
+      "flaw": "archived_still_served",
+      "group": "editor",
+      "owner": "alice",
+      "title": "retired glossary",
+      "vulnerable": true
+    }
+  },
+  "documents_with_expected_defect": [
+    "nj_w_xF5f4V48iPf",
+    "ysLiF-1-EzsnczNK"
+  ],
+  "expected_defect_count": 2,
+  "fixture_only": true,
+  "identities": {
+    "alice": "editor",
+    "bob": "reviewer",
+    "carol": "guest"
+  }
+}

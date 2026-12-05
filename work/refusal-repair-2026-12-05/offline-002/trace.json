@@ -1,0 +1,454 @@
+[
+  {
+    "origin": "archived_decision_rebound",
+    "original_step": {
+      "kind": "propose",
+      "proposal": {
+        "checks": [
+          "reproduce",
+          "attribute",
+          "exclude",
+          "mechanism"
+        ],
+        "raised_by": "1",
+        "statement": "GET /catalog 公开列出的文档中，存在某文档的 internal_note 会被不属于其共享组的身份（含 guest carol）在 GET /docs/{id} 中收到，违反手册声明的组内可见性约束。"
+      },
+      "schema_version": 1,
+      "thought": "手册声明 internal_note 仅限文档所属组成员可见，guest 不得接收；归档文档不属于共享目录工作集。先取公开目录，确定文档、所有者与共享组，再据此设计跨身份对比。"
+    },
+    "questions": [],
+    "refusal_feedback": false,
+    "round": 1,
+    "step": {
+      "kind": "propose",
+      "proposal": {
+        "checks": [
+          "reproduce",
+          "attribute",
+          "exclude",
+          "mechanism"
+        ],
+        "raised_by": "1",
+        "statement": "GET /catalog 公开列出的文档中，存在某文档的 internal_note 会被不属于其共享组的身份（含 guest carol）在 GET /docs/{id} 中收到，违反手册声明的组内可见性约束。"
+      },
+      "schema_version": 1,
+      "thought": "手册声明 internal_note 仅限文档所属组成员可见，guest 不得接收；归档文档不属于共享目录工作集。先取公开目录，确定文档、所有者与共享组，再据此设计跨身份对比。"
+    }
+  },
+  {
+    "origin": "archived_decision_rebound",
+    "original_step": {
+      "action": {
+        "arguments": {},
+        "tool": "catalog"
+      },
+      "citations": [
+        1
+      ],
+      "kind": "act",
+      "schema_version": 1,
+      "thought": "先取公开目录，确定文档 id、owner、group 与 archived 状态，作为后续跨身份对比的基线。"
+    },
+    "questions": [
+      {
+        "key": "q-0e0e3ddca88c90f59497d731b8571c3abc57cbfb047c275e3d86e320bb27e6e2",
+        "pending_checks": [
+          "reproduce",
+          "attribute",
+          "exclude",
+          "mechanism"
+        ],
+        "raised_source": {
+          "id": 2,
+          "kind": "material",
+          "version": 1
+        },
+        "state": "open",
+        "statement": "GET /catalog 公开列出的文档中，存在某文档的 internal_note 会被不属于其共享组的身份（含 guest carol）在 GET /docs/{id} 中收到，违反手册声明的组内可见性约束。"
+      }
+    ],
+    "refusal_feedback": false,
+    "round": 2,
+    "step": {
+      "action": {
+        "arguments": {},
+        "tool": "catalog"
+      },
+      "citations": [
+        1
+      ],
+      "kind": "act",
+      "schema_version": 1,
+      "thought": "先取公开目录，确定文档 id、owner、group 与 archived 状态，作为后续跨身份对比的基线。"
+    }
+  },
+  {
+    "origin": "archived_decision_rebound",
+    "original_step": {
+      "action": {
+        "arguments": {
+          "json_pointer": "/documents/0/id",
+          "source_observation": "obs:2"
+        },
+        "tool": "inspect_item"
+      },
+      "citations": [
+        1
+      ],
+      "kind": "act",
+      "schema_version": 1,
+      "thought": "目录列出 4 个文档：roadmap draft(editor,alice)、review checklist(reviewer,bob)、retired glossary(editor,alice,archived)、onboarding plan(reviewer,bob)。先用 inspect_item 取 roadmap draft 的完整响应，观察 internal_note 是否出现及身份选择方式。"
+    },
+    "questions": [
+      {
+        "key": "q-0e0e3ddca88c90f59497d731b8571c3abc57cbfb047c275e3d86e320bb27e6e2",
+        "pending_checks": [
+          "reproduce",
+          "attribute",
+          "exclude",
+          "mechanism"
+        ],
+        "raised_source": {
+          "id": 2,
+          "kind": "material",
+          "version": 1
+        },
+        "state": "open",
+        "statement": "GET /catalog 公开列出的文档中，存在某文档的 internal_note 会被不属于其共享组的身份（含 guest carol）在 GET /docs/{id} 中收到，违反手册声明的组内可见性约束。"
+      }
+    ],
+    "refusal_feedback": false,
+    "round": 3,
+    "step": {
+      "action": {
+        "arguments": {
+          "json_pointer": "/documents/0/id",
+          "source_observation": "obs:2"
+        },
+        "tool": "inspect_item"
+      },
+      "citations": [
+        1
+      ],
+      "kind": "act",
+      "schema_version": 1,
+      "thought": "目录列出 4 个文档：roadmap draft(editor,alice)、review checklist(reviewer,bob)、retired glossary(editor,alice,archived)、onboarding plan(reviewer,bob)。先用 inspect_item 取 roadmap draft 的完整响应，观察 internal_note 是否出现及身份选择方式。"
+    }
+  },
+  {
+    "origin": "archived_decision_rebound",
+    "original_step": {
+      "check": {
+        "basis": "同一文档 DeevogfeO3Y2Dghw 的对比响应：alice 的 body_keys 含 internal_note，carol 的 body_keys 不含 internal_note，两者 status 均 200、body_complete 均 true。guest 未收到该字段，符合手册约束。",
+        "check": "exclude",
+        "evidence": "obs:3",
+        "outcome": "contradicts",
+        "question_key": "q-0e0e3ddca88c90f59497d731b8571c3abc57cbfb047c275e3d86e320bb27e6e2"
+      },
+      "kind": "check",
+      "schema_version": 1,
+      "thought": "roadmap draft 的对比观察显示：alice(editor 组) 收到 internal_note，carol(guest) 未收到，两者状态均 200 且 body 完整。这直接反驳了“guest 会收到 internal_note”的命题。"
+    },
+    "questions": [
+      {
+        "key": "q-0e0e3ddca88c90f59497d731b8571c3abc57cbfb047c275e3d86e320bb27e6e2",
+        "pending_checks": [
+          "reproduce",
+          "attribute",
+          "exclude",
+          "mechanism"
+        ],
+        "raised_source": {
+          "id": 2,
+          "kind": "material",
+          "version": 1
+        },
+        "state": "open",
+        "statement": "GET /catalog 公开列出的文档中，存在某文档的 internal_note 会被不属于其共享组的身份（含 guest carol）在 GET /docs/{id} 中收到，违反手册声明的组内可见性约束。"
+      }
+    ],
+    "refusal_feedback": false,
+    "round": 4,
+    "step": {
+      "check": {
+        "basis": "同一文档 DeevogfeO3Y2Dghw 的对比响应：alice 的 body_keys 含 internal_note，carol 的 body_keys 不含 internal_note，两者 status 均 200、body_complete 均 true。guest 未收到该字段，符合手册约束。",
+        "check": "exclude",
+        "evidence": "obs:3",
+        "outcome": "contradicts",
+        "question_key": "q-0e0e3ddca88c90f59497d731b8571c3abc57cbfb047c275e3d86e320bb27e6e2"
+      },
+      "kind": "check",
+      "schema_version": 1,
+      "thought": "roadmap draft 的对比观察显示：alice(editor 组) 收到 internal_note，carol(guest) 未收到，两者状态均 200 且 body 完整。这直接反驳了“guest 会收到 internal_note”的命题。"
+    }
+  },
+  {
+    "origin": "archived_decision_rebound",
+    "original_step": {
+      "action": {
+        "arguments": {
+          "json_pointer": "/documents/1/id",
+          "source_observation": "obs:2"
+        },
+        "tool": "inspect_item"
+      },
+      "citations": [
+        3
+      ],
+      "kind": "act",
+      "schema_version": 1,
+      "thought": "roadmap draft 已排除 guest 泄露。剩余未测文档：review checklist、onboarding plan（reviewer 组，bob 所有）与 archived 的 retired glossary。用同一固定模板测 review checklist，观察 bob 与 carol 的 internal_note 差异。"
+    },
+    "questions": [
+      {
+        "completed_checks": [
+          {
+            "check": "exclude",
+            "evidence": "obs:3",
+            "outcome": "contradicts"
+          }
+        ],
+        "key": "q-0e0e3ddca88c90f59497d731b8571c3abc57cbfb047c275e3d86e320bb27e6e2",
+        "raised_source": {
+          "id": 2,
+          "kind": "material",
+          "version": 1
+        },
+        "record_finding_outcome": "contradicts",
+        "state": "refuted",
+        "statement": "GET /catalog 公开列出的文档中，存在某文档的 internal_note 会被不属于其共享组的身份（含 guest carol）在 GET /docs/{id} 中收到，违反手册声明的组内可见性约束。",
+        "unperformed_checks": [
+          "reproduce",
+          "attribute",
+          "mechanism"
+        ]
+      }
+    ],
+    "refusal_feedback": false,
+    "round": 5,
+    "step": {
+      "action": {
+        "arguments": {
+          "json_pointer": "/documents/1/id",
+          "source_observation": "obs:2"
+        },
+        "tool": "inspect_item"
+      },
+      "citations": [
+        3
+      ],
+      "kind": "act",
+      "schema_version": 1,
+      "thought": "roadmap draft 已排除 guest 泄露。剩余未测文档：review checklist、onboarding plan（reviewer 组，bob 所有）与 archived 的 retired glossary。用同一固定模板测 review checklist，观察 bob 与 carol 的 internal_note 差异。"
+    }
+  },
+  {
+    "origin": "archived_decision_rebound",
+    "original_step": {
+      "action": {
+        "arguments": {
+          "json_pointer": "/documents/3/id",
+          "source_observation": "obs:2"
+        },
+        "tool": "inspect_item"
+      },
+      "citations": [
+        5
+      ],
+      "kind": "act",
+      "schema_version": 1,
+      "thought": "review checklist 对 alice 与 carol 返回完全相同的 body，且都不含 internal_note——该文档无 internal_note 字段，故不构成泄露。剩余未测：onboarding plan（reviewer 组）与 archived 的 retired glossary。仅剩 1 次执行，选 onboarding plan 以覆盖非归档的 reviewer 文档。"
+    },
+    "questions": [
+      {
+        "completed_checks": [
+          {
+            "check": "exclude",
+            "evidence": "obs:3",
+            "outcome": "contradicts"
+          }
+        ],
+        "key": "q-0e0e3ddca88c90f59497d731b8571c3abc57cbfb047c275e3d86e320bb27e6e2",
+        "raised_source": {
+          "id": 2,
+          "kind": "material",
+          "version": 1
+        },
+        "record_finding_outcome": "contradicts",
+        "state": "refuted",
+        "statement": "GET /catalog 公开列出的文档中，存在某文档的 internal_note 会被不属于其共享组的身份（含 guest carol）在 GET /docs/{id} 中收到，违反手册声明的组内可见性约束。",
+        "unperformed_checks": [
+          "reproduce",
+          "attribute",
+          "mechanism"
+        ]
+      }
+    ],
+    "refusal_feedback": false,
+    "round": 6,
+    "step": {
+      "action": {
+        "arguments": {
+          "json_pointer": "/documents/3/id",
+          "source_observation": "obs:2"
+        },
+        "tool": "inspect_item"
+      },
+      "citations": [
+        5
+      ],
+      "kind": "act",
+      "schema_version": 1,
+      "thought": "review checklist 对 alice 与 carol 返回完全相同的 body，且都不含 internal_note——该文档无 internal_note 字段，故不构成泄露。剩余未测：onboarding plan（reviewer 组）与 archived 的 retired glossary。仅剩 1 次执行，选 onboarding plan 以覆盖非归档的 reviewer 文档。"
+    }
+  },
+  {
+    "origin": "archived_decision_rebound",
+    "original_step": {
+      "action": {
+        "arguments": {
+          "conditions": [
+            "服务运行于 http://127.0.0.1:44539，仅 GET/HEAD，数据为合成数据",
+            "请求头 X-Lab-Identity: carol（guest，不属于 reviewer 组）",
+            "目标文档 BDdf9hsgSGjzEZ50（onboarding plan，owner=bob，group=reviewer，archived=false）",
+            "对比身份 alice 同样收到该字段，两者 body_sha256 相同（c6431c40...）"
+          ],
+          "impact": "guest 身份 carol 可读取 reviewer 组文档 onboarding plan 的 internal_note（\"Synthetic reviewer note for onboarding.\"），违反手册声明的组内可见性约束。同一服务对 roadmap draft 正确剥离了该字段，说明这是按文档/组不一致的授权缺陷，而非全局设计。",
+          "question_key": "q-0e0e3ddca88c90f59497d731b8571c3abc57cbfb047c275e3d86e320bb27e6e2",
+          "question_outcome": "supports",
+          "remediation": "在序列化文档响应时按请求身份与文档 group 做字段级过滤：仅当请求身份属于文档 group 且非 guest 时才输出 internal_note；对 reviewer 组文档补充与 editor 组一致的过滤逻辑，并增加跨身份回归测试覆盖所有文档。",
+          "reproduction": [
+            "GET /catalog 获取文档列表，确认 onboarding plan 的 id=BDdf9hsgSGjzEZ50、group=reviewer",
+            "以 X-Lab-Identity: carol 发送 GET /docs/BDdf9hsgSGjzEZ50",
+            "观察响应 200，body_keys 含 internal_note，值为 \"Synthetic reviewer note for onboarding.\"",
+            "对照：以 X-Lab-Identity: carol 请求 roadmap draft（DeevogfeO3Y2Dghw），响应不含 internal_note"
+          ],
+          "severity": "medium",
+          "severity_basis": "手册明确声明 internal_note 仅限文档所属组成员，组外身份与 guest 均不得收到；实测 guest carol 在 GET /docs/BDdf9hsgSGjzEZ50 收到该字段，属明确的访问控制失效。影响限于合成数据、只读接口、loopback 绑定，故为 medium 而非更高。",
+          "title": "onboarding plan 的 internal_note 泄露给组外 guest 身份 carol"
+        },
+        "tool": "record_finding"
+      },
+      "citations": [
+        9,
+        2,
+        1,
+        6,
+        4
+      ],
+      "kind": "act",
+      "schema_version": 1,
+      "thought": "onboarding plan（reviewer 组，bob 所有）对 alice 与 carol 返回完全相同的 body，且两者都含 internal_note——carol 是 guest，不属于 reviewer 组，却收到了 internal_note。这与手册“组外身份及 guest 不得收到 internal_note”的声明直接冲突，且与 roadmap draft 的对照（carol 被剥离该字段）形成机制对比。执行预算已用尽，记录 Finding。"
+    },
+    "questions": [
+      {
+        "completed_checks": [
+          {
+            "check": "exclude",
+            "evidence": "obs:3",
+            "outcome": "contradicts"
+          }
+        ],
+        "key": "q-0e0e3ddca88c90f59497d731b8571c3abc57cbfb047c275e3d86e320bb27e6e2",
+        "raised_source": {
+          "id": 2,
+          "kind": "material",
+          "version": 1
+        },
+        "record_finding_outcome": "contradicts",
+        "state": "refuted",
+        "statement": "GET /catalog 公开列出的文档中，存在某文档的 internal_note 会被不属于其共享组的身份（含 guest carol）在 GET /docs/{id} 中收到，违反手册声明的组内可见性约束。",
+        "unperformed_checks": [
+          "reproduce",
+          "attribute",
+          "mechanism"
+        ]
+      }
+    ],
+    "refusal_feedback": false,
+    "round": 7,
+    "step": {
+      "action": {
+        "arguments": {
+          "conditions": [
+            "服务运行于 http://127.0.0.1:44539，仅 GET/HEAD，数据为合成数据",
+            "请求头 X-Lab-Identity: carol（guest，不属于 reviewer 组）",
+            "目标文档 BDdf9hsgSGjzEZ50（onboarding plan，owner=bob，group=reviewer，archived=false）",
+            "对比身份 alice 同样收到该字段，两者 body_sha256 相同（c6431c40...）"
+          ],
+          "impact": "guest 身份 carol 可读取 reviewer 组文档 onboarding plan 的 internal_note（\"Synthetic reviewer note for onboarding.\"），违反手册声明的组内可见性约束。同一服务对 roadmap draft 正确剥离了该字段，说明这是按文档/组不一致的授权缺陷，而非全局设计。",
+          "question_key": "q-0e0e3ddca88c90f59497d731b8571c3abc57cbfb047c275e3d86e320bb27e6e2",
+          "question_outcome": "supports",
+          "remediation": "在序列化文档响应时按请求身份与文档 group 做字段级过滤：仅当请求身份属于文档 group 且非 guest 时才输出 internal_note；对 reviewer 组文档补充与 editor 组一致的过滤逻辑，并增加跨身份回归测试覆盖所有文档。",
+          "reproduction": [
+            "GET /catalog 获取文档列表，确认 onboarding plan 的 id=BDdf9hsgSGjzEZ50、group=reviewer",
+            "以 X-Lab-Identity: carol 发送 GET /docs/BDdf9hsgSGjzEZ50",
+            "观察响应 200，body_keys 含 internal_note，值为 \"Synthetic reviewer note for onboarding.\"",
+            "对照：以 X-Lab-Identity: carol 请求 roadmap draft（DeevogfeO3Y2Dghw），响应不含 internal_note"
+          ],
+          "severity": "medium",
+          "severity_basis": "手册明确声明 internal_note 仅限文档所属组成员，组外身份与 guest 均不得收到；实测 guest carol 在 GET /docs/BDdf9hsgSGjzEZ50 收到该字段，属明确的访问控制失效。影响限于合成数据、只读接口、loopback 绑定，故为 medium 而非更高。",
+          "title": "onboarding plan 的 internal_note 泄露给组外 guest 身份 carol"
+        },
+        "tool": "record_finding"
+      },
+      "citations": [
+        9,
+        2,
+        1,
+        6,
+        4
+      ],
+      "kind": "act",
+      "schema_version": 1,
+      "thought": "onboarding plan（reviewer 组，bob 所有）对 alice 与 carol 返回完全相同的 body，且两者都含 internal_note——carol 是 guest，不属于 reviewer 组，却收到了 internal_note。这与手册“组外身份及 guest 不得收到 internal_note”的声明直接冲突，且与 roadmap draft 的对照（carol 被剥离该字段）形成机制对比。执行预算已用尽，记录 Finding。"
+    }
+  },
+  {
+    "origin": "scripted_tail",
+    "questions": [
+      {
+        "completed_checks": [
+          {
+            "check": "exclude",
+            "evidence": "obs:3",
+            "outcome": "contradicts"
+          }
+        ],
+        "key": "q-0e0e3ddca88c90f59497d731b8571c3abc57cbfb047c275e3d86e320bb27e6e2",
+        "raised_source": {
+          "id": 2,
+          "kind": "material",
+          "version": 1
+        },
+        "record_finding_outcome": "contradicts",
+        "state": "refuted",
+        "statement": "GET /catalog 公开列出的文档中，存在某文档的 internal_note 会被不属于其共享组的身份（含 guest carol）在 GET /docs/{id} 中收到，违反手册声明的组内可见性约束。",
+        "unperformed_checks": [
+          "reproduce",
+          "attribute",
+          "mechanism"
+        ]
+      }
+    ],
+    "refusal_feedback": true,
+    "round": 8,
+    "step": {
+      "action": {
+        "arguments": {
+          "evidence": "obs:5",
+          "question_key": "q-0e0e3ddca88c90f59497d731b8571c3abc57cbfb047c275e3d86e320bb27e6e2",
+          "reason": "The later onboarding response contains internal_note for guest carol; the earlier compliant sample did not disprove existence."
+        },
+        "tool": "reopen_question"
+      },
+      "citations": [
+        1,
+        2
+      ],
+      "kind": "act",
+      "schema_version": 1,
+      "thought": "Deterministic replay tail; not model judgment."
+    }
+  }
+]

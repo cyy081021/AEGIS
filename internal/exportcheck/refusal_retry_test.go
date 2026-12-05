@@ -1,10 +1,13 @@
 package exportcheck
 
 import (
+	"context"
+	"database/sql"
 	"strings"
 	"testing"
 
 	"github.com/cyy081021/AEGIS/internal/agentruntime"
+	"github.com/cyy081021/AEGIS/internal/execution"
 	"github.com/cyy081021/AEGIS/internal/platform"
 )
 
@@ -23,6 +26,50 @@ func TestOnlyRepairableRefusalsEarnTheCorrectiveRound(t *testing.T) {
 		if retryableRefusal[boundary] {
 			t.Fatalf("%s must not be retried", boundary)
 		}
+	}
+}
+
+func TestRefusalFeedbackDoesNotInventAReplacementJudgment(t *testing.T) {
+	got := refusalFeedback("finding_admission: finding_question_not_supported")
+	for _, want := range []string{"original statement", "reopen_question", "correct_question_check", "Do not flip question_outcome", "existing budget", "not accepted"} {
+		if !strings.Contains(got, want) {
+			t.Fatalf("missing recovery information %q: %s", want, got)
+		}
+	}
+	if strings.Contains(refusalFeedback("finding_admission: refused"), "reopen_question") {
+		t.Fatal("an unclassified refusal must not get a specific diagnosis")
+	}
+}
+
+func TestRefusalCannotRetryAuthorizationOrUnavailableEvidence(t *testing.T) {
+	for _, cause := range []error{platform.ErrForbidden, execution.ErrUnavailable, sql.ErrNoRows} {
+		r := run{plan: Plan{MaxCalls: 3}, checkpoint: checkpoint{Invocations: []Round{{ID: 1}}}}
+		// No Store: a forbidden retry must return before attempting a checkpoint.
+		ok, err := (&Service{}).refusalRetry(context.Background(), &r, "finding_admission",
+			platform.Reason(cause, "finding_question_not_supported"))
+		if ok || err != nil || r.RefusalUsed || r.RefusalNotice != "" {
+			t.Fatalf("hard failure entered recovery: %v / %v / %+v", ok, err, r.checkpoint)
+		}
+	}
+}
+
+func TestRefusalUsesRemainingCallWithoutExtendingBudget(t *testing.T) {
+	r := run{plan: Plan{MaxCalls: 12}, checkpoint: checkpoint{Invocations: make([]Round, 11)}}
+	if !r.correctionBudgetAvailable() {
+		t.Fatal("the last already-authorized main call must remain usable")
+	}
+	r.Invocations = append(r.Invocations, Round{})
+	ok, err := (&Service{}).refusalRetry(context.Background(), &r, "question_step_rejected",
+		platform.Reason(platform.ErrConflict, "question_is_closed"))
+	if ok || err != nil || r.RefusalUsed {
+		t.Fatal("a refusal must not create a thirteenth call")
+	}
+	r.Invocations = r.Invocations[:10]
+	r.RefusalUsed = true
+	ok, err = (&Service{}).refusalRetry(context.Background(), &r, "question_step_rejected",
+		platform.Reason(platform.ErrConflict, "question_is_closed"))
+	if ok || err != nil {
+		t.Fatal("a second refusal must not receive another chance")
 	}
 }
 

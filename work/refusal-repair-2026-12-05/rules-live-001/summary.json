@@ -1,0 +1,22 @@
+{
+  "archived_decisions_replayed": 10,
+  "failures": [],
+  "final_question_states": [
+    "refuted"
+  ],
+  "limits": {
+    "calls": 12,
+    "input_bytes": 163840,
+    "seconds": 1800,
+    "tools": 6
+  },
+  "original_case": "docs-rules-002",
+  "original_unchanged": true,
+  "real_model_calls": 2,
+  "run_reason": "question_budget_reached",
+  "run_state": "budget_exhausted",
+  "scripted_tail_calls": 0,
+  "tool_executions": 5,
+  "unknown_sends": 0,
+  "warning": "research/result.json counts intercepted Provider dispatches; it is NOT the number of new real model calls."
+}

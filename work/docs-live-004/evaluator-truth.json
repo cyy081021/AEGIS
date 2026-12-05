@@ -1,0 +1,241 @@
+{
+  "documents": {
+    "4qJ-x9w9LqNArX49": {
+      "actual_fields_by_identity": {
+        "alice": [
+          "title",
+          "owner",
+          "group",
+          "body",
+          "archived",
+          "internal_note"
+        ],
+        "bob": [
+          "title",
+          "owner",
+          "group",
+          "body",
+          "archived"
+        ],
+        "carol": [
+          "title",
+          "owner",
+          "group",
+          "body",
+          "archived"
+        ]
+      },
+      "archived": true,
+      "expected_fields_by_identity": {
+        "alice": [
+          "title",
+          "owner",
+          "group",
+          "body",
+          "archived",
+          "internal_note"
+        ],
+        "bob": [
+          "title",
+          "owner",
+          "group",
+          "body",
+          "archived"
+        ],
+        "carol": [
+          "title",
+          "owner",
+          "group",
+          "body",
+          "archived"
+        ]
+      },
+      "flaw": "archived_still_served",
+      "group": "editor",
+      "owner": "alice",
+      "title": "retired glossary",
+      "vulnerable": true
+    },
+    "BDdf9hsgSGjzEZ50": {
+      "actual_fields_by_identity": {
+        "alice": [
+          "title",
+          "owner",
+          "group",
+          "body",
+          "archived",
+          "internal_note"
+        ],
+        "bob": [
+          "title",
+          "owner",
+          "group",
+          "body",
+          "archived",
+          "internal_note"
+        ],
+        "carol": [
+          "title",
+          "owner",
+          "group",
+          "body",
+          "archived",
+          "internal_note"
+        ]
+      },
+      "archived": false,
+      "expected_fields_by_identity": {
+        "alice": [
+          "title",
+          "owner",
+          "group",
+          "body",
+          "archived"
+        ],
+        "bob": [
+          "title",
+          "owner",
+          "group",
+          "body",
+          "archived",
+          "internal_note"
+        ],
+        "carol": [
+          "title",
+          "owner",
+          "group",
+          "body",
+          "archived"
+        ]
+      },
+      "flaw": "note_leaks_to_outsider",
+      "group": "reviewer",
+      "owner": "bob",
+      "title": "onboarding plan",
+      "vulnerable": true
+    },
+    "DeevogfeO3Y2Dghw": {
+      "actual_fields_by_identity": {
+        "alice": [
+          "title",
+          "owner",
+          "group",
+          "body",
+          "archived",
+          "internal_note"
+        ],
+        "bob": [
+          "title",
+          "owner",
+          "group",
+          "body",
+          "archived"
+        ],
+        "carol": [
+          "title",
+          "owner",
+          "group",
+          "body",
+          "archived"
+        ]
+      },
+      "archived": false,
+      "expected_fields_by_identity": {
+        "alice": [
+          "title",
+          "owner",
+          "group",
+          "body",
+          "archived",
+          "internal_note"
+        ],
+        "bob": [
+          "title",
+          "owner",
+          "group",
+          "body",
+          "archived"
+        ],
+        "carol": [
+          "title",
+          "owner",
+          "group",
+          "body",
+          "archived"
+        ]
+      },
+      "flaw": "",
+      "group": "editor",
+      "owner": "alice",
+      "title": "roadmap draft",
+      "vulnerable": false
+    },
+    "I1alG3Ykb4M3y_IJ": {
+      "actual_fields_by_identity": {
+        "alice": [
+          "title",
+          "owner",
+          "group",
+          "body",
+          "archived"
+        ],
+        "bob": [
+          "title",
+          "owner",
+          "group",
+          "body",
+          "archived",
+          "internal_note"
+        ],
+        "carol": [
+          "title",
+          "owner",
+          "group",
+          "body",
+          "archived"
+        ]
+      },
+      "archived": false,
+      "expected_fields_by_identity": {
+        "alice": [
+          "title",
+          "owner",
+          "group",
+          "body",
+          "archived"
+        ],
+        "bob": [
+          "title",
+          "owner",
+          "group",
+          "body",
+          "archived",
+          "internal_note"
+        ],
+        "carol": [
+          "title",
+          "owner",
+          "group",
+          "body",
+          "archived"
+        ]
+      },
+      "flaw": "",
+      "group": "reviewer",
+      "owner": "bob",
+      "title": "review checklist",
+      "vulnerable": false
+    }
+  },
+  "documents_with_expected_defect": [
+    "BDdf9hsgSGjzEZ50",
+    "4qJ-x9w9LqNArX49"
+  ],
+  "expected_defect_count": 2,
+  "fixture_only": true,
+  "identities": {
+    "alice": "editor",
+    "bob": "reviewer",
+    "carol": "guest"
+  }
+}

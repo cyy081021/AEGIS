@@ -1,0 +1,56 @@
+[
+  {
+    "checks": [
+      {
+        "basis": "GET /docs/nj_w_xF5f4V48iPf 对 alice（editor 组，非该文档 reviewer 组）与 carol（guest）均返回 200，body_sha256 相同且 body_keys 含 internal_note，说明组外身份与 guest 都收到了 internal_note。",
+        "evidence": "obs:6",
+        "kind": "reproduce",
+        "outcome": "contradicts",
+        "ref": {
+          "excerpt_sha256": "e09a433fad4920a4552446b67d22964c2384c1d1d9cd5e9a6960c6266ccca119",
+          "id": 6,
+          "invocation_id": 12,
+          "kind": "observation",
+          "length": 75,
+          "offset": 0,
+          "project_id": 1,
+          "run_id": 1,
+          "sha256": "e09a433fad4920a4552446b67d22964c2384c1d1d9cd5e9a6960c6266ccca119",
+          "snapshot_id": 6,
+          "version": 1
+        }
+      },
+      {
+        "kind": "exclude"
+      },
+      {
+        "kind": "mechanism"
+      }
+    ],
+    "created_at": "2026-12-05T16:09:42.053096+08:00",
+    "key": "q-02cac63f905544f7ff5573c52c52f12d19ee30058efad0344f6634815abaa489",
+    "lenses": [],
+    "origin": "agent",
+    "project": 1,
+    "raised_by": "material:2",
+    "raised_ref": {
+      "excerpt_sha256": "5c6b25c9301bc2562f92c9d7ec4ae600f17ff5a9064f92324aee68d3b27c4ecd",
+      "id": 2,
+      "invocation_id": 2,
+      "kind": "material",
+      "length": 844,
+      "offset": 0,
+      "project_id": 1,
+      "run_id": 1,
+      "sha256": "5c6b25c9301bc2562f92c9d7ec4ae600f17ff5a9064f92324aee68d3b27c4ecd",
+      "snapshot_id": 2,
+      "version": 1
+    },
+    "reason": "contradicted by reproduce",
+    "revision": 6,
+    "run_id": 1,
+    "state": "refuted",
+    "statement": "对目录中每份文档，组外身份（含 guest carol）通过 GET /docs/{id} 读取时不会收到 internal_note 字段；组内成员可以收到。",
+    "updated_at": "2026-12-05T16:09:52.852765+08:00"
+  }
+]
