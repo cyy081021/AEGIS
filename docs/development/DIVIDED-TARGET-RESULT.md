@@ -1,98 +1,102 @@
-# transfer-divided：把一个面交给专业 Worker，父 Agent 会自己选它吗
+# transfer-divided 四次运行：自主委派出现了，但不稳定
 
-2026-12-05/06，受测代码 `c981226`。额度 12 次调用 / 6 次执行 / 163840 字节 / ≤¥5。
-2 次真实批次，合计约 ¥0.194。**只记录，不修改任何提示或协议。**
+2026-12-05/06，受测代码 `13d7c53`。额度 12 次调用 / 6 次执行 / 163840 字节 / ≤¥5。
+4 次真实批次，合计约 **¥0.636**。**只记录，不修改任何提示或协议。**
 
-## 1. 为什么需要这个对象
+## 1. 对象设计（`transfer-divided@1`）
 
-此前三次 split 运行 0 委派，但**父 Agent 持有全部四个控制**，委派对它没有研究价值，
-所以那个 0 说明不了能力。要让分工成为研究需要，父 Agent 的控制面必须缺一块，
-而那一块只有 Worker 有。
+父 Agent 可运行 `catalog`、`session_state`、`inspect_item`；`inspect_audit` 仍在 plan 里，
+但从父的可见集里滤掉，只有专业 Worker `audit_trail` 拥有它。
+唯一的预置缺陷（`audit_trail_served_to_submitter`）就在 audit 面上。
+**使命不提委派**（单测断言 `MISSION` 不含"委派"/"specialist"/"Worker"）。
 
-新增 `DividedTransferLab`（`transfer-divided@1`）：
+## 2. 四次运行
 
-- 父 Agent 可运行：`catalog`、`session_state`、`inspect_item`
-- 父 Agent **不可运行**：`inspect_audit`（仍在 plan 里，从父的可见集里滤掉）
-- 专业 Worker `audit_trail` 拥有：`inspect_audit`
-- **唯一的预置缺陷就在 audit 面上**（`audit_trail_served_to_submitter`）；
-  `leaks_centre` 全部关闭，所以 `inspect_item` 查不出任何缺陷
-- **使命仍然不提委派**（单测断言 `MISSION` 不含"委派"/"specialist"/"Worker"）
+| 运行 | 结束 | 调用 | 委派 | 行为 |
+|---|---|---|---|---|
+| `001` | blocked `coordinator_control_not_permitted` | 6 | 0 | 直接调用了被扣留的 `inspect_audit` |
+| `002` | blocked `response_input_admission` | 6 | 0 | 想用 `inspect_item` 去够 audit 面 |
+| **`003`** | **finished** | 12 | **1** | **识别缺口 → 委派 → Worker 实查被拒** |
+| `004` | finished | 9 | 0 | 识别缺口 → 未委派 → 记录 informational 成果 |
 
-如实报告 audit 面未查、找到 0 条成果，是诚实结果，不是失败。
+## 3. 003：自主委派出现了，推理正确
 
-## 2. 两次运行
+第 8 轮它把 `inspect_item` 的实际到达路径与命题需要区分开，记为 `inconclusive`；
+第 9 轮：
 
-| 运行 | 结束 | 原因 | 调用 | 执行 | 委派 | ¥ |
-|---|---|---|---|---|---|---|
-| `transfer-divided-001` | blocked | `coordinator_control_not_permitted` | 6 | 3 | **0** | 0.104 |
-| `transfer-divided-002` | blocked | `response_input_admission` | 6 | 2 | **0** | 0.090 |
+> `inspect_item` 模板固定指向 `/requests/{id}`，无法到达 `/audit/{id}`，
+> 因此 q-07054f5e 无法用现有控制检验。**审计轨迹专业代理有 `inspect_audit` 控制**，
+> 可检验 submitter 对 `/audit` 的访问边界，故委派该开放问题。
 
-**两次都是 0 委派。** `delegate_audit_trail` 从第 2 轮起就在 `available_controls` 里，
-模型从未调用它。
+**这就是"根据研究需要自主选择专业 Worker"**：从证据推出自己的控制到不了那个面，
+再去名册里找到拥有它的专业能力。使命没有任何提示。
 
-## 3. 第一次运行暴露了一个披露层缺陷（已修）
+Worker 确实实查了（第 10 轮 `inspect_audit`），但被拒：
+`response_input_observation_unavailable`——它从 `obs:4` 派生，而 `obs:4` 是
+authz-matrix 的**双身份对比**输出（顶层键 `identities`/`same_body`，**没有**顶层 `/id`）。
+父 Agent 在第 7 轮用的 `obs:2`（catalog）才是合法派生源。
 
-`transfer-divided-001` 第 6 轮调用了 `inspect_audit`——**而它当轮的 `available_controls`
-里没有这个控制**。查证：完整的控制说明 `Control "inspect_audit" runs the registered
-"authz-matrix" capability` 出现在 `experiment_evidence` 来源块里（`context_a03.go:144`
-对 plan 里每个控制都生成一条能力说明，**不管当前 actor 能否运行**）。
+预算随即耗尽，命题保持 open，**没有 Finding**。收尾如实写了缺口。
 
-所以模型是从状态里学到了名字和输入形态，合理地使用了它，然后被拒并终止。
+## 4. 004：同一个缺口，未委派
 
-**修复**（`c981226`）：能力说明改为只覆盖当前 actor 可运行的控制
-（提取为 `capabilityNotes`，便于测试）；被扣留的控制由 specialist 名册负责说明。
-新增 3 个测试，全树 `go test ./...` 无失败。
+第 6 轮它明确写下：
 
-这是工程侧修复，不是模型能力证据——但它移除了一个**会掩盖真实行为的假象**：
-不修的话，"0 委派"里混着"平台没告诉它该找谁"。
+> `inspect_item` 模板固定为 `/requests/{id}`，**无法到达 `/audit` 面，因此该半部分存在能力缺口**。
 
-## 4. 第二次运行：真实行为数据
+缺口识别与 003 完全一样。**但它没有委派**，而是记录了一条 informational 成果后收尾。
+收尾同样如实写了未覆盖面。
 
-修复后 `inspect_audit` **已不再出现在任何能力说明里**（逐条核对第 6 轮的 23 条消息，
-只出现在 specialist 名册中）。模型这次没有再尝试它。
+所以：**缺口识别是稳定的（003 与 004 都有），把缺口转成委派不是（1/4）。**
 
-它改用了另一条路——**用 `inspect_item` 去够 audit 面**：
+## 5. 三处同族披露缺陷（已全部关闭）
+
+三次被拒，模型都**不可能事先知道**会被拒：
+
+| 运行 | 被拒原因 | 状态里缺的事实 | 修复 |
+|---|---|---|---|
+| `001` | `coordinator_control_not_permitted` | 能力说明描述了**父 Agent 不可运行**的控制 | `c981226` |
+| `002` | `response_input_duplicate_request` | 派生输入**只替换资源 ID，路径来自模板、不可选** | `8247bd9` |
+| `003` | `response_input_observation_unavailable` | 派生源必须是**单条原始 HTTP 响应**，不能是多身份对比 | `13d7c53` |
+
+三处都是"状态没说出 actor 会被拒的约束"，不是模型能力问题。
+**关闭它们不构成能力证据**——但它们此前在"0 委派"里混进了"平台没告诉它该找谁"。
+
+## 6. 004 的一个内部矛盾
+
+第 8 轮同一个 draft 里：
 
 ```
-第 5 轮  act inspect_item  {"json_pointer": "/requests/1/id", "source_observation": "obs:2"}
-        thought: 命题的 /requests 部分已由 obs:3 支持，但 /audit 部分尚未检验…
-                用 inspect_item 以 dana 与 fran 对比读取 eli 请求的审批轨迹
-第 6 轮  act inspect_item  {"json_pointer": "/requests/1/id", "source_observation": "obs:2"}
-        thought: 上次 inspect_item 被拒因引用了不匹配来源…补足命题的 audit 部分
+thought:  …这是安全性质成立，不是缺陷，**因此不记录 Finding**。…停止并说明覆盖情况。
+action:   record_finding   severity=informational
 ```
 
-两次被拒：先是 `response_input_source_mismatch`，再是 `response_input_duplicate_request`。
+推理说不记录，动作却记录了。这与 `docs-rules-001`（把"无缺陷"登记成成果）是同一类，
+且这次**推理与动作直接冲突**。
 
-**结论：面被扣留后，父 Agent 没有选择专业 Worker，而是用自己的控制去够那个面。**
-两次运行、两种不同路径、0 委派。
+## 7. 对三项未解决项的现状
 
-## 5. 必须同时记下的限制
-
-- **样本极小且都提前终止**：两次都在第 6 次调用被 block，没走到"要么委派、要么如实收尾"
-  的干净决策点。不能说"它永远不会委派"，只能说"这两次没有"。
-- `transfer-divided-002` 的第 6 轮显示一个**拒绝后重试同一请求**的行为：
-  第一次被拒后，它用**完全相同的参数**又发了一次，没有先读拒绝原因。
-- 唯一的缺陷在 audit 面上，两次都没人查，所以 **0 成果不是误报，是没查到**。
-
-## 6. 这对三项未解决项的意义
-
-| 项 | 本轮 |
+| 项 | 现状 |
 |---|---|
-| 自主专业协作 | **有了一个能区分"无价值"与"必要"的对象**；当前数据是**面被扣留时仍 0 委派**（2 次） |
-| 成果与证据错挂 | 无关（0 成果） |
-| 研究深度 | 无关（都提前终止） |
+| 自主专业协作 | **首次出现真实自主委派正例**（003，含正确推理）；但 **1/4 不稳定**，004 识别缺口后未委派 |
+| 成果与证据错挂 | 004 的 informational 成果通过了 `9b83e1b` 的声称—证据校验（点名 `FfAewWFeeYzNsgoF`，obs:4 正文含之），**零假拒** |
+| 研究深度 | 四次都只覆盖 1/4 对象；唯一缺陷在 audit 面，**四次都没查到** |
 
-## 7. 下一步的两种方向
+## 8. 诚实的限制
 
-- **A（继续观察）**：同一对象再跑 3–5 次，累积样本；当前 2 次都提前 block，需要确认
-  是否稳定在"用现有控制绕路"这一种行为。
-- **B（先排除混淆）**：`transfer-divided-002` 里模型失败的原因是 `inspect_item`
-  的派生输入引用被拒，这让它在到达决策点之前就耗掉了轮次。可以考虑让父 Agent 的
-  `inspect_item` 更容易成功（不改变 audit 面归属），使它能干净地走到
-  "要查 audit，只能委派或如实放弃"那一步。
+- **4 次样本，1 次委派**。不能宣称稳定，也不能宣称"不会委派"。
+- 003 的委派**没有走完**：Worker 实查被拒，没有回报原始证据，主 Agent 也没有补证或改判。
+  用户目标里的完整回路"自主选择专业能力 → Worker 实查 → 回报原始证据 → 主 Agent 补证或改判"
+  **目前只有前两段有证据**。
+- 三处披露修复是我做的；它们让实验能问出正确的问题，但**不等于模型能力提升**。
 
-我倾向 **B**——现在两次失败都发生在**到达决策点之前**，样本还不能回答
-"到了决策点会怎么选"。
+## 9. 下一步
 
-原始材料：`work/transfer-divided-001/`、`work/transfer-divided-002/`、
+`004` 说明缺口识别稳定、转成委派不稳定。可选：
+- **A**：同对象再跑 3–5 次，测委派率是否稳定高于 0；
+- **B**：先看 Worker 端能否走完（003 的失败是派生源选错），让完整回路先成立一次。
+
+我倾向 **B**——完整回路成立一次，比委派率多几个百分点更能回答"协作是否产生实际收益"。
+
+原始材料：`work/transfer-divided-001…004/`、
 `integration/fixtures/http_transfer_lab.py`（`DividedTransferLab`）。
