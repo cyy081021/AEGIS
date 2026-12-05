@@ -254,6 +254,24 @@ func findingEvidenceForOutcome(q question.Question, sources []questionCitation, 
 			return nil, platform.Reason(platform.ErrInvalid, "finding_evidence_not_delivered_or_cited")
 		}
 	}
+	// A finding may rest on observations beyond the question's own checks: the
+	// question can be answered on one object while the defect the finding
+	// describes sits on another. Those cited observations used to be dropped
+	// silently, so a finding could lean on one object's correct isolation and
+	// claim a defect elsewhere with no trace in its saved evidence. Keep every
+	// observation the model actually cited for this assessment.
+	for _, source := range sources {
+		if source.ref.Kind != "observation" || !cited[source.index] {
+			continue
+		}
+		key := sourceIdentity{source.ref.Kind, source.ref.ID, source.ref.Version}
+		if seen[key] {
+			continue
+		}
+		result = append(result, FindingEvidence{source.ref.Kind, source.ref.ID, source.ref.Version,
+			source.ref.SHA256, source.ref.ExcerptSHA256, source.ref.Offset, source.ref.Length})
+		seen[key] = true
+	}
 	return result, nil
 }
 
@@ -341,6 +359,9 @@ func (s *Service) recordModelFinding(ctx context.Context, r *run, step agentrunt
 	}
 	evidence, err := findingEvidenceForOutcome(q, sources, step.Citations, outcome)
 	if err != nil {
+		return err
+	}
+	if err := s.verifyClaimInCitedEvidence(ctx, tx, current, assessment, evidence); err != nil {
 		return err
 	}
 	var links []research.AgentFindingEvidence
