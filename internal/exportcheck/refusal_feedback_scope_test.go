@@ -9,13 +9,19 @@ import (
 // check that supported, and was refused because two earlier checks were
 // inconclusive. The state showed both outcomes and that the question was open,
 // but nothing delivered said what keeps a question from being settled, so the
-// corrective turn went to an undeclared check kind instead.
+// corrective turn went to an undeclared check kind instead. The other three
+// refusals of this boundary in the corpus failed for two further reasons: a
+// question with no completed check at all, and a refuted question filed with
+// question_outcome supports.
 func TestFindingRefusalFeedbackStatesWhatKeepsAQuestionOpen(t *testing.T) {
 	got := refusalFeedback("finding_admission: finding_question_not_supported")
 	for _, want := range []string{
+		"no completed check is not settled",
 		"every declared check has outcome supports",
 		"inconclusive keeps it open",
 		"completed check kind cannot be recorded again",
+		"contradicting check is refuted",
+		"question_outcome contradicts",
 	} {
 		if !strings.Contains(got, want) {
 			t.Fatalf("the feedback does not state %q: %s", want, got)
