@@ -926,6 +926,11 @@ func (s *Service) observe(ctx context.Context, r *run) error {
 	}
 	snap, err := contextmanager.FreezeV2(ctx, tx, r.project, contextmanager.PinRequestV2{ContractVersion: 2, Sources: pins}, s.Conversation.Blobs)
 	if err != nil {
+		// A bare platform.ErrInvalid prints only "invalid input", so the cause of
+		// a refused snapshot cannot be read afterwards. Two runs were lost this
+		// way and the pin composition had to be reconstructed from the run files.
+		// Recording it changes no decision.
+		log.Printf("research run %d: observation context freeze refused with %d pins (actions=%d, declared max_executions=%d): %v", r.id, len(pins), len(r.Actions), r.plan.MaxExecutions, err)
 		_ = tx.Rollback()
 		return s.admissionError(ctx, r, err, "observation_context_rejected")
 	}
