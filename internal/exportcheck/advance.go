@@ -298,7 +298,7 @@ func roundMessage(r run) (string, error) {
 						// one that was never recorded breaks the report.
 						findingReminder = "No finding is recorded yet; an answered question is not a recorded finding, so use record_finding if the evidence supports a security issue. "
 					default:
-						findingReminder = "Save supported security findings with record_finding before finish. "
+						findingReminder = "Save supported security findings with record_finding; a saved finding does not close the research, so keep examining while budget and uncovered objects remain. "
 					}
 				}
 				if delegationState == "active" {
