@@ -201,19 +201,23 @@ def create_source_plan(api, project, material, cfg, lab, tools, *, mission=None,
     """
     from fixtures.source_lab import MANUAL as SOURCE_MANUAL, MISSION as SOURCE_MISSION
     mission = mission or SOURCE_MISSION
-    handbook = (manual or SOURCE_MANUAL) + "\nSnapshot files: " + ", ".join(sorted(lab.files)) + "\n"
+    handbook = ((manual or SOURCE_MANUAL)
+                + "\nSnapshot files: " + ", ".join(sorted(lab.files))
+                + "\nRead one file at a time with the read_ controls; the snapshot itself carries only this handbook.\n")
     goal_artifact = upload(api, project, material, "goal-source", "source-goal", mission.encode())
     goal = node(api, project, int(goal_artifact["id"]), "goal", "source-mechanism", mission)
     handbook_material = must(api, "editor", "POST", project + "/materials",
                              {"name": "source-handbook", "body": handbook}, 201)
+    # loadInitial admits at most four material pins, and pins are the context the
+    # model always sees. The snapshot therefore carries the handbook only; the
+    # files are reachable through the corpus, which is what lets the model choose
+    # which one to read instead of receiving all of them up front.
     pins = [pin("material", int(handbook_material["id"]), "source-handbook", handbook.encode())]
+    require(len(pins) <= 4, "the initial snapshot admits at most four material pins")
     files = {}
     for name in sorted(lab.files):
         body = lab.files[name].encode()
         created = must(api, "editor", "POST", project + "/materials", {"name": name, "body": body.decode()}, 201)
-        # A pin role must match ^[a-z][a-z0-9_-]{0,63}$ and be unique, so a file
-        # name with a dot cannot be used directly as the role.
-        pins.append(pin("material", int(created["id"]), "file_" + _pin_role(name), body))
         files[name] = {"material": created,
                        "binding": upload(api, project, material, "target", name, body)}
     typed = Client(api.base.replace("/v1/projects", "/v2/projects"), api.tokens)
@@ -231,7 +235,12 @@ def create_source_plan(api, project, material, cfg, lab, tools, *, mission=None,
     corpus = [{"name": _pin_role(name), "artifact": files[name]["binding"]} for name in sorted(lab.files)]
     names = ["read_" + entry["name"] for entry in corpus]
     package = json.loads(PROMPTS.read_text(encoding="utf-8"))
-    selected = ["research-coordinator-professional", "research-source-mechanism"]
+    # A source-only object has no HTTP surface, so the source profile belongs on
+    # the coordinator itself. Putting it only on the specialist would leave it in
+    # a manifest no request ever selects unless the coordinator happens to
+    # delegate, which is what two earlier runs did: they read all five files and
+    # found the defect, but every request carried the coordinator profile.
+    selected = ["research-source-mechanism", "research-source-mechanism"]
     patches = {row["profile_key_suggestion"]: row["configuration_patch"] for row in package["profiles"]}
     base = must(api, "owner", "GET", project + "/agent-configs/document-review")["config"]
     manifests, configs = [], []
