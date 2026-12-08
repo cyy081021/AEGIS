@@ -221,13 +221,15 @@ def create_source_plan(api, project, material, cfg, lab, tools, *, mission=None,
     protocol_body = (ROOT / "internal/execution/protocols/material-read.json").read_bytes()
     protocol = upload(api, project, material, "protocol", "material-read-protocol", protocol_body)
     program = upload(api, project, material, "program", "material-read", tools["material-read"]["bytes"])
-    controls = []
-    for name in sorted(lab.files):
-        stem = name[:-3] if name.endswith(".go") else name
-        controls.append({"control": "read_" + stem.replace(".", "_"),
-                         "tool": "material-read", "version": "r1@1",
-                         "inputs": [program, protocol, files[name]["binding"]]})
-    names = [c["control"] for c in controls]
+    # The engine already has the mechanism for "several authorised materials, the
+    # model picks which one to read": one material-read tool carries the program
+    # and protocol, and Plan.Corpus lists the materials. controls() skips a bare
+    # reader and derives read_<name> per corpus entry, so the per-file controls
+    # must not be declared as tools — that is what specialist_control_invalid was.
+    controls = [{"control": "read_corpus", "tool": "material-read", "version": "r1@1",
+                 "inputs": [program, protocol]}]
+    corpus = [{"name": _pin_role(name), "artifact": files[name]["binding"]} for name in sorted(lab.files)]
+    names = ["read_" + entry["name"] for entry in corpus]
     package = json.loads(PROMPTS.read_text(encoding="utf-8"))
     selected = ["research-coordinator-professional", "research-source-mechanism"]
     patches = {row["profile_key_suggestion"]: row["configuration_patch"] for row in package["profiles"]}
@@ -269,7 +271,8 @@ def create_source_plan(api, project, material, cfg, lab, tools, *, mission=None,
         "goal_id": int(goal["id"]), "goal_version": 1,
         "manifest_id": int(manifests[0]["id"]), "manifest_version": int(manifests[0]["version"]),
         "definition_id": int(definition["id"]), "definition_version": int(definition["version"]),
-        "initial_snapshot_id": int(snapshot["id"]), "result_profile": "research-step", "tools": controls,
+        "initial_snapshot_id": int(snapshot["id"]), "result_profile": "research-step",
+        "tools": controls, "corpus": corpus,
         "budget": {"max_model_calls": CALLS, "max_executions": EXECUTIONS, "wall_seconds": WALL},
         "max_model_calls": CALLS, "max_executions": EXECUTIONS, "wall_seconds": WALL,
         "context_evidence": "experiment-evidence@1", "context_presentation": "research-view-compact@1",
