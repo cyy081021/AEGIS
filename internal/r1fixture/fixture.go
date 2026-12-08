@@ -28,6 +28,12 @@ const (
 	StructureFlag  = "--inspect-elf-fd3"
 	MaxInputBytes  = 1 << 20
 	MaxOutputBytes = 1 << 20
+
+	// The widest envelope a tool may declare. A fixture that declares nothing
+	// keeps the historic three-second default and ten-second ceiling, so adding
+	// this declaration changed no existing tool's behaviour.
+	MaxDeclaredTimeout     = 20 * time.Minute
+	MaxDeclaredOutputBytes = 32 << 20
 )
 
 var ErrRejected = errors.New("fixture request rejected")
@@ -59,6 +65,14 @@ type ToolConfig struct {
 	Observe  string   `json:"observation,omitempty"`
 	Args     []string `json:"args,omitempty"`
 	PeerTool string   `json:"peer_tool,omitempty"`
+
+	// A tool that must drive an external analyser states a wider envelope than
+	// the historic two seconds and one mebibyte. All three fields are
+	// deployment-owned and enter the digest, so a grant for one envelope cannot
+	// authorise another. Left unset, a fixture keeps exactly its old limits.
+	Env            []string `json:"env,omitempty"`
+	TimeoutMS      int      `json:"timeout_ms,omitempty"`
+	MaxOutputBytes int      `json:"max_output_bytes,omitempty"`
 }
 
 // ToolDeclaration is the part of a registration that is not the executable.
@@ -71,6 +85,10 @@ type ToolDeclaration struct {
 	Args        []string // fixed child arguments owned by the deployment
 	PeerTool    string   // this tool must share its program with the named tool
 	Observation string   // how stdout becomes an observation: elf, counts or json
+
+	Env            []string // extra child environment, LANG/LC_ALL excepted
+	TimeoutMS      int      // per-call ceiling in milliseconds; 0 keeps the default
+	MaxOutputBytes int      // per-stream capture ceiling in bytes; 0 keeps the default
 }
 
 // Observation kinds. The kind decides both extraction and the shape check, so a
@@ -115,16 +133,22 @@ func (d ToolDeclaration) Digest() string {
 	roles := append([]string(nil), d.Roles...)
 	sort.Strings(roles)
 	args := append([]string(nil), d.Args...)
+	env := append([]string(nil), d.Env...)
+	sort.Strings(env)
 	payload, err := json.Marshal(struct {
-		Protocol    string   `json:"protocol"`
-		Adapter     string   `json:"adapter"`
-		Mode        string   `json:"mode"`
-		Roles       []string `json:"roles"`
-		Format      string   `json:"format"`
-		Args        []string `json:"args"`
-		PeerTool    string   `json:"peer_tool"`
-		Observation string   `json:"observation"`
-	}{d.Protocol, d.Adapter, d.Mode, roles, d.Format, args, d.PeerTool, d.Observation})
+		Protocol       string   `json:"protocol"`
+		Adapter        string   `json:"adapter"`
+		Mode           string   `json:"mode"`
+		Roles          []string `json:"roles"`
+		Format         string   `json:"format"`
+		Args           []string `json:"args"`
+		PeerTool       string   `json:"peer_tool"`
+		Observation    string   `json:"observation"`
+		Env            []string `json:"env"`
+		TimeoutMS      int      `json:"timeout_ms"`
+		MaxOutputBytes int      `json:"max_output_bytes"`
+	}{d.Protocol, d.Adapter, d.Mode, roles, d.Format, args, d.PeerTool, d.Observation,
+		env, d.TimeoutMS, d.MaxOutputBytes})
 	if err != nil {
 		// The struct holds only strings and a string slice, so marshalling
 		// cannot fail; keep the failure closed if that ever changes.
@@ -156,7 +180,8 @@ func (c ToolConfig) ResolveDeclaration(tool string) (ToolDeclaration, error) {
 	legacy, _ := LegacyDeclaration(tool)
 	resolved := ToolDeclaration{Protocol: c.Protocol, Adapter: c.Adapter, Mode: c.Mode,
 		Roles: append([]string(nil), c.Roles...), Format: c.Format,
-		Args: append([]string(nil), c.Args...), PeerTool: c.PeerTool, Observation: c.Observe}
+		Args: append([]string(nil), c.Args...), PeerTool: c.PeerTool, Observation: c.Observe,
+		Env: append([]string(nil), c.Env...), TimeoutMS: c.TimeoutMS, MaxOutputBytes: c.MaxOutputBytes}
 	if resolved.Protocol == "" {
 		resolved.Protocol = legacy.Protocol
 	}
@@ -214,10 +239,40 @@ func (c ToolConfig) ResolveDeclaration(tool string) (ToolDeclaration, error) {
 	if !seen["program"] || !seen["protocol"] {
 		return ToolDeclaration{}, fmt.Errorf("%w: tool %q must bind program and protocol roles", ErrRejected, tool)
 	}
+	if resolved.TimeoutMS < 0 || resolved.TimeoutMS > int(MaxDeclaredTimeout/time.Millisecond) {
+		return ToolDeclaration{}, fmt.Errorf("%w: tool %q declares an out-of-range timeout", ErrRejected, tool)
+	}
+	if resolved.MaxOutputBytes < 0 || resolved.MaxOutputBytes > MaxDeclaredOutputBytes {
+		return ToolDeclaration{}, fmt.Errorf("%w: tool %q declares an out-of-range output cap", ErrRejected, tool)
+	}
+	for _, entry := range resolved.Env {
+		name, _, ok := strings.Cut(entry, "=")
+		if !ok || name == "" || len(entry) > 512 || strings.ContainsRune(entry, 0) {
+			return ToolDeclaration{}, fmt.Errorf("%w: tool %q declares an unusable environment entry", ErrRejected, tool)
+		}
+	}
 	return resolved, nil
 }
 
 type Registry map[string]ToolConfig
+
+// declaredEnv returns the extra environment a declaration names. LANG and LC_ALL
+// are already set and cannot be overridden, so an entry that tries is dropped
+// rather than silently winning.
+func declaredEnv(decl ToolDeclaration) []string {
+	out := make([]string, 0, len(decl.Env))
+	for _, entry := range decl.Env {
+		name, _, ok := strings.Cut(entry, "=")
+		if !ok || name == "" {
+			continue
+		}
+		if strings.EqualFold(name, "LANG") || strings.EqualFold(name, "LC_ALL") {
+			continue
+		}
+		out = append(out, entry)
+	}
+	return out
+}
 
 type Binding struct{ Role, ArtifactID, Version, SHA256 string }
 type Section struct {
@@ -356,7 +411,17 @@ func Run(ctx context.Context, binaryAbsPath, expectedBinarySHA, tool string, inp
 		return result, fmt.Errorf("%w: tool %q has an unknown input format", ErrRejected, tool)
 	}
 	timeout := config.Timeout
-	if timeout <= 0 || timeout > 10*time.Second {
+	if timeout <= 0 {
+		timeout = 3 * time.Second
+	}
+	if declared := time.Duration(decl.TimeoutMS) * time.Millisecond; declared > 0 {
+		// A declared envelope replaces the ten-second ceiling, up to the package
+		// maximum. An undeclared tool keeps the historic behaviour exactly.
+		if declared > MaxDeclaredTimeout {
+			declared = MaxDeclaredTimeout
+		}
+		timeout = declared
+	} else if timeout > 10*time.Second {
 		timeout = 3 * time.Second
 	}
 	runCtx, cancel := context.WithTimeout(ctx, timeout)
@@ -376,10 +441,10 @@ func Run(ctx context.Context, binaryAbsPath, expectedBinarySHA, tool string, inp
 	cmd.Args = append(cmd.Args, decl.Args...)
 	cmd.ExtraFiles = []*os.File{pinned}
 	cmd.Dir = workDir
-	cmd.Env = []string{"LANG=C", "LC_ALL=C"}
+	cmd.Env = append([]string{"LANG=C", "LC_ALL=C"}, declaredEnv(decl)...)
 	configureCommand(cmd)
 	cmd.Stdin = bytes.NewReader(stdin)
-	stdout, stderr := &boundedBuffer{}, &boundedBuffer{}
+	stdout, stderr := &boundedBuffer{limit: decl.MaxOutputBytes}, &boundedBuffer{limit: decl.MaxOutputBytes}
 	cmd.Stdout, cmd.Stderr = stdout, stderr
 	started := time.Now()
 	err = cmd.Start()
@@ -520,13 +585,25 @@ func validDigest(s string) bool {
 }
 
 type boundedBuffer struct {
-	b         bytes.Buffer
+	b     bytes.Buffer
+	limit int
+	// Truncated records that the stream had to be cut, so a partial read is
+	// never reported as a complete one.
 	Truncated bool
+}
+
+// cap is the byte ceiling for this buffer. A fixture that declares no limit
+// keeps the historic package maximum; a tool that declares one gets its own.
+func (w *boundedBuffer) cap() int {
+	if w.limit > 0 {
+		return w.limit
+	}
+	return MaxOutputBytes
 }
 
 func (w *boundedBuffer) Write(p []byte) (int, error) {
 	n := len(p)
-	remain := MaxOutputBytes - w.b.Len()
+	remain := w.cap() - w.b.Len()
 	if remain > 0 {
 		if remain > len(p) {
 			remain = len(p)
