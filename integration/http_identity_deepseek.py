@@ -162,9 +162,134 @@ def create_plan(api, project, material, cfg, lab, tools, *, mission=None, manual
                   "protocol_sha256": ds.sha(protocol_body), "definition": definition}
 
 
+def build_source_tools(tmp):
+    """Build the reader a source snapshot is examined with.
+
+    `material-read` is not one of the four historic fixtures, so it declares
+    itself rather than inheriting LegacyDeclaration. The declaration matches
+    internal/r1fixture/material_test.go: raw bytes in, one JSON record out.
+    """
+    path = tmp / "material-read"
+    run(["go", "build", "-trimpath", "-ldflags=-s -w -buildid=", "-o", path,
+         ROOT / "internal/r1fixture/testdata/material_read.go"], cwd=ROOT,
+        env=dict(os.environ, CGO_ENABLED="0", GOFLAGS=""))
+    data = path.read_bytes()
+    return {"material-read": {"path": str(path), "bytes": data, "sha256": ds.sha(data)}}
+
+
+def source_registry_for(tools):
+    return {"material-read": {
+        "path": tools["material-read"]["path"], "sha256": tools["material-read"]["sha256"],
+        "protocol": "material-read", "adapter": "r1@1", "mode": "capture",
+        "roles": ["program", "protocol", "target"], "format": "raw", "observation": "json",
+    }}
+
+
+def _pin_role(name):
+    """A pin role is ^[a-z][a-z0-9_-]{0,63}$; a file name is not."""
+    stem = name[:-3] if name.endswith(".go") else name
+    return stem.lower().replace(".", "_").replace("-", "_")
+
+
+def create_source_plan(api, project, material, cfg, lab, tools, *, mission=None, manual=None):
+    """Plan a source-mechanism run over a fixed file snapshot.
+
+    Each file is published twice on purpose: as a material so the research view
+    can pin it and show an excerpt, and as an artifact so `material-read` can
+    take it as its target input. One control per file keeps the model's choice
+    of *which* file to read a research decision rather than a fixed order.
+    """
+    from fixtures.source_lab import MANUAL as SOURCE_MANUAL, MISSION as SOURCE_MISSION
+    mission = mission or SOURCE_MISSION
+    handbook = (manual or SOURCE_MANUAL) + "\nSnapshot files: " + ", ".join(sorted(lab.files)) + "\n"
+    goal_artifact = upload(api, project, material, "goal-source", "source-goal", mission.encode())
+    goal = node(api, project, int(goal_artifact["id"]), "goal", "source-mechanism", mission)
+    handbook_material = must(api, "editor", "POST", project + "/materials",
+                             {"name": "source-handbook", "body": handbook}, 201)
+    pins = [pin("material", int(handbook_material["id"]), "source-handbook", handbook.encode())]
+    files = {}
+    for name in sorted(lab.files):
+        body = lab.files[name].encode()
+        created = must(api, "editor", "POST", project + "/materials", {"name": name, "body": body.decode()}, 201)
+        # A pin role must match ^[a-z][a-z0-9_-]{0,63}$ and be unique, so a file
+        # name with a dot cannot be used directly as the role.
+        pins.append(pin("material", int(created["id"]), "file_" + _pin_role(name), body))
+        files[name] = {"material": created,
+                       "binding": upload(api, project, material, "target", name, body)}
+    typed = Client(api.base.replace("/v1/projects", "/v2/projects"), api.tokens)
+    snapshot = freeze(typed, project, pins)
+    protocol_body = (ROOT / "internal/execution/protocols/material-read.json").read_bytes()
+    protocol = upload(api, project, material, "protocol", "material-read-protocol", protocol_body)
+    program = upload(api, project, material, "program", "material-read", tools["material-read"]["bytes"])
+    controls = []
+    for name in sorted(lab.files):
+        stem = name[:-3] if name.endswith(".go") else name
+        controls.append({"control": "read_" + stem.replace(".", "_"),
+                         "tool": "material-read", "version": "r1@1",
+                         "inputs": [program, protocol, files[name]["binding"]]})
+    names = [c["control"] for c in controls]
+    package = json.loads(PROMPTS.read_text(encoding="utf-8"))
+    selected = ["research-coordinator-professional", "research-source-mechanism"]
+    patches = {row["profile_key_suggestion"]: row["configuration_patch"] for row in package["profiles"]}
+    base = must(api, "owner", "GET", project + "/agent-configs/document-review")["config"]
+    manifests, configs = [], []
+    for version, name in enumerate(selected, 1):
+        config = dict(base, provider="deepseek", model=cfg["model"], budget=INPUT_BYTES,
+                      goal=mission, capability="words@1")
+        config.update(patches[name])
+        if version == 1:
+            must(api, "owner", "POST", project + "/agent-configs",
+                 {"profile": "research-step", "config": config}, 201)
+        else:
+            must(api, "owner", "PUT", project + "/agent-configs/research-step",
+                 {"revision": version - 1, "config": config}, 200)
+        manifest = must(api, "owner", "POST", project + "/agent-manifests", {
+            "profile": "research-step", "version": version,
+            "request_key": "source-mechanism-manifest-" + str(version),
+            "contract_version": 2, "result_profile": "research-step", "prompt_profile_version": 5,
+            "provider_protocol": cfg["protocol"],
+        }, 201)
+        manifests.append(manifest)
+        configs.append(config)
+    definition = must(api, "owner", "POST", project + "/workflow-definitions", {
+        "contract_version": 2, "key": "source-mechanism-inputs",
+        "request_key": "source-mechanism-definition",
+        "steps": [{"key": "pin", "kind": "source.bind@2", "needs": [], "outputs": ["fixed_sources"]}],
+    }, 201)
+    specialists = [{
+        "name": "source_mechanism",
+        "description": ("Source-mechanism specialist: traces routes to handlers, follows "
+                        "helper calls and guard conditions across files, and separates a "
+                        "reachable path from dead code. A pattern hit is a lead, not an effect."),
+        "manifest_id": int(manifests[1]["id"]), "manifest_version": int(manifests[1]["version"]),
+        "controls": names, "max_model_calls": 10, "max_executions": EXECUTIONS,
+    }]
+    plan = {
+        "request_key": "source-mechanism-live-first", "purpose": mission,
+        "goal_id": int(goal["id"]), "goal_version": 1,
+        "manifest_id": int(manifests[0]["id"]), "manifest_version": int(manifests[0]["version"]),
+        "definition_id": int(definition["id"]), "definition_version": int(definition["version"]),
+        "initial_snapshot_id": int(snapshot["id"]), "result_profile": "research-step", "tools": controls,
+        "budget": {"max_model_calls": CALLS, "max_executions": EXECUTIONS, "wall_seconds": WALL},
+        "max_model_calls": CALLS, "max_executions": EXECUTIONS, "wall_seconds": WALL,
+        "context_evidence": "experiment-evidence@1", "context_presentation": "research-view-compact@1",
+        "control_inputs_contract": "fixed-control-inputs@1", "delegation_contract": "specialist-delegation@1",
+        "question_sources_contract": "fixed-source-questions@1", "findings_contract": "finding-assessment@2",
+        "research_state_version": 3, "correction_contract": "research-step-correction@1",
+        "revision_contract": "research-revision@1",
+        "specialists": specialists,
+    }
+    return plan, {"goal": goal, "manual": {"id": handbook_material["id"], "body": handbook,
+                  "sha256": ds.sha(handbook.encode())}, "snapshot": snapshot, "manifests": manifests,
+                  "configs": configs, "files": {k: v["material"] for k, v in files.items()},
+                  "prompt_package_sha256": ds.file_sha(PROMPTS), "selected_prompt_profiles": selected,
+                  "protocol_sha256": ds.sha(protocol_body), "definition": definition}
+
+
 def execute(out, credential, prepare_only=False, *, mission=None, manual=None,
             entrypoint_source=None, batch=None, lab_factory=None, item_path=None,
-            plan_doc=None, target_source=None):
+            plan_doc=None, target_source=None,
+            tools_builder=None, registry_builder=None, plan_builder=None):
     require(not out.exists(), "Evidence directory already exists; select a new first-run identity")
     out.mkdir(parents=True)
     configure_accounting()
@@ -185,9 +310,9 @@ def execute(out, credential, prepare_only=False, *, mission=None, manual=None,
             try:
                 tmp = Path(temp)
                 binary, env, tokens, _ = deployment(tmp, dsn)
-                tools = build_fixture_binaries(tmp)
+                tools = (tools_builder or build_fixture_binaries)(tmp)
                 registry = tmp / "http-tools.json"
-                registry.write_text(json.dumps(registry_for(tools)), encoding="utf-8")
+                registry.write_text(json.dumps((registry_builder or registry_for)(tools)), encoding="utf-8")
                 cfg = ds.provider_profile()
                 provider_file = tmp / "provider.json"
                 provider_file.write_text(json.dumps({"version": 1, "providers": [cfg]}), encoding="utf-8")
@@ -203,7 +328,12 @@ def execute(out, credential, prepare_only=False, *, mission=None, manual=None,
                 for tool in tools:
                     must(api, "owner", "PUT", project + "/research-tool-grants", {"tool": tool, "actor": "editor", "enabled": True}, 204)
                 lab = (lab_factory or HTTPIdentityLab)().start()
-                plan, inputs = create_plan(api, project, material, cfg, lab, tools, mission=mission, manual=manual, item_path=item_path)
+                if plan_builder is None:
+                    plan, inputs = create_plan(api, project, material, cfg, lab, tools,
+                                               mission=mission, manual=manual, item_path=item_path)
+                else:
+                    plan, inputs = plan_builder(api, project, material, cfg, lab, tools,
+                                                mission=mission, manual=manual)
                 save(out / "frozen-plan.json", {"plan": plan, "inputs": inputs, "provider": cfg,
                     "service_sha256": ds.file_sha(binary), "tools": {key: {"sha256": value["sha256"], "bytes": len(value["bytes"])} for key, value in tools.items()},
                     "frozen_before_run_admission": True, "source": source, "bounds": result})
