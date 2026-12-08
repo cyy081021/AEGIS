@@ -186,9 +186,12 @@ def source_registry_for(tools):
 
 
 def _pin_role(name):
-    """A pin role is ^[a-z][a-z0-9_-]{0,63}$; a file name is not."""
+    """A pin role is ^[a-z][a-z0-9_-]{0,63}$ and a corpus control is read_+name,
+    so a path separator is not usable and has to become an underscore."""
     stem = name[:-3] if name.endswith(".go") else name
-    return stem.lower().replace(".", "_").replace("-", "_")
+    for bad in (".", "-", "/"):
+        stem = stem.replace(bad, "_")
+    return stem.lower()
 
 
 def create_source_plan(api, project, material, cfg, lab, tools, *, mission=None, manual=None):
@@ -200,9 +203,13 @@ def create_source_plan(api, project, material, cfg, lab, tools, *, mission=None,
     of *which* file to read a research decision rather than a fixed order.
     """
     from fixtures.source_lab import MANUAL as SOURCE_MANUAL, MISSION as SOURCE_MISSION
-    mission = mission or SOURCE_MISSION
-    handbook = ((manual or SOURCE_MANUAL)
-                + "\nSnapshot files: " + ", ".join(sorted(lab.files))
+    # The lab owns its mission and handbook so a second source object does not
+    # have to reuse the first one's wording, which named the defect class.
+    mission = mission or getattr(lab, "mission", None) or SOURCE_MISSION
+    manual_for = getattr(lab, "manual_for", None)
+    handbook_body = manual or (manual_for() if manual_for else
+                               (getattr(lab, "manual", None) or SOURCE_MANUAL))
+    handbook = (handbook_body
                 + "\nRead one file at a time with the read_ controls; the snapshot itself carries only this handbook.\n")
     goal_artifact = upload(api, project, material, "goal-source", "source-goal", mission.encode())
     goal = node(api, project, int(goal_artifact["id"]), "goal", "source-mechanism", mission)
@@ -232,7 +239,16 @@ def create_source_plan(api, project, material, cfg, lab, tools, *, mission=None,
     # must not be declared as tools — that is what specialist_control_invalid was.
     controls = [{"control": "read_corpus", "tool": "material-read", "version": "r1@1",
                  "inputs": [program, protocol]}]
-    corpus = [{"name": _pin_role(name), "artifact": files[name]["binding"]} for name in sorted(lab.files)]
+    # The lab may name the files this run offers, because the first message is
+    # capped at 20000 runes and each control costs about 546: a large tree cannot
+    # be offered whole, so which files are readable is a planned decision.
+    offered = list(getattr(lab, "corpus_order", None) or sorted(lab.files))
+    for name in offered:
+        require(name in files, "the lab offers a file it does not contain: " + name)
+    limit = int(os.getenv("AEGIS_CORPUS_LIMIT") or 0)
+    if limit > 0:
+        offered = offered[:limit]
+    corpus = [{"name": _pin_role(name), "artifact": files[name]["binding"]} for name in offered]
     names = ["read_" + entry["name"] for entry in corpus]
     package = json.loads(PROMPTS.read_text(encoding="utf-8"))
     # A source-only object has no HTTP surface, so the source profile belongs on

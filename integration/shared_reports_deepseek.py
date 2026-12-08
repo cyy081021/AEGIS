@@ -57,14 +57,20 @@ def main():
                  "transfer-split": "transfer-split@1",
                  "transfer-divided": "transfer-divided@1",
                  "transfer-divided-class": "transfer-divided-class@1"}.get(target, "transfer@1")
-    elif os.getenv("AEGIS_TARGET") == "source":
-        from fixtures.source_lab import MANUAL as SOURCE_MANUAL, MISSION as SOURCE_MISSION, SourceLab
-        mission, manual = SOURCE_MISSION, SOURCE_MANUAL
-        lab_factory = SourceLab
+    elif os.getenv("AEGIS_TARGET") in {"source", "source-multi"}:
+        if os.getenv("AEGIS_TARGET") == "source-multi":
+            from fixtures.source_multi_lab import MANUAL as SRC_MANUAL, MISSION as SRC_MISSION, MultiSourceLab
+            lab_factory = MultiSourceLab
+            batch = "source-multi@1"
+        else:
+            from fixtures.source_lab import MANUAL as SRC_MANUAL, MISSION as SRC_MISSION, SourceLab
+            lab_factory = SourceLab
+            batch = "source-mechanism@1"
+        mission, manual = SRC_MISSION, SRC_MANUAL
         item_path = None
-        target_source = ROOT / "integration/fixtures/source_lab.py"
+        target_source = ROOT / ("integration/fixtures/source_multi_lab.py"
+                                if batch == "source-multi@1" else "integration/fixtures/source_lab.py")
         plan_doc = ROOT / "docs/development/SOURCE-MECHANISM-PLAN.md"
-        batch = "source-mechanism@1"
         builders = {"tools_builder": identity.build_source_tools,
                     "registry_builder": identity.source_registry_for,
                     "plan_builder": identity.create_source_plan}

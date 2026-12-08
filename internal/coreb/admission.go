@@ -5,6 +5,7 @@ import (
 	"database/sql"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"log"
 	"unicode/utf8"
 
@@ -217,7 +218,10 @@ func (s Store) prepareTurn(ctx context.Context, tx *sql.Tx, p, conv, seq int64, 
 		result.plan = string(planJSON)
 		result.messages, result.inputHash, e = prepareMessages(ctx, tx, p, conv, seq, b.System, result.data, 2<<20, true, working, b.Document)
 		if e != nil {
-			return result, platform.ErrInvalid
+			// Keep the cause. Replacing it with a bare ErrInvalid left the operator
+			// with "invalid input" and no way to tell a bad binding from a size
+			// limit, which is how a run once died with no explanation.
+			return result, fmt.Errorf("prepare messages: %w", e)
 		}
 		// The project's declared byte cap remains an independent resource limit.
 		if len(result.messages) > b.Budget {

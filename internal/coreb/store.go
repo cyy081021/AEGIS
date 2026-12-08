@@ -8,9 +8,11 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"log"
 	"strings"
 	"sync"
 	"time"
+	"unicode/utf8"
 
 	"github.com/cyy081021/AEGIS/internal/agentcap"
 	"github.com/cyy081021/AEGIS/internal/agentconfig"
@@ -242,12 +244,25 @@ func (s Store) Create(ctx context.Context, p int64, q CreateRequest) (CreateResu
 	return s.create(ctx, p, q, nil, nil)
 }
 
+// MaxMessageRunes is the ceiling on one turn's message. It bounds what a single
+// plan can put in front of the model, because the first message carries every
+// control with its full input bindings.
+const MaxMessageRunes = 20000
+
 func (s Store) create(ctx context.Context, p int64, q CreateRequest, workflow *WorkflowDraft, typed *workflowcore.TypedAnalysis) (CreateResult, error) {
 	validSources := validSourceChoice(q.ContextSnapshotID, q.Refs)
 	if q.Selection != nil {
 		validSources = q.ContextSnapshotID == 0 && len(q.Refs) == 0 && q.Feedback == nil
 	}
-	if p <= 0 || !validKey(q.RequestKey) || q.Manifest.ID <= 0 || q.Manifest.Version <= 0 || strings.TrimSpace(q.Message) == "" || len([]rune(q.Message)) > 20000 || !validSources {
+	if p <= 0 || !validKey(q.RequestKey) || q.Manifest.ID <= 0 || q.Manifest.Version <= 0 ||
+		strings.TrimSpace(q.Message) == "" || utf8.RuneCountInString(q.Message) > MaxMessageRunes || !validSources {
+		// Name the limit that was hit. A bare rejection left the operator unable to
+		// tell an oversized first message from a bad request key or a bad source
+		// choice, and the first message grows with the number of controls a plan
+		// offers, so this is the likely one.
+		if n := utf8.RuneCountInString(q.Message); n > MaxMessageRunes {
+			log.Printf("coreb: create rejected: message is %d runes, limit %d", n, MaxMessageRunes)
+		}
 		return CreateResult{}, platform.ErrInvalid
 	}
 	var request any = q
