@@ -24,6 +24,11 @@ def main():
     mission = NARROW_MISSION if os.getenv("AEGIS_NARROW") else MISSION
     manual, lab_factory, item_path = MANUAL, SharedReportsLab, "/reports/{resource_id}"
     target_source, batch = ROOT / "integration/fixtures/http_shared_reports_lab.py", "shared-reports-live@1"
+    plan_doc = ROOT / "docs/development/SHARED_REPORTS_LIVE_PLAN.md"
+    # A target may replace the tool builder, the deployment registry and the plan
+    # builder. Everything else is one execution path, so no branch can set up a
+    # target and then forget to run it.
+    builders = {}
     if os.getenv("AEGIS_TARGET") in {"docs", "clean", "archive", "cover", "rules"}:
         from fixtures.http_docs_lab import (
             ARCHIVE_MISSION, CLEAN_MISSION, COVERAGE_MISSION, MANUAL as DOCS_MANUAL,
@@ -58,25 +63,17 @@ def main():
         lab_factory = SourceLab
         item_path = None
         target_source = ROOT / "integration/fixtures/source_lab.py"
+        plan_doc = ROOT / "docs/development/SOURCE-MECHANISM-PLAN.md"
         batch = "source-mechanism@1"
-        result = identity.execute(
-            args.out, credential, prepare_only=args.prepare, mission=mission, manual=manual,
-            lab_factory=lab_factory,
-            plan_doc=ROOT / "docs/development/SOURCE-MECHANISM-PLAN.md",
-            target_source=target_source,
-            entrypoint_source=Path(__file__).resolve(), batch=batch,
-            tools_builder=identity.build_source_tools,
-            registry_builder=identity.source_registry_for,
-            plan_builder=identity.create_source_plan,
-        )
-    else:
-        result = identity.execute(
-            args.out, credential, prepare_only=args.prepare, mission=mission, manual=manual,
-            lab_factory=lab_factory, item_path=item_path,
-            plan_doc=ROOT / "docs/development/SHARED_REPORTS_LIVE_PLAN.md",
-            target_source=target_source,
-            entrypoint_source=Path(__file__).resolve(), batch=batch,
-        )
+        builders = {"tools_builder": identity.build_source_tools,
+                    "registry_builder": identity.source_registry_for,
+                    "plan_builder": identity.create_source_plan}
+    result = identity.execute(
+        args.out, credential, prepare_only=args.prepare, mission=mission, manual=manual,
+        lab_factory=lab_factory, item_path=item_path, plan_doc=plan_doc,
+        target_source=target_source,
+        entrypoint_source=Path(__file__).resolve(), batch=batch, **builders,
+    )
     print(json.dumps({key: result.get(key) for key in (
         "status", "run_state", "run_reason", "model_calls", "tool_executions",
         "error", "ledger_error", "collection_error",
