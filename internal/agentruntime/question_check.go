@@ -19,9 +19,13 @@ const QuestionCheck = "question-check"
 
 const (
 	checkKeyLimit      = 128
-	checkEvidenceLimit = 128
-	checkBasisLimit    = 400
-	checkPayloadBytes  = 4096
+	checkEvidenceLimit = 512
+	// checkBasisLimit bounds the argument for why an outcome holds. It was 400,
+	// and a measured run stated a correct second-handler exclusion in 435
+	// characters: the run was rejected as invalid output with the finding intact,
+	// so the ceiling refused a sound argument rather than a sloppy one.
+	checkBasisLimit   = 4000
+	checkPayloadBytes = 16384
 )
 
 // QuestionCheckStep is one decoded check report.

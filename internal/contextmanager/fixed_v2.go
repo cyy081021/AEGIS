@@ -155,7 +155,7 @@ func pinFields(data []byte, required []string, optional ...string) (map[string]j
 }
 
 func (q PinRequestV2) validate() (map[string]bool, error) {
-	if q.ContractVersion != 2 || len(q.Sources) > 16 || q.Search < 0 || q.NoSources != (len(q.Sources) == 0) || q.Sources == nil {
+	if q.ContractVersion != 2 || len(q.Sources) > MaxFixedSources || q.Search < 0 || q.NoSources != (len(q.Sources) == 0) || q.Sources == nil {
 		return nil, platform.ErrInvalid
 	}
 	if q.NoSources && len(q.OptionalRoles) == 0 {

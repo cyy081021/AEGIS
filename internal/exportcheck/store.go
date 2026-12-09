@@ -92,10 +92,17 @@ type BudgetLimits struct {
 
 // Absolute ceilings. These bound what any declaration can ask for; they are a
 // resource guard, not a research policy.
+//
+// They were 64 / 32 / 3600, which capped a run before its own analysis was
+// finished: reading every file of a twenty-five file tree costs one execution
+// each, and verifying a defect costs about six model calls, so four defects plus
+// the reads already need most of the old budget. The ceiling is a guard against a
+// runaway declaration, so it is set well above what a bounded task needs, and the
+// per-run budget a plan actually declares stays visible in its own field.
 const (
-	MaxDeclarableCalls      = 64
-	MaxDeclarableExecutions = 32
-	MaxDeclarableWall       = 3600
+	MaxDeclarableCalls      = 512
+	MaxDeclarableExecutions = 128
+	MaxDeclarableWall       = 14400
 )
 
 // CorpusEntry is one authorised material a run may consult. The plan authorises
@@ -372,6 +379,17 @@ func validatePlan(p Plan) error {
 		p.ManifestID <= 0 || p.ManifestVersion <= 0 || p.DefinitionID <= 0 || p.DefinitionVersion <= 0 ||
 		p.InitialSnapshotID <= 0 || p.MaxCalls < 1 || p.MaxCalls > calls ||
 		p.MaxExecutions < 1 || p.MaxExecutions > executions || p.WallSeconds < 20 || p.WallSeconds > wall {
+		// Name the ceiling that was crossed. A bare rejection made a request that
+		// exceeded the declarable budget indistinguishable from a malformed key,
+		// and the caller had to read this file to learn which of the three it was.
+		switch {
+		case p.MaxCalls > calls:
+			return platform.Reason(platform.ErrInvalid, fmt.Sprintf("max_model_calls_exceeds_%d", calls))
+		case p.MaxExecutions > executions:
+			return platform.Reason(platform.ErrInvalid, fmt.Sprintf("max_executions_exceeds_%d", executions))
+		case p.WallSeconds > wall:
+			return platform.Reason(platform.ErrInvalid, fmt.Sprintf("wall_seconds_exceeds_%d", wall))
+		}
 		return platform.ErrInvalid
 	}
 	if err := p.validateBudget(); err != nil {

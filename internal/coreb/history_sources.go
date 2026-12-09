@@ -89,7 +89,8 @@ func supportsHistorySources(profile string) bool {
 
 func (s Store) resolveHistorySources(ctx context.Context, tx *sql.Tx, p, dest, grant int64, q HistorySourceRequest) (historySourceImport, error) {
 	var out historySourceImport
-	if grant < 1 || q.Contract != historySourceContract || len(q.Sources) < 1 || len(q.Sources) > 16 {
+	if grant < 1 || q.Contract != historySourceContract || len(q.Sources) < 1 ||
+		len(q.Sources) > contextmanager.MaxFixedSources {
 		return out, platform.Reason(platform.ErrInvalid, "invalid_history_source_selection")
 	}
 	ctx, walk := historyWalkFor(ctx)

@@ -10,7 +10,7 @@ CREATE UNIQUE INDEX fixed_context_v2_digest ON fixed_context_snapshots(project_i
 -- search receipt and does not acquire synthetic source membership.
 CREATE TABLE fixed_context_source_members (
     project_id bigint NOT NULL, snapshot_id bigint NOT NULL,
-    ordinal integer NOT NULL CHECK (ordinal BETWEEN 1 AND 16),
+    ordinal integer NOT NULL CHECK (ordinal BETWEEN 1 AND 256),
     material_id bigint, artifact_id bigint, artifact_version bigint,
     observation_id bigint, observation_version bigint,
     PRIMARY KEY (project_id, snapshot_id, ordinal),

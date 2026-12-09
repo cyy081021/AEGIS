@@ -154,7 +154,7 @@ func (s Store) prepareTurn(ctx context.Context, tx *sql.Tx, p, conv, seq int64, 
 		return result, err
 	}
 	fixed := h.selected.withSources(b.Fixed)
-	if len(fixed) > 16 {
+	if len(fixed) > contextmanager.MaxFixedSources {
 		return result, platform.Reason(platform.ErrInvalid, "history_source_count_exceeded")
 	}
 	// The exporter profile uses turn-local citations. Keep the raw C.2 summary,

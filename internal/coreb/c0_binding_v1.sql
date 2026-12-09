@@ -10,7 +10,7 @@ CREATE TABLE fixed_context_snapshots (
     generation bigint NOT NULL,
     search_id bigint NOT NULL,
     digest text NOT NULL CHECK(digest ~ '^[0-9a-f]{64}$'),
-    sources jsonb NOT NULL CHECK(jsonb_typeof(sources)='array' AND jsonb_array_length(sources) BETWEEN 1 AND 16),
+    sources jsonb NOT NULL CHECK(jsonb_typeof(sources)='array' AND jsonb_array_length(sources) BETWEEN 1 AND 256),
     UNIQUE(project_id, id),
     UNIQUE(project_id, actor, generation, search_id, digest),
     FOREIGN KEY(project_id, search_id, actor, generation)

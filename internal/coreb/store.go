@@ -246,8 +246,11 @@ func (s Store) Create(ctx context.Context, p int64, q CreateRequest) (CreateResu
 
 // MaxMessageRunes is the ceiling on one turn's message. It bounds what a single
 // plan can put in front of the model, because the first message carries every
-// control with its full input bindings.
-const MaxMessageRunes = 20000
+// control with its full input bindings. At 20000 a plan could offer about
+// fourteen controls, which made a larger tree unofferable rather than merely
+// large; the ceiling is now high enough that the call budget is the binding
+// limit again, and the declared project byte cap still applies independently.
+const MaxMessageRunes = 200000
 
 func (s Store) create(ctx context.Context, p int64, q CreateRequest, workflow *WorkflowDraft, typed *workflowcore.TypedAnalysis) (CreateResult, error) {
 	validSources := validSourceChoice(q.ContextSnapshotID, q.Refs)
@@ -559,7 +562,7 @@ func (s Store) Read(ctx context.Context, p, id int64) (Conversation, error) {
 
 func (s Store) Append(ctx context.Context, p, id int64, q AppendRequest) (AppendResult, error) {
 	if p <= 0 || id <= 0 || !validKey(q.RequestKey) || q.Revision <= 0 ||
-		(!q.AdvanceFeedback && (strings.TrimSpace(q.Content) == "" || len([]rune(q.Content)) > 20000 || !validSourceChoice(q.ContextSnapshotID, q.Refs))) {
+		(!q.AdvanceFeedback && (strings.TrimSpace(q.Content) == "" || utf8.RuneCountInString(q.Content) > MaxMessageRunes || !validSourceChoice(q.ContextSnapshotID, q.Refs))) {
 		return AppendResult{}, platform.ErrInvalid
 	}
 	var fp string

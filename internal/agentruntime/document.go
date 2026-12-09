@@ -21,8 +21,13 @@ func noEvidenceSummary(s string) bool {
 	return s == noEvidenceEnglish || s == noEvidenceChinese
 }
 
+// MaxSourceCount is how many sources one invocation may carry. It matches the
+// database snapshot bound, so a run that pins more material is refused early
+// rather than at the insert.
+const MaxSourceCount = 256
+
 func validSourceCount(pin ContractPin, n int) bool {
-	return n >= 0 && n <= 16 && (n > 0 || (pin.Key == DocumentReview || pin.Key == ExportFieldCheck || pin.Key == DocumentFeedback || IsContextSelection(pin.Key)))
+	return n >= 0 && n <= MaxSourceCount && (n > 0 || (pin.Key == DocumentReview || pin.Key == ExportFieldCheck || pin.Key == DocumentFeedback || IsContextSelection(pin.Key)))
 }
 
 func documentWireSchema(schema map[string]any, count int) {

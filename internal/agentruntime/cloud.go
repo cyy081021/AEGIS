@@ -23,12 +23,13 @@ const DeepSeekProtocol = "deepseek-direct-json-object@1"
 // this service accepts in a cloud deployment configuration. It is a local
 // deployment safeguard, not a provider token or model context-window limit.
 //
-// Measured against the document target: a research round grows by roughly 5-8
-// KiB each time an execution or a check is recorded, so 80 KiB stopped a run at
-// its tenth round while the plan still had model calls left. 160 KiB covers a
-// full six-execution run of that object and stays far below the provider
-// window (deepseek-flash reports a 1M-token context).
-const maxCloudDeploymentInputBytes = 160 << 10
+// It was 160 KiB. A measured source-reading round grows by roughly 5-8 KiB each
+// time an execution or a check is recorded, so 160 KiB stopped a run at its
+// seventeenth round: the sixteenth sent 157,720 bytes and the next would have
+// sent 163,949, over the ceiling by 109 bytes, with model calls still left in
+// the budget. 1 MiB leaves room for a full multi-file reading pass and stays far
+// below the provider window (deepseek-flash reports a 1M-token context).
+const maxCloudDeploymentInputBytes = 1 << 20
 
 // MaxCloudRequestBytes bounds the stored wire request, including the provider
 // envelope around the already-bounded messages. Keep the dispatch ledger in

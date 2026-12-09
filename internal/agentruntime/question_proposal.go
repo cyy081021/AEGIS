@@ -18,12 +18,12 @@ var questionProposalSchema []byte
 const QuestionProposal = "question-proposal"
 
 const (
-	proposalStatementLimit = 400
-	proposalRationaleLimit = 600
+	proposalStatementLimit = 2000
+	proposalRationaleLimit = 4000
 	proposalLensLimit      = 3
 	proposalCheckLimit     = 5
-	proposalSourceLimit    = 128
-	proposalPayloadBytes   = 8192
+	proposalSourceLimit    = 512
+	proposalPayloadBytes   = 32768
 )
 
 // ProposalChecks is the closed set of mechanical checks. A proposal that names

@@ -7,11 +7,11 @@ ALTER TABLE coreb_manifests DROP CONSTRAINT coreb_manifest_contract_shape,
 
 ALTER TABLE fixed_context_snapshots DROP CONSTRAINT fixed_context_snapshots_sources_check,
     ADD CONSTRAINT c31_fixed_sources_shape CHECK (
-        jsonb_typeof(sources)='array' AND jsonb_array_length(sources) BETWEEN 0 AND 16
+        jsonb_typeof(sources)='array' AND jsonb_array_length(sources) BETWEEN 0 AND 256
         AND (contract_version=2 OR jsonb_array_length(sources)>0));
 
 ALTER TABLE coreb_invocations DROP CONSTRAINT coreb_invocations_source_count_check,
-    ADD CONSTRAINT c31_invocation_source_count CHECK (source_count BETWEEN 0 AND 16);
+    ADD CONSTRAINT c31_invocation_source_count CHECK (source_count BETWEEN 0 AND 256);
 
 CREATE FUNCTION aegis_c31_require_document_profile() RETURNS trigger LANGUAGE plpgsql AS $$
 BEGIN

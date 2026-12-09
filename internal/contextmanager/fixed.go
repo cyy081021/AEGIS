@@ -91,7 +91,7 @@ func fixedDigest(project, generation int64, actor string, search int64, sources 
 // Freeze pins only passages explicitly selected by the caller, in citation order.
 func Freeze(ctx context.Context, tx *sql.Tx, p int64, req PinRequest) (FixedSnapshot, error) {
 	var result FixedSnapshot
-	if req.Search < 1 || len(req.Sources) < 1 || len(req.Sources) > 16 {
+	if req.Search < 1 || len(req.Sources) < 1 || len(req.Sources) > MaxFixedSources {
 		return result, platform.ErrInvalid
 	}
 	if err := platform.Authorize(ctx, tx, p, "editor"); err != nil {

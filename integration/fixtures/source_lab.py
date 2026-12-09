@@ -47,6 +47,8 @@ class SourceLab:
     specialists: tuple = ()
 
     coordinator_controls = None
+    mission = MISSION
+    manual = MANUAL
 
     def __init__(self) -> None:
         self.record_id = _ident()

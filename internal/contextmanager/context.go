@@ -31,6 +31,14 @@ const (
 	SafetyMargin    = 256
 	MaxExtractBytes = 4 << 20
 	MaxItemBytes    = 32 << 10
+
+	// MaxFixedSources is how many passages one fixed snapshot may pin. It was 16,
+	// which capped a run long before its call budget: observe() pins two entries
+	// per executed action plus the seed and any derived input, so sixteen filled
+	// up after about five actions and the next snapshot was refused with no
+	// closing statement. A source-reading run spends one action per file, so the
+	// cap has to exceed the number of files a run may read.
+	MaxFixedSources = 256
 )
 
 type Store struct {

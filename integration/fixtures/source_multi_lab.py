@@ -122,22 +122,23 @@ class MultiSourceLab:
     def hostport(self) -> str:
         raise RuntimeError("a source snapshot has no network origin")
 
-    def manual_for(self) -> str:
+    def manual_for(self, offer_all: bool = False) -> str:
         """The handbook names what this run can actually read.
 
         Listing a file the run cannot open would make a claim about the tree
         while witholding the means to check it, so the unreadable files are named
-        as unreadable.
+        as unreadable. With every file offered the second list is simply empty.
         """
-        readable = set(self.corpus_order)
-        skipped = sorted(n for n in self.files if n not in readable)
+        readable = sorted(self.files) if offer_all else list(self.corpus_order)
+        offered = set(readable)
+        skipped = sorted(n for n in self.files if n not in offered)
         return (
             MANUAL
             + "\nFiles this run can read (" + str(len(readable)) + "):\n"
-            + "".join("  " + n + "\n" for n in self.corpus_order)
+            + "".join("  " + n + "\n" for n in readable)
             + "\nPresent in the tree but not readable in this run ("
             + str(len(skipped)) + "):\n"
-            + "".join("  " + n + "\n" for n in skipped)
+            + ("".join("  " + n + "\n" for n in skipped) if skipped else "  none\n")
         )
 
     def _build(self) -> None:

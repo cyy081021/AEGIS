@@ -28,8 +28,15 @@ import specialist_deepseek as ds
 from fixtures.http_identity_lab import HTTPIdentityLab, MISSION, MANUAL
 
 
-CALLS, EXECUTIONS, WALL = 12, 6, 1800
-INPUT_BYTES, GENERATION = 163840, 2048
+# The frozen defaults. A run may raise one through the environment when the
+# question is whether a limit is what stopped it, and the values it used are
+# recorded in frozen-plan.json and result.json, so a raised budget is visible in
+# the evidence rather than implied.
+CALLS = int(os.getenv("AEGIS_MAX_CALLS") or 12)
+EXECUTIONS = int(os.getenv("AEGIS_MAX_EXECUTIONS") or 6)
+WALL = int(os.getenv("AEGIS_MAX_WALL") or 1800)
+INPUT_BYTES = int(os.getenv("AEGIS_MAX_INPUT_BYTES") or (1 << 20))
+GENERATION = int(os.getenv("AEGIS_MAX_GENERATION") or 2048)
 PLAN_DOC = ROOT / "docs/development/HTTP_IDENTITY_LIVE_PLAN.md"
 PROMPTS = ROOT / "docs/development/professional-capabilities-v1/02-professional-prompts.json"
 ACTIVE = ds.ACTIVE
@@ -185,6 +192,16 @@ def source_registry_for(tools):
     }}
 
 
+def _flag(name):
+    """An environment flag that treats the usual falsey spellings as false.
+
+    bool(os.getenv(name)) is wrong for this: the string "0" is truthy, so
+    AEGIS_OFFER_ALL=0 switched the feature on.
+    """
+    value = (os.getenv(name) or "").strip().lower()
+    return value not in ("", "0", "false", "no", "off")
+
+
 def _pin_role(name):
     """A pin role is ^[a-z][a-z0-9_-]{0,63}$ and a corpus control is read_+name,
     so a path separator is not usable and has to become an underscore."""
@@ -207,7 +224,8 @@ def create_source_plan(api, project, material, cfg, lab, tools, *, mission=None,
     # have to reuse the first one's wording, which named the defect class.
     mission = mission or getattr(lab, "mission", None) or SOURCE_MISSION
     manual_for = getattr(lab, "manual_for", None)
-    handbook_body = manual or (manual_for() if manual_for else
+    offer_all = _flag("AEGIS_OFFER_ALL")
+    handbook_body = manual or (manual_for(offer_all) if manual_for else
                                (getattr(lab, "manual", None) or SOURCE_MANUAL))
     handbook = (handbook_body
                 + "\nRead one file at a time with the read_ controls; the snapshot itself carries only this handbook.\n")
@@ -240,9 +258,14 @@ def create_source_plan(api, project, material, cfg, lab, tools, *, mission=None,
     controls = [{"control": "read_corpus", "tool": "material-read", "version": "r1@1",
                  "inputs": [program, protocol]}]
     # The lab may name the files this run offers, because the first message is
-    # capped at 20000 runes and each control costs about 546: a large tree cannot
-    # be offered whole, so which files are readable is a planned decision.
-    offered = list(getattr(lab, "corpus_order", None) or sorted(lab.files))
+    # capped in runes and each control costs about 546: a large tree could not
+    # once be offered whole, so which files are readable was a planned decision.
+    # With the ceiling raised the whole tree can be offered; AEGIS_OFFER_ALL asks
+    # for that so the two cases stay distinguishable in the evidence.
+    if _flag("AEGIS_OFFER_ALL"):
+        offered = sorted(lab.files)
+    else:
+        offered = list(getattr(lab, "corpus_order", None) or sorted(lab.files))
     for name in offered:
         require(name in files, "the lab offers a file it does not contain: " + name)
     limit = int(os.getenv("AEGIS_CORPUS_LIMIT") or 0)
