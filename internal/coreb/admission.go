@@ -194,6 +194,13 @@ func (s Store) prepareTurn(ctx context.Context, tx *sql.Tx, p, conv, seq int64, 
 			}
 			view, err := contextmanager.RenderResearchState(p, *b.ResearchState, sources)
 			if err != nil {
+				// RenderResearchState reports six different refusals: an identity
+				// mismatch, an invalid section, an ambiguous citation, an execution
+				// mismatch, a malformed retained excerpt, and an observation that
+				// selection dropped. Collapsing them all into one reason left an
+				// operator unable to tell which, so the cause goes to the log.
+				log.Printf("research state render refused: %v (sources=%d observations=%d)",
+					err, len(sources), len(b.ResearchState.Observations))
 				return result, platform.Reason(platform.ErrConflict, "research_state_sources_unavailable")
 			}
 			working.researchView = string(view)

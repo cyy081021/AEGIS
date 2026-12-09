@@ -4,7 +4,7 @@ CREATE TABLE coreb_history_summaries (
     version bigint NOT NULL CHECK(version>0),
     request_key text NOT NULL CHECK(length(request_key) BETWEEN 1 AND 100),
     actor_generation bigint NOT NULL CHECK(actor_generation>0),
-    through_seq bigint NOT NULL CHECK(through_seq BETWEEN 2 AND 256 AND through_seq%2=0),
+    through_seq bigint NOT NULL CHECK(through_seq BETWEEN 2 AND 8192 AND through_seq%2=0),
     sha256 text NOT NULL CHECK(sha256 ~ '^[0-9a-f]{64}$'),
     document jsonb NOT NULL CHECK(jsonb_typeof(document)='object'),
     created_at timestamptz NOT NULL DEFAULT clock_timestamp(),

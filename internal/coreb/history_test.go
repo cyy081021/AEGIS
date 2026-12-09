@@ -40,7 +40,10 @@ func TestSummaryParentChecksDeliveredBytesAndRestoredPins(t *testing.T) {
 }
 
 func TestSummaryThroughSequenceResourceBoundary(t *testing.T) {
-	for _, seq := range []int64{-1, 0, 1, 3, 257, 258} {
+	// The odd value and the one past the ceiling each have to be refused, and the
+	// ceiling is derived so raising it does not silently turn this test into a
+	// nil-transaction panic on an accepted input.
+	for _, seq := range []int64{-1, 0, 1, 3, MaxHistoryThroughSeq + 1, MaxHistoryThroughSeq + 2} {
 		if _, err := readHistoryTurns(nil, nil, 0, 0, seq); err == nil {
 			t.Fatalf("accepted %d", seq)
 		}

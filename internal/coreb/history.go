@@ -16,6 +16,17 @@ import (
 const maxHistoryBytes = 2 << 20
 const retainedHistorySnapshots = 8
 
+// MaxHistoryTurns bounds the total summary work one transaction may do. It is a
+// sum, not a single summary's depth: buildHistory adds through/2 each time it
+// runs, and one dispatch runs it more than once, so a conversation of about
+// thirty-five rounds reached the old ceiling of 128 and the next dispatch was
+// refused with history_dependency_limit before it could ask the model anything.
+const MaxHistoryTurns = 4096
+
+// MaxHistoryThroughSeq is the largest sequence a summary may cover, in messages.
+// It must stay even because summaries are stored per user/assistant pair.
+const MaxHistoryThroughSeq = 2 * MaxHistoryTurns
+
 type SummaryRequest struct {
 	RequestKey string `json:"request_key"`
 	ThroughSeq int64  `json:"through_seq"`
@@ -95,7 +106,7 @@ type originalTurn struct {
 }
 
 func readHistoryTurns(ctx context.Context, tx *sql.Tx, p, c, through int64) ([]originalTurn, error) {
-	if through < 2 || through > 256 || through%2 != 0 {
+	if through < 2 || through > MaxHistoryThroughSeq || through%2 != 0 {
 		return nil, platform.ErrInvalid
 	}
 	walk, _ := ctx.Value(historyWalkKey{}).(*historyWalk)
@@ -257,7 +268,7 @@ func (s Store) buildHistory(ctx context.Context, tx *sql.Tx, p, c, version, thro
 	}
 	ctx, walk := historyWalkFor(ctx)
 	walk.turns += int(through / 2)
-	if walk.turns > 128 {
+	if walk.turns > MaxHistoryTurns {
 		return v, platform.Reason(platform.ErrInvalid, "history_dependency_limit")
 	}
 	turns, err := readHistoryTurns(ctx, tx, p, c, through)
