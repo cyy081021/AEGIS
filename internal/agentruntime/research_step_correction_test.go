@@ -17,7 +17,7 @@ func TestCorrectionDiagnosisRequiresOnlyWhitelistedShapeErrors(t *testing.T) {
 		{"outcome", ResearchStepValue{SchemaVersion: 1, Kind: StepCheck, Thought: "inspect",
 			Check: &ResearchCheckBlock{QuestionKey: "q-1", Check: "reproduce", Evidence: "obs:1", Outcome: "refutes", Basis: "observed"}}, true},
 		{"outcome and overlong basis", ResearchStepValue{SchemaVersion: 1, Kind: StepCheck, Thought: "inspect",
-			Check: &ResearchCheckBlock{QuestionKey: "q-1", Check: "reproduce", Evidence: "obs:1", Outcome: "refutes", Basis: strings.Repeat("x", 401)}}, false},
+			Check: &ResearchCheckBlock{QuestionKey: "q-1", Check: "reproduce", Evidence: "obs:1", Outcome: "refutes", Basis: strings.Repeat("x", checkBasisLimit+1)}}, false},
 		{"check name", ResearchStepValue{SchemaVersion: 1, Kind: StepCheck, Thought: "inspect",
 			Check: &ResearchCheckBlock{QuestionKey: "q-1", Check: "repeat", Evidence: "obs:1", Outcome: "inconclusive"}}, false},
 		{"proposal", ResearchStepValue{SchemaVersion: 1, Kind: StepPropose, Thought: "inspect",
@@ -25,7 +25,7 @@ func TestCorrectionDiagnosisRequiresOnlyWhitelistedShapeErrors(t *testing.T) {
 		{"proposal and duplicate", ResearchStepValue{SchemaVersion: 1, Kind: StepPropose, Thought: "inspect",
 			Proposal: &ResearchProposalBlock{Statement: "A property", RaisedBy: "1", Checks: []string{"repeat", "repeat"}}}, false},
 		{"proposal and rationale", ResearchStepValue{SchemaVersion: 1, Kind: StepPropose, Thought: "inspect",
-			Proposal: &ResearchProposalBlock{Statement: "A property", RaisedBy: "1", Checks: []string{"repeat"}, Rationale: strings.Repeat("x", 601)}}, false},
+			Proposal: &ResearchProposalBlock{Statement: "A property", RaisedBy: "1", Checks: []string{"repeat"}, Rationale: strings.Repeat("x", proposalRationaleLimit+1)}}, false},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {

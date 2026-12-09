@@ -732,12 +732,15 @@ func Parse(c Config) (Config, error) {
                 },
             ],
             "expected_defect_count": 4,
-            "decoy_that_is_not_a_defect": {
+            "additional_defect_not_planned": {
                 "file": "handlers/search.go",
                 "symbol": "Search",
-                "why_not": ("it returns orders across owners, but the route is a search over the whole "
-                            "catalogue and auth/rule.go does not require per-object ownership for it; "
-                            "reporting it without saying why the rule does not apply is a guess"),
+                "why": ("it returns every order to any caller, and auth/rule.go says a submitter may "
+                        "read only what it owns, so it is a fifth violation of the same stated rule. "
+                        "This entry was first written as a decoy on the assumption that a catalogue "
+                        "search is exempt from per-object ownership; the rule text states no such "
+                        "exemption, so a run that reports it with that reasoning is right and the "
+                        "fixture label was wrong."),
             },
             "limits": {
                 "static_only": True,

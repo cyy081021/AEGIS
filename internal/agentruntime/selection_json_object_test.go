@@ -76,7 +76,7 @@ func TestAdaptSelectionJSONObjectFailsClosed(t *testing.T) {
 		protocol string
 		count    int
 	}{
-		{pin, "local-chat-json@2", 2}, {other, SelectionChatJSONObjectV1, 2}, {pin, SelectionChatJSONObjectV1, 17},
+		{pin, "local-chat-json@2", 2}, {other, SelectionChatJSONObjectV1, 2}, {pin, SelectionChatJSONObjectV1, MaxSourceCount + 1},
 	} {
 		draft, change, err := AdaptSelectionJSONObject(scope.pin, scope.protocol, json.RawMessage(legacy), scope.count)
 		if err == nil || draft != nil || change != nil {
