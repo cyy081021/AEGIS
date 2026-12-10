@@ -29,6 +29,7 @@ import { Dashboard, Workspace, Timeline, System, Benchmarks } from "./overview";
 import ResearchPages from "./research";
 import ArchivePages from "./archive";
 import ResearchWorkbench from "./ResearchWorkbench";
+import ResearchCommission from "./ResearchCommission";
 import "./style.css";
 
 function route() {
@@ -336,6 +337,8 @@ function Application() {
         return <Workspace projects={projects} choose={choice} reload={list} />;
       case "research-workbench":
         return <ResearchWorkbench />;
+      case "research-commission":
+        return <ResearchCommission />;
       case "events":
         return <Timeline status={feed.status} />;
       case "system":

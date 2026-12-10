@@ -1,6 +1,7 @@
 package exportcheck
 
 import (
+	"errors"
 	"strings"
 	"testing"
 
@@ -142,7 +143,9 @@ func TestValidateControlsKeepsThePlanGate(t *testing.T) {
 		t.Fatalf("a bounded declared plan must validate: %v", err)
 	}
 	plan.MaxCalls = 5
-	if err := validatePlan(plan); err != platform.ErrInvalid {
+	// validatePlan names the crossed ceiling, so the rejection is a reason-wrapped
+	// platform.ErrInvalid. The gate is the classification, not the wrapper.
+	if err := validatePlan(plan); !errors.Is(err, platform.ErrInvalid) {
 		t.Fatalf("the budget gate must still apply, got %v", err)
 	}
 }

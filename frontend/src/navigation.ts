@@ -5,6 +5,7 @@ import {
   ChartNoAxesColumn,
   ClipboardCheck,
   Database,
+  FilePlus2,
   FileStack,
   FlaskConical,
   FolderKanban,
@@ -30,6 +31,12 @@ export const sections = [
         icon: LayoutDashboard,
       },
       { id: "workspace", zh: "项目空间", en: "Projects", icon: FolderKanban },
+      {
+        id: "research-commission",
+        zh: "研究委托",
+        en: "Research Commission",
+        icon: FilePlus2,
+      },
     ],
   },
   {
@@ -108,6 +115,7 @@ export const projectPages = new Set([
   "reviews",
   "tasks",
   "research-workbench",
+  "research-commission",
   "agent",
   "prompt",
   "context",

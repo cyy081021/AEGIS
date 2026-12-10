@@ -142,6 +142,11 @@ type Plan struct {
 	Corpus                  []CorpusEntry            `json:"corpus,omitempty"`
 	ResultProfile           string                   `json:"result_profile,omitempty"`
 	Budget                  *BudgetLimits            `json:"budget,omitempty"`
+	// CostBudget is the user-configured total cost ceiling for this run, kept as
+	// a decimal string so no rounding is introduced. The platform records it and
+	// shows it as configuration; it does not enforce it, because no provider
+	// price or usage metering exists server-side yet.
+	CostBudget              string                   `json:"cost_budget,omitempty"`
 	ContextEvidence         string                   `json:"context_evidence,omitempty"`
 	ContextPresentation     string                   `json:"context_presentation,omitempty"`
 	ContextStderr           bool                     `json:"context_stderr,omitempty"`
@@ -362,6 +367,9 @@ func (r run) view() View {
 func validatePlan(p Plan) error {
 	if err := p.validateFindings(); err != nil {
 		return err
+	}
+	if !validCostBudget(p.CostBudget) {
+		return platform.Reason(platform.ErrInvalid, "cost_budget_invalid")
 	}
 	if p.ContextEvidence != "" && p.ContextEvidence != contextmanager.ExperimentEvidenceContract {
 		return platform.Reason(platform.ErrInvalid, "unsupported_experiment_evidence")

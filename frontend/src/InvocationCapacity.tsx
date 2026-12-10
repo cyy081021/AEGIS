@@ -168,7 +168,7 @@ export function InvocationRecord({record}:{record:InvocationDetail}) {
       {item.output && <button type="button" onClick={()=>navigate("executions",{id:String(item.output!.execution_id),receipt:"research"})}>
         执行 #{item.output.execution_id} · {item.output.role}[{item.output.ordinal}]
       </button>}
-      {item.kind==="observation" && <button type="button" onClick={()=>navigate("exploration",{id:String(item.id),version:String(item.version)})}>查看 Observation #{item.id}</button>}
+      {item.kind==="observation" && <button type="button" onClick={()=>navigate("exploration",{node:String(item.id),version:String(item.version)})}>查看 Observation #{item.id}</button>}
     </li>;
   }
   return <div className="stack">

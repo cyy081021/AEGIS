@@ -78,6 +78,27 @@ func checkFixtureScope(ctx context.Context, q interface {
 	return valid, err
 }
 
+// FixtureProtocolSHA256 reports the digest of the embedded protocol document a
+// registered tool declares. A caller that must bind that document as a fixed
+// artifact needs the digest this deployment actually uses; deriving it from the
+// source tree instead would drift from the registration.
+func (m *Manager) FixtureProtocolSHA256(tool string) (string, error) {
+	cfg, ok := m.fixtures[tool]
+	if !ok {
+		return "", ErrUnavailable
+	}
+	decl, err := cfg.ResolveDeclaration(tool)
+	if err != nil {
+		return "", platform.ErrInvalid
+	}
+	body, err := protocol(decl.Protocol)
+	if err != nil {
+		return "", err
+	}
+	sum := sha256.Sum256(body)
+	return hex.EncodeToString(sum[:]), nil
+}
+
 func (m *Manager) FixedResearchFence(ctx context.Context, tx *sql.Tx, p int64, tool string) (FixtureFence, error) {
 	cfg, ok := m.fixtures[tool]
 	if !ok {

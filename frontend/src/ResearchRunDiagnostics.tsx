@@ -44,7 +44,7 @@ export function ResearchReceiptDetails({id}:{id:string}) {
         {evidence.data.items.length===0 && <p>此收据暂无登记的 Observation。</p>}
         <ul>{evidence.data.items.map(item=><li key={String(item.id)}>
           {item.output_role}[{item.output_ordinal}] · 字节 {range(item)} · Evidence #{item.evidence_id}{" "}
-          <button type="button" onClick={()=>navigate("exploration",{id:String(item.observation_id),version:String(item.observation_version)})}>
+          <button type="button" onClick={()=>navigate("exploration",{node:String(item.observation_id),version:String(item.observation_version)})}>
             Observation #{item.observation_id} v{item.observation_version}
           </button>
         </li>)}</ul>
