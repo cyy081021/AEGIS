@@ -4,23 +4,31 @@ import (
 	"context"
 	"database/sql"
 	"encoding/json"
-	"github.com/cyy081021/AEGIS/internal/question"
+	"errors"
+	"fmt"
 	"slices"
+	"time"
 
 	"github.com/cyy081021/AEGIS/internal/agentruntime"
 	"github.com/cyy081021/AEGIS/internal/contextmanager"
 	"github.com/cyy081021/AEGIS/internal/coreb"
 	"github.com/cyy081021/AEGIS/internal/platform"
+	"github.com/cyy081021/AEGIS/internal/question"
 )
 
 type RunSummary struct {
-	ID              int64  `json:"id"`
-	ContractVersion int    `json:"contract_version"`
-	Revision        int64  `json:"revision"`
-	State           string `json:"state"`
-	GoalID          int64  `json:"goal_id"`
-	GoalVersion     int64  `json:"goal_version"`
-	Reason          string `json:"reason,omitempty"`
+	ID                 int64     `json:"id"`
+	ContractVersion    int       `json:"contract_version"`
+	Revision           int64     `json:"revision"`
+	State              string    `json:"state"`
+	GoalID             int64     `json:"goal_id"`
+	GoalVersion        int64     `json:"goal_version"`
+	GoalLabel          string    `json:"goal_label,omitempty"`
+	Reason             string    `json:"reason,omitempty"`
+	UpdatedAt          time.Time `json:"updated_at"`
+	MaterialCommission bool      `json:"material_commission"`
+	Progress           string    `json:"progress,omitempty"`
+	ReadingSummary     string    `json:"reading_summary,omitempty"`
 }
 
 type RunPage struct {
@@ -30,12 +38,20 @@ type RunPage struct {
 }
 
 func (r run) summary() RunSummary {
-	return RunSummary{r.id, r.contractVersion(), r.revision, r.state, r.plan.GoalID, r.plan.GoalVersion, r.Reason}
+	summary := RunSummary{
+		ID: r.id, ContractVersion: r.contractVersion(), Revision: r.revision, State: r.state,
+		GoalID: r.plan.GoalID, GoalVersion: r.plan.GoalVersion, GoalLabel: r.GoalLabel, Reason: r.Reason,
+		UpdatedAt: r.updatedAt.UTC(), MaterialCommission: r.plan.isMaterialCommission(),
+	}
+	if summary.MaterialCommission {
+		summary.Progress = commissionProgress(r.state, r.Reason)
+	}
+	return summary
 }
 
 // List restricts discovery to the same actor and membership generation as Read.
-func (s *Service) List(ctx context.Context, project, after int64, limit int) (RunPage, error) {
-	if after < 0 || limit < 1 || limit > 100 {
+func (s *Service) List(ctx context.Context, project int64, after *int64, limit int, descending bool) (RunPage, error) {
+	if (after != nil && *after < 0) || limit < 1 || limit > 100 {
 		return RunPage{}, platform.ErrInvalid
 	}
 	tx, err := s.DB.BeginTx(ctx, nil)
@@ -48,8 +64,14 @@ func (s *Service) List(ctx context.Context, project, after int64, limit int) (Ru
 	if err != nil {
 		return RunPage{}, err
 	}
+	// An intervening status change must not move an item across the cursor.
+	// Sort by identity, not updated_at. No request text becomes part of SQL.
+	order := " AND ($4::bigint IS NULL OR id>$4) ORDER BY id LIMIT $5"
+	if descending {
+		order = " AND ($4::bigint IS NULL OR id<$4) ORDER BY id DESC LIMIT $5"
+	}
 	rows, err := tx.QueryContext(ctx, "SELECT "+fields+` FROM export_check_runs
-		WHERE project_id=$1 AND actor=$2 AND member_generation=$3 AND id>$4 ORDER BY id LIMIT $5`,
+		WHERE project_id=$1 AND actor=$2 AND member_generation=$3`+order,
 		project, actor, epoch, after, limit+1)
 	if err != nil {
 		return RunPage{}, err
@@ -66,7 +88,7 @@ func (s *Service) List(ctx context.Context, project, after int64, limit int) (Ru
 			page.NextAfter = &next
 			break
 		}
-		page.Items = append(page.Items, r.summary())
+		page.Items = append(page.Items, r.historySummary())
 	}
 	if err = rows.Err(); err != nil {
 		return RunPage{}, err
@@ -78,8 +100,9 @@ func (s *Service) List(ctx context.Context, project, after int64, limit int) (Ru
 }
 
 type ReviewBrief struct {
-	// LedgerCorrections records checks corrected after the last reply, whose
-	// narration the draft quotes.
+	Delivery        *CommissionDelivery    `json:"delivery,omitempty"`
+	EvidenceRequest *ReviewEvidenceRequest `json:"evidence_request,omitempty"`
+	// Events have a ledger sequence, not an order relative to the last reply.
 	LedgerCorrections []string       `json:"ledger_corrections,omitempty"`
 	ModelFindings     []ModelFinding `json:"model_findings,omitempty"`
 	RecordedActions   []ReviewAction `json:"recorded_actions,omitempty"`
@@ -89,22 +112,48 @@ type ReviewBrief struct {
 	ReportMarkdown    string         `json:"report_markdown,omitempty"`
 }
 
-// ReviewAction contains only references already saved in this run's checkpoint.
+// Only the accepted decision that ended this run can explain the stop.
+// A request is the model's account of a gap, not proof that material is missing.
+type ReviewEvidenceRequest struct {
+	InvocationID int64    `json:"invocation_id,string"`
+	Rationale    string   `json:"rationale"`
+	Unresolved   []string `json:"unresolved,omitempty"`
+}
+
+func (r run) evidenceRequest() *ReviewEvidenceRequest {
+	if r.state != "needs_evidence" || r.Reason != "model_requested_evidence" ||
+		!agentruntime.IsFixedResearchResult(r.plan.resultProfile()) || r.ConversationID <= 0 || len(r.Invocations) == 0 {
+		return nil
+	}
+	last := r.Invocations[len(r.Invocations)-1]
+	if last.State != "succeeded" || last.Action != "request_evidence" || last.Rationale == "" ||
+		last.ID <= 0 || last.Snapshot <= 0 || last.Delegation != 0 || last.conversation(r.ConversationID) != r.ConversationID {
+		return nil
+	}
+	return &ReviewEvidenceRequest{InvocationID: last.ID, Rationale: last.Rationale, Unresolved: last.Unresolved}
+}
+
+// ReviewAction keeps actual execution separate from both the recommendation
+// that preceded it and the evidence explicitly cited at the end of a run.
 type ReviewAction struct {
-	Ordinal         int    `json:"ordinal"`
-	Control         string `json:"control"`
-	State           string `json:"state"`
-	ExecutionID     int64  `json:"execution_id,string,omitempty"`
-	ObservationID   int64  `json:"observation_id,string,omitempty"`
-	ArtifactID      int64  `json:"artifact_id,string,omitempty"`
-	ArtifactVersion int64  `json:"artifact_version,omitempty"`
-	SHA256          string `json:"sha256,omitempty"`
+	Measurement     *CommissionMeasurement          `json:"measurement,omitempty"`
+	Ordinal         int                             `json:"ordinal"`
+	InvocationID    int64                           `json:"invocation_id,string,omitempty"`
+	Input           *contextmanager.ArtifactBinding `json:"input,omitempty"`
+	Followup        *ReviewFollowup                 `json:"followup,omitempty"`
+	Control         string                          `json:"control"`
+	State           string                          `json:"state"`
+	ExecutionID     int64                           `json:"execution_id,string,omitempty"`
+	ObservationID   int64                           `json:"observation_id,string,omitempty"`
+	ArtifactID      int64                           `json:"artifact_id,string,omitempty"`
+	ArtifactVersion int64                           `json:"artifact_version,omitempty"`
+	SHA256          string                          `json:"sha256,omitempty"`
 }
 
 func recordedActions(actions []Action) []ReviewAction {
 	var records []ReviewAction
 	for _, a := range actions {
-		record := ReviewAction{Ordinal: a.Ordinal, Control: a.Control, State: a.State, ExecutionID: a.ExecutionID}
+		record := ReviewAction{Ordinal: a.Ordinal, InvocationID: a.InvocationID, Control: a.Control, State: a.State, ExecutionID: a.ExecutionID}
 		if o := a.Observation; o != nil {
 			record.ObservationID = o.ObservationID
 			record.ArtifactID, record.ArtifactVersion, record.SHA256 = o.ArtifactID, o.ArtifactVersion, o.SHA256
@@ -148,7 +197,9 @@ type ReviewSource struct {
 // ReadReviewBrief exports the saved checkpoint or the verified final draft
 // for human review. Reading it does not advance the run.
 func (s *Service) ReadReviewBrief(ctx context.Context, project, id int64) (ReviewBrief, error) {
-	tx, err := s.DB.BeginTx(ctx, nil)
+	// An active run can advance while its questions and actions are being read.
+	// Take one snapshot so these records describe the same checkpoint.
+	tx, err := s.DB.BeginTx(ctx, &sql.TxOptions{Isolation: sql.LevelRepeatableRead})
 	if err != nil {
 		return ReviewBrief{}, err
 	}
@@ -158,25 +209,95 @@ func (s *Service) ReadReviewBrief(ctx context.Context, project, id int64) (Revie
 		return ReviewBrief{}, err
 	}
 	brief := ReviewBrief{ContractVersion: 1, Run: r.summary(), ModelFindings: r.ModelFindings}
-	// A correction can land after the last reply, which is what the draft quotes.
-	// The ledger is authoritative, so say so instead of letting the narrative
-	// stand as the conclusion.
-	if ledger, ledgerErr := loadLedger(ctx, tx, r.project, r.id); ledgerErr == nil {
-		brief.LedgerCorrections = correctionNotes(ledger)
+	if request := r.evidenceRequest(); request != nil {
+		if err := coreb.CheckConversationHistoryAccess(ctx, tx, project, r.ConversationID, 0); err != nil {
+			return ReviewBrief{}, err
+		}
+		brief.EvidenceRequest = request
+	}
+	// Parse the ledger once. A failed read must not look like an empty record.
+	if r.plan.resultProfile() == agentruntime.ResearchStep {
+		r.ledger, err = loadLedger(ctx, tx, r.project, r.id)
+		if err != nil {
+			return ReviewBrief{}, err
+		}
+		brief.LedgerCorrections = correctionNotes(r.ledger)
 	}
 	if r.state == "finished" {
 		brief.Draft, err = loadReviewDraft(ctx, tx, r)
 		if err != nil {
 			return ReviewBrief{}, err
 		}
-	} else {
+	}
+	if brief.Draft == nil || !r.plan.isMaterialCommission() || r.plan.hasCommissionCheck() {
 		brief.RecordedActions = recordedActions(r.Actions)
+		if agentruntime.IsFixedResearchResult(r.plan.resultProfile()) {
+			if err := s.linkReviewFollowups(ctx, tx, r, brief.RecordedActions); err != nil {
+				return ReviewBrief{}, err
+			}
+		}
+	}
+	if r.ledger != nil && r.plan.isMaterialCommission() {
+		// A partial question can quote an earlier reply. Apply the history
+		// grant checks even when there is no concluding invocation to verify.
+		if brief.Draft == nil && r.ConversationID > 0 {
+			if err := coreb.CheckConversationHistoryAccess(ctx, tx, project, r.ConversationID, 0); err != nil {
+				return ReviewBrief{}, err
+			}
+		}
+		brief.Delivery = describeCommission(r, brief.Draft)
+		if check := brief.Delivery.LocalCheck; check != nil {
+			check.PairedSamples = r.linkMeasurements(brief.RecordedActions, brief.Draft)
+		}
+		if err = s.checkDeliveryQuotes(ctx, tx, r, &brief); err != nil {
+			return ReviewBrief{}, err
+		}
+		view, readErr := r.meteredView(ctx, tx)
+		if readErr != nil {
+			return ReviewBrief{}, readErr
+		}
+		brief.Delivery.BudgetView = view.BudgetView
+		last, sent := brief.Delivery.explainStoppedCall(view)
+		if last.ID > 0 && r.activeDelegation() == nil && (sent || last.State == "invalid_output") {
+			pins, excess, lookupErr := s.Conversation.InterruptedRequest(ctx, tx, project, r.ConversationID, last.ID, last.Snapshot, last.State)
+			if lookupErr != nil && !unavailableReviewSource(lookupErr) {
+				return ReviewBrief{}, lookupErr
+			}
+			if lookupErr == nil {
+				if excess > 0 {
+					brief.Delivery.Answer = fmt.Sprintf("本轮清单有 %d 个来源，模型收尾时引用了范围外的 #%d。", len(pins), excess)
+					brief.Delivery.Next = "未接纳该答复。来源可能包括委托说明或操作记录，不能按文件顺序替换编号。"
+				}
+				// The local provider has no cloud dispatch receipt. A specific
+				// excess index also requires a complete verified local reply.
+				// This establishes the request contents, never billable usage.
+				if sent || (excess > 0 && last.Provider == "local" && len(last.Receipt) == 0) {
+					brief.Delivery.matchInterruptedInputs(r, len(view.Invocations), pins)
+				}
+			}
+		}
+		// The current snapshot can include later actions. The initial one
+		// binds the submitted scope to this owner, generation and goal.
+		// Unavailable historic sources must not erase an existing partial
+		// report. Permission and infrastructure failures still propagate.
+		initial, lookupErr := s.loadInitial(ctx, tx, project, r.plan)
+		if lookupErr == nil {
+			brief.Delivery.AuthorizationScope = r.commissionScope(initial.TypedSources)
+		} else if !unavailableReviewSource(lookupErr) {
+			return ReviewBrief{}, lookupErr
+		}
 	}
 	brief.ReportMarkdown, err = RenderReviewReport(brief)
 	if err != nil {
 		return ReviewBrief{}, err
 	}
 	return brief, tx.Commit()
+}
+
+// Optional historical details must not hide a partial report. Access-control
+// and infrastructure errors still propagate.
+func unavailableReviewSource(err error) bool {
+	return errors.Is(err, sql.ErrNoRows) || errors.Is(err, platform.ErrConflict) || errors.Is(err, platform.ErrInvalid)
 }
 
 // correctionNotes lists the corrections recorded against a question, in the order
@@ -187,9 +308,9 @@ func correctionNotes(ledger *question.Ledger) []string {
 		if event.Kind != question.EventCorrected {
 			continue
 		}
-		note := string(event.Check) + " -> " + string(event.Outcome)
+		note := fmt.Sprintf("事件 %d · 问题 %s · %s → %s", event.Seq, event.QuestionKey, event.Check, event.Outcome)
 		if event.Reason != "" {
-			note += ": " + event.Reason
+			note += " · " + event.Reason
 		}
 		notes = append(notes, note)
 	}
@@ -291,11 +412,7 @@ func citedReviewSources(ledger []byte, draft agentruntime.ExportDecision, count 
 // reached. It refuses to invent a draft: a run whose ledger cannot be read is an
 // error, not an empty review.
 func loadLedgerReviewDraft(ctx context.Context, tx *sql.Tx, r run) (*ReviewDraft, error) {
-	ledger, err := loadLedger(ctx, tx, r.project, r.id)
-	if err != nil {
-		return nil, err
-	}
-	if len(r.Invocations) == 0 {
+	if r.ledger == nil || len(r.Invocations) == 0 {
 		return nil, platform.Reason(platform.ErrConflict, "review_draft_mismatch")
 	}
 	last := r.Invocations[len(r.Invocations)-1]
@@ -303,7 +420,7 @@ func loadLedgerReviewDraft(ctx context.Context, tx *sql.Tx, r run) (*ReviewDraft
 		return nil, platform.Reason(platform.ErrConflict, "review_draft_mismatch")
 	}
 	var raw, refs, pinRaw []byte
-	err = tx.QueryRowContext(ctx, `SELECT m.content,i.source_refs,b.contracts->'result_schema_ref'
+	err := tx.QueryRowContext(ctx, `SELECT m.content,i.source_refs,b.contracts->'result_schema_ref'
 		FROM coreb_invocations i JOIN coreb_conversations c ON (c.project_id,c.id)=(i.project_id,i.conversation_id)
 		JOIN coreb_manifests b ON (b.project_id,b.id,b.profile_version)=(c.project_id,c.manifest_id,c.manifest_version)
 		JOIN coreb_messages m ON (m.project_id,m.conversation_id,m.seq,m.role)=(i.project_id,i.conversation_id,i.user_seq+1,'assistant')
@@ -332,12 +449,17 @@ func loadLedgerReviewDraft(ctx context.Context, tx *sql.Tx, r run) (*ReviewDraft
 	if !ok || json.Unmarshal(pinRaw, &pin) != nil || pin != expected {
 		return nil, platform.Reason(platform.ErrConflict, "review_draft_mismatch")
 	}
-	draft := draftFromLedger(ledger, step.Summary)
+	draft := r.draftFromLedger(step.Summary)
 	draft.ResultSchema = pin
 	draft.InvocationID, draft.SnapshotID = last.ID, last.Snapshot
 	draft.Delegations = append([]Delegation(nil), r.Delegations...)
 	if err := json.Unmarshal(refs, &draft.Sources); err != nil {
 		return nil, err
+	}
+	if step.Kind == agentruntime.StepFinish {
+		// nil means no finish citation record. An empty list means the
+		// recorded finish explicitly cited no sources.
+		draft.StopSourceIndices = append([]int{}, step.Citations...)
 	}
 	return draft, nil
 }

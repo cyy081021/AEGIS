@@ -79,7 +79,8 @@ func cloudProtocol(key string) agentruntime.ContractPin {
 }
 
 func validCloudProtocol(p agentruntime.ContractPin) bool {
-	return p == cloudProtocol(agentruntime.OpenAIProtocol) || p == cloudProtocol(agentruntime.DeepSeekProtocol)
+	return p == cloudProtocol(agentruntime.OpenAIProtocol) || p == cloudProtocol(agentruntime.DeepSeekProtocol) ||
+		p == cloudProtocol(agentruntime.MiniMaxProtocol)
 }
 
 func v2Profile(snap agentconfig.Snapshot, key string) (Contracts, string, error) {
@@ -139,7 +140,19 @@ func v2ProfileAtVersion(snap agentconfig.Snapshot, key string, protocol agentrun
 	if key == agentruntime.ExportFieldCheck {
 		task = sourceGuide + "Return an export-field-check draft with schema_version 1, judgment, hypothesis, observations, conditions, unresolved, and recommendation. Observations use text and source_indices. For recommendation supply action, brief rationale and source_indices. Allowed actions are normal_input, missing_public_id_input, request_evidence and finish. Cite only the current source records immediately before the final user message. Distinguish a process exit from an observed property. Use pending before testing and scope observed_conformance or observed_nonconformance to actual observations. If a required record is absent, use insufficient, put the exact version, sample, environment or missing constraint in unresolved, and recommend request_evidence or finish. When there are no sources, observations and source_indices must be empty. Never invent a test result, action parameter, permission or formal acceptance."
 	}
-	if key == agentruntime.ResearchStep {
+	if key == agentruntime.ResearchStep && requestedProfileVersion == 6 {
+		// Commission profile. The legacy "act: {tool, arguments}" shorthand
+		// obscures which object owns those two fields. Name the actual wire
+		// paths, without prescribing a sequence or changing the result schema.
+		profileVersion = 6
+		task = sourceGuide + "Return one research-step@1 JSON object. No Markdown. Always include schema_version (1), kind and thought (a short label). " +
+			"Choose one kind using the current task, evidence and limits. Only use the controls available this turn. " +
+			`For kind "act", put tool and arguments inside the required "action" object. Never put them at the top level. ` +
+			`For a control with no parameters the entire reply has this shape: {"schema_version":1,"kind":"act","thought":"label","action":{"tool":"<control>","arguments":{}}}. ` +
+			`For kind "finish", put summary and citations at the top level. Use the current citation_index numbers, not resource IDs. ` +
+			`For kind "propose", use the nested proposal object with statement, raised_by and checks. For kind "check", use the nested check object with question_key, check, evidence, outcome and basis. ` +
+			"Use delivered observation IDs for raised_by and evidence. Separate observed results from their interpretation and state what is still unknown."
+	} else if key == agentruntime.ResearchStep {
 		proposalGuide := "propose: {statement, raised_by, checks} - one sentence naming a property that could be false, the observations[].id that raised it, and the mechanical checks that could settle it. "
 		if requestedProfileVersion >= 2 && requestedProfileVersion <= 5 {
 			proposalGuide = "propose: {statement, raised_by, checks} - name a property that could be false and the checks that could settle it. When the run enables fixed-source-questions@1, raised_by may be the quoted decimal citation_index of an actually delivered ordinary material or artifact, before any tool is run. Otherwise cite an existing observations[].id. A material-grounded question remains unverified; it is not an execution observation. Never invent an obs identifier. "
@@ -283,7 +296,7 @@ func (s Store) createManifest(ctx context.Context, p int64, q ManifestRequest) (
 		case agentruntime.DocumentFeedback:
 			maxVersion = 2
 		case agentruntime.ResearchStep:
-			maxVersion = 5
+			maxVersion = 6
 		}
 		if q.ContractVersion != 2 || q.PromptProfileVersion < 1 || q.PromptProfileVersion > maxVersion {
 			return Manifest{}, platform.Reason(platform.ErrInvalid, "unsupported_prompt_profile_version")

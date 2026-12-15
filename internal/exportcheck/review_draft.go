@@ -2,6 +2,7 @@ package exportcheck
 
 import (
 	"sort"
+	"strings"
 
 	"github.com/cyy081021/AEGIS/internal/agentruntime"
 	"github.com/cyy081021/AEGIS/internal/question"
@@ -39,16 +40,36 @@ type ReviewCheckItem struct {
 //
 // The draft is derived from the record, not from the model's closing prose: a
 // conclusion a reviewer cannot trace back to bytes is not a draft, it is a claim.
-func draftFromLedger(ledger *question.Ledger, summary string) *ReviewDraft {
+func (r run) draftFromLedger(summary string) *ReviewDraft {
 	draft := &ReviewDraft{
 		ResultSchema: agentruntime.ContractPin{Key: agentruntime.ResearchStep, Version: 1},
-		Judgment:     "finished",
-		Summary:      summary,
+		// Research-step has no scalar judgment. Only Run.State records completion.
+		Summary: summary,
 	}
-	if ledger == nil {
+	if r.ledger == nil {
 		draft.Unresolved = []string{"the run finished without a question record"}
 		return draft
 	}
+	draft.Questions = reviewQuestions(r.ledger)
+	for _, q := range draft.Questions {
+		switch question.State(q.State) {
+		case question.Open:
+			draft.Unresolved = append(draft.Unresolved, q.Statement)
+		case question.Unanswerable, question.Unresolved:
+			draft.Unresolved = append(draft.Unresolved, q.Statement+" ("+q.State+")")
+		}
+	}
+	// A material commission can return a document answer directly. Its
+	// delivery already records the absence of formal questions. Keep real
+	// open questions above and the empty-run marker for other profiles.
+	if len(draft.Questions) == 0 && (!r.plan.isMaterialCommission() || strings.TrimSpace(summary) == "") {
+		draft.Unresolved = append(draft.Unresolved, "the agent proposed no question")
+	}
+	return draft
+}
+
+func reviewQuestions(ledger *question.Ledger) []ReviewQuestion {
+	var items []ReviewQuestion
 	questions := ledger.All()
 	sort.Slice(questions, func(i, j int) bool { return questions[i].Key < questions[j].Key })
 	for _, q := range questions {
@@ -68,16 +89,7 @@ func draftFromLedger(ledger *question.Ledger, summary string) *ReviewDraft {
 			}
 			item.Checks = append(item.Checks, entry)
 		}
-		draft.Questions = append(draft.Questions, item)
-		switch q.State {
-		case question.Open:
-			draft.Unresolved = append(draft.Unresolved, q.Statement)
-		case question.Unanswerable, question.Unresolved:
-			draft.Unresolved = append(draft.Unresolved, q.Statement+" ("+string(q.State)+")")
-		}
+		items = append(items, item)
 	}
-	if len(draft.Questions) == 0 {
-		draft.Unresolved = append(draft.Unresolved, "the agent proposed no question")
-	}
-	return draft
+	return items
 }

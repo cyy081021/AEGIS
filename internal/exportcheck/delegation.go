@@ -210,11 +210,11 @@ func (p Plan) validateCoordinatorControls() error {
 	return nil
 }
 
-func (s *Service) readSpecialistManifests(ctx context.Context, project int64, p Plan) (map[string]coreb.Manifest, error) {
+func readSpecialistManifests(ctx context.Context, tx *sql.Tx, project int64, p Plan) (map[string]coreb.Manifest, error) {
 	manifests := make(map[string]coreb.Manifest, len(p.Specialists))
 	expected, _, supported := agentruntime.ResultContract(agentruntime.ResearchStep)
 	for _, sp := range p.Specialists {
-		m, err := s.Conversation.ReadManifest(ctx, project, sp.ManifestID)
+		m, err := coreb.ReadManifestTx(ctx, tx, project, sp.ManifestID)
 		if err != nil {
 			return nil, err
 		}

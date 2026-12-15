@@ -5,7 +5,7 @@ package exportcheck
 // manifest, the canonical source-binding definition, the registered
 // material-read tool and its fixed artifacts), creates only the per-run
 // records (brief material, goal node, initial snapshot) and then hands a
-// complete Plan to the same Start the raw route uses. It never grants a
+// complete Plan to the same admission transaction the raw route uses. It never grants a
 // capability, never widens a role and never writes a second run store.
 //
 // Research inputs are explicit: a commission names the material and, for every
@@ -15,25 +15,26 @@ package exportcheck
 
 import (
 	"context"
-	"crypto/sha256"
 	"database/sql"
-	"encoding/hex"
 	"encoding/json"
 	"errors"
 	"fmt"
 	"regexp"
+	"slices"
 	"strconv"
 	"strings"
 	"unicode/utf8"
 
 	"github.com/cyy081021/AEGIS/internal/agentcap"
 	"github.com/cyy081021/AEGIS/internal/agentruntime"
+	"github.com/cyy081021/AEGIS/internal/artifact"
 	"github.com/cyy081021/AEGIS/internal/catalog"
 	"github.com/cyy081021/AEGIS/internal/contextmanager"
 	"github.com/cyy081021/AEGIS/internal/coreb"
 	"github.com/cyy081021/AEGIS/internal/execution"
 	"github.com/cyy081021/AEGIS/internal/platform"
 	"github.com/cyy081021/AEGIS/internal/workflow"
+	"github.com/lib/pq"
 )
 
 const (
@@ -66,14 +67,15 @@ const (
 // Blocker codes are public contract identifiers. They say what the project or
 // the database is missing, never which internal object id was expected.
 const (
-	blockManifestMissing   = "research_manifest_missing"
-	blockDefinitionMissing = "research_definition_missing"
-	blockToolUnregistered  = "research_tool_not_registered"
-	blockToolNotGranted    = "research_tool_not_granted"
-	blockToolArtifacts     = "research_tool_artifacts_missing"
-	blockModelGrant        = "model_grant_missing"
-	blockCapabilityGrant   = "capability_grant_missing"
-	blockDatabaseCapacity  = "database_capacity_below_source"
+	blockManifestMissing    = "research_manifest_missing"
+	blockDefinitionMissing  = "research_definition_missing"
+	blockToolUnregistered   = "research_tool_not_registered"
+	blockToolNotGranted     = "research_tool_not_granted"
+	blockToolArtifacts      = "research_tool_artifacts_missing"
+	blockModelGrant         = "model_grant_missing"
+	blockCapabilityGrant    = "capability_grant_missing"
+	blockCloudDeployment    = "commission_cloud_unavailable"
+	blockDatabaseCapacity   = "database_capacity_below_source"
 	blockDatabaseUnverified = "database_capacity_unverified"
 )
 
@@ -99,6 +101,8 @@ type CommissionRequest struct {
 	Goal               string               `json:"goal"`
 	AuthorizationScope string               `json:"authorization_scope"`
 	Materials          []CommissionMaterial `json:"materials"`
+	IncludeOriginals   bool                 `json:"include_originals,omitempty"`
+	LocalCheckRef      string               `json:"local_check_ref,omitempty"`
 	ManifestID         int64                `json:"manifest_id,omitempty"`
 	Budget             *BudgetLimits        `json:"budget,omitempty"`
 	CostBudget         string               `json:"cost_budget,omitempty"`
@@ -122,6 +126,12 @@ type ManifestPin struct {
 	Provider      string `json:"provider,omitempty"`
 	Model         string `json:"model,omitempty"`
 	Capability    string `json:"capability,omitempty"`
+	// Present only when we can verify this manifest against its deployment.
+	ReasoningMode string `json:"reasoning_mode,omitempty"`
+	capacitySHA   string
+	// Only the advisory presets view carries this caller-specific result.
+	// Submission resolves the selected pin and checks its grant again.
+	Blocker string `json:"blocker,omitempty"`
 }
 
 // ToolPin is the registered reader tool with the fixed artifacts that match
@@ -158,16 +168,17 @@ type DatabaseCeilings struct {
 
 // CommissionPins is everything the server resolved and fixed for one run.
 type CommissionPins struct {
-	Manifest      ManifestPin      `json:"manifest"`
-	Definition    PinRef           `json:"definition"`
-	Tool          ToolPin          `json:"tool"`
-	Goal          PinRef           `json:"goal"`
-	BriefMaterial int64            `json:"brief_material_id,string"`
-	Snapshot      int64            `json:"initial_snapshot_id,string"`
-	Corpus        []CorpusEntry    `json:"corpus"`
-	Budget        BudgetLimits     `json:"budget"`
-	CostBudget    string           `json:"cost_budget,omitempty"`
-	Ceilings      DatabaseCeilings `json:"database_ceilings"`
+	Manifest      ManifestPin       `json:"manifest"`
+	Definition    PinRef            `json:"definition"`
+	Tool          ToolPin           `json:"tool"`
+	LocalCheck    *LocalCheckOption `json:"local_check,omitempty"`
+	Goal          PinRef            `json:"goal"`
+	BriefMaterial int64             `json:"brief_material_id,string"`
+	Snapshot      int64             `json:"initial_snapshot_id,string"`
+	Corpus        []CorpusEntry     `json:"corpus"`
+	Budget        BudgetLimits      `json:"budget"`
+	CostBudget    string            `json:"cost_budget,omitempty"`
+	Ceilings      DatabaseCeilings  `json:"database_ceilings"`
 }
 
 // CommissionResult is the accepted run plus the pins that produced it.
@@ -181,6 +192,7 @@ type CommissionLimits struct {
 	GoalRunes     int `json:"goal_runes"`
 	ScopeRunes    int `json:"scope_runes"`
 	Inputs        int `json:"inputs"`
+	InputBytes    int `json:"input_bytes"`
 	MaxCalls      int `json:"max_model_calls"`
 	MaxExecutions int `json:"max_executions"`
 	WallSeconds   int `json:"wall_seconds"`
@@ -190,19 +202,22 @@ type CommissionLimits struct {
 // is read-only and never creates anything, so an unprovisioned project can be
 // shown as unavailable instead of failing after submission.
 type CommissionPresets struct {
-	ContractVersion int              `json:"contract_version"`
-	Ready           bool             `json:"ready"`
-	Blockers        []string         `json:"blockers,omitempty"`
-	Manifests       []ManifestPin    `json:"manifests"`
-	Definition      *PinRef          `json:"definition,omitempty"`
-	Tool            *ToolPin         `json:"tool,omitempty"`
-	Ceilings        DatabaseCeilings `json:"database_ceilings"`
-	Limits          CommissionLimits `json:"limits"`
+	ContractVersion     int               `json:"contract_version"`
+	CanIncludeOriginals bool              `json:"can_include_originals"`
+	Ready               bool              `json:"ready"`
+	Blockers            []string          `json:"blockers,omitempty"`
+	Manifests           []ManifestPin     `json:"manifests"`
+	Definition          *PinRef           `json:"definition,omitempty"`
+	Tool                *ToolPin          `json:"tool,omitempty"`
+	LocalCheck          *LocalCheckOption `json:"local_check,omitempty"`
+	Ceilings            DatabaseCeilings  `json:"database_ceilings"`
+	Limits              CommissionLimits  `json:"limits"`
 }
 
 // CommissionAttachmentVersion is one immutable version of an attachment.
 type CommissionAttachmentVersion struct {
 	Version    int64  `json:"version"`
+	Filename   string `json:"filename,omitempty"`
 	SHA256     string `json:"sha256"`
 	ByteLength int64  `json:"byte_length"`
 }
@@ -211,6 +226,9 @@ type CommissionAttachmentVersion struct {
 // listed so a client can pin an exact one instead of relying on a server
 // choice.
 type CommissionAttachment struct {
+	// Only a single-version attachment identical to the current body can be
+	// represented by its body selector. All attachment records remain visible.
+	SameAsBody bool                          `json:"same_as_body,omitempty"`
 	ArtifactID int64                         `json:"artifact_id,string"`
 	Name       string                        `json:"name"`
 	Filename   string                        `json:"filename"`
@@ -221,11 +239,14 @@ type CommissionAttachment struct {
 // CommissionMaterialView is one selectable material with its body identity and
 // its attachments.
 type CommissionMaterialView struct {
-	MaterialID  int64                  `json:"material_id,string"`
-	Name        string                 `json:"name"`
-	BodyBytes   int64                  `json:"body_bytes"`
-	BodySHA256  string                 `json:"body_sha256"`
-	Attachments []CommissionAttachment `json:"attachments"`
+	// A goal linked to this material matches the stored commissioning brief.
+	// This is a display hint only. It does not confer any authority.
+	ContainsCommissionBrief bool                   `json:"contains_commission_brief,omitempty"`
+	MaterialID              int64                  `json:"material_id,string"`
+	Name                    string                 `json:"name"`
+	BodyBytes               int64                  `json:"body_bytes"`
+	BodySHA256              string                 `json:"body_sha256"`
+	Attachments             []CommissionAttachment `json:"attachments"`
 }
 
 // CommissionMaterialPage is one page of the material selector.
@@ -240,6 +261,7 @@ func commissionLimits() CommissionLimits {
 		GoalRunes:     CommissionGoalRunes,
 		ScopeRunes:    CommissionScopeRunes,
 		Inputs:        CommissionInputLimit,
+		InputBytes:    contextmanager.MaxItemBytes,
 		MaxCalls:      MaxDeclarableCalls,
 		MaxExecutions: MaxDeclarableExecutions,
 		WallSeconds:   MaxDeclarableWall,
@@ -252,10 +274,10 @@ var (
 	andPattern = regexp.MustCompile(`(?i)\bAND\b`)
 	// expressionPatterns finds every occurrence of one bounded expression.
 	expressionPatterns = map[string]*regexp.Regexp{
-		"length(content)":            regexp.MustCompile(`length\(content\)`),
-		"source_count":               regexp.MustCompile(`source_count`),
+		"length(content)":             regexp.MustCompile(`length\(content\)`),
+		"source_count":                regexp.MustCompile(`source_count`),
 		"jsonb_array_length(sources)": regexp.MustCompile(`jsonb_array_length\(sources\)`),
-		"octet_length(request_body)": regexp.MustCompile(`octet_length\(request_body\)`),
+		"octet_length(request_body)":  regexp.MustCompile(`octet_length\(request_body\)`),
 	}
 	// Per-expression patterns: a whole-clause comparison, a lower-bound
 	// occurrence inside an OR group, an upper bound anywhere, and an occurrence
@@ -451,11 +473,24 @@ func inputControlName(material int64, input CommissionInput) string {
 	return fmt.Sprintf("m%d_a%d", material, input.ArtifactID)
 }
 
-// commissionBrief is the fixed text delivered as the run's only initial
-// source. It carries the goal and the authorised scope as data, so the model
+// commissionBrief is the first fixed source of a commission. It carries
+// the goal and the authorised scope as data, so the model
 // reads the boundary instead of receiving it as an instruction.
 func commissionBrief(goal, scope string) string {
-	return "研究目标：\n" + goal + "\n\n授权范围：\n" + scope + "\n"
+	return commissionHeading(goal) + scope + "\n"
+}
+
+func commissionHeading(goal string) string {
+	return "研究目标：\n" + goal + "\n\n授权范围：\n"
+}
+
+func scopeFromBrief(body, goal string) string {
+	scope, ok := strings.CutPrefix(body, commissionHeading(goal))
+	scope = strings.TrimSpace(scope)
+	if !ok || scope == "" || body != commissionBrief(goal, scope) {
+		return ""
+	}
+	return scope
 }
 
 // commissionEnvelope resolves the declared resource envelope. An omitted
@@ -559,6 +594,7 @@ func commissionPlan(req CommissionRequest, goal PinRef, manifest ManifestPin, de
 			Inputs:  []workflow.ArtifactBinding{tool.Program, tool.ProtocolInput},
 		}},
 		Corpus:           corpus,
+		IncludeOriginals: req.IncludeOriginals,
 		ResultProfile:    agentruntime.ResearchStep,
 		FindingsContract: FindingAssessmentContractV2,
 		Budget:           req.Budget,
@@ -591,7 +627,7 @@ func (c DatabaseCeilings) blockers() []string {
 
 // readDatabaseCeilings reports what the connected database enforces. The table
 // list is a literal, so no driver array binding is involved.
-func readDatabaseCeilings(ctx context.Context, db *sql.DB) (DatabaseCeilings, error) {
+func readDatabaseCeilings(ctx context.Context, tx *sql.Tx) (DatabaseCeilings, error) {
 	out := DatabaseCeilings{
 		MessageRunes:         Ceiling{Expected: int64(coreb.MaxMessageRunes)},
 		InvocationSources:    Ceiling{Expected: int64(agentruntime.MaxSourceCount)},
@@ -607,7 +643,7 @@ func readDatabaseCeilings(ctx context.Context, db *sql.DB) (DatabaseCeilings, er
 		{"fixed_context_snapshots", "jsonb_array_length(sources)", &out.FixedSources},
 		{"coreb_provider_dispatches", "octet_length(request_body)", &out.ProviderRequestBytes},
 	}
-	rows, err := db.QueryContext(ctx, `SELECT c.relname, pg_get_constraintdef(con.oid)
+	rows, err := tx.QueryContext(ctx, `SELECT c.relname, pg_get_constraintdef(con.oid)
 		FROM pg_constraint con JOIN pg_class c ON c.oid = con.conrelid
 		WHERE c.relnamespace = current_schema()::regnamespace AND con.contype = 'c' AND con.convalidated
 		  AND c.relname IN ('coreb_messages','coreb_invocations','fixed_context_snapshots','coreb_provider_dispatches')`)
@@ -642,12 +678,30 @@ func readDatabaseCeilings(ctx context.Context, db *sql.DB) (DatabaseCeilings, er
 }
 
 const manifestPinColumns = `id, profile_version, profile, result_profile, digest,
-	coalesce(snapshot->>'provider',''), coalesce(snapshot->>'model',''), coalesce(snapshot->>'capability','')`
+	coalesce(snapshot->>'provider',''), coalesce(snapshot->>'model',''), coalesce(snapshot->>'capability',''),
+	coalesce(capacity_sha256,'')`
 
 func scanManifestPin(row rowScanner) (ManifestPin, error) {
 	var pin ManifestPin
-	err := row.Scan(&pin.ID, &pin.Version, &pin.Profile, &pin.ResultProfile, &pin.Digest, &pin.Provider, &pin.Model, &pin.Capability)
+	err := row.Scan(&pin.ID, &pin.Version, &pin.Profile, &pin.ResultProfile, &pin.Digest, &pin.Provider, &pin.Model, &pin.Capability, &pin.capacitySHA)
 	return pin, err
+}
+
+// A model alias alone cannot distinguish deployments. Never project today's
+// settings onto an old manifest. Runtime admission still owns dispatch.
+func (s *Service) commissionCloudMode(pin ManifestPin) (mode, blocker string) {
+	if !agentruntime.IsCloudProvider(pin.Provider) {
+		return "", ""
+	}
+	provider := s.Conversation.Providers[pin.Provider]
+	deployment, ok := agentruntime.CloudInfo(provider)
+	if !ok || !agentruntime.CloudReady(provider) {
+		return "", blockCloudDeployment
+	}
+	if deployment.Provider != pin.Provider || deployment.Model != pin.Model || deployment.Digest() != pin.capacitySHA {
+		return "", "deployment_changed"
+	}
+	return deployment.ReasoningMode(), ""
 }
 
 func readManifestPins(ctx context.Context, tx *sql.Tx, project int64) ([]ManifestPin, error) {
@@ -729,58 +783,69 @@ func findArtifactBySHA(ctx context.Context, tx *sql.Tx, project int64, sha strin
 	return binding, err
 }
 
-// readToolPin resolves the registered reader tool, its grant and the two fixed
+// readToolPin resolves a server-selected tool, its grant and the two fixed
 // artifacts that must match this deployment. A missing piece is reported as a
 // blocker code rather than an opaque failure.
-func (s *Service) readToolPin(ctx context.Context, tx *sql.Tx, project int64) (ToolPin, string, error) {
-	pin := ToolPin{Tool: MaterialReadTool, Version: commissionToolVersion}
-	fence, err := s.Execution.FixedResearchFence(ctx, tx, project, MaterialReadTool)
+func (s *Service) readToolPin(ctx context.Context, tx *sql.Tx, project int64, tool string) (ToolPin, execution.FixtureFence, string, error) {
+	pin := ToolPin{Tool: tool, Version: commissionToolVersion}
+	fence, err := s.Execution.FixedResearchFence(ctx, tx, project, tool)
 	switch {
 	case errors.Is(err, execution.ErrUnavailable):
-		return pin, blockToolUnregistered, nil
+		return pin, fence, blockToolUnregistered, nil
 	case errors.Is(err, platform.ErrForbidden):
-		return pin, blockToolNotGranted, nil
+		return pin, fence, blockToolNotGranted, nil
 	case err != nil:
-		return pin, "", err
+		return pin, fence, "", err
 	}
 	pin.Deployment, pin.Granted = fence.Deployment, true
-	protocolSHA, err := s.Execution.FixtureProtocolSHA256(MaterialReadTool)
+	protocolSHA, err := s.Execution.FixtureProtocolSHA256(tool)
 	if err != nil {
-		return pin, "", err
+		return pin, fence, "", err
 	}
 	pin.Protocol = protocolSHA
 	program, err := findArtifactBySHA(ctx, tx, project, fence.Deployment)
 	if err != nil {
 		if reason, ok := err.(interface{ SafeReason() string }); ok && reason.SafeReason() == blockToolArtifacts {
-			return pin, blockToolArtifacts, nil
+			return pin, fence, blockToolArtifacts, nil
 		}
-		return pin, "", err
+		return pin, fence, "", err
 	}
 	program.Role = "program"
 	protocol, err := findArtifactBySHA(ctx, tx, project, protocolSHA)
 	if err != nil {
 		if reason, ok := err.(interface{ SafeReason() string }); ok && reason.SafeReason() == blockToolArtifacts {
-			return pin, blockToolArtifacts, nil
+			return pin, fence, blockToolArtifacts, nil
 		}
-		return pin, "", err
+		return pin, fence, "", err
 	}
 	protocol.Role = "protocol"
 	pin.Program, pin.ProtocolInput = program, protocol
-	return pin, "", nil
+	return pin, fence, "", nil
 }
 
-func bodyArtifactName(material int64) string    { return fmt.Sprintf("material-%d-body", material) }
-func bodyArtifactFilename(material int64) string { return fmt.Sprintf("material-%d-body.txt", material) }
+func sameFrozenBody(m CommissionMaterialView, a CommissionAttachment) bool {
+	if m.BodyBytes <= 0 || m.BodySHA256 == "" || a.Name != bodyArtifactName(m.MaterialID) ||
+		a.Filename != bodyArtifactFilename(m.MaterialID) || len(a.Versions) != 1 {
+		return false
+	}
+	v := a.Versions[0]
+	return v.Version == a.Latest && v.SHA256 == m.BodySHA256 && v.ByteLength == m.BodyBytes
+}
 
-// CommissionMaterials lists the selectable materials of a project with their
-// body identity and every attachment version. It reads Material and Artifact
-// only; it creates nothing and chooses nothing.
+func bodyArtifactName(material int64) string { return fmt.Sprintf("material-%d-body", material) }
+func bodyArtifactFilename(material int64) string {
+	return fmt.Sprintf("material-%d-body.txt", material)
+}
+
+// CommissionMaterials lists selectable project materials and their versions.
+// Search matches names, including old filenames, without reading attachment
+// bytes or changing which edition the commissioner selected.
 func (s *Service) CommissionMaterials(ctx context.Context, project, after int64, limit int, query string) (CommissionMaterialPage, error) {
 	out := CommissionMaterialPage{ContractVersion: 1, Items: []CommissionMaterialView{}}
 	if project <= 0 || after < 0 || limit < 1 || limit > CommissionMaterialPageLimit || len(query) > 200 {
 		return out, platform.ErrInvalid
 	}
-	tx, err := s.DB.BeginTx(ctx, nil)
+	tx, err := s.DB.BeginTx(ctx, &sql.TxOptions{Isolation: sql.LevelRepeatableRead})
 	if err != nil {
 		return out, err
 	}
@@ -789,13 +854,20 @@ func (s *Service) CommissionMaterials(ctx context.Context, project, after int64,
 		return out, err
 	}
 	args := []any{project, after}
-	where := "WHERE project_id=$1 AND id>$2"
-	if strings.TrimSpace(query) != "" {
-		args = append(args, "%"+strings.TrimSpace(query)+"%")
-		where += " AND name ILIKE $" + strconv.Itoa(len(args))
+	where := "WHERE m.project_id=$1 AND m.id>$2"
+	if term := strings.TrimSpace(query); term != "" {
+		// Match literal text (not LIKE patterns) before applying the material
+		// cursor. Multiple matching versions must never multiply a page row.
+		args = append(args, term)
+		where += ` AND (strpos(lower(m.name),lower($3))>0 OR EXISTS (
+			SELECT 1 FROM artifacts a JOIN artifact_versions v
+				ON (v.project_id,v.artifact_id)=(a.project_id,a.id)
+			WHERE (a.project_id,a.material_id)=(m.project_id,m.id)
+				AND (strpos(lower(a.name),lower($3))>0 OR strpos(lower(v.filename),lower($3))>0)
+		))`
 	}
 	args = append(args, limit+1)
-	rows, err := tx.QueryContext(ctx, "SELECT id,name,body FROM materials "+where+" ORDER BY id LIMIT $"+strconv.Itoa(len(args)), args...)
+	rows, err := tx.QueryContext(ctx, "SELECT m.id,m.name,m.body FROM materials m "+where+" ORDER BY m.id LIMIT $"+strconv.Itoa(len(args)), args...)
 	if err != nil {
 		return out, err
 	}
@@ -824,115 +896,321 @@ func (s *Service) CommissionMaterials(ctx context.Context, project, after int64,
 	if len(materials) > limit {
 		more, materials = true, materials[:limit]
 	}
-	for _, item := range materials {
-		sum := sha256.Sum256([]byte(item.body))
-		view := CommissionMaterialView{MaterialID: item.id, Name: item.name, BodyBytes: int64(len(item.body)),
-			BodySHA256: hex.EncodeToString(sum[:]), Attachments: []CommissionAttachment{}}
-		attachments, err := tx.QueryContext(ctx, `SELECT a.id, a.name, v.filename, a.latest_version, v.version,
-			encode(v.sha256,'hex'), coalesce(b.byte_length, octet_length(v.content))
-			FROM artifacts a JOIN artifact_versions v ON (v.project_id,v.artifact_id)=(a.project_id,a.id)
-			LEFT JOIN artifact_blob_versions b ON (b.project_id,b.artifact_id,b.version)=(v.project_id,v.artifact_id,v.version)
-			WHERE a.project_id=$1 AND a.material_id=$2 ORDER BY a.id, v.version`, project, item.id)
-		if err != nil {
-			return out, err
-		}
-		byID := map[int64]*CommissionAttachment{}
-		order := []int64{}
-		for attachments.Next() {
-			var id, latest, version, byteLength int64
-			var name, filename, sha string
-			if err = attachments.Scan(&id, &name, &filename, &latest, &version, &sha, &byteLength); err != nil {
-				attachments.Close()
-				return out, err
-			}
-			attachment, seen := byID[id]
-			if !seen {
-				attachment = &CommissionAttachment{ArtifactID: id, Name: name, Filename: filename, Latest: latest, Versions: []CommissionAttachmentVersion{}}
-				byID[id] = attachment
-				order = append(order, id)
-			}
-			attachment.Versions = append(attachment.Versions, CommissionAttachmentVersion{Version: version, SHA256: sha, ByteLength: byteLength})
-		}
-		if err = attachments.Err(); err != nil {
-			attachments.Close()
-			return out, err
-		}
-		if err = attachments.Close(); err != nil {
-			return out, err
-		}
-		for _, id := range order {
-			view.Attachments = append(view.Attachments, *byID[id])
-		}
-		out.Items = append(out.Items, view)
+	if len(materials) == 0 {
+		return out, tx.Commit()
 	}
-	if more && len(out.Items) > 0 {
-		cursor := out.Items[len(out.Items)-1].MaterialID
-		out.NextAfter = &cursor
+	ids := make([]int64, len(materials))
+	index := make(map[int64]int, len(materials))
+	for i, item := range materials {
+		ids[i], index[item.id] = item.id, i
+		out.Items = append(out.Items, CommissionMaterialView{
+			MaterialID: item.id, Name: item.name, BodyBytes: int64(len(item.body)),
+			BodySHA256: workflow.SHA256(item.body), Attachments: []CommissionAttachment{},
+		})
+	}
+	// Fetch one page of versions in the same snapshot as its materials. The
+	// graph joins are unique for a node key and version. No private run or
+	// conversation data is consulted when a viewer browses project materials.
+	attachments, err := tx.QueryContext(ctx, `SELECT a.material_id, a.id, a.name, v.filename,
+		a.latest_version, v.version, encode(v.sha256,'hex'),
+		coalesce(b.byte_length, octet_length(v.content)), coalesce(g.label,'')
+		FROM artifacts a JOIN artifact_versions v ON (v.project_id,v.artifact_id)=(a.project_id,a.id)
+		LEFT JOIN artifact_blob_versions b ON (b.project_id,b.artifact_id,b.version)=(v.project_id,v.artifact_id,v.version)
+		LEFT JOIN graph_nodes n ON n.project_id=a.project_id AND n.graph='exploration' AND n.kind='goal'
+			AND starts_with(a.name, $3) AND n.node_key=$4 || substr(a.name, char_length($3)+1)
+		LEFT JOIN graph_node_versions g ON (g.project_id,g.node_id,g.version)=(n.project_id,n.id,1)
+			AND (g.artifact_id,g.artifact_version)=(a.id,v.version)
+		WHERE a.project_id=$1 AND a.material_id=ANY($2) ORDER BY a.material_id, a.id, v.version`,
+		project, pq.Array(ids), commissionGoalArtifact, commissionGoalPrefix)
+	if err != nil {
+		return out, err
+	}
+	defer attachments.Close()
+	for attachments.Next() {
+		var material, id, latest int64
+		var name, goal string
+		var v CommissionAttachmentVersion
+		if err = attachments.Scan(&material, &id, &name, &v.Filename, &latest, &v.Version, &v.SHA256, &v.ByteLength, &goal); err != nil {
+			return out, err
+		}
+		i := index[material]
+		view := &out.Items[i]
+		if linkedCommissionBrief(view.Name, materials[i].body, name, v, goal) {
+			view.ContainsCommissionBrief = true
+		}
+		last := len(view.Attachments) - 1
+		if last < 0 || view.Attachments[last].ArtifactID != id {
+			view.Attachments = append(view.Attachments, CommissionAttachment{ArtifactID: id, Name: name, Latest: latest})
+			last++
+		}
+		attachment := &view.Attachments[last]
+		if v.Version == latest {
+			attachment.Filename = v.Filename
+		}
+		attachment.Versions = append(attachment.Versions, v)
+	}
+	if err = attachments.Err(); err != nil {
+		return out, err
+	}
+	for i := range out.Items {
+		view := &out.Items[i]
+		for j := range view.Attachments {
+			a := &view.Attachments[j]
+			a.SameAsBody = sameFrozenBody(*view, *a)
+		}
+	}
+	if more {
+		out.NextAfter = &ids[len(ids)-1]
 	}
 	return out, tx.Commit()
 }
 
-// resolveCommissionInputs turns the explicit selections into fixed artifact
-// bindings. A body input is frozen from the stored body; an artifact input must
-// name a version that belongs to the stated material. Nothing is inferred.
-func (s *Service) resolveCommissionInputs(ctx context.Context, tx *sql.Tx, project int64, materials []CommissionMaterial) ([]CorpusEntry, []CommissionInput, error) {
-	corpus := make([]CorpusEntry, 0, len(materials))
-	frozen := make([]CommissionInput, 0, len(materials))
-	for _, material := range materials {
+// A name alone is not evidence of origin. Keep the selection available
+// even if this goal and its exact linked version were reused later.
+func linkedCommissionBrief(name, body, artifact string, v CommissionAttachmentVersion, linkedGoal string) bool {
+	key, ok := strings.CutPrefix(artifact, commissionGoalArtifact)
+	return ok && key != "" && linkedGoal != "" && name == commissionBriefPrefix+key &&
+		v.Version == 1 && v.Filename == commissionGoalFilename && v.SHA256 == workflow.SHA256(linkedGoal) &&
+		scopeFromBrief(body, linkedGoal) != ""
+}
+
+// Keep the established plan ordering (attachments, then bodies). Titles are
+// captured with the selected data, never read back from the current catalogue.
+type commissionSelection struct {
+	samples map[string]bool
+	corpus  []CorpusEntry
+	bodies  map[int64]string
+	titles  map[string]string
+	sizes   map[string]int64
+}
+
+// This reader pins each selected text as one complete source. Check its
+// actual constraint before spending a model turn, never truncate a document.
+func commissionTextIssue(text string) string {
+	switch {
+	case len(text) == 0:
+		return "commission_input_empty"
+	case len(text) > contextmanager.MaxItemBytes:
+		return "commission_input_too_large"
+	case !utf8.ValidString(text) || strings.ContainsRune(text, 0):
+		return "commission_input_not_text"
+	}
+	return ""
+}
+
+// Check just the version the user selected. Listing a page must not load the
+// contents of all attachments. Submission verifies the same bytes again.
+type CommissionAttachmentCheck struct {
+	CommissionAttachmentVersion
+	MaterialID int64  `json:"material_id,string"`
+	ArtifactID int64  `json:"artifact_id,string"`
+	Issue      string `json:"issue"`
+	name       string
+	sample     bool
+}
+
+func (s *Service) CheckCommissionAttachment(ctx context.Context, project, material, id, version int64) (CommissionAttachmentCheck, error) {
+	var out CommissionAttachmentCheck
+	tx, err := s.DB.BeginTx(ctx, nil)
+	if err != nil {
+		return out, err
+	}
+	defer tx.Rollback()
+	if err = platform.Authorize(ctx, tx, project, "editor"); err != nil {
+		return out, err
+	}
+	if material <= 0 || id <= 0 || version <= 0 {
+		return out, platform.ErrInvalid
+	}
+	out, err = s.checkCommissionAttachment(ctx, tx, project, material, id, version, false)
+	if err != nil {
+		return CommissionAttachmentCheck{}, err
+	}
+	return out, tx.Commit()
+}
+
+func (s *Service) checkCommissionAttachment(ctx context.Context, tx *sql.Tx, project, material, id, version int64, classifySample bool) (CommissionAttachmentCheck, error) {
+	var item CommissionAttachmentCheck
+	err := tx.QueryRowContext(ctx, `SELECT a.material_id, a.id, v.version, encode(v.sha256,'hex'), a.name,
+		v.filename, coalesce(b.byte_length,octet_length(v.content))
+		FROM artifacts a JOIN artifact_versions v ON (v.project_id,v.artifact_id)=(a.project_id,a.id)
+		LEFT JOIN artifact_blob_versions b ON (b.project_id,b.artifact_id,b.version)=(v.project_id,v.artifact_id,v.version)
+		WHERE a.project_id=$1 AND a.id=$2 AND v.version=$3`, project, id, version).
+		Scan(&item.MaterialID, &item.ArtifactID, &item.Version, &item.SHA256, &item.name, &item.Filename, &item.ByteLength)
+	if errors.Is(err, sql.ErrNoRows) {
+		return item, platform.Reason(platform.ErrInvalid, "material_input_not_found")
+	}
+	if err != nil {
+		return item, err
+	}
+	if item.MaterialID != material {
+		return item, platform.Reason(platform.ErrInvalid, "material_input_mismatch")
+	}
+	if item.ByteLength > contextmanager.MaxItemBytes {
+		item.Issue = "commission_input_too_large"
+		return item, nil
+	}
+	var text strings.Builder
+	meta, err := s.Conversation.Blobs.StreamToTx(ctx, tx, project, id, version, &text)
+	if err != nil {
+		return item, err
+	}
+	if meta.SHA256 != item.SHA256 || int64(text.Len()) != item.ByteLength {
+		return item, platform.ErrConflict
+	}
+	item.Issue = commissionTextIssue(text.String())
+	item.sample = commissionCounterFixture && classifySample && item.Issue == "" && counterSample(text.String())
+	return item, nil
+}
+
+func (s *Service) resolveCommissionInputs(ctx context.Context, tx *sql.Tx, project int64, req CommissionRequest) (commissionSelection, error) {
+	selected := commissionSelection{bodies: map[int64]string{}, titles: map[string]string{}, sizes: map[string]int64{}}
+	if commissionCounterFixture && req.LocalCheckRef != "" {
+		selected.samples = make(map[string]bool)
+	}
+	var issue string
+	for _, material := range req.Materials {
 		var name, body string
 		if err := tx.QueryRowContext(ctx, `SELECT name, body FROM materials WHERE project_id=$1 AND id=$2`, project, material.MaterialID).
 			Scan(&name, &body); err != nil {
 			if errors.Is(err, sql.ErrNoRows) {
-				return nil, nil, platform.Reason(platform.ErrInvalid, "material_not_found")
+				return commissionSelection{}, platform.Reason(platform.ErrInvalid, "material_not_found")
 			}
-			return nil, nil, err
+			return commissionSelection{}, err
 		}
 		for _, input := range material.Inputs {
 			control := inputControlName(material.MaterialID, input)
 			if input.Kind == "body" {
 				if body == "" {
-					return nil, nil, platform.Reason(platform.ErrInvalid, "material_body_empty")
+					return commissionSelection{}, platform.Reason(platform.ErrInvalid, "material_body_empty")
 				}
-				frozen = append(frozen, input)
+				if issue == "" {
+					issue = commissionTextIssue(body)
+				}
+				selected.bodies[material.MaterialID] = body
+				selected.sizes[control] = int64(len(body))
+				selected.titles[control] = name + " · 正文"
+				if commissionCounterFixture && selected.samples != nil && counterSample(body) {
+					selected.samples[control] = true
+				}
 				continue
 			}
-			var owner int64
-			var sha string
-			err := tx.QueryRowContext(ctx, `SELECT a.material_id, encode(v.sha256,'hex')
-				FROM artifacts a JOIN artifact_versions v ON (v.project_id,v.artifact_id)=(a.project_id,a.id)
-				WHERE a.project_id=$1 AND a.id=$2 AND v.version=$3`, project, input.ArtifactID, input.Version).Scan(&owner, &sha)
-			if errors.Is(err, sql.ErrNoRows) {
-				return nil, nil, platform.Reason(platform.ErrInvalid, "material_input_not_found")
-			}
+			item, err := s.checkCommissionAttachment(ctx, tx, project, material.MaterialID, input.ArtifactID, input.Version, selected.samples != nil)
 			if err != nil {
-				return nil, nil, err
+				return commissionSelection{}, err
 			}
-			if owner != material.MaterialID {
-				return nil, nil, platform.Reason(platform.ErrInvalid, "material_input_mismatch")
+			if issue == "" {
+				issue = item.Issue
 			}
-			corpus = append(corpus, CorpusEntry{Name: control, Artifact: workflow.ArtifactBinding{
-				Kind: "artifact", Role: "target", ID: input.ArtifactID, Version: input.Version, SHA256: sha,
+			attachment := item.name
+			if item.Filename != "" && item.Filename != attachment {
+				attachment += "（" + item.Filename + "）"
+			}
+			selected.titles[control] = name + " · " + attachment
+			selected.sizes[control] = item.ByteLength
+			if selected.samples != nil && item.sample {
+				selected.samples[control] = true
+			}
+			selected.corpus = append(selected.corpus, CorpusEntry{Name: control, Artifact: workflow.ArtifactBinding{
+				Kind: "artifact", Role: "target", ID: item.ArtifactID, Version: item.Version, SHA256: item.SHA256,
 			}})
 		}
 	}
-	return corpus, frozen, nil
+	// A conflicting resubmission must not freeze another body or a new set
+	// of originals. This early check never grants admission. startTx still
+	// verifies the current fences and equality of the complete stored plan.
+	var raw []byte
+	var current bool
+	err := tx.QueryRowContext(ctx, `SELECT r.plan, e.present AND e.generation=r.member_generation
+		FROM export_check_runs r JOIN project_member_epochs e
+			ON (e.project_id,e.actor)=(r.project_id,r.actor)
+		WHERE r.project_id=$1 AND r.actor=$2 AND r.request_key=$3 FOR KEY SHARE OF r`,
+		project, platform.Actor(ctx), req.RequestKey).Scan(&raw, &current)
+	if errors.Is(err, sql.ErrNoRows) {
+		if !commissionCounterFixture && req.LocalCheckRef != "" {
+			return commissionSelection{}, blockerError("local_check_unavailable")
+		}
+		if issue != "" {
+			return commissionSelection{}, platform.Reason(platform.ErrInvalid, issue)
+		}
+		return selected, nil
+	}
+	if err != nil {
+		return commissionSelection{}, err
+	}
+	if !current {
+		return commissionSelection{}, sql.ErrNoRows
+	}
+	var prior Plan
+	if err := json.Unmarshal(raw, &prior); err != nil {
+		return commissionSelection{}, err
+	}
+	if !selected.sameInputs(req, prior) {
+		return commissionSelection{}, platform.Reason(platform.ErrConflict, "idempotency_conflict")
+	}
+	if !commissionCounterFixture && req.LocalCheckRef != "" {
+		// sameInputs confirmed the exact stored measurement plan. Rebuild
+		// only its choices, never classify a new input. The normal pin,
+		// grant and full-plan equality checks below still govern replay.
+		selected.samples = make(map[string]bool)
+		for _, tool := range prior.Tools[1:] {
+			selected.samples[strings.TrimPrefix(tool.Control, sampleControlPrefix)] = true
+		}
+	}
+	// A historical request can predate the text limits. It is replayable
+	// only with its original inputs and delivery choice.
+	return selected, nil
+}
+
+func (s commissionSelection) sameInputs(req CommissionRequest, prior Plan) bool {
+	n := len(s.corpus)
+	if !prior.isMaterialCommission() || req.IncludeOriginals != prior.IncludeOriginals ||
+		(req.LocalCheckRef != "") != prior.hasCommissionCheck() ||
+		len(prior.Corpus) != n+len(s.bodies) || !slices.Equal(prior.Corpus[:n], s.corpus) {
+		return false
+	}
+	for _, m := range req.Materials {
+		body, ok := s.bodies[m.MaterialID]
+		if !ok {
+			continue
+		}
+		if n >= len(prior.Corpus) || prior.Corpus[n].Name != inputControlName(m.MaterialID, CommissionInput{Kind: "body"}) ||
+			prior.Corpus[n].Artifact.SHA256 != workflow.SHA256(body) {
+			return false
+		}
+		n++
+	}
+	return n == len(prior.Corpus)
 }
 
 // freezeMaterialBodies gives every selected body a fixed artifact version. An
 // identical body already frozen for that material is reused, so a retried
 // submission does not create a second copy of the same bytes.
-func (s *Service) freezeMaterialBodies(ctx context.Context, project int64, materials []CommissionMaterial, bodies map[int64]string) (map[int64]workflow.ArtifactBinding, error) {
+func freezeMaterialBodies(ctx context.Context, tx *sql.Tx, project int64, materials []CommissionMaterial, bodies map[int64]string) (map[int64]workflow.ArtifactBinding, error) {
 	out := map[int64]workflow.ArtifactBinding{}
+	if len(bodies) == 0 {
+		return out, nil
+	}
+	// Different commissions may freeze the same body for the first time.
+	// Take all selected locks in ID order, but preserve the submitted order
+	// in the plan. Do this before creating any artifact or audit event.
+	ids := make([]int64, 0, len(bodies))
+	for id := range bodies {
+		ids = append(ids, id)
+	}
+	if _, err := tx.ExecContext(ctx, `SELECT id FROM materials
+		WHERE project_id=$1 AND id=ANY($2) ORDER BY id FOR NO KEY UPDATE`, project, pq.Array(ids)); err != nil {
+		return nil, err
+	}
 	for _, material := range materials {
 		body, selected := bodies[material.MaterialID]
 		if !selected {
 			continue
 		}
-		sum := sha256.Sum256([]byte(body))
-		sha := hex.EncodeToString(sum[:])
+		sha := workflow.SHA256(body)
 		var id, version int64
 		var storedSHA string
-		err := s.DB.QueryRowContext(ctx, `SELECT a.id, v.version, encode(v.sha256,'hex') FROM artifacts a
+		err := tx.QueryRowContext(ctx, `SELECT a.id, v.version, encode(v.sha256,'hex') FROM artifacts a
 			JOIN artifact_versions v ON (v.project_id,v.artifact_id)=(a.project_id,a.id) AND v.version=a.latest_version
 			WHERE a.project_id=$1 AND a.material_id=$2 AND a.name=$3`, project, material.MaterialID, bodyArtifactName(material.MaterialID)).
 			Scan(&id, &version, &storedSHA)
@@ -942,7 +1220,7 @@ func (s *Service) freezeMaterialBodies(ctx context.Context, project int64, mater
 			// The stored body of this material changed after an earlier freeze.
 			return nil, platform.Reason(platform.ErrConflict, "material_body_changed")
 		case errors.Is(err, sql.ErrNoRows):
-			meta, createErr := s.Conversation.Blobs.Create(ctx, project, material.MaterialID,
+			meta, createErr := artifact.CreateTx(ctx, tx, project, material.MaterialID,
 				bodyArtifactName(material.MaterialID), bodyArtifactFilename(material.MaterialID), []byte(body))
 			if createErr != nil {
 				return nil, createErr
@@ -956,126 +1234,92 @@ func (s *Service) freezeMaterialBodies(ctx context.Context, project int64, mater
 	return out, nil
 }
 
-// ensureCommissionBrief keeps one brief material per request key, so a retried
-// submission reuses the same fixed text instead of creating a second copy.
-func (s *Service) ensureCommissionBrief(ctx context.Context, project int64, requestKey, body string) (int64, error) {
-	name := commissionBriefPrefix + requestKey
-	tx, err := s.DB.BeginTx(ctx, nil)
-	if err != nil {
-		return 0, err
-	}
-	defer tx.Rollback()
-	if err = platform.Authorize(ctx, tx, project, "editor"); err != nil {
-		return 0, err
-	}
-	var id int64
-	var stored string
-	err = tx.QueryRowContext(ctx, `SELECT id, body FROM materials WHERE project_id=$1 AND name=$2 ORDER BY id LIMIT 1`, project, name).Scan(&id, &stored)
-	if err == nil {
-		if stored != body {
-			return 0, platform.Reason(platform.ErrConflict, "commission_brief_changed")
-		}
-		return id, tx.Commit()
-	}
-	if !errors.Is(err, sql.ErrNoRows) {
-		return 0, err
-	}
-	if err = tx.Commit(); err != nil {
-		return 0, err
-	}
-	return catalog.Store{DB: s.DB}.AddMaterial(ctx, project, name, body)
-}
-
-// ensureCommissionGoal keeps one goal node per request key. The goal statement
-// is stored as a fixed artifact because a graph version requires one.
-func (s *Service) ensureCommissionGoal(ctx context.Context, project int64, requestKey, label string, material int64) (PinRef, error) {
+// A material name is user-controlled and is not unique. Recover the original
+// brief through the goal's actual version binding. This also avoids selecting
+// an unrelated or abandoned namesake left by an older partial submission.
+func pinCommissionGoal(ctx context.Context, tx *sql.Tx, project int64, requestKey, label, body string) (PinRef, int64, error) {
 	key := commissionGoalPrefix + requestKey
-	tx, err := s.DB.BeginTx(ctx, nil)
-	if err != nil {
-		return PinRef{}, err
-	}
-	defer tx.Rollback()
-	if err = platform.Authorize(ctx, tx, project, "editor"); err != nil {
-		return PinRef{}, err
-	}
 	var pin PinRef
-	var stored string
-	err = tx.QueryRowContext(ctx, `SELECT n.id, v.version, v.label
-		FROM graph_nodes n JOIN graph_node_versions v ON (v.project_id,v.node_id)=(n.project_id,n.id)
+	var material int64
+	var name, stored, artifactName string
+	var version CommissionAttachmentVersion
+	err := tx.QueryRowContext(ctx, `SELECT n.id, g.version, g.label, m.id, m.name, m.body,
+		a.name, v.version, v.filename, encode(v.sha256,'hex')
+		FROM graph_nodes n JOIN graph_node_versions g ON (g.project_id,g.node_id)=(n.project_id,n.id)
+		JOIN artifact_versions v ON (v.project_id,v.artifact_id,v.version)=(g.project_id,g.artifact_id,g.artifact_version)
+		JOIN artifacts a ON (a.project_id,a.id)=(v.project_id,v.artifact_id)
+		JOIN materials m ON (m.project_id,m.id)=(a.project_id,a.material_id)
 		WHERE n.project_id=$1 AND n.graph='exploration' AND n.kind='goal' AND n.node_key=$2
-		ORDER BY v.version DESC LIMIT 1`, project, key).Scan(&pin.ID, &pin.Version, &stored)
+		ORDER BY g.version DESC LIMIT 1`, project, key).Scan(&pin.ID, &pin.Version, &pin.Label,
+		&material, &name, &stored, &artifactName, &version.Version, &version.Filename, &version.SHA256)
 	if err == nil {
-		if stored != label {
-			return PinRef{}, platform.Reason(platform.ErrConflict, "commission_goal_changed")
+		if pin.Label != label || artifactName != commissionGoalArtifact+requestKey ||
+			!linkedCommissionBrief(name, stored, artifactName, version, label) {
+			return PinRef{}, 0, platform.Reason(platform.ErrConflict, "commission_goal_changed")
 		}
-		pin.Key, pin.Label = key, label
-		return pin, tx.Commit()
+		if stored != body {
+			return PinRef{}, 0, platform.Reason(platform.ErrConflict, "commission_brief_changed")
+		}
+		pin.Key = key
+		return pin, material, nil
 	}
 	if !errors.Is(err, sql.ErrNoRows) {
-		return PinRef{}, err
+		return PinRef{}, 0, err
 	}
-	if err = tx.Commit(); err != nil {
-		return PinRef{}, err
-	}
-	meta, err := s.Conversation.Blobs.Create(ctx, project, material, commissionGoalArtifact+requestKey, commissionGoalFilename, []byte(label))
+	material, err = catalog.AddMaterialTx(ctx, tx, project, commissionBriefPrefix+requestKey, body)
 	if err != nil {
-		return PinRef{}, err
+		return PinRef{}, 0, err
 	}
-	tx, err = s.DB.BeginTx(ctx, nil)
+	meta, err := artifact.CreateTx(ctx, tx, project, material, commissionGoalArtifact+requestKey, commissionGoalFilename, []byte(label))
 	if err != nil {
-		return PinRef{}, err
-	}
-	defer tx.Rollback()
-	if err = platform.Authorize(ctx, tx, project, "editor"); err != nil {
-		return PinRef{}, err
+		return PinRef{}, 0, err
 	}
 	if err = tx.QueryRowContext(ctx, `INSERT INTO graph_nodes(project_id,graph,kind,node_key) VALUES($1,'exploration','goal',$2) RETURNING id`,
 		project, key).Scan(&pin.ID); err != nil {
-		return PinRef{}, err
+		return PinRef{}, 0, err
 	}
 	if _, err = tx.ExecContext(ctx, `INSERT INTO graph_node_versions(project_id,node_id,version,graph,label,artifact_id,artifact_version)
 		VALUES($1,$2,1,'exploration',$3,$4,$5)`, project, pin.ID, label, meta.ID, meta.Version); err != nil {
-		return PinRef{}, err
+		return PinRef{}, 0, err
 	}
 	if err = platform.Audit(ctx, tx, project, "graph.node.create", pin.ID); err != nil {
-		return PinRef{}, err
+		return PinRef{}, 0, err
 	}
 	pin.Version, pin.Key, pin.Label = 1, key, label
-	return pin, tx.Commit()
+	return pin, material, nil
 }
 
-// freezeCommissionBrief pins the brief as the run's single initial source. The
-// initial snapshot admits only explicit material excerpts, so the goal and the
-// authorised scope arrive as data with a citation index.
-func (s *Service) freezeCommissionBrief(ctx context.Context, project, material int64, body string) (int64, error) {
-	sum := sha256.Sum256([]byte(body))
-	digest := hex.EncodeToString(sum[:])
-	tx, err := s.DB.BeginTx(ctx, nil)
-	if err != nil {
-		return 0, err
-	}
-	defer tx.Rollback()
+// The brief stays first. Originals join it only on the commissioner's
+// explicit request. FreezeV2 verifies all the bytes before any dispatch.
+func (s *Service) freezeCommissionBrief(ctx context.Context, tx *sql.Tx, project, material int64, body string, originals []contextmanager.FixedSourceV2) (int64, error) {
+	brief := sourcePin("material", material, 1, commissionBriefRole, int64(len(body)), workflow.SHA256(body))
 	snapshot, err := contextmanager.FreezeV2(ctx, tx, project, contextmanager.PinRequestV2{
-		ContractVersion: 2,
-		Sources: []contextmanager.FixedSourceV2{{
-			Kind: "material", ID: material, Version: 1, Origin: "explicit", Role: commissionBriefRole,
-			Representation: "original_excerpt", OriginalSHA256: digest, ExcerptSHA256: digest,
-			Range: &contextmanager.ByteRange{Start: 0, End: int64(len(body))},
-		}},
+		ContractVersion: 2, Sources: append([]contextmanager.FixedSourceV2{brief}, originals...),
 	}, s.Conversation.Blobs)
 	if err != nil {
 		return 0, err
 	}
-	return snapshot.ID, tx.Commit()
+	return snapshot.ID, nil
 }
 
 func blockerError(code string) error { return platform.Reason(platform.ErrConflict, code) }
+
+func commissionCapabilityAllowed(ctx context.Context, tx *sql.Tx, project int64, key string) (bool, error) {
+	if key == "" {
+		return true, nil
+	}
+	_, err := agentcap.GrantEpoch(ctx, tx, project, key)
+	if errors.Is(err, platform.ErrForbidden) {
+		return false, nil
+	}
+	return err == nil, err
+}
 
 // CommissionPresets reports what this project can accept right now. It reads
 // only, and it authorises before touching the database state it reports, so an
 // unauthorised caller is refused instead of learning anything about it.
 func (s *Service) CommissionPresets(ctx context.Context, project int64) (CommissionPresets, error) {
-	out := CommissionPresets{ContractVersion: 1, Manifests: []ManifestPin{}, Limits: commissionLimits()}
+	out := CommissionPresets{ContractVersion: 1, CanIncludeOriginals: true, Manifests: []ManifestPin{}, Limits: commissionLimits()}
 	tx, err := s.DB.BeginTx(ctx, nil)
 	if err != nil {
 		return out, err
@@ -1084,7 +1328,7 @@ func (s *Service) CommissionPresets(ctx context.Context, project int64) (Commiss
 	if err = platform.Authorize(ctx, tx, project, "editor"); err != nil {
 		return out, err
 	}
-	ceilings, err := readDatabaseCeilings(ctx, s.DB)
+	ceilings, err := readDatabaseCeilings(ctx, tx)
 	if err != nil {
 		return out, err
 	}
@@ -1105,7 +1349,7 @@ func (s *Service) CommissionPresets(ctx context.Context, project int64) (Commiss
 	} else {
 		return out, defErr
 	}
-	tool, blocker, err := s.readToolPin(ctx, tx, project)
+	tool, _, blocker, err := s.readToolPin(ctx, tx, project, MaterialReadTool)
 	if err != nil {
 		return out, err
 	}
@@ -1120,52 +1364,74 @@ func (s *Service) CommissionPresets(ctx context.Context, project int64) (Commiss
 			return out, err
 		}
 	}
-	if len(manifests) > 0 && manifests[0].Capability != "" {
-		if _, err = agentcap.GrantEpoch(ctx, tx, project, manifests[0].Capability); err != nil {
-			if errors.Is(err, platform.ErrForbidden) {
-				out.Blockers = append(out.Blockers, blockCapabilityGrant)
-			} else {
+	// A missing grant for one model configuration doesn't disqualify a
+	// different one. Reuse checks only inside this request and transaction.
+	grants := make(map[string]bool)
+	available := false
+	unavailable := blockCapabilityGrant
+	for i, pin := range out.Manifests {
+		allowed, known := grants[pin.Capability]
+		if !known {
+			allowed, err = commissionCapabilityAllowed(ctx, tx, project, pin.Capability)
+			if err != nil {
 				return out, err
 			}
+			grants[pin.Capability] = allowed
 		}
+		if !allowed {
+			out.Manifests[i].Blocker = blockCapabilityGrant
+			continue
+		}
+		mode, why := s.commissionCloudMode(pin)
+		out.Manifests[i].ReasoningMode, out.Manifests[i].Blocker = mode, why
+		if why != "" {
+			unavailable = blockCloudDeployment
+			continue
+		}
+		available = true
+	}
+	if len(out.Manifests) > 0 && !available {
+		out.Blockers = append(out.Blockers, unavailable)
 	}
 	out.Ready = len(out.Blockers) == 0
+	if out.Ready && commissionCounterFixture {
+		out.LocalCheck, _, err = s.localCheckOption(ctx, tx, project)
+		if err != nil {
+			return out, err
+		}
+	}
 	return out, tx.Commit()
 }
 
-// StartCommission resolves, pins and starts one research run. Every failure
-// before Start is a classified rejection that names what is missing; nothing is
-// written to the run store until the same Start the raw route uses accepts it.
+// StartCommission pins the selected inputs, goal and initial snapshot in the
+// same transaction as the run and its audit. No intermediate record becomes
+// visible to the scheduler or the project if admission fails.
 func (s *Service) StartCommission(ctx context.Context, project int64, req CommissionRequest) (CommissionResult, error) {
 	tx, err := s.DB.BeginTx(ctx, nil)
 	if err != nil {
 		return CommissionResult{}, err
 	}
+	defer tx.Rollback()
 	// Authorisation precedes every other decision, so an unauthorised caller is
 	// refused without learning whether the request body or the project state
 	// would have been acceptable.
 	if err = platform.Authorize(ctx, tx, project, "editor"); err != nil {
-		tx.Rollback()
 		return CommissionResult{}, err
 	}
 	if err = validateCommissionRequest(req); err != nil {
-		tx.Rollback()
 		return CommissionResult{}, err
 	}
 	calls, executions, wall, err := commissionEnvelope(req.Budget)
 	if err != nil {
-		tx.Rollback()
 		return CommissionResult{}, err
 	}
 	goal := strings.TrimSpace(req.Goal)
 	scope := strings.TrimSpace(req.AuthorizationScope)
-	ceilings, err := readDatabaseCeilings(ctx, s.DB)
+	ceilings, err := readDatabaseCeilings(ctx, tx)
 	if err != nil {
-		tx.Rollback()
 		return CommissionResult{}, err
 	}
 	if blockers := ceilings.blockers(); len(blockers) > 0 {
-		tx.Rollback()
 		return CommissionResult{}, blockerError(blockers[0])
 	}
 	var manifest ManifestPin
@@ -1182,67 +1448,71 @@ func (s *Service) StartCommission(ctx context.Context, project int64, req Commis
 		}
 	}
 	if err != nil {
-		tx.Rollback()
 		return CommissionResult{}, err
 	}
 	definition, err := readDefinitionPin(ctx, tx, project)
 	if err != nil {
-		tx.Rollback()
 		return CommissionResult{}, err
 	}
-	tool, blocker, err := s.readToolPin(ctx, tx, project)
+	tool, _, blocker, err := s.readToolPin(ctx, tx, project, MaterialReadTool)
 	if err != nil {
-		tx.Rollback()
 		return CommissionResult{}, err
 	}
 	if blocker != "" {
-		tx.Rollback()
 		return CommissionResult{}, blockerError(blocker)
 	}
 	if _, err = agentcap.GrantEpoch(ctx, tx, project, agentcap.ModelInvokeKey); err != nil {
-		tx.Rollback()
 		if errors.Is(err, platform.ErrForbidden) {
 			return CommissionResult{}, blockerError(blockModelGrant)
 		}
 		return CommissionResult{}, err
 	}
-	if manifest.Capability != "" {
-		if _, err = agentcap.GrantEpoch(ctx, tx, project, manifest.Capability); err != nil {
-			tx.Rollback()
-			if errors.Is(err, platform.ErrForbidden) {
-				return CommissionResult{}, blockerError(blockCapabilityGrant)
-			}
+	allowed, err := commissionCapabilityAllowed(ctx, tx, project, manifest.Capability)
+	if err != nil {
+		return CommissionResult{}, err
+	}
+	if !allowed {
+		return CommissionResult{}, blockerError(blockCapabilityGrant)
+	}
+	// The goal key and its brief are shared within the project. Serialize
+	// that key before checking for an earlier submission. Under READ COMMITTED
+	// a waiter will see the committed plan or a fully rolled back attempt.
+	lockKey := fmt.Sprintf("commission/%d/%s", project, req.RequestKey)
+	if _, err = tx.ExecContext(ctx, "SELECT pg_advisory_xact_lock(hashtextextended($1,0))", lockKey); err != nil {
+		return CommissionResult{}, err
+	}
+	selected, err := s.resolveCommissionInputs(ctx, tx, project, req)
+	if err != nil {
+		return CommissionResult{}, err
+	}
+	var check *LocalCheckOption
+	var checker ToolPin
+	if req.LocalCheckRef != "" {
+		if calls < 2 || executions < 1 {
+			return CommissionResult{}, platform.Reason(platform.ErrInvalid, "local_check_budget_insufficient")
+		}
+		check, checker, err = s.localCheckOption(ctx, tx, project)
+		if err != nil {
 			return CommissionResult{}, err
 		}
-	}
-	corpus, frozen, err := s.resolveCommissionInputs(ctx, tx, project, req.Materials)
-	if err != nil {
-		tx.Rollback()
-		return CommissionResult{}, err
-	}
-	bodies := map[int64]string{}
-	if len(frozen) > 0 {
-		for _, material := range req.Materials {
-			for _, input := range material.Inputs {
-				if input.Kind != "body" {
-					continue
-				}
-				var body string
-				if err = tx.QueryRowContext(ctx, `SELECT body FROM materials WHERE project_id=$1 AND id=$2`, project, material.MaterialID).Scan(&body); err != nil {
-					tx.Rollback()
-					return CommissionResult{}, err
-				}
-				bodies[material.MaterialID] = body
-			}
+		if check == nil || req.LocalCheckRef != check.Ref {
+			return CommissionResult{}, blockerError("local_check_unavailable")
+		}
+		if len(selected.samples) == 0 {
+			return CommissionResult{}, platform.Reason(platform.ErrInvalid, "local_check_no_compatible_input")
 		}
 	}
-	if err = tx.Commit(); err != nil {
-		return CommissionResult{}, err
+	// The verified local MCP resource may involve a subprocess. Resolve it
+	// before taking any body locks or the project's audit ordering lock.
+	resource, err := agentcap.ReadDigestSkill(ctx)
+	if err != nil {
+		return CommissionResult{}, execution.ErrUnavailable
 	}
-	bodyBindings, err := s.freezeMaterialBodies(ctx, project, req.Materials, bodies)
+	bodyBindings, err := freezeMaterialBodies(ctx, tx, project, req.Materials, selected.bodies)
 	if err != nil {
 		return CommissionResult{}, err
 	}
+	corpus := selected.corpus
 	for _, material := range req.Materials {
 		binding, ok := bodyBindings[material.MaterialID]
 		if !ok {
@@ -1251,28 +1521,44 @@ func (s *Service) StartCommission(ctx context.Context, project int64, req Commis
 		corpus = append(corpus, CorpusEntry{Name: inputControlName(material.MaterialID, CommissionInput{Kind: "body"}), Artifact: binding})
 	}
 	body := commissionBrief(goal, scope)
-	brief, err := s.ensureCommissionBrief(ctx, project, req.RequestKey, body)
+	goalPin, brief, err := pinCommissionGoal(ctx, tx, project, req.RequestKey, goal, body)
 	if err != nil {
 		return CommissionResult{}, err
 	}
-	goalPin, err := s.ensureCommissionGoal(ctx, project, req.RequestKey, goal, brief)
-	if err != nil {
-		return CommissionResult{}, err
+	var originals []contextmanager.FixedSourceV2
+	if req.IncludeOriginals {
+		for _, entry := range corpus {
+			originals = append(originals, entry.documentPin(selected.sizes[entry.Name]))
+		}
 	}
-	snapshot, err := s.freezeCommissionBrief(ctx, project, brief, body)
+	snapshot, err := s.freezeCommissionBrief(ctx, tx, project, brief, body, originals)
 	if err != nil {
 		return CommissionResult{}, err
 	}
 	plan := commissionPlan(req, goalPin, manifest, definition, tool, snapshot, corpus, calls, executions, wall)
+	if check != nil {
+		// A corrective request consumes the original call budget. Previously
+		// accepted commissions keep the plan recorded at their own creation.
+		plan.CorrectionContract = CorrectionContract
+		for _, item := range corpus {
+			if selected.samples[item.Name] {
+				plan.Tools = append(plan.Tools, sampleControl(checker, item))
+			}
+		}
+	}
 	if err = validatePlan(plan); err != nil {
 		return CommissionResult{}, err
 	}
-	view, err := s.Start(ctx, project, plan)
+	view, err := s.startTx(ctx, tx, project, plan, selected.titles, &resource)
 	if err != nil {
 		return CommissionResult{}, err
 	}
+	if err = tx.Commit(); err != nil {
+		return CommissionResult{}, err
+	}
+	manifest.ReasoningMode, _ = s.commissionCloudMode(manifest)
 	return CommissionResult{Run: view, Pinned: CommissionPins{
-		Manifest: manifest, Definition: definition, Tool: tool, Goal: goalPin,
+		Manifest: manifest, Definition: definition, Tool: tool, Goal: goalPin, LocalCheck: check,
 		BriefMaterial: brief, Snapshot: snapshot, Corpus: corpus,
 		Budget:     BudgetLimits{MaxCalls: calls, MaxExecutions: executions, WallSeconds: wall},
 		CostBudget: req.CostBudget,

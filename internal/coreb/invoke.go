@@ -24,7 +24,9 @@ type pending struct {
 }
 
 func (s Store) dispatch(project, conversation, invocation int64, actor string) {
-	ctx, cancel := context.WithTimeout(context.Background(), 120*time.Second)
+	// Cancellation owns both admission and the provider exchange. A long
+	// response must not outlive cancellation or extend the admission window.
+	ctx, cancel := context.WithCancel(context.Background())
 	ctx, trace := startDispatchTrace(ctx, pending{project, conversation, invocation, actor})
 	trace.stage = "scheduled"
 	trace.write("queued", nil)
@@ -93,9 +95,28 @@ func (s Store) invocationOwner(ctx context.Context, invocation int64) (*sql.Conn
 	}
 }
 
-func (s Store) invoke(ctx context.Context, p pending) {
-	ctx = platform.WithActor(ctx, p.actor)
-	ctx, trace := startDispatchTrace(ctx, p)
+// New, explicitly longer cloud timeouts take effect only after dispatch
+// commits. An expired admission must never start a fresh provider call.
+func exchangeContext(owner, admission context.Context, cloud *agentruntime.CloudDeployment, until time.Time) (context.Context, context.CancelFunc) {
+	ctx := admission
+	if cloud != nil && cloud.TimeoutSeconds > agentruntime.StandardCloudTimeoutSeconds && admission.Err() == nil {
+		ctx = owner
+		limit := time.Now().Add(time.Duration(cloud.TimeoutSeconds) * time.Second)
+		if until.IsZero() || limit.Before(until) {
+			until = limit
+		}
+	}
+	if !until.IsZero() {
+		return context.WithDeadline(ctx, until)
+	}
+	return ctx, func() {}
+}
+
+func (s Store) invoke(owner context.Context, p pending) {
+	owner = platform.WithActor(owner, p.actor)
+	owner, trace := startDispatchTrace(owner, p)
+	ctx, cancelAdmission := context.WithTimeout(owner, 120*time.Second)
+	defer cancelAdmission()
 	var err error
 	defer func() { trace.finish(ctx, err) }()
 	conn, release := s.invocationOwner(ctx, p.invocation)
@@ -346,11 +367,8 @@ func (s Store) invoke(ctx context.Context, p pending) {
 	}
 	dispatchOutcome(ctx, "dispatch_committed")
 	trace.finish(ctx, nil)
-	if !deadline.IsZero() {
-		var cancel context.CancelFunc
-		ctx, cancel = context.WithDeadline(ctx, deadline)
-		defer cancel()
-	}
+	ctx, cancelExchange := exchangeContext(owner, ctx, dispatch.cloud, deadline)
+	defer cancelExchange()
 	if signedProvider != nil {
 		reply, _ := signedProvider.ExchangeSignedReference(ctx, p.invocation, dispatch.payload, dispatch.pin, count, s.Blobs.MaxBlobBytes)
 		request := requestHash(dispatch.payload)

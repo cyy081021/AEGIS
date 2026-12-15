@@ -90,14 +90,17 @@ func (s Store) verifyRawWorkingDispatch(ctx context.Context, tx *sql.Tx, p pendi
 		return reason, err
 	}
 	if historyView != "" {
-		if profile != agentruntime.DocumentReview || historyView != reviewHistoryVersion {
+		document, allowed := historyViewAllowed(profile, historyView)
+		if !allowed {
 			return "input_changed", nil
 		}
 		var messages []agentruntime.Message
 		if json.Unmarshal(input, &messages) != nil {
 			return "input_changed", nil
 		}
-		if reason, err := s.verifyFixedTurnSources(ctx, tx, p, messages, count, true); reason != "" || err != nil {
+		// Research sources use the raw citation JSON; only document review uses
+		// the document source envelope.
+		if reason, err := s.verifyFixedTurnSources(ctx, tx, p, messages, count, document); reason != "" || err != nil {
 			return reason, err
 		}
 	} else if profile == agentruntime.DocumentFeedback {

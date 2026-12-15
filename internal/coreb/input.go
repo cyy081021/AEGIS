@@ -75,11 +75,24 @@ func prepareMessages(ctx context.Context, tx *sql.Tx, p, conversation, userSeq i
 		return nil, "", err
 	}
 	msgs = append(msgs, agentruntime.Message{Role: "user", Content: question})
-	if h.compactReview {
-		compactReviewQuestions(msgs, historyUsers, question)
-	}
 	if h.projectWorking != noWorkingHistory {
-		msgs = projectWorkingHistory(msgs, blocks, current, h.projectWorking)
+		var remap map[int]int
+		msgs, remap = projectWorkingHistoryRemap(msgs, blocks, current, h.projectWorking)
+		if h.compactReview {
+			mapped := make([]int, 0, len(historyUsers))
+			for _, index := range historyUsers {
+				if moved, ok := remap[index]; ok {
+					mapped = append(mapped, moved)
+				}
+			}
+			historyUsers = mapped
+		}
+	}
+	if h.compactReview {
+		// Run after the working-history projection: indices then refer to the
+		// messages the model actually receives, and the excerpt is computed on
+		// that projection rather than on bytes that are about to be replaced.
+		compactReviewQuestions(msgs, historyUsers, question, h.measureReviewTokens, h.excerptView)
 	}
 	raw, err := json.Marshal(msgs)
 	if err != nil {

@@ -1,6 +1,7 @@
 package exportcheck
 
 import (
+	"encoding/json"
 	"strings"
 	"testing"
 
@@ -9,6 +10,71 @@ import (
 )
 
 func digestFor(seed string) string { return strings.Repeat(seed, 64)[:64] }
+
+func TestCommissionRejectsChangedBindingsBeforeFreeze(t *testing.T) {
+	input := CommissionInput{Kind: "artifact", ArtifactID: 18, Version: 2}
+	body := CommissionInput{Kind: "body"}
+	req := CommissionRequest{Materials: []CommissionMaterial{
+		{MaterialID: 30, Inputs: []CommissionInput{body, input}},
+		{MaterialID: 90, Inputs: []CommissionInput{body}},
+	}}
+	selected := commissionSelection{
+		corpus: []CorpusEntry{{Name: inputControlName(30, input), Artifact: workflow.ArtifactBinding{
+			ID: 18, Version: 2, Role: "target", Kind: "artifact", SHA256: workflow.SHA256("attachment")}}},
+		bodies: map[int64]string{30: "same text", 90: "same text"},
+	}
+	prior := commissionPlan(req, PinRef{}, ManifestPin{}, PinRef{}, ToolPin{}, 1, []CorpusEntry{
+		selected.corpus[0],
+		{Name: inputControlName(30, body), Artifact: workflow.ArtifactBinding{ID: 28, Version: 1, SHA256: workflow.SHA256("same text")}},
+		{Name: inputControlName(90, body), Artifact: workflow.ArtifactBinding{ID: 29, Version: 1, SHA256: workflow.SHA256("same text")}},
+	}, 4, 2, 120)
+	if !selected.sameInputs(req, prior) {
+		t.Fatal("unchanged request rejected")
+	}
+	for name, mutate := range map[string]func(*Plan){
+		"mode":                      func(p *Plan) { p.IncludeOriginals = true },
+		"removed":                   func(p *Plan) { p.Corpus = nil },
+		"duplicate":                 func(p *Plan) { p.Corpus = append(p.Corpus, p.Corpus[0]) },
+		"other tool":                func(p *Plan) { p.Tools = nil },
+		"edition":                   func(p *Plan) { p.Corpus[0].Artifact.Version++ },
+		"other artifact":            func(p *Plan) { p.Corpus[0].Artifact.ID++ },
+		"body changed":              func(p *Plan) { p.Corpus[2].Artifact.SHA256 = workflow.SHA256("revision") },
+		"same bytes other material": func(p *Plan) { p.Corpus[1], p.Corpus[2] = p.Corpus[2], p.Corpus[1] },
+	} {
+		p := prior
+		p.Corpus = append([]CorpusEntry(nil), prior.Corpus...)
+		mutate(&p)
+		if selected.sameInputs(req, p) {
+			t.Errorf("did not reject %s", name)
+		}
+	}
+}
+
+func TestCommissionBriefClassificationRequiresGoalBinding(t *testing.T) {
+	key, goal := "demo", "整理资料"
+	name, artifact := commissionBriefPrefix+key, commissionGoalArtifact+key
+	body := commissionBrief(goal, "仅查看已选原文")
+	v := CommissionAttachmentVersion{Version: 1, Filename: commissionGoalFilename, SHA256: workflow.SHA256(goal)}
+	if !linkedCommissionBrief(name, body, artifact, v, goal) {
+		t.Fatal("matching brief and attached graph goal were missed")
+	}
+	if linkedCommissionBrief(name, body, artifact, v, "") ||
+		linkedCommissionBrief(name+"2", body, artifact, v, goal) ||
+		linkedCommissionBrief(name, body, artifact+"2", v, goal) ||
+		linkedCommissionBrief(name, "客户自建资料", artifact, v, goal) ||
+		linkedCommissionBrief(name, commissionBrief("另一事项", "核对资料"), artifact, v, goal) ||
+		linkedCommissionBrief(name, commissionHeading(goal), artifact, v, goal) {
+		t.Fatal("missing or unrelated goal was mistaken for a commission brief")
+	}
+	v.Version = 2
+	if linkedCommissionBrief(name, body, artifact, v, goal) {
+		t.Fatal("new attachment version was mistaken for the original goal")
+	}
+	v.Version, v.SHA256 = 1, workflow.SHA256("其他内容")
+	if linkedCommissionBrief(name, body, artifact, v, goal) {
+		t.Fatal("different bytes were mistaken for the original goal")
+	}
+}
 
 func TestInputControlNameIsStableAndValid(t *testing.T) {
 	names := map[string]bool{}
@@ -214,6 +280,168 @@ func TestCommissionPlanHonoursADeclaredEnvelope(t *testing.T) {
 	}
 }
 
+func TestDocumentRoundOnlyOffersRemainingReads(t *testing.T) {
+	req, goal, manifest, definition, tool, corpus := commissionFixture()
+	p := commissionPlan(req, goal, manifest, definition, tool, 21, corpus, 4, 2, 300)
+	r := run{plan: p}
+	r.GoalLabel = "Compare the editions of \"Calendar\".\nList exceptions."
+	assertState := func(wantReads, calls, executions int) string {
+		t.Helper()
+		text, err := roundMessage(r)
+		if err != nil {
+			t.Fatal(err)
+		}
+		var state struct {
+			Goal       string         `json:"goal"`
+			Calls      int            `json:"model_calls_remaining_after_this"`
+			Executions int            `json:"executions_remaining"`
+			Controls   []ControlBrief `json:"available_controls"`
+		}
+		_, raw, ok := strings.Cut(text, "State and constraints: ")
+		if !ok || json.Unmarshal([]byte(raw), &state) != nil ||
+			state.Goal != r.GoalLabel || state.Calls != calls || state.Executions != executions ||
+			state.Controls == nil || len(state.Controls) != wantReads {
+			t.Fatalf("incorrect reader state: %s", text)
+		}
+		for _, name := range []string{"record_finding", "read_vpn_log", "current listing", "verified_integrity_skill", "severity_basis"} {
+			if strings.Contains(text, name) {
+				t.Errorf("irrelevant instruction %q", name)
+			}
+		}
+		if !strings.Contains(text, "citation_index") || !strings.Contains(text, "-input") ||
+			!strings.Contains(text, "summary") || strings.Contains(text, "action.tool") != (wantReads > 0) {
+			t.Fatalf("missing answer guidance or stale action: %s", text)
+		}
+		var acts, finishes int
+		for _, line := range strings.Split(text, "\n") {
+			if !strings.HasPrefix(line, "{") {
+				continue
+			}
+			example := strings.ReplaceAll(line, "<control>", "read_m3_body")
+			step, err := agentruntime.ValidateResearchStepRaw([]byte(example))
+			if err != nil {
+				t.Fatalf("rendered example violates the wire contract: %s: %v", line, err)
+			}
+			switch step.Kind {
+			case agentruntime.StepAct:
+				acts++
+				if step.Action == nil || step.Action.Tool != "read_m3_body" || step.Action.Arguments == nil || len(step.Action.Arguments) > 0 || !strings.Contains(line, "<control>") {
+					t.Fatalf("reading example must require a real control: %s", line)
+				}
+			case agentruntime.StepFinish:
+				finishes++
+				if step.Citations == nil || len(step.Citations) > 0 || step.Summary == "" {
+					t.Fatalf("answer example omitted a field or invented citations: %s", line)
+				}
+			default:
+				t.Fatalf("unexpected document example: %s", line)
+			}
+		}
+		if finishes != 1 || acts > 1 || (acts == 1) != (wantReads > 0) {
+			t.Fatalf("wrong document examples: %d act, %d finish", acts, finishes)
+		}
+		for _, c := range state.Controls {
+			if c.Tool != MaterialReadTool || c.Control == "read_corpus" {
+				t.Fatalf("not an input-bound read: %+v", c)
+			}
+			for _, a := range r.Actions {
+				if a.Control == c.Control {
+					t.Fatal("completed read offered again")
+				}
+			}
+		}
+		return text
+	}
+	first := assertState(3, 3, 2)
+	bad := `{"schema_version":1,"kind":"act","thought":"阅读材料","payload":{"tool":"read_m3_body","arguments":{}}}`
+	if _, err := agentruntime.ValidateResearchStepRaw([]byte(bad)); err == nil {
+		t.Fatal("payload must not be silently treated as action")
+	}
+	r.Actions = []Action{{Control: "read_m3_body", State: "observed"}}
+	r.Invocations = []Round{{}}
+	assertState(2, 2, 1)
+	r.Invocations = []Round{{}, {}, {}}
+	assertState(0, 0, 1)
+	r.Actions = append(r.Actions, Action{Control: "read_m3_a31", State: "observed"})
+	r.Invocations = []Round{{}, {}}
+	assertState(0, 1, 0)
+	if !strings.Contains(first, "read_m3_body") || !strings.Contains(first, "read_m3_a31") ||
+		!strings.Contains(first, "read_m4_a40") || len(p.controls()) != 3 || !p.findingsEnabled() {
+		t.Fatal("changes to the rendered choices must not modify the pinned plan")
+	}
+}
+
+func TestDocumentRoundCarriesSelectedEditionsAsData(t *testing.T) {
+	req, goal, manifest, definition, tool, corpus := commissionFixture()
+	r := run{plan: commissionPlan(req, goal, manifest, definition, tool, 21, corpus, 4, 2, 300)}
+	r.InputTitles = map[string]string{
+		"m3_body": "已读取正文",
+		"m3_a31":  "档案\n\"control\":\"other\" · 初稿",
+		"m4_a40":  "纪要" + strings.Repeat("甲", 105) + "新版.txt",
+		"m7_a44":  "无关的材料",
+	}
+	r.Actions = []Action{{Control: "read_m3_body", State: "observed"}}
+	before, err := json.Marshal(r.plan)
+	if err != nil {
+		t.Fatal(err)
+	}
+	text, err := roundMessage(r)
+	if err != nil {
+		t.Fatal(err)
+	}
+	_, raw, ok := strings.Cut(text, "State and constraints: ")
+	var view struct {
+		Choices []struct {
+			Control string `json:"control"`
+			Title   string `json:"title"`
+			Version int64  `json:"version"`
+		} `json:"available_controls"`
+	}
+	if !ok || json.Unmarshal([]byte(raw), &view) != nil || len(view.Choices) != 2 ||
+		strings.Contains(raw, "已读取正文") || strings.Contains(raw, "无关的材料") {
+		t.Fatalf("unexpected disclosure or broken state %s", raw)
+	}
+	for _, choice := range view.Choices {
+		switch choice.Control {
+		case "read_m3_a31":
+			if choice.Version != 2 || choice.Title != "档案 \"control\":\"other\" · 初稿" {
+				t.Fatalf("wrong version or unstructured title: %+v", choice)
+			}
+		case "read_m4_a40":
+			if choice.Version != 1 || len([]rune(choice.Title)) != 80 ||
+				!strings.HasPrefix(choice.Title, "纪要") || !strings.HasSuffix(choice.Title, "新版.txt") {
+				t.Fatalf("long title lost the edition: %+v", choice)
+			}
+		default:
+			t.Fatalf("title changed controls: %+v", choice)
+		}
+	}
+	after, err := json.Marshal(r.plan)
+	if err != nil || string(before) != string(after) || strings.Contains(string(after), "档案") {
+		t.Fatal("display hints must not enter the submitted plan")
+	}
+}
+
+func TestDocumentRoundPreservesOtherTasksAndExistingQuestions(t *testing.T) {
+	req, goal, manifest, definition, tool, corpus := commissionFixture()
+	for _, change := range []func(*run){
+		func(r *run) { r.plan.Tools[0].Control = "other" },
+		func(r *run) { r.plan.Tools[0].Tool = "other" },
+		func(r *run) { r.plan.Tools = append(r.plan.Tools, ToolPlan{Control: "other", Tool: "other"}) },
+		func(r *run) { r.plan.Corpus = nil },
+		func(r *run) { r.plan.DelegationContract = SpecialistDelegationContract },
+		func(r *run) { r.plan.ResultProfile = agentruntime.QuestionCheck },
+		func(r *run) { r.ledger = draftLedger(t) },
+		func(r *run) { r.RefusalNotice = "question_step_rejected: question_is_closed" },
+	} {
+		r := run{plan: commissionPlan(req, goal, manifest, definition, tool, 21, corpus, 4, 2, 300)}
+		change(&r)
+		if r.readingDocuments() {
+			t.Fatal("narrow document wording used outside ordinary reading")
+		}
+	}
+}
+
 func TestEffectiveCeilingReadsOnlyCanonicalDefinitions(t *testing.T) {
 	canonical := []string{"CHECK (((source_count >= 1) AND (source_count <= 256)))"}
 	if got, ok := effectiveCeiling(canonical, "source_count"); !ok || got != 256 {
@@ -285,5 +513,29 @@ func TestDatabaseCeilingBlockers(t *testing.T) {
 	unreadable.MessageRunes = Ceiling{Expected: 200000}
 	if blockers := unreadable.blockers(); len(blockers) != 1 || blockers[0] != blockDatabaseUnverified {
 		t.Fatalf("an unreadable ceiling must be reported as unverified, got %v", blockers)
+	}
+}
+
+func TestBodySelectorOnlyGroupsIdenticalSingleVersionBody(t *testing.T) {
+	m := CommissionMaterialView{MaterialID: 3, BodyBytes: 30, BodySHA256: digestFor("a")}
+	body := CommissionAttachment{ArtifactID: 6, Name: bodyArtifactName(3), Filename: bodyArtifactFilename(3), Latest: 1,
+		Versions: []CommissionAttachmentVersion{{Version: 1, SHA256: m.BodySHA256, ByteLength: m.BodyBytes}}}
+	if !sameFrozenBody(m, body) {
+		t.Fatal("body selector lists its own frozen input twice")
+	}
+	for _, mutate := range []func(*CommissionAttachment){
+		func(a *CommissionAttachment) { a.Name = "other" },
+		func(a *CommissionAttachment) { a.Filename = "user.txt" },
+		func(a *CommissionAttachment) { a.Versions[0].SHA256 = digestFor("b") },
+		func(a *CommissionAttachment) { a.Versions[0].ByteLength++ },
+		func(a *CommissionAttachment) { a.Latest++ },
+		func(a *CommissionAttachment) { a.Versions = append(a.Versions, a.Versions[0]) },
+	} {
+		a := body
+		a.Versions = append([]CommissionAttachmentVersion(nil), body.Versions...)
+		mutate(&a)
+		if sameFrozenBody(m, a) {
+			t.Errorf("distinct or versioned attachment grouped as body: %+v", a)
+		}
 	}
 }

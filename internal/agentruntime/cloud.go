@@ -18,6 +18,7 @@ import (
 
 const OpenAIProtocol = "openai-chat-completions-json-object@1"
 const DeepSeekProtocol = "deepseek-direct-json-object@1"
+const MiniMaxProtocol = "minimax-chat-completions@1"
 
 // maxCloudDeploymentInputBytes is the largest serialized-message byte budget
 // this service accepts in a cloud deployment configuration. It is a local
@@ -36,6 +37,10 @@ const maxCloudDeploymentInputBytes = 1 << 20
 // sync with this limit; a larger admitted message must not fail at persistence.
 const MaxCloudRequestBytes = maxCloudDeploymentInputBytes + 1024
 
+// Explicitly configured Max deployments may need more than one ordinary
+// response window. Existing deployments keep their exact pinned limits.
+const StandardCloudTimeoutSeconds = 100
+
 type CloudDeployment struct {
 	Provider       string `json:"provider"`
 	Model          string `json:"model"`
@@ -52,9 +57,13 @@ type cloudConnection struct {
 	key string
 }
 
-func IsCloudProvider(key string) bool { return key == "openai" || key == "deepseek" }
+func IsCloudProvider(key string) bool {
+	return key == "openai" || key == "deepseek" || key == "minimax"
+}
 
-func CloudProtocol(key string) bool { return key == OpenAIProtocol || key == DeepSeekProtocol }
+func CloudProtocol(key string) bool {
+	return key == OpenAIProtocol || key == DeepSeekProtocol || key == MiniMaxProtocol
+}
 
 func CloudResult(key string) bool {
 	switch key {
@@ -84,7 +93,7 @@ func ConfigureCloud(ps Providers, configPath string, env func(string) string) er
 	dec := json.NewDecoder(bytes.NewReader(data))
 	dec.DisallowUnknownFields()
 	if err != nil || len(data) > 8192 || uniqueKeys(data) != nil || dec.Decode(&config) != nil ||
-		dec.Decode(new(any)) != io.EOF || config.Version != 1 || len(config.Providers) < 1 || len(config.Providers) > 2 {
+		dec.Decode(new(any)) != io.EOF || config.Version != 1 || len(config.Providers) < 1 || len(config.Providers) > 3 {
 		return errors.New("invalid cloud provider configuration v1")
 	}
 	for _, d := range config.Providers {
@@ -94,6 +103,8 @@ func ConfigureCloud(ps Providers, configPath string, env func(string) string) er
 		name := "OPENAI_API_KEY"
 		if d.Provider == "deepseek" {
 			name = "DEEPSEEK_API_KEY"
+		} else if d.Provider == "minimax" {
+			name = "MINIMAX_API_KEY"
 		}
 		c := &cloudConnection{CloudDeployment: d, key: env(name)}
 		if !safeCredential.MatchString(c.key) {
@@ -105,8 +116,12 @@ func ConfigureCloud(ps Providers, configPath string, env func(string) string) er
 }
 
 func (d CloudDeployment) valid() bool {
-	if d.MaxInputBytes < 1024 || d.MaxInputBytes > maxCloudDeploymentInputBytes || d.MaxOutput < 128 || d.MaxOutput > 8192 ||
-		d.TimeoutSeconds < 1 || d.TimeoutSeconds > 100 {
+	maxOutput, maxSeconds := 8192, StandardCloudTimeoutSeconds
+	if d.Reasoning == "max" {
+		maxOutput, maxSeconds = 16384, 240
+	}
+	if d.MaxInputBytes < 1024 || d.MaxInputBytes > maxCloudDeploymentInputBytes || d.MaxOutput < 128 || d.MaxOutput > maxOutput ||
+		d.TimeoutSeconds < 1 || d.TimeoutSeconds > maxSeconds {
 		return false
 	}
 	switch d.Provider {
@@ -115,7 +130,10 @@ func (d CloudDeployment) valid() bool {
 			d.Protocol == OpenAIProtocol && (d.Reasoning == "low" || d.Reasoning == "medium" || d.Reasoning == "high")
 	case "deepseek":
 		return d.Model == "deepseek-flash" && d.Endpoint == "https://api.deepseek.com/chat/completions" &&
-			d.Protocol == DeepSeekProtocol && d.Reasoning == ""
+			d.Protocol == DeepSeekProtocol && (d.Reasoning == "" || d.Reasoning == "max")
+	case "minimax":
+		return d.Model == "MiniMax-M4" && d.Endpoint == "https://api.minimax.cn/v1/chat/completions" &&
+			d.Protocol == MiniMaxProtocol && d.Reasoning == "max"
 	}
 	return false
 }
@@ -154,7 +172,7 @@ type ProviderStatus struct {
 
 func CloudStatuses(providers Providers) []ProviderStatus {
 	out := []ProviderStatus{}
-	for _, key := range []string{"openai", "deepseek"} {
+	for _, key := range []string{"openai", "deepseek", "minimax"} {
 		if d, ok := CloudInfo(providers[key]); ok {
 			status := "configured"
 			if !CloudReady(providers[key]) {
@@ -169,6 +187,18 @@ func CloudStatuses(providers Providers) []ProviderStatus {
 func (d CloudDeployment) Digest() string {
 	raw, _ := json.Marshal(d)
 	return hash(raw)
+}
+
+// ReasoningMode describes the request configuration, never the amount of
+// reasoning performed by the provider. Keep old non-thinking requests distinct.
+func (d CloudDeployment) ReasoningMode() string {
+	if !d.valid() {
+		return ""
+	}
+	if d.Provider == "deepseek" && d.Reasoning == "" {
+		return "disabled"
+	}
+	return d.Reasoning
 }
 
 // Check implements the existing admission shape using a hard byte budget. The
@@ -193,14 +223,30 @@ func (d CloudDeployment) payload(messages json.RawMessage, pin ContractPin) ([]b
 		return nil, errProviderInputRejected
 	}
 	wire := map[string]any{"model": d.Model, "messages": messages, "stream": false, "response_format": map[string]string{"type": "json_object"}}
-	if d.Provider == "openai" {
+	switch d.Provider {
+	case "openai":
 		wire["reasoning_effort"] = d.Reasoning
 		wire["max_completion_tokens"] = d.MaxOutput
 		wire["store"] = false
-	} else {
-		wire["thinking"] = map[string]string{"type": "disabled"}
-		wire["temperature"] = 0
+	case "deepseek":
 		wire["max_tokens"] = d.MaxOutput
+		if d.Reasoning == "" {
+			// Preserve the original wire contract for frozen non-thinking deployments.
+			wire["thinking"] = map[string]string{"type": "disabled"}
+			wire["temperature"] = 0
+		} else {
+			wire["thinking"] = map[string]string{"type": "enabled"}
+			wire["reasoning_effort"] = d.Reasoning
+		}
+	case "minimax":
+		// M4 separates reasoning from the final content. The existing strict
+		// result decoder validates that content even without a wire JSON mode.
+		delete(wire, "response_format")
+		wire["reasoning_effort"] = d.Reasoning
+		wire["reasoning_split"] = true
+		wire["max_completion_tokens"] = d.MaxOutput
+	default:
+		return nil, errProviderInputRejected
 	}
 	payload, err := json.Marshal(wire)
 	if err == nil && len(payload) > MaxCloudRequestBytes {

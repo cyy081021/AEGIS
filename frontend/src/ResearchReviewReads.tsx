@@ -1,20 +1,29 @@
 import { useState } from "react";
+import { canReadRuns, researchReadPaths, type ResearchRecord } from "./useResearchRecord";
+import { FixedArtifactPreview, fixedArtifactPreviewMax as workbenchPreviewMax } from "./FixedArtifactPreview";
 import { Badge, Pager, Panel, useRead, useWorkbench } from "./shared";
 import { researchStatus } from "./RuntimeStatus";
+import { CommissionResources, type BudgetView } from "./CommissionResources";
+import { CommissionDelivery } from "./CommissionDelivery";
 
 type ID = string | number;
 
-type RunSummary = {
+export type RunSummary = {
   id: ID;
   contract_version: number;
   revision: ID;
   state: string;
+  goal_label?: string;
   goal_id: ID;
   goal_version: ID;
   reason?: string;
+  material_commission?: boolean;
+  updated_at?: string;
+  progress?: string;
+  reading_summary?: string;
 };
 
-type RunPage = { contract_version: number; items: RunSummary[]; next_after: ID | null };
+export type RunPage = { contract_version: number; items: RunSummary[]; next_after: ID | null };
 type Statement = { text: string; source_indices: number[] };
 type ReviewSource = {
   citation_index: number;
@@ -133,22 +142,91 @@ type ReviewDraft = {
   conditions: string[];
   unresolved: string[];
   stop_rationale: string;
-  stop_source_indices: number[];
+  stop_source_indices: number[] | null;
   sources: ReviewSource[];
   summary?: string;
   questions?: ReviewQuestion[];
   delegations?: SpecialistAssignment[];
 };
-type Brief = {
+export type Delivery = {
+  local_check?: { label: string; program_sha256: string; samples: number; without_result?: string[]; paired_samples?: number };
+  correction_note?: string;
+  authorization_scope?: string;
+  progress: string;
+  budget_view?: BudgetView;
+  answer: string;
+  next: string;
+  question_count: number;
+  bound_decisions: number;
+  read_count: number;
+  include_originals?: boolean;
+  missing_citations?: number[];
+  unlisted_markers?: string[];
+  stage_questions?: ReviewQuestion[];
+  inputs: {
+    name: string;
+    label: string;
+    artifact: { id: ID; version: ID; sha256: string };
+    observations?: ID[];
+    interrupted_request?: number;
+    final_indices?: number[];
+    cited_indices?: number[];
+    cited_output_indices?: number[];
+    quote_checks?: {
+      citation_index: number;
+      text: string;
+      match: "unique" | "absent" | "multiple" | "unavailable";
+      range?: { start: number; end: number };
+    }[];
+  }[];
+};
+
+type ReviewFollowup = {
+  invocation_id: ID;
+  snapshot_id: ID;
+  output_index: number;
+  input_index?: number;
+  output_referenced: boolean;
+  input_referenced: boolean;
+  action: string;
+  judgment: string;
+};
+
+type ReviewAction = {
+  measurement?: {
+    label: string;
+    input_index?: number;
+    output_index?: number;
+    has_closing_list: boolean;
+    input_referenced: boolean;
+    output_referenced: boolean;
+  };
+  ordinal: number;
+  invocation_id?: ID;
+  control: string;
+  state: string;
+  execution_id?: ID;
+  observation_id?: ID;
+  artifact_id?: ID;
+  artifact_version?: number;
+  sha256?: string;
+  input?: { id: ID; version: ID; sha256: string };
+  followup?: ReviewFollowup;
+};
+
+export type Brief = {
+  delivery?: Delivery;
+  evidence_request?: { invocation_id: ID; rationale: string; unresolved?: string[] };
+  ledger_corrections?: string[];
   contract_version: number;
   run: RunSummary;
   draft: ReviewDraft | null;
+  recorded_actions?: ReviewAction[];
   model_findings?: AgentModelFinding[];
   report_markdown?: string;
 };
 
-export const workbenchPreviewMax = 16384;
-const idPattern = /^[1-9]\d*$/;
+export { workbenchPreviewMax };
 
 export function sourcePreviewLength(range?: ReviewSource["range"]) {
   if (!range) return "4096";
@@ -157,16 +235,6 @@ export function sourcePreviewLength(range?: ReviewSource["range"]) {
   const bytes = BigInt(range.end) - BigInt(range.start);
   if (bytes <= 0n) return null;
   return String(bytes < BigInt(workbenchPreviewMax) ? bytes : workbenchPreviewMax);
-}
-const canReadRuns = (role: string) => role === "editor" || role === "owner";
-
-export function researchReadPaths(project: string, after: string, run: string) {
-  const base = idPattern.test(project) ? "/projects/" + project + "/research-checks" : null;
-  return {
-    list: base && (!after || idPattern.test(after)) ? base + "?" +
-      new URLSearchParams(after ? { limit: "20", after } : { limit: "20" }).toString() : null,
-    brief: base && idPattern.test(run) ? base + "/" + run + "/review-brief" : null,
-  };
 }
 
 function useOpenRun() {
@@ -200,6 +268,7 @@ export function ResearchRunDiscovery() {
           <button type="button" aria-current={current === String(run.id) ? "true" : undefined}
             onClick={() => openRun(run.id)}>查看运行 #{run.id}</button>
           <div><Badge>{researchStatus(run.state, run.reason)}</Badge>
+            {run.goal_label && <strong>{run.goal_label}</strong>}
             {run.goal_id ? <span>目标 #{run.goal_id} v{run.goal_version}</span> : null}
             <span>契约 v{run.contract_version} · 修订 {run.revision}</span>
           </div>
@@ -214,12 +283,17 @@ function Citations({ indices }: { indices: number[] }) {
   return indices.length ? <span className="muted"> · 引用 {indices.map(n => "#" + n).join("、")}</span> : null;
 }
 
+const questionStates: Record<string, string> = {
+  open: "仍待核对", answered: "原陈述获支持", refuted: "原陈述被反驳",
+  unresolved: "尚无定论", unanswerable: "现有条件无法回答",
+};
+
 export function ReviewQuestions({ questions }: { questions: ReviewQuestion[] }) {
   if (!questions.length) return null;
   return <section>
     <h3>问题记录与判定</h3>
     <ul className="research-workbench-runs">{questions.map(question => <li key={question.key}>
-      <p><strong>{question.key}</strong> · <Badge>{question.state}</Badge></p>
+      <p><strong>{question.key}</strong> · <Badge>{questionStates[question.state] ?? question.state}</Badge> <small>{question.state}</small></p>
       <p>{question.statement}</p>
       {question.reason && <p>记录原因：{question.reason}</p>}
       {question.legacy_label_only && <p className="muted">此问题没有绑定来源引用，无法从原始字节追溯。</p>}
@@ -328,31 +402,59 @@ export function AgentModelFindings({ findings }: { findings: AgentModelFinding[]
   </section>;
 }
 
-function Draft({ draft }: { draft: ReviewDraft }) {
-  const { navigate, params } = useWorkbench();
+export function ReviewDraftDetails({ draft, runID, showSummary = true, foldSources = false }: {
+  draft: ReviewDraft; runID: ID; showSummary?: boolean; foldSources?: boolean;
+}) {
+  const ledger = draft.result_schema_ref.key === "research-step";
+  const { navigate } = useWorkbench();
+  // Carry the reviewed run, never unrelated selections from the current URL.
+  const researchRun = String(runID);
   function readSource(source: ReviewSource) {
     const limit = sourcePreviewLength(source.range);
     if (!limit) return;
-    const next = new URLSearchParams(params);
-    next.set("artifact", source.id);
-    next.set("version", String(source.version));
-    next.set("offset", String(source.range?.start ?? 0));
-    next.set("limit", limit);
-    navigate("research-workbench", Object.fromEntries(next));
+    navigate("research-workbench", {
+      researchRun, artifact: source.id, version: String(source.version),
+      offset: String(source.range?.start ?? 0), limit,
+    });
   }
-  return <div className="stack">
-    <p><Badge>正式独立复核草稿</Badge> · 结果契约 {draft.result_schema_ref.key} v{draft.result_schema_ref.version} · 快照 #{draft.snapshot_id}</p>
+  const sourceRecords = <>
     <button type="button" onClick={() => navigate("context", { invocation: String(draft.invocation_id) })}>
       查看来源调用 #{draft.invocation_id}
     </button>
-    <dl className="record-list">
-      <dt>模型判断</dt><dd>{draft.model_judgment}</dd>
-      <dt>模型假设</dt><dd>{draft.hypothesis}</dd>
-      <dt>停止依据</dt><dd>{draft.stop_rationale}<Citations indices={draft.stop_source_indices ?? []} /></dd>
-      {!!draft.conditions?.length && <><dt>适用条件</dt><dd>{draft.conditions.join("；")}</dd></>}
-      {!!draft.unresolved?.length && <><dt>未决事项</dt><dd>{draft.unresolved.join("；")}</dd></>}
-    </dl>
-    {draft.summary && <section><h3>账本摘要</h3><p>{draft.summary}</p><p className="muted">这是运行摘要，不替代问题判定或固定来源。</p></section>}
+    <span className="muted"> · {draft.result_schema_ref.key} v{draft.result_schema_ref.version} · 快照 #{draft.snapshot_id}</span>
+    <ul className="research-workbench-runs">
+      {(draft.sources ?? []).map(source => <li key={source.citation_index}>
+        {ledger && draft.stop_source_indices?.includes(source.citation_index) && <Badge>收尾已引用</Badge>}
+        <p>#{source.citation_index} · {source.role} · {source.kind} #{source.id} v{source.version} · {source.representation}
+          {source.range && <> · [{source.range.start}, {source.range.end})</>}
+        </p>
+        {source.excerpt_sha256 && <code>{source.excerpt_sha256}</code>}
+        <div className="toolbar">
+          {source.output && <button type="button" onClick={() => navigate("research-workbench", {
+            researchRun, id: source.output!.execution_id, receipt: "research",
+          })}>查看执行收据 #{source.output.execution_id}</button>}
+          {(source.kind === "artifact" || source.kind === "execution_output") && sourcePreviewLength(source.range) &&
+            <button type="button" onClick={() => readSource(source)}>
+              {source.range ? "从引用范围起点预览" : "预览固定制品"}
+            </button>}
+        </div>
+      </li>)}
+    </ul>
+  </>;
+  return <div className="stack">
+    {showSummary && draft.summary && <section>
+      <h3>模型收尾说明</h3>
+      <p>{draft.summary}</p>
+      <p className="muted">请对照下方问题判定和固定来源核实这段说明。</p>
+    </section>}
+    {!ledger && draft.model_judgment && draft.model_judgment !== "finished" && <p>模型判断 · {draft.model_judgment}</p>}
+    {draft.hypothesis && <p>模型假设 · {draft.hypothesis}</p>}
+    {draft.stop_rationale && <p>停止依据 · {draft.stop_rationale}<Citations indices={draft.stop_source_indices ?? []} /></p>}
+    {!!draft.conditions?.length && <p>适用条件 · {draft.conditions.join("、")}</p>}
+    {!!draft.unresolved?.length && <p>未决事项 · {draft.unresolved.map(item =>
+      item === "the agent proposed no question" ? "没有登记研究问题" :
+      item === "the run finished without a question record" ? "运行结束时没有问题记录" : item
+    ).join("、")}</p>}
     <ReviewQuestions questions={draft.questions ?? []} />
     <SpecialistAssignments assignments={draft.delegations ?? []} />
     {!!draft.model_statements?.length && <section>
@@ -362,24 +464,16 @@ function Draft({ draft }: { draft: ReviewDraft }) {
       </li>)}</ul>
     </section>}
     <section>
-      <h3>引用的固定来源</h3>
-      <ul className="research-workbench-runs">
-        {(draft.sources ?? []).map(source => <li key={source.citation_index}>
-          <p>#{source.citation_index} · {source.role} · {source.kind} #{source.id} v{source.version} · {source.representation}
-            {source.range && <> · [{source.range.start}, {source.range.end})</>}
-          </p>
-          {source.excerpt_sha256 && <code>{source.excerpt_sha256}</code>}
-          <div className="toolbar">
-            {source.output && <button type="button" onClick={() => navigate("research-workbench", {
-              ...Object.fromEntries(params), id: source.output!.execution_id, receipt: "research",
-            })}>查看执行收据 #{source.output.execution_id}</button>}
-            {(source.kind === "artifact" || source.kind === "execution_output") && sourcePreviewLength(source.range) &&
-              <button type="button" onClick={() => readSource(source)}>
-                {source.range ? "从引用范围起点预览" : "预览固定制品"}
-              </button>}
-          </div>
-        </li>)}
-      </ul>
+      <h3>{ledger ? "末轮送达的来源" : "引用的固定来源"}</h3>
+      {ledger && <p>{draft.stop_source_indices == null
+        ? "没有可核对的收尾引用清单。"
+        : draft.stop_source_indices.length
+          ? <>收尾明确引用了 {draft.stop_source_indices.map(n => "#" + n).join("、")}。编号仅在末轮有效。</>
+          : "收尾未明确引用来源。"}</p>}
+      {foldSources ? <details className="commission-source-records">
+        <summary>查看全部 {draft.sources?.length ?? 0} 条来源及执行收据</summary>
+        {sourceRecords}
+      </details> : sourceRecords}
     </section>
   </div>;
 }
@@ -397,27 +491,177 @@ function downloadReport(markdown: string, filename: string) {
   }
 }
 
-export function ResearchReviewBrief({ run }: { run: string }) {
-  const { project, role } = useWorkbench();
-  const allowed = canReadRuns(role);
-  const result = useRead<Brief>(allowed ? researchReadPaths(project, "", run).brief : null, "private");
-  const brief = result.loading || result.error ? null : result.data;
-  if (!allowed || !idPattern.test(run)) return null;
-  const current = brief && brief.contract_version === 1 && String(brief.run.id) === run;
-  const markdown = brief?.report_markdown;
-  return <Panel title="研究运行与证据" action={<button type="button" onClick={result.reload}>重新核验记录</button>}>
-    {result.loading && <p role="status">正在核验已接纳结果与引用…</p>}
+export function ReviewOutcome({ brief }: { brief: Brief }) {
+  return <>
+    {!!brief.ledger_corrections?.length && (
+      <section className="commission-notice" data-limited="true" aria-label="问题判定更正">
+        <h3>问题判定有更正</h3>
+        <p>请先核对更正与当前判定。事件序号只表示账本内的顺序，无法据此判断模型答复是否已反映更正。</p>
+        <ul>{brief.ledger_corrections.map((note, i) => <li key={i}>{note}</li>)}</ul>
+      </section>
+    )}
+    {brief.delivery && <CommissionDelivery brief={brief}>
+      {brief.delivery.local_check && <RecordedActions
+        key={String(brief.run.id)} runID={brief.run.id} check={brief.delivery.local_check}
+        actions={(brief.recorded_actions ?? []).filter(action => action.measurement)} />}
+    </CommissionDelivery>}
+  </>;
+}
+
+export function ReportDownload({ brief }: { brief: Brief }) {
+  const markdown = brief.report_markdown;
+  if (!markdown) return null;
+  const final = brief.run.state === "finished" && brief.draft && (!brief.delivery || brief.draft.summary?.trim());
+  const name = "research-run-" + brief.run.id + (final ? "" : "-revision-" + brief.run.revision);
+  return <button type="button" onClick={() => downloadReport(markdown, name + ".md")}>
+    {final ? "下载复核报告（Markdown）" : "下载阶段记录（Markdown）"}
+  </button>;
+}
+
+const actionLabels = new Map([
+  ["normal_input", "核对常规输入"],
+  ["missing_public_id_input", "核对缺少公开标识的输入"],
+  ["compare_reference", "比较参考样本"],
+  ["compare_boundary", "比较边界样本"],
+  ["inspect_structure", "检查程序结构"],
+  ["request_evidence", "请求补充证据"],
+  ["finish", "收尾"],
+]);
+const actionStateLabels = new Map([
+  ["admitted", "已接纳"],
+  ["work_enqueued", "已排队"],
+  ["binding_inputs", "正在固定输入"],
+  ["executing", "执行中"],
+  ["observed", "已记录观察"],
+  ["failed", "失败"],
+  ["cancelled", "已取消"],
+  ["unknown", "未知"],
+]);
+const judgmentLabels = new Map([
+  ["pending", "待判断"],
+  ["observed_conformance", "观察到符合预期"],
+  ["observed_nonconformance", "观察到偏离预期"],
+  ["insufficient", "证据不足"],
+]);
+
+function RecordedActions({ actions, runID, check }: {
+  actions: ReviewAction[]; runID: ID; check?: Delivery["local_check"];
+}) {
+  const { navigate } = useWorkbench();
+  const [comparing, setComparing] = useState<number | null>(null);
+  const heading = check?.label ?? "操作、观察与后续回报";
+  return <section aria-label={heading}>
+    <h3>{heading}</h3>
+    {check && <>
+      <p>本次允许校验 {check.samples} 项固定样本。{!actions.length && "尚无登记的本机校验操作。"}</p>
+      {check.without_result && <p>
+        <strong>已取得实测结果 {check.samples - check.without_result.length} / {check.samples} 项</strong>
+        {check.without_result.length > 0 && <span className="commission-gap"> · 未取得结果的样本为 {check.without_result.join("、")}</span>}
+      </p>}
+      <details><summary>核对固定程序版本</summary><p>SHA-256 <code>{check.program_sha256}</code></p></details>
+    </>}
+    <ol className="research-workbench-runs">{actions.map(action => {
+      const next = action.followup;
+      const measured = action.measurement;
+      const input = action.input;
+      const output = action.state === "observed" && action.execution_id && action.observation_id &&
+        action.artifact_id && action.artifact_version && action.sha256 &&
+        { id: action.artifact_id, version: action.artifact_version, sha256: action.sha256 };
+      const open = comparing === action.ordinal;
+      return <li key={action.ordinal}>
+        <p><strong>操作 #{action.ordinal} · {measured?.label ?? actionLabels.get(action.control) ?? action.control}</strong>
+          {" · "}{actionStateLabels.get(action.state) ?? action.state}</p>
+        {measured ? <>
+          {measured.input_index && <p>末轮样本 #{measured.input_index}
+            {measured.has_closing_list && (measured.input_referenced ? "（已引用）" : "（未引用）")}</p>}
+          {measured.output_index ? <p>末轮实测输出 #{measured.output_index}
+            {measured.has_closing_list && (measured.output_referenced ? "（已引用）" : "（未引用）")}</p>
+            : <p>尚未核实末轮收到完整输出。</p>}
+          {output && <small>请对照原件核实答复。引用本身不能证明判断正确。</small>}
+        </> : next ? <>
+          <p>收到结果后，模型{next.judgment === "pending" ? "尚未下结论" :
+            next.judgment === "insufficient" ? "认为证据不足" : judgmentLabels.get(next.judgment) ?? next.judgment}，建议{actionLabels.get(next.action) ?? next.action}。</p>
+          <ul>
+            <li>收到完整输出 #{next.output_index}（本轮建议{next.output_referenced ? "引用" : "未引用"}）</li>
+            {next.input_index ? <li>收到完整固定输入 #{next.input_index}（本轮建议{next.input_referenced ? "引用" : "未引用"}）</li>
+              : action.input && <li>固定输入的送达编号未知。</li>}
+          </ul>
+        </> : action.observation_id ? <p>后续回报未知。尚未核实完整输出的送达和建议引用。</p> : <p>未记录观察</p>}
+        <div className="toolbar">
+          {input && !!output && <button type="button" aria-expanded={open}
+            onClick={() => setComparing(open ? null : action.ordinal)}>{open ? "收起原件对照" : "对照固定输入与实际输出"}</button>}
+          {action.execution_id && <button type="button" onClick={() => navigate("research-workbench", {
+            id: String(action.execution_id), receipt: "research", researchRun: String(runID),
+          })}>执行回执 #{action.execution_id}</button>}
+        </div>
+        {open && input && !!output && <div className="research-workbench-columns measured-pair">
+          <section aria-label="本次固定输入"><h4>固定输入</h4><FixedArtifactPreview artifact={input} /></section>
+          <section aria-label="本次实际输出"><h4>实际输出</h4><FixedArtifactPreview artifact={output} /></section>
+        </div>}
+        <details>
+          <summary>核对调用、观察和原件版本</summary>
+          <p>{action.invocation_id ? `操作来源调用 #${action.invocation_id}` : "操作来源调用未知"} · <code>{action.control}</code> · <code>{action.state}</code></p>
+          {action.observation_id && <p>观察 #{action.observation_id}
+            {action.artifact_id && action.artifact_version && <> · 输出制品 #{action.artifact_id} v{action.artifact_version}
+              {action.sha256 && <> · SHA-256 <code>{action.sha256}</code></>}
+            </>}</p>}
+          {input && <p>固定输入制品 #{input.id} v{input.version} · SHA-256 <code>{input.sha256}</code></p>}
+          {next && <>
+            <p>后续调用 #{next.invocation_id}（快照 #{next.snapshot_id}）</p>
+            <p>本轮模型判断 {judgmentLabels.get(next.judgment)} <code>{next.judgment}</code>
+              {" · "}建议动作 {actionLabels.get(next.action)} <code>{next.action}</code></p>
+          </>}
+        </details>
+      </li>;
+    })}</ol>
+  </section>;
+}
+
+export function ResearchReviewBrief({ record }: { record: ResearchRecord }) {
+  const { navigate, actor, project, role, epoch, privateReadEpoch } = useWorkbench();
+  const { detail, brief: result, snapshot: brief } = record;
+  if (!record.allowed || !record.base) return null;
+  const loading = detail.loading || result.loading;
+  return <Panel title="研究运行与证据" action={<button type="button" onClick={() => {
+    detail.reload();
+    result.reload();
+  }}>重新核验记录</button>}>
+    {loading && !brief && <p role="status">正在核验已接纳结果与引用…</p>}
     {result.error && <p role="alert">{result.error}</p>}
-    {brief && !current && <p role="alert">复核草稿的版本或运行编号不匹配。</p>}
-    {brief && current && <>
+    {!loading && !brief && result.data && <p role="alert">暂无与当前运行版本一致的报告。</p>}
+    {brief && <>
+      {brief.run.goal_label && <h3>{brief.run.goal_label}</h3>}
+      {brief.delivery && <div className="toolbar">
+        <span>{brief.delivery.progress}</span>
+        <button type="button" onClick={() => navigate("research-commission", { run: String(brief.run.id) })}>
+          返回这项委托
+        </button>
+      </div>}
+      <ReviewOutcome brief={brief} />
+      {brief.evidence_request && !brief.draft && brief.run.state === "needs_evidence" &&
+        brief.run.reason === "model_requested_evidence" && <section aria-label="模型补证请求">
+        <h3>模型请求补证后已停止</h3>
+        <p>模型给出的理由（调用 #{brief.evidence_request.invocation_id}）　{brief.evidence_request.rationale}</p>
+        {!!brief.evidence_request.unresolved?.length && <details>
+          <summary>模型仍有的疑问</summary>
+          <ul>{brief.evidence_request.unresolved.map((item, i) => <li key={i}>{item}</li>)}</ul>
+        </details>}
+        {!brief.recorded_actions?.length && <p>本次没有已登记的操作。</p>}
+        <p>这次请求没有发起操作，也不会自动继续。请先核对已有材料和实际执行记录，再决定是否需要补充。</p>
+      </section>}
+      {brief.delivery?.budget_view && <details>
+        <summary>查看本次记录的预算与用量</summary>
+        <CommissionResources run={{ ...brief.run, budget_view: brief.delivery.budget_view }} />
+      </details>}
       <AgentModelFindings findings={brief.model_findings ?? []} />
+      {!brief.delivery && !!brief.recorded_actions?.length && <RecordedActions
+        key={JSON.stringify([actor, project, role, epoch, privateReadEpoch, brief.run.id, brief.run.revision])}
+        actions={brief.recorded_actions} runID={brief.run.id} />}
       {brief.draft
-        ? <Draft draft={brief.draft} />
+        ? <ReviewDraftDetails draft={brief.draft} runID={brief.run.id} showSummary={!brief.delivery} foldSources={Boolean(brief.delivery)} />
         : <p>该运行当前没有可供复核的草稿。<Badge>{researchStatus(brief.run.state, brief.run.reason)}</Badge></p>}
-      {markdown && <button type="button" onClick={() => downloadReport(markdown,
-        brief.draft ? `research-run-${run}.md` : `research-run-${run}-revision-${brief.run.revision}.md`)}>
-        {brief.draft ? "下载复核报告（Markdown）" : "下载阶段记录（Markdown）"}
-      </button>}
+      {!brief.draft && <ReviewQuestions questions={brief.delivery?.stage_questions ?? []} />}
+      {!loading && <ReportDownload brief={brief} />}
     </>}
   </Panel>;
 }

@@ -2,8 +2,58 @@ package coreb
 
 import (
 	"crypto/sha256"
+	"encoding/json"
+	"strings"
 	"testing"
 )
+
+func TestRejectedDSMLIsOnlyAFormatSignature(t *testing.T) {
+	for _, tc := range []struct {
+		content string
+		want    bool
+	}{
+		{`[2,10]</｜｜DSML｜｜ parameter><｜｜DSML｜｜ parameter name="action">ambiguous`, true},
+		{`<｜｜DSML｜｜ invoke name="unregistered">never execute`, true},
+		{`{"summary":"<｜｜DSML｜｜ invoke> quoted data"}`, false},
+		{`{"kind":"act","action":`, false},
+		{"   ", false},
+		{strings.Repeat("x", 64000) + "<｜｜DSML｜｜", false},
+	} {
+		if got := rejectedDSML([]byte(tc.content)); got != tc.want {
+			t.Fatalf("format signature got %v, want %v", got, tc.want)
+		}
+	}
+}
+
+func TestDSMLReceiptKeepsEnvelopeAndDraftGates(t *testing.T) {
+	for _, tc := range []struct {
+		finish, model         string
+		tool, badDigest, want bool
+	}{
+		{"stop", "model-a", false, false, true},
+		{"length", "model-a", false, false, false},
+		{"stop", "model-b", false, false, false},
+		{"stop", "model-a", true, false, false},
+		{"stop", "model-a", false, true, false},
+	} {
+		msg := map[string]any{"content": "[2,10]</｜｜DSML｜｜ parameter><｜｜DSML｜｜ invoke>"}
+		if tc.tool {
+			msg["tool_calls"] = []any{map[string]any{"id": "no"}}
+		}
+		raw, _ := json.Marshal(map[string]any{"model": tc.model, "choices": []any{map[string]any{"finish_reason": tc.finish, "message": msg}}})
+		sum := sha256.Sum256(raw)
+		if tc.badDigest {
+			sum = sha256.Sum256([]byte("changed"))
+		}
+		content, complete, err := verifiedRejectedContent(raw, "", "model-a", nil, false, int64(len(raw)), sum[:])
+		if err != nil || (complete && rejectedDSML(content)) != tc.want {
+			t.Fatalf("receipt gate: complete=%v err=%v want=%v", complete, err, tc.want)
+		}
+		if _, accepted, _ := verifiedRejectedDraft(raw, "", "model-a", nil, false, int64(len(raw)), sum[:]); accepted {
+			t.Fatal("DSML became a JSON draft")
+		}
+	}
+}
 
 func TestVerifiedRejectedDraft(t *testing.T) {
 	valid := `{"model":"model-a","choices":[{"finish_reason":"stop","message":{"content":"{\"draft\":true}"}}]}`

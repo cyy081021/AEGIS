@@ -142,25 +142,48 @@ func (s Store) AddMaterial(ctx context.Context, project int64, name, body string
 	if err := s.check(); err != nil {
 		return 0, err
 	}
-	if project <= 0 || !validText(name, 200) || len(body) > 1_000_000 {
-		return 0, platform.ErrInvalid
+	if err := validateMaterial(project, name, body); err != nil {
+		return 0, err
 	}
 	tx, err := s.DB.BeginTx(ctx, nil)
 	if err != nil {
 		return 0, err
 	}
 	defer tx.Rollback()
-	if err = platform.Authorize(ctx, tx, project, "editor"); err != nil {
-		return 0, err
-	}
-	var id int64
-	if err = tx.QueryRowContext(ctx, `INSERT INTO materials(project_id,name,body) VALUES ($1,$2,$3) RETURNING id`, project, strings.TrimSpace(name), body).Scan(&id); err != nil {
-		return 0, err
-	}
-	if err = platform.Audit(ctx, tx, project, "material.add", id); err != nil {
+	id, err := addMaterial(ctx, tx, project, name, body)
+	if err != nil {
 		return 0, err
 	}
 	if err = tx.Commit(); err != nil {
+		return 0, err
+	}
+	return id, nil
+}
+
+// AddMaterialTx adds and audits a material in the caller's transaction.
+func AddMaterialTx(ctx context.Context, tx *sql.Tx, project int64, name, body string) (int64, error) {
+	if err := validateMaterial(project, name, body); err != nil {
+		return 0, err
+	}
+	return addMaterial(ctx, tx, project, name, body)
+}
+
+func validateMaterial(project int64, name, body string) error {
+	if project <= 0 || !validText(name, 200) || len(body) > 1_000_000 {
+		return platform.ErrInvalid
+	}
+	return nil
+}
+
+func addMaterial(ctx context.Context, tx *sql.Tx, project int64, name, body string) (int64, error) {
+	if err := platform.Authorize(ctx, tx, project, "editor"); err != nil {
+		return 0, err
+	}
+	var id int64
+	if err := tx.QueryRowContext(ctx, `INSERT INTO materials(project_id,name,body) VALUES ($1,$2,$3) RETURNING id`, project, strings.TrimSpace(name), body).Scan(&id); err != nil {
+		return 0, err
+	}
+	if err := platform.Audit(ctx, tx, project, "material.add", id); err != nil {
 		return 0, err
 	}
 	return id, nil

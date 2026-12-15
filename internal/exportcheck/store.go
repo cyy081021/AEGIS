@@ -10,11 +10,13 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"slices"
 	"strings"
 	"time"
 	"unicode/utf8"
 
 	"github.com/cyy081021/AEGIS/internal/agentcap"
+	"github.com/cyy081021/AEGIS/internal/agentruntime"
 	"github.com/cyy081021/AEGIS/internal/contextmanager"
 	"github.com/cyy081021/AEGIS/internal/coreb"
 	"github.com/cyy081021/AEGIS/internal/execution"
@@ -23,6 +25,7 @@ import (
 	"github.com/cyy081021/AEGIS/internal/r1fixture"
 	"github.com/cyy081021/AEGIS/internal/research"
 	"github.com/cyy081021/AEGIS/internal/workflow"
+	"github.com/lib/pq"
 )
 
 //go:embed schema.sql
@@ -74,6 +77,7 @@ type Service struct {
 // what the model sees; the tool is the registered local capability that runs.
 // A run that declares its own tools no longer needs a profile branch in code.
 type ToolPlan struct {
+	MaterialQuery *MaterialQueryContract     `json:"material_query,omitempty"`
 	ResponseInput *HTTPResponseInput         `json:"response_input,omitempty"`
 	Control       string                     `json:"control"`
 	Tool          string                     `json:"tool"`
@@ -140,19 +144,20 @@ type Plan struct {
 	Counter                 *CounterInputs           `json:"counter_inputs,omitempty"`
 	Tools                   []ToolPlan               `json:"tools,omitempty"`
 	Corpus                  []CorpusEntry            `json:"corpus,omitempty"`
+	IncludeOriginals        bool                     `json:"include_originals,omitempty"`
 	ResultProfile           string                   `json:"result_profile,omitempty"`
 	Budget                  *BudgetLimits            `json:"budget,omitempty"`
 	// CostBudget is the user-configured total cost ceiling for this run, kept as
 	// a decimal string so no rounding is introduced. The platform records it and
 	// shows it as configuration; it does not enforce it, because no provider
 	// price or usage metering exists server-side yet.
-	CostBudget              string                   `json:"cost_budget,omitempty"`
-	ContextEvidence         string                   `json:"context_evidence,omitempty"`
-	ContextPresentation     string                   `json:"context_presentation,omitempty"`
-	ContextStderr           bool                     `json:"context_stderr,omitempty"`
-	MaxCalls                int                      `json:"max_model_calls"`
-	MaxExecutions           int                      `json:"max_executions"`
-	WallSeconds             int                      `json:"wall_seconds"`
+	CostBudget          string `json:"cost_budget,omitempty"`
+	ContextEvidence     string `json:"context_evidence,omitempty"`
+	ContextPresentation string `json:"context_presentation,omitempty"`
+	ContextStderr       bool   `json:"context_stderr,omitempty"`
+	MaxCalls            int    `json:"max_model_calls"`
+	MaxExecutions       int    `json:"max_executions"`
+	WallSeconds         int    `json:"wall_seconds"`
 }
 
 // ceilings resolves the envelope this run may use: the declared value when it is
@@ -222,6 +227,7 @@ func (p Plan) validateBudget() error {
 }
 
 type Action struct {
+	MaterialQuery *MaterialQueryProvenance       `json:"material_query,omitempty"`
 	ResponseInput *HTTPInputProvenance           `json:"response_input,omitempty"`
 	Delegation    int                            `json:"delegation,omitempty"`
 	Ordinal       int                            `json:"ordinal"`
@@ -266,9 +272,15 @@ type Round struct {
 	Model          string          `json:"model,omitempty"`
 	WireSHA256     string          `json:"request_sha256,omitempty"`
 	Receipt        json.RawMessage `json:"provider_receipt,omitempty"`
+	// Read projection only. Never reconstruct historical settings from a live provider.
+	dispatch   *agentruntime.CloudDeployment
+	lengthStop bool
 }
 
 type checkpoint struct {
+	// Only StartCommission can supply these display names. The plan remains
+	// the sole authority for input identity, version and permitted operations.
+	InputTitles          map[string]string                 `json:"input_titles,omitempty"`
 	ModelFindings        []ModelFinding                    `json:"model_findings,omitempty"`
 	SpecialistPins       map[string]SpecialistPin          `json:"specialist_pins,omitempty"`
 	Delegations          []Delegation                      `json:"delegations,omitempty"`
@@ -300,28 +312,29 @@ type checkpoint struct {
 }
 
 type View struct {
-	ModelFindings   []ModelFinding `json:"model_findings,omitempty"`
-	Delegations     []Delegation   `json:"delegations,omitempty"`
-	ContractVersion int            `json:"contract_version"`
-	ID              int64          `json:"id"`
-	ProjectID       int64          `json:"project_id"`
-	Revision        int64          `json:"revision"`
-	State           string         `json:"state"`
-	Deadline        time.Time      `json:"deadline"`
-	Plan            Plan           `json:"plan"`
-	GoalLabel       string         `json:"goal_label"`
-	CurrentSnapshot int64          `json:"current_snapshot_id"`
-	ConversationID  int64          `json:"conversation_id,omitempty"`
-	Actions         []Action       `json:"actions"`
-	Invocations     []Round        `json:"invocations"`
-	Reason          string         `json:"reason,omitempty"`
-	SkillSHA256     string         `json:"skill_sha256"`
+	BudgetView      *CommissionBudgetView `json:"budget_view,omitempty"`
+	ModelFindings   []ModelFinding        `json:"model_findings,omitempty"`
+	Delegations     []Delegation          `json:"delegations,omitempty"`
+	ContractVersion int                   `json:"contract_version"`
+	ID              int64                 `json:"id"`
+	ProjectID       int64                 `json:"project_id"`
+	Revision        int64                 `json:"revision"`
+	State           string                `json:"state"`
+	Deadline        time.Time             `json:"deadline"`
+	Plan            Plan                  `json:"plan"`
+	GoalLabel       string                `json:"goal_label"`
+	CurrentSnapshot int64                 `json:"current_snapshot_id"`
+	ConversationID  int64                 `json:"conversation_id,omitempty"`
+	Actions         []Action              `json:"actions"`
+	Invocations     []Round               `json:"invocations"`
+	Reason          string                `json:"reason,omitempty"`
+	SkillSHA256     string                `json:"skill_sha256"`
 }
 
 type run struct {
 	id, project, revision, epoch int64
 	actor, state                 string
-	deadline                     time.Time
+	deadline, updatedAt          time.Time
 	plan                         Plan
 	checkpoint
 	// ledger is the project ledger as of this round, history included. Carrying
@@ -340,7 +353,7 @@ type rowScanner interface{ Scan(...any) error }
 func scanRun(row rowScanner) (run, error) {
 	var r run
 	var plan, cp []byte
-	err := row.Scan(&r.id, &r.project, &r.actor, &r.epoch, &r.revision, &r.state, &r.deadline, &plan, &cp)
+	err := row.Scan(&r.id, &r.project, &r.actor, &r.epoch, &r.revision, &r.state, &r.deadline, &r.updatedAt, &plan, &cp)
 	if err != nil {
 		return r, err
 	}
@@ -350,7 +363,7 @@ func scanRun(row rowScanner) (run, error) {
 	return r, json.Unmarshal(cp, &r.checkpoint)
 }
 
-const fields = "id,project_id,actor,member_generation,revision,state,deadline,plan,checkpoint"
+const fields = "id,project_id,actor,member_generation,revision,state,deadline,updated_at,plan,checkpoint"
 
 func (r run) contractVersion() int {
 	if r.plan.Counter != nil {
@@ -360,8 +373,12 @@ func (r run) contractVersion() int {
 }
 
 func (r run) view() View {
-	return View{r.ModelFindings, r.Delegations, r.contractVersion(), r.id, r.project, r.revision, r.state, r.deadline, r.plan, r.GoalLabel, r.CurrentSnapshot,
-		r.ConversationID, r.Actions, r.Invocations, r.Reason, r.Skill.SHA256}
+	return View{
+		ModelFindings: r.ModelFindings, Delegations: r.Delegations, ContractVersion: r.contractVersion(),
+		ID: r.id, ProjectID: r.project, Revision: r.revision, State: r.state, Deadline: r.deadline, Plan: r.plan,
+		GoalLabel: r.GoalLabel, CurrentSnapshot: r.CurrentSnapshot, ConversationID: r.ConversationID,
+		Actions: r.Actions, Invocations: r.Invocations, Reason: r.Reason, SkillSHA256: r.Skill.SHA256,
+	}
 }
 
 func validatePlan(p Plan) error {
@@ -418,6 +435,9 @@ func validatePlan(p Plan) error {
 	if err := p.validateResearchState(); err != nil {
 		return err
 	}
+	if err := p.validateMaterialQueries(); err != nil {
+		return err
+	}
 	if err := p.validateResponseInputs(); err != nil {
 		return err
 	}
@@ -428,14 +448,34 @@ func validatePlan(p Plan) error {
 }
 
 func (s *Service) Start(ctx context.Context, project int64, p Plan) (View, error) {
+	// Only StartCommission can resolve the user's selection into an initial
+	// package of original documents. The raw route keeps its original rules.
+	if p.IncludeOriginals {
+		return View{}, platform.Reason(platform.ErrInvalid, "commission_selection_required")
+	}
 	if err := validatePlan(p); err != nil {
 		return View{}, err
 	}
-	specialists, err := s.readSpecialistManifests(ctx, project, p)
+	tx, err := s.DB.BeginTx(ctx, nil)
 	if err != nil {
 		return View{}, err
 	}
-	manifest, err := s.Conversation.ReadManifest(ctx, project, p.ManifestID)
+	defer tx.Rollback()
+	view, err := s.startTx(ctx, tx, project, p, nil, nil)
+	if err != nil {
+		return View{}, err
+	}
+	return view, tx.Commit()
+}
+
+// startTx admits a validated plan and records its audit in the caller's
+// transaction. A commission reads the local skill before its first write.
+func (s *Service) startTx(ctx context.Context, tx *sql.Tx, project int64, p Plan, inputTitles map[string]string, resource *agentcap.SkillResource) (View, error) {
+	specialists, err := readSpecialistManifests(ctx, tx, project, p)
+	if err != nil {
+		return View{}, err
+	}
+	manifest, err := coreb.ReadManifestTx(ctx, tx, project, p.ManifestID)
 	if err != nil {
 		return View{}, err
 	}
@@ -445,11 +485,6 @@ func (s *Service) Start(ctx context.Context, project int64, p Plan) (View, error
 	if err := p.checkQuestionSourceManifest(manifest); err != nil {
 		return View{}, err
 	}
-	tx, err := s.DB.BeginTx(ctx, nil)
-	if err != nil {
-		return View{}, err
-	}
-	defer tx.Rollback()
 	// Every tool this run may use is fenced now, so a later configuration or
 	// authorization change is detected per tool instead of per profile.
 	fences := map[string]execution.FixtureFence{}
@@ -524,15 +559,18 @@ func (s *Service) Start(ctx context.Context, project int64, p Plan) (View, error
 	}
 	// The fixed resource is fetched from the same verified local MCP adapter as
 	// B02; it documents integrity checks, and carries no execution grant.
-	resource, err := agentcap.ReadDigestSkill(ctx)
-	if err != nil {
-		return View{}, execution.ErrUnavailable
+	if resource == nil {
+		skill, err := agentcap.ReadDigestSkill(ctx)
+		if err != nil {
+			return View{}, execution.ErrUnavailable
+		}
+		resource = &skill
 	}
 	specialistPins, err := pinSpecialists(ctx, tx, project, specialists)
 	if err != nil {
 		return View{}, err
 	}
-	cp := checkpoint{SpecialistPins: specialistPins, GoalLabel: label, CurrentSnapshot: snapshot.ID, Fence: fence, StructureFence: structureFence, Fences: fences, Skill: resource,
+	cp := checkpoint{InputTitles: inputTitles, SpecialistPins: specialistPins, GoalLabel: label, CurrentSnapshot: snapshot.ID, Fence: fence, StructureFence: structureFence, Fences: fences, Skill: *resource,
 		ModelEpoch: modelEpoch, ModelCapability: manifest.Snapshot.Capability, CapabilityEpoch: capabilityEpoch,
 		Actions: []Action{}, Invocations: []Round{}}
 	planRaw, err := json.Marshal(p)
@@ -563,7 +601,7 @@ func (s *Service) Start(ctx context.Context, project int64, p Plan) (View, error
 		if err != nil {
 			return View{}, err
 		}
-		return out.view(), tx.Commit()
+		return out.view(), nil
 	}
 	if err != nil {
 		return View{}, err
@@ -571,7 +609,7 @@ func (s *Service) Start(ctx context.Context, project int64, p Plan) (View, error
 	if err = platform.Audit(ctx, tx, project, "export_check.start", out.id); err != nil {
 		return View{}, err
 	}
-	return out.view(), tx.Commit()
+	return out.view(), nil
 }
 
 func checkedGoal(ctx context.Context, tx *sql.Tx, project int64, p Plan) (string, error) {
@@ -613,7 +651,13 @@ func (s *Service) loadInitial(ctx context.Context, tx *sql.Tx, project int64, p 
 	if err != nil {
 		return out, err
 	}
-	if out.ContractVersion != 2 || out.Search != 0 || len(out.TypedSources) == 0 || len(out.TypedSources) > 4 {
+	if out.ContractVersion != 2 || out.Search != 0 || len(out.TypedSources) == 0 {
+		return out, platform.Reason(platform.ErrInvalid, "fixed_snapshot_not_admissible")
+	}
+	if p.IncludeOriginals {
+		return out, p.validateCommissionSources(out.TypedSources)
+	}
+	if len(out.TypedSources) > 4 {
 		return out, platform.Reason(platform.ErrInvalid, "fixed_snapshot_not_admissible")
 	}
 	for _, src := range out.TypedSources {
@@ -625,7 +669,9 @@ func (s *Service) loadInitial(ctx context.Context, tx *sql.Tx, project int64, p 
 }
 
 func (s *Service) Read(ctx context.Context, project, id int64) (View, error) {
-	tx, err := s.DB.BeginTx(ctx, nil)
+	// A run and the receipts used to meter it must come from one snapshot,
+	// even when a provider responds during this read.
+	tx, err := s.DB.BeginTx(ctx, &sql.TxOptions{Isolation: sql.LevelRepeatableRead})
 	if err != nil {
 		return View{}, err
 	}
@@ -633,19 +679,6 @@ func (s *Service) Read(ctx context.Context, project, id int64) (View, error) {
 	out, err := readOwnedRun(ctx, tx, project, id)
 	if err != nil {
 		return View{}, err
-	}
-	for i := range out.Invocations {
-		round := &out.Invocations[i]
-		err = tx.QueryRowContext(ctx, `SELECT i.provider,i.model,coalesce(i.wire_request_sha256,''),coalesce(d.receipt,'null'::jsonb)
-			FROM coreb_invocations i LEFT JOIN coreb_provider_dispatches d ON (d.project_id,d.invocation_id)=(i.project_id,i.id)
-			WHERE i.project_id=$1 AND i.conversation_id=$2 AND i.id=$3 AND i.actor_generation=$4`,
-			project, round.conversation(out.ConversationID), round.ID, out.epoch).Scan(&round.Provider, &round.Model, &round.WireSHA256, &round.Receipt)
-		if err != nil {
-			return View{}, err
-		}
-		if string(round.Receipt) == "null" {
-			round.Receipt = nil
-		}
 	}
 	if out.plan.Counter != nil {
 		for i := range out.Actions {
@@ -658,7 +691,75 @@ func (s *Service) Read(ctx context.Context, project, id int64) (View, error) {
 			}
 		}
 	}
-	return out.view(), tx.Commit()
+	view, err := out.meteredView(ctx, tx)
+	if err != nil {
+		return View{}, err
+	}
+	return view, tx.Commit()
+}
+
+// meteredView is a read-only projection inside the owner's transaction.
+// The checkpoint records application progress (including "decided"). Only
+// Core B can say whether an invocation is still queued, running or settled.
+// Never put the projection back into the checkpoint.
+func (r run) meteredView(ctx context.Context, tx *sql.Tx) (View, error) {
+	view := r.view()
+	if len(view.Invocations) > 0 {
+		view.Invocations = slices.Clone(view.Invocations)
+		ids := make([]int64, len(view.Invocations))
+		conversations := make([]int64, len(view.Invocations))
+		for i, round := range view.Invocations {
+			ids[i], conversations[i] = round.ID, round.conversation(r.ConversationID)
+		}
+		rows, err := tx.QueryContext(ctx, `SELECT q.pos, i.state, i.provider, i.model,
+			coalesce(i.wire_request_sha256,''), coalesce(d.receipt,'null'::jsonb), d.deployment,
+			i.state='invalid_output' AND EXISTS (
+				SELECT 1 FROM corec2_invocation_outputs o
+				WHERE (o.project_id,o.invocation_id)=(i.project_id,i.id)
+				AND o.receipt='complete' AND o.model_finish='length' AND o.signed_http IS NULL)
+			FROM unnest($3::bigint[], $4::bigint[]) WITH ORDINALITY AS q(id, conversation, pos)
+			JOIN coreb_invocations i ON (i.project_id,i.actor_generation,i.conversation_id,i.id)=($1,$2,q.conversation,q.id)
+			LEFT JOIN coreb_provider_dispatches d ON (d.project_id,d.invocation_id)=(i.project_id,i.id)
+			ORDER BY q.pos`, r.project, r.epoch, pq.Array(ids), pq.Array(conversations))
+		if err != nil {
+			return View{}, err
+		}
+		defer rows.Close()
+		for i := range view.Invocations {
+			if !rows.Next() {
+				if err := rows.Err(); err != nil {
+					return View{}, err
+				}
+				return View{}, sql.ErrNoRows
+			}
+			var pos int
+			var deployment []byte
+			round := &view.Invocations[i]
+			if err := rows.Scan(&pos, &round.State, &round.Provider, &round.Model, &round.WireSHA256, &round.Receipt, &deployment, &round.lengthStop); err != nil {
+				return View{}, err
+			}
+			if pos != i+1 {
+				return View{}, platform.ErrConflict
+			}
+			if string(round.Receipt) == "null" {
+				round.Receipt = nil
+			}
+			var d agentruntime.CloudDeployment
+			if len(deployment) > 0 && json.Unmarshal(deployment, &d) == nil &&
+				d.Provider == round.Provider && d.Model == round.Model && d.ReasoningMode() != "" {
+				round.dispatch = &d
+			}
+		}
+		if rows.Next() {
+			return View{}, platform.ErrConflict
+		}
+		if err := rows.Err(); err != nil {
+			return View{}, err
+		}
+	}
+	budget := budgetFromView(view)
+	view.BudgetView = &budget
+	return view, nil
 }
 
 func readOwnedRun(ctx context.Context, tx *sql.Tx, project, id int64) (run, error) {
@@ -703,6 +804,8 @@ func (s *Service) transition(ctx context.Context, r *run, state, reason string) 
 	return tx.Commit()
 }
 
+func runLockKey(id int64) string { return fmt.Sprintf("aegis:export-check/%d", id) }
+
 // The connection owns this lock across service transactions. Recovering a
 // checkpoint never overrides the independent invocation or tool owner lock.
 func (s *Service) withRun(ctx context.Context, project, id int64, fn func(run) error) error {
@@ -712,7 +815,7 @@ func (s *Service) withRun(ctx context.Context, project, id int64, fn func(run) e
 	}
 	defer conn.Close()
 	var locked bool
-	lockKey := fmt.Sprintf("aegis:export-check/%d", id)
+	lockKey := runLockKey(id)
 	err = conn.QueryRowContext(ctx, "SELECT pg_try_advisory_lock(hashtextextended($1,0))", lockKey).Scan(&locked)
 	if err != nil || !locked {
 		if err != nil {
@@ -749,17 +852,37 @@ func (s *Service) Cancel(ctx context.Context, project, id, revision int64) error
 	if revision <= 0 {
 		return platform.ErrInvalid
 	}
-	return s.withRun(ctx, project, id, func(r run) error {
-		view, err := s.Read(ctx, project, id)
-		if err != nil {
-			return err
-		}
-		if (r.state == "cancelled" || r.state == "cancelling") && revision+1 == view.Revision {
-			return nil
-		}
-		if revision != view.Revision || !active(r.state) || r.state == "cancelling" {
+	tx, err := s.DB.BeginTx(ctx, nil)
+	if err != nil {
+		return err
+	}
+	defer tx.Rollback()
+	r, err := readOwnedRun(ctx, tx, project, id)
+	if err != nil {
+		return err
+	}
+	if (r.state == "cancelled" || r.state == "cancelling") && revision+1 == r.revision {
+		return tx.Commit()
+	}
+	if revision != r.revision || !active(r.state) || r.state == "cancelling" {
+		return platform.ErrConflict
+	}
+	// The scheduler can skip a busy run. A human stop request should instead
+	// queue briefly behind its current poll. The same key serializes both paths.
+	// save still compares the caller's revision after the wait, and commits
+	// the stop request together with its audit event. Never replay a newer run.
+	wait, cancel := context.WithTimeout(ctx, time.Second)
+	_, err = tx.ExecContext(wait, "SELECT pg_advisory_xact_lock(hashtextextended($1,0))", runLockKey(id))
+	waitErr := wait.Err()
+	cancel()
+	if err != nil {
+		if errors.Is(waitErr, context.DeadlineExceeded) && ctx.Err() == nil {
 			return platform.ErrConflict
 		}
-		return s.transition(ctx, &r, "cancelling", "actor_requested_stop")
-	})
+		return err
+	}
+	if err = s.save(ctx, tx, &r, "cancelling", "actor_requested_stop"); err != nil {
+		return err
+	}
+	return tx.Commit()
 }

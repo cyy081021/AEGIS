@@ -39,8 +39,24 @@ type workingHistoryAlias struct {
 // so its aliases remain scoped to that historical turn. The current tail and
 // the authoritative historical values are outside this transformation.
 func projectWorkingHistory(messages []agentruntime.Message, blocks []historySourceBlock, tail historySourceBlock, style workingHistoryStyle) []agentruntime.Message {
+	out, _ := projectWorkingHistoryRemap(messages, blocks, tail, style)
+	return out
+}
+
+func identityIndexMap(messages []agentruntime.Message) map[int]int {
+	remap := make(map[int]int, len(messages))
+	for i := range messages {
+		remap[i] = i
+	}
+	return remap
+}
+
+// projectWorkingHistoryRemap also reports where each surviving input message
+// moved. Admission uses the map to keep historical user-question indices valid
+// when the projection omits source messages.
+func projectWorkingHistoryRemap(messages []agentruntime.Message, blocks []historySourceBlock, tail historySourceBlock, style workingHistoryStyle) ([]agentruntime.Message, map[int]int) {
 	if len(blocks) == 0 || (len(tail.sources) == 0 && style != researchSourceAliases) {
-		return messages
+		return messages, identityIndexMap(messages)
 	}
 	current := make(map[string]citation)
 	ambiguous := make(map[string]bool)
@@ -48,7 +64,7 @@ func projectWorkingHistory(messages []agentruntime.Message, blocks []historySour
 	for _, source := range tail.sources {
 		key, ok := workingSourceKey(source)
 		if !ok || numbers[source.Citation] {
-			return messages
+			return messages, identityIndexMap(messages)
 		}
 		numbers[source.Citation] = true
 		if _, exists := current[key]; exists {
@@ -97,9 +113,10 @@ func projectWorkingHistory(messages []agentruntime.Message, blocks []historySour
 		aliases[end] = string(data) + "\n" + question
 	}
 	if len(aliases) == 0 {
-		return messages
+		return messages, identityIndexMap(messages)
 	}
 	out := make([]agentruntime.Message, 0, len(messages)-len(omit))
+	remap := make(map[int]int, len(messages))
 	for i, m := range messages {
 		if omit[i] {
 			continue
@@ -115,9 +132,10 @@ func projectWorkingHistory(messages []agentruntime.Message, blocks []historySour
 		if question, exists := aliases[i]; exists {
 			m.Content = question
 		}
+		remap[i] = len(out)
 		out = append(out, m)
 	}
-	return out
+	return out, remap
 }
 
 func describeResearchHistory(seq int64, mapping map[string]int) string {

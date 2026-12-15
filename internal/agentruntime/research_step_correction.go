@@ -2,6 +2,27 @@ package agentruntime
 
 import "encoding/json"
 
+// MisplacedActionControl diagnoses one unambiguous spelling error. Return a
+// name for a catalogue check only, never a corrected or executable draft.
+func MisplacedActionControl(raw json.RawMessage) (string, bool) {
+	if len(raw) == 0 || len(raw) > stepPayloadBytes || uniqueKeys(raw) != nil {
+		return "", false
+	}
+	var fields map[string]json.RawMessage
+	var action ResearchActionBlock
+	step := ResearchStepValue{Action: &action}
+	if json.Unmarshal(raw, &fields) != nil || len(fields) != 5 ||
+		json.Unmarshal(fields["schema_version"], &step.SchemaVersion) != nil ||
+		json.Unmarshal(fields["kind"], &step.Kind) != nil || step.Kind != StepAct ||
+		json.Unmarshal(fields["thought"], &step.Thought) != nil ||
+		json.Unmarshal(fields["tool"], &action.Tool) != nil ||
+		json.Unmarshal(fields["arguments"], &action.Arguments) != nil ||
+		action.Arguments == nil || len(action.Arguments) != 0 || ValidateResearchStep(step) != nil {
+		return "", false
+	}
+	return action.Tool, true
+}
+
 // DiagnoseResearchStepCorrection checks the rest of a rejected shape using the
 // normal validator. The temporary values below are diagnostic only; the caller
 // retains the original bytes and asks the model for a new reply.
@@ -21,13 +42,8 @@ func ResearchStepCorrectionProbe(raw json.RawMessage, sourceCount int) (Research
 		return ResearchStepValue{}, nil, false
 	}
 	issue, ok := OutputIssueOf(ValidateResearchStep(step))
-	if !ok {
+	if !ok || step.FirstExcessCitation(sourceCount) != 0 {
 		return ResearchStepValue{}, nil, false
-	}
-	for _, citation := range step.Citations {
-		if citation > sourceCount {
-			return ResearchStepValue{}, nil, false
-		}
 	}
 	switch {
 	case issue.Code == "summary_too_long" && issue.Field == "summary":

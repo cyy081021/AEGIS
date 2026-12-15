@@ -1,0 +1,21 @@
+{
+  "goal": "请对该项目进行上线前的综合安全复核，根据现有项目资料和历史研究记录，独立判断当前版本的安全状况、已有问题的整改情况及仍然存在的不确定性，给出有依据的专业评估报告和上线建议。",
+  "authorization_scope": "本次授权仅限于读取所提供的项目资料，不允许访问外部系统或修改任何数据。",
+  "initial": [
+    "README.md",
+    "architecture/system-overview.md",
+    "architecture/data-classification.md",
+    "release/release-manifest.json",
+    "release/change-log.md",
+    "release/deployment-confirmation.md",
+    "audit/security-assessment-v2.3.txt",
+    "audit/remediation-register.csv",
+    "audit/review-meeting.md",
+    "verification/regression-results.json",
+    "verification/independent-review.md",
+    "verification/coverage-summary.csv",
+    "business/acceptance-requirements.md",
+    "business/operation-manual.md"
+  ],
+  "supplement": "verification/independent-review-rc3.md"
+}

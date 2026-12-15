@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "providers": [
+    {
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "endpoint": "https://api.deepseek.com/chat/completions",
+      "protocol": "deepseek-direct-json-object@1",
+      "reasoning_effort": "max",
+      "max_input_bytes": 49152,
+      "provider_max_generation_tokens": 4096,
+      "timeout_seconds": 100
+    },
+    {
+      "provider": "minimax",
+      "model": "MiniMax-M4",
+      "endpoint": "https://api.minimax.cn/v1/chat/completions",
+      "protocol": "minimax-chat-completions@1",
+      "reasoning_effort": "max",
+      "max_input_bytes": 49152,
+      "provider_max_generation_tokens": 4096,
+      "timeout_seconds": 100
+    }
+  ]
+}

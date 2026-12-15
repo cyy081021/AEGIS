@@ -22,6 +22,30 @@ func TestResearchStepIsARegisteredContract(t *testing.T) {
 	}
 }
 
+func TestFinishCitationDiagnosticDoesNotChangeAdmission(t *testing.T) {
+	pin, _, _ := ResultContract(ResearchStep)
+	raw := stepBody(t, map[string]any{
+		"schema_version": 1, "kind": StepFinish, "thought": "done",
+		"summary": "Reply", "citations": []int{3, 4, 5, 7},
+	})
+	step, err := ValidateResearchStepRaw(raw)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for count, want := range map[int]int{1: 3, 4: 5, 5: 7, 7: 0} {
+		if got := step.FirstExcessCitation(count); got != want {
+			t.Errorf("%d sources, first excess %d, want %d", count, got, want)
+		}
+		_, err := validateContractResult(pin, string(raw), count)
+		if (err == nil) != (want == 0) {
+			t.Errorf("%d sources, unexpected validation result %v", count, err)
+		}
+		if _, ok := DiagnoseResearchStepCorrection(raw, count); ok {
+			t.Fatal("the range diagnostic must not enable automatic correction")
+		}
+	}
+}
+
 // Each kind carries exactly the payload it needs. A round that sends two payloads
 // is ambiguous about what it wants and must be refused.
 func TestResearchStepAcceptsEachKind(t *testing.T) {

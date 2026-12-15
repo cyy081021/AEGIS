@@ -13,6 +13,7 @@ import (
 	"regexp"
 	"time"
 
+	"github.com/cyy081021/AEGIS/internal/agentruntime"
 	"github.com/cyy081021/AEGIS/internal/platform"
 )
 
@@ -22,21 +23,6 @@ var costBudgetPattern = regexp.MustCompile(`^\d{1,9}(\.\d{1,4})?$`)
 // text so no binary rounding is introduced by a JSON number.
 func validCostBudget(value string) bool {
 	return value == "" || costBudgetPattern.MatchString(value)
-}
-
-// providerReceipt is the stored provider ledger receipt of one invocation. It
-// carries transport stage and token usage; it carries no price or amount.
-type providerReceipt struct {
-	Stage       string `json:"stage"`
-	UsageStatus string `json:"usage_status"`
-	Usage       *struct {
-		InputTokens           *int64 `json:"input_tokens"`
-		OutputTokens          *int64 `json:"output_tokens"`
-		ReasoningTokens       *int64 `json:"reasoning_tokens"`
-		CacheHitInputTokens   *int64 `json:"cache_hit_input_tokens"`
-		CacheWriteInputTokens *int64 `json:"cache_write_input_tokens"`
-		UncachedInputTokens   *int64 `json:"uncached_input_tokens"`
-	} `json:"usage"`
 }
 
 // ConfiguredBudget is what the user asked for.
@@ -63,21 +49,19 @@ type RunMetering struct {
 	NotSentCalls          int `json:"not_sent_calls"`
 	UnknownTransportCalls int `json:"unknown_transport_calls"`
 	UnconfirmedCalls      int `json:"unconfirmed_calls"`
+	UnknownResults        int `json:"unknown_results"`
 	AdmittedActions       int `json:"admitted_actions"`
 }
 
 // UsageMetering totals the token usage the provider actually reported. Calls
 // whose usage was missing or invalid are counted, never estimated.
 type UsageMetering struct {
-	ReportedCalls         int   `json:"reported_calls"`
-	InvalidCalls          int   `json:"invalid_calls"`
-	MissingCalls          int   `json:"missing_calls"`
-	InputTokens           int64 `json:"input_tokens"`
-	OutputTokens          int64 `json:"output_tokens"`
-	ReasoningTokens       int64 `json:"reasoning_tokens"`
-	CacheHitInputTokens   int64 `json:"cache_hit_input_tokens"`
-	CacheWriteInputTokens int64 `json:"cache_write_input_tokens"`
-	UncachedInputTokens   int64 `json:"uncached_input_tokens"`
+	ReportedCalls int `json:"reported_calls"`
+	InvalidCalls  int `json:"invalid_calls"`
+	MissingCalls  int `json:"missing_calls"`
+	// Keep nil when the provider omitted a metric in every receipt. An
+	// explicit zero, including a cache miss, is a different observation.
+	agentruntime.CloudUsage
 }
 
 // CostStatus states whether cost figures exist. Available is false while the
@@ -90,56 +74,67 @@ type CostStatus struct {
 	Reason    string `json:"reason"`
 }
 
+// ModelMetering counts dispatch records, including interrupted requests. A
+// matching model receipt does not establish output validity or research quality.
+type ModelMetering struct {
+	Provider string `json:"provider"`
+	Model    string `json:"model"`
+	Mode     string `json:"reasoning_mode"`
+	Recorded int    `json:"records"`
+	Matched  int    `json:"matching_responses"`
+}
+
 // CommissionBudgetView is the budget and metering view of one run.
 type CommissionBudgetView struct {
 	ContractVersion int              `json:"contract_version"`
 	RunID           int64            `json:"run_id,string"`
+	Revision        int64            `json:"revision"`
 	State           string           `json:"state"`
 	Configured      ConfiguredBudget `json:"configured"`
 	Enforced        EnforcedLimits   `json:"enforced_limits"`
 	Metering        RunMetering      `json:"metering"`
 	Usage           UsageMetering    `json:"usage"`
 	Cost            CostStatus       `json:"cost"`
+	Models          []ModelMetering  `json:"model_requests,omitempty"`
 }
 
-func addUsage(total *UsageMetering, usage *struct {
-	InputTokens           *int64 `json:"input_tokens"`
-	OutputTokens          *int64 `json:"output_tokens"`
-	ReasoningTokens       *int64 `json:"reasoning_tokens"`
-	CacheHitInputTokens   *int64 `json:"cache_hit_input_tokens"`
-	CacheWriteInputTokens *int64 `json:"cache_write_input_tokens"`
-	UncachedInputTokens   *int64 `json:"uncached_input_tokens"`
-}) {
-	if usage == nil {
-		return
-	}
+func addUsage(total *UsageMetering, usage *agentruntime.CloudUsage) {
 	for _, pair := range []struct {
 		value *int64
-		total *int64
+		total **int64
 	}{
-		{usage.InputTokens, &total.InputTokens},
-		{usage.OutputTokens, &total.OutputTokens},
-		{usage.ReasoningTokens, &total.ReasoningTokens},
-		{usage.CacheHitInputTokens, &total.CacheHitInputTokens},
-		{usage.CacheWriteInputTokens, &total.CacheWriteInputTokens},
-		{usage.UncachedInputTokens, &total.UncachedInputTokens},
+		{usage.Input, &total.Input},
+		{usage.Output, &total.Output},
+		{usage.Reasoning, &total.Reasoning},
+		{usage.CacheHit, &total.CacheHit},
+		{usage.CacheWrite, &total.CacheWrite},
+		{usage.Uncached, &total.Uncached},
 	} {
-		if pair.value != nil {
-			*pair.total += *pair.value
+		if pair.value == nil {
+			continue
 		}
+		if *pair.total == nil {
+			*pair.total = new(int64)
+		}
+		**pair.total += *pair.value
 	}
 }
 
-// CommissionBudget reads the budget, metering and usage state of one owned run.
+// The standalone budget endpoint and the detail screen project the same
+// authorized run and provider receipts. Neither writes a second budget ledger.
 func (s *Service) CommissionBudget(ctx context.Context, project, id int64) (CommissionBudgetView, error) {
-	out := CommissionBudgetView{ContractVersion: 1, RunID: id}
 	if project <= 0 || id <= 0 {
-		return out, platform.ErrInvalid
+		return CommissionBudgetView{}, platform.ErrInvalid
 	}
 	view, err := s.Read(ctx, project, id)
 	if err != nil {
-		return out, err
+		return CommissionBudgetView{}, err
 	}
+	return *view.BudgetView, nil
+}
+
+func budgetFromView(view View) CommissionBudgetView {
+	out := CommissionBudgetView{ContractVersion: 1, RunID: view.ID, Revision: view.Revision}
 	out.State = view.State
 	out.Configured = ConfiguredBudget{CostBudget: view.Plan.CostBudget, WallSeconds: view.Plan.WallSeconds}
 	out.Enforced = EnforcedLimits{
@@ -150,38 +145,81 @@ func (s *Service) CommissionBudget(ctx context.Context, project, id int64) (Comm
 	out.Metering.RecordedCalls = len(view.Invocations)
 	out.Metering.AdmittedActions = len(view.Actions)
 	for _, round := range view.Invocations {
-		if len(round.Receipt) == 0 {
-			out.Metering.UnconfirmedCalls++
-			continue
-		}
-		out.Metering.ReceiptedCalls++
-		var receipt providerReceipt
-		if json.Unmarshal(round.Receipt, &receipt) != nil {
-			out.Metering.UnconfirmedCalls++
-			continue
-		}
-		switch receipt.Stage {
-		case "before_send":
-			out.Metering.NotSentCalls++
-		case "receipt_unknown":
-			out.Metering.UnknownTransportCalls++
-			out.Metering.UnconfirmedCalls++
-		default:
-			out.Metering.SentConfirmedCalls++
-		}
-		switch receipt.UsageStatus {
-		case "reported":
-			out.Usage.ReportedCalls++
-			addUsage(&out.Usage, receipt.Usage)
-		case "invalid":
-			out.Usage.InvalidCalls++
-		default:
-			out.Usage.MissingCalls++
-		}
+		out.meterRound(round)
 	}
 	out.Cost = CostStatus{
 		Available: false,
-		Reason:    "平台没有供应商价格数据，无法给出估算费用或确认费用；调用次数、执行次数与 token 用量是计量与运行保护，不是费用控制。",
+		Reason:    "尚未配置供应商价格，估算和确认费用均不可用。调用与执行上限只约束次数，不是费用控制。",
 	}
-	return out, nil
+	return out
+}
+
+func (out *CommissionBudgetView) recordModel(d agentruntime.CloudDeployment) *ModelMetering {
+	mode := d.ReasoningMode()
+	for i := range out.Models {
+		m := &out.Models[i]
+		if m.Provider == d.Provider && m.Model == d.Model && m.Mode == mode {
+			m.Recorded++
+			return m
+		}
+	}
+	out.Models = append(out.Models, ModelMetering{Provider: d.Provider, Model: d.Model, Mode: mode, Recorded: 1})
+	return &out.Models[len(out.Models)-1]
+}
+
+// meterRound is shared by whole-run totals and the failed-call explanation.
+// A status is meaningful only for a response actually received from the endpoint.
+func (out *CommissionBudgetView) meterRound(round Round) (httpStatus int, headersOnly bool) {
+	var model *ModelMetering
+	if round.dispatch != nil {
+		model = out.recordModel(*round.dispatch)
+	}
+	// A missing result is independent of whether a send was confirmed.
+	if round.State == "unknown" {
+		out.Metering.UnknownResults++
+	}
+	if len(round.Receipt) == 0 || string(round.Receipt) == "null" {
+		out.Metering.UnconfirmedCalls++
+		out.Usage.MissingCalls++
+		return 0, false
+	}
+	var receipt agentruntime.CloudReceipt
+	if json.Unmarshal(round.Receipt, &receipt) != nil {
+		out.Metering.UnconfirmedCalls++
+		out.Usage.InvalidCalls++
+		return 0, false
+	}
+	out.Metering.ReceiptedCalls++
+	if model != nil && receipt.Stage == "response_received" && receipt.HTTPStatus == 200 &&
+		round.dispatch.ResponseModelMatches(receipt.Model) {
+		model.Matched++
+	}
+	switch receipt.Stage {
+	case "before_send":
+		out.Metering.NotSentCalls++
+	case "response_headers", "response_received":
+		out.Metering.SentConfirmedCalls++
+		headersOnly = receipt.Stage == "response_headers"
+		if receipt.HTTPStatus >= 100 && receipt.HTTPStatus <= 599 {
+			httpStatus = receipt.HTTPStatus
+		}
+	default:
+		// Includes receipt_unknown and legacy/unrecognized stages.
+		out.Metering.UnknownTransportCalls++
+		out.Metering.UnconfirmedCalls++
+	}
+	switch receipt.UsageState {
+	case "reported":
+		if receipt.Usage == nil || (receipt.Usage.Input == nil && receipt.Usage.Output == nil) {
+			out.Usage.InvalidCalls++
+			return httpStatus, headersOnly
+		}
+		out.Usage.ReportedCalls++
+		addUsage(&out.Usage, receipt.Usage)
+	case "", "missing":
+		out.Usage.MissingCalls++
+	default:
+		out.Usage.InvalidCalls++
+	}
+	return httpStatus, headersOnly
 }

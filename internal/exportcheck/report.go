@@ -4,6 +4,8 @@ import (
 	"fmt"
 	"html"
 	"strings"
+
+	"github.com/cyy081021/AEGIS/internal/agentruntime"
 )
 
 // RenderReviewReport renders an already-authorized review brief as a Markdown
@@ -15,13 +17,35 @@ func RenderReviewReport(brief ReviewBrief) (string, error) {
 	}
 
 	var b strings.Builder
-	b.WriteString("# Research run review\n\n")
-	b.WriteString("This report combines saved agent assessments, their fixed evidence, and the research ledger. A saved model finding is an agent-assessed candidate supported by the listed evidence; it is not a formal independent review decision. Formal review is separate and does not gate continued research execution. Answered questions, model statements, and worker summaries do not alone establish a vulnerability.\n\n")
+	request := brief.EvidenceRequest
+	if request != nil && brief.Draft == nil && brief.Run.State == "needs_evidence" && brief.Run.Reason == "model_requested_evidence" {
+		b.WriteString("# 阶段记录 · 模型请求补证后已停止\n\n")
+		if brief.Run.GoalLabel != "" {
+			fmt.Fprintf(&b, "**委托目标**　%s\n\n", plain(brief.Run.GoalLabel))
+		}
+		fmt.Fprintf(&b, "**模型给出的理由**（调用 #%d）　%s\n\n", request.InvocationID, plain(request.Rationale))
+		if len(request.Unresolved) > 0 {
+			b.WriteString("模型仍有以下疑问。\n\n")
+			for _, gap := range request.Unresolved {
+				fmt.Fprintf(&b, "- %s\n", plain(gap))
+			}
+			b.WriteString("\n")
+		}
+		if len(brief.RecordedActions) == 0 {
+			b.WriteString("本次没有已登记的操作。\n\n")
+		}
+		b.WriteString("这次请求没有发起操作，也不会自动继续。请先核对已有材料和实际执行记录，再决定是否需要补充。以上是模型的意见，尚无最终结论。\n\n")
+	} else if brief.Delivery == nil {
+		b.WriteString("# Research run review\n\n")
+		b.WriteString("This report combines saved agent assessments, their fixed evidence, and the research ledger. A saved model finding is an agent-assessed candidate supported by the listed evidence; it is not a formal independent review decision. Formal review is separate and does not gate continued research execution. Answered questions, model statements, and worker summaries do not alone establish a vulnerability.\n\n")
+	} else {
+		writeCommissionDelivery(&b, brief)
+	}
 	if len(brief.LedgerCorrections) > 0 {
 		b.WriteString("## Corrections\n\n")
-		b.WriteString("A check was corrected after the conclusions below were written. The ledger is authoritative; where a statement here disagrees with a correction, the correction stands.\n\n")
+		b.WriteString("请按问题编号核对更正及当前判定。事件序号只表示账本内的顺序，无法据此判断模型答复是否已反映更正。\n\n")
 		for _, note := range brief.LedgerCorrections {
-			b.WriteString("- " + note + "\n")
+			b.WriteString("- " + plain(note) + "\n")
 		}
 		b.WriteString("\n")
 	}
@@ -34,48 +58,32 @@ func RenderReviewReport(brief ReviewBrief) (string, error) {
 	}
 	b.WriteString("\n")
 	writeModelFindings(&b, brief.ModelFindings)
-	if len(brief.ModelFindings) == 0 {
+	if brief.Delivery == nil && len(brief.ModelFindings) == 0 {
 		b.WriteString("No saved agent security assessment is present; severity is **unassessed**.\n\n")
 	}
 
 	if brief.Draft == nil {
-		b.WriteString("## Actions at this revision\n\n")
-		if len(brief.RecordedActions) == 0 {
-			b.WriteString("No action references are included in this brief.\n")
+		if brief.Delivery != nil {
+			writeReviewQuestions(&b, brief.Delivery.StageQuestions)
 		}
-		for _, a := range brief.RecordedActions {
-			fmt.Fprintf(&b, "- Action %d: %s (%s)", a.Ordinal, plain(a.Control), plain(a.State))
-			if a.ExecutionID > 0 {
-				fmt.Fprintf(&b, "; execution #%d", a.ExecutionID)
-			}
-			if a.ObservationID > 0 {
-				fmt.Fprintf(&b, "; observation #%d", a.ObservationID)
-			} else {
-				b.WriteString("; no observation recorded")
-			}
-			if a.ArtifactID > 0 && a.ArtifactVersion > 0 {
-				fmt.Fprintf(&b, "; artifact #%d v%d", a.ArtifactID, a.ArtifactVersion)
-				if a.SHA256 != "" {
-					fmt.Fprintf(&b, "; SHA-256 %s", plain(a.SHA256))
-				}
-			}
-			b.WriteByte('\n')
-		}
-		b.WriteByte('\n')
+		writeReviewActions(&b, brief.RecordedActions)
 		b.WriteString("## Review draft\n\nNo concluding review draft is available in this brief. No additional conclusion has been inferred.\n")
 		return b.String(), nil
 	}
 	d := brief.Draft
 	b.WriteString("## Model output and provenance\n\n")
-	fmt.Fprintf(&b, "- Final run invocation ID: %d\n- Fixed snapshot ID: %d\n- Result schema: %s (version %d)\n- Model judgment: %s\n",
-		d.InvocationID, d.SnapshotID, plain(d.ResultSchema.Key), d.ResultSchema.Version, plain(d.Judgment))
-	if len(brief.ModelFindings) == 0 {
+	fmt.Fprintf(&b, "- Final run invocation ID: %d\n- Fixed snapshot ID: %d\n- Result schema: %s (version %d)\n",
+		d.InvocationID, d.SnapshotID, plain(d.ResultSchema.Key), d.ResultSchema.Version)
+	if d.Judgment != "" && d.Judgment != "finished" {
+		fmt.Fprintf(&b, "- Model judgment: %s\n", plain(d.Judgment))
+	}
+	if brief.Delivery == nil && len(brief.ModelFindings) == 0 {
 		b.WriteString("- Severity: **unassessed**\n")
 	}
 	if d.Hypothesis != "" {
 		fmt.Fprintf(&b, "- Hypothesis: %s\n", plain(d.Hypothesis))
 	}
-	if d.Summary != "" {
+	if d.Summary != "" && brief.Delivery == nil {
 		fmt.Fprintf(&b, "- Model summary (context only; not evidence): %s\n", plain(d.Summary))
 	}
 	if d.StopRationale != "" {
@@ -92,6 +100,16 @@ func RenderReviewReport(brief ReviewBrief) (string, error) {
 	}
 
 	b.WriteString("### Fixed sources\n\n")
+	if d.ResultSchema.Key == agentruntime.ResearchStep {
+		b.WriteString("本节列出最后一轮送达的来源。编号只在该轮有效。")
+		if d.StopSourceIndices == nil {
+			b.WriteString("没有收尾引用记录。\n\n")
+		} else if len(d.StopSourceIndices) == 0 {
+			b.WriteString("收尾未明确引用来源。\n\n")
+		} else {
+			fmt.Fprintf(&b, "收尾明确引用的编号为 %s。\n\n", ints(d.StopSourceIndices))
+		}
+	}
 	if len(d.Sources) == 0 {
 		b.WriteString("No fixed source records are listed in the draft.\n\n")
 	} else {
@@ -113,46 +131,7 @@ func RenderReviewReport(brief ReviewBrief) (string, error) {
 		b.WriteString("\n")
 	}
 
-	if len(d.Questions) > 0 {
-		b.WriteString("## Questions and recorded outcomes\n\n")
-		for _, q := range d.Questions {
-			fmt.Fprintf(&b, "### Question %s\n\n- Statement: %s\n- State: %s\n",
-				plain(q.Key), plain(q.Statement), plain(q.State))
-			if q.Reason != "" {
-				fmt.Fprintf(&b, "- Recorded reason: %s\n", plain(q.Reason))
-			}
-			if q.LegacyLabelOnly {
-				b.WriteString("- Provenance: question has no bound source reference; its label cannot be traced back to source bytes.\n")
-			}
-			if len(q.Checks) == 0 {
-				b.WriteString("- Checks: none recorded.\n")
-			}
-			for _, check := range q.Checks {
-				fmt.Fprintf(&b, "- Check %s: outcome %s", plain(check.Kind), plain(check.Outcome))
-				if check.Basis != "" {
-					fmt.Fprintf(&b, "; basis %s", plain(check.Basis))
-				}
-				b.WriteString("\n")
-				if check.Evidence != nil {
-					e := check.Evidence
-					fmt.Fprintf(&b, "  - Fixed evidence: kind %s, ID %d, version %d; byte range [%d, %d); source SHA-256 %s; excerpt SHA-256 %s\n",
-						plain(e.Kind), e.ID, e.Version, e.Offset, e.Offset+e.Length,
-						plain(e.SHA256), plain(e.ExcerptSHA256))
-				} else if check.Outcome != "" {
-					b.WriteString("  - Evidence provenance: no fixed evidence reference is recorded; this outcome is not independently traceable here.\n")
-				} else {
-					b.WriteString("  - Status: outcome not recorded.\n")
-				}
-			}
-			for _, pending := range q.PendingChecks {
-				fmt.Fprintf(&b, "- Pending check: %s\n", plain(pending))
-			}
-			for _, label := range q.LabelOnlyChecks {
-				fmt.Fprintf(&b, "- Unbound label-only check: %s; verdict is recorded but cannot be checked against a bound source version.\n", plain(label))
-			}
-			b.WriteString("\n")
-		}
-	}
+	writeReviewQuestions(&b, d.Questions)
 	if len(d.Delegations) > 0 {
 		b.WriteString("## Specialist assignments\n\n")
 		b.WriteString("Assignment summaries are contextual worker reports, not raw evidence. Only the fixed result sources listed for an assignment are traceable evidence references.\n\n")
@@ -198,12 +177,111 @@ func RenderReviewReport(brief ReviewBrief) (string, error) {
 
 	writeTextList(&b, "Conditions", d.Conditions)
 	writeTextList(&b, "Unresolved items", d.Unresolved)
+	if len(brief.RecordedActions) > 0 {
+		writeReviewActions(&b, brief.RecordedActions)
+	}
 	if d.Judgment == "pending" || d.Judgment == "insufficient" || brief.Run.State != "finished" {
 		b.WriteString("## Incomplete or unknown status\n\n")
 		fmt.Fprintf(&b, "The recorded run state is %s and the model judgment is %s. Treat unanswered, pending, insufficient, and unknown items as unresolved; this report does not infer a successful check or a vulnerability.\n",
 			plain(brief.Run.State), plain(d.Judgment))
 	}
 	return b.String(), nil
+}
+
+func writeReviewActions(b *strings.Builder, actions []ReviewAction) {
+	b.WriteString("## Actions at this revision\n\n")
+	if len(actions) == 0 {
+		b.WriteString("No action references are included in this brief.\n\n")
+		return
+	}
+	b.WriteString("按运行记录列出实际进展。来源编号只在标明的调用中有效。建议引用与最终答复引用分开记录。\n\n")
+	for _, a := range actions {
+		fmt.Fprintf(b, "- Action %d: %s (%s)", a.Ordinal, plain(a.Control), plain(a.State))
+		if a.ExecutionID > 0 {
+			fmt.Fprintf(b, "; execution #%d", a.ExecutionID)
+		}
+		if a.ObservationID > 0 {
+			fmt.Fprintf(b, "; observation #%d", a.ObservationID)
+		} else {
+			b.WriteString("; no observation recorded")
+		}
+		if a.ArtifactID > 0 && a.ArtifactVersion > 0 {
+			fmt.Fprintf(b, "; artifact #%d v%d", a.ArtifactID, a.ArtifactVersion)
+			if a.SHA256 != "" {
+				fmt.Fprintf(b, "; SHA-256 %s", plain(a.SHA256))
+			}
+		}
+		b.WriteByte('\n')
+		if a.InvocationID > 0 {
+			fmt.Fprintf(b, "  - 来自调用 #%d。\n", a.InvocationID)
+		}
+		if in := a.Input; in != nil {
+			fmt.Fprintf(b, "  - 固定输入 #%d v%d，SHA-256 %s。\n", in.ID, in.Version, plain(in.SHA256))
+		}
+		f := a.Followup
+		if f == nil {
+			if a.ObservationID > 0 && a.Input != nil && a.Measurement == nil {
+				b.WriteString("  - 尚未核实下一次有效答复是否收到这份完整输出。\n")
+			}
+			continue
+		}
+		fmt.Fprintf(b, "  - 调用 #%d（快照 #%d）收到完整输出 #%d（%s）", f.InvocationID, f.SnapshotID, f.OutputIndex, referenceNote(f.OutputReferenced))
+		if f.InputIndex > 0 {
+			fmt.Fprintf(b, "、固定输入 #%d（%s）", f.InputIndex, referenceNote(f.InputReferenced))
+		}
+		fmt.Fprintf(b, "。本轮模型判断为 %s，建议 %s。\n", plain(f.Judgment), plain(f.Action))
+	}
+	b.WriteByte('\n')
+}
+
+func referenceNote(cited bool) string {
+	if cited {
+		return "本轮建议引用"
+	}
+	return "本轮建议未引用"
+}
+
+func writeReviewQuestions(b *strings.Builder, questions []ReviewQuestion) {
+	if len(questions) > 0 {
+		b.WriteString("## Questions and recorded outcomes\n\n")
+		for _, q := range questions {
+			fmt.Fprintf(b, "### Question %s\n\n- Statement: %s\n- State: %s\n",
+				plain(q.Key), plain(q.Statement), plain(q.State))
+			if q.Reason != "" {
+				fmt.Fprintf(b, "- Recorded reason: %s\n", plain(q.Reason))
+			}
+			if q.LegacyLabelOnly {
+				b.WriteString("- Provenance: question has no bound source reference; its label cannot be traced back to source bytes.\n")
+			}
+			if len(q.Checks) == 0 {
+				b.WriteString("- Checks: none recorded.\n")
+			}
+			for _, check := range q.Checks {
+				fmt.Fprintf(b, "- Check %s: outcome %s", plain(check.Kind), plain(check.Outcome))
+				if check.Basis != "" {
+					fmt.Fprintf(b, "; basis %s", plain(check.Basis))
+				}
+				b.WriteString("\n")
+				if check.Evidence != nil {
+					e := check.Evidence
+					fmt.Fprintf(b, "  - Fixed evidence: kind %s, ID %d, version %d; byte range [%d, %d); source SHA-256 %s; excerpt SHA-256 %s\n",
+						plain(e.Kind), e.ID, e.Version, e.Offset, e.Offset+e.Length,
+						plain(e.SHA256), plain(e.ExcerptSHA256))
+				} else if check.Outcome != "" {
+					b.WriteString("  - Evidence provenance: no fixed evidence reference is recorded; this outcome is not independently traceable here.\n")
+				} else {
+					b.WriteString("  - Status: outcome not recorded.\n")
+				}
+			}
+			for _, pending := range q.PendingChecks {
+				fmt.Fprintf(b, "- Pending check: %s\n", plain(pending))
+			}
+			for _, label := range q.LabelOnlyChecks {
+				fmt.Fprintf(b, "- Unbound label-only check: %s; verdict is recorded but cannot be checked against a bound source version.\n", plain(label))
+			}
+			b.WriteString("\n")
+		}
+	}
 }
 
 func writeModelFindings(b *strings.Builder, findings []ModelFinding) {

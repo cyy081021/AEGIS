@@ -590,6 +590,21 @@ form {
   font-size: 16px;
   font-weight: 640;
 }
+.invocation-token-meter {
+  display: grid;
+  grid-template-columns: minmax(0, 11rem) minmax(0, 1fr);
+  gap: 6px 16px;
+  padding: 12px 0;
+  border-block: 1px solid var(--line);
+  font-variant-numeric: tabular-nums;
+}
+.invocation-token-meter dt {
+  color: var(--muted);
+}
+.invocation-token-meter dd {
+  margin: 0;
+  font-weight: 550;
+}
 .seg {
   display: flex;
   background: #f1f3ef;
@@ -1114,6 +1129,23 @@ form {
 }
 .research-workbench-columns > *, .research-workbench .panel {
   min-width: 0;
+}
+.measured-pair {
+  width: 100%;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+}
+.measured-pair > section {
+  border-inline-start: 3px solid var(--line);
+  padding-inline-start: 12px;
+}
+.measured-pair h4 {
+  margin: 0 0 8px;
+}
+.measured-pair .stack > p {
+  font-size: 0.875rem;
+}
+.research-workbench-runs > li > details {
+  max-width: 100%;
 }
 .research-workbench-fields {
   display: grid;

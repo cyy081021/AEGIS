@@ -16,12 +16,14 @@ import (
 // Loaded once per admission; optional-source budget probes share the same
 // transaction and verified history.
 type historySelection struct {
-	local          *HistorySummary
-	imported       *agentruntime.Message
-	selected       historySourceImport
-	projectWorking workingHistoryStyle
-	compactReview  bool
-	researchView   string
+	local               *HistorySummary
+	imported            *agentruntime.Message
+	selected            historySourceImport
+	projectWorking      workingHistoryStyle
+	compactReview       bool
+	excerptView         string
+	measureReviewTokens bool
+	researchView        string
 }
 
 func (s Store) selectHistory(ctx context.Context, tx *sql.Tx, p, c, seq int64, b boundTurn) (historySelection, error) {

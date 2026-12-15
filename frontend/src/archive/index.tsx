@@ -1,4 +1,5 @@
 import { CorePanel } from "../CoreA";
+import { ProfessionalConfigImport } from "./ProfessionalConfigImport";
 import { SemanticInspector } from "../SemanticInspector";
 import { DocumentConversation } from "../DocumentConversation";
 import { InvocationInspector } from "../InvocationCapacity";
@@ -1292,6 +1293,18 @@ function PromptPage() {
           )}
         />
       </Panel>
+      {role === "owner" && profiles.length > 0 && (
+        <Panel title="导入专业配置">
+          <ProfessionalConfigImport
+            key={project}
+            profiles={profiles}
+            onCreate={async (profile, config) => {
+              await api.post(projectPath(project, "agent-configs"), { profile, config });
+              reload();
+            }}
+          />
+        </Panel>
+      )}
       {selected && (
         <Panel title={`${selected} 配置详情`}>
           <PageError error={current.error} />

@@ -56,8 +56,8 @@ func draftLedger(t *testing.T) *question.Ledger {
 // The draft must carry every question with its verdict and bound evidence, and it
 // must not promote an open question into a conclusion.
 func TestDraftFromLedgerCarriesConclusionsAndOpenQuestions(t *testing.T) {
-	draft := draftFromLedger(draftLedger(t), "supported: x; unknown: y")
-	if draft.Judgment != "finished" || draft.ResultSchema.Key != "research-step" {
+	draft := run{ledger: draftLedger(t)}.draftFromLedger("supported: x; unknown: y")
+	if draft.Judgment != "" || draft.ResultSchema.Key != "research-step" {
 		t.Fatalf("unexpected header: %+v", draft)
 	}
 	states := map[string]string{}
@@ -79,7 +79,7 @@ func TestDraftFromLedgerCarriesConclusionsAndOpenQuestions(t *testing.T) {
 }
 
 func TestDraftFromLedgerBindsEvidence(t *testing.T) {
-	draft := draftFromLedger(draftLedger(t), "")
+	draft := run{ledger: draftLedger(t)}.draftFromLedger("")
 	for _, q := range draft.Questions {
 		for _, check := range q.Checks {
 			if check.Outcome == "" {
@@ -106,12 +106,12 @@ func TestDraftFromLedgerBindsEvidence(t *testing.T) {
 
 // A run that asked nothing must say so instead of looking like a clean result.
 func TestDraftFromLedgerRecordsAnEmptyRun(t *testing.T) {
-	draft := draftFromLedger(question.NewLedger(), "nothing to report")
+	draft := run{ledger: question.NewLedger()}.draftFromLedger("nothing to report")
 	if len(draft.Unresolved) != 1 || !strings.Contains(draft.Unresolved[0], "no question") {
 		t.Fatalf("an empty run must be marked: %+v", draft.Unresolved)
 	}
-	if draft.Judgment != "finished" {
-		t.Fatalf("the run still finished: %s", draft.Judgment)
+	if draft.Judgment != "" {
+		t.Fatalf("an empty ledger must not manufacture a model judgment: %s", draft.Judgment)
 	}
 }
 
@@ -127,7 +127,7 @@ func TestDraftMarksLegacyAndPendingChecks(t *testing.T) {
 	}); err != nil {
 		t.Fatalf("raise: %v", err)
 	}
-	draft := draftFromLedger(ledger, "")
+	draft := run{ledger: ledger}.draftFromLedger("")
 	if len(draft.Questions) != 1 {
 		t.Fatalf("the historic question is missing: %+v", draft.Questions)
 	}

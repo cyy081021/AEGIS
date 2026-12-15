@@ -30,6 +30,8 @@ import {
 } from "./shared";
 import type { AuditEvent } from "./events";
 import { CapabilityStatus } from "./CapabilityManagement";
+import { CommissionHistory } from "./CommissionHistory";
+import { canReadRuns } from "./useResearchRecord";
 
 const roleName: Record<string, string> = {
   owner: "负责人",
@@ -207,23 +209,25 @@ export function Dashboard({
   choose: (id: string, page?: string) => void;
 }) {
   const { navigate } = useWorkbench();
+  const canCommission = Boolean(current && canReadRuns(current.my_role));
   return (
     <>
       <PageHeader
         title="研究总览"
         subtitle={
           current
-            ? "当前项目的研究档案、运行状态与审计活动。"
+            ? "查看项目中的研究记录、材料和审计活动。"
             : "创建或选择项目，开始整理研究档案。"
         }
         action={
-          <button
-            className="primary"
-            onClick={() => navigate("workspace", { new: "1" })}
-          >
-            <Plus size={16} />
-            新建项目
-          </button>
+          <div className="toolbar">
+            {canCommission && <button className="primary" onClick={() => navigate("research-commission")}>
+              <Plus size={16} />新建研究委托
+            </button>}
+            <button className={canCommission ? undefined : "primary"} onClick={() => navigate("workspace", { new: "1" })}>
+              <Plus size={16} />新建项目
+            </button>
+          </div>
         }
       />
       <div className="project-banner">
@@ -241,6 +245,7 @@ export function Dashboard({
           </button>
         </div>
       </div>
+      {canCommission && <CommissionHistory recent />}
       <div className="metrics">
         <Metric
           path="materials"

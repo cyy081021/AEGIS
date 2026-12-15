@@ -230,14 +230,20 @@ func (s Store) ReadManifest(ctx context.Context, p, id int64) (Manifest, error) 
 		return Manifest{}, e
 	}
 	defer tx.Rollback()
-	if e = platform.Authorize(ctx, tx, p, "viewer"); e != nil {
-		return Manifest{}, e
-	}
-	m, e := readManifest(ctx, tx, p, id)
+	m, e := ReadManifestTx(ctx, tx, p, id)
 	if e != nil {
 		return m, e
 	}
 	return m, tx.Commit()
+}
+
+// ReadManifestTx checks membership and verifies the frozen manifest without
+// requiring another database connection during a larger operation.
+func ReadManifestTx(ctx context.Context, tx *sql.Tx, p, id int64) (Manifest, error) {
+	if err := platform.Authorize(ctx, tx, p, "viewer"); err != nil {
+		return Manifest{}, err
+	}
+	return readManifest(ctx, tx, p, id)
 }
 
 func (s Store) Create(ctx context.Context, p int64, q CreateRequest) (CreateResult, error) {

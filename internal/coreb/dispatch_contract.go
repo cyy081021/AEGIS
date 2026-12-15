@@ -8,6 +8,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"reflect"
 
 	"github.com/cyy081021/AEGIS/internal/agentcap"
 	"github.com/cyy081021/AEGIS/internal/agentruntime"
@@ -40,12 +41,14 @@ func (s Store) preflight(ctx context.Context, tx *sql.Tx, p pending, input []byt
 	}
 	dispatchStage(ctx, "preflight_contract")
 	var version int
+	var userSeq int64
+	var byteLimit int
 	var raw, r []byte
 	var pinned sql.NullString
-	if err := tx.QueryRowContext(ctx, `SELECT m.contract_version,m.contracts,m.capacity_sha256,i.capacity
+	if err := tx.QueryRowContext(ctx, `SELECT m.contract_version,m.contracts,m.capacity_sha256,i.capacity,i.user_seq,coalesce((m.snapshot->'config'->>'budget')::int,0)
         FROM coreb_invocations i JOIN coreb_conversations c ON (c.project_id,c.id)=(i.project_id,i.conversation_id)
         JOIN coreb_manifests m ON (m.project_id,m.id)=(c.project_id,c.manifest_id)
-        WHERE i.project_id=$1 AND i.id=$2`, p.project, p.invocation).Scan(&version, &raw, &pinned, &r); err != nil {
+        WHERE i.project_id=$1 AND i.id=$2`, p.project, p.invocation).Scan(&version, &raw, &pinned, &r, &userSeq, &byteLimit); err != nil {
 		return d, "", err
 	}
 	if version == 1 && len(r) == 0 {
@@ -125,6 +128,43 @@ func (s Store) preflight(ctx context.Context, tx *sql.Tx, p pending, input []byt
 		counted.TokenIDsSHA256 != prior.TokenIDsSHA256 || counted.InputTokens != prior.InputTokens ||
 		counted.InputBytes != prior.InputBytes || counted.MaxInputBytes != prior.MaxInputBytes {
 		return d, "input_changed", nil
+	}
+	// The Token window is frozen on the first invocation of every new v2
+	// conversation, including research steps and workers. Verify it for any
+	// receipt that carries the policy (or for a later turn whose first receipt
+	// does). Legacy conversations without a policy keep their old behavior.
+	var saved struct {
+		Window *documentContextWindow `json:"document_context_window"`
+	}
+	if json.Unmarshal(r, &saved) != nil {
+		return d, "input_changed", nil
+	}
+	var policy documentWindowPolicy
+	if userSeq == 1 {
+		if saved.Window != nil {
+			policy = saved.Window.documentWindowPolicy
+		}
+	} else {
+		var e error
+		policy, e = readDocumentWindow(ctx, tx, p.project, p.conversation)
+		if e != nil {
+			return d, "", e
+		}
+	}
+	if saved.Window != nil || policy.Version != 0 {
+		if !policy.supported() || saved.Window == nil {
+			return d, "input_changed", nil
+		}
+		current := measureDocumentWindow(policy, counted, len(input), byteLimit)
+		if !reflect.DeepEqual(current, *saved.Window) {
+			return d, "input_changed", nil
+		}
+		if current.MessageBytes > current.ProfileByteLimit {
+			return d, "profile_byte_limit", nil
+		}
+		if current.exceedsTokens(counted) {
+			return d, "budget_exceeded", nil
+		}
 	}
 	dispatchStage(ctx, "preflight_request_prepare")
 	var payload []byte

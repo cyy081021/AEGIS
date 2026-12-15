@@ -79,6 +79,17 @@ type ResearchStepValue struct {
 	Summary       string                 `json:"summary,omitempty"`
 }
 
+// FirstExcessCitation reports the first reference above this turn's upper
+// bound. Shape validation separately checks positivity and uniqueness.
+func (step ResearchStepValue) FirstExcessCitation(sourceCount int) int {
+	for _, index := range step.Citations {
+		if index > sourceCount {
+			return index
+		}
+	}
+	return 0
+}
+
 // DecodeResearchStep parses the wire shape without judging the choice.
 func DecodeResearchStep(raw json.RawMessage) (ResearchStepValue, error) {
 	var step ResearchStepValue

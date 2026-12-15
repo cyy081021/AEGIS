@@ -10,6 +10,7 @@ import {
 } from "../shared";
 import type { ApiClient } from "../api";
 import { ArtifactTransfer } from "../ArtifactTransfer";
+import { useCommissionDraft } from "../CommissionDraft";
 
 type Page<T> = { items: T[]; next_after?: string | number | null };
 type Material = { id: string | number; name: string; body?: string };
@@ -184,6 +185,7 @@ type ResearchProps = {
   role: string;
 };
 function Materials({ project, api, params, navigate, role }: ResearchProps) {
+  const { draft } = useCommissionDraft();
   const [materialAfter, setMaterialAfter] = useState(""),
     [artifactAfter, setArtifactAfter] = useState("");
   const list = useList<Material>(
@@ -202,7 +204,10 @@ function Materials({ project, api, params, navigate, role }: ResearchProps) {
   const [artifactName, setArtifactName] = useState("");
   const [filename, setFilename] = useState("");
   const [content, setContent] = useState("");
-  const [artifactMaterial, setArtifactMaterial] = useState("");
+  // The route ID is the initial value of the actual submitted field. A
+  // cleared or invalid value must never fall back to another material.
+  const [artifactMaterial, setArtifactMaterial] = useState(materialID ?? "");
+  const validMaterial = /^[1-9]\d{0,18}$/.test(artifactMaterial) && BigInt(artifactMaterial) <= 9223372036854775807n;
   const [previewKey, setPreviewKey] = useState("");
   const notice = useNotice();
   const createMaterial = (e: FormEvent) => {
@@ -216,6 +221,7 @@ function Materials({ project, api, params, navigate, role }: ResearchProps) {
   };
   const createArtifact = (e: FormEvent) => {
     e.preventDefault();
+    if (!validMaterial || !canEdit || notice.busy) return;
     void notice.run(async () => {
       await api.post(`${projectPath(project)}/artifacts`, {
         material_id: BigInt(artifactMaterial),
@@ -249,6 +255,9 @@ function Materials({ project, api, params, navigate, role }: ResearchProps) {
       <PageHeader
         title="材料与制品"
         subtitle="材料正文按需读取；制品保留不可变版本和校验摘要。"
+        action={draft && <button className="btn" type="button" onClick={() => navigate("research-commission")}>
+          返回委托草稿
+        </button>}
       />
       <div className="grid2">
         <Panel title="项目材料">
@@ -352,7 +361,7 @@ function Materials({ project, api, params, navigate, role }: ResearchProps) {
               <TextInput
                 required
                 inputMode="numeric"
-                value={artifactMaterial || materialID || ""}
+                value={artifactMaterial}
                 onChange={(e) => setArtifactMaterial(e.target.value)}
                 placeholder="材料 ID"
               />
@@ -384,7 +393,7 @@ function Materials({ project, api, params, navigate, role }: ResearchProps) {
             <button
               className="btn primary"
               disabled={
-                notice.busy || !(artifactMaterial || materialID) || !canEdit
+                notice.busy || !validMaterial || !canEdit
               }
             >
               创建制品

@@ -28,6 +28,12 @@ func registerResearchCommissions(add routeAdder, s *exportcheck.Service) {
 		}
 		return s.CommissionMaterials(r.Context(), pathID(r, "project"), page.After, page.Limit, page.Filters["q"])
 	})
+	add("GET "+root+"/materials/{material}/artifacts/{artifact}/versions/{version}", http.StatusOK, func(r *http.Request) (any, error) {
+		if err := noQuery(r); err != nil {
+			return nil, err
+		}
+		return s.CheckCommissionAttachment(r.Context(), pathID(r, "project"), pathID(r, "material"), pathID(r, "artifact"), pathID(r, "version"))
+	})
 	add("GET "+root+"/{run}/budget", http.StatusOK, func(r *http.Request) (any, error) {
 		if err := noQuery(r); err != nil {
 			return nil, err

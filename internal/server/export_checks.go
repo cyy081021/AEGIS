@@ -23,11 +23,15 @@ func registerExportChecks(add routeAdder, s *exportcheck.Service) {
 	})
 	const researchRoot = "/v1/projects/{project}/research-checks"
 	add("GET "+researchRoot, http.StatusOK, func(r *http.Request) (any, error) {
-		after, limit, err := pageArgs(r)
+		page, err := parseListPage(r)
 		if err != nil {
 			return nil, err
 		}
-		return s.List(r.Context(), pathID(r, "project"), after, limit)
+		var after *int64
+		if page.HasAfter {
+			after = &page.After
+		}
+		return s.List(r.Context(), pathID(r, "project"), after, page.Limit, page.Desc)
 	})
 	add("GET "+researchRoot+"/{check}/review-brief", http.StatusOK, func(r *http.Request) (any, error) {
 		if err := noQuery(r); err != nil {

@@ -1,7 +1,7 @@
 import {useEffect,useState} from "react";
 import {Panel,useRead,useWorkbench} from "./shared";
 
-import {InvocationRecord, type InvocationDetail} from "./InvocationCapacity";
+import {InvocationRecord, meteredInvocationURL, type InvocationDetail} from "./InvocationCapacity";
 import {HistorySelection, historyPayload, type HistoryChoice} from "./HistorySelection";
 import {invocationStatus} from "./RuntimeStatus";
 import {ProgressiveTurn, progressiveMode} from "./ProgressiveRead";
@@ -52,7 +52,7 @@ export function DocumentDraft({content}:{content:string}) {
 function InputRecord({url}:{url:string}){
  const [open,setOpen]=useState(false);
  const {navigate}=useWorkbench();
- const read=useRead<InvocationDetail>(open?url:null,"private");
+ const read=useRead<InvocationDetail>(open?meteredInvocationURL(url):null,"private");
  return <div><button type="button" onClick={()=>setOpen(!open)}>{open?"收起实际输入":"查看调用输入"}</button>
   {open && read.loading && <p role="status">正在读取调用记录…</p>}
   {open && read.data && <><InvocationRecord record={read.data}/>

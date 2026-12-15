@@ -8,6 +8,8 @@ import (
 	"io"
 	"net/http"
 	"net/http/httptest"
+	"os"
+	"path/filepath"
 	"strings"
 	"sync/atomic"
 	"testing"
@@ -18,6 +20,142 @@ import (
 
 func solConfig() CloudDeployment {
 	return CloudDeployment{"openai", "gpt-6.2-sol", "https://api.openai.com/v1/chat/completions", OpenAIProtocol, "high", 8192, 1024, 2}
+}
+
+func TestMaxReasoningExplicitResponseBounds(t *testing.T) {
+	for _, d := range []CloudDeployment{
+		{"deepseek", "deepseek-flash", "https://api.deepseek.com/chat/completions", DeepSeekProtocol, "max", 32768, 16384, 240},
+		{"minimax", "MiniMax-M4", "https://api.minimax.cn/v1/chat/completions", MiniMaxProtocol, "max", 32768, 16384, 240},
+	} {
+		t.Run(d.Provider, func(t *testing.T) {
+			if !d.valid() || newCloud(&cloudConnection{CloudDeployment: d}).client.Timeout != 240*time.Second {
+				t.Fatal("explicit Max deployment not accepted")
+			}
+			pin, _, _ := ResultContract(ResearchStep)
+			raw, err := d.payload(json.RawMessage(`[{"role":"user","content":"review"}]`), pin)
+			var fields map[string]any
+			if err != nil || json.Unmarshal(raw, &fields) != nil {
+				t.Fatal("cannot prepare deployment")
+			}
+			field := "max_tokens"
+			if d.Provider == "minimax" {
+				field = "max_completion_tokens"
+			}
+			if fields[field] != float64(d.MaxOutput) || fields["reasoning_effort"] != "max" {
+				t.Fatal("wrong limits on wire")
+			}
+			for _, v := range []struct {
+				tokens, seconds int
+				want            bool
+			}{
+				{8192, 100, true}, {8193, 100, true}, {8192, 101, true},
+				{16385, 240, false}, {16384, 241, false}, {127, 100, false}, {8192, 0, false},
+			} {
+				b := d
+				b.MaxOutput, b.TimeoutSeconds = v.tokens, v.seconds
+				if b.valid() != v.want || b.Digest() == d.Digest() {
+					t.Fatalf("bounds or pin %+v", v)
+				}
+			}
+		})
+	}
+	for _, d := range []CloudDeployment{
+		solConfig(),
+		{"deepseek", "deepseek-flash", "https://api.deepseek.com/chat/completions", DeepSeekProtocol, "", 32768, 8192, 100},
+	} {
+		d.MaxOutput, d.TimeoutSeconds = 8192, 100
+		if !d.valid() {
+			t.Fatal("legacy deployment no longer accepted")
+		}
+		d.MaxOutput++
+		if d.valid() {
+			t.Fatal("legacy output ceiling changed")
+		}
+		d.MaxOutput, d.TimeoutSeconds = 8192, 101
+		if d.valid() {
+			t.Fatal("legacy timeout ceiling changed")
+		}
+	}
+}
+
+func TestCloudExplicitMaxDeployments(t *testing.T) {
+	ds := CloudDeployment{"deepseek", "deepseek-flash", "https://api.deepseek.com/chat/completions", DeepSeekProtocol, "max", 65536, 4096, 100}
+	mm := CloudDeployment{"minimax", "MiniMax-M4", "https://api.minimax.cn/v1/chat/completions", MiniMaxProtocol, "max", 65536, 4096, 100}
+	file := filepath.Join(t.TempDir(), "providers.json")
+	data, err := json.Marshal(map[string]any{"version": 1, "providers": []CloudDeployment{ds, mm, solConfig()}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(file, data, 0600); err != nil {
+		t.Fatal(err)
+	}
+	ps := Providers{}
+	err = ConfigureCloud(ps, file, func(k string) string {
+		switch k {
+		case "DEEPSEEK_API_KEY":
+			return "synthetic-deepseek"
+		case "MINIMAX_API_KEY":
+			return "synthetic-minimax"
+		}
+		return ""
+	})
+	if err != nil || len(CloudStatuses(ps)) != 3 || CloudReady(ps["openai"]) {
+		t.Fatalf("configuration: %v", err)
+	}
+	pin, _, _ := ResultContract(DocumentReview)
+	messages := json.RawMessage(`[{"role":"user","content":"Output JSON."}]`)
+	for _, d := range []CloudDeployment{ds, mm} {
+		if !d.valid() || !CloudProtocol(d.Protocol) || !IsCloudProvider(d.Provider) || !CloudReady(ps[d.Provider]) {
+			t.Fatal(d.Provider)
+		}
+		p := ps[d.Provider].(*localModel)
+		if p.cloud.key != "synthetic-"+d.Provider {
+			t.Fatal("wrong credential selected")
+		}
+		wire, err := p.PrepareContract(messages, pin, 0, 1, 1)
+		var args map[string]any
+		if err != nil || json.Unmarshal(wire, &args) != nil || bytes.Contains(wire, []byte("synthetic-")) ||
+			args["model"] != d.Model || args["reasoning_effort"] != "max" || args["stream"] != false || args["temperature"] != nil {
+			t.Fatalf("%s max payload: %v", d.Provider, err)
+		}
+		if d.Provider == "minimax" {
+			if len(args) != 6 || args["reasoning_split"] != true || args["max_completion_tokens"] != float64(4096) || args["response_format"] != nil || args["thinking"] != nil {
+				t.Fatal("wrong M4 options")
+			}
+		} else if len(args) != 7 || args["max_tokens"] != float64(4096) || args["response_format"] == nil || !bytes.Contains(wire, []byte(`"thinking":{"type":"enabled"}`)) {
+			t.Fatal("wrong Flash options")
+		}
+		for _, change := range []func(*CloudDeployment){
+			func(b *CloudDeployment) { b.Endpoint += "?redirect=1" },
+			func(b *CloudDeployment) { b.Reasoning = "other" },
+			func(b *CloudDeployment) { b.Model = "unapproved" },
+			func(b *CloudDeployment) { b.Protocol = OpenAIProtocol },
+		} {
+			b := d
+			change(&b)
+			if b.valid() {
+				t.Fatalf("allowed unpinned deployment %s", b.Provider)
+			}
+		}
+		if _, err := p.PrepareContract(json.RawMessage(`["synthetic-`+d.Provider+`"]`), pin, 0, 1, 1); !IsProviderInputRejected(err) {
+			t.Fatal("reflected credential")
+		}
+		// Reasoning is never a substitute for valid final JSON.
+		raw := []byte(`{"model":"` + d.Model + `","choices":[{"finish_reason":"stop","message":{"content":"invalid","reasoning_content":"{}"}}]}`)
+		if reply, err := p.decodeContractReply(ContractReply{Envelope: raw, Cloud: &CloudReceipt{}}, wire, pin, 1, false); err == nil || len(reply.Draft) > 0 {
+			t.Fatal("accepted malformed final content")
+		}
+	}
+	old := ds
+	old.Reasoning = ""
+	wire, err := old.payload(messages, pin)
+	if err != nil || !old.valid() || old.Digest() == ds.Digest() || !bytes.Contains(wire, []byte(`"thinking":{"type":"disabled"}`)) || bytes.Contains(wire, []byte("reasoning_effort")) {
+		t.Fatal("changed previously frozen Flash deployment")
+	}
+	mm.Reasoning = ""
+	if mm.valid() {
+		t.Fatal("implicit M4 configuration accepted")
+	}
 }
 
 func TestCloudPreparationAndUsage(t *testing.T) {
@@ -182,6 +320,29 @@ func TestCloudDoesNotFollowRedirectsOrArchiveKeys(t *testing.T) {
 	if !IsServiceError(err) || reply.Cloud.HTTPStatus != http.StatusFound || !reply.Cloud.CredentialRedacted ||
 		strings.Contains(string(reply.Envelope), key) || !strings.Contains(string(reply.Envelope), "[redacted]") || redirects.Load() != 0 {
 		t.Fatalf("unexpected cloud redirect evidence: %#v %v", reply, err)
+	}
+}
+
+func TestCloudInterruptedBodyKeepsConfirmedHeaders(t *testing.T) {
+	var calls atomic.Int32
+	src := httptest.NewTLSServer(http.HandlerFunc(func(w http.ResponseWriter, req *http.Request) {
+		calls.Add(1)
+		w.Header().Set("Content-Length", "128")
+		w.WriteHeader(http.StatusOK)
+		_, _ = io.WriteString(w, "partial")
+	}))
+	defer src.Close()
+	pin, _, _ := ResultContract(DocumentReview)
+	p := newCloud(&cloudConnection{CloudDeployment: solConfig(), key: "synthetic-auth-token"})
+	p.endpoint = src.URL
+	p.client.Transport = src.Client().Transport
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
+	reply, err := p.Exchange(ctx, 1, []byte("{}"), pin, 1)
+	if !IsTransportUnknown(err) || reply.Receipt != "transport_incomplete" || reply.BytesSeen != 7 ||
+		len(reply.Envelope) != 0 || reply.Cloud == nil || reply.Cloud.Stage != "response_headers" ||
+		reply.Cloud.HTTPStatus != http.StatusOK || reply.Cloud.UsageState != "missing" || calls.Load() != 1 {
+		t.Fatalf("response headers are known, the result is not: %#v %+v %v", reply, reply.Cloud, err)
 	}
 }
 

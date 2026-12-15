@@ -7,6 +7,8 @@ import (
 	"errors"
 	"fmt"
 	"log"
+	"reflect"
+	"slices"
 	"time"
 
 	"github.com/cyy081021/AEGIS/internal/agentcap"
@@ -169,8 +171,7 @@ func anyRecordableFinding(r run) bool {
 }
 
 func roundMessage(r run) (string, error) {
-	// The only operation selectors are the two fixed cases already pinned by the
-	// initiating actor. Prompts and evidence cannot register a new operation.
+	// Only the pinned plan supplies operation selectors.
 	var complete []string
 	for _, action := range r.Actions {
 		if action.State == "observed" {
@@ -178,6 +179,9 @@ func roundMessage(r run) (string, error) {
 		}
 	}
 	callsRemaining, executionsRemaining := r.remainingRoundBudget()
+	if r.readingDocuments() {
+		return documentRoundMessage(r, complete, callsRemaining, executionsRemaining)
+	}
 	// A delegation that is already running hides the specialist controls, but the
 	// control name stays in the plan the first turn delivered. Asking again is
 	// refused as delegation_not_available and ends the run, so the state has to
@@ -190,6 +194,16 @@ func roundMessage(r run) (string, error) {
 		}
 	}
 	controls := r.visibleControls()
+	skill := &r.Skill
+	if r.plan.Counter != nil {
+		// The color counter has fixed selectors, not entries in Plan.Tools.
+		// The archive-digest instructions describe an unrelated capability.
+		skill = nil
+		controls = slices.DeleteFunc(controls, func(c ControlBrief) bool {
+			return callsRemaining == 0 || executionsRemaining == 0 ||
+				slices.ContainsFunc(r.Actions, func(a Action) bool { return a.Control == c.Control })
+		})
+	}
 	if r.plan.ControlInputsContract != "" && r.ConversationID != 0 {
 		// These exact immutable input identities were delivered in this
 		// conversation's first turn. Keep the available operation names visible
@@ -199,30 +213,30 @@ func roundMessage(r run) (string, error) {
 		}
 	}
 	data, err := json.Marshal(struct {
-		Goal                string                 `json:"goal"`
-		GoalVersion         int64                  `json:"goal_version"`
-		Revision            int64                  `json:"research_revision"`
-		Tool                string                 `json:"registered_exporter"`
-		SHA256              string                 `json:"program_sha256"`
-		Completed           []string               `json:"completed_controls"`
-		CallsRemaining      int                    `json:"model_calls_remaining_after_this"`
-		ExecutionsRemaining int                    `json:"executions_remaining"`
-		Skill               agentcap.SkillResource `json:"verified_integrity_skill"`
-		ResultProfile       string                 `json:"result_profile"`
-		QuestionSources     string                 `json:"question_sources_contract,omitempty"`
-		ControlInputs       string                 `json:"control_inputs_contract,omitempty"`
-		StateVersion        int                    `json:"research_state_version,omitempty"`
-		Controls            []ControlBrief         `json:"available_controls,omitempty"`
-		Observations        []ObservationRef       `json:"observations,omitempty"`
-		Questions           []QuestionBrief        `json:"questions,omitempty"`
-		Specialists         []SpecialistPlan       `json:"available_specialists,omitempty"`
-		Assignment          *DelegationBrief       `json:"assignment,omitempty"`
-		Delegations         []DelegationBrief      `json:"delegations,omitempty"`
-		DelegationState     string                 `json:"delegation_state,omitempty"`
-		Findings            []findingBrief         `json:"recorded_findings,omitempty"`
+		Goal                string                  `json:"goal"`
+		GoalVersion         int64                   `json:"goal_version"`
+		Revision            int64                   `json:"research_revision"`
+		Tool                string                  `json:"registered_exporter"`
+		SHA256              string                  `json:"program_sha256"`
+		Completed           []string                `json:"completed_controls"`
+		CallsRemaining      int                     `json:"model_calls_remaining_after_this"`
+		ExecutionsRemaining int                     `json:"executions_remaining"`
+		Skill               *agentcap.SkillResource `json:"verified_integrity_skill,omitempty"`
+		ResultProfile       string                  `json:"result_profile"`
+		QuestionSources     string                  `json:"question_sources_contract,omitempty"`
+		ControlInputs       string                  `json:"control_inputs_contract,omitempty"`
+		StateVersion        int                     `json:"research_state_version,omitempty"`
+		Controls            []ControlBrief          `json:"available_controls,omitempty"`
+		Observations        []ObservationRef        `json:"observations,omitempty"`
+		Questions           []QuestionBrief         `json:"questions,omitempty"`
+		Specialists         []SpecialistPlan        `json:"available_specialists,omitempty"`
+		Assignment          *DelegationBrief        `json:"assignment,omitempty"`
+		Delegations         []DelegationBrief       `json:"delegations,omitempty"`
+		DelegationState     string                  `json:"delegation_state,omitempty"`
+		Findings            []findingBrief          `json:"recorded_findings,omitempty"`
 	}{
 		r.GoalLabel, r.plan.GoalVersion, r.revision, r.plan.Tool, r.plan.Program.SHA256,
-		complete, callsRemaining, executionsRemaining, r.Skill,
+		complete, callsRemaining, executionsRemaining, skill,
 		r.plan.resultProfile(), r.plan.QuestionSourcesContract, r.plan.ControlInputsContract, r.plan.ResearchStateVersion, controls, observationRefs(r), questionBriefsAtVersion(r.ledger, r.plan.ResearchStateVersion),
 		r.visibleSpecialists(), r.assignmentBrief(), r.completedDelegationBriefs(),
 		delegationState,
@@ -251,7 +265,7 @@ func roundMessage(r run) (string, error) {
 	if r.plan.resultProfile() == agentruntime.ResearchStep {
 		repeatGuide := "Do not repeat a completed control. "
 		for _, tool := range r.plan.Tools {
-			if tool.ResponseInput != nil {
+			if tool.ResponseInput != nil || tool.MaterialQuery != nil {
 				// Use the same execution-control rule as the v5 system prompt.
 				// Fixed-input controls remain single-use; a different derived
 				// request is not a duplicate of the previous request.
@@ -273,7 +287,7 @@ func roundMessage(r run) (string, error) {
 				break
 			}
 		}
-		delegationGuidance := findingGuidance(r) + researchRevisionGuidance(r) + controlInputsGuidance(r) + questionStateGuidance(r) + responseInputGuidance(r)
+		delegationGuidance := materialQueryGuidance(r.plan) + findingGuidance(r) + researchRevisionGuidance(r) + controlInputsGuidance(r) + questionStateGuidance(r) + responseInputGuidance(r)
 		delegationDoor := ""
 		if r.plan.DelegationContract == SpecialistDelegationContract {
 			delegationDoor = "Check delegation_state before naming a specialist: while it is active the specialist controls are closed, and asking again is refused as delegation_not_available and ends the run. "
@@ -373,7 +387,12 @@ func roundMessage(r run) (string, error) {
 			"Use the exact schema fields. State and constraints: " + string(data), nil
 	}
 	if r.plan.Counter != nil {
-		return "Review only the study of the pinned synthetic color counter. Eligible fixed operations: inspect_structure examines the program format only; compare_reference and compare_boundary run their already pinned input artifacts. Use the actual observations to decide whether another controlled observation is informative. The task material defines the stopping conditions. Finish with a scoped result, or request_evidence and describe a concrete gap. An execution receipt does not attest conformance. Use exact schema fields and cite the current sources. State and constraints: " + string(data), nil
+		return "Evaluate the pinned synthetic color counter. Select one recommendation.action now. " +
+			"To obtain an observation here, choose one control from available_controls with current source_indices. " +
+			"b-counter counts a fixed sample. b-elf-structure reads format only. Use pending while gathering evidence. " +
+			"finish ends the study with a scoped judgment. request_evidence stops for outside help and runs nothing. " +
+			"If available_controls is absent there is no further experiment this round. Cite observed inputs and outputs, not just process success. " +
+			"State and constraints: " + string(data), nil
 	}
 	return "Evaluate only the pinned exporter field-handling controls. Use normal_input to inspect a normal public identifier and missing_public_id_input to inspect a missing identifier. " +
 		"You may finish with a bounded judgment when supported or request_evidence when the supplied observations are insufficient. " +
@@ -515,7 +534,7 @@ func refusalFeedback(notice string) string {
 // already spent it, or that has no call left to spend, stops as before. The
 // action was not applied, so nothing is undone here.
 func (s *Service) refusalRetry(ctx context.Context, r *run, boundary string, err error) (bool, error) {
-	if !retryableRefusal[boundary] || r.RefusalUsed || !r.correctionBudgetAvailable() ||
+	if !retryableRefusal[boundary] || r.RefusalUsed || r.dsmlCorrectiveTurn() || !r.correctionBudgetAvailable() ||
 		errors.Is(err, platform.ErrForbidden) || errors.Is(err, execution.ErrUnavailable) || errors.Is(err, sql.ErrNoRows) {
 		return false, nil
 	}
@@ -696,7 +715,7 @@ func (s *Service) admitControlArguments(ctx context.Context, r *run, name, ratio
 		return s.transition(ctx, r, "blocked", "unregistered_action")
 	}
 	for _, action := range r.Actions {
-		if action.Control == name && r.plan.responseInput(name) == nil {
+		if action.Control == name && r.plan.responseInput(name) == nil && r.plan.materialQuery(name) == nil {
 			return s.transition(ctx, r, "blocked", "duplicate_control")
 		}
 	}
@@ -712,6 +731,9 @@ func (s *Service) admitControlArguments(ctx context.Context, r *run, name, ratio
 		Inputs:     selected.inputs, State: "admitted",
 		Environment:  &ActionEnvironment{"linux/amd64", r.fixtureFence(selected.capability).Deployment, toolTimeout.Milliseconds()},
 		ExecutionKey: r.key("execution", len(r.Actions)+1), RetryPolicy: "new_run_only_no_unknown_replay", Admission: "accepted",
+	}
+	if r.plan.materialQuery(name) != nil {
+		return s.admitMaterialQuery(ctx, r, action, arguments)
 	}
 	if r.plan.responseInput(name) != nil {
 		return s.admitResponseInput(ctx, r, action, arguments)
@@ -900,7 +922,7 @@ func (s *Service) observe(ctx context.Context, r *run) error {
 		if action.Observation == nil {
 			continue
 		}
-		input, err := observedInputPin(ctx, tx, r.project, action)
+		input, err := r.observedInputPin(ctx, tx, action)
 		if errors.Is(err, platform.ErrInvalid) || errors.Is(err, platform.ErrConflict) || errors.Is(err, sql.ErrNoRows) {
 			return s.saveAndCommit(ctx, tx, r, "blocked", "execution_input_context_unavailable")
 		}
@@ -908,7 +930,17 @@ func (s *Service) observe(ctx context.Context, r *run) error {
 			return err
 		}
 		if input != nil {
-			pins = append(pins, *input)
+			if r.plan.IncludeOriginals {
+				// The exact input is already in the seed. Keep each action's
+				// observation and stdout separate.
+				if !slices.ContainsFunc(seed.TypedSources, func(src contextmanager.ResolvedFixedSource) bool {
+					return reflect.DeepEqual(src.FixedSourceV2, *input)
+				}) {
+					return s.saveAndCommit(ctx, tx, r, "blocked", "execution_input_context_unavailable")
+				}
+			} else {
+				pins = append(pins, *input)
+			}
 		}
 	}
 	if r.plan.ContextStderr {

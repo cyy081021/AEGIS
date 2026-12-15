@@ -1,5 +1,11 @@
 # B01 Provider 运行与 A 线交接契约
 
+> 本文保留 B01 当时的配置与验证范围。后续研究委托支持 DeepSeek Flash 和 MiniMax M4 的显式 Max 配置，详见[当前委托说明](../refactor/commission-local-verification-20261213.md)与[无密钥配置示例](../refactor/commission-cloud-max.example.json)。下文的双供应商示例与 DeepSeek 关闭推理的行为仅对应原版本。
+
+2026-12-14 格式恢复补充：当前 DeepSeek Max 请求仍使用 `response_format: {"type":"json_object"}`、`thinking: {"type":"enabled"}` 和 `reasoning_effort: "max"`，不发送原生工具定义。公开 content 中的 DSML 不属于工具协议，完整响应仍以 `invalid_output` 保留，不截取 JSON 前缀、不解析标签。仅显式启用 `research-step-correction@1` 且工具全部为既有 `material-query@1` 的协调者运行，可对已验证摘要、模型、完整 inline/stop 回执和当前送达来源的这类格式失败，复用全运行唯一一次纠错机会。纠错请求不回显 DSML，不推断原动作；模型须重新提交完整 JSON 并通过原有引用、问题、动作、归档路径与执行准入。原失败、纠错预约、请求摘要和新调用分别留存；撤权、预算/截止期耗尽、结果未知和第二次失败不重试。
+
+该行为依据 [DeepSeek Chat Completions](https://api-docs.deepseek.com/api/create-chat-completion/)、[JSON Output](https://api-docs.deepseek.com/guides/json_mode/) 与保存的 live-005 真实拒绝回执；它不证明供应商格式错误已消失，也不扩展原生工具接入。定向重放入口为 `integration/source_archive_recovery.py`，前五轮为历史回执，之后的真实调用须单独计量。
+
 ## 启用和固定版本
 
 `AEGIS_CLOUD_PROVIDER_FILE` 指向部署自有 JSON。未设置时，Mock 及原数值回环服务沿用现有行为，既有固定上下文 v8 数据库可直接启动。云端启用前执行当前版本的 `aegis migrate`。配置文件版本为 1，支持显式配置以下两个 Provider。

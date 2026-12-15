@@ -280,7 +280,8 @@ func (p *localModel) exchange(ctx context.Context, invocation int64, payload []b
 	if err != nil {
 		r.Receipt = "transport_incomplete"
 		if r.Cloud != nil {
-			r.Cloud.Stage = "receipt_unknown"
+			// The response headers have already arrived. An incomplete
+			// body leaves the outcome unknown, not the fact of a response.
 			var timeout interface{ Timeout() bool }
 			if !errors.Is(err, context.DeadlineExceeded) && (!errors.As(err, &timeout) || !timeout.Timeout()) {
 				return r, errTransportUnknown
@@ -406,13 +407,8 @@ func validateContractResult(pin ContractPin, raw string, count int) (json.RawMes
 		// Shape only: whether the proposed question cites a real observation, or
 		// whether the chosen tool is on the menu, belongs to the run.
 		step, err := ValidateResearchStepRaw(json.RawMessage(raw))
-		if err != nil {
+		if err != nil || step.FirstExcessCitation(count) != 0 {
 			return nil, errOutput
-		}
-		for _, citation := range step.Citations {
-			if citation > count {
-				return nil, errOutput
-			}
 		}
 		return json.RawMessage(raw), nil
 	}

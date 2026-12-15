@@ -4,6 +4,8 @@ import (
 	"context"
 	"database/sql"
 	"errors"
+	"fmt"
+	"slices"
 	"strconv"
 	"strings"
 	"unicode/utf8"
@@ -18,6 +20,48 @@ import (
 // rejected draft. It is deliberately a plan field: a run that does not name it
 // keeps the baseline behaviour exactly.
 const CorrectionContract = "research-step-correction@1"
+
+const actionFieldsAtRoot = "action_fields_at_root"
+const sampleControlAsArgument = "sample_control_as_argument"
+const providerDSMLOutput = "provider_dsml_output"
+
+// Explain only the recorded rejection and the disposition of its next
+// decision. A later failure is not evidence of the same syntax error.
+func (r run) documentCorrectionNote() string {
+	c := r.Correction
+	if c == nil || c.SourceInvocation <= 0 || c.Delegation != 0 {
+		return ""
+	}
+	state, problem := "invalid_output", "动作字段层级有误"
+	switch c.Reason {
+	case sampleControlAsArgument:
+		state, problem = "decided", "样本动作名误填在程序参数中"
+	case actionFieldsAtRoot:
+	case providerDSMLOutput:
+		problem = "公开回复使用 DSML 而非 JSON"
+	default:
+		return ""
+	}
+	i := slices.IndexFunc(r.Invocations, func(v Round) bool { return v.ID == c.SourceInvocation && v.State == state })
+	if i < 0 {
+		return ""
+	}
+	first := fmt.Sprintf("第 %d 次调用的%s，原动作未执行。", i+1, problem)
+	if c.NewInvocation <= 0 || i+1 >= len(r.Invocations) || r.Invocations[i+1].ID != c.NewInvocation {
+		return first
+	}
+	next := fmt.Sprintf("第 %d 次调用", i+2)
+	switch c.Outcome {
+	case "accepted":
+		return first + next + "重新提交的决定已接纳。实际执行情况见操作记录。"
+	case "rejected":
+		return first + next + "重新提交的决定未被接纳。"
+	case "unknown":
+		return first + next + "的结果未知。"
+	default:
+		return first + next + "用于请求更正。"
+	}
+}
 
 // correctionRejectedLimit bounds how much of the rejected draft is echoed back.
 // The model needs enough to see the field it got wrong, not a second copy of its
@@ -47,6 +91,20 @@ type CorrectionRecord struct {
 
 // correctionEnabled reports whether this plan asked for the extra turn.
 func (p Plan) correctionEnabled() bool { return p.CorrectionContract == CorrectionContract }
+
+// The observed DSML failure belongs to the read-only archive run. Keep its
+// format re-ask local to that capability rather than widening other tool plans.
+func (p Plan) dsmlReaskEligible() bool {
+	if !p.correctionEnabled() || p.resultProfile() != agentruntime.ResearchStep || len(p.Tools) == 0 {
+		return false
+	}
+	for _, tool := range p.Tools {
+		if tool.Tool != MaterialReadTool || tool.MaterialQuery == nil || tool.MaterialQuery.Contract != materialQueryContract {
+			return false
+		}
+	}
+	return true
+}
 
 // validateCorrection keeps the opt-in narrow: a name that is not ours is refused
 // rather than ignored, and only the profile that produces drafts can use it.
@@ -165,12 +223,26 @@ func (s *Service) startCorrection(ctx context.Context, r *run, proposal *Round, 
 		return false, err
 	}
 	raw, complete, err := coreb.RejectedOutput(ctx, tx, current.project, proposal.ID)
+	dsml := false
+	if err == nil && !complete && proposal.Delegation == 0 && current.plan.dsmlReaskEligible() {
+		raw, complete, err = coreb.RejectedDSML(ctx, tx, current.project, proposal.ID)
+		dsml = complete
+	}
 	if err != nil || !complete {
 		return false, err
 	}
 	probe, issue, ok := agentruntime.ResearchStepCorrectionProbe(raw, sourceCount)
-	if !ok || !correctableIssue(issue) {
-		return false, nil
+	misplaced := false
+	if dsml {
+		issue = &agentruntime.OutputIssue{Code: providerDSMLOutput, Field: "public_content"}
+	} else if !ok || !correctableIssue(issue) {
+		name, exact := agentruntime.MisplacedActionControl(raw)
+		if !exact || proposal.Delegation != 0 || sourceCount < 1 || sourceCount > agentruntime.MaxSourceCount ||
+			!current.canReaskDocumentAction(name) {
+			return false, nil
+		}
+		issue = &agentruntime.OutputIssue{Code: actionFieldsAtRoot, Field: "action"}
+		misplaced = true
 	}
 	// Verify the original delivery and the non-expression admission rules too.
 	// A valid shape alone cannot exclude a closed question or invented evidence.
@@ -182,7 +254,7 @@ func (s *Service) startCorrection(ctx context.Context, r *run, proposal *Round, 
 		}
 		return false, err
 	}
-	if probe.Kind != agentruntime.StepFinish {
+	if !dsml && !misplaced && probe.Kind != agentruntime.StepFinish {
 		probeRun := current
 		probeRun.ledger, err = loadLedger(ctx, tx, current.project, current.id)
 		if err != nil {
@@ -201,8 +273,21 @@ func (s *Service) startCorrection(ctx context.Context, r *run, proposal *Round, 
 	if err != nil {
 		return false, err
 	}
+	if misplaced && (!current.readingDocuments() || len(delivered) != sourceCount) {
+		return false, nil
+	}
+	if dsml && (sourceCount < 1 || sourceCount > agentruntime.MaxSourceCount || len(delivered) != sourceCount) {
+		return false, nil
+	}
 	current.Invocations[len(current.Invocations)-1].State = state
 	current.ConversationRevision = revision
+	return s.reserveCorrectionTx(ctx, tx, r, current, issue, raw)
+}
+
+// Both a rejected model response and an application-level spelling error
+// share this single reservation and the same frozen append on restart.
+func (s *Service) reserveCorrectionTx(ctx context.Context, tx *sql.Tx, r *run, current run, issue *agentruntime.OutputIssue, raw []byte) (bool, error) {
+	proposal := current.Invocations[len(current.Invocations)-1]
 	current.Correction = &CorrectionRecord{
 		SourceInvocation: proposal.ID, ConversationID: current.ConversationID,
 		SourceSnapshot: current.CurrentSnapshot, Delegation: proposal.Delegation,
@@ -216,10 +301,23 @@ func (s *Service) startCorrection(ctx context.Context, r *run, proposal *Round, 
 	if err != nil {
 		return false, err
 	}
-	content += "\n\n" + correctionNotice(issue, raw)
+	switch issue.Code {
+	case sampleControlAsArgument:
+		content = "上次选择未执行。样本动作名误填在程序参数中。请重新决定下一步或直接作答，不沿用上次参数。\n" + content
+	case actionFieldsAtRoot:
+		// The ordinary round already includes an exact JSON example and fresh
+		// remaining limits. Never echo untrusted fields or pick an action here.
+		content = "上次答复已拒收并留存，没有执行操作。tool 和 arguments 误放在顶层，必须放在 action 对象内。请根据当前证据和剩余额度重新选择动作或收尾。\n" + content
+	case providerDSMLOutput:
+		// Do not echo, parse or translate the tags. The current round carries
+		// the actual evidence and controls; only a new validated reply may act.
+		content = "上次公开回复使用 DSML 而非 JSON，已拒收并留存，没有执行其中的任何操作；标签中的参数和引用均未接纳。这是本运行唯一一次纠错机会，计入既有预算。请依据当前证据重新决定下一步或收尾，只返回一个符合 research-step 契约的 JSON 对象，不要输出 DSML、XML、Markdown 或工具调用标签。\n" + content
+	default:
+		content += "\n\n" + correctionNotice(issue, raw)
+	}
 	current.Correction.Request = &coreb.AppendRequest{
 		RequestKey: current.key("round", len(current.Invocations)+1),
-		Revision:   revision, Content: content, ContextSnapshotID: current.CurrentSnapshot,
+		Revision:   current.ConversationRevision, Content: content, ContextSnapshotID: current.CurrentSnapshot,
 	}
 	current.Correction.RequestSHA256 = workflow.SHA256(content)
 	current.CorrectionNotice = ""
@@ -273,6 +371,15 @@ func (r run) correctionBudgetAvailable() bool {
 func (r run) pendingCorrection() bool {
 	return r.Correction != nil && r.Correction.NewInvocation == 0 &&
 		(r.Correction.Outcome == "reserved" || r.Correction.Outcome == "")
+}
+
+// A rejected replacement for DSML must not spend the separate legacy refusal
+// allowance as a second format-recovery attempt. Later ordinary turns keep
+// their existing refusal behavior.
+func (r run) dsmlCorrectiveTurn() bool {
+	return r.Correction != nil && r.Correction.Reason == providerDSMLOutput &&
+		r.Correction.NewInvocation > 0 && len(r.Invocations) > 0 &&
+		r.Invocations[len(r.Invocations)-1].ID == r.Correction.NewInvocation
 }
 
 // correctionRequest accepts only the frozen request for the original role and

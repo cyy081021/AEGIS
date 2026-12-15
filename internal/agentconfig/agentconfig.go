@@ -388,7 +388,7 @@ func readRef(ctx context.Context, tx *sql.Tx, p int64, r Ref) (Source, error) {
 	return s, nil
 }
 func validProvider(v string) bool {
-	return v == "local" || v == "openai" || v == "deepseek" || strings.HasPrefix(v, "mock-")
+	return v == "local" || v == "openai" || v == "deepseek" || v == "minimax" || strings.HasPrefix(v, "mock-")
 }
 func validModel(v string) bool {
 	if len(v) < 1 || len(v) > 128 {

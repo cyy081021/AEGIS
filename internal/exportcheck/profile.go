@@ -41,7 +41,7 @@ func (p Plan) controls() []fixedControl {
 			// The reader without a material cannot run: only the derived
 			// per-material controls are offered, so the model never picks a
 			// control that is guaranteed to fail.
-			if tool.Tool == MaterialReadTool {
+			if tool.Tool == MaterialReadTool && tool.MaterialQuery == nil {
 				continue
 			}
 			out = append(out, fixedControl{name: tool.Control, capability: tool.Tool, version: tool.Version, inputs: tool.Inputs})
@@ -50,7 +50,7 @@ func (p Plan) controls() []fixedControl {
 		// control the model may pick at action time, so a doubt that points at
 		// material nobody planned for is still actionable.
 		for _, tool := range p.Tools {
-			if tool.Tool != MaterialReadTool {
+			if tool.Tool != MaterialReadTool || tool.MaterialQuery != nil {
 				continue
 			}
 			common := make([]workflow.ArtifactBinding, 0, 2)
@@ -103,6 +103,7 @@ func (p Plan) actionCatalogue() agentruntime.RedTeamTools {
 
 // ControlBrief is the model-visible description of one allowed action.
 type ControlBrief struct {
+	MaterialQuery string                     `json:"material_query,omitempty"`
 	ResponseInput *HTTPResponseInputBrief    `json:"response_input,omitempty"`
 	Control       string                     `json:"control"`
 	Tool          string                     `json:"tool"`
@@ -126,13 +127,15 @@ func (p Plan) controlBriefs() []ControlBrief {
 			}
 			inputs := append([]workflow.ArtifactBinding(nil), control.inputs...)
 			briefs = append(briefs, ControlBrief{
-				ResponseInput: p.responseInputBrief(control.name),
-				Control:       control.name, Tool: control.capability, Roles: roles, Inputs: inputs,
+				MaterialQuery: p.materialQueryBrief(control.name), ResponseInput: p.responseInputBrief(control.name),
+				Control: control.name, Tool: control.capability, Roles: roles, Inputs: inputs,
 			})
 		}
 		return briefs
 	}
-	if len(p.Corpus) > 0 {
+	// Both the material reader and the bundled counter derive their selectors
+	// from the frozen inputs. Plan.Tools alone misses those operations.
+	if len(p.Corpus) > 0 || p.Counter != nil {
 		briefs := make([]ControlBrief, 0, len(p.Tools)+len(p.Corpus))
 		for _, control := range p.controls() {
 			roles := make([]string, 0, len(control.inputs))

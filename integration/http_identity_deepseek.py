@@ -340,13 +340,13 @@ def create_source_plan(api, project, material, cfg, lab, tools, *, mission=None,
 def execute(out, credential, prepare_only=False, *, mission=None, manual=None,
             entrypoint_source=None, batch=None, lab_factory=None, item_path=None,
             plan_doc=None, target_source=None,
-            tools_builder=None, registry_builder=None, plan_builder=None):
+            tools_builder=None, registry_builder=None, plan_builder=None, budget_cny=5):
     require(not out.exists(), "Evidence directory already exists; select a new first-run identity")
     out.mkdir(parents=True)
     configure_accounting()
     result = {"status": "NOT_ASSESSED", "batch": batch or "http-identity-live@1", "quality": "NOT_ASSESSED",
               "max_model_calls": CALLS, "max_tool_executions": EXECUTIONS, "max_input_bytes": INPUT_BYTES,
-              "max_generation_tokens": GENERATION, "budget_cny": 5,
+              "max_generation_tokens": GENERATION, "budget_cny": budget_cny,
               "planned_peak_cost_cny": CALLS * ((INPUT_BYTES + 1024) * 2 + GENERATION * 8) / 1_000_000,
               "model_calls": 0, "tool_executions": 0, "automatic_retry": False}
     source = {"git": ds.git_source_stamp(), "files": ds.source_file_hashes(),

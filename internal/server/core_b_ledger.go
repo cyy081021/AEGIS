@@ -13,6 +13,7 @@ import (
 
 	"github.com/cyy081021/AEGIS/internal/agentruntime"
 	"github.com/cyy081021/AEGIS/internal/coreb"
+	"github.com/cyy081021/AEGIS/internal/modelcapacity"
 	"github.com/cyy081021/AEGIS/internal/platform"
 )
 
@@ -291,8 +292,9 @@ func registerConversationLedger(add routeAdder, db *sql.DB) {
 				out["provider_outcome"] = outcome
 			}
 		}
-		if provider == "openai" || provider == "deepseek" {
-			var deployment, requestBody, receipt []byte
+		var receipt []byte
+		if agentruntime.IsCloudProvider(provider) {
+			var deployment, requestBody []byte
 			var digest string
 			err := tx.QueryRowContext(ctx, `SELECT deployment,request_body,request_sha256,receipt FROM coreb_provider_dispatches
 				WHERE project_id=$1 AND invocation_id=$2`, p, id).Scan(&deployment, &requestBody, &digest, &receipt)
@@ -303,6 +305,31 @@ func registerConversationLedger(add routeAdder, db *sql.DB) {
 				return nil, err
 			}
 		}
+		history, err := coreb.HistoryLedger(ctx, tx, p, conv, id)
+		if err != nil {
+			return nil, err
+		}
+		if history != nil {
+			out["history_compression"] = history
+		}
+		// Opt in on the private read only. Existing receipt exports and stored
+		// evidence stay byte-for-byte independent of today's display defaults.
+		if r.URL.Query().Get("context_meter") == "1" {
+			var promptTokens *int64
+			if reported.Valid {
+				promptTokens = &reported.Int64
+			} else if len(receipt) != 0 {
+				var providerReceipt agentruntime.CloudReceipt
+				if json.Unmarshal(receipt, &providerReceipt) == nil && providerReceipt.UsageState == "reported" && providerReceipt.Usage != nil {
+					promptTokens = providerReceipt.Usage.Input
+				}
+			}
+			meter := modelcapacity.ReadTokenMeter(capacity, promptTokens)
+			if comparison, ok := history.(json.RawMessage); ok {
+				meter.Compression = modelcapacity.HistoryTokens(comparison)
+			}
+			out["context_meter"] = meter
+		}
 		if err = describeLifecycleOutput(ctx, tx, p, id, out); err != nil {
 			return nil, err
 		}
@@ -312,13 +339,6 @@ func registerConversationLedger(add routeAdder, db *sql.DB) {
 		}
 		if len(grants) > 0 {
 			out["history_grants"] = grants
-		}
-		history, err := coreb.HistoryLedger(ctx, tx, p, conv, id)
-		if err != nil {
-			return nil, err
-		}
-		if history != nil {
-			out["history_compression"] = history
 		}
 		return out, tx.Commit()
 	})

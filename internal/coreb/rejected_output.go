@@ -6,9 +6,11 @@ import (
 	"crypto/sha256"
 	"database/sql"
 	"encoding/json"
+	"strings"
 	"unicode/utf8"
 
 	"github.com/cyy081021/AEGIS/internal/agentruntime"
+	"github.com/cyy081021/AEGIS/internal/contextmanager"
 	"github.com/cyy081021/AEGIS/internal/platform"
 )
 
@@ -16,6 +18,78 @@ import (
 // inline receipt whose bytes and provider envelope can be verified in place.
 // Callers must already hold the run fence; access and consent are rechecked here.
 func RejectedOutput(ctx context.Context, tx *sql.Tx, project, invocation int64) ([]byte, bool, error) {
+	return readRejectedOutput(ctx, tx, project, invocation)
+}
+
+// RejectedDSML returns verified public text for a format-only re-ask. It never
+// decodes tags, arguments or citations and is not an executable draft.
+func RejectedDSML(ctx context.Context, tx *sql.Tx, project, invocation int64) ([]byte, bool, error) {
+	return readRejectedReceipt(ctx, tx, project, invocation, true)
+}
+
+// InterruptedRequest verifies the saved request in the owner's review snapshot.
+// Return only input identities, never their content, the rejected output or
+// usable evidence handles. A request record alone doesn't establish transport.
+func (s Store) InterruptedRequest(ctx context.Context, tx *sql.Tx, project, conversation, invocation, snapshot int64, state string) ([]contextmanager.FixedSourceV2, int, error) {
+	switch state {
+	case "invalid_output", "provider_error", "refused", "timed_out", "unknown":
+	default:
+		return nil, 0, platform.ErrInvalid
+	}
+	sources, err := s.deliveredFixedCitations(ctx, tx, project, conversation, invocation, snapshot, state)
+	if err != nil {
+		return nil, 0, err
+	}
+	pins := make([]contextmanager.FixedSourceV2, len(sources))
+	for i, source := range sources {
+		// Preserve the full source count for diagnostics. Only a complete
+		// required artifact can identify an original for the reading report.
+		ref := source.Source
+		if ref.Kind == "artifact" && !ref.Optional && ref.Range != nil && ref.Range.Start == 0 &&
+			ref.ByteLength > 0 && ref.Range.End == ref.ByteLength && int64(len(ref.Content)) == ref.ByteLength {
+			pins[i] = ref.FixedSourceV2
+		}
+	}
+	if state != "invalid_output" {
+		return pins, 0, nil
+	}
+	index, err := rejectedFinishIndex(ctx, tx, project, conversation, invocation, len(pins))
+	return pins, index, err
+}
+
+// A truncated or malformed reply cannot support a specific rejection diagnosis.
+func rejectedFinishIndex(ctx context.Context, tx *sql.Tx, project, conversation, invocation int64, delivered int) (int, error) {
+	raw, complete, err := readRejectedOutput(ctx, tx, project, invocation)
+	if err != nil || !complete {
+		return 0, err
+	}
+	step, err := agentruntime.ValidateResearchStepRaw(raw)
+	if err != nil || step.Kind != agentruntime.StepFinish {
+		return 0, nil
+	}
+	var pinBytes []byte
+	var count int
+	err = tx.QueryRowContext(ctx, `SELECT m.contracts->'result_schema_ref',i.source_count
+		FROM coreb_invocations i JOIN coreb_conversations c ON (c.project_id,c.id)=(i.project_id,i.conversation_id)
+		JOIN coreb_manifests m ON (m.project_id,m.id,m.profile_version)=(c.project_id,c.manifest_id,c.manifest_version)
+		WHERE i.project_id=$1 AND i.id=$2 AND i.conversation_id=$3 AND c.actor=$4`,
+		project, invocation, conversation, platform.Actor(ctx)).Scan(&pinBytes, &count)
+	if err != nil {
+		return 0, err
+	}
+	var pin agentruntime.ContractPin
+	expected, _, ok := agentruntime.ResultContract(agentruntime.ResearchStep)
+	if !ok || json.Unmarshal(pinBytes, &pin) != nil || pin != expected || count < 1 || count > agentruntime.MaxSourceCount || count != delivered {
+		return 0, nil
+	}
+	return step.FirstExcessCitation(count), nil
+}
+
+func readRejectedOutput(ctx context.Context, tx *sql.Tx, project, invocation int64) ([]byte, bool, error) {
+	return readRejectedReceipt(ctx, tx, project, invocation, false)
+}
+
+func readRejectedReceipt(ctx context.Context, tx *sql.Tx, project, invocation int64, dsml bool) ([]byte, bool, error) {
 	if err := platform.Authorize(ctx, tx, project, "viewer"); err != nil {
 		return nil, false, err
 	}
@@ -66,7 +140,20 @@ func RejectedOutput(ctx context.Context, tx *sql.Tx, project, invocation int64) 
 	if !completeRejectedReceipt(state, receipt, storage, finish.String, signedHTTP.Valid || resultUse != "", raw.Valid) {
 		return nil, false, nil
 	}
-	return verifiedRejectedDraft([]byte(raw.String), provider, model, []byte(frozenDeployment.String), frozenDeployment.Valid, bytesSeen, digest)
+	content, complete, err := verifiedRejectedContent([]byte(raw.String), provider, model, []byte(frozenDeployment.String), frozenDeployment.Valid, bytesSeen, digest)
+	if err != nil || !complete {
+		return nil, false, err
+	}
+	if dsml {
+		if rejectedDSML(content) {
+			return content, true, nil
+		}
+		return nil, false, nil
+	}
+	if agentruntime.ValidateUniqueJSON(content) != nil {
+		return nil, false, nil
+	}
+	return content, true, nil
 }
 
 func completeRejectedReceipt(state, receipt, storage, finish string, signedPath, rawPresent bool) bool {
@@ -74,6 +161,21 @@ func completeRejectedReceipt(state, receipt, storage, finish string, signedPath,
 }
 
 func verifiedRejectedDraft(raw []byte, provider, expectedModel string, deployment []byte, deploymentPresent bool, bytesSeen int64, digest []byte) ([]byte, bool, error) {
+	content, complete, err := verifiedRejectedContent(raw, provider, expectedModel, deployment, deploymentPresent, bytesSeen, digest)
+	if err != nil || !complete || agentruntime.ValidateUniqueJSON(content) != nil {
+		return nil, false, err
+	}
+	return content, true, nil
+}
+
+// This is only a format signature. Even incomplete or ambiguous tags may be
+// re-asked, but none of their contents acquires action or evidence authority.
+func rejectedDSML(content []byte) bool {
+	return len(content) > 0 && len(content) <= 64000 && utf8.Valid(content) &&
+		!json.Valid(content) && strings.Contains(string(content), "<｜｜DSML｜｜")
+}
+
+func verifiedRejectedContent(raw []byte, provider, expectedModel string, deployment []byte, deploymentPresent bool, bytesSeen int64, digest []byte) ([]byte, bool, error) {
 	if expectedModel == "" || len(raw) == 0 || !utf8.Valid(raw) || bytesSeen != int64(len(raw)) || len(digest) != sha256.Size {
 		return nil, false, nil
 	}
@@ -100,8 +202,7 @@ func verifiedRejectedDraft(raw []byte, provider, expectedModel string, deploymen
 	}
 	choice := envelope.Choices[0]
 	if choice.Finish != "stop" || choice.Message.Refusal != "" || len(choice.Message.ToolCalls) != 0 ||
-		envelope.Model == "" || !responseModelMatches(provider, expectedModel, deployment, deploymentPresent, envelope.Model) || choice.Message.Content == "" ||
-		agentruntime.ValidateUniqueJSON([]byte(choice.Message.Content)) != nil {
+		envelope.Model == "" || !responseModelMatches(provider, expectedModel, deployment, deploymentPresent, envelope.Model) || choice.Message.Content == "" {
 		return nil, false, nil
 	}
 	return []byte(choice.Message.Content), true, nil

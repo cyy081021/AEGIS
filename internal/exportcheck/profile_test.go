@@ -1,6 +1,7 @@
 package exportcheck
 
 import (
+	"encoding/json"
 	"errors"
 	"strings"
 	"testing"
@@ -13,6 +14,49 @@ import (
 
 func bind(role string, id int64) workflow.ArtifactBinding {
 	return workflow.ArtifactBinding{Kind: "artifact", Role: role, ID: id, Version: 1, SHA256: strings.Repeat("a", 64)}
+}
+
+func TestCounterRoundOffersOnlyUnusedBudgetedChoices(t *testing.T) {
+	r := run{plan: Plan{
+		Tool: r1fixture.ToolBCounter, Program: bind("program", 1), Protocol: bind("protocol", 2),
+		Counter:  &CounterInputs{Reference: bind("fixture-input", 3), Boundary: bind("fixture-input", 4)},
+		MaxCalls: 3, MaxExecutions: 2,
+	}}
+	check := func(want string) {
+		t.Helper()
+		msg, err := roundMessage(r)
+		if err != nil {
+			t.Fatal(err)
+		}
+		var state struct {
+			Controls []ControlBrief `json:"available_controls"`
+		}
+		_, raw, ok := strings.Cut(msg, "State and constraints: ")
+		if !ok || json.Unmarshal([]byte(raw), &state) != nil || strings.Contains(raw, "verified_integrity_skill") {
+			t.Fatalf("invalid counter decision context %s", msg)
+		}
+		var names []string
+		for _, c := range state.Controls {
+			if strings.HasPrefix(c.Control, "compare_") && (c.Tool != r1fixture.ToolBCounter || strings.Join(c.Roles, ",") != "program,protocol,fixture-input") {
+				t.Fatalf("incorrect counter binding: %+v", c)
+			}
+			names = append(names, c.Control)
+		}
+		if strings.Join(names, ",") != want {
+			t.Fatalf("available controls %v, want %q", names, want)
+		}
+	}
+	check("inspect_structure,compare_reference,compare_boundary")
+	r.Invocations = []Round{{ID: 1}}
+	r.Actions = []Action{{Control: "compare_boundary", State: "observed"}}
+	check("inspect_structure,compare_reference")
+	r.plan.MaxCalls = 2
+	check("")
+	r.plan.MaxCalls, r.plan.MaxExecutions = 3, 1
+	check("")
+	r.plan.MaxExecutions = 2
+	r.Actions[0].State = "admitted"
+	check("inspect_structure,compare_reference")
 }
 
 // The two historic profiles must keep producing exactly the actions the

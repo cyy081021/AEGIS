@@ -79,7 +79,19 @@ func TestResearchSourcePromptVersionPreservesOriginalManifest(t *testing.T) {
 			t.Fatalf("v5 missing execution boundary: %q", text)
 		}
 	}
-	if _, _, err := v2ProfileAtVersion(snap, agentruntime.ResearchStep, strictProtocol(), 4, 6); err == nil {
+	v6, text, err := v2ProfileAtVersion(snap, agentruntime.ResearchStep, strictProtocol(), 4, 6)
+	if err != nil || v6.Profile.Version != 6 || v6.Profile.SHA256 == v5.Profile.SHA256 ||
+		v6.Result != old.Result || v6.Policy != old.Policy || v6.Protocol != old.Protocol ||
+		strings.Contains(text, "act: {tool, arguments}") || !strings.Contains(text, `"action":{"tool":"<control>","arguments":{}}`) {
+		t.Fatalf("commission prompt must preserve result validation with explicit action nesting: %v", err)
+	}
+	_, example, found := strings.Cut(text, "entire reply has this shape: ")
+	example, _, ended := strings.Cut(example, ". ")
+	step, err := agentruntime.ValidateResearchStepRaw([]byte(strings.Replace(example, "<control>", "read_item", 1)))
+	if !found || !ended || err != nil || step.Action == nil || step.Action.Tool != "read_item" {
+		t.Fatalf("example is not an actual research-step action: %v", err)
+	}
+	if _, _, err := v2ProfileAtVersion(snap, agentruntime.ResearchStep, strictProtocol(), 4, 7); err == nil {
 		t.Fatal("unknown prompt version accepted")
 	}
 }

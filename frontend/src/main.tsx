@@ -30,6 +30,7 @@ import ResearchPages from "./research";
 import ArchivePages from "./archive";
 import ResearchWorkbench from "./ResearchWorkbench";
 import ResearchCommission from "./ResearchCommission";
+import { CommissionDraftScope } from "./CommissionDraft";
 import "./style.css";
 
 function route() {
@@ -481,17 +482,11 @@ function Application() {
                 </button>
               </p>
             )}
-            <PageBoundary
-              key={[
-                actor,
-                project,
-                current?.my_role,
-                r.page,
-                r.params.get("id"),
-              ].join(":")}
-            >
-              {render()}
-            </PageBoundary>
+            <CommissionDraftScope key={JSON.stringify([actor, project, current?.my_role])}>
+              <PageBoundary key={JSON.stringify([r.page, r.params.get("id")])}>
+                {render()}
+              </PageBoundary>
+            </CommissionDraftScope>
           </main>
         </div>
       </div>

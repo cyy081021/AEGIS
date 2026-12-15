@@ -1,17 +1,19 @@
 import { describe, expect, it } from "vitest";
-import { researchReadPaths, sourcePreviewLength } from "./ResearchReviewReads";
+import { sourcePreviewLength } from "./ResearchReviewReads";
+import { researchReadPaths } from "./useResearchRecord";
 
 describe("private research read paths", () => {
   it("keeps cursors and run identifiers exact in the versioned reads", () => {
     expect(researchReadPaths("7", "9007199254740993", "9007199254740994")).toEqual({
       list: "/projects/7/research-checks?limit=20&after=9007199254740993",
+      detail: "/projects/7/research-checks/9007199254740994",
       brief: "/projects/7/research-checks/9007199254740994/review-brief",
     });
   });
   it("rejects unsafe project, cursor or run segments", () => {
-    expect(researchReadPaths("x", "", "1")).toEqual({ list: null, brief: null });
-    expect(researchReadPaths("1", "-1", "../2")).toEqual({ list: null, brief: null });
-    expect(researchReadPaths("1", "", "")).toEqual({ list: "/projects/1/research-checks?limit=20", brief: null });
+    expect(researchReadPaths("x", "", "1")).toEqual({ list: null, detail: null, brief: null });
+    expect(researchReadPaths("1", "-1", "../2")).toEqual({ list: null, detail: null, brief: null });
+    expect(researchReadPaths("1", "", "")).toEqual({ list: "/projects/1/research-checks?limit=20", detail: null, brief: null });
   });
 });
 

@@ -1,0 +1,259 @@
+.commission-draft {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+}
+.commission-draft fieldset {
+  min-width: 0;
+}
+.commission-send {
+  display: grid;
+  gap: 6px;
+  border-inline-start: 3px solid var(--line);
+  padding: 5px 12px;
+  overflow-wrap: anywhere;
+}
+.commission-send small {
+  color: var(--muted);
+  line-height: 1.6;
+}
+.commission-page .commission-budget-form {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: end;
+  gap: 10px 16px;
+  border: 1px solid var(--line);
+  margin: 0;
+  border-radius: 8px;
+  padding: 12px 16px 16px;
+}
+.commission-budget-form legend {
+  font-weight: 650;
+}
+.commission-budget-form label:first-of-type,
+.commission-budget-form small {
+  grid-column: 1 / -1;
+}
+.commission-budget-form label {
+  min-width: 0;
+}
+.commission-resources {
+  margin-block: 10px 4px;
+  padding: 12px 16px;
+  background: #f6f8f6;
+  border-radius: 8px;
+  overflow-wrap: anywhere;
+}
+.commission-resources dl {
+  margin: 10px 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(140px, 100%), 1fr));
+  gap: 9px;
+}
+.commission-control h3,
+.commission-resources h3,
+.commission-resources dd {
+  margin: 0;
+}
+.commission-resources dd {
+  font-weight: 600;
+  font-size: 15px;
+}
+.commission-resources dt,
+.commission-resources p {
+  margin: 4px 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+.commission-control .toolbar {
+  margin: 8px 0;
+}
+.commission-page summary {
+  cursor: pointer;
+}
+.commission-page summary:focus-visible {
+  outline: 3px solid #bd7245;
+  outline-offset: 2px;
+}
+.commission-source-records[open] summary {
+  margin-bottom: 12px;
+}
+@media (max-width: 640px) {
+  .commission-page .commission-budget-form {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 10px;
+  }
+  .commission-resources dl {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.commission-diagnostics {
+  min-width: 0;
+  overflow-x: auto;
+  overflow-wrap: anywhere;
+}
+.commission-diagnostics summary {
+  cursor: pointer;
+  font-weight: 550;
+}
+.commission-picker {
+  min-width: 0;
+  margin: 0;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  overflow-wrap: anywhere;
+}
+.commission-picker legend {
+  font-weight: 650;
+  padding: 0 5px;
+}
+.commission-search,
+.commission-picker .commission-file {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: end;
+}
+.commission-search label {
+  flex: 1 1 180px;
+  min-width: 0;
+}
+.commission-editions {
+  display: flex;
+  gap: 6px;
+  flex: 1 0 100%;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.commission-editions button {
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-align: start;
+}
+.commission-options,
+.commission-chosen ul {
+  list-style: none;
+  margin: 10px 0;
+  padding: 0;
+}
+.commission-options {
+  max-height: 24rem;
+  overflow-y: auto;
+}
+.commission-options li {
+  display: grid;
+  gap: 7px;
+  padding: 12px 6px;
+}
+.commission-options li + li,
+.commission-chosen li + li {
+  border-top: 1px solid var(--line);
+}
+.commission-options label {
+  min-width: 0;
+  max-width: 100%;
+}
+.commission-picker .commission-tick,
+.commission-send .commission-tick {
+  flex-direction: row;
+  align-items: center;
+  font-weight: 450;
+  gap: 8px;
+}
+.commission-file .commission-tick {
+  flex: 1 1 15rem;
+}
+.commission-related-materials {
+  margin-block: 10px;
+  padding-block-start: 10px;
+  border-block-start: 1px solid var(--line);
+}
+.commission-related-materials > summary {
+  font-weight: 600;
+}
+.commission-related-materials > p {
+  margin: 8px 0 0;
+  color: var(--muted);
+}
+.commission-material-kind {
+  display: inline-block;
+  margin-inline-start: 8px;
+  padding-inline: 5px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  color: var(--muted);
+}
+.commission-chosen {
+  background: #f2f6f4;
+  border-radius: 6px;
+  padding: 12px 14px;
+  margin-top: 14px;
+}
+.commission-chosen p,
+.commission-chosen ul {
+  margin: 5px 0 0;
+}
+.commission-chosen li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 0;
+}
+.commission-chosen li > div {
+  min-width: 0;
+}
+.commission-chosen summary {
+  color: var(--muted);
+  cursor: pointer;
+  font-size: 12px;
+}
+.commission-chosen button {
+  flex: none;
+  font-size: 13px;
+  padding: 4px 10px;
+}
+.commission-history {
+  list-style: none;
+  padding: 0;
+  margin: 8px 0 0;
+}
+.commission-history > li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  justify-items: start;
+  gap: 8px 18px;
+  padding: 12px 0;
+  overflow-wrap: anywhere;
+}
+.commission-history > li + li {
+  border-top: 1px solid var(--line);
+}
+.commission-history small {
+  display: block;
+  margin-top: 4px;
+  color: var(--muted);
+}
+.project-banner + .panel:has(.commission-history) {
+  margin-top: 16px;
+}
+@media (max-width: 800px) {
+  .commission-history > li {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .commission-history > li > div {
+    grid-column: 1 / -1;
+  }
+}
+@media (max-width: 600px) {
+  .commission-picker {
+    padding: 10px;
+  }
+  .commission-search label {
+    flex-basis: 100%;
+  }
+}

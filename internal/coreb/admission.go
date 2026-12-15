@@ -85,6 +85,7 @@ func optionalPrefixes(src contextmanager.ResolvedFixedSource) []int {
 
 type prepared struct {
 	history               *historyComparison
+	documentCountExact    bool
 	researchView          string
 	messages              []byte
 	inputHash, data, refs string
@@ -147,6 +148,18 @@ func (s Store) prepareTurn(ctx context.Context, tx *sql.Tx, p, conv, seq int64, 
 			}
 		}
 		return result, nil
+	}
+	var window documentWindowPolicy
+	if contextWindowApplies(m.Contracts) && b.SignedReferenceGrant == 0 {
+		if seq == 1 {
+			window = documentWindowPolicy{Version: documentTokenPolicy, ConfiguredTokens: defaultDocumentWindowTokens}
+		} else {
+			pinned, err := readDocumentWindow(ctx, tx, p, conv)
+			if err != nil {
+				return result, err
+			}
+			window = pinned
+		}
 	}
 	counter := s.capacityFor(b.Provider)
 	h, err := s.selectHistory(ctx, tx, p, conv, seq, b)
@@ -252,9 +265,13 @@ func (s Store) prepareTurn(ctx context.Context, tx *sql.Tx, p, conv, seq int64, 
 					return result, e
 				}
 				result.capacity = string(report)
+				result.documentCountExact = window.Version == documentTokenPolicy && r.CountMode == "exact"
 			}
 			switch {
 			case err == nil && b.FeedbackTokenBudget > 0 && r.InputTokens+r.OutputReserve > b.FeedbackTokenBudget:
+				result.status = "budget_exceeded"
+			case err == nil && window.supported() &&
+				measureDocumentWindow(window, r, len(result.messages), b.Budget).exceedsTokens(r):
 				result.status = "budget_exceeded"
 			case errors.Is(err, modelcapacity.ErrBudgetExceeded):
 				result.status = "budget_exceeded"
@@ -276,29 +293,38 @@ func (s Store) prepareTurn(ctx context.Context, tx *sql.Tx, p, conv, seq int64, 
 		return v, err
 	}
 	// Preserve inputs already admitted by the existing capacity and optional-
-	// source policy. Try a lossless history view only for unsigned document review.
-	if isOverBudget(v) && m.Contracts != nil && m.Contracts.Result.Key == agentruntime.DocumentReview &&
-		m.Contracts.SignedReferenceGrant == "" && b.SignedReferenceGrant == 0 && b.ResearchState == nil &&
-		h.local == nil && h.imported == nil && seq > 1 {
+	// source policy. Try a lossless history view when a new v2 conversation
+	// (including a research step or worker) or a legacy document review is over
+	// budget. The candidate changes only the historical user-question rendering.
+	if isOverBudget(v) && historyExcerptEligible(window, m.Contracts, b, h, seq) {
 		if err := s.verifyWorkingHistoryParents(ctx, tx, p, conv, seq, 0); err != nil {
 			return v, err
 		}
 		view := h
 		view.compactReview = true
+		view.excerptView = historyExcerptTag(m.Contracts.Result.Key)
+		// With an exact preflight the two fully rendered inputs are compared
+		// by Token count. Byte transport checks stay independent.
+		view.measureReviewTokens = v.documentCountExact && v.status == "budget_exceeded"
 		shorter, err := chooseOptional(fixed, func(limits map[int]int) (prepared, error) {
 			return evaluate(limits, view)
 		})
 		if err != nil {
 			return v, err
 		}
-		if shorter.state == "accepted" || (isOverBudget(shorter) && len(shorter.messages) < len(v.messages)) {
+		if use, comparison := window.preferHistoryView(v, shorter); use {
 			v = shorter
 			if report, ok := v.capacity.(string); ok {
-				v.capacity, err = markReviewHistory(report)
+				v.capacity, err = markReviewHistory(report, comparison, view.excerptView)
 				if err != nil {
 					return v, err
 				}
 			}
+		}
+	}
+	if window.supported() {
+		if err := saveDocumentWindow(&v, window, b.Budget); err != nil {
+			return v, err
 		}
 	}
 	historyInput := v

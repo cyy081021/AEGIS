@@ -43,6 +43,11 @@ func withResearchProjection(ctx context.Context, expected run, blobs artifact.St
 		state.Presentation = r.plan.ContextPresentation
 		if err == nil && r.plan.resultProfile() == agentruntime.ResearchStep {
 			state.CitationUsage = func(selected []contextmanager.ResearchCitation) (string, error) {
+				// The calling round already loaded the question ledger. Do not
+				// infer an empty ledger from the lightweight run read above.
+				if expected.readingDocuments() {
+					return documentCitationGuidance(r, selected)
+				}
 				return questionCitationGuidance(r, selected)
 			}
 		}
@@ -136,6 +141,9 @@ func capabilityNotes(r run) []contextmanager.ResearchNote {
 			continue
 		}
 		inputNote := "its inputs are already bound."
+		if r.plan.materialQuery(control.name) != nil {
+			inputNote = r.plan.materialQueryBrief(control.name)
+		}
 		if r.plan.responseInput(control.name) != nil {
 			// The path is not a free parameter. transfer-divided-002 spent its one
 			// correctable refusal trying to reach an audit surface through a
@@ -238,7 +246,7 @@ func researchView(ctx context.Context, tx *sql.Tx, r run, fixed contextmanager.F
 		if pinned == nil {
 			return out, platform.ErrConflict
 		}
-		input, err := observedInputPin(ctx, tx, r.project, action)
+		input, err := r.observedInputPin(ctx, tx, action)
 		if err != nil {
 			return out, err
 		}
@@ -270,6 +278,10 @@ func researchView(ctx context.Context, tx *sql.Tx, r run, fixed contextmanager.F
 	return out, nil
 }
 
+func isExperimentOperand(role string) bool {
+	return role == "test-input" || role == "fixture-input"
+}
+
 func actionEvidence(ctx context.Context, tx *sql.Tx, r run, action Action, fixed contextmanager.FixedSnapshot, blobs artifact.Store) (contextmanager.ExperimentContextRun, error) {
 	invocation := researchRef("invocation", action.InvocationID, 1)
 	workflow := researchRef("workflow_run", action.WorkflowRunID, 1)
@@ -283,8 +295,8 @@ func actionEvidence(ctx context.Context, tx *sql.Tx, r run, action Action, fixed
 	policy := make([]contextmanager.ExperimentDelivery, 0, len(action.Inputs)+3)
 	for i, input := range action.Inputs {
 		rule := contextmanager.ExperimentDelivery{ExperimentSlot: contextmanager.ExperimentSlot{Direction: "input", Role: input.Role, Ordinal: i}, ContentNeed: "reference", AdmittedInput: &input}
-		if input.Role == "test-input" || input.Role == "fixture-input" {
-			rule.ContentNeed, rule.SourceRole = "full_text", action.contextRole("input")
+		if isExperimentOperand(input.Role) {
+			rule.ContentNeed, rule.SourceRole = "full_text", r.plan.evidenceInputRole(action)
 		}
 		policy = append(policy, rule)
 	}
@@ -299,7 +311,7 @@ func actionEvidence(ctx context.Context, tx *sql.Tx, r run, action Action, fixed
 	return contextmanager.ReadExperimentContext(ctx, tx, r.project, blobs, fixed, delivery, policy)
 }
 
-func observedInputPin(ctx context.Context, tx *sql.Tx, project int64, action Action) (*contextmanager.FixedSourceV2, error) {
+func (r run) observedInputPin(ctx context.Context, tx *sql.Tx, action Action) (*contextmanager.FixedSourceV2, error) {
 	if action.Capability == r1fixture.ToolBStructure {
 		return nil, nil
 	}
@@ -324,7 +336,7 @@ func observedInputPin(ctx context.Context, tx *sql.Tx, project int64, action Act
 		JOIN artifact_versions v ON (v.project_id,v.artifact_id,v.version)=(i.project_id,i.artifact_id,i.artifact_version)
 		LEFT JOIN artifact_blob_versions b ON (b.project_id,b.artifact_id,b.version)=(v.project_id,v.artifact_id,v.version)
 		WHERE i.project_id=$1 AND i.execution_id=$2 AND i.role=$3 ORDER BY i.ordinal LIMIT 1`,
-		project, action.ExecutionID, role).Scan(&artifactID, &version, &length, &digest, &matches)
+		r.project, action.ExecutionID, role).Scan(&artifactID, &version, &length, &digest, &matches)
 	if err != nil {
 		return nil, err
 	}
@@ -336,7 +348,7 @@ func observedInputPin(ctx context.Context, tx *sql.Tx, project int64, action Act
 			if length < 1 || length > contextmanager.MaxItemBytes {
 				return nil, platform.Reason(platform.ErrInvalid, "export_input_exceeds_context_bound")
 			}
-			pin := sourcePin("artifact", artifactID, version, action.contextRole("input"), length, digest)
+			pin := sourcePin("artifact", artifactID, version, r.plan.evidenceInputRole(action), length, digest)
 			return &pin, nil
 		}
 	}

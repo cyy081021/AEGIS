@@ -79,28 +79,43 @@ func (s Store) Create(ctx context.Context, project, material int64, name, filena
 	if err := validate(project, material, name, filename, content); err != nil {
 		return Metadata{}, err
 	}
-	name = strings.TrimSpace(name)
 	tx, err := s.begin(ctx)
 	if err != nil {
 		return Metadata{}, err
 	}
 	defer tx.Rollback()
-	if err = platform.Authorize(ctx, tx, project, "editor"); err != nil {
+	out, err := createArtifact(ctx, tx, project, material, name, filename, content)
+	if err != nil {
+		return Metadata{}, err
+	}
+	if err = tx.Commit(); err != nil {
+		return Metadata{}, err
+	}
+	return out, nil
+}
+
+// CreateTx creates and audits an artifact and its first version in the caller's transaction.
+func CreateTx(ctx context.Context, tx *sql.Tx, project, material int64, name, filename string, content []byte) (Metadata, error) {
+	if err := validate(project, material, name, filename, content); err != nil {
+		return Metadata{}, err
+	}
+	return createArtifact(ctx, tx, project, material, name, filename, content)
+}
+
+func createArtifact(ctx context.Context, tx *sql.Tx, project, material int64, name, filename string, content []byte) (Metadata, error) {
+	name = strings.TrimSpace(name)
+	if err := platform.Authorize(ctx, tx, project, "editor"); err != nil {
 		return Metadata{}, err
 	}
 	var id int64
-	err = tx.QueryRowContext(ctx, `INSERT INTO artifacts(project_id,material_id,name,latest_version) VALUES($1,$2,$3,1) RETURNING id`, project, material, strings.TrimSpace(name)).Scan(&id)
-	if err != nil {
+	if err := tx.QueryRowContext(ctx, `INSERT INTO artifacts(project_id,material_id,name,latest_version) VALUES($1,$2,$3,1) RETURNING id`, project, material, name).Scan(&id); err != nil {
 		return Metadata{}, err
 	}
 	out, err := putVersion(ctx, tx, project, id, material, name, 1, filename, content)
 	if err != nil {
 		return Metadata{}, err
 	}
-	if err = platform.Audit(ctx, tx, project, "artifact.create", id); err != nil {
-		return Metadata{}, err
-	}
-	if err = tx.Commit(); err != nil {
+	if err := platform.Audit(ctx, tx, project, "artifact.create", id); err != nil {
 		return Metadata{}, err
 	}
 	return out, nil
