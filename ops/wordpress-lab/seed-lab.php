@@ -15,27 +15,32 @@ $_SERVER['REQUEST_URI'] = '/';
 $_SERVER['REQUEST_METHOD'] = 'GET';
 $_SERVER['REMOTE_ADDR'] = '127.0.0.1';
 
-define('WP_INSTALLING', true);
+$mode = $argv[1] ?? '--all';
+
+if ($mode === '--install' || $mode === '--all') {
+    define('WP_INSTALLING', true);
+}
 require_once '/var/www/html/wp-load.php';
 require_once '/var/www/html/wp-admin/includes/upgrade.php';
 
-if (!is_blog_installed()) {
-    wp_install(
-        'AEGIS WordPress 7.1.5 Isolated Lab',
-        'lab_admin',
-        'admin@wp-lab.local',
-        false,
-        '',
-        'LabAdmin!2026#Local'
-    );
-}
+if ($mode === '--install' || $mode === '--all') {
+    if (!is_blog_installed()) {
+        wp_install(
+            'AEGIS WordPress 7.1.5 Isolated Lab',
+            'lab_admin',
+            'admin@wp-lab.local',
+            false,
+            '',
+            'LabAdmin!2026#Local'
+        );
+    }
 
-// Configure pretty permalinks + Apache .htaccess so /wp-json/ routes work.
-update_option('siteurl', $siteUrl);
-update_option('home', $siteUrl);
-update_option('permalink_structure', '/%postname%/');
+    // Configure pretty permalinks + Apache .htaccess so /wp-json/ routes work.
+    update_option('siteurl', $siteUrl);
+    update_option('home', $siteUrl);
+    update_option('permalink_structure', '/%postname%/');
 
-$htaccess = <<<'HT'
+    $htaccess = <<<'HT'
 # BEGIN WordPress
 <IfModule mod_rewrite.c>
 RewriteEngine On
@@ -48,8 +53,13 @@ RewriteRule . /index.php [L]
 </IfModule>
 # END WordPress
 HT;
-file_put_contents('/var/www/html/.htaccess', $htaccess . "\n");
-flush_rewrite_rules(true);
+    file_put_contents('/var/www/html/.htaccess', $htaccess . "\n");
+    flush_rewrite_rules(true);
+    if ($mode === '--install') {
+        echo json_encode(['installed' => true]) . "\n";
+        exit(0);
+    }
+}
 
 function ensure_lab_user(string $login, string $password, string $email, string $role): WP_User {
     $user = get_user_by('login', $login);

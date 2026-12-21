@@ -98,6 +98,11 @@ require_once ABSPATH . 'wp-settings.php';
     (dest / "wp-config.php").write_text(content, encoding="utf-8")
 
 
+def image_exists(tag: str) -> bool:
+    res = subprocess.run(["docker", "image", "inspect", tag], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    return res.returncode == 0
+
+
 def run_compose(args: list[str], port: int, capture: bool = False) -> subprocess.CompletedProcess[str]:
     env = os.environ.copy()
     env["WP_LAB_PORT"] = str(port)
@@ -105,12 +110,17 @@ def run_compose(args: list[str], port: int, capture: bool = False) -> subprocess
     return subprocess.run(cmd, cwd=LAB_DIR, env=env, check=True, text=True, capture_output=capture)
 
 
-def wait_for_http(url: str, timeout_s: int = 60) -> None:
+def wait_for_http(url: str, timeout_s: int = 90) -> None:
+    class _NoRedirect(urllib.request.HTTPRedirectHandler):
+        def redirect_request(self, req, fp, code, msg, headers, newurl):
+            return None
+
+    opener = urllib.request.build_opener(_NoRedirect())
     deadline = time.time() + timeout_s
     last_err = ""
     while time.time() < deadline:
         try:
-            with urllib.request.urlopen(url, timeout=3) as resp:
+            with opener.open(url, timeout=15) as resp:
                 if resp.status < 500:
                     return
         except urllib.error.HTTPError as e:
@@ -130,7 +140,7 @@ def verify_identities(data: dict) -> dict[str, dict]:
         headers = dict(info.get("headers") or {})
         req = urllib.request.Request(f"{site_url}/wp-json/wp/v2/users/me", headers=headers)
         try:
-            with urllib.request.urlopen(req, timeout=5) as resp:
+            with urllib.request.urlopen(req, timeout=20) as resp:
                 status = resp.status
                 body = json.loads(resp.read().decode("utf-8"))
         except urllib.error.HTTPError as e:
@@ -150,6 +160,7 @@ def main() -> int:
     parser.add_argument("--port", type=int, default=18080, help="Loopback host port (default: 18080)")
     parser.add_argument("--allow-any-sha", action="store_true", help="Skip pinned WordPress 7.1.5 SHA-256 check")
     parser.add_argument("--verify-only", action="store_true", help="Verify already-running lab identities")
+    parser.add_argument("--rebuild", action="store_true", help="Force rebuilding the WordPress container image")
     parser.add_argument("--down", action="store_true", help="Stop and remove lab containers and volumes")
     args = parser.parse_args()
 
@@ -180,10 +191,14 @@ def main() -> int:
     safe_extract_wordpress(zip_path, RUNTIME_DIR)
     write_wp_config(RUNTIME_DIR, args.port)
 
-    run_compose(["up", "-d", "--build"], args.port)
+    up_args = ["up", "-d", "--force-recreate"]
+    if args.rebuild or not image_exists("wordpress-lab-wordpress:latest"):
+        up_args.append("--build")
+    run_compose(up_args, args.port)
     wait_for_http(f"http://127.0.0.1:{args.port}/wp-login.php")
 
-    seeded = run_compose(["exec", "-T", "wordpress", "php", "/usr/local/share/aegis/seed-lab.php"], args.port, capture=True)
+    run_compose(["exec", "-T", "wordpress", "php", "/usr/local/share/aegis/seed-lab.php", "--install"], args.port, capture=True)
+    seeded = run_compose(["exec", "-T", "wordpress", "php", "/usr/local/share/aegis/seed-lab.php", "--identities"], args.port, capture=True)
     data = json.loads(seeded.stdout)
     data["archive_sha256"] = actual_sha
     IDENTITIES_PATH.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")

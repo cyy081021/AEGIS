@@ -28,6 +28,7 @@ services:
     volumes:
       - ./.runtime/wordpress:/var/www/html
       - ./seed-lab.php:/usr/local/share/aegis/seed-lab.php:ro
+      - ./opcache.ini:/usr/local/etc/php/conf.d/99-aegis-opcache.ini:ro
     environment:
       WP_LAB_PORT: "${WP_LAB_PORT:-18080}"
     networks:
