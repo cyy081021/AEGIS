@@ -60,6 +60,8 @@ func projectWorkingHistoryRemap(messages []agentruntime.Message, blocks []histor
 	}
 	current := make(map[string]citation)
 	ambiguous := make(map[string]bool)
+	currentMeta := make(map[string]citation)
+	ambiguousMeta := make(map[string]bool)
 	numbers := make(map[int]bool)
 	for _, source := range tail.sources {
 		key, ok := workingSourceKey(source)
@@ -71,6 +73,15 @@ func projectWorkingHistoryRemap(messages []agentruntime.Message, blocks []histor
 			ambiguous[key] = true
 		}
 		current[key] = source
+		if style == researchSourceAliases && source.Kind == "artifact" && source.Representation == "metadata" &&
+			!source.Optional && source.SignedReference == nil {
+			if mkey, mok := foldedArtifactIdentityKey(source); mok {
+				if _, exists := currentMeta[mkey]; exists {
+					ambiguousMeta[mkey] = true
+				}
+				currentMeta[mkey] = source
+			}
+		}
 	}
 	omit := make(map[int]bool)
 	aliases := make(map[int]string)
@@ -89,6 +100,20 @@ func projectWorkingHistoryRemap(messages []agentruntime.Message, blocks []histor
 			if ok && exists && !duplicate[old.Citation] && !ambiguous[key] && reflect.DeepEqual(old.ResolvedFixedSource, newSource.ResolvedFixedSource) {
 				mapping[strconv.Itoa(old.Citation)] = newSource.Citation
 				omit[block.start+offset] = true
+				continue
+			}
+			// In research mode, an older read artifact that has been folded to
+			// metadata in the current snapshot supersedes earlier full copies of
+			// that exact same artifact so historical turns do not re-expand it.
+			if style == researchSourceAliases && ok && !duplicate[old.Citation] &&
+				old.Kind == "artifact" && old.Representation == "original_excerpt" &&
+				!old.Optional && old.SignedReference == nil {
+				if mkey, mok := foldedArtifactIdentityKey(old); mok {
+					if newMeta, mexists := currentMeta[mkey]; mexists && !ambiguousMeta[mkey] {
+						mapping[strconv.Itoa(old.Citation)] = newMeta.Citation
+						omit[block.start+offset] = true
+					}
+				}
 			}
 		}
 		if len(mapping) == 0 && style != researchSourceAliases {
@@ -156,14 +181,35 @@ func describeResearchHistory(seq int64, mapping map[string]int) string {
 }
 
 func workingSourceKey(v citation) (string, bool) {
-	if v.Citation < 1 || v.Ordinal < 1 || v.Content == "" || v.Range == nil ||
-		v.ExcerptSHA256 != requestHash([]byte(v.Content)) {
+	if v.Citation < 1 || v.Ordinal < 1 {
+		return "", false
+	}
+	if v.Representation == "metadata" {
+		if v.Range != nil || v.Content != "" || v.ExcerptSHA256 != "" || v.OriginalSHA256 == "" {
+			return "", false
+		}
+	} else if v.Content == "" || v.Range == nil || v.ExcerptSHA256 != requestHash([]byte(v.Content)) {
 		return "", false
 	}
 	// The complete canonical resolved source includes project-local identity,
 	// pinned version/range, review, output execution and lineage. IDs alone or
 	// matching body hashes cannot establish equivalence. Ordinals are remapped.
 	data, err := json.Marshal(v.ResolvedFixedSource)
+	return string(data), err == nil
+}
+
+func foldedArtifactIdentityKey(v citation) (string, bool) {
+	if v.Kind != "artifact" || v.ID <= 0 || v.Version <= 0 || v.OriginalSHA256 == "" || v.ByteLength < 1 {
+		return "", false
+	}
+	data, err := json.Marshal(struct {
+		Kind           string
+		ID, Version    int64
+		Origin, Role   string
+		OriginalSHA256 string
+		Name           string
+		ByteLength     int64
+	}{v.Kind, v.ID, v.Version, v.Origin, v.Role, v.OriginalSHA256, v.Name, v.ByteLength})
 	return string(data), err == nil
 }
 

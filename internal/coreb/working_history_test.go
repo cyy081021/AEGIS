@@ -246,3 +246,58 @@ func TestDescribeResearchHistoryKeepsEmptyAndSortedSourceAttribution(t *testing.
 		t.Fatalf("source aliases are not complete and stable: got %q, want %q", got, want)
 	}
 }
+
+func TestResearchWorkingHistoryOmitsOlderFullArtifactWhenFoldedToMetadata(t *testing.T) {
+	body := `{"path":"wp-includes/mod-01.php","content":"large php body"}`
+	sha := requestHash([]byte(body))
+	oldFull := citation{
+		Ordinal: 1, Citation: 1,
+		ResolvedFixedSource: contextmanager.ResolvedFixedSource{
+			FixedSourceV2: contextmanager.FixedSourceV2{
+				Kind: "artifact", ID: 42, Version: 1, Origin: "explicit",
+				Role: "read_source-a1-input", Representation: "original_excerpt",
+				OriginalSHA256: sha, ExcerptSHA256: sha,
+				Range: &contextmanager.ByteRange{Start: 0, End: int64(len(body))},
+			},
+			Name: "material-query-result", ByteLength: int64(len(body)), Content: body,
+		},
+	}
+	curMeta := citation{
+		Ordinal: 5, Citation: 5,
+		ResolvedFixedSource: contextmanager.ResolvedFixedSource{
+			FixedSourceV2: contextmanager.FixedSourceV2{
+				Kind: "artifact", ID: 42, Version: 1, Origin: "explicit",
+				Role: "read_source-a1-input", Representation: "metadata",
+				OriginalSHA256: sha,
+			},
+			Name: "material-query-result", ByteLength: int64(len(body)),
+		},
+	}
+	oldMsg := renderWorkingTestSources(t, false, "historical", oldFull)[0]
+	curMsg := renderWorkingTestSources(t, false, "current", curMeta)[0]
+	msgs := []agentruntime.Message{
+		{Role: "system", Content: "Policy."},
+		oldMsg,
+		{Role: "user", Content: "Turn 1 prompt."},
+		{Role: "assistant", Content: `{"kind":"act"}`},
+		curMsg,
+		{Role: "user", Content: "Turn 2 prompt."},
+	}
+	got := projectWorkingHistory(
+		msgs,
+		[]historySourceBlock{{start: 1, sources: []citation{oldFull}, sequence: 1}},
+		historySourceBlock{start: 4, sources: []citation{curMeta}, sequence: 2},
+		researchSourceAliases,
+	)
+	if len(got) != 5 {
+		t.Fatalf("expected old full artifact copy to be omitted after folding to metadata: len=%d", len(got))
+	}
+	if !strings.Contains(got[1].Content, "#1->#5") {
+		t.Fatalf("expected folded citation alias #1->#5, got: %s", got[1].Content)
+	}
+	for _, m := range got {
+		if strings.Contains(m.Content, "large php body") {
+			t.Fatalf("folded artifact body leaked back into working history: %s", m.Content)
+		}
+	}
+}

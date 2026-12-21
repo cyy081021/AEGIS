@@ -319,6 +319,81 @@ func TestHTTPResponseBodyUnknownContractMakesNoRequest(t *testing.T) {
 	}
 }
 
+func TestHTTPProbeBoundedPOSTWithHeadersAndBody(t *testing.T) {
+	if runtime.GOOS != "linux" {
+		t.Skip("fixture execution requires Linux fd pinning")
+	}
+	dir := t.TempDir()
+	binary, program := buildProbe(t, dir)
+	registry, digest := probeRegistry(binary)
+
+	var seenMethod, seenCT, seenCookie, seenNonce, seenBody string
+	var calls atomic.Int64
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		calls.Add(1)
+		seenMethod = r.Method
+		seenCT = r.Header.Get("Content-Type")
+		seenCookie = r.Header.Get("Cookie")
+		seenNonce = r.Header.Get("X-WP-Nonce")
+		var b bytes.Buffer
+		_, _ = b.ReadFrom(r.Body)
+		seenBody = b.String()
+		w.Header().Set("Content-Type", "application/json")
+		w.WriteHeader(http.StatusOK)
+		_, _ = w.Write([]byte(`{"posted":true}`))
+	}))
+	defer server.Close()
+	allow := []string{strings.TrimPrefix(server.URL, "http://")}
+
+	// POST with default form content-type + headers.
+	res := runProbeInput(t, binary, program, registry, digest, map[string]any{
+		"url":                    server.URL + "/wp-admin/admin-ajax.php",
+		"method":                 "POST",
+		"allow":                  allow,
+		"headers":                map[string]string{"Cookie": "wordpress_logged_in=abc", "X-WP-Nonce": "n123"},
+		"body":                   "action=heartbeat&_nonce=n123",
+		"response_body_contract": "http-response-body@1",
+	})
+	if res.ExitCode != 0 {
+		t.Fatalf("POST probe failed: exit=%d stderr=%s", res.ExitCode, res.Stderr)
+	}
+	if seenMethod != http.MethodPost || seenCT != "application/x-www-form-urlencoded" ||
+		seenCookie != "wordpress_logged_in=abc" || seenNonce != "n123" || seenBody != "action=heartbeat&_nonce=n123" {
+		t.Fatalf("unexpected POST wire: method=%q ct=%q cookie=%q nonce=%q body=%q", seenMethod, seenCT, seenCookie, seenNonce, seenBody)
+	}
+
+	// Custom Content-Type overrides default.
+	res = runProbeInput(t, binary, program, registry, digest, map[string]any{
+		"url":     server.URL + "/wp-json/wp/v2/posts",
+		"method":  "POST",
+		"allow":   allow,
+		"headers": map[string]string{"Content-Type": "application/json"},
+		"body":    `{"title":"draft"}`,
+	})
+	if res.ExitCode != 0 || seenCT != "application/json" || seenBody != `{"title":"draft"}` {
+		t.Fatalf("custom content-type POST failed: exit=%d ct=%q body=%q", res.ExitCode, seenCT, seenBody)
+	}
+
+	// Reject invalid inputs before any network request.
+	before := calls.Load()
+	for _, bad := range []map[string]any{
+		{"url": server.URL, "method": "GET", "allow": allow, "body": "x=1"},
+		{"url": server.URL, "method": "DELETE", "allow": allow},
+		{"url": server.URL, "method": "POST", "allow": allow, "body": strings.Repeat("a", 4097)},
+		{"url": server.URL, "method": "GET", "allow": allow, "headers": map[string]string{"Host": "evil.example"}},
+		{"url": server.URL, "method": "GET", "allow": allow, "headers": map[string]string{"Bad(Header)": "v"}},
+		{"url": server.URL, "method": "GET", "allow": allow, "headers": map[string]string{"X-Test": "bad\r\nheader"}},
+	} {
+		out := runProbeInput(t, binary, program, registry, digest, bad)
+		if out.ExitCode == 0 {
+			t.Fatalf("invalid probe input accepted: %+v", bad)
+		}
+	}
+	if calls.Load() != before {
+		t.Fatalf("rejected inputs reached server %d time(s)", calls.Load()-before)
+	}
+}
+
 func sha256Hex(data []byte) string {
 	sum := sha256.Sum256(data)
 	return hex.EncodeToString(sum[:])

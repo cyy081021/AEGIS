@@ -246,7 +246,8 @@ func researchView(ctx context.Context, tx *sql.Tx, r run, fixed contextmanager.F
 		if pinned == nil {
 			return out, platform.ErrConflict
 		}
-		input, err := r.observedInputPin(ctx, tx, action)
+		foldInput := action.MaterialQuery != nil && pinnedInputIsMetadata(fixed, r.plan.evidenceInputRole(action))
+		input, err := r.observedInputPin(ctx, tx, action, foldInput)
 		if err != nil {
 			return out, err
 		}
@@ -311,7 +312,16 @@ func actionEvidence(ctx context.Context, tx *sql.Tx, r run, action Action, fixed
 	return contextmanager.ReadExperimentContext(ctx, tx, r.project, blobs, fixed, delivery, policy)
 }
 
-func (r run) observedInputPin(ctx context.Context, tx *sql.Tx, action Action) (*contextmanager.FixedSourceV2, error) {
+func pinnedInputIsMetadata(fixed contextmanager.FixedSnapshot, role string) bool {
+	for _, src := range fixed.TypedSources {
+		if src.Role == role {
+			return src.Representation == "metadata"
+		}
+	}
+	return false
+}
+
+func (r run) observedInputPin(ctx context.Context, tx *sql.Tx, action Action, foldMetadata bool) (*contextmanager.FixedSourceV2, error) {
 	if action.Capability == r1fixture.ToolBStructure {
 		return nil, nil
 	}
@@ -347,6 +357,10 @@ func (r run) observedInputPin(ctx context.Context, tx *sql.Tx, action Action) (*
 		if binding.Role == role && binding.ID == artifactID && binding.Version == version && binding.SHA256 == digest {
 			if length < 1 || length > contextmanager.MaxItemBytes {
 				return nil, platform.Reason(platform.ErrInvalid, "export_input_exceeds_context_bound")
+			}
+			if foldMetadata && action.MaterialQuery != nil {
+				pin := metadataPin("artifact", artifactID, version, r.plan.evidenceInputRole(action), digest)
+				return &pin, nil
 			}
 			pin := sourcePin("artifact", artifactID, version, r.plan.evidenceInputRole(action), length, digest)
 			return &pin, nil

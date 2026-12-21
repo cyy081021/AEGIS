@@ -379,3 +379,87 @@ func TestAuthzMatrixWorstCaseJSONEncodingFitsObservationBudget(t *testing.T) {
 		t.Fatalf("worst-case escaped observation exceeds model budget: %d bytes", len(result.Observation))
 	}
 }
+
+func TestAuthzMatrixThreeIdentitiesAndPOSTBody(t *testing.T) {
+	if runtime.GOOS != "linux" {
+		t.Skip("fixture execution requires Linux fd pinning")
+	}
+	dir := t.TempDir()
+	binary, program := buildMatrix(t, dir)
+	registry, digest := matrixRegistry(binary)
+
+	var calls atomic.Int64
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		calls.Add(1)
+		var b bytes.Buffer
+		_, _ = b.ReadFrom(r.Body)
+		if r.Method != http.MethodPost || b.String() != "action=wp_test" {
+			w.WriteHeader(http.StatusBadRequest)
+			return
+		}
+		switch r.Header.Get("X-Role") {
+		case "admin":
+			w.WriteHeader(http.StatusOK)
+			_, _ = w.Write([]byte(`{"ok":true,"role":"admin"}`))
+		case "subscriber":
+			w.WriteHeader(http.StatusForbidden)
+			_, _ = w.Write([]byte(`{"ok":false,"role":"subscriber"}`))
+		default:
+			w.WriteHeader(http.StatusUnauthorized)
+			_, _ = w.Write([]byte(`{"ok":false,"role":"anon"}`))
+		}
+	}))
+	defer server.Close()
+	allow := []string{strings.TrimPrefix(server.URL, "http://")}
+
+	res := runMatrix(t, binary, program, registry, digest, map[string]any{
+		"url":                    server.URL + "/wp-admin/admin-ajax.php",
+		"method":                 "POST",
+		"body":                   "action=wp_test",
+		"allow":                  allow,
+		"response_body_contract": "http-response-body@1",
+		"identities": []map[string]any{
+			{"name": "anon", "headers": map[string]string{}},
+			{"name": "subscriber", "headers": map[string]string{"X-Role": "subscriber"}},
+			{"name": "admin", "headers": map[string]string{"X-Role": "admin"}},
+		},
+	})
+	if res.ExitCode != 0 {
+		t.Fatalf("3-identity POST matrix failed: exit=%d stderr=%s", res.ExitCode, res.Stderr)
+	}
+	var observed struct {
+		Method           string `json:"method"`
+		SameStatus       bool   `json:"same_status"`
+		SameBody         bool   `json:"same_body"`
+		SameBodyComplete *bool  `json:"same_body_complete"`
+		Identities       map[string]struct {
+			Status int `json:"status"`
+		} `json:"identities"`
+	}
+	if err := json.Unmarshal(res.Observation, &observed); err != nil {
+		t.Fatalf("decode observation: %v", err)
+	}
+	if observed.Method != "POST" || observed.SameStatus || observed.SameBody || observed.SameBodyComplete == nil || !*observed.SameBodyComplete {
+		t.Fatalf("unexpected 3-identity result: %+v", observed)
+	}
+	if observed.Identities["anon"].Status != 401 || observed.Identities["subscriber"].Status != 403 || observed.Identities["admin"].Status != 200 {
+		t.Fatalf("unexpected per-identity statuses: %+v", observed.Identities)
+	}
+
+	// Reject >4 identities, body on GET, oversized body, Host header smuggling before any request.
+	before := calls.Load()
+	for _, bad := range []map[string]any{
+		{"url": server.URL, "allow": allow, "method": "GET", "body": "a=1", "identities": []map[string]any{{"name": "a", "headers": map[string]string{}}, {"name": "b", "headers": map[string]string{}}}},
+		{"url": server.URL, "allow": allow, "method": "POST", "body": strings.Repeat("x", 4097), "identities": []map[string]any{{"name": "a", "headers": map[string]string{}}, {"name": "b", "headers": map[string]string{}}}},
+		{"url": server.URL, "allow": allow, "identities": []map[string]any{{"name": "a", "headers": map[string]string{"Host": "evil"}}, {"name": "b", "headers": map[string]string{}}}},
+		{"url": server.URL, "allow": allow, "identities": []map[string]any{{"name": "a"}, {"name": "b"}, {"name": "c"}, {"name": "d"}, {"name": "e"}}},
+	} {
+		out := runMatrix(t, binary, program, registry, digest, bad)
+		if out.ExitCode == 0 {
+			t.Fatalf("invalid matrix input accepted: %+v", bad)
+		}
+	}
+	if calls.Load() != before {
+		t.Fatalf("rejected matrix inputs reached server %d time(s)", calls.Load()-before)
+	}
+}

@@ -219,7 +219,10 @@ func researchObservationCitation(record ResearchRecordRef, ref FixedSourceV2, ex
 			(execution.Kind != "execution" || execution.ID != strconv.FormatInt(src.Output.ExecutionID, 10)) {
 			return 0, fmt.Errorf("research observation execution mismatch")
 		}
-		if src.Content != "" && src.Range != nil && !src.Optional && utf8.ValidString(src.Content) &&
+		if record.Kind == "" && src.Representation == "metadata" && !src.Optional &&
+			src.Range == nil && src.Content == "" && src.ExcerptSHA256 == "" && validDigest(src.OriginalSHA256) {
+			match = selected.Index
+		} else if src.Content != "" && src.Range != nil && !src.Optional && utf8.ValidString(src.Content) &&
 			src.Range.Start >= 0 && src.Range.End-src.Range.Start == int64(len(src.Content)) &&
 			sumHex([]byte(src.Content)) == src.ExcerptSHA256 {
 			match = selected.Index

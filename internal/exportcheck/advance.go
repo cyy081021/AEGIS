@@ -918,11 +918,15 @@ func (s *Service) observe(ctx context.Context, r *run) error {
 	for _, record := range seed.TypedSources {
 		pins = append(pins, record.FixedSourceV2)
 	}
-	for _, action := range r.Actions {
+	foldedInputs, err := s.foldedMaterialQueryInputs(ctx, tx, *r)
+	if err != nil {
+		return err
+	}
+	for i, action := range r.Actions {
 		if action.Observation == nil {
 			continue
 		}
-		input, err := r.observedInputPin(ctx, tx, action)
+		input, err := r.observedInputPin(ctx, tx, action, foldedInputs[i])
 		if errors.Is(err, platform.ErrInvalid) || errors.Is(err, platform.ErrConflict) || errors.Is(err, sql.ErrNoRows) {
 			return s.saveAndCommit(ctx, tx, r, "blocked", "execution_input_context_unavailable")
 		}
@@ -975,6 +979,11 @@ func (s *Service) observe(ctx context.Context, r *run) error {
 func sourcePin(kind string, id, version int64, role string, size int64, sha string) contextmanager.FixedSourceV2 {
 	return contextmanager.FixedSourceV2{Kind: kind, ID: id, Version: version, Origin: "explicit", Role: role,
 		Representation: "original_excerpt", OriginalSHA256: sha, Range: &contextmanager.ByteRange{Start: 0, End: size}, ExcerptSHA256: sha}
+}
+
+func metadataPin(kind string, id, version int64, role, sha string) contextmanager.FixedSourceV2 {
+	return contextmanager.FixedSourceV2{Kind: kind, ID: id, Version: version, Origin: "explicit", Role: role,
+		Representation: "metadata", OriginalSHA256: sha}
 }
 
 func (s *Service) saveAndCommit(ctx context.Context, tx *sql.Tx, r *run, state, reason string) error {

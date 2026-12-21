@@ -40,7 +40,7 @@ func (s Store) verifyWorkingHistoryParents(ctx context.Context, tx *sql.Tx, p, c
 			return err
 		}
 		size += len(turn.data) + len(tail)
-		if len(turns) == 128 || size > 2<<20 {
+		if len(turns) == 128 || size > 16<<20 {
 			return platform.Reason(platform.ErrInvalid, "history_dependency_limit")
 		}
 		if turn.snapshot == 0 || !hashOK || json.Unmarshal(tail, &turn.tail) != nil {
