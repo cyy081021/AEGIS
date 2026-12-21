@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
-import { selectedMaterials, type SelectedInput } from "./commissionSelection";
+import { selectedMaterials, selectedSourceArchive, type SelectedInput } from "./commissionSelection";
 
 export type LocalCheckOption = {
   ref: string;
@@ -10,9 +10,16 @@ export type LocalCheckOption = {
 
 // Only client-entered fields and version pins. This is never a run record
 // and never stores an original document, a credential or a server response.
+export type CommissionObjectMode = "materials" | "source_archive";
+
 export type CommissionDraft = {
   goal: string;
   scope: string;
+  objectMode?: CommissionObjectMode;
+  workerManifest?: string;
+  teamMode?: boolean;
+  probeUrl?: string;
+  teamWorkers?: { docsLogic: string; sourceStatic: string; dynamicHttp: string };
   selection: SelectedInput[];
   includeOriginals: boolean;
   localCheck?: Pick<LocalCheckOption, "ref" | "label" | "program_sha256"> & {
@@ -34,6 +41,11 @@ export function editCommissionDraft(draft: CommissionDraft, patch: Partial<Commi
     (patch.scope !== undefined && patch.scope !== draft.scope) ||
     (patch.selection !== undefined && patch.selection !== draft.selection) ||
     (patch.manifest !== undefined && patch.manifest !== draft.manifest) ||
+    (patch.objectMode !== undefined && patch.objectMode !== draft.objectMode) ||
+    (patch.workerManifest !== undefined && patch.workerManifest !== draft.workerManifest) ||
+    (patch.teamMode !== undefined && patch.teamMode !== draft.teamMode) ||
+    (patch.probeUrl !== undefined && patch.probeUrl !== draft.probeUrl) ||
+    (patch.teamWorkers !== undefined && patch.teamWorkers !== draft.teamWorkers) ||
     (patch.unconfirmed === "" && Boolean(draft.unconfirmed));
   return { ...draft, error: "", ...patch, ...(changedScope ? { localCheck: undefined } : {}) };
 }
@@ -45,13 +57,29 @@ export function localCheckNeedsReview(draft: CommissionDraft, option: LocalCheck
 }
 
 export function commissionRequest(draft: CommissionDraft, key: string) {
+  const source = draft.objectMode === "source_archive";
+  const archive = selectedSourceArchive(draft.selection);
+  const teamFallback = draft.teamWorkers?.docsLogic || draft.teamWorkers?.sourceStatic || draft.teamWorkers?.dynamicHttp;
+  const sourceWorkerManifest = source && draft.teamMode && teamFallback ? teamFallback : draft.workerManifest;
   return {
     request_key: key,
     goal: draft.goal.trim(),
     authorization_scope: draft.scope.trim(),
-    materials: selectedMaterials(draft.selection),
-    ...(draft.includeOriginals ? { include_originals: true } : {}),
-    ...(draft.localCheck ? { local_check_ref: draft.localCheck.ref } : {}),
+    materials: source ? [] : selectedMaterials(draft.selection),
+    ...(source && archive ? { source_archive: archive } : {}),
+    ...(source && sourceWorkerManifest ? { specialist_manifest_id: BigInt(sourceWorkerManifest) } : {}),
+    ...(source && draft.teamMode ? {
+      team_mode: true, probe_url: (draft.probeUrl ?? "").trim(),
+      ...(draft.teamWorkers ? {
+        team_workers: {
+          docs_logic: draft.teamWorkers.docsLogic ? BigInt(draft.teamWorkers.docsLogic) : undefined,
+          source_static: draft.teamWorkers.sourceStatic ? BigInt(draft.teamWorkers.sourceStatic) : undefined,
+          dynamic_http: draft.teamWorkers.dynamicHttp ? BigInt(draft.teamWorkers.dynamicHttp) : undefined,
+        },
+      } : {}),
+    } : {}),
+    ...(!source && draft.includeOriginals ? { include_originals: true } : {}),
+    ...(!source && draft.localCheck ? { local_check_ref: draft.localCheck.ref } : {}),
     manifest_id: draft.manifest ? BigInt(draft.manifest) : undefined,
     cost_budget: draft.costBudget === "" ? undefined : draft.costBudget,
     budget: {

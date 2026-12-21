@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useWorkbench, type RowPage } from "./shared";
 import {
-  attachmentName, checkedAttachmentIssue, groupCommissionMaterials, selectAttachment, selectBody, updateSelection,
+  attachmentName, checkedAttachmentIssue, groupCommissionMaterials, selectAttachment, selectBody,
+  selectSourceArchiveAttachment, updateSelection,
   type AttachmentCheck, type MaterialView, type SelectedInput,
 } from "./commissionSelection";
 import "./commission-inputs.css";
@@ -12,6 +13,7 @@ type Props = {
   limit: number;
   byteLimit?: number;
   disabled: boolean;
+  sourceArchive?: boolean;
 };
 
 // A chosen version is an immutable selection object. A replacement never
@@ -57,7 +59,7 @@ export function useAttachmentIssue(selection: SelectedInput[], enabled: boolean)
   return "";
 }
 
-export function CommissionMaterials({ selection, onChange, limit, byteLimit, disabled }: Props) {
+export function CommissionMaterials({ selection, onChange, limit, byteLimit, disabled, sourceArchive = false }: Props) {
   const { api, project } = useWorkbench();
   const [query, setQuery] = useState("");
   const [applied, setApplied] = useState("");
@@ -106,28 +108,35 @@ export function CommissionMaterials({ selection, onChange, limit, byteLimit, dis
   function remove(key: string) {
     onChange(updateSelection(selection, key));
   }
+  function choose(input: SelectedInput) {
+    // A commission-mode switch clears the selection, and source mode is one
+    // archive snapshot only. Replace rather than accumulating attachments.
+    if (sourceArchive) onChange([input]);
+    else select(input);
+  }
 
   function renderMaterial(material: MaterialView) {
     const body = selectBody(material);
     return (
       <li key={material.material_id}>
         <strong>{material.name}</strong>
-        {material.body_bytes > 0 && (
+        {!sourceArchive && material.body_bytes > 0 && (
           <label className="commission-tick">
             <input type="checkbox" checked={chosen.has(body.key)} disabled={disabled}
               onChange={(event) => event.target.checked ? select(body) : remove(body.key)} />
             <span>材料正文 · {material.body_bytes} 字节</span>
           </label>
         )}
-        {material.body_bytes === 0 && material.attachments.length === 0 && <small>该材料没有可选输入。</small>}
+        {!sourceArchive && material.body_bytes === 0 && material.attachments.length === 0 && <small>该材料没有可选输入。</small>}
+        {sourceArchive && material.attachments.length === 0 && <small>该材料没有可作为源码快照的附件。</small>}
         {material.attachments.map((file) => {
           const key = material.material_id + "/" + file.artifact_id;
           const entry = chosen.get(key);
-          const version = entry?.kind === "artifact" ? entry.version : String(file.latest_version);
+          const version = entry && entry.kind !== "body" ? entry.version : String(file.latest_version);
           const available = file.versions.some((v) => String(v.version) === version);
           const matches = applied && file.versions.length > 1
             ? file.versions.filter((v) => v.filename?.toLowerCase().includes(applied.toLowerCase())) : [];
-          if (file.same_as_body && !entry) {
+          if (!sourceArchive && file.same_as_body && !entry) {
             return <small key={key}>{file.name} 与正文为同一份固定内容，勾选正文即可。</small>;
           }
           return (
@@ -135,8 +144,10 @@ export function CommissionMaterials({ selection, onChange, limit, byteLimit, dis
               <label className="commission-tick">
                 <input type="checkbox" checked={Boolean(entry)} disabled={disabled || (!entry && !available)}
                   onChange={(event) => event.target.checked
-                    ? select(selectAttachment(material, file, version)) : remove(key)} />
-                <span>附件 · {attachmentName(file, version)}</span>
+                    ? choose(sourceArchive
+                      ? selectSourceArchiveAttachment(material, file, version)
+                      : selectAttachment(material, file, version)) : remove(key)} />
+                <span>{sourceArchive ? "源码快照" : "附件"} · {attachmentName(file, version)}</span>
               </label>
               {matches.length > 0 && (
                 <div className="commission-editions">
@@ -154,7 +165,9 @@ export function CommissionMaterials({ selection, onChange, limit, byteLimit, dis
                 <label>
                   固定版本
                   <select value={version} disabled={disabled}
-                    onChange={(event) => select(selectAttachment(material, file, event.target.value))}>
+                    onChange={(event) => choose(sourceArchive
+                    ? selectSourceArchiveAttachment(material, file, event.target.value)
+                    : selectAttachment(material, file, event.target.value))}>
                     {!available && <option disabled value={version}>v{version} 不在当前清单内</option>}
                     {file.versions.map((v) => (
                       <option key={v.version} value={String(v.version)}>
@@ -175,8 +188,9 @@ export function CommissionMaterials({ selection, onChange, limit, byteLimit, dis
 
   return (
     <fieldset className="commission-picker">
-      <legend>工作区域和资料</legend>
-      {byteLimit != null && <p>当前只读分析接受 UTF-8 文本，每项最多 {byteLimit} 字节。实际可读总量还取决于模型容量和运行限制。</p>}
+      <legend>{sourceArchive ? "完整源码快照" : "工作区域和资料"}</legend>
+      {byteLimit != null && !sourceArchive && <p>当前只读分析接受 UTF-8 文本，每项最多 {byteLimit} 字节。实际可读总量还取决于模型容量和运行限制。</p>}
+      {sourceArchive && <p>选择一个 ZIP 附件作为完整源码快照。提交时核对归档；模型按需查询文件列表、搜索和读取，不自动发送整包。</p>}
       <div className="commission-search">
         <label>
           按名称搜索材料、附件或各版本文件名
@@ -210,7 +224,7 @@ export function CommissionMaterials({ selection, onChange, limit, byteLimit, dis
         </button>
       )}
       <div className="commission-chosen">
-        <strong aria-live="polite">已选择 {selection.length} 项研究输入，最多 {limit} 项</strong>
+        <strong aria-live="polite">已选择 {selection.length} 项{sourceArchive ? "源码快照" : "研究输入"}，最多 {limit} 项</strong>
         {hidden > 0 && <p>其中 {hidden} 项不在当前搜索结果中，提交时仍会包含。</p>}
         {selection.length > limit && <p role="alert">请移除 {selection.length - limit} 项后再提交。</p>}
         {selection.length > 0 ? (
@@ -218,7 +232,8 @@ export function CommissionMaterials({ selection, onChange, limit, byteLimit, dis
             {selection.map((input) => (
               <li key={input.key}>
                 <div>
-                  <span>{input.label}{input.kind === "artifact" && " · v" + input.version}</span>
+                  <span>{input.label}{(input.kind === "artifact" || input.kind === "source_archive") && " · v" + input.version}</span>
+                  {input.kind === "source_archive" && <small className="commission-material-kind">完整源码快照</small>}
                   {input.commissionBrief && <small className="commission-material-kind">委托资料</small>}
                   <details>
                     <summary>{input.bytes} 字节 · 核对摘要</summary>
@@ -230,7 +245,7 @@ export function CommissionMaterials({ selection, onChange, limit, byteLimit, dis
               </li>
             ))}
           </ul>
-        ) : <p>请勾选本次允许读取的正文或附件。搜索和翻页不会改变选择。</p>}
+        ) : <p>{sourceArchive ? "请勾选本次允许查询的一个源码 ZIP 附件。" : "请勾选本次允许读取的正文或附件。"}搜索和翻页不会改变选择。</p>}
       </div>
     </fieldset>
   );

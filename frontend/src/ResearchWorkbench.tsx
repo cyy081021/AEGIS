@@ -3,6 +3,7 @@ import { Badge, PageHeader, Panel, useRead, useWorkbench } from "./shared";
 import { ResearchReceiptDetails, RunDiagnosticPanel } from "./ResearchRunDiagnostics";
 import { useResearchRecord } from "./useResearchRecord";
 import { ResearchReviewBrief, ResearchRunDiscovery } from "./ResearchReviewReads";
+import { ResearchBlackboardPanel } from "./ResearchBlackboard";
 import {
   artifactRangePath, fixedArtifactPreviewMax, FixedArtifactRangeResult, useFixedArtifactRange,
   validArtifactPreviewLimit,
@@ -95,6 +96,7 @@ export default function ResearchWorkbench() {
     <div className="research-workbench-columns">
       <div className="stack">
         <ResearchRunDiscovery key={actor + "/" + project + "/" + role} />
+        {record.allowed && decimal.test(run) && <ResearchBlackboardPanel key={project + "/" + run} runID={run} />}
         {record.allowed && <RunDiagnosticPanel key={project + "/" + run} surface="research-workbench" record={record} />}
         <ResearchReviewBrief key={actor + "/" + project + "/" + run} record={record} />
         {decimal.test(execution) && <ResearchReceiptDetails key={project + "/" + execution} id={execution} />}

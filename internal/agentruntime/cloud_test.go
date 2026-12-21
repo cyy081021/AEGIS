@@ -196,6 +196,13 @@ func TestCloudPreparationAndUsage(t *testing.T) {
 		t.Fatalf("incorrect DeepSeek usage: %#v", r)
 	}
 	r = CloudReceipt{UsageState: "missing"}
+	r.measure("minimax", json.RawMessage(`{"prompt_tokens":5856,"completion_tokens":224,"prompt_tokens_details":{"cached_tokens":180},"completion_tokens_details":{"reasoning_tokens":150}}`))
+	if r.UsageState != "reported" || r.Usage == nil || r.Usage.Uncached == nil || *r.Usage.Uncached != 5676 ||
+		r.Usage.CacheHit == nil || *r.Usage.CacheHit != 180 || r.Usage.CacheWrite != nil ||
+		r.Usage.Reasoning == nil || *r.Usage.Reasoning != 150 {
+		t.Fatalf("incorrect MiniMax usage: %#v", r)
+	}
+	r = CloudReceipt{UsageState: "missing"}
 	r.measure("openai", json.RawMessage(`{"prompt_tokens":100,"completion_tokens":6,"completion_tokens_details":{"reasoning_tokens":12}}`))
 	if r.UsageState != "invalid" || r.Usage != nil {
 		t.Fatalf("usage became plausible: %#v", r)

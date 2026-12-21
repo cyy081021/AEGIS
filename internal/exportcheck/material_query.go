@@ -20,6 +20,10 @@ import (
 
 const materialQueryContract = "material-query@1"
 
+// One archive is read whole only to validate its ZIP structure at commission
+// admission. Query results themselves are bounded separately below.
+const materialQueryArchiveLimit = 128 << 20
+
 // Archive is pinned at admission, never a model-selected path or command.
 type MaterialQueryContract struct {
 	Contract string                   `json:"contract"`
@@ -341,7 +345,7 @@ func (s *Service) admitMaterialQuery(ctx context.Context, r *run, action Action,
 	if err = contextmanager.VerifyArtifactBindings(ctx, tx, current.project, append(append([]workflow.ArtifactBinding{}, action.Inputs...), contract.Archive)); err != nil {
 		return err
 	}
-	buf := httpBoundedBuffer{limit: 128 << 20}
+	buf := httpBoundedBuffer{limit: materialQueryArchiveLimit}
 	meta, err := s.Conversation.Blobs.StreamToTx(ctx, tx, current.project, contract.Archive.ID, contract.Archive.Version, &buf)
 	if err != nil {
 		return err

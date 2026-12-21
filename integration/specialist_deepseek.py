@@ -80,16 +80,21 @@ def child_environment(base, provider_file, credential):
     env = dict(base)
     for key in list(env):
         upper = key.upper()
-        if ("API_KEY" in upper or upper.endswith("_TOKEN") or upper.startswith(("OPENAI_", "DEEPSEEK_", "ANTHROPIC_", "AZURE_OPENAI_", "AWS_")) or
+        if ("API_KEY" in upper or upper.endswith("_TOKEN") or upper.startswith(("OPENAI_", "DEEPSEEK_", "MINIMAX_", "ANTHROPIC_", "AZURE_OPENAI_", "AWS_")) or
                 upper in {"HTTP_PROXY", "HTTPS_PROXY", "ALL_PROXY", "NO_PROXY"}):
             env.pop(key, None)
+    cfg = provider_profile()
+    provider = cfg.get("provider", PROFILE)
+    key_env = {"deepseek": "DEEPSEEK_API_KEY", "minimax": "MINIMAX_API_KEY", "openai": "OPENAI_API_KEY"}.get(
+        provider, "DEEPSEEK_API_KEY")
+    no_proxy = "api.deepseek.com,api.minimax.cn,api.openai.com,127.0.0.1,localhost"
     env.update(
         AEGIS_CLOUD_PROVIDER_FILE=str(provider_file),
-        DEEPSEEK_API_KEY=credential,
         AEGIS_WORKERS="1",
-        NO_PROXY="api.deepseek.com,127.0.0.1,localhost",
-        no_proxy="api.deepseek.com,127.0.0.1,localhost",
+        NO_PROXY=no_proxy,
+        no_proxy=no_proxy,
     )
+    env[key_env] = credential
     return env
 
 
@@ -287,37 +292,83 @@ def collect_final(api, project, run, output):
     }
 
 
-def validate_dispatch(invocation_receipt, dispatch):
-    body = dispatch.get("request_body_utf8")
-    digest = dispatch.get("request_sha256")
+def _validate_wire_request(body, digest, expected_wire_sha, effective, msg_bytes, cfg):
     answer = {"valid": False}
     if not isinstance(body, str) or not isinstance(digest, str):
-        answer["error"] = "raw request body or request hash unavailable"
+        answer["error"] = "request body or digest unavailable"
         return answer
     raw = body.encode("utf-8")
-    answer["request_sha256_match"] = sha(raw) == digest == invocation_receipt.get("wire_request_sha256")
+    answer["request_sha256_match"] = sha(raw) == digest == expected_wire_sha
     try:
         wire = json.loads(body)
-        effective = invocation_receipt.get("effective_messages")
-        effective_utf8 = invocation_receipt.get("effective_messages_utf8")
-        msg_bytes = len(effective_utf8.encode("utf-8")) if isinstance(effective_utf8, str) else None
+        provider = cfg.get("provider", PROFILE)
+        reasoning = cfg.get("reasoning_effort", "")
+        max_input_bytes = cfg.get("max_input_bytes", MAX_INPUT_BYTES)
+        max_output = cfg.get("provider_max_generation_tokens", MAX_GENERATION_TOKENS)
         answer.update(
+            provider=provider,
             messages_match=wire.get("messages") == effective,
             serialized_messages_bytes=msg_bytes,
-            input_budget_ok=msg_bytes is not None and msg_bytes <= MAX_INPUT_BYTES,
-            model_match=wire.get("model") == provider_profile()["model"],
-            max_tokens_match=wire.get("max_tokens") == MAX_GENERATION_TOKENS,
-            thinking_disabled=wire.get("thinking") == {"type": "disabled"},
-            temperature_zero=wire.get("temperature") == 0,
+            input_budget_ok=msg_bytes is not None and msg_bytes <= max_input_bytes,
+            model_match=wire.get("model") == cfg.get("model"),
             non_streaming=wire.get("stream") is False,
-            json_object=wire.get("response_format") == {"type": "json_object"},
         )
-        answer["valid"] = answer["request_sha256_match"] and all(
-            answer[key] for key in ("messages_match", "input_budget_ok", "model_match", "max_tokens_match",
-                                    "thinking_disabled", "temperature_zero", "non_streaming", "json_object"))
+        if provider == "deepseek":
+            answer["max_tokens_match"] = wire.get("max_tokens") == max_output
+            answer["json_object"] = wire.get("response_format") == {"type": "json_object"}
+            if reasoning == "":
+                answer["thinking_disabled"] = wire.get("thinking") == {"type": "disabled"}
+                answer["temperature_zero"] = wire.get("temperature") == 0
+                answer["reasoning_mode_match"] = (
+                    answer["thinking_disabled"] and answer["temperature_zero"] and "reasoning_effort" not in wire
+                )
+            else:
+                answer["thinking_enabled"] = wire.get("thinking") == {"type": "enabled"}
+                answer["reasoning_effort_match"] = wire.get("reasoning_effort") == reasoning
+                answer["temperature_omitted"] = "temperature" not in wire
+                answer["reasoning_mode_match"] = (
+                    answer["thinking_enabled"] and answer["reasoning_effort_match"] and answer["temperature_omitted"]
+                )
+            required = ("messages_match", "input_budget_ok", "model_match", "non_streaming",
+                        "max_tokens_match", "json_object", "reasoning_mode_match")
+        elif provider == "minimax":
+            answer["max_tokens_match"] = wire.get("max_completion_tokens") == max_output
+            answer["reasoning_effort_match"] = wire.get("reasoning_effort") == reasoning
+            answer["reasoning_split"] = wire.get("reasoning_split") is True
+            answer["wire_shape_clean"] = (
+                "response_format" not in wire and "thinking" not in wire and "temperature" not in wire
+            )
+            required = ("messages_match", "input_budget_ok", "model_match", "non_streaming",
+                        "max_tokens_match", "reasoning_effort_match", "reasoning_split", "wire_shape_clean")
+        elif provider == "openai":
+            answer["max_tokens_match"] = wire.get("max_completion_tokens") == max_output
+            answer["json_object"] = wire.get("response_format") == {"type": "json_object"}
+            answer["reasoning_effort_match"] = wire.get("reasoning_effort") == reasoning
+            answer["store_disabled"] = wire.get("store") is False
+            required = ("messages_match", "input_budget_ok", "model_match", "non_streaming",
+                        "max_tokens_match", "json_object", "reasoning_effort_match", "store_disabled")
+        else:
+            answer["error"] = "unsupported_provider"
+            return answer
+        answer["valid"] = answer["request_sha256_match"] and all(answer[key] for key in required)
     except (TypeError, ValueError, UnicodeError) as error:
         answer["error"] = type(error).__name__
     return answer
+
+
+def validate_dispatch(invocation_receipt, dispatch):
+    effective = invocation_receipt.get("effective_messages")
+    effective_utf8 = invocation_receipt.get("effective_messages_utf8")
+    msg_bytes = len(effective_utf8.encode("utf-8")) if isinstance(effective_utf8, str) else None
+    cfg = dispatch.get("deployment") or provider_profile()
+    return _validate_wire_request(
+        dispatch.get("request_body_utf8"),
+        dispatch.get("request_sha256"),
+        invocation_receipt.get("wire_request_sha256"),
+        effective,
+        msg_bytes,
+        cfg,
+    )
 
 
 def sql_provider_dispatches(sql, project_id):
@@ -334,35 +385,51 @@ def sql_provider_dispatches(sql, project_id):
 
 
 def validate_sql_dispatch(row):
-    body = row.get("request_body_utf8")
-    digest = row.get("request_sha256")
-    result = {"valid": False}
-    if not isinstance(body, str) or not isinstance(digest, str):
-        result["error"] = "request body or digest unavailable"
-        return result
-    result["request_sha256_match"] = sha(body.encode("utf-8")) == digest == row.get("wire_request_sha256")
+    effective_raw = row.get("effective_messages_utf8")
     try:
-        wire = json.loads(body)
-        effective_raw = row.get("effective_messages_utf8")
         effective = json.loads(effective_raw) if isinstance(effective_raw, str) else None
         message_bytes = len(effective_raw.encode("utf-8")) if isinstance(effective_raw, str) else None
-        result.update(
-            messages_match=wire.get("messages") == effective,
-            serialized_messages_bytes=message_bytes,
-            input_budget_ok=message_bytes is not None and message_bytes <= MAX_INPUT_BYTES,
-            model_match=wire.get("model") == provider_profile()["model"],
-            max_tokens_match=wire.get("max_tokens") == MAX_GENERATION_TOKENS,
-            thinking_disabled=wire.get("thinking") == {"type": "disabled"},
-            temperature_zero=wire.get("temperature") == 0,
-            non_streaming=wire.get("stream") is False,
-            json_object=wire.get("response_format") == {"type": "json_object"},
-        )
-        result["valid"] = result["request_sha256_match"] and all(
-            result[key] for key in ("messages_match", "input_budget_ok", "model_match", "max_tokens_match",
-                                    "thinking_disabled", "temperature_zero", "non_streaming", "json_object"))
     except (TypeError, ValueError, UnicodeError):
-        result["error"] = "invalid_json_or_utf8"
-    return result
+        return {"valid": False, "error": "invalid_json_or_utf8"}
+    cfg = row.get("deployment") or provider_profile()
+    return _validate_wire_request(
+        row.get("request_body_utf8"),
+        row.get("request_sha256"),
+        row.get("wire_request_sha256"),
+        effective,
+        message_bytes,
+        cfg,
+    )
+
+
+def _pricing_for(provider):
+    override = os.environ.get("AEGIS_PROVIDER_PRICING_JSON")
+    if override:
+        try:
+            table = json.loads(override)
+            entry = table.get(provider) if isinstance(table, dict) else None
+            if isinstance(entry, dict) and all(
+                isinstance(entry.get(k), (int, float)) and entry[k] >= 0
+                for k in ("input_uncached_per_million_usd", "input_cache_hit_per_million_usd", "output_per_million_usd")
+            ):
+                return {
+                    "uncached_usd": float(entry["input_uncached_per_million_usd"]),
+                    "hit_usd": float(entry["input_cache_hit_per_million_usd"]),
+                    "output_usd": float(entry["output_per_million_usd"]),
+                    "cny_per_usd_peak": float(entry["cny_per_usd_peak"]) if isinstance(entry.get("cny_per_usd_peak"), (int, float)) else None,
+                    "source": str(entry.get("source") or "env:AEGIS_PROVIDER_PRICING_JSON"),
+                }
+        except (TypeError, ValueError):
+            pass
+    if provider == "deepseek":
+        return {
+            "uncached_usd": INPUT_UNCACHED_PRICE_PER_MILLION_USD,
+            "hit_usd": INPUT_CACHE_HIT_PRICE_PER_MILLION_USD,
+            "output_usd": OUTPUT_PRICE_PER_MILLION_USD,
+            "cny_per_usd_peak": 2 / 0.30,
+            "source": "https://api-docs.deepseek.com/zh-cn/quick_start/pricing/",
+        }
+    return None
 
 
 def provider_accounting(rows):
@@ -371,12 +438,18 @@ def provider_accounting(rows):
     unsent = 0
     http_responses = 0
     usage_rows = []
-    estimates = []
+    estimates_usd = []
+    estimates_cny = []
     usage_complete = True
+    pricing_complete = True
+    cny_pricing_complete = True
+    price_sources = set()
     request_checks = []
     for row in rows:
         request_checks.append({"invocation_id": row.get("invocation_id"), "check": validate_sql_dispatch(row)})
         receipt = row.get("receipt") or {}
+        deployment_cfg = row.get("deployment") or provider_profile()
+        row_provider = deployment_cfg.get("provider", PROFILE)
         stage = receipt.get("stage")
         if stage in {"response_headers", "response_received"}:
             confirmed += 1
@@ -390,20 +463,46 @@ def provider_accounting(rows):
         usage_rows.append({"invocation_id": row.get("invocation_id"), "stage": stage,
                            "usage_status": receipt.get("usage_status"), "usage": usage})
         if stage in {"response_headers", "response_received", "receipt_unknown", None}:
+            pricing = _pricing_for(row_provider)
+            if pricing is None:
+                pricing_complete = False
+                cny_pricing_complete = False
+            else:
+                price_sources.add(pricing["source"])
+                if pricing["cny_per_usd_peak"] is None:
+                    cny_pricing_complete = False
             if not isinstance(usage, dict):
                 usage_complete = False
                 continue
             inp = usage.get("input_tokens")
             out = usage.get("output_tokens")
             hit = usage.get("cache_hit_input_tokens")
+            write = usage.get("cache_write_input_tokens")
             uncached = usage.get("uncached_input_tokens")
-            if not all(isinstance(v, int) and v >= 0 for v in (inp, out, hit, uncached)) or hit + uncached != inp:
+            write_tokens = 0 if write is None else write
+            if not all(isinstance(v, int) and v >= 0 for v in (inp, out, hit, write_tokens, uncached)) or hit + write_tokens + uncached != inp:
                 usage_complete = False
                 continue
-            estimates.append((uncached * INPUT_UNCACHED_PRICE_PER_MILLION_USD +
-                              hit * INPUT_CACHE_HIT_PRICE_PER_MILLION_USD +
-                              out * OUTPUT_PRICE_PER_MILLION_USD) / 1_000_000)
-    estimate = sum(estimates) if usage_complete and confirmed + uncertain + unsent == len(rows) else None
+            if pricing is None:
+                continue
+            usd = (uncached * pricing["uncached_usd"] +
+                   hit * pricing["hit_usd"] +
+                   out * pricing["output_usd"]) / 1_000_000
+            estimates_usd.append(usd)
+            if pricing["cny_per_usd_peak"] is not None:
+                estimates_cny.append(usd * pricing["cny_per_usd_peak"])
+    all_rows_accounted = usage_complete and confirmed + uncertain + unsent == len(rows)
+    estimate_usd = sum(estimates_usd) if all_rows_accounted and pricing_complete else None
+    estimate_cny = sum(estimates_cny) if all_rows_accounted and pricing_complete and cny_pricing_complete else None
+    if not rows:
+        default_pricing = _pricing_for(provider_profile().get("provider", PROFILE))
+        price_source = default_pricing["source"] if default_pricing else "unconfigured"
+    elif pricing_complete and len(price_sources) == 1:
+        price_source = next(iter(price_sources))
+    elif pricing_complete and price_sources:
+        price_source = ",".join(sorted(price_sources))
+    else:
+        price_source = "unconfigured"
     return {
         "sql_dispatch_rows": len(rows),
         "all_request_wires_valid": all(item["check"]["valid"] for item in request_checks),
@@ -413,10 +512,11 @@ def provider_accounting(rows):
         "definitely_not_sent": unsent,
         "provider_http_responses": http_responses,
         "provider_usage": usage_rows,
-        "usage_complete_for_all_possible_sends": usage_complete and confirmed + uncertain + unsent == len(rows),
-        "estimated_cost_usd_from_reported_usage": estimate,
-        "estimated_cost_cny_peak_from_reported_usage": estimate * (2 / 0.30) if estimate is not None else None,
-        "cny_price_source": "https://api-docs.deepseek.com/zh-cn/quick_start/pricing/",
+        "usage_complete_for_all_possible_sends": all_rows_accounted,
+        "pricing_configured": pricing_complete,
+        "estimated_cost_usd_from_reported_usage": estimate_usd,
+        "estimated_cost_cny_peak_from_reported_usage": estimate_cny,
+        "cny_price_source": price_source,
         "estimated_cost_is_invoice": False,
         "planned_cost_ceiling_usd": PLANNING_COST_CEILING_USD,
         "provider_send_budget_ok": confirmed + uncertain <= MAX_MODEL_CALLS,
