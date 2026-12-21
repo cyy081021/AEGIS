@@ -534,7 +534,7 @@ func refusalFeedback(notice string) string {
 // already spent it, or that has no call left to spend, stops as before. The
 // action was not applied, so nothing is undone here.
 func (s *Service) refusalRetry(ctx context.Context, r *run, boundary string, err error) (bool, error) {
-	if !retryableRefusal[boundary] || r.RefusalUsed || r.dsmlCorrectiveTurn() || !r.correctionBudgetAvailable() ||
+	if !retryableRefusal[boundary] || r.RefusalUsed || r.formatCorrectiveTurn() || !r.correctionBudgetAvailable() ||
 		errors.Is(err, platform.ErrForbidden) || errors.Is(err, execution.ErrUnavailable) || errors.Is(err, sql.ErrNoRows) {
 		return false, nil
 	}

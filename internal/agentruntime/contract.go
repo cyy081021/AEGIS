@@ -104,6 +104,26 @@ type ContractProvider interface {
 	ExchangeSelectionJSONObject(context.Context, int64, []byte, ContractPin, int, ...int64) (ContractReply, error)
 }
 
+// CloudContractProvider prepares a wire payload using an effective,
+// deployment-bounded CloudDeployment (such as a per-role narrowed reasoning effort).
+type CloudContractProvider interface {
+	PrepareCloudContract(json.RawMessage, ContractPin, int64, int, CloudDeployment) ([]byte, error)
+}
+
+func (p *localModel) PrepareCloudContract(messages json.RawMessage, pin ContractPin, invocation int64, count int, d CloudDeployment) ([]byte, error) {
+	expected, _, ok := ResultContract(pin.Key)
+	if p.cloud == nil || !ok || expected != pin || !json.Valid(messages) || invocation <= 0 || !validSourceCount(pin, count) {
+		return nil, errOutput
+	}
+	if p.cloud.key == "" || bytes.Contains(messages, []byte(p.cloud.key)) || !d.valid() ||
+		d.Provider != p.cloud.Provider || d.Model != p.cloud.Model || d.Endpoint != p.cloud.Endpoint ||
+		d.Protocol != p.cloud.Protocol || d.MaxInputBytes > p.cloud.MaxInputBytes ||
+		d.MaxOutput > p.cloud.MaxOutput || d.TimeoutSeconds > p.cloud.TimeoutSeconds {
+		return nil, errProviderInputRejected
+	}
+	return d.payload(messages, pin)
+}
+
 func (p *localModel) PrepareContract(messages json.RawMessage, pin ContractPin, reserve int, invocation int64, count int) ([]byte, error) {
 	expected, schema, ok := ResultContract(pin.Key)
 	if !ok || expected != pin || (reserve <= 0 && p.cloud == nil) || !json.Valid(messages) || invocation <= 0 || !validSourceCount(pin, count) {

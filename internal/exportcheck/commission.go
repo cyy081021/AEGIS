@@ -141,8 +141,9 @@ type ManifestPin struct {
 	Capability           string `json:"capability,omitempty"`
 	PromptProfileVersion int    `json:"prompt_profile_version,omitempty"`
 	// Present only when we can verify this manifest against its deployment.
-	ReasoningMode string `json:"reasoning_mode,omitempty"`
-	capacitySHA   string
+	ReasoningMode   string `json:"reasoning_mode,omitempty"`
+	capacitySHA     string
+	configReasoning string
 	// Only the advisory presets view carries this caller-specific result.
 	// Submission resolves the selected pin and checks its grant again.
 	Blocker string `json:"blocker,omitempty"`
@@ -729,11 +730,12 @@ func readDatabaseCeilings(ctx context.Context, tx *sql.Tx) (DatabaseCeilings, er
 
 const manifestPinColumns = `id, profile_version, profile, result_profile, digest,
 	coalesce(snapshot->>'provider',''), coalesce(snapshot->>'model',''), coalesce(snapshot->>'capability',''),
-	coalesce(capacity_sha256,''), coalesce((contracts->'profile_ref'->>'version')::int, 0)`
+	coalesce(capacity_sha256,''), coalesce((contracts->'profile_ref'->>'version')::int, 0),
+	coalesce(snapshot->'config'->>'reasoning_effort','')`
 
 func scanManifestPin(row rowScanner) (ManifestPin, error) {
 	var pin ManifestPin
-	err := row.Scan(&pin.ID, &pin.Version, &pin.Profile, &pin.ResultProfile, &pin.Digest, &pin.Provider, &pin.Model, &pin.Capability, &pin.capacitySHA, &pin.PromptProfileVersion)
+	err := row.Scan(&pin.ID, &pin.Version, &pin.Profile, &pin.ResultProfile, &pin.Digest, &pin.Provider, &pin.Model, &pin.Capability, &pin.capacitySHA, &pin.PromptProfileVersion, &pin.configReasoning)
 	return pin, err
 }
 
@@ -751,7 +753,11 @@ func (s *Service) commissionCloudMode(pin ManifestPin) (mode, blocker string) {
 	if deployment.Provider != pin.Provider || deployment.Model != pin.Model || deployment.Digest() != pin.capacitySHA {
 		return "", "deployment_changed"
 	}
-	return deployment.ReasoningMode(), ""
+	effective, ok := deployment.WithReasoningEffort(pin.configReasoning)
+	if !ok {
+		return "", "deployment_changed"
+	}
+	return effective.ReasoningMode(), ""
 }
 
 func readManifestPins(ctx context.Context, tx *sql.Tx, project int64) ([]ManifestPin, error) {

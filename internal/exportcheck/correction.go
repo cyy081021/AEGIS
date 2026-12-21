@@ -24,6 +24,9 @@ const CorrectionContract = "research-step-correction@1"
 const actionFieldsAtRoot = "action_fields_at_root"
 const sampleControlAsArgument = "sample_control_as_argument"
 const providerDSMLOutput = "provider_dsml_output"
+const providerOutputTruncated = "provider_output_truncated"
+const providerBlankOutput = "provider_blank_output"
+const providerInvalidJSON = "provider_invalid_json"
 
 // Explain only the recorded rejection and the disposition of its next
 // decision. A later failure is not evidence of the same syntax error.
@@ -39,6 +42,12 @@ func (r run) documentCorrectionNote() string {
 	case actionFieldsAtRoot:
 	case providerDSMLOutput:
 		problem = "公开回复使用 DSML 而非 JSON"
+	case providerOutputTruncated:
+		problem = "输出达到长度上限被截断"
+	case providerBlankOutput:
+		problem = "公开回复为空白内容"
+	case providerInvalidJSON:
+		problem = "公开回复不是合法 JSON"
 	default:
 		return ""
 	}
@@ -224,25 +233,41 @@ func (s *Service) startCorrection(ctx context.Context, r *run, proposal *Round, 
 	}
 	raw, complete, err := coreb.RejectedOutput(ctx, tx, current.project, proposal.ID)
 	dsml := false
+	incomplete := ""
+	incompleteDigest := ""
 	if err == nil && !complete && proposal.Delegation == 0 && current.plan.dsmlReaskEligible() {
 		raw, complete, err = coreb.RejectedDSML(ctx, tx, current.project, proposal.ID)
 		dsml = complete
 	}
+	if err == nil && !complete {
+		incompleteDigest, incomplete, complete, err = s.Conversation.RejectedIncompleteOutput(ctx, tx, current.project, proposal.ID)
+	}
 	if err != nil || !complete {
 		return false, err
 	}
-	probe, issue, ok := agentruntime.ResearchStepCorrectionProbe(raw, sourceCount)
+	var probe agentruntime.ResearchStepValue
+	var issue *agentruntime.OutputIssue
+	var ok bool
 	misplaced := false
 	if dsml {
 		issue = &agentruntime.OutputIssue{Code: providerDSMLOutput, Field: "public_content"}
-	} else if !ok || !correctableIssue(issue) {
-		name, exact := agentruntime.MisplacedActionControl(raw)
-		if !exact || proposal.Delegation != 0 || sourceCount < 1 || sourceCount > agentruntime.MaxSourceCount ||
-			!current.canReaskDocumentAction(name) {
-			return false, nil
+	} else if incomplete == "truncated" {
+		issue = &agentruntime.OutputIssue{Code: providerOutputTruncated, Field: "public_content"}
+	} else if incomplete == "blank" {
+		issue = &agentruntime.OutputIssue{Code: providerBlankOutput, Field: "public_content"}
+	} else if incomplete == "invalid_json" {
+		issue = &agentruntime.OutputIssue{Code: providerInvalidJSON, Field: "public_content"}
+	} else {
+		probe, issue, ok = agentruntime.ResearchStepCorrectionProbe(raw, sourceCount)
+		if !ok || !correctableIssue(issue) {
+			name, exact := agentruntime.MisplacedActionControl(raw)
+			if !exact || proposal.Delegation != 0 || sourceCount < 1 || sourceCount > agentruntime.MaxSourceCount ||
+				!current.canReaskDocumentAction(name) {
+				return false, nil
+			}
+			issue = &agentruntime.OutputIssue{Code: actionFieldsAtRoot, Field: "action"}
+			misplaced = true
 		}
-		issue = &agentruntime.OutputIssue{Code: actionFieldsAtRoot, Field: "action"}
-		misplaced = true
 	}
 	// Verify the original delivery and the non-expression admission rules too.
 	// A valid shape alone cannot exclude a closed question or invented evidence.
@@ -254,7 +279,7 @@ func (s *Service) startCorrection(ctx context.Context, r *run, proposal *Round, 
 		}
 		return false, err
 	}
-	if !dsml && !misplaced && probe.Kind != agentruntime.StepFinish {
+	if !dsml && incomplete == "" && !misplaced && probe.Kind != agentruntime.StepFinish {
 		probeRun := current
 		probeRun.ledger, err = loadLedger(ctx, tx, current.project, current.id)
 		if err != nil {
@@ -276,22 +301,29 @@ func (s *Service) startCorrection(ctx context.Context, r *run, proposal *Round, 
 	if misplaced && (!current.readingDocuments() || len(delivered) != sourceCount) {
 		return false, nil
 	}
-	if dsml && (sourceCount < 1 || sourceCount > agentruntime.MaxSourceCount || len(delivered) != sourceCount) {
+	if (dsml || incomplete != "") && (sourceCount < 1 || sourceCount > agentruntime.MaxSourceCount || len(delivered) != sourceCount) {
 		return false, nil
 	}
 	current.Invocations[len(current.Invocations)-1].State = state
 	current.ConversationRevision = revision
+	if incomplete != "" {
+		return s.reserveCorrectionTxDigest(ctx, tx, r, current, issue, nil, incompleteDigest)
+	}
 	return s.reserveCorrectionTx(ctx, tx, r, current, issue, raw)
 }
 
 // Both a rejected model response and an application-level spelling error
 // share this single reservation and the same frozen append on restart.
 func (s *Service) reserveCorrectionTx(ctx context.Context, tx *sql.Tx, r *run, current run, issue *agentruntime.OutputIssue, raw []byte) (bool, error) {
+	return s.reserveCorrectionTxDigest(ctx, tx, r, current, issue, raw, workflow.SHA256(string(raw)))
+}
+
+func (s *Service) reserveCorrectionTxDigest(ctx context.Context, tx *sql.Tx, r *run, current run, issue *agentruntime.OutputIssue, raw []byte, sourceSHA string) (bool, error) {
 	proposal := current.Invocations[len(current.Invocations)-1]
 	current.Correction = &CorrectionRecord{
 		SourceInvocation: proposal.ID, ConversationID: current.ConversationID,
 		SourceSnapshot: current.CurrentSnapshot, Delegation: proposal.Delegation,
-		SourceSHA256: workflow.SHA256(string(raw)), Reason: issue.Code, Field: issue.Field,
+		SourceSHA256: sourceSHA, Reason: issue.Code, Field: issue.Field,
 		Reserved: true, Outcome: "reserved",
 	}
 	// The body describes the revision committed by save below.
@@ -312,6 +344,22 @@ func (s *Service) reserveCorrectionTx(ctx context.Context, tx *sql.Tx, r *run, c
 		// Do not echo, parse or translate the tags. The current round carries
 		// the actual evidence and controls; only a new validated reply may act.
 		content = "上次公开回复使用 DSML 而非 JSON，已拒收并留存，没有执行其中的任何操作；标签中的参数和引用均未接纳。这是本运行唯一一次纠错机会，计入既有预算。请依据当前证据重新决定下一步或收尾，只返回一个符合 research-step 契约的 JSON 对象，不要输出 DSML、XML、Markdown 或工具调用标签。\n" + content
+	case providerOutputTruncated:
+		// Never echo or decode partial truncated output. Ask for one compact,
+		// schema-valid reply grounded in already delivered observations.
+		if proposal.Delegation > 0 {
+			content = "上次委派回复达到输出长度上限被截断，已拒收并留存，没有执行其中的任何操作。这是本运行唯一一次格式收口机会，计入既有预算。请大幅精简思考过程，不要复述长段原文；若已收集到足够观察，请直接返回紧凑的 finish JSON（写清基于已送达观察的结论、局限和当前 citations 编号），或选择一项明确的下一步动作。\n" + content
+		} else {
+			content = "上次回复达到输出长度上限被截断，已拒收并留存，没有执行其中的任何操作。这是本运行唯一一次格式收口机会，计入既有预算。请大幅精简思考过程，不要复述长段原文，依据当前证据返回一个紧凑、合法的 research-step JSON 对象。\n" + content
+		}
+	case providerBlankOutput:
+		// Public content was empty/whitespace (e.g. reasoning emitted without
+		// public JSON). Never treat reasoning as a draft; ask once for JSON.
+		content = "上次公开回复为空白内容，已拒收并留存，没有执行任何操作。这是本运行唯一一次纠错机会，计入既有预算。请把最终答复写入公开回复正文，只返回一个紧凑、合法的 research-step JSON 对象。\n" + content
+	case providerInvalidJSON:
+		// Public content failed JSON syntax parsing (e.g. unescaped inner quotes
+		// or missing opening brace). Never parse or echo malformed text.
+		content = "上次公开回复不是合法 JSON（例如字符串内存在未转义双引号或缺少起止括号），已拒收并留存，没有执行任何操作。这是本运行唯一一次纠错机会，计入既有预算。请严格转义字符串内的双引号（使用 \\\"），只返回一个紧凑、合法的 research-step JSON 对象。\n" + content
 	default:
 		content += "\n\n" + correctionNotice(issue, raw)
 	}
@@ -373,9 +421,23 @@ func (r run) pendingCorrection() bool {
 		(r.Correction.Outcome == "reserved" || r.Correction.Outcome == "")
 }
 
-// A rejected replacement for DSML must not spend the separate legacy refusal
-// allowance as a second format-recovery attempt. Later ordinary turns keep
-// their existing refusal behavior.
+// A rejected replacement for a provider format failure (DSML, truncation or
+// blank public content) must not spend the separate legacy refusal allowance as
+// a second format-recovery attempt. Later ordinary turns keep their existing
+// refusal behavior.
+func (r run) formatCorrectiveTurn() bool {
+	if r.Correction == nil || r.Correction.NewInvocation <= 0 || len(r.Invocations) == 0 ||
+		r.Invocations[len(r.Invocations)-1].ID != r.Correction.NewInvocation {
+		return false
+	}
+	switch r.Correction.Reason {
+	case providerDSMLOutput, providerOutputTruncated, providerBlankOutput, providerInvalidJSON:
+		return true
+	default:
+		return false
+	}
+}
+
 func (r run) dsmlCorrectiveTurn() bool {
 	return r.Correction != nil && r.Correction.Reason == providerDSMLOutput &&
 		r.Correction.NewInvocation > 0 && len(r.Invocations) > 0 &&

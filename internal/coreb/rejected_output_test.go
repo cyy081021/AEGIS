@@ -123,3 +123,114 @@ func TestRejectedReceiptRequirements(t *testing.T) {
 		})
 	}
 }
+
+func TestVerifiedIncompleteEnvelope(t *testing.T) {
+	tests := []struct {
+		name, raw, provider, deployment, model, recordedFinish string
+		badDigest                                              bool
+		wantKind                                               string
+		wantOK                                                 bool
+	}{
+		{
+			name:           "truncated worker length reply",
+			raw:            `{"model":"MiniMax-M4","choices":[{"finish_reason":"length","message":{"content":"{\"schema_version\":1,\"kind\":\"finish\",\"summary\":\"part","reasoning_content":"long thought"}}]}`,
+			provider:       "minimax",
+			deployment:     `{"provider":"minimax","model":"MiniMax-M4"}`,
+			model:          "MiniMax-M4",
+			recordedFinish: "length",
+			wantKind:       "truncated",
+			wantOK:         true,
+		},
+		{
+			name:           "blank stop reply with reasoning",
+			raw:            `{"model":"deepseek-flash","choices":[{"finish_reason":"stop","message":{"content":"  \n\t ","reasoning_content":"some reasoning"}}]}`,
+			provider:       "deepseek",
+			deployment:     `{"provider":"deepseek","model":"deepseek-flash"}`,
+			model:          "deepseek-flash",
+			recordedFinish: "stop",
+			wantKind:       "blank",
+			wantOK:         true,
+		},
+		{
+			name:           "malformed non-json stop reply",
+			raw:            `{"model":"deepseek-flash","choices":[{"finish_reason":"stop","message":{"content":"{\"summary\":\"unescaped \"quote\"\"}"}}]}`,
+			provider:       "deepseek",
+			deployment:     `{"provider":"deepseek","model":"deepseek-flash"}`,
+			model:          "deepseek-flash",
+			recordedFinish: "stop",
+			wantKind:       "invalid_json",
+			wantOK:         true,
+		},
+		{
+			name:           "valid json stop reply not incomplete",
+			raw:            `{"model":"deepseek-flash","choices":[{"finish_reason":"stop","message":{"content":"{\"kind\":\"finish\"}"}}]}`,
+			provider:       "deepseek",
+			deployment:     `{"provider":"deepseek","model":"deepseek-flash"}`,
+			model:          "deepseek-flash",
+			recordedFinish: "stop",
+		},
+		{
+			name:           "dsml reply stays on dsml path",
+			raw:            `{"model":"deepseek-flash","choices":[{"finish_reason":"stop","message":{"content":"<｜｜DSML｜｜ invoke>"}}]}`,
+			provider:       "deepseek",
+			deployment:     `{"provider":"deepseek","model":"deepseek-flash"}`,
+			model:          "deepseek-flash",
+			recordedFinish: "stop",
+		},
+		{
+			name:           "finish mismatch rejected",
+			raw:            `{"model":"MiniMax-M4","choices":[{"finish_reason":"length","message":{"content":""}}]}`,
+			provider:       "minimax",
+			deployment:     `{"provider":"minimax","model":"MiniMax-M4"}`,
+			model:          "MiniMax-M4",
+			recordedFinish: "stop",
+		},
+		{
+			name:           "tool calls rejected",
+			raw:            `{"model":"MiniMax-M4","choices":[{"finish_reason":"length","message":{"content":"","tool_calls":[{}]}}]}`,
+			provider:       "minimax",
+			deployment:     `{"provider":"minimax","model":"MiniMax-M4"}`,
+			model:          "MiniMax-M4",
+			recordedFinish: "length",
+		},
+		{
+			name:           "refusal rejected",
+			raw:            `{"model":"deepseek-flash","choices":[{"finish_reason":"stop","message":{"content":"","refusal":"blocked"}}]}`,
+			provider:       "deepseek",
+			deployment:     `{"provider":"deepseek","model":"deepseek-flash"}`,
+			model:          "deepseek-flash",
+			recordedFinish: "stop",
+		},
+		{
+			name:           "digest mismatch rejected",
+			raw:            `{"model":"deepseek-flash","choices":[{"finish_reason":"stop","message":{"content":""}}]}`,
+			provider:       "deepseek",
+			deployment:     `{"provider":"deepseek","model":"deepseek-flash"}`,
+			model:          "deepseek-flash",
+			recordedFinish: "stop",
+			badDigest:      true,
+		},
+		{
+			name:           "wrong response model rejected",
+			raw:            `{"model":"other-model","choices":[{"finish_reason":"length","message":{"content":""}}]}`,
+			provider:       "deepseek",
+			deployment:     `{"provider":"deepseek","model":"deepseek-flash"}`,
+			model:          "deepseek-flash",
+			recordedFinish: "length",
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			raw := []byte(tt.raw)
+			sum := sha256.Sum256(raw)
+			digest := sum[:]
+			if tt.badDigest {
+				digest = make([]byte, sha256.Size)
+			}
+			kind, ok := verifiedIncompleteEnvelope(raw, tt.provider, tt.model, []byte(tt.deployment), tt.deployment != "", int64(len(raw)), digest, tt.recordedFinish)
+			if ok != tt.wantOK || kind != tt.wantKind {
+				t.Fatalf("got (%q, %v), want (%q, %v)", kind, ok, tt.wantKind, tt.wantOK)
+			}
+		})
+	}
+}

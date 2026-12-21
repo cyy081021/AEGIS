@@ -43,12 +43,13 @@ func (s Store) preflight(ctx context.Context, tx *sql.Tx, p pending, input []byt
 	var version int
 	var userSeq int64
 	var byteLimit int
+	var roleReasoning string
 	var raw, r []byte
 	var pinned sql.NullString
-	if err := tx.QueryRowContext(ctx, `SELECT m.contract_version,m.contracts,m.capacity_sha256,i.capacity,i.user_seq,coalesce((m.snapshot->'config'->>'budget')::int,0)
+	if err := tx.QueryRowContext(ctx, `SELECT m.contract_version,m.contracts,m.capacity_sha256,i.capacity,i.user_seq,coalesce((m.snapshot->'config'->>'budget')::int,0),coalesce(m.snapshot->'config'->>'reasoning_effort','')
         FROM coreb_invocations i JOIN coreb_conversations c ON (c.project_id,c.id)=(i.project_id,i.conversation_id)
         JOIN coreb_manifests m ON (m.project_id,m.id)=(c.project_id,c.manifest_id)
-        WHERE i.project_id=$1 AND i.id=$2`, p.project, p.invocation).Scan(&version, &raw, &pinned, &r, &userSeq, &byteLimit); err != nil {
+        WHERE i.project_id=$1 AND i.id=$2`, p.project, p.invocation).Scan(&version, &raw, &pinned, &r, &userSeq, &byteLimit, &roleReasoning); err != nil {
 		return d, "", err
 	}
 	if version == 1 && len(r) == 0 {
@@ -97,7 +98,11 @@ func (s Store) preflight(ctx context.Context, tx *sql.Tx, p pending, input []byt
 				prior.CountMode != "cloud_message_bytes@1" {
 				return d, "unsupported_result_contract", nil
 			}
-			d.cloud = &cloud
+			eff, ok := cloud.WithReasoningEffort(roleReasoning)
+			if !ok {
+				return d, "unsupported_result_contract", nil
+			}
+			d.cloud = &eff
 		} else if contracts.Protocol != strictProtocol() {
 			if contracts.Protocol != selectorJSONObjectProtocol() || !agentruntime.IsContextSelection(registered.Key) || !prov.SelectionJSONObjectEnabled() {
 				return d, "unsupported_result_contract", nil
@@ -170,6 +175,12 @@ func (s Store) preflight(ctx context.Context, tx *sql.Tx, p pending, input []byt
 	var payload []byte
 	if d.selectionJSONObject {
 		payload, err = prov.PrepareSelectionJSONObject(input, registered, counted.OutputReserve, p.invocation, count)
+	} else if version == 2 && d.cloud != nil {
+		if cloudProv, ok := prov.(agentruntime.CloudContractProvider); ok {
+			payload, err = cloudProv.PrepareCloudContract(input, registered, p.invocation, count, *d.cloud)
+		} else {
+			payload, err = prov.PrepareContract(input, registered, counted.OutputReserve, p.invocation, count)
+		}
 	} else if version == 2 {
 		payload, err = prov.PrepareContract(input, registered, counted.OutputReserve, p.invocation, count)
 	} else {

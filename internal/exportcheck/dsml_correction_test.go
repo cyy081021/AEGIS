@@ -46,7 +46,17 @@ func TestDSMLReplacementCannotRearmViaRefusal(t *testing.T) {
 	}
 	r.Correction.Reason = actionFieldsAtRoot
 	r.Correction.NewInvocation = 7
-	if r.dsmlCorrectiveTurn() {
+	if r.dsmlCorrectiveTurn() || r.formatCorrectiveTurn() {
 		t.Fatal("legacy correction changed")
+	}
+	for _, reason := range []string{providerDSMLOutput, providerOutputTruncated, providerBlankOutput, providerInvalidJSON} {
+		r.Correction.Reason = reason
+		r.Correction.NewInvocation = 7
+		if !r.formatCorrectiveTurn() {
+			t.Fatalf("%s replacement not fenced from refusal retry", reason)
+		}
+		if correctableIssue(&agentruntime.OutputIssue{Code: reason, Field: "public_content"}) {
+			t.Fatalf("%s entered semantic correction whitelist", reason)
+		}
 	}
 }
