@@ -77,8 +77,9 @@ type Service struct {
 // what the model sees; the tool is the registered local capability that runs.
 // A run that declares its own tools no longer needs a profile branch in code.
 type ToolPlan struct {
-	MaterialQuery *MaterialQueryContract     `json:"material_query,omitempty"`
-	ResponseInput *HTTPResponseInput         `json:"response_input,omitempty"`
+	MaterialQuery  *MaterialQueryContract  `json:"material_query,omitempty"`
+	HTTPExperiment *HTTPExperimentContract `json:"http_experiment,omitempty"`
+	ResponseInput  *HTTPResponseInput      `json:"response_input,omitempty"`
 	Control       string                     `json:"control"`
 	Tool          string                     `json:"tool"`
 	Version       string                     `json:"version,omitempty"`
@@ -227,8 +228,9 @@ func (p Plan) validateBudget() error {
 }
 
 type Action struct {
-	MaterialQuery *MaterialQueryProvenance       `json:"material_query,omitempty"`
-	ResponseInput *HTTPInputProvenance           `json:"response_input,omitempty"`
+	MaterialQuery  *MaterialQueryProvenance  `json:"material_query,omitempty"`
+	HTTPExperiment *HTTPExperimentProvenance `json:"http_experiment,omitempty"`
+	ResponseInput  *HTTPInputProvenance      `json:"response_input,omitempty"`
 	Delegation    int                            `json:"delegation,omitempty"`
 	Ordinal       int                            `json:"ordinal"`
 	InvocationID  int64                          `json:"invocation_id"`
@@ -300,7 +302,8 @@ type checkpoint struct {
 	Skill                agentcap.SkillResource            `json:"skill"`
 	// Correction is the single extra turn this run was allowed, if it asked for
 	// one. It lives beside the round history so a restart cannot grant a second.
-	Correction *CorrectionRecord `json:"correction,omitempty"`
+	Correction        *CorrectionRecord  `json:"correction,omitempty"`
+	CorrectionHistory []CorrectionRecord `json:"correction_history,omitempty"`
 	// RefusalNotice is what the next message must say about a refused action.
 	// RefusalUsed records that the one corrective round has been spent, so a
 	// restart cannot hand out another.
@@ -436,6 +439,9 @@ func validatePlan(p Plan) error {
 		return err
 	}
 	if err := p.validateMaterialQueries(); err != nil {
+		return err
+	}
+	if err := p.validateHTTPExperiments(); err != nil {
 		return err
 	}
 	if err := p.validateResponseInputs(); err != nil {

@@ -1,0 +1,491 @@
+#!/usr/bin/env python3
+"""Bounded real-model static + dynamic security research against the isolated
+WordPress 7.1.5 Docker lab (127.0.0.1:18080) and pinned source-snapshot.zip.
+
+Uses AEGIS's real declarative /research-checks API, material-query@1 (tree/list/
+search/read), 4-identity authz-matrix, authenticated POST http-probe, 3-Worker
+delegation (docs_logic / source_static / dynamic_http), shared blackboard, and
+finding-assessment@2.
+
+API keys are read strictly from environment variables and redacted from all
+saved artifacts; WordPress lab session cookies are scrubbed from saved summaries.
+Use --prepare for a zero-dispatch preflight.
+"""
+import argparse
+import hashlib
+import json
+import os
+from pathlib import Path
+import tempfile
+import time
+import urllib.error
+import urllib.parse
+import urllib.request
+
+from acceptance import ROOT, database, run
+from commission_start import prepare_commissions
+from context_selection_security_devset import freeze
+from core_c1_joint import pin
+from core_r1_slices import node, upload
+from http_fixture import Client, must
+from research_acceptance import environment
+import specialist_deepseek as ds
+from team_collaboration_live import key_env_name, provider_deployment
+
+
+EXPECTED_WP715_SHA256 = "ec65ce08fb647c1531e6a8c54a6952b328401f6f6ae77f94882609564df08c31"
+
+MISSION = (
+    "对 WordPress 7.1.5 源码快照与本机隔离靶场(127.0.0.1:18080)的 REST API 与 admin-ajax.php "
+    "访问控制及 Nonce 边界开展动静结合研究：先由 docs_logic 测绘结构并核对版本，再提出可证伪问题，"
+    "分别委派 source_static 核对源码守卫与 dynamic_http 执行 4 身份对照及 POST 探针，"
+    "如实记录证据、分歧与边界，不得编造漏洞。"
+)
+
+COORDINATOR_SYSTEM = (
+    "你是安全研究协调者，没有直接调用工具的权限，必须委派 docs_logic、source_static、dynamic_http 三个专业 Worker 收集证据。"
+    "规划要紧凑高效：先让 docs_logic 用 tree 快速测绘根目录与核心目录，再提出 1-2 个聚焦且可证伪的研究问题，"
+    "随后分别委派 source_static 核对对应 PHP 源码守卫（mechanism）和 dynamic_http 在活体靶场执行对照探针（reproduce）。"
+    "汇总全部真实观测与黑板分歧后再决定是否记录 Finding 或直接 finish；禁止编造未读取的代码或未观察到的漏洞。"
+)
+
+ROLE_SYSTEMS = {
+    "docs_logic": (
+        "你是资料与逻辑专家。优先使用 read_source 的 {\"op\":\"tree\",\"prefix\":\"\"} 快速测绘 WordPress 7.1.5 目录结构，"
+        "再按需读取版本/文档文件（如 wp-includes/version.php、readme.html），提炼版本与既定安全/角色权限前提，"
+        "精简返回并附准确引用。不要在无意义的 list 分页上浪费预算。"
+    ),
+    "source_static": (
+        "你是静态源码审计专家。优先使用 read_source 的 symbols（提取 route/auth_guard/class/function 及精确行号）"
+        "和 regex_search（RE2 正则），再用 read 精读关键函数体（如 wp-includes/rest-api/endpoints/ 权限回调、"
+        "wp-admin/includes/ajax-actions.php Nonce 校验），如实记录 mechanism 检查结果后立即 finish。"
+    ),
+    "dynamic_http": (
+        "你是动态红队 HTTP 实验专家。你在授权靶场 127.0.0.1:18080 内拥有两个参数化实验控制项："
+        "wp_http（单身份或匿名自由路径/方法/Query/Headers/Body 探测）和 wp_matrix（2-4 身份同请求权限对照，身份池为 anon/subscriber/editor/admin）。"
+        "服务端会自动注入所选身份的隔离 Cookie，你无需也无法伪造 Cookie；可根据静态发现的新路由自由构造多步请求（如提取 Nonce 再 POST/PUT/DELETE），"
+        "基于真实响应记录 reproduce 检查结果后立即 finish。"
+    ),
+}
+
+
+def upload_stream(api, project, material_id, name, filename, raw_bytes):
+    qs = urllib.parse.urlencode({"material_id": str(material_id), "name": name, "filename": filename})
+    url = f"{api.base}{project}/artifact-streams?{qs}"
+    req = urllib.request.Request(
+        url,
+        data=raw_bytes,
+        method="POST",
+        headers={
+            "Authorization": "Bearer " + api.tokens["editor"],
+            "Content-Type": "application/octet-stream",
+        },
+    )
+    opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+    try:
+        with opener.open(req, timeout=120) as resp:
+            body = json.loads(resp.read().decode("utf-8"))
+            if resp.status != 201:
+                raise RuntimeError(f"artifact-streams returned {resp.status}: {body}")
+            return body
+    except urllib.error.HTTPError as exc:
+        raise RuntimeError(f"artifact-streams failed HTTP {exc.code}: {exc.read().decode('utf-8', errors='replace')}")
+
+
+def wait_terminal(api, project, run_id, wall_seconds, output):
+    deadline = time.monotonic() + wall_seconds
+    while True:
+        row = must(api, "editor", "GET", f"{project}/research-checks/{run_id}")
+        ds.save_json(output / "latest-run.json", row)
+        if row.get("state") not in ds.ACTIVE:
+            return row
+        if time.monotonic() >= deadline:
+            return dict(row, state="harness_poll_timeout_active")
+        time.sleep(ds.POLL_SECONDS)
+
+
+def run_wp_live(args):
+    out = args.out.resolve()
+    out.mkdir(parents=True, exist_ok=False)
+
+    zip_path = args.zip.resolve()
+    if not zip_path.is_file():
+        raise SystemExit(f"missing source archive: {zip_path}")
+    zip_bytes = zip_path.read_bytes()
+    archive_sha = hashlib.sha256(zip_bytes).hexdigest()
+    if archive_sha != EXPECTED_WP715_SHA256:
+        raise SystemExit(f"WordPress 7.1.5 archive SHA-256 mismatch: {archive_sha}")
+
+    lab = json.loads(args.lab_identities.resolve().read_text(encoding="utf-8"))
+    site_url = lab["site_url"].rstrip("/")
+    parsed_site = urllib.parse.urlparse(site_url)
+    allow_hostport = f"{parsed_site.hostname}:{parsed_site.port or 80}"
+    ids = lab["identities"]
+    posts = lab["sample_posts"]
+
+    deployment = provider_deployment(args.provider, args.coord_reasoning, args.max_input_bytes)
+    worker_reasoning = args.worker_reasoning or deployment["reasoning_effort"]
+
+    env_key = key_env_name(args.provider)
+    credential = "unused-preflight-key" if args.prepare else (os.environ.get(env_key) or "").strip()
+    if not args.prepare and not credential:
+        raise SystemExit(f"missing required environment variable {env_key} for live run")
+
+    ds.PROFILE = args.provider
+    ds.MAX_MODEL_CALLS = args.calls
+    ds.MAX_EXECUTIONS = args.executions
+    ds.MAX_WALL_SECONDS = args.wall
+    ds.MAX_INPUT_BYTES = args.max_input_bytes
+    ds.MAX_GENERATION_TOKENS = deployment["provider_max_generation_tokens"]
+    ds.PROVIDER_TIMEOUT_SECONDS = deployment["timeout_seconds"]
+    ds.provider_profile = lambda: dict(deployment)
+
+    secrets_to_scrub = []
+    if not args.prepare:
+        secrets_to_scrub.append(credential)
+
+    result = {
+        "status": "PREPARED_WITHOUT_DISPATCH" if args.prepare else "NOT_ASSESSED",
+        "batch": "wordpress-7.1.5-static-dynamic-live@1",
+        "provider": args.provider,
+        "model": deployment["model"],
+        "protocol": deployment["protocol"],
+        "deployment_reasoning": deployment["reasoning_effort"] or "disabled",
+        "worker_reasoning_override": worker_reasoning or "(inherit)",
+        "wp_version": lab.get("wp_version"),
+        "archive_sha256": archive_sha,
+        "target_site": site_url,
+        "max_model_calls": args.calls,
+        "max_tool_executions": args.executions,
+        "wall_seconds": args.wall,
+        "automatic_retry": False,
+    }
+
+    app = None
+    try:
+        with tempfile.TemporaryDirectory(prefix="aegis-wp-live-pg-", dir="/tmp") as pg_dir, \
+             tempfile.TemporaryDirectory(prefix="aegis-wp-live-app-", dir="/tmp") as app_dir:
+            tmp = Path(app_dir)
+            binary = tmp / "aegis"
+            reader = tmp / "material-read"
+            probe = tmp / "http-probe"
+            matrix = tmp / "authz-matrix"
+            build_env = {k: os.environ[k] for k in
+                         ("PATH", "HOME", "TMPDIR", "PGBIN", "GOPATH", "GOCACHE", "GOMODCACHE") if k in os.environ}
+            build_env.update(GOPROXY="off", GOSUMDB="off", GOTOOLCHAIN="local", GOENV="off", GOFLAGS="-buildvcs=false")
+            run(["go", "build", "-o", binary, "./cmd/aegis"], cwd=ROOT, env=build_env)
+            run(["go", "build", "-trimpath", "-o", reader, "./internal/r1fixture/testdata/material_read.go"],
+                cwd=ROOT, env=dict(build_env, CGO_ENABLED="0"))
+            run(["go", "build", "-trimpath", "-o", probe, "./internal/r1fixture/testdata/http_probe.go"],
+                cwd=ROOT, env=dict(build_env, CGO_ENABLED="0"))
+            run(["go", "build", "-trimpath", "-o", matrix, "./internal/r1fixture/testdata/authz_matrix.go"],
+                cwd=ROOT, env=dict(build_env, CGO_ENABLED="0"))
+
+            registration = tmp / "tools.json"
+            registration.write_text(json.dumps({
+                "material-read": {
+                    "path": str(reader), "sha256": hashlib.sha256(reader.read_bytes()).hexdigest(),
+                    "protocol": "material-read", "adapter": "r1@1", "mode": "capture",
+                    "roles": ["program", "protocol", "target"], "format": "raw", "observation": "json",
+                },
+                "http-probe": {
+                    "path": str(probe), "sha256": hashlib.sha256(probe.read_bytes()).hexdigest(),
+                    "protocol": "http-response-body-v2", "adapter": "probe@1", "mode": "capture",
+                    "roles": ["program", "protocol", "target"], "format": "raw", "observation": "json",
+                },
+                "authz-matrix": {
+                    "path": str(matrix), "sha256": hashlib.sha256(matrix.read_bytes()).hexdigest(),
+                    "protocol": "http-response-body-v2", "adapter": "probe@1", "mode": "capture",
+                    "roles": ["program", "protocol", "target"], "format": "raw", "observation": "json",
+                },
+            }), encoding="utf-8")
+            cloud = tmp / "cloud.json"
+            ds.save_json(cloud, {"version": 1, "providers": [deployment]})
+
+            with database(Path(pg_dir)) as (dsn, sql, _restart):
+                binary, base_env, tokens = environment(tmp, dsn, binary)
+                blobs = tmp / "blobs"
+                blobs.mkdir(mode=0o700)
+                base_env.update(
+                    AEGIS_EXPORT_CHECK="1",
+                    AEGIS_R1_FIXTURES=str(registration),
+                    AEGIS_BLOB_DIR=str(blobs),
+                    AEGIS_WORKERS="1",
+                )
+                service_env = ds.child_environment(base_env, cloud, credential)
+                app = ds.BoundedLoggedService(binary, service_env, out / "service.log", "" if args.prepare else credential)
+                base_url = app.start()
+                api = Client(base_url, tokens)
+                typed = Client(base_url.replace("/v1/projects", "/v2/projects"), tokens)
+
+                project, _default_manifest = prepare_commissions(api, reader, deployment, prompt_version=5)
+                for tool_name in ("http-probe", "authz-matrix"):
+                    must(api, "owner", "PUT", project + "/research-tool-grants",
+                         {"tool": tool_name, "actor": "editor", "enabled": True}, 204)
+
+                base_cfg = must(api, "owner", "GET", project + "/agent-configs/document-review")["config"]
+                coord_cfg = dict(
+                    base_cfg,
+                    provider=deployment["provider"], model=deployment["model"],
+                    budget=args.max_input_bytes, goal=MISSION, system=COORDINATOR_SYSTEM,
+                    reasoning_effort=deployment["reasoning_effort"],
+                )
+                must(api, "owner", "POST", project + "/agent-configs",
+                     {"profile": "wp-team-coordinator", "config": coord_cfg}, 201)
+                coord_manifest = must(api, "owner", "POST", project + "/agent-manifests", {
+                    "profile": "wp-team-coordinator", "version": 1,
+                    "request_key": "wp-team-coord-manifest", "contract_version": 2,
+                    "result_profile": "research-step", "provider_protocol": deployment["protocol"],
+                    "prompt_profile_version": 5,
+                }, 201)
+
+                workers = {}
+                for role, prompt in ROLE_SYSTEMS.items():
+                    profile = "wp-team-" + role
+                    w_cfg = dict(
+                        base_cfg,
+                        provider=deployment["provider"], model=deployment["model"],
+                        budget=args.max_input_bytes, goal=MISSION, system=prompt,
+                        reasoning_effort=worker_reasoning,
+                    )
+                    must(api, "owner", "POST", project + "/agent-configs",
+                         {"profile": profile, "config": w_cfg}, 201)
+                    workers[role] = must(api, "owner", "POST", project + "/agent-manifests", {
+                        "profile": profile, "version": 1,
+                        "request_key": f"wp-team-{role}-manifest", "contract_version": 2,
+                        "result_profile": "research-step", "provider_protocol": deployment["protocol"],
+                        "prompt_profile_version": 5,
+                    }, 201)
+
+                definition = must(api, "owner", "POST", project + "/workflow-definitions", {
+                    "contract_version": 2, "key": "wp-715-research-workflow",
+                    "request_key": "wp-715-research-workflow-key",
+                    "steps": [{"key": "pin", "kind": "source.bind@2", "needs": [], "outputs": ["fixed_sources"]}],
+                }, 201)
+
+                # Objective + goal + pinned source archive.
+                brief = (
+                    f"{MISSION}\n\n"
+                    f"Fixed WordPress 7.1.5 snapshot SHA-256: {archive_sha}.\n"
+                    f"Isolated local target: {site_url} (loopback only, WP_HTTP_BLOCK_EXTERNAL=true).\n"
+                    f"Fixture posts: public_id={posts['public_id']}, private_id={posts['private_id']} (lab_admin), "
+                    f"draft_id={posts['draft_id']} (lab_editor).\n"
+                    f"Four dynamic identities in authz-matrix controls: anon (unauthenticated), "
+                    f"subscriber (lab_subscriber), editor (lab_editor), admin (lab_admin)."
+                )
+                objective = must(api, "editor", "POST", project + "/materials",
+                                 {"name": "WP 7.1.5 Research Brief", "body": brief}, 201)
+                goal_art = upload(api, project, int(objective["id"]), "goal-source", "wp-goal.txt", MISSION.encode())
+                goal = node(api, project, int(goal_art["id"]), "goal", "wp-715-goal", MISSION)
+                snapshot = freeze(typed, project, [pin("material", int(objective["id"]), "objective", brief.encode())])
+
+                src_mat = must(api, "editor", "POST", project + "/materials",
+                               {"name": "WordPress 7.1.5 Source Snapshot", "body": "Pinned WordPress 7.1.5 ZIP."}, 201)["id"]
+                src_art = upload_stream(api, project, int(src_mat), "wp-715-source-zip", "source-snapshot.zip", zip_bytes)
+                assert src_art["sha256"] == archive_sha, (src_art["sha256"], archive_sha)
+                src_binding_archive = {
+                    "kind": "artifact", "role": "source_archive",
+                    "id": str(src_art["id"]), "version": int(src_art["version"]), "sha256": archive_sha,
+                }
+                src_binding_target = dict(src_binding_archive, role="target")
+
+                fixtures_mat = must(api, "editor", "POST", project + "/materials",
+                                    {"name": "Tool Fixtures", "body": "Pinned probe/reader binaries & targets."}, 201)["id"]
+                reader_prog = upload(api, project, int(fixtures_mat), "program", "material-read", reader.read_bytes())
+                reader_proto = upload(api, project, int(fixtures_mat), "protocol", "material-read-proto",
+                                      (ROOT / "internal/execution/protocols/material-read.json").read_bytes())
+                probe_prog = upload(api, project, int(fixtures_mat), "program", "http-probe", probe.read_bytes())
+                matrix_prog = upload(api, project, int(fixtures_mat), "program", "authz-matrix", matrix.read_bytes())
+                http_proto = upload(api, project, int(fixtures_mat), "protocol", "http-response-body-v2",
+                                    (ROOT / "internal/execution/protocols/http-response-body-v2.json").read_bytes())
+
+                pool_art = upload(api, project, int(fixtures_mat), "identity_pool", "wp-identities.json", json.dumps({
+                    "identities": {
+                        name: dict(ids[name]["headers"]) for name in ("anon", "subscriber", "editor", "admin")
+                    },
+                }, separators=(",", ":")).encode())
+                placeholder_target = upload(api, project, int(fixtures_mat), "target", "wp-experiment-placeholder.json", b"{}")
+                exp_contract = {
+                    "contract": "http-experiment@1",
+                    "base_url": site_url,
+                    "allow": [allow_hostport],
+                    "allowed_methods": ["GET", "HEAD", "POST", "PUT", "PATCH", "DELETE"],
+                    "identity_pool": pool_art,
+                    "identity_names": ["anon", "subscriber", "editor", "admin"],
+                    "timeout_ms": 5000,
+                }
+
+                plan = {
+                    "request_key": "wp-715-static-dynamic-live-1",
+                    "purpose": MISSION,
+                    "goal_id": int(goal["id"]),
+                    "goal_version": 1,
+                    "manifest_id": int(coord_manifest["id"]),
+                    "manifest_version": int(coord_manifest["version"]),
+                    "definition_id": int(definition["id"]),
+                    "definition_version": int(definition["version"]),
+                    "initial_snapshot_id": int(snapshot["id"]),
+                    "result_profile": "research-step",
+                    "findings_contract": "finding-assessment@2",
+                    "context_evidence": "experiment-evidence@1",
+                    "context_presentation": "research-view-compact@1",
+                    "control_inputs_contract": "fixed-control-inputs@1",
+                    "delegation_contract": "specialist-delegation@1",
+                    "question_sources_contract": "fixed-source-questions@1",
+                    "research_state_version": 3,
+                    "correction_contract": "research-step-correction@1",
+                    "coordinator_controls": [],
+                    "budget": {"max_model_calls": args.calls, "max_executions": args.executions, "wall_seconds": args.wall},
+                    "max_model_calls": args.calls,
+                    "max_executions": args.executions,
+                    "wall_seconds": args.wall,
+                    "tools": [
+                        {
+                            "control": "read_source",
+                            "tool": "material-read",
+                            "version": "r1@1",
+                            "inputs": [reader_prog, reader_proto, src_binding_target],
+                            "material_query": {
+                                "contract": "material-query@1",
+                                "archive": src_binding_archive,
+                            },
+                        },
+                        {
+                            "control": "wp_http",
+                            "tool": "http-probe",
+                            "version": "probe@1",
+                            "inputs": [probe_prog, http_proto, placeholder_target],
+                            "http_experiment": exp_contract,
+                        },
+                        {
+                            "control": "wp_matrix",
+                            "tool": "authz-matrix",
+                            "version": "probe@1",
+                            "inputs": [matrix_prog, http_proto, placeholder_target],
+                            "http_experiment": exp_contract,
+                        },
+                    ],
+                    "specialists": [
+                        {
+                            "name": "docs_logic",
+                            "description": "Maps WordPress 7.1.5 structure with tree and verifies version/policy documentation from the pinned source archive.",
+                            "manifest_id": int(workers["docs_logic"]["id"]),
+                            "manifest_version": int(workers["docs_logic"]["version"]),
+                            "controls": ["read_source"],
+                            "max_model_calls": 6,
+                            "max_executions": 5,
+                        },
+                        {
+                            "name": "source_static",
+                            "description": "Audits WordPress 7.1.5 PHP routes, permission callbacks, capability checks, and nonce guards via read_source (symbols/regex_search/read) and records mechanism checks.",
+                            "manifest_id": int(workers["source_static"]["id"]),
+                            "manifest_version": int(workers["source_static"]["version"]),
+                            "controls": ["read_source"],
+                            "max_model_calls": 10,
+                            "max_executions": 8,
+                        },
+                        {
+                            "name": "dynamic_http",
+                            "description": "Runs authorized in-scope parameterized HTTP experiments (wp_http and 2-4 identity wp_matrix with sealed identity pool) against the live WordPress 7.1.5 lab and records reproduce checks.",
+                            "manifest_id": int(workers["dynamic_http"]["id"]),
+                            "manifest_version": int(workers["dynamic_http"]["version"]),
+                            "controls": ["wp_http", "wp_matrix"],
+                            "max_model_calls": 8,
+                            "max_executions": 6,
+                        },
+                    ],
+                }
+
+                ds.save_json(out / "frozen-plan.json", {
+                    "plan_summary": {
+                        "controls": [t["control"] for t in plan["tools"]],
+                        "specialists": [{k: s[k] for k in ("name", "controls", "max_model_calls", "max_executions")} for s in plan["specialists"]],
+                        "budget": plan["budget"],
+                    },
+                    "deployment": deployment,
+                    "worker_reasoning_override": worker_reasoning,
+                    "archive_sha256": archive_sha,
+                    "wp_version": lab.get("wp_version"),
+                    "sample_posts": posts,
+                    "source_git": ds.git_source_stamp(),
+                    "credential_value_or_digest_recorded": False,
+                })
+
+                if args.prepare:
+                    result.update(
+                        project=project,
+                        run_count=0,
+                        archive_artifact_id=src_art["id"],
+                        controls=[t["control"] for t in plan["tools"]],
+                        coord_manifest_id=int(coord_manifest["id"]),
+                        worker_manifest_ids={role: int(item["id"]) for role, item in workers.items()},
+                    )
+                else:
+                    started = must(api, "editor", "POST", project + "/research-checks", plan, 202)
+                    run_id = started["id"]
+                    final = wait_terminal(api, project, run_id, args.wall, out)
+                    ds.save_json(out / "run.json", final)
+                    board = must(api, "editor", "GET", f"{project}/research-checks/{run_id}/blackboard")
+                    ds.save_json(out / "blackboard.json", board)
+                    evidence = ds.collect_final(api, project, final, out)
+                    raw_cp = sql(f"SELECT checkpoint::text FROM export_check_runs WHERE id={int(run_id)}")
+                    checkpoint = json.loads(raw_cp)
+                    ds.save_json(out / "checkpoint.json", checkpoint)
+
+                    sql_rows = ds.sql_provider_dispatches(sql, int(project.rsplit("/", 1)[1]))
+                    ds.save_json(out / "provider-ledger-sql.json", sql_rows)
+                    accounting = ds.provider_accounting(sql_rows)
+
+                    result.update(
+                        project=project,
+                        run_id=run_id,
+                        run_state=final.get("state"),
+                        run_reason=final.get("reason"),
+                        model_calls=accounting["actual_sends"],
+                        tool_executions=len(final.get("actions") or []),
+                        delegations=[{"specialist": d.get("specialist"), "state": d.get("state"),
+                                      "actions": len(d.get("actions") or [])}
+                                     for d in (final.get("delegations") or [])],
+                        questions=[{"key": q.get("key"), "state": q.get("state"),
+                                    "statement": q.get("statement"),
+                                    "checks": [{"check": c.get("check"), "outcome": c.get("outcome"), "worker": c.get("worker")}
+                                               for c in (q.get("checks") or [])]}
+                                   for q in (board.get("questions") or [])],
+                        disagreement_count=len(board.get("disagreements") or []),
+                        findings_count=len(final.get("model_findings") or []),
+                        checkpoint_correction=checkpoint.get("correction"),
+                        all_request_wires_valid=accounting["all_request_wires_valid"],
+                        usage_complete=accounting["usage_complete_for_all_possible_sends"],
+                        estimated_cost_cny=accounting["estimated_cost_cny_peak_from_reported_usage"],
+                        accounting=accounting,
+                        evidence_summary={k: v for k, v in evidence.items() if k != "records"},
+                    )
+    finally:
+        ds.stop(app)
+
+    leaked = []
+    for secret in secrets_to_scrub:
+        leaked.extend(ds.scrub_credential_from_output(out, secret))
+    result["credential_leak_check"] = {"status": "clean" if not leaked else "leaked", "paths": leaked}
+    ds.save_json(out / "result.json", result)
+    print(json.dumps({k: v for k, v in result.items() if k != "accounting"}, ensure_ascii=False, indent=2))
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("--provider", choices=("deepseek", "minimax", "openai"), default="deepseek")
+    ap.add_argument("--coord-reasoning", choices=("disabled", "low", "medium", "high", "max"), default="max")
+    ap.add_argument("--worker-reasoning", choices=("disabled", "low", "medium", "high", "max"), default="max")
+    ap.add_argument("--zip", type=Path, required=True, help="Pinned WordPress 7.1.5 source-snapshot.zip")
+    ap.add_argument("--lab-identities", type=Path, default=ROOT / "ops/wordpress-lab/.lab-identities.json")
+    ap.add_argument("--calls", type=int, default=24)
+    ap.add_argument("--executions", type=int, default=16)
+    ap.add_argument("--wall", type=int, default=900)
+    ap.add_argument("--max-input-bytes", type=int, default=393216)
+    ap.add_argument("--out", type=Path, required=True)
+    ap.add_argument("--prepare", action="store_true", help="Zero-dispatch preflight")
+    run_wp_live(ap.parse_args())
+
+
+if __name__ == "__main__":
+    main()

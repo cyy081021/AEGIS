@@ -190,10 +190,41 @@ func correctionNotice(issue *agentruntime.OutputIssue, rejected []byte) string {
 	return b.String()
 }
 
+// maxRunCorrections bounds total format/validation corrections across all scopes
+// (coordinator + specialist delegations) in a single run. Each individual scope
+// (delegation ordinal, with 0 = coordinator) still gets at most one correction,
+// preventing any single role from entering a retry loop.
+const maxRunCorrections = 4
+
+// correctionAvailableForScope reports whether the active scope (0 = coordinator,
+// >0 = delegation ordinal) has not yet spent its one correction and the run has
+// not exceeded maxRunCorrections or has a pending unconsumed correction.
+func (r run) correctionAvailableForScope(delegation int) bool {
+	if r.pendingCorrection() {
+		return false
+	}
+	used := len(r.CorrectionHistory)
+	if r.Correction != nil {
+		used++
+		if r.Correction.Delegation == delegation {
+			return false
+		}
+	}
+	if used >= maxRunCorrections {
+		return false
+	}
+	for _, past := range r.CorrectionHistory {
+		if past.Delegation == delegation {
+			return false
+		}
+	}
+	return true
+}
+
 // startCorrection reserves one new request under the run and authorization
 // fences. Its exact Append arguments survive a restart after either commit.
 func (s *Service) startCorrection(ctx context.Context, r *run, proposal *Round, state string) (bool, error) {
-	if !r.plan.correctionEnabled() || r.Correction != nil || state != "invalid_output" || !r.correctionBudgetAvailable() {
+	if !r.plan.correctionEnabled() || !r.correctionAvailableForScope(proposal.Delegation) || state != "invalid_output" || !r.correctionBudgetAvailable() {
 		return false, nil
 	}
 	tx, err := s.DB.BeginTx(ctx, nil)
@@ -206,7 +237,7 @@ func (s *Service) startCorrection(ctx context.Context, r *run, proposal *Round, 
 		return false, err
 	}
 	if current.revision != r.revision || current.state != "awaiting_model" ||
-		current.Correction != nil || len(current.Invocations) == 0 ||
+		!current.correctionAvailableForScope(proposal.Delegation) || len(current.Invocations) == 0 ||
 		current.Invocations[len(current.Invocations)-1].ID != proposal.ID {
 		return false, platform.ErrConflict
 	}
@@ -320,6 +351,9 @@ func (s *Service) reserveCorrectionTx(ctx context.Context, tx *sql.Tx, r *run, c
 
 func (s *Service) reserveCorrectionTxDigest(ctx context.Context, tx *sql.Tx, r *run, current run, issue *agentruntime.OutputIssue, raw []byte, sourceSHA string) (bool, error) {
 	proposal := current.Invocations[len(current.Invocations)-1]
+	if current.Correction != nil {
+		current.CorrectionHistory = append(append([]CorrectionRecord(nil), current.CorrectionHistory...), *current.Correction)
+	}
 	current.Correction = &CorrectionRecord{
 		SourceInvocation: proposal.ID, ConversationID: current.ConversationID,
 		SourceSnapshot: current.CurrentSnapshot, Delegation: proposal.Delegation,

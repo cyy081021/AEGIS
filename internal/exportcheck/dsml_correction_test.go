@@ -60,3 +60,37 @@ func TestDSMLReplacementCannotRearmViaRefusal(t *testing.T) {
 		}
 	}
 }
+
+func TestCorrectionScopeAllowsOnePerDelegationAndCapsTotal(t *testing.T) {
+	r := run{}
+	if !r.correctionAvailableForScope(0) || !r.correctionAvailableForScope(1) {
+		t.Fatal("fresh run should allow correction in any scope")
+	}
+	// Active pending correction blocks every scope.
+	r.Correction = &CorrectionRecord{Delegation: 1, Outcome: "reserved"}
+	if r.correctionAvailableForScope(1) || r.correctionAvailableForScope(2) {
+		t.Fatal("pending correction must block new reservations")
+	}
+	// Completed correction in scope 1 blocks scope 1 forever, allows scope 2.
+	r.Correction = &CorrectionRecord{Delegation: 1, NewInvocation: 4, Outcome: "accepted"}
+	if r.correctionAvailableForScope(1) {
+		t.Fatal("same delegation scope allowed a second correction")
+	}
+	if !r.correctionAvailableForScope(2) || !r.correctionAvailableForScope(0) {
+		t.Fatal("distinct scope should still have its one bounded correction")
+	}
+	// Run-wide cap maxRunCorrections (4) blocks further scopes.
+	r.CorrectionHistory = []CorrectionRecord{
+		{Delegation: 0, NewInvocation: 2, Outcome: "accepted"},
+		{Delegation: 2, NewInvocation: 6, Outcome: "accepted"},
+		{Delegation: 3, NewInvocation: 8, Outcome: "rejected"},
+	}
+	if r.correctionAvailableForScope(4) {
+		t.Fatal("exceeded maxRunCorrections cap")
+	}
+	// Scope already in history cannot rearm.
+	r.CorrectionHistory = r.CorrectionHistory[:1]
+	if r.correctionAvailableForScope(0) {
+		t.Fatal("scope already recorded in CorrectionHistory rearmed")
+	}
+}

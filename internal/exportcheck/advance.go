@@ -265,7 +265,7 @@ func roundMessage(r run) (string, error) {
 	if r.plan.resultProfile() == agentruntime.ResearchStep {
 		repeatGuide := "Do not repeat a completed control. "
 		for _, tool := range r.plan.Tools {
-			if tool.ResponseInput != nil || tool.MaterialQuery != nil {
+			if tool.ResponseInput != nil || tool.MaterialQuery != nil || tool.HTTPExperiment != nil {
 				// Use the same execution-control rule as the v5 system prompt.
 				// Fixed-input controls remain single-use; a different derived
 				// request is not a duplicate of the previous request.
@@ -287,7 +287,7 @@ func roundMessage(r run) (string, error) {
 				break
 			}
 		}
-		delegationGuidance := materialQueryGuidance(r.plan) + findingGuidance(r) + researchRevisionGuidance(r) + controlInputsGuidance(r) + questionStateGuidance(r) + responseInputGuidance(r)
+		delegationGuidance := materialQueryGuidance(r.plan) + httpExperimentGuidance(r.plan) + findingGuidance(r) + researchRevisionGuidance(r) + controlInputsGuidance(r) + questionStateGuidance(r) + responseInputGuidance(r)
 		delegationDoor := ""
 		if r.plan.DelegationContract == SpecialistDelegationContract {
 			delegationDoor = "Check delegation_state before naming a specialist: while it is active the specialist controls are closed, and asking again is refused as delegation_not_available and ends the run. "
@@ -715,7 +715,7 @@ func (s *Service) admitControlArguments(ctx context.Context, r *run, name, ratio
 		return s.transition(ctx, r, "blocked", "unregistered_action")
 	}
 	for _, action := range r.Actions {
-		if action.Control == name && r.plan.responseInput(name) == nil && r.plan.materialQuery(name) == nil {
+		if action.Control == name && r.plan.responseInput(name) == nil && r.plan.materialQuery(name) == nil && r.plan.httpExperiment(name) == nil {
 			return s.transition(ctx, r, "blocked", "duplicate_control")
 		}
 	}
@@ -734,6 +734,9 @@ func (s *Service) admitControlArguments(ctx context.Context, r *run, name, ratio
 	}
 	if r.plan.materialQuery(name) != nil {
 		return s.admitMaterialQuery(ctx, r, action, arguments)
+	}
+	if r.plan.httpExperiment(name) != nil {
+		return s.admitHTTPExperiment(ctx, r, action, arguments)
 	}
 	if r.plan.responseInput(name) != nil {
 		return s.admitResponseInput(ctx, r, action, arguments)

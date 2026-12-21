@@ -119,10 +119,10 @@ func main() {
 	if method == "" {
 		method = http.MethodGet
 	}
-	if method != http.MethodGet && method != http.MethodHead && method != http.MethodPost {
+	if !allowedHTTPMethod(method) {
 		os.Exit(2)
 	}
-	if req.Body != "" && (method != http.MethodPost || len(req.Body) > maxRequestBody || !utf8.ValidString(req.Body)) {
+	if req.Body != "" && (!methodAllowsBody(method) || len(req.Body) > maxRequestBody || !utf8.ValidString(req.Body)) {
 		os.Exit(2)
 	}
 	timeout := req.TimeoutMS
@@ -165,9 +165,27 @@ func main() {
 	}
 }
 
+func allowedHTTPMethod(method string) bool {
+	switch method {
+	case http.MethodGet, http.MethodHead, http.MethodPost, http.MethodPut, http.MethodPatch, http.MethodDelete:
+		return true
+	default:
+		return false
+	}
+}
+
+func methodAllowsBody(method string) bool {
+	switch method {
+	case http.MethodPost, http.MethodPut, http.MethodPatch, http.MethodDelete:
+		return true
+	default:
+		return false
+	}
+}
+
 func attempt(client *http.Client, method string, target *url.URL, headers map[string]string, reqBody string, includeBody bool) result {
 	var bodyReader io.Reader
-	if method == http.MethodPost && reqBody != "" {
+	if methodAllowsBody(method) && reqBody != "" {
 		bodyReader = strings.NewReader(reqBody)
 	}
 	req, err := http.NewRequest(method, target.String(), bodyReader)
@@ -182,7 +200,7 @@ func attempt(client *http.Client, method string, target *url.URL, headers map[st
 		}
 		req.Header.Set(name, value)
 	}
-	if method == http.MethodPost && reqBody != "" && !hasContentType {
+	if methodAllowsBody(method) && reqBody != "" && !hasContentType {
 		req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
 	}
 	resp, err := client.Do(req)

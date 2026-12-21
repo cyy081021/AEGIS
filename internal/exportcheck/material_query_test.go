@@ -205,4 +205,92 @@ func TestMaterialQueryArgumentBoundary(t *testing.T) {
 	if q, _, err := decodeMaterialQuery(good); err != nil || q.Op != "tree" || q.Prefix != "wp-includes/" {
 		t.Fatalf("valid tree rejected: %+v %v", q, err)
 	}
+	var badRegex map[string]json.RawMessage
+	json.Unmarshal([]byte(`{"op":"regex_search","query":"[unclosed"}`), &badRegex)
+	if _, _, err := decodeMaterialQuery(badRegex); err == nil {
+		t.Fatal("invalid regex was accepted")
+	}
+}
+
+func TestMaterialQueryRegexSearchAndSymbols(t *testing.T) {
+	php := strings.Join([]string{
+		"<?php",
+		"class WP_REST_Posts_Controller {",
+		"    public function register_routes() {",
+		"        register_rest_route('wp/v2', '/posts/(?P<id>[\\d]+)', array(",
+		"            'permission_callback' => array($this, 'get_item_permissions_check'),",
+		"        ));",
+		"    }",
+		"    public function get_item_permissions_check($request) {",
+		"        return current_user_can('read_private_posts');",
+		"    }",
+		"}",
+		"add_action('wp_ajax_nopriv_heartbeat', 'wp_ajax_nopriv_heartbeat');",
+	}, "\n") + "\n"
+	raw := queryZip(t, map[string]string{
+		"wp-includes/rest-api/endpoints/class-wp-rest-posts-controller.php": php,
+		"asset.bin": "\x00\x01\xff",
+	})
+	sha := workflow.SHA256(string(raw))
+
+	// regex_search finds wp_ajax_nopriv_heartbeat with RE2.
+	rxOut, err := querySourceArchive(context.Background(), raw, sha, materialQueryArgs{
+		Op: "regex_search", Prefix: "wp-includes/", Query: `wp_ajax_(nopriv_)?[a-z]+`,
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	var rxRes struct {
+		Total   int `json:"total"`
+		Entries []struct {
+			Line    int    `json:"line"`
+			Preview string `json:"preview"`
+		} `json:"entries"`
+	}
+	if err := json.Unmarshal(rxOut, &rxRes); err != nil {
+		t.Fatal(err)
+	}
+	if rxRes.Total != 1 || rxRes.Entries[0].Line != 12 {
+		t.Fatalf("unexpected regex_search result: %s", rxOut)
+	}
+
+	// symbols extracts class, functions, routes, and auth_guards cleanly.
+	symOut, err := querySourceArchive(context.Background(), raw, sha, materialQueryArgs{
+		Op: "symbols", Prefix: "wp-includes/",
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	var symRes struct {
+		Total   int `json:"total"`
+		Entries []struct {
+			Kind string `json:"kind"`
+			Name string `json:"name"`
+			Line int    `json:"line"`
+		} `json:"entries"`
+	}
+	if err := json.Unmarshal(symOut, &symRes); err != nil {
+		t.Fatal(err)
+	}
+	kinds := map[string]int{}
+	for _, e := range symRes.Entries {
+		kinds[e.Kind]++
+	}
+	if kinds["class"] != 1 || kinds["function"] != 2 || kinds["route"] != 2 || kinds["auth_guard"] != 2 {
+		t.Fatalf("unexpected symbol breakdown %+v: %s", kinds, symOut)
+	}
+
+	// symbols query filter narrows to auth_guard only.
+	authOut, err := querySourceArchive(context.Background(), raw, sha, materialQueryArgs{
+		Op: "symbols", Prefix: "wp-includes/", Query: "auth_guard",
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	var authRes struct {
+		Total int `json:"total"`
+	}
+	if err := json.Unmarshal(authOut, &authRes); err != nil || authRes.Total != 2 {
+		t.Fatalf("expected 2 auth_guard symbols, got: %s", authOut)
+	}
 }

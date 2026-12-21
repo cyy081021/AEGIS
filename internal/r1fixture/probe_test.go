@@ -374,11 +374,23 @@ func TestHTTPProbeBoundedPOSTWithHeadersAndBody(t *testing.T) {
 		t.Fatalf("custom content-type POST failed: exit=%d ct=%q body=%q", res.ExitCode, seenCT, seenBody)
 	}
 
+	// PUT with JSON body is allowed for REST experimentation.
+	res = runProbeInput(t, binary, program, registry, digest, map[string]any{
+		"url":     server.URL + "/wp-json/wp/v2/posts/5",
+		"method":  "PUT",
+		"allow":   allow,
+		"headers": map[string]string{"Content-Type": "application/json"},
+		"body":    `{"status":"publish"}`,
+	})
+	if res.ExitCode != 0 || seenMethod != http.MethodPut || seenCT != "application/json" || seenBody != `{"status":"publish"}` {
+		t.Fatalf("PUT probe failed: exit=%d method=%q ct=%q body=%q", res.ExitCode, seenMethod, seenCT, seenBody)
+	}
+
 	// Reject invalid inputs before any network request.
 	before := calls.Load()
 	for _, bad := range []map[string]any{
 		{"url": server.URL, "method": "GET", "allow": allow, "body": "x=1"},
-		{"url": server.URL, "method": "DELETE", "allow": allow},
+		{"url": server.URL, "method": "TRACE", "allow": allow},
 		{"url": server.URL, "method": "POST", "allow": allow, "body": strings.Repeat("a", 4097)},
 		{"url": server.URL, "method": "GET", "allow": allow, "headers": map[string]string{"Host": "evil.example"}},
 		{"url": server.URL, "method": "GET", "allow": allow, "headers": map[string]string{"Bad(Header)": "v"}},

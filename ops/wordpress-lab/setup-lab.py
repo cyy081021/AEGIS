@@ -160,6 +160,7 @@ def main() -> int:
     parser.add_argument("--port", type=int, default=18080, help="Loopback host port (default: 18080)")
     parser.add_argument("--allow-any-sha", action="store_true", help="Skip pinned WordPress 7.1.5 SHA-256 check")
     parser.add_argument("--verify-only", action="store_true", help="Verify already-running lab identities")
+    parser.add_argument("--debug-log", type=int, default=0, metavar="LINES", help="Read tail N lines of isolated wp-content/debug.log (read-only)")
     parser.add_argument("--rebuild", action="store_true", help="Force rebuilding the WordPress container image")
     parser.add_argument("--down", action="store_true", help="Stop and remove lab containers and volumes")
     args = parser.parse_args()
@@ -169,6 +170,15 @@ def main() -> int:
         if IDENTITIES_PATH.exists():
             IDENTITIES_PATH.unlink()
         print("WordPress lab stopped and volumes removed.")
+        return 0
+
+    if args.debug_log > 0:
+        log_path = RUNTIME_DIR / "wp-content" / "debug.log"
+        lines = []
+        if log_path.is_file():
+            raw_lines = log_path.read_text(encoding="utf-8", errors="replace").splitlines()
+            lines = raw_lines[-min(args.debug_log, 200):]
+        print(json.dumps({"debug_log_exists": log_path.is_file(), "lines": lines}, ensure_ascii=False, indent=2))
         return 0
 
     if args.verify_only:

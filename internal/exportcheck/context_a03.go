@@ -144,6 +144,9 @@ func capabilityNotes(r run) []contextmanager.ResearchNote {
 		if r.plan.materialQuery(control.name) != nil {
 			inputNote = r.plan.materialQueryBrief(control.name)
 		}
+		if r.plan.httpExperiment(control.name) != nil {
+			inputNote = r.plan.httpExperimentBrief(control.name)
+		}
 		if r.plan.responseInput(control.name) != nil {
 			// The path is not a free parameter. transfer-divided-002 spent its one
 			// correctable refusal trying to reach an audit surface through a
@@ -246,7 +249,7 @@ func researchView(ctx context.Context, tx *sql.Tx, r run, fixed contextmanager.F
 		if pinned == nil {
 			return out, platform.ErrConflict
 		}
-		foldInput := action.MaterialQuery != nil && pinnedInputIsMetadata(fixed, r.plan.evidenceInputRole(action))
+		foldInput := action.canFoldInput() && pinnedInputIsMetadata(fixed, r.plan.evidenceInputRole(action))
 		input, err := r.observedInputPin(ctx, tx, action, foldInput)
 		if err != nil {
 			return out, err
@@ -358,7 +361,7 @@ func (r run) observedInputPin(ctx context.Context, tx *sql.Tx, action Action, fo
 			if length < 1 || length > contextmanager.MaxItemBytes {
 				return nil, platform.Reason(platform.ErrInvalid, "export_input_exceeds_context_bound")
 			}
-			if foldMetadata && action.MaterialQuery != nil {
+			if foldMetadata && action.canFoldInput() {
 				pin := metadataPin("artifact", artifactID, version, r.plan.evidenceInputRole(action), digest)
 				return &pin, nil
 			}
