@@ -127,4 +127,18 @@ func TestHTTPExperimentDecodeAndSealedIdentityInjection(t *testing.T) {
 			t.Fatalf("invalid experiment accepted: %s", badJSON)
 		}
 	}
+
+	// Natural inline query in path and leading "?" in query normalize cleanly.
+	var inlineArgs map[string]json.RawMessage
+	_ = json.Unmarshal([]byte(`{"method":"GET","path":"/wp-admin/admin-ajax.php?action=rest-nonce","identity":"subscriber"}`), &inlineArgs)
+	inlineReq, _, err := decodeHTTPExperiment("http-probe", c, inlineArgs)
+	if err != nil || inlineReq.Path != "/wp-admin/admin-ajax.php" || inlineReq.Query != "action=rest-nonce" {
+		t.Fatalf("inline query normalization failed: %+v %v", inlineReq, err)
+	}
+	var leadingQ map[string]json.RawMessage
+	_ = json.Unmarshal([]byte(`{"method":"GET","path":"/wp-json/wp/v2/posts","query":"?context=edit","identities":["anon","admin"]}`), &leadingQ)
+	qReq, _, err := decodeHTTPExperiment("authz-matrix", c, leadingQ)
+	if err != nil || qReq.Query != "context=edit" {
+		t.Fatalf("leading ? normalization failed: %+v %v", qReq, err)
+	}
 }

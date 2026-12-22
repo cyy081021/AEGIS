@@ -126,7 +126,12 @@ func main() {
 	}
 	defer resp.Body.Close()
 	out.Status = resp.StatusCode
-	for _, name := range []string{"content-type", "location", "www-authenticate", "set-cookie", "x-frame-options", "content-security-policy"} {
+	for _, name := range []string{
+		"content-type", "location", "www-authenticate", "set-cookie",
+		"x-frame-options", "content-security-policy",
+		"x-wp-nonce", "cache-control", "vary",
+		"access-control-allow-origin", "access-control-allow-credentials",
+	} {
 		if len(out.Headers) >= headerCap {
 			break
 		}

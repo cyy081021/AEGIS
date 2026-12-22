@@ -79,13 +79,13 @@ func TestCorrectionScopeAllowsOnePerDelegationAndCapsTotal(t *testing.T) {
 	if !r.correctionAvailableForScope(2) || !r.correctionAvailableForScope(0) {
 		t.Fatal("distinct scope should still have its one bounded correction")
 	}
-	// Run-wide cap maxRunCorrections (4) blocks further scopes.
-	r.CorrectionHistory = []CorrectionRecord{
-		{Delegation: 0, NewInvocation: 2, Outcome: "accepted"},
-		{Delegation: 2, NewInvocation: 6, Outcome: "accepted"},
-		{Delegation: 3, NewInvocation: 8, Outcome: "rejected"},
+	// Run-wide cap maxRunCorrections blocks further scopes.
+	r.CorrectionHistory = make([]CorrectionRecord, 0, maxRunCorrections-1)
+	r.CorrectionHistory = append(r.CorrectionHistory, CorrectionRecord{Delegation: 0, NewInvocation: 2, Outcome: "accepted"})
+	for d := 2; len(r.CorrectionHistory) < maxRunCorrections-1; d++ {
+		r.CorrectionHistory = append(r.CorrectionHistory, CorrectionRecord{Delegation: d, NewInvocation: int64(d * 2), Outcome: "accepted"})
 	}
-	if r.correctionAvailableForScope(4) {
+	if r.correctionAvailableForScope(maxRunCorrections + 1) {
 		t.Fatal("exceeded maxRunCorrections cap")
 	}
 	// Scope already in history cannot rearm.

@@ -306,6 +306,15 @@ func decodeHTTPExperiment(tool string, contract HTTPExperimentContract, args map
 	if !slices.Contains(contract.effectiveMethods(), req.Method) {
 		return req, nil, httpExperimentError("method")
 	}
+	// Normalize natural model input: split an inline query from path when query
+	// is empty, and strip a single leading "?" from query.
+	if req.Query == "" {
+		if idx := strings.IndexByte(req.Path, '?'); idx >= 0 {
+			req.Query = req.Path[idx+1:]
+			req.Path = req.Path[:idx]
+		}
+	}
+	req.Query = strings.TrimPrefix(req.Query, "?")
 	if !validExperimentPath(req.Path) {
 		return req, nil, httpExperimentError("path")
 	}

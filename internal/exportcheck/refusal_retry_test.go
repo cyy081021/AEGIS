@@ -134,12 +134,28 @@ func TestRefusalScopeAllowsPerDelegationAndEnforcesRunCeiling(t *testing.T) {
 	}
 	r.Delegations = append(r.Delegations, Delegation{Ordinal: 3, Specialist: "docs_logic", State: "active"})
 	r.Delegations[1].State = "returned"
-	r.RefusalScopes = []int{0, 1, 2, 4}
+	r.RefusalScopes = []int{0, 0, 1, 2, 4, 5, 6, 7}
 	if !r.refusalUsedInScope() {
 		t.Fatal("run refusal ceiling maxRunRefusals must block additional scopes")
+	}
+	// Multi-agent coordinator gets 2 refusals (while single-agent keeps 1).
+	coordMulti := run{
+		plan:       Plan{MaxCalls: 20, DelegationContract: SpecialistDelegationContract},
+		checkpoint: checkpoint{RefusalUsed: true, RefusalScopes: []int{0}},
+	}
+	if coordMulti.refusalUsedInScope() {
+		t.Fatal("delegation-enabled coordinator should allow a second refusal")
+	}
+	coordMulti.RefusalScopes = append(coordMulti.RefusalScopes, 0)
+	if !coordMulti.refusalUsedInScope() {
+		t.Fatal("delegation-enabled coordinator must cap at 2 refusals")
 	}
 	fb := refusalFeedback("control_arguments_unsupported: unknown_or_fixed_control")
 	if !strings.Contains(fb, "available_controls") || !strings.Contains(fb, "authz-matrix") {
 		t.Fatalf("expected control-name recovery guidance, got: %s", fb)
+	}
+	fbOutcome := refusalFeedback("finding_admission: finding_question_outcome_invalid")
+	if !strings.Contains(fbOutcome, "supports") || !strings.Contains(fbOutcome, "contradicts") {
+		t.Fatalf("expected finding outcome recovery guidance, got: %s", fbOutcome)
 	}
 }

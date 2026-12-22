@@ -194,7 +194,7 @@ func correctionNotice(issue *agentruntime.OutputIssue, rejected []byte) string {
 // (coordinator + specialist delegations) in a single run. Each individual scope
 // (delegation ordinal, with 0 = coordinator) still gets at most one correction,
 // preventing any single role from entering a retry loop.
-const maxRunCorrections = 4
+const maxRunCorrections = 8
 
 // correctionAvailableForScope reports whether the active scope (0 = coordinator,
 // >0 = delegation ordinal) has not yet spent its one correction and the run has
@@ -382,18 +382,18 @@ func (s *Service) reserveCorrectionTxDigest(ctx context.Context, tx *sql.Tx, r *
 		// Never echo or decode partial truncated output. Ask for one compact,
 		// schema-valid reply grounded in already delivered observations.
 		if proposal.Delegation > 0 {
-			content = "上次委派回复达到输出长度上限被截断，已拒收并留存，没有执行其中的任何操作。这是本运行唯一一次格式收口机会，计入既有预算。请大幅精简思考过程，不要复述长段原文；若已收集到足够观察，请直接返回紧凑的 finish JSON（写清基于已送达观察的结论、局限和当前 citations 编号），或选择一项明确的下一步动作。\n" + content
+			content = "上次委派回复达到输出长度上限被截断，已拒收并留存，没有执行其中的任何操作。这是本作用域唯一一次格式收口机会，计入既有预算。请大幅精简思考过程，不要复述长段原文；若已收集到足够观察，请直接返回紧凑的 finish JSON（必须包含顶层必填字段 schema_version: 1、kind、thought 非空字符串、summary 与当前 citations 编号），或选择一项明确的下一步动作。\n" + content
 		} else {
-			content = "上次回复达到输出长度上限被截断，已拒收并留存，没有执行其中的任何操作。这是本运行唯一一次格式收口机会，计入既有预算。请大幅精简思考过程，不要复述长段原文，依据当前证据返回一个紧凑、合法的 research-step JSON 对象。\n" + content
+			content = "上次回复达到输出长度上限被截断，已拒收并留存，没有执行其中的任何操作。这是本作用域唯一一次格式收口机会，计入既有预算。请大幅精简思考过程，不要复述长段原文，返回一个紧凑、合法的 research-step JSON 对象（必须包含顶层必填字段 schema_version: 1、kind、thought 非空字符串及对应单一载荷）。\n" + content
 		}
 	case providerBlankOutput:
 		// Public content was empty/whitespace (e.g. reasoning emitted without
 		// public JSON). Never treat reasoning as a draft; ask once for JSON.
-		content = "上次公开回复为空白内容，已拒收并留存，没有执行任何操作。这是本运行唯一一次纠错机会，计入既有预算。请把最终答复写入公开回复正文，只返回一个紧凑、合法的 research-step JSON 对象。\n" + content
+		content = "上次公开回复为空白内容，已拒收并留存，没有执行任何操作。这是本作用域唯一一次纠错机会，计入既有预算。请把最终答复写入公开回复正文，只返回一个紧凑、合法的 research-step JSON 对象（必须包含顶层必填字段 schema_version: 1、kind、thought 非空字符串及对应单一载荷）。\n" + content
 	case providerInvalidJSON:
 		// Public content failed JSON syntax parsing (e.g. unescaped inner quotes
 		// or missing opening brace). Never parse or echo malformed text.
-		content = "上次公开回复不是合法 JSON（例如字符串内存在未转义双引号或缺少起止括号），已拒收并留存，没有执行任何操作。这是本运行唯一一次纠错机会，计入既有预算。请严格转义字符串内的双引号（使用 \\\"），只返回一个紧凑、合法的 research-step JSON 对象。\n" + content
+		content = "上次公开回复不是合法 JSON（例如字符串内存在未转义双引号或缺少起止括号），已拒收并留存，没有执行任何操作。这是本作用域唯一一次纠错机会，计入既有预算。请严格转义字符串内的双引号（使用 \\\"），只返回一个紧凑、合法的 research-step JSON 对象（必须包含顶层必填字段 schema_version: 1、kind、thought 非空字符串及对应单一载荷）。\n" + content
 	default:
 		content += "\n\n" + correctionNotice(issue, raw)
 	}

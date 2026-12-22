@@ -19,8 +19,8 @@ import (
 
 const SpecialistDelegationContract = "specialist-delegation@1"
 
-// exploreScopeLimit bounds what an exploratory assignment may ask for.
-const exploreScopeLimit = 400
+// exploreScopeLimit bounds what a delegation's mission brief / explore scope may ask for.
+const exploreScopeLimit = 2000
 
 type DelegationEvidence struct {
 	Citation     int                          `json:"result_citation_index"`
@@ -329,15 +329,23 @@ func (r *run) beginDelegation(name string, arguments map[string]json.RawMessage,
 		return platform.Reason(platform.ErrInvalid, "specialist_not_registered")
 	}
 	var key, scope string
-	// An agent may send a specialist to understand the object before it has a
-	// falsifiable question. That assignment names what to find out instead of a
-	// question key; everything else about the delegation is unchanged.
-	if raw, ok := arguments["explore"]; ok && len(arguments) == 1 {
+	// An assignment may target an open question, explore before one exists, or
+	// target an open question with a focused mission brief in explore.
+	if len(arguments) == 0 {
+		return platform.Reason(platform.ErrInvalid, "delegation_question_required")
+	}
+	for k := range arguments {
+		if k != "question_key" && k != "explore" {
+			return platform.Reason(platform.ErrInvalid, "delegation_question_required")
+		}
+	}
+	if raw, ok := arguments["explore"]; ok {
 		if json.Unmarshal(raw, &scope) != nil || strings.TrimSpace(scope) == "" || utf8.RuneCountInString(scope) > exploreScopeLimit {
 			return platform.Reason(platform.ErrInvalid, "delegation_explore_scope_invalid")
 		}
-	} else {
-		if len(arguments) != 1 || json.Unmarshal(arguments["question_key"], &key) != nil || strings.TrimSpace(key) == "" || r.ledger == nil {
+	}
+	if raw, ok := arguments["question_key"]; ok {
+		if json.Unmarshal(raw, &key) != nil || strings.TrimSpace(key) == "" || r.ledger == nil {
 			return platform.Reason(platform.ErrInvalid, "delegation_question_required")
 		}
 		q, ok := r.ledger.Get(key)

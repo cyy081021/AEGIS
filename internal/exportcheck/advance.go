@@ -489,7 +489,7 @@ func (s *Service) sendRound(ctx context.Context, r *run) error {
 	return s.transition(ctx, r, "awaiting_model", "")
 }
 
-const maxRunRefusals = 4
+const maxRunRefusals = 8
 
 // retryableRefusal names the refusals an action can be repaired through: the
 // draft parsed, but the control name or action parameters were not admissible.
@@ -531,6 +531,10 @@ func refusalFeedback(notice string) string {
 		text += "record_finding needs every source the question was raised from and every completed check's evidence to be delivered in this invocation and cited by its current source index. A question raised from an observation must cite that observation, not only the material that was read alongside it; a question raised from a material must cite that material. Source indices are per turn: the index that raised the question in an earlier turn is not the index to cite now. "
 	case "question_step_rejected: question_is_closed":
 		text += "check cannot add a result to a closed question. A new observation may justify the available reopen_question action before check; a misread existing check uses correct_question_check when available. Preserve the original statement and earlier evidence. "
+	case "finding_admission: finding_question_outcome_invalid":
+		text += "finding-assessment@2 requires question_outcome to be exactly \"supports\" (when the settled question is answered) or \"contradicts\" (when the settled question is refuted). Do not omit question_outcome or use synonyms such as \"refutes\". "
+	case "finding_admission: finding_assessment_incomplete", "finding_admission: finding_arguments_invalid":
+		text += "record_finding requires non-empty fields: question_key, question_outcome (\"supports\" or \"contradicts\"), title (<=180 chars), severity (informational/low/medium/high/critical/unknown), severity_basis (<=1200), impact (<=1200), conditions (1-8 items, each <=600), reproduction (1-8 items, each <=600), and remediation (<=1200). "
 	case "control_arguments_unsupported: unknown_or_fixed_control",
 		"specialist_control_not_permitted: control_not_in_available_controls",
 		"unregistered_action: control_not_registered":
@@ -560,10 +564,20 @@ func (r run) refusalUsedInScope() bool {
 		return true
 	}
 	scope := r.refusalScope()
-	if scope == 0 && r.RefusalUsed && len(r.RefusalScopes) == 0 {
-		return true
+	limit := 1
+	if scope == 0 && r.plan.DelegationContract == SpecialistDelegationContract {
+		limit = 2
 	}
-	return slices.Contains(r.RefusalScopes, scope)
+	used := 0
+	for _, s := range r.RefusalScopes {
+		if s == scope {
+			used++
+		}
+	}
+	if scope == 0 && r.RefusalUsed && len(r.RefusalScopes) == 0 {
+		used = 1
+	}
+	return used >= limit
 }
 
 // refusalRetry turns one refused action per scope (coordinator or each active
