@@ -110,3 +110,36 @@ func TestRoundMessageCarriesTheRefusalAndTheSingleChance(t *testing.T) {
 		t.Fatalf("an accepted round still reports a refusal:\n%s", message)
 	}
 }
+
+func TestRefusalScopeAllowsPerDelegationAndEnforcesRunCeiling(t *testing.T) {
+	r := run{
+		plan: Plan{MaxCalls: 20},
+		checkpoint: checkpoint{
+			RefusalUsed:   true,
+			RefusalScopes: []int{0},
+			Delegations: []Delegation{
+				{Ordinal: 1, Specialist: "source_static", State: "returned"},
+				{Ordinal: 2, Specialist: "dynamic_http", State: "active"},
+			},
+		},
+	}
+	if !r.refusalUsedInScope() {
+		// Scope 2 has not used a refusal yet.
+	} else {
+		t.Fatal("delegation 2 should still have its own refusal chance after coordinator used scope 0")
+	}
+	r.RefusalScopes = append(r.RefusalScopes, 2)
+	if !r.refusalUsedInScope() {
+		t.Fatal("delegation 2 must not receive a second refusal chance")
+	}
+	r.Delegations = append(r.Delegations, Delegation{Ordinal: 3, Specialist: "docs_logic", State: "active"})
+	r.Delegations[1].State = "returned"
+	r.RefusalScopes = []int{0, 1, 2, 4}
+	if !r.refusalUsedInScope() {
+		t.Fatal("run refusal ceiling maxRunRefusals must block additional scopes")
+	}
+	fb := refusalFeedback("control_arguments_unsupported: unknown_or_fixed_control")
+	if !strings.Contains(fb, "available_controls") || !strings.Contains(fb, "authz-matrix") {
+		t.Fatalf("expected control-name recovery guidance, got: %s", fb)
+	}
+}

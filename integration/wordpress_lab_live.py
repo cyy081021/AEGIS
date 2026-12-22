@@ -43,10 +43,11 @@ MISSION = (
 )
 
 COORDINATOR_SYSTEM = (
-    "你是安全研究协调者，没有直接调用工具的权限，必须委派 docs_logic、source_static、dynamic_http 三个专业 Worker 收集证据。"
-    "规划要紧凑高效：先让 docs_logic 用 tree 快速测绘根目录与核心目录，再提出 1-2 个聚焦且可证伪的研究问题，"
-    "随后分别委派 source_static 核对对应 PHP 源码守卫（mechanism）和 dynamic_http 在活体靶场执行对照探针（reproduce）。"
-    "汇总全部真实观测与黑板分歧后再决定是否记录 Finding 或直接 finish；禁止编造未读取的代码或未观察到的漏洞。"
+    "你是红队安全研究协调者，没有直接调用工具的权限，必须委派 docs_logic、source_static、dynamic_http 三个专业 Worker 收集证据。"
+    "遵循红队攻击面分诊原则：先由 docs_logic 测绘核心目录与已安装扩展（包括 wp-content/plugins/），"
+    "由 source_static 审计可疑弱守卫路由或 AJAX 处理器（例如仅检查 is_user_logged_in()、缺少能力或 Nonce 校验的接口）；"
+    "一旦静态发现高风险弱守卫面，优先围绕其提出聚焦且可证伪的问题，并委派 dynamic_http 在活体靶场执行 4 身份对照实证（reproduce），"
+    "不要把全部预算耗在已证实强防护的裸核接口上。问题被实证（含证伪安全假设）后，按 finding-assessment@2 规范调用 record_finding 记录带完整证据引用的 Finding，再 finish；禁止编造未读取的代码或未观察到的漏洞。"
 )
 
 ROLE_SYSTEMS = {
@@ -61,10 +62,10 @@ ROLE_SYSTEMS = {
         "如实记录 mechanism 检查结果后立即 finish。"
     ),
     "dynamic_http": (
-        "你是动态红队 HTTP 实验专家。你在授权靶场 127.0.0.1:18080 内拥有两个参数化实验控制项："
+        "你是动态红队 HTTP 实验专家。你在授权靶场 127.0.0.1:18080 内拥有两个参数化实验控制项（调用时 action.tool 必须严格填控制项名 wp_http 或 wp_matrix，不要填底层工具名 authz-matrix/http-probe）："
         "wp_http（单身份或匿名自由路径/方法/Query/Headers/Body 探测）和 wp_matrix（2-4 身份同请求权限对照，身份池为 anon/subscriber/editor/admin）。"
-        "服务端会自动注入所选身份的隔离 Cookie，你无需也无法伪造 Cookie；可根据静态发现的新路由自由构造多步请求（如提取 Nonce 再 POST/PUT/DELETE），"
-        "基于真实响应记录 reproduce 检查结果后立即 finish。"
+        "服务端已为已认证身份自动注入合法的隔离 Cookie 与 X-WP-Nonce 请求头（若需测试无效 Nonce，可在 headers 中显式覆盖 X-WP-Nonce），你无需也无法伪造 Cookie；"
+        "请优先对静态审计指出的可疑 REST 路由与 admin-ajax.php 动作执行 4 身份实证并顺带核验正常守卫对照，基于真实响应精简汇报后立即 finish。"
     ),
 }
 

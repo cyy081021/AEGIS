@@ -197,7 +197,13 @@ def main():
             cloud = tmp / "cloud.json"
             cloud.write_text(json.dumps({"version": 1, "providers": [deployment]}))
 
-            st = {"static_blanked": False, "dyn_blanked": False, "folded_stdout_verified": False}
+            st = {
+                "static_blanked": False,
+                "dyn_blanked": False,
+                "coord_refused": False,
+                "dyn_bad_tool_tried": False,
+                "folded_stdout_verified": False,
+            }
             seen_secret_in_wire = []
 
             def reply(_payload, wire, _mode):
@@ -237,16 +243,26 @@ def main():
                         "citations": [obs1["citation_index"]],
                     })
 
-                # Delegation 2: dynamic_http (tests blank recovery #2 + 7 dynamic probes > 6 window)
+                # Delegation 2: dynamic_http (tests blank recovery #2 + wrong control-name refusal recovery + 9 dynamic probes > 8 window)
                 if '"assignment":{"specialist":"dynamic_http"' in last_user:
                     if not st["dyn_blanked"]:
                         st["dyn_blanked"] = True
                         return blank_envelope(wire["model"])
-                    # Run 6 GET /api/nonce?round=1..6 probes (actions a2..a7) then 1 POST authz-matrix (action a8)
-                    for step_idx in range(1, 7):
+                    # Run 8 GET /api/nonce?round=1..8 probes (actions a2..a9) then 1 POST authz-matrix (action a10)
+                    for step_idx in range(1, 9):
                         role = f"dyn_probe-a{step_idx + 1}-stdout"
                         if role not in by_role:
+                            if step_idx == 2 and not st["dyn_bad_tool_tried"]:
+                                st["dyn_bad_tool_tried"] = True
+                                # Simulate real-model slip on a normal turn: emitting "authz-matrix" instead of "dyn_matrix".
+                                return step_response(wire["model"], {
+                                    "schema_version": 1, "kind": "act", "thought": "Try wrong underlying tool name to verify per-scope refusal recovery.",
+                                    "action": {"tool": "authz-matrix", "arguments": {
+                                        "method": "GET", "path": "/api/nonce", "identities": ["anon", "subscriber"],
+                                    }},
+                                })
                             if step_idx == 2:
+                                assert "available_controls" in last_user and "control_arguments_unsupported" in last_user, last_user[:500]
                                 assert by_role["dyn_probe-a2-input"]["representation"] == "metadata", by_role["dyn_probe-a2-input"]
                                 assert "AGED_PROBE_CANARY_ROUND_1" in by_role["dyn_probe-a2-stdout"]["content"]
                             return step_response(wire["model"], {
@@ -255,12 +271,12 @@ def main():
                                     "method": "GET", "path": "/api/nonce", "query": f"round={step_idx}", "identity": "subscriber",
                                 }},
                             })
-                    if "dyn_matrix-a8-stdout" not in by_role:
-                        step1 = json.loads(by_role["dyn_probe-a7-stdout"]["content"])
+                    if "dyn_matrix-a10-stdout" not in by_role:
+                        step1 = json.loads(by_role["dyn_probe-a9-stdout"]["content"])
                         nonce = json.loads(step1["response_body_utf8"])["nonce"]
                         assert nonce == FRESH_NONCE, step1
                         return step_response(wire["model"], {
-                            "schema_version": 1, "kind": "act", "thought": "Run 3-identity POST with extracted nonce (7th dynamic probe).",
+                            "schema_version": 1, "kind": "act", "thought": "Run 3-identity POST with extracted nonce (9th dynamic probe).",
                             "action": {"tool": "dyn_matrix", "arguments": {
                                 "method": "POST", "path": "/api/mutate", "query": "mode=fast",
                                 "headers": {"Content-Type": "application/json", "X-Demo-Nonce": nonce},
@@ -268,22 +284,22 @@ def main():
                                 "identities": ["anon", "subscriber", "admin"],
                             }},
                         })
-                    # After 7 dynamic probes (a2..a8), a2 stdout MUST be folded to metadata and absent from wire!
-                    assert by_role["dyn_matrix-a8-input"]["representation"] == "metadata", by_role["dyn_matrix-a8-input"]
+                    # After 9 dynamic probes (a2..a10), a2 stdout MUST be folded to metadata and absent from wire!
+                    assert by_role["dyn_matrix-a10-input"]["representation"] == "metadata", by_role["dyn_matrix-a10-input"]
                     assert by_role["dyn_probe-a2-stdout"]["representation"] == "metadata", by_role["dyn_probe-a2-stdout"]
                     assert by_role["dyn_probe-a2-observation"]["representation"] == "original_excerpt", by_role["dyn_probe-a2-observation"]
                     assert by_role["dyn_probe-a3-stdout"]["representation"] == "original_excerpt", by_role["dyn_probe-a3-stdout"]
                     assert "AGED_PROBE_CANARY_ROUND_1" not in wire_str, "folded aged probe stdout leaked in working history wire"
                     st["folded_stdout_verified"] = True
-                    step2 = json.loads(by_role["dyn_matrix-a8-stdout"]["content"])
+                    step2 = json.loads(by_role["dyn_matrix-a10-stdout"]["content"])
                     assert step2["identities"]["anon"]["status"] == 401, step2
                     assert step2["identities"]["subscriber"]["status"] == 200, step2
                     assert step2["identities"]["admin"]["status"] == 200, step2
-                    obs8 = by_role["dyn_matrix-a8-observation"]
+                    obs10 = by_role["dyn_matrix-a10-observation"]
                     return step_response(wire["model"], {
                         "schema_version": 1, "kind": "finish", "thought": "Multi-step dynamic experiment confirmed subscriber mutation.",
                         "summary": "Subscriber succeeded on POST /api/mutate?mode=fast with status 200.",
-                        "citations": [obs8["citation_index"]],
+                        "citations": [obs10["citation_index"]],
                     })
 
                 # Coordinator flow
@@ -292,18 +308,25 @@ def main():
                         "schema_version": 1, "kind": "act", "thought": "Delegate static batch audit first.",
                         "action": {"tool": "delegate_source_static", "arguments": {"explore": "Map routes and guards with batch(tree, symbols, regex_search)."}},
                     })
-                if "dyn_matrix-a8-observation" not in by_role:
+                if "dyn_matrix-a10-observation" not in by_role:
+                    if not st["coord_refused"]:
+                        st["coord_refused"] = True
+                        # Coordinator spends scope-0 refusal (invalid extra key in delegation args) before Delegation 2 spends scope-2 refusal.
+                        return step_response(wire["model"], {
+                            "schema_version": 1, "kind": "act", "thought": "Trigger scope-0 delegation refusal first.",
+                            "action": {"tool": "delegate_dynamic_http", "arguments": {"question_key": "q-nonexistent", "explore": "both keys"}},
+                        })
                     return step_response(wire["model"], {
                         "schema_version": 1, "kind": "act", "thought": "Delegate dynamic multi-step verification.",
                         "action": {"tool": "delegate_dynamic_http", "arguments": {"explore": "Fetch nonces and test POST /api/mutate across 3 identities."}},
                     })
                 assert by_role["dyn_probe-a2-stdout"]["representation"] == "metadata", by_role["dyn_probe-a2-stdout"]
                 assert "AGED_PROBE_CANARY_ROUND_1" not in wire_str, "folded aged probe stdout leaked into coordinator wire"
-                obs8 = by_role["dyn_matrix-a8-observation"]
+                obs10 = by_role["dyn_matrix-a10-observation"]
                 return step_response(wire["model"], {
                     "schema_version": 1, "kind": "finish", "thought": "Both static and dynamic workers recovered and returned real evidence.",
                     "summary": "Phase 1 primitives verified end to end.",
-                    "citations": [obs8["citation_index"]],
+                    "citations": [obs10["citation_index"]],
                 })
 
             with database(tmp) as (dsn, sql, _restart), cloud_fixture(
@@ -386,8 +409,8 @@ def main():
                         "research_state_version": 3,
                         "correction_contract": "research-step-correction@1",
                         "coordinator_controls": [],
-                        "budget": {"max_model_calls": 20, "max_executions": 10, "wall_seconds": 120},
-                        "max_model_calls": 20, "max_executions": 10, "wall_seconds": 120,
+                        "budget": {"max_model_calls": 24, "max_executions": 12, "wall_seconds": 120},
+                        "max_model_calls": 24, "max_executions": 12, "wall_seconds": 120,
                         "tools": [
                             {
                                 "control": "read_source", "tool": "material-read", "version": "r1@1",
@@ -430,7 +453,7 @@ def main():
                             {
                                 "name": "dynamic_http", "description": "Dynamic HTTP experimenter.",
                                 "manifest_id": int(manifests["p1-dynamic"]["id"]), "manifest_version": 1,
-                                "controls": ["dyn_probe", "dyn_matrix"], "max_model_calls": 12, "max_executions": 8,
+                                "controls": ["dyn_probe", "dyn_matrix"], "max_model_calls": 15, "max_executions": 10,
                             },
                         ],
                     }
@@ -439,11 +462,12 @@ def main():
                     assert final["state"] == "finished", final
                     assert not seen_secret_in_wire, seen_secret_in_wire
                     assert st["folded_stdout_verified"], "aged probe stdout folding was not verified"
-                    assert len(target_srv.hits) == 9, target_srv.hits  # 6 GET + 3 POST identities
+                    assert len(target_srv.hits) == 11, target_srv.hits  # 8 GET + 3 POST identities
                     cp = json.loads(sql(f"SELECT checkpoint::text FROM export_check_runs WHERE id={int(started['id'])}"))
                     assert cp["correction"]["delegation"] == 2 and cp["correction"]["outcome"] == "accepted", cp["correction"]
                     assert len(cp.get("correction_history") or []) == 1, cp.get("correction_history")
                     assert cp["correction_history"][0]["delegation"] == 1 and cp["correction_history"][0]["outcome"] == "accepted", cp["correction_history"]
+                    assert cp.get("refusal_scopes") == [0, 2], cp.get("refusal_scopes")
 
                     print(json.dumps({
                         "status": "PASS",
@@ -453,6 +477,7 @@ def main():
                         "sealed_cookies_in_wire": len(seen_secret_in_wire),
                         "aged_probe_stdout_folded": st["folded_stdout_verified"],
                         "corrections_accepted": 1 + len(cp.get("correction_history") or []),
+                        "refusal_scopes_recovered": cp.get("refusal_scopes"),
                     }, ensure_ascii=False))
     finally:
         target_srv.close()

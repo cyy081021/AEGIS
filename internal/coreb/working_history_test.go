@@ -379,3 +379,35 @@ func TestResearchWorkingHistoryOmitsOlderFullProbeStdoutWhenFoldedToMetadata(t *
 		t.Fatalf("distinct execution_output was erroneously omitted: len=%d", len(gotOther))
 	}
 }
+
+func TestResearchWorkingHistoryDeduplicatesUnchangedLargeStateFields(t *testing.T) {
+	bigDelegations := `[{"specialist":"docs_logic","summary":"` + strings.Repeat("detailed findings ", 20) + `"}]`
+	changedQuestions := `[{"key":"q-1","state":"open","statement":"` + strings.Repeat("old question ", 8) + `"}]`
+	currentQuestions := `[{"key":"q-1","state":"answered","statement":"` + strings.Repeat("old question ", 8) + `"}]`
+	h1 := `Turn 1. State and constraints: {"available_controls":["read_source"],"delegations":` + bigDelegations + `,"questions":` + changedQuestions + `,"completed_controls":[]}`
+	cur := `Turn 2. State and constraints: {"available_controls":["read_source"],"delegations":` + bigDelegations + `,"questions":` + currentQuestions + `,"completed_controls":[]}`
+	msgs := []agentruntime.Message{
+		{Role: "system", Content: "Policy."},
+		{Role: "user", Content: h1},
+		{Role: "assistant", Content: `{"kind":"act"}`},
+		{Role: "user", Content: cur},
+	}
+	got := projectWorkingHistory(
+		msgs,
+		[]historySourceBlock{{start: 1, sources: nil, sequence: 1}},
+		historySourceBlock{start: 3, sources: nil, sequence: 2},
+		researchSourceAliases,
+	)
+	if !strings.Contains(got[1].Content, `"delegations":"same as the current turn"`) {
+		t.Fatalf("expected unchanged large delegations to be aliased, got: %s", got[1].Content)
+	}
+	if strings.Contains(got[1].Content, "detailed findings") {
+		t.Fatalf("unchanged delegations body was not removed from history: %s", got[1].Content)
+	}
+	if !strings.Contains(got[1].Content, `"state":"open"`) {
+		t.Fatalf("changed historical questions must remain verbatim: %s", got[1].Content)
+	}
+	if !strings.Contains(got[1].Content, `"completed_controls":[]`) {
+		t.Fatalf("tiny empty array should stay inline instead of bloating: %s", got[1].Content)
+	}
+}

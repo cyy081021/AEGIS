@@ -124,10 +124,14 @@ func projectWorkingHistoryRemap(messages []agentruntime.Message, blocks []histor
 		end := block.start + len(block.sources)
 		question := messages[end].Content
 		if style == researchSourceAliases {
-			// A field the model already receives in full this turn is not history:
-			// repeating it in every earlier question buys nothing and costs bytes.
-			question = pointAtCurrentField(question, messages[len(messages)-1].Content, "available_controls")
-			question = dropDuplicatedProse(question, messages[len(messages)-1].Content)
+			// Fields the model already receives in full this turn are not history:
+			// repeating unchanged state blobs (especially delegations) costs tens of KiB.
+			currentMsg := messages[len(messages)-1].Content
+			question = pointAtCurrentField(question, currentMsg, "available_controls")
+			for _, field := range []string{"delegations", "observations", "questions", "assignment", "completed_controls", "verified_integrity_skill", "goal"} {
+				question = pointAtCurrentLargeField(question, currentMsg, field, 64)
+			}
+			question = dropDuplicatedProse(question, currentMsg)
 			aliases[end] = describeResearchHistory(block.sequence, mapping) + "\n" + question
 			continue
 		}
@@ -241,6 +245,10 @@ func sharedTaskEnding(prior, current string) (retained string, sharedBytes int) 
 // current turn's value with a pointer to it. Only exact matches are touched: a
 // historical value that differs is a state change and stays as written.
 func pointAtCurrentField(history, current, field string) string {
+	return pointAtCurrentLargeField(history, current, field, 1)
+}
+
+func pointAtCurrentLargeField(history, current, field string, minBytes int) string {
 	at := strings.Index(history, researchStateAnchor)
 	if at < 0 {
 		return history
@@ -252,7 +260,7 @@ func pointAtCurrentField(history, current, field string) string {
 	}
 	valueStart := offset + len(field) + 3
 	oldValue, ok := jsonValueAt(section, valueStart)
-	if !ok || oldValue == "" {
+	if !ok || len(oldValue) < minBytes {
 		return history
 	}
 	newValue, ok := stateMemberValue(current, field)

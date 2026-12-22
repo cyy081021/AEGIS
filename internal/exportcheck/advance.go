@@ -489,10 +489,12 @@ func (s *Service) sendRound(ctx context.Context, r *run) error {
 	return s.transition(ctx, r, "awaiting_model", "")
 }
 
+const maxRunRefusals = 4
+
 // retryableRefusal names the refusals an action can be repaired through: the
-// draft parsed and named a real control, but the action itself was not
-// admissible. Infrastructure and evidence-delivery boundaries are deliberately
-// absent, because a retry there would just be refused again.
+// draft parsed, but the control name or action parameters were not admissible.
+// Infrastructure and evidence-delivery boundaries are deliberately absent,
+// because a retry there would just be refused again.
 var retryableRefusal = map[string]bool{
 	"question_step_rejected":              true,
 	"finding_admission":                   true,
@@ -502,6 +504,9 @@ var retryableRefusal = map[string]bool{
 	"response_input_missing_citations":    true,
 	"response_input_source_not_delivered": true,
 	"response_input_source_mismatch":      true,
+	"control_arguments_unsupported":       true,
+	"specialist_control_not_permitted":    true,
+	"unregistered_action":                 true,
 }
 
 // refusalReason keeps the reason code, not the full error text, so the notice
@@ -526,19 +531,55 @@ func refusalFeedback(notice string) string {
 		text += "record_finding needs every source the question was raised from and every completed check's evidence to be delivered in this invocation and cited by its current source index. A question raised from an observation must cite that observation, not only the material that was read alongside it; a question raised from a material must cite that material. Source indices are per turn: the index that raised the question in an earlier turn is not the index to cite now. "
 	case "question_step_rejected: question_is_closed":
 		text += "check cannot add a result to a closed question. A new observation may justify the available reopen_question action before check; a misread existing check uses correct_question_check when available. Preserve the original statement and earlier evidence. "
+	case "control_arguments_unsupported: unknown_or_fixed_control",
+		"specialist_control_not_permitted: control_not_in_available_controls",
+		"unregistered_action: control_not_registered":
+		text += "Use the exact control name listed in available_controls (never an underlying tool or binary name such as authz-matrix or http-probe), and pass only arguments permitted by that control's contract. "
 	}
 	return text + "Choose a legal next research action supported by the delivered evidence, or finish with the unresolved limitations if none is justified. "
 }
 
-// refusalRetry turns one refused action into one corrective round. A run that
-// already spent it, or that has no call left to spend, stops as before. The
+func (p Plan) hasParameterizedControl() bool {
+	for _, t := range p.Tools {
+		if t.MaterialQuery != nil || t.HTTPExperiment != nil || t.ResponseInput != nil {
+			return true
+		}
+	}
+	return false
+}
+
+func (r run) refusalScope() int {
+	if d := r.activeDelegation(); d != nil {
+		return d.Ordinal
+	}
+	return 0
+}
+
+func (r run) refusalUsedInScope() bool {
+	if len(r.RefusalScopes) >= maxRunRefusals {
+		return true
+	}
+	scope := r.refusalScope()
+	if scope == 0 && r.RefusalUsed && len(r.RefusalScopes) == 0 {
+		return true
+	}
+	return slices.Contains(r.RefusalScopes, scope)
+}
+
+// refusalRetry turns one refused action per scope (coordinator or each active
+// delegation, capped by maxRunRefusals) into one corrective round. A scope that
+// already spent it, or a run with no call left to spend, stops as before. The
 // action was not applied, so nothing is undone here.
 func (s *Service) refusalRetry(ctx context.Context, r *run, boundary string, err error) (bool, error) {
-	if !retryableRefusal[boundary] || r.RefusalUsed || r.formatCorrectiveTurn() || !r.correctionBudgetAvailable() ||
+	if !retryableRefusal[boundary] || r.refusalUsedInScope() || r.formatCorrectiveTurn() || !r.correctionBudgetAvailable() ||
 		errors.Is(err, platform.ErrForbidden) || errors.Is(err, execution.ErrUnavailable) || errors.Is(err, sql.ErrNoRows) {
 		return false, nil
 	}
-	r.RefusalUsed = true
+	scope := r.refusalScope()
+	r.RefusalScopes = append(r.RefusalScopes, scope)
+	if scope == 0 {
+		r.RefusalUsed = true
+	}
 	r.RefusalNotice = boundary + ": " + refusalReason(err)
 	if e := s.transition(ctx, r, "pending_model", ""); e != nil {
 		return false, e
@@ -685,6 +726,9 @@ func (s *Service) admitControlArguments(ctx context.Context, r *run, name, ratio
 		if r.activeDelegation() == nil && r.plan.CoordinatorControls != nil {
 			return s.transition(ctx, r, "blocked", "coordinator_control_not_permitted")
 		}
+		if r.activeDelegation() != nil {
+			return s.admissionError(ctx, r, platform.Reason(platform.ErrInvalid, "control_not_in_available_controls"), "specialist_control_not_permitted")
+		}
 		return s.transition(ctx, r, "blocked", "specialist_control_not_permitted")
 	}
 	assignmentNumber := 0
@@ -712,6 +756,9 @@ func (s *Service) admitControlArguments(ctx context.Context, r *run, name, ratio
 		}
 	}
 	if selected == nil {
+		if r.plan.hasParameterizedControl() || r.activeDelegation() != nil {
+			return s.admissionError(ctx, r, platform.Reason(platform.ErrInvalid, "control_not_registered"), "unregistered_action")
+		}
 		return s.transition(ctx, r, "blocked", "unregistered_action")
 	}
 	for _, action := range r.Actions {

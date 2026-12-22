@@ -448,6 +448,9 @@ func (s *Service) applyResearchStep(ctx context.Context, r *run, proposal *Round
 					return err
 				}
 			}
+			if r.plan.hasParameterizedControl() || r.activeDelegation() != nil {
+				return s.admissionError(ctx, r, platform.Reason(platform.ErrInvalid, "unknown_or_fixed_control"), "control_arguments_unsupported")
+			}
 			return s.transition(ctx, r, "blocked", "control_arguments_unsupported")
 		}
 		return s.admitControl(ctx, r, step.Action.Tool, step.Thought, "", step.Citations, nil)

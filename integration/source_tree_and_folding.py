@@ -156,16 +156,16 @@ def main():
                     "action": {"tool": "read_source", "arguments": q},
                 })
 
-            # After all 18 executions (>16 old ceiling, >6 folding window):
+            # After all 18 executions (>16 old ceiling, >10 folding window):
             # - a2 MUST remain original_excerpt (pinned by raised_by)
-            # - a13..a18 (recent 6) MUST remain original_excerpt
-            # - a1, a3..a12 (11 aged reads) MUST be folded to metadata with empty content!
+            # - a9..a18 (recent 10) MUST remain original_excerpt
+            # - a1, a3..a8 (7 aged reads) MUST be folded to metadata with empty content!
             assert by_role["read_source-a2-input"]["representation"] == "original_excerpt", by_role["read_source-a2-input"]
-            for k in [1, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]:
+            for k in [1, 3, 4, 5, 6, 7, 8]:
                 role = f"read_source-a{k}-input"
                 assert by_role[role]["representation"] == "metadata", (role, by_role[role])
                 assert not by_role[role].get("content"), (role, by_role[role])
-            for k in range(13, 19):
+            for k in range(9, 19):
                 role = f"read_source-a{k}-input"
                 assert by_role[role]["representation"] == "original_excerpt", (role, by_role[role])
                 assert by_role[role].get("content"), role
@@ -290,12 +290,12 @@ def main():
 
                 peak_input_bytes = max(m["input_source_bytes"] for m in turn_metrics)
                 last_turn = turn_metrics[-1]
-                # 16 file reads * ~5KB unfolded would be ~80KB+ just for input sources;
-                # with 6 full + 1 protected tree (~1KB) + 11 folded metadata, input sources
-                # stay flat around ~35KB even at 18 executions.
-                assert last_turn["folded_count"] == 11, last_turn
-                assert last_turn["full_count"] == 7, last_turn
-                assert peak_input_bytes < 45000, {"peak_input_bytes": peak_input_bytes, "last_turn": last_turn}
+                # 16 file reads * ~5.5KB unfolded would be ~90KB+ just for input sources;
+                # with 10 full + 1 protected tree (~1KB) + 7 folded metadata, input sources
+                # stay flat around ~58KB even at 18 executions.
+                assert last_turn["folded_count"] == 7, last_turn
+                assert last_turn["full_count"] == 11, last_turn
+                assert peak_input_bytes < 65000, {"peak_input_bytes": peak_input_bytes, "last_turn": last_turn}
 
                 print(json.dumps({
                     "status": "PASS",

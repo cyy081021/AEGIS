@@ -305,10 +305,12 @@ type checkpoint struct {
 	Correction        *CorrectionRecord  `json:"correction,omitempty"`
 	CorrectionHistory []CorrectionRecord `json:"correction_history,omitempty"`
 	// RefusalNotice is what the next message must say about a refused action.
-	// RefusalUsed records that the one corrective round has been spent, so a
-	// restart cannot hand out another.
+	// RefusalUsed / RefusalScopes record which scopes (0=coordinator, >0=delegation
+	// ordinal) have spent their single corrective refusal round, so a restart
+	// cannot hand out another.
 	RefusalNotice string `json:"refusal_notice,omitempty"`
 	RefusalUsed   bool   `json:"refusal_used,omitempty"`
+	RefusalScopes []int  `json:"refusal_scopes,omitempty"`
 	// CorrectionNotice is retained only to read older checkpoints. New runs use
 	// the frozen Correction.Request; an unbound legacy notice is never sent.
 	CorrectionNotice string `json:"correction_notice,omitempty"`
