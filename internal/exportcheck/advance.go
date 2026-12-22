@@ -436,6 +436,9 @@ func (s *Service) sendRound(ctx context.Context, r *run) error {
 		return err
 	}
 	r.ledger = ledger
+	if err := s.refreshAudienceSnapshot(ctx, r); err != nil {
+		return s.admissionError(ctx, r, err, "observation_context_rejected")
+	}
 	var content string
 	if correctionRequest != nil {
 		content = correctionRequest.Content
@@ -966,7 +969,10 @@ func (s *Service) observe(ctx context.Context, r *run) error {
 		return err
 	}
 	var pins []contextmanager.FixedSourceV2
-	foldedStdouts := foldedProbeStdouts(*r)
+	foldedInputs, foldedStdouts, _, err := s.selectAudienceFolding(ctx, tx, *r)
+	if err != nil {
+		return err
+	}
 	// Put newly committed observations first. Older source numbers stay in
 	// their own historical scope and are rebound by Context when identical.
 	for i := len(r.Actions) - 1; i >= 0; i-- {
@@ -986,10 +992,6 @@ func (s *Service) observe(ctx context.Context, r *run) error {
 	}
 	for _, record := range seed.TypedSources {
 		pins = append(pins, record.FixedSourceV2)
-	}
-	foldedInputs, err := s.foldedMaterialQueryInputs(ctx, tx, *r)
-	if err != nil {
-		return err
 	}
 	for i, action := range r.Actions {
 		if action.Observation == nil {

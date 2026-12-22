@@ -104,3 +104,55 @@ func TestCompactPresentationKeepsExperimentCoverageAndIdentity(t *testing.T) {
 		t.Fatal("matching bytes hid mismatched execution identity")
 	}
 }
+
+func TestCompactExperimentEvidenceTrimsAgedSucceededRunsKeepingRecentFourAndGaps(t *testing.T) {
+	runs := make([]experimentRunView, 0, 8)
+	for i := 1; i <= 8; i++ {
+		inv := ResearchRecordRef{Kind: "invocation", ID: string(rune('0' + i)), Revision: 1}
+		wf := ResearchRecordRef{Kind: "workflow_run", ID: string(rune('0' + i)), Revision: 1}
+		env := &EnvironmentPin{ID: 1, ToolVersion: "r1@1", Digest: strings.Repeat("a", 64), OS: "linux", Arch: "amd64"}
+		members := []experimentMemberView{
+			{ExperimentSlot: ExperimentSlot{Direction: "input", Role: "program", Ordinal: 0}, Coverage: "reference_only", Locator: &artifactLocation{ID: 1, Version: 1, SHA256: strings.Repeat("1", 64)}},
+			{ExperimentSlot: ExperimentSlot{Direction: "output", Role: "stdout", Ordinal: 0}, Coverage: "reference_only", Citation: i},
+			{ExperimentSlot: ExperimentSlot{Direction: "output", Role: "stderr", Ordinal: 0}, Coverage: "unavailable", Gap: ""},
+		}
+		// Run 2 has a real gap; it must NOT be trimmed!
+		if i == 2 {
+			members[2].Gap = "not_recorded"
+		}
+		runs = append(runs, experimentRunView{
+			ExperimentContextRun: ExperimentContextRun{
+				Action:       ResearchRecordRef{Kind: "accepted_action", ID: "1/1", Revision: int64(i)},
+				AdmittedFrom: &inv,
+				WorkflowRun:  &wf,
+				ExecutionID:  int64(i),
+				Environment:  env,
+				State:        "succeeded",
+				Purpose:      "read_source",
+			},
+			Members:             members,
+			ObservationCitation: i + 10,
+		})
+	}
+	ev := &experimentEvidenceView{Contract: ExperimentEvidenceContract, Runs: runs}
+	compacted := compactExperimentEvidence(ev)
+	// Run 1 (index 0, aged, no gap): boilerplate stripped, cited stdout kept.
+	if compacted.Runs[0].Environment != nil || compacted.Runs[0].AdmittedFrom != nil || len(compacted.Runs[0].Members) != 1 || compacted.Runs[0].Members[0].Citation != 1 {
+		t.Fatalf("aged succeeded run 1 not compacted cleanly: %+v", compacted.Runs[0])
+	}
+	// Run 2 (index 1, aged WITH gap): preserved untouched.
+	if compacted.Runs[1].Environment == nil || len(compacted.Runs[1].Members) != 3 {
+		t.Fatalf("aged run 2 with gap must not be trimmed: %+v", compacted.Runs[1])
+	}
+	// Recent 4 runs (indices 4..7): preserved in full detail.
+	for i := 4; i < 8; i++ {
+		if compacted.Runs[i].Environment == nil || len(compacted.Runs[i].Members) != 3 {
+			t.Fatalf("recent run %d was unexpectedly trimmed: %+v", i+1, compacted.Runs[i])
+		}
+	}
+	beforeRaw, _ := json.Marshal(ev)
+	afterRaw, _ := json.Marshal(compacted)
+	if len(afterRaw) >= len(beforeRaw) {
+		t.Fatalf("expected compacted evidence to be smaller: before=%d after=%d", len(beforeRaw), len(afterRaw))
+	}
+}

@@ -49,7 +49,55 @@ func compactResearchState(full researchStateView, selected []ResearchCitation) c
 			Citation: observation.Citation, InputCitation: observation.InputCitation,
 		})
 	}
+	if full.ExperimentEvidence != nil && len(full.ExperimentEvidence.Runs) > 4 {
+		view.ExperimentEvidence = compactExperimentEvidence(full.ExperimentEvidence)
+	}
 	return view
+}
+
+// compactExperimentEvidence keeps the 4 most recent runs in full detail and
+// trims repetitive boilerplate (environment, admitted_from, workflow_run, and
+// uncited reference-only/empty slots without gaps) from older succeeded runs.
+// All observation citations, gaps, truncations, and active full-text citations
+// remain intact, and older <=4-run archives stay byte-identical.
+func compactExperimentEvidence(ev *experimentEvidenceView) *experimentEvidenceView {
+	out := &experimentEvidenceView{
+		Contract:       ev.Contract,
+		Interpretation: ev.Interpretation,
+		Runs:           make([]experimentRunView, len(ev.Runs)),
+	}
+	recentCutoff := len(ev.Runs) - 4
+	for i, rv := range ev.Runs {
+		if i >= recentCutoff || rv.State != "succeeded" || rv.ObservationGap != "" {
+			out.Runs[i] = rv
+			continue
+		}
+		hasGapOrTruncated := false
+		for _, m := range rv.Members {
+			if m.Gap != "" || m.Truncated {
+				hasGapOrTruncated = true
+				break
+			}
+		}
+		if hasGapOrTruncated {
+			out.Runs[i] = rv
+			continue
+		}
+		trimmed := rv
+		trimmed.AdmittedFrom = nil
+		trimmed.WorkflowRun = nil
+		trimmed.Environment = nil
+		compactMembers := make([]experimentMemberView, 0, len(rv.Members))
+		for _, m := range rv.Members {
+			// Retain only members that carry an active current citation (e.g., stdout or operand input).
+			if m.Citation != 0 {
+				compactMembers = append(compactMembers, m)
+			}
+		}
+		trimmed.Members = compactMembers
+		out.Runs[i] = trimmed
+	}
+	return out
 }
 
 func acceptanceCitation(note ResearchNote, selected []ResearchCitation) int {

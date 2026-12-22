@@ -435,4 +435,12 @@ func TestResearchWorkingHistoryDeduplicatesUnchangedLargeStateFields(t *testing.
 	if !strings.Contains(gotMod[1].Content, "detailed findings") {
 		t.Fatalf("mutated historical delegation element was erroneously collapsed: %s", gotMod[1].Content)
 	}
+
+	// T07: If current turn's array was trimmed (subset smaller than history) or reordered,
+	// history MUST NOT emit an invalid "first K items" prefix alias.
+	curTrimmed := `Turn 3. State and constraints: {"available_controls":["read_source"],"delegations":[` + d2 + `],"questions":` + currentQuestions + `,"completed_controls":[]}`
+	gotTrim := runProj(curTrimmed)
+	if strings.Contains(gotTrim[1].Content, "prefix of the current turn") {
+		t.Fatalf("invalid prefix alias emitted when current array no longer starts with historical prefix: %s", gotTrim[1].Content)
+	}
 }
