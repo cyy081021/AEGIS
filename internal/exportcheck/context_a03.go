@@ -239,7 +239,8 @@ func researchView(ctx context.Context, tx *sql.Tx, r run, fixed contextmanager.F
 		var pinned *contextmanager.FixedSourceV2
 		for _, source := range fixed.TypedSources {
 			if source.Kind == "execution_output" && source.ID == obs.ArtifactID &&
-				source.Version == obs.ArtifactVersion && source.ExcerptSHA256 == obs.SHA256 &&
+				source.Version == obs.ArtifactVersion &&
+				(source.ExcerptSHA256 == obs.SHA256 || (source.Representation == "metadata" && source.OriginalSHA256 == obs.SHA256)) &&
 				source.Output != nil && source.Output.ExecutionID == action.ExecutionID {
 				exact := source.FixedSourceV2
 				pinned = &exact
@@ -304,8 +305,12 @@ func actionEvidence(ctx context.Context, tx *sql.Tx, r run, action Action, fixed
 		}
 		policy = append(policy, rule)
 	}
+	stdoutNeed := "full_text"
+	if pinnedInputIsMetadata(fixed, action.contextRole("stdout")) {
+		stdoutNeed = "reference"
+	}
 	policy = append(policy,
-		contextmanager.ExperimentDelivery{ExperimentSlot: contextmanager.ExperimentSlot{Direction: "output", Role: "stdout"}, ContentNeed: "full_text", SourceRole: action.contextRole("stdout")},
+		contextmanager.ExperimentDelivery{ExperimentSlot: contextmanager.ExperimentSlot{Direction: "output", Role: "stdout"}, ContentNeed: stdoutNeed, SourceRole: action.contextRole("stdout")},
 		contextmanager.ExperimentDelivery{ExperimentSlot: contextmanager.ExperimentSlot{Direction: "output", Role: "stderr"}, ContentNeed: "full_text"},
 		contextmanager.ExperimentDelivery{ExperimentSlot: contextmanager.ExperimentSlot{Direction: "output", Role: "parsed"}, ContentNeed: "reference"},
 	)

@@ -51,14 +51,14 @@ COORDINATOR_SYSTEM = (
 
 ROLE_SYSTEMS = {
     "docs_logic": (
-        "你是资料与逻辑专家。优先使用 read_source 的 {\"op\":\"tree\",\"prefix\":\"\"} 快速测绘 WordPress 7.1.5 目录结构，"
-        "再按需读取版本/文档文件（如 wp-includes/version.php、readme.html），提炼版本与既定安全/角色权限前提，"
+        "你是资料与逻辑专家。优先使用 read_source 的 batch（单次打包 2-6 个只读查询）或 tree 快速测绘根目录、核心目录及 wp-content/plugins/ 结构，"
+        "再读取版本/文档文件（如 wp-includes/version.php、readme.html），提炼版本、已安装组件与既定安全/角色权限前提，"
         "精简返回并附准确引用。不要在无意义的 list 分页上浪费预算。"
     ),
     "source_static": (
-        "你是静态源码审计专家。优先使用 read_source 的 symbols（提取 route/auth_guard/class/function 及精确行号）"
-        "和 regex_search（RE2 正则），再用 read 精读关键函数体（如 wp-includes/rest-api/endpoints/ 权限回调、"
-        "wp-admin/includes/ajax-actions.php Nonce 校验），如实记录 mechanism 检查结果后立即 finish。"
+        "你是静态源码审计专家。优先使用 read_source 的 batch（合并多个只读查询）、symbols（提取 route/auth_guard/class/function 及精确行号）"
+        "和 regex_search（RE2 正则）覆盖核心与 wp-content/plugins/，再用 read 精读关键权限回调与 AJAX/REST 处理函数体，"
+        "如实记录 mechanism 检查结果后立即 finish。"
     ),
     "dynamic_http": (
         "你是动态红队 HTTP 实验专家。你在授权靶场 127.0.0.1:18080 内拥有两个参数化实验控制项："
@@ -113,10 +113,12 @@ def run_wp_live(args):
         raise SystemExit(f"missing source archive: {zip_path}")
     zip_bytes = zip_path.read_bytes()
     archive_sha = hashlib.sha256(zip_bytes).hexdigest()
-    if archive_sha != EXPECTED_WP715_SHA256:
-        raise SystemExit(f"WordPress 7.1.5 archive SHA-256 mismatch: {archive_sha}")
-
     lab = json.loads(args.lab_identities.resolve().read_text(encoding="utf-8"))
+    allowed_shas = {EXPECTED_WP715_SHA256}
+    if lab.get("fixture_zip_sha256"):
+        allowed_shas.add(lab["fixture_zip_sha256"])
+    if not args.allow_any_sha and archive_sha not in allowed_shas:
+        raise SystemExit(f"WordPress 7.1.5 archive SHA-256 mismatch: {archive_sha} (allowed: {sorted(allowed_shas)})")
     site_url = lab["site_url"].rstrip("/")
     parsed_site = urllib.parse.urlparse(site_url)
     allow_hostport = f"{parsed_site.hostname}:{parsed_site.port or 80}"
@@ -476,7 +478,8 @@ def main():
     ap.add_argument("--provider", choices=("deepseek", "minimax", "openai"), default="deepseek")
     ap.add_argument("--coord-reasoning", choices=("disabled", "low", "medium", "high", "max"), default="max")
     ap.add_argument("--worker-reasoning", choices=("disabled", "low", "medium", "high", "max"), default="max")
-    ap.add_argument("--zip", type=Path, required=True, help="Pinned WordPress 7.1.5 source-snapshot.zip")
+    ap.add_argument("--zip", type=Path, required=True, help="Pinned WordPress 7.1.5 source-snapshot.zip (or combined fixture ZIP)")
+    ap.add_argument("--allow-any-sha", action="store_true", help="Allow archive SHA-256 other than base/fixture lab SHA")
     ap.add_argument("--lab-identities", type=Path, default=ROOT / "ops/wordpress-lab/.lab-identities.json")
     ap.add_argument("--calls", type=int, default=24)
     ap.add_argument("--executions", type=int, default=16)

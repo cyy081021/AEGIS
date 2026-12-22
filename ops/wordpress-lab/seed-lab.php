@@ -16,6 +16,7 @@ $_SERVER['REQUEST_METHOD'] = 'GET';
 $_SERVER['REMOTE_ADDR'] = '127.0.0.1';
 
 $mode = $argv[1] ?? '--all';
+$activateFixture = in_array('--activate-fixture', $argv, true);
 
 if ($mode === '--install' || $mode === '--all') {
     define('WP_INSTALLING', true);
@@ -108,6 +109,27 @@ $publicPostId = ensure_lab_post('aegis-lab-public', 'AEGIS Lab Public Post', 'Pu
 $privatePostId = ensure_lab_post('aegis-lab-private-admin', 'AEGIS Lab Private Admin Post', 'ADMIN_PRIVATE_CANARY_715', 'private', (int) $admin->ID);
 $draftPostId = ensure_lab_post('aegis-lab-draft-editor', 'AEGIS Lab Editor Draft', 'EDITOR_DRAFT_CANARY_715', 'draft', (int) $editor->ID);
 
+require_once '/var/www/html/wp-admin/includes/plugin.php';
+$fixturePlugin = 'acme-editorial-notes/acme-editorial-notes.php';
+$fixturePath = '/var/www/html/wp-content/plugins/' . $fixturePlugin;
+$fixtureActive = false;
+if ($activateFixture && file_exists($fixturePath)) {
+    if (!is_plugin_active($fixturePlugin)) {
+        $actErr = activate_plugin($fixturePlugin);
+        if (is_wp_error($actErr)) {
+            fwrite(STDERR, "Failed to activate fixture plugin: " . $actErr->get_error_message() . "\n");
+            exit(1);
+        }
+    }
+    require_once $fixturePath;
+    if (function_exists('acme_editorial_notes_seed_defaults')) {
+        acme_editorial_notes_seed_defaults();
+    }
+    $fixtureActive = is_plugin_active($fixturePlugin);
+} elseif (is_plugin_active($fixturePlugin)) {
+    deactivate_plugins([$fixturePlugin], true);
+}
+
 function build_identity_headers(WP_User $user): array {
     $expiration = time() + 86400;
     $manager = WP_Session_Tokens::get_instance($user->ID);
@@ -136,6 +158,7 @@ function build_identity_headers(WP_User $user): array {
 $out = [
     'site_url' => $siteUrl,
     'wp_version' => get_bloginfo('version'),
+    'vuln_fixture_active' => $fixtureActive,
     'sample_posts' => [
         'public_id' => $publicPostId,
         'private_id' => $privatePostId,

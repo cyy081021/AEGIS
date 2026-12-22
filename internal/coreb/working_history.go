@@ -10,6 +10,7 @@ import (
 	"strings"
 
 	"github.com/cyy081021/AEGIS/internal/agentruntime"
+	"github.com/cyy081021/AEGIS/internal/contextmanager"
 )
 
 // historySourceBlock is emitted only from stored fixed-source records, never
@@ -73,9 +74,9 @@ func projectWorkingHistoryRemap(messages []agentruntime.Message, blocks []histor
 			ambiguous[key] = true
 		}
 		current[key] = source
-		if style == researchSourceAliases && source.Kind == "artifact" && source.Representation == "metadata" &&
-			!source.Optional && source.SignedReference == nil {
-			if mkey, mok := foldedArtifactIdentityKey(source); mok {
+		if style == researchSourceAliases && (source.Kind == "artifact" || source.Kind == "execution_output") &&
+			source.Representation == "metadata" && !source.Optional && source.SignedReference == nil {
+			if mkey, mok := foldedSourceIdentityKey(source); mok {
 				if _, exists := currentMeta[mkey]; exists {
 					ambiguousMeta[mkey] = true
 				}
@@ -102,13 +103,14 @@ func projectWorkingHistoryRemap(messages []agentruntime.Message, blocks []histor
 				omit[block.start+offset] = true
 				continue
 			}
-			// In research mode, an older read artifact that has been folded to
-			// metadata in the current snapshot supersedes earlier full copies of
-			// that exact same artifact so historical turns do not re-expand it.
+			// In research mode, an older read artifact or probe stdout that has
+			// been folded to metadata in the current snapshot supersedes earlier
+			// full copies of that exact same source so historical turns do not
+			// re-expand it.
 			if style == researchSourceAliases && ok && !duplicate[old.Citation] &&
-				old.Kind == "artifact" && old.Representation == "original_excerpt" &&
+				(old.Kind == "artifact" || old.Kind == "execution_output") && old.Representation == "original_excerpt" &&
 				!old.Optional && old.SignedReference == nil {
-				if mkey, mok := foldedArtifactIdentityKey(old); mok {
+				if mkey, mok := foldedSourceIdentityKey(old); mok {
 					if newMeta, mexists := currentMeta[mkey]; mexists && !ambiguousMeta[mkey] {
 						mapping[strconv.Itoa(old.Citation)] = newMeta.Citation
 						omit[block.start+offset] = true
@@ -198,8 +200,11 @@ func workingSourceKey(v citation) (string, bool) {
 	return string(data), err == nil
 }
 
-func foldedArtifactIdentityKey(v citation) (string, bool) {
-	if v.Kind != "artifact" || v.ID <= 0 || v.Version <= 0 || v.OriginalSHA256 == "" || v.ByteLength < 1 {
+func foldedSourceIdentityKey(v citation) (string, bool) {
+	if (v.Kind != "artifact" && v.Kind != "execution_output") || v.ID <= 0 || v.Version <= 0 || v.OriginalSHA256 == "" || v.ByteLength < 1 {
+		return "", false
+	}
+	if v.Kind == "execution_output" && v.Output == nil {
 		return "", false
 	}
 	data, err := json.Marshal(struct {
@@ -209,7 +214,8 @@ func foldedArtifactIdentityKey(v citation) (string, bool) {
 		OriginalSHA256 string
 		Name           string
 		ByteLength     int64
-	}{v.Kind, v.ID, v.Version, v.Origin, v.Role, v.OriginalSHA256, v.Name, v.ByteLength})
+		Output         *contextmanager.FixedOutputRef `json:"Output,omitempty"`
+	}{v.Kind, v.ID, v.Version, v.Origin, v.Role, v.OriginalSHA256, v.Name, v.ByteLength, v.Output})
 	return string(data), err == nil
 }
 

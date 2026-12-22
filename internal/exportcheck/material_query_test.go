@@ -294,3 +294,91 @@ func TestMaterialQueryRegexSearchAndSymbols(t *testing.T) {
 		t.Fatalf("expected 2 auth_guard symbols, got: %s", authOut)
 	}
 }
+
+func TestMaterialQueryBatchExecutesAndEnforcesBoundaries(t *testing.T) {
+	php := strings.Join([]string{
+		"<?php",
+		"class ACME_Notes_API {",
+		"    public function register_routes() {",
+		"        register_rest_route('acme/v1', '/notes/(?P<id>\\d+)', array(",
+		"            'permission_callback' => 'is_user_logged_in',",
+		"        ));",
+		"    }",
+		"}",
+		"add_action('wp_ajax_acme_export', 'acme_export_handler');",
+	}, "\n") + "\n"
+	raw := queryZip(t, map[string]string{
+		"wp-content/plugins/acme/acme.php": php,
+		"wp-includes/version.php":          "<?php\n$wp_version = '7.1.5';\n",
+	})
+	sha := workflow.SHA256(string(raw))
+
+	// Valid 4-op batch: tree + symbols + regex_search + read
+	var batchArgs map[string]json.RawMessage
+	if err := json.Unmarshal([]byte(`{
+		"op": "batch",
+		"queries": [
+			{"op": "tree", "prefix": ""},
+			{"op": "symbols", "prefix": "wp-content/"},
+			{"op": "regex_search", "prefix": "wp-content/", "query": "wp_ajax_[a-z_]+"},
+			{"op": "read", "path": "wp-includes/version.php", "start_line": 1, "max_lines": 5}
+		]
+	}`), &batchArgs); err != nil {
+		t.Fatal(err)
+	}
+	q, canonical, err := decodeMaterialQuery(batchArgs)
+	if err != nil {
+		t.Fatalf("valid batch rejected: %v", err)
+	}
+	if q.Op != "batch" || len(q.Queries) != 4 || len(canonical) == 0 {
+		t.Fatalf("unexpected decoded batch: %+v", q)
+	}
+	out, err := querySourceArchive(context.Background(), raw, sha, q)
+	if err != nil {
+		t.Fatalf("batch query failed: %v", err)
+	}
+	var res struct {
+		ArchiveSHA string           `json:"archive_sha256"`
+		Operation  string           `json:"operation"`
+		Count      int              `json:"count"`
+		Results    []map[string]any `json:"results"`
+	}
+	if err := json.Unmarshal(out, &res); err != nil {
+		t.Fatal(err)
+	}
+	if res.ArchiveSHA != sha || res.Operation != "batch" || res.Count != 4 || len(res.Results) != 4 {
+		t.Fatalf("unexpected batch envelope: %s", out)
+	}
+	if res.Results[0]["operation"] != "tree" || res.Results[0]["total"] != float64(2) {
+		t.Fatalf("unexpected batch[0]: %+v", res.Results[0])
+	}
+	if res.Results[1]["operation"] != "symbols" || res.Results[1]["total"].(float64) < 4 {
+		t.Fatalf("unexpected batch[1]: %+v", res.Results[1])
+	}
+	if res.Results[2]["operation"] != "regex_search" || res.Results[2]["total"] != float64(1) {
+		t.Fatalf("unexpected batch[2]: %+v", res.Results[2])
+	}
+	if res.Results[3]["operation"] != "read" || !strings.Contains(res.Results[3]["content"].(string), "7.1.5") {
+		t.Fatalf("unexpected batch[3]: %+v", res.Results[3])
+	}
+
+	// Boundary rejections: <2 queries, >6 queries, nested batch, invalid sub-query field, extra top-level field.
+	badCases := []string{
+		`{"op":"batch","queries":[{"op":"tree"}]}`,
+		`{"op":"batch","queries":[{"op":"tree"},{"op":"list"},{"op":"tree"},{"op":"list"},{"op":"tree"},{"op":"list"},{"op":"tree"}]}`,
+		`{"op":"batch","queries":[{"op":"tree"},{"op":"batch","queries":[{"op":"tree"},{"op":"list"}]}]}`,
+		`{"op":"batch","queries":[{"op":"tree"},{"op":"tree","path":"bad"}]}`,
+		`{"op":"batch","prefix":"wp-content/","queries":[{"op":"tree"},{"op":"list"}]}`,
+		`{"op":"tree","queries":[{"op":"tree"},{"op":"list"}]}`,
+		`{"op":"batch","queries":[null,{"op":"tree"}]}`,
+	}
+	for _, rawCase := range badCases {
+		var args map[string]json.RawMessage
+		if err := json.Unmarshal([]byte(rawCase), &args); err != nil {
+			t.Fatal(err)
+		}
+		if _, _, err := decodeMaterialQuery(args); err == nil {
+			t.Fatalf("expected batch boundary rejection for %s", rawCase)
+		}
+	}
+}

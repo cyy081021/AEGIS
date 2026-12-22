@@ -301,3 +301,81 @@ func TestResearchWorkingHistoryOmitsOlderFullArtifactWhenFoldedToMetadata(t *tes
 		}
 	}
 }
+
+func TestResearchWorkingHistoryOmitsOlderFullProbeStdoutWhenFoldedToMetadata(t *testing.T) {
+	body := `{"status":200,"response_body_utf8":"LARGE_AGED_PROBE_STDOUT_PAYLOAD"}`
+	sha := requestHash([]byte(body))
+	oldFull := citation{
+		Ordinal: 1, Citation: 1,
+		ResolvedFixedSource: contextmanager.ResolvedFixedSource{
+			FixedSourceV2: contextmanager.FixedSourceV2{
+				Kind: "execution_output", ID: 88, Version: 1, Origin: "explicit",
+				Role: "wp_matrix-a1-stdout", Representation: "original_excerpt",
+				OriginalSHA256: sha, ExcerptSHA256: sha,
+				Range: &contextmanager.ByteRange{Start: 0, End: int64(len(body))},
+			},
+			Name: "stdout", ByteLength: int64(len(body)), Content: body,
+			Output: &contextmanager.FixedOutputRef{ExecutionID: 101, Role: "stdout", Ordinal: 0},
+		},
+	}
+	curMeta := citation{
+		Ordinal: 7, Citation: 7,
+		ResolvedFixedSource: contextmanager.ResolvedFixedSource{
+			FixedSourceV2: contextmanager.FixedSourceV2{
+				Kind: "execution_output", ID: 88, Version: 1, Origin: "explicit",
+				Role: "wp_matrix-a1-stdout", Representation: "metadata",
+				OriginalSHA256: sha,
+			},
+			Name: "stdout", ByteLength: int64(len(body)),
+			Output: &contextmanager.FixedOutputRef{ExecutionID: 101, Role: "stdout", Ordinal: 0},
+		},
+	}
+	oldMsg := renderWorkingTestSources(t, false, "historical", oldFull)[0]
+	curMsg := renderWorkingTestSources(t, false, "current", curMeta)[0]
+	msgs := []agentruntime.Message{
+		{Role: "system", Content: "Policy."},
+		oldMsg,
+		{Role: "user", Content: "Turn 1 prompt."},
+		{Role: "assistant", Content: `{"kind":"act"}`},
+		curMsg,
+		{Role: "user", Content: "Turn 2 prompt."},
+	}
+	got := projectWorkingHistory(
+		msgs,
+		[]historySourceBlock{{start: 1, sources: []citation{oldFull}, sequence: 1}},
+		historySourceBlock{start: 4, sources: []citation{curMeta}, sequence: 2},
+		researchSourceAliases,
+	)
+	if len(got) != 5 {
+		t.Fatalf("expected old full execution_output copy to be omitted after folding: len=%d", len(got))
+	}
+	if !strings.Contains(got[1].Content, "#1->#7") {
+		t.Fatalf("expected folded stdout alias #1->#7, got: %s", got[1].Content)
+	}
+	for _, m := range got {
+		if strings.Contains(m.Content, "LARGE_AGED_PROBE_STDOUT_PAYLOAD") {
+			t.Fatalf("folded probe stdout leaked back into working history: %s", m.Content)
+		}
+	}
+
+	// Different execution ID must NOT be aliased or omitted even with identical output bytes.
+	otherExec := curMeta
+	otherExec.Output = &contextmanager.FixedOutputRef{ExecutionID: 999, Role: "stdout", Ordinal: 0}
+	msgsOther := []agentruntime.Message{
+		{Role: "system", Content: "Policy."},
+		oldMsg,
+		{Role: "user", Content: "Turn 1 prompt."},
+		{Role: "assistant", Content: `{"kind":"act"}`},
+		renderWorkingTestSources(t, false, "current", otherExec)[0],
+		{Role: "user", Content: "Turn 2 prompt."},
+	}
+	gotOther := projectWorkingHistory(
+		msgsOther,
+		[]historySourceBlock{{start: 1, sources: []citation{oldFull}, sequence: 1}},
+		historySourceBlock{start: 4, sources: []citation{otherExec}, sequence: 2},
+		researchSourceAliases,
+	)
+	if len(gotOther) != 6 {
+		t.Fatalf("distinct execution_output was erroneously omitted: len=%d", len(gotOther))
+	}
+}

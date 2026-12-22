@@ -905,6 +905,7 @@ func (s *Service) observe(ctx context.Context, r *run) error {
 		return err
 	}
 	var pins []contextmanager.FixedSourceV2
+	foldedStdouts := foldedProbeStdouts(*r)
 	// Put newly committed observations first. Older source numbers stay in
 	// their own historical scope and are rebound by Context when identical.
 	for i := len(r.Actions) - 1; i >= 0; i-- {
@@ -913,8 +914,12 @@ func (s *Service) observe(ctx context.Context, r *run) error {
 		if o == nil {
 			continue
 		}
+		stdoutPin := sourcePin("execution_output", o.ArtifactID, o.ArtifactVersion, action.contextRole("stdout"), o.ByteLength, o.SHA256)
+		if foldedStdouts[i] {
+			stdoutPin = metadataPin("execution_output", o.ArtifactID, o.ArtifactVersion, action.contextRole("stdout"), o.SHA256)
+		}
 		pins = append(pins,
-			sourcePin("execution_output", o.ArtifactID, o.ArtifactVersion, action.contextRole("stdout"), o.ByteLength, o.SHA256),
+			stdoutPin,
 			sourcePin("observation", o.ObservationID, 1, action.contextRole("observation"), int64(len(o.Label)), workflow.SHA256(o.Label)),
 		)
 	}

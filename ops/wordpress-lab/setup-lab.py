@@ -23,6 +23,8 @@ import zipfile
 EXPECTED_WP715_SHA256 = "ec65ce08fb647c1531e6a8c54a6952b328401f6f6ae77f94882609564df08c31"
 LAB_DIR = pathlib.Path(__file__).resolve().parent
 RUNTIME_DIR = LAB_DIR / ".runtime" / "wordpress"
+FIXTURE_SRC_DIR = LAB_DIR / "fixtures" / "acme-editorial-notes"
+FIXTURE_ZIP_PATH = LAB_DIR / ".runtime" / "wordpress-with-fixture.zip"
 IDENTITIES_PATH = LAB_DIR / ".lab-identities.json"
 
 
@@ -60,6 +62,34 @@ def safe_extract_wordpress(zip_path: pathlib.Path, dest: pathlib.Path) -> None:
                 shutil.copyfileobj(src, dst)
     if not (dest / "wp-settings.php").is_file():
         raise RuntimeError(f"extracted archive missing wp-settings.php in {dest}")
+
+
+def install_vuln_fixture(base_zip: pathlib.Path, runtime_dest: pathlib.Path, out_zip: pathlib.Path) -> str:
+    plugin_file = FIXTURE_SRC_DIR / "acme-editorial-notes.php"
+    if not plugin_file.is_file():
+        raise RuntimeError(f"missing vuln fixture plugin source: {plugin_file}")
+    plugin_dest = runtime_dest / "wp-content" / "plugins" / "acme-editorial-notes"
+    if plugin_dest.exists():
+        shutil.rmtree(plugin_dest)
+    shutil.copytree(FIXTURE_SRC_DIR, plugin_dest)
+
+    # Build an ephemeral combined ZIP (base core + fixture plugin) without modifying base_zip.
+    out_zip.parent.mkdir(parents=True, exist_ok=True)
+    with zipfile.ZipFile(base_zip, "r") as src_zf:
+        names = [info.filename for info in src_zf.infolist() if not info.is_dir()]
+        prefix = "wordpress/" if names and all(n.startswith("wordpress/") for n in names) else ""
+        fixture_arcname = f"{prefix}wp-content/plugins/acme-editorial-notes/acme-editorial-notes.php"
+        with zipfile.ZipFile(out_zip, "w", compression=zipfile.ZIP_DEFLATED) as dst_zf:
+            for info in src_zf.infolist():
+                if info.filename == fixture_arcname:
+                    continue
+                dst_zf.writestr(info, src_zf.read(info.filename))
+            zi = zipfile.ZipInfo(fixture_arcname, date_time=(2026, 12, 22, 0, 0, 0))
+            zi.create_system = 3
+            zi.compress_type = zipfile.ZIP_DEFLATED
+            zi.external_attr = 0o100644 << 16
+            dst_zf.writestr(zi, plugin_file.read_bytes())
+    return sha256_file(out_zip)
 
 
 def write_wp_config(dest: pathlib.Path, port: int) -> None:
@@ -159,6 +189,7 @@ def main() -> int:
     parser.add_argument("--zip", dest="zip_path", help="Path to pinned WordPress 7.1.5 source-snapshot.zip")
     parser.add_argument("--port", type=int, default=18080, help="Loopback host port (default: 18080)")
     parser.add_argument("--allow-any-sha", action="store_true", help="Skip pinned WordPress 7.1.5 SHA-256 check")
+    parser.add_argument("--with-vuln-fixture", action="store_true", help="Install local opt-in QA test plugin fixture into .runtime and build combined .runtime/wordpress-with-fixture.zip")
     parser.add_argument("--verify-only", action="store_true", help="Verify already-running lab identities")
     parser.add_argument("--debug-log", type=int, default=0, metavar="LINES", help="Read tail N lines of isolated wp-content/debug.log (read-only)")
     parser.add_argument("--rebuild", action="store_true", help="Force rebuilding the WordPress container image")
@@ -199,6 +230,10 @@ def main() -> int:
 
     print(f"Verified archive SHA-256: {actual_sha}")
     safe_extract_wordpress(zip_path, RUNTIME_DIR)
+    fixture_zip_sha = ""
+    if args.with_vuln_fixture:
+        fixture_zip_sha = install_vuln_fixture(zip_path, RUNTIME_DIR, FIXTURE_ZIP_PATH)
+        print(f"Installed opt-in QA fixture plugin; combined ZIP SHA-256: {fixture_zip_sha}")
     write_wp_config(RUNTIME_DIR, args.port)
 
     up_args = ["up", "-d", "--force-recreate"]
@@ -208,20 +243,32 @@ def main() -> int:
     wait_for_http(f"http://127.0.0.1:{args.port}/wp-login.php")
 
     run_compose(["exec", "-T", "wordpress", "php", "/usr/local/share/aegis/seed-lab.php", "--install"], args.port, capture=True)
-    seeded = run_compose(["exec", "-T", "wordpress", "php", "/usr/local/share/aegis/seed-lab.php", "--identities"], args.port, capture=True)
+    seed_cmd = ["exec", "-T", "wordpress", "php", "/usr/local/share/aegis/seed-lab.php", "--identities"]
+    if args.with_vuln_fixture:
+        seed_cmd.append("--activate-fixture")
+    seeded = run_compose(seed_cmd, args.port, capture=True)
     data = json.loads(seeded.stdout)
     data["archive_sha256"] = actual_sha
+    data["vuln_fixture_enabled"] = bool(args.with_vuln_fixture)
+    if args.with_vuln_fixture:
+        data["fixture_zip_path"] = str(FIXTURE_ZIP_PATH)
+        data["fixture_zip_sha256"] = fixture_zip_sha
     IDENTITIES_PATH.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
 
     checks = verify_identities(data)
-    print(json.dumps({
+    summary = {
         "ready": True,
         "site_url": data["site_url"],
         "wp_version": data["wp_version"],
+        "vuln_fixture_active": data.get("vuln_fixture_active", False),
         "identities_file": str(IDENTITIES_PATH),
         "sample_posts": data["sample_posts"],
         "rest_identity_checks": checks,
-    }, indent=2))
+    }
+    if args.with_vuln_fixture:
+        summary["fixture_zip_path"] = str(FIXTURE_ZIP_PATH)
+        summary["fixture_zip_sha256"] = fixture_zip_sha
+    print(json.dumps(summary, indent=2))
     return 0
 
 
