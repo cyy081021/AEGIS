@@ -381,33 +381,58 @@ func TestResearchWorkingHistoryOmitsOlderFullProbeStdoutWhenFoldedToMetadata(t *
 }
 
 func TestResearchWorkingHistoryDeduplicatesUnchangedLargeStateFields(t *testing.T) {
-	bigDelegations := `[{"specialist":"docs_logic","summary":"` + strings.Repeat("detailed findings ", 20) + `"}]`
+	d1 := `{"specialist":"docs_logic","summary":"` + strings.Repeat("detailed findings ", 20) + `"}`
+	d2 := `{"specialist":"source_static","summary":"` + strings.Repeat("static audit ", 20) + `"}`
 	changedQuestions := `[{"key":"q-1","state":"open","statement":"` + strings.Repeat("old question ", 8) + `"}]`
 	currentQuestions := `[{"key":"q-1","state":"answered","statement":"` + strings.Repeat("old question ", 8) + `"}]`
-	h1 := `Turn 1. State and constraints: {"available_controls":["read_source"],"delegations":` + bigDelegations + `,"questions":` + changedQuestions + `,"completed_controls":[]}`
-	cur := `Turn 2. State and constraints: {"available_controls":["read_source"],"delegations":` + bigDelegations + `,"questions":` + currentQuestions + `,"completed_controls":[]}`
-	msgs := []agentruntime.Message{
-		{Role: "system", Content: "Policy."},
-		{Role: "user", Content: h1},
-		{Role: "assistant", Content: `{"kind":"act"}`},
-		{Role: "user", Content: cur},
+	h1 := `Turn 1. State and constraints: {"available_controls":["read_source"],"delegations":[` + d1 + `],"questions":` + changedQuestions + `,"completed_controls":[]}`
+	h2 := `Turn 2. State and constraints: {"available_controls":["read_source"],"delegations":[` + d1 + `],"questions":` + changedQuestions + `,"completed_controls":[]}`
+	curWithOne := `Turn 3. State and constraints: {"available_controls":["read_source"],"delegations":[` + d1 + `],"questions":` + currentQuestions + `,"completed_controls":[]}`
+	curWithTwo := `Turn 3. State and constraints: {"available_controls":["read_source"],"delegations":[` + d1 + `,` + d2 + `],"questions":` + currentQuestions + `,"completed_controls":[]}`
+
+	runProj := func(cur string) []agentruntime.Message {
+		msgs := []agentruntime.Message{
+			{Role: "system", Content: "Policy."},
+			{Role: "user", Content: h1},
+			{Role: "assistant", Content: `{"kind":"act"}`},
+			{Role: "user", Content: h2},
+			{Role: "assistant", Content: `{"kind":"act"}`},
+			{Role: "user", Content: cur},
+		}
+		return projectWorkingHistory(
+			msgs,
+			[]historySourceBlock{{start: 1, sources: nil, sequence: 1}, {start: 3, sources: nil, sequence: 3}},
+			historySourceBlock{start: 5, sources: nil, sequence: 5},
+			researchSourceAliases,
+		)
 	}
-	got := projectWorkingHistory(
-		msgs,
-		[]historySourceBlock{{start: 1, sources: nil, sequence: 1}},
-		historySourceBlock{start: 3, sources: nil, sequence: 2},
-		researchSourceAliases,
-	)
-	if !strings.Contains(got[1].Content, `"delegations":"same as the current turn"`) {
-		t.Fatalf("expected unchanged large delegations to be aliased, got: %s", got[1].Content)
+
+	got1 := runProj(curWithOne)
+	got2 := runProj(curWithTwo)
+
+	wantAlias := `"delegations":"prefix of the current turn (first 1 items)"`
+	if !strings.Contains(got1[1].Content, wantAlias) || !strings.Contains(got2[1].Content, wantAlias) {
+		t.Fatalf("expected append-only delegations prefix alias, got1=%s got2=%s", got1[1].Content, got2[1].Content)
 	}
-	if strings.Contains(got[1].Content, "detailed findings") {
-		t.Fatalf("unchanged delegations body was not removed from history: %s", got[1].Content)
+	// KV-cache stability: historical message bytes must be identical before and after d2 appends!
+	if got1[1].Content != got2[1].Content || got1[3].Content != got2[3].Content {
+		t.Fatalf("historical prefix bytes drifted when a new delegation appended:\ngot1=%s\ngot2=%s", got1[1].Content, got2[1].Content)
 	}
-	if !strings.Contains(got[1].Content, `"state":"open"`) {
-		t.Fatalf("changed historical questions must remain verbatim: %s", got[1].Content)
+	if strings.Contains(got2[1].Content, "detailed findings") {
+		t.Fatalf("prefixed delegations body was not removed from history: %s", got2[1].Content)
 	}
-	if !strings.Contains(got[1].Content, `"completed_controls":[]`) {
-		t.Fatalf("tiny empty array should stay inline instead of bloating: %s", got[1].Content)
+	if !strings.Contains(got2[1].Content, `"state":"open"`) {
+		t.Fatalf("changed historical questions must remain verbatim: %s", got2[1].Content)
+	}
+	if !strings.Contains(got2[1].Content, `"completed_controls":[]`) {
+		t.Fatalf("tiny empty array should stay inline instead of bloating: %s", got2[1].Content)
+	}
+
+	// Mutated historical element (not a byte-identical prefix) must NEVER be collapsed.
+	d1Modified := `{"specialist":"docs_logic","summary":"MODIFIED"}`
+	curModified := `Turn 3. State and constraints: {"available_controls":["read_source"],"delegations":[` + d1Modified + `,` + d2 + `],"questions":` + currentQuestions + `,"completed_controls":[]}`
+	gotMod := runProj(curModified)
+	if !strings.Contains(gotMod[1].Content, "detailed findings") {
+		t.Fatalf("mutated historical delegation element was erroneously collapsed: %s", gotMod[1].Content)
 	}
 }

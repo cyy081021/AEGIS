@@ -125,10 +125,14 @@ func projectWorkingHistoryRemap(messages []agentruntime.Message, blocks []histor
 		question := messages[end].Content
 		if style == researchSourceAliases {
 			// Fields the model already receives in full this turn are not history:
-			// repeating unchanged state blobs (especially delegations) costs tens of KiB.
+			// repeating unchanged state blobs (especially append-only delegations
+			// and observations) causes O(N^2) wire growth when new items append.
 			currentMsg := messages[len(messages)-1].Content
 			question = pointAtCurrentField(question, currentMsg, "available_controls")
-			for _, field := range []string{"delegations", "observations", "questions", "assignment", "completed_controls", "verified_integrity_skill", "goal"} {
+			for _, field := range []string{"delegations", "observations"} {
+				question = pointAtCurrentArrayPrefix(question, currentMsg, field, 64)
+			}
+			for _, field := range []string{"questions", "assignment", "completed_controls", "verified_integrity_skill", "goal"} {
 				question = pointAtCurrentLargeField(question, currentMsg, field, 64)
 			}
 			question = dropDuplicatedProse(question, currentMsg)
@@ -268,6 +272,47 @@ func pointAtCurrentLargeField(history, current, field string, minBytes int) stri
 		return history
 	}
 	return history[:at] + section[:valueStart] + `"same as the current turn"` + section[valueStart+len(oldValue):]
+}
+
+// pointAtCurrentArrayPrefix replaces an append-only JSON array member in a
+// historical turn when every historical element is byte-identical to the
+// corresponding leading element in the current turn's array. The placeholder
+// records only the historical element count K (never the current total), so
+// historical bytes remain immutable across later turns (preserving KV cache
+// and exact timeline while eliminating O(N^2) re-expansion).
+func pointAtCurrentArrayPrefix(history, current, field string, minBytes int) string {
+	at := strings.Index(history, researchStateAnchor)
+	if at < 0 {
+		return history
+	}
+	section := history[at:]
+	offset := topLevelMember(section, field)
+	if offset < 0 {
+		return history
+	}
+	valueStart := offset + len(field) + 3
+	oldValue, ok := jsonValueAt(section, valueStart)
+	if !ok || len(oldValue) < minBytes || oldValue[0] != '[' {
+		return history
+	}
+	newValue, ok := stateMemberValue(current, field)
+	if !ok || len(newValue) < 2 || newValue[0] != '[' {
+		return history
+	}
+	var oldElems, newElems []json.RawMessage
+	if json.Unmarshal([]byte(oldValue), &oldElems) != nil || json.Unmarshal([]byte(newValue), &newElems) != nil {
+		return history
+	}
+	if len(oldElems) == 0 || len(oldElems) > len(newElems) {
+		return history
+	}
+	for i := range oldElems {
+		if !bytes.Equal(bytes.TrimSpace(oldElems[i]), bytes.TrimSpace(newElems[i])) {
+			return history
+		}
+	}
+	placeholder := fmt.Sprintf(`"prefix of the current turn (first %d items)"`, len(oldElems))
+	return history[:at] + section[:valueStart] + placeholder + section[valueStart+len(oldValue):]
 }
 
 // stateMemberValue reads the same member from the current turn, anchored the same
