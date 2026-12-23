@@ -18,6 +18,7 @@ func (s Store) verifyWorkingHistoryParents(ctx context.Context, tx *sql.Tx, p, c
 	rows, err := tx.QueryContext(ctx, `SELECT coalesce(b.snapshot_id,0),i.context_digest,i.user_data,i.budget_plan,u.content,
 		i.input_sha256=encode(sha256(convert_to(i.effective_messages,'UTF8')),'hex'),
 		jsonb_path_query_array(i.effective_messages::jsonb,'$[last - $count to last]',jsonb_build_object('count',i.source_count)),
+		i.effective_messages,
 		m.result_profile IN ('document-review','document-feedback')
 	FROM coreb_invocations i
 	JOIN coreb_messages u ON (u.project_id,u.conversation_id,u.seq)=(i.project_id,i.conversation_id,i.user_seq)
@@ -35,15 +36,15 @@ func (s Store) verifyWorkingHistoryParents(ctx context.Context, tx *sql.Tx, p, c
 	for rows.Next() {
 		var turn originalTurn
 		var hashOK bool
-		var tail []byte
-		if err := rows.Scan(&turn.snapshot, &turn.contextSHA, &turn.data, &turn.plan, &turn.user, &hashOK, &tail, &turn.document); err != nil {
+		var tail, allRaw []byte
+		if err := rows.Scan(&turn.snapshot, &turn.contextSHA, &turn.data, &turn.plan, &turn.user, &hashOK, &tail, &allRaw, &turn.document); err != nil {
 			return err
 		}
 		size += len(turn.data) + len(tail)
-		if len(turns) == 128 || size > 2<<20 {
+		if len(turns) == 128 || size > 16<<20 {
 			return platform.Reason(platform.ErrInvalid, "history_dependency_limit")
 		}
-		if turn.snapshot == 0 || !hashOK || json.Unmarshal(tail, &turn.tail) != nil {
+		if turn.snapshot == 0 || !hashOK || json.Unmarshal(tail, &turn.tail) != nil || json.Unmarshal(allRaw, &turn.allMessages) != nil {
 			return platform.Reason(platform.ErrConflict, "history_source_unavailable")
 		}
 		turns = append(turns, turn)

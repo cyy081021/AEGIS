@@ -45,5 +45,5 @@ func controlInputsGuidance(r run) string {
 			break
 		}
 	}
-	return guide + materialQueryGuidance(p)
+	return guide + materialQueryGuidance(p) + httpExperimentGuidance(p)
 }

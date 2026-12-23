@@ -103,8 +103,9 @@ func (p Plan) actionCatalogue() agentruntime.RedTeamTools {
 
 // ControlBrief is the model-visible description of one allowed action.
 type ControlBrief struct {
-	MaterialQuery string                     `json:"material_query,omitempty"`
-	ResponseInput *HTTPResponseInputBrief    `json:"response_input,omitempty"`
+	MaterialQuery  string                     `json:"material_query,omitempty"`
+	HTTPExperiment string                     `json:"http_experiment,omitempty"`
+	ResponseInput  *HTTPResponseInputBrief    `json:"response_input,omitempty"`
 	Control       string                     `json:"control"`
 	Tool          string                     `json:"tool"`
 	Roles         []string                   `json:"input_roles"`
@@ -127,7 +128,8 @@ func (p Plan) controlBriefs() []ControlBrief {
 			}
 			inputs := append([]workflow.ArtifactBinding(nil), control.inputs...)
 			briefs = append(briefs, ControlBrief{
-				MaterialQuery: p.materialQueryBrief(control.name), ResponseInput: p.responseInputBrief(control.name),
+				MaterialQuery: p.materialQueryBrief(control.name), HTTPExperiment: p.httpExperimentBrief(control.name),
+				ResponseInput: p.responseInputBrief(control.name),
 				Control: control.name, Tool: control.capability, Roles: roles, Inputs: inputs,
 			})
 		}

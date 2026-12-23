@@ -97,15 +97,34 @@ type CommissionMaterial struct {
 // explicitly selected inputs, an optional resource envelope, an optional
 // configured cost ceiling and an optional published manifest.
 type CommissionRequest struct {
-	RequestKey         string               `json:"request_key"`
-	Goal               string               `json:"goal"`
-	AuthorizationScope string               `json:"authorization_scope"`
-	Materials          []CommissionMaterial `json:"materials"`
-	IncludeOriginals   bool                 `json:"include_originals,omitempty"`
-	LocalCheckRef      string               `json:"local_check_ref,omitempty"`
-	ManifestID         int64                `json:"manifest_id,omitempty"`
-	Budget             *BudgetLimits        `json:"budget,omitempty"`
-	CostBudget         string               `json:"cost_budget,omitempty"`
+	RequestKey           string                   `json:"request_key"`
+	Goal                 string                   `json:"goal"`
+	AuthorizationScope   string                   `json:"authorization_scope"`
+	Materials            []CommissionMaterial     `json:"materials"`
+	SourceArchive        *CommissionSourceArchive `json:"source_archive,omitempty"`
+	SpecialistManifestID int64                    `json:"specialist_manifest_id,omitempty"`
+	TeamMode             bool                     `json:"team_mode,omitempty"`
+	ParallelMode         bool                     `json:"parallel_mode,omitempty"`
+	MaxConcurrent        int                      `json:"max_concurrent,omitempty"`
+	Mission              *MissionProfile          `json:"mission,omitempty"`
+	ProbeURL             string                   `json:"probe_url,omitempty"`
+	TeamWorkers          *CommissionTeamWorkers   `json:"team_workers,omitempty"`
+	IncludeOriginals     bool                     `json:"include_originals,omitempty"`
+	LocalCheckRef        string                   `json:"local_check_ref,omitempty"`
+	ManifestID           int64                    `json:"manifest_id,omitempty"`
+	Budget               *BudgetLimits            `json:"budget,omitempty"`
+	CostBudget           string                   `json:"cost_budget,omitempty"`
+}
+
+// CommissionTeamWorkers optionally assigns a separate research-step manifest
+// to each team role. A zero field uses SpecialistManifestID as its fallback.
+type CommissionTeamWorkers struct {
+	DocsLogic    int64 `json:"docs_logic,omitempty"`
+	SourceStatic int64 `json:"source_static,omitempty"`
+	DynamicHTTP  int64 `json:"dynamic_http,omitempty"`
+	Verifier     int64 `json:"verifier,omitempty"`
+	StaticMicro  int64 `json:"static_micro,omitempty"`
+	DynamicMicro int64 `json:"dynamic_micro,omitempty"`
 }
 
 // PinRef identifies one fixed record a commission pinned.
@@ -123,12 +142,14 @@ type ManifestPin struct {
 	Profile       string `json:"profile"`
 	ResultProfile string `json:"result_profile"`
 	Digest        string `json:"digest"`
-	Provider      string `json:"provider,omitempty"`
-	Model         string `json:"model,omitempty"`
-	Capability    string `json:"capability,omitempty"`
+	Provider             string `json:"provider,omitempty"`
+	Model                string `json:"model,omitempty"`
+	Capability           string `json:"capability,omitempty"`
+	PromptProfileVersion int    `json:"prompt_profile_version,omitempty"`
 	// Present only when we can verify this manifest against its deployment.
-	ReasoningMode string `json:"reasoning_mode,omitempty"`
-	capacitySHA   string
+	ReasoningMode   string `json:"reasoning_mode,omitempty"`
+	capacitySHA     string
+	configReasoning string
 	// Only the advisory presets view carries this caller-specific result.
 	// Submission resolves the selected pin and checks its grant again.
 	Blocker string `json:"blocker,omitempty"`
@@ -531,38 +552,74 @@ func validateCommissionRequest(req CommissionRequest) error {
 		strings.ContainsRune(goal, 0) || strings.ContainsRune(scope, 0) {
 		return platform.ErrInvalid
 	}
-	if len(req.Materials) < 1 || len(req.Materials) > CommissionInputLimit {
-		return platform.ErrInvalid
+	if req.TeamMode && req.SourceArchive == nil {
+		return platform.Reason(platform.ErrInvalid, "source_team_requires_source_archive")
 	}
-	total, seen := 0, map[int64]bool{}
-	for _, material := range req.Materials {
-		if material.MaterialID <= 0 || seen[material.MaterialID] {
+	if !req.TeamMode && req.ProbeURL != "" {
+		return platform.Reason(platform.ErrInvalid, "source_team_probe_url_invalid")
+	}
+	if !req.TeamMode && req.TeamWorkers != nil {
+		return platform.Reason(platform.ErrInvalid, "source_team_workers_invalid")
+	}
+	if req.TeamWorkers != nil &&
+		(req.TeamWorkers.DocsLogic < 0 || req.TeamWorkers.SourceStatic < 0 || req.TeamWorkers.DynamicHTTP < 0) {
+		return platform.Reason(platform.ErrInvalid, "source_team_workers_invalid")
+	}
+	if req.SourceArchive != nil {
+		if len(req.Materials) != 0 {
+			return platform.Reason(platform.ErrInvalid, "source_archive_mixed_inputs")
+		}
+		if req.SourceArchive.MaterialID <= 0 || req.SourceArchive.ArtifactID <= 0 || req.SourceArchive.Version <= 0 {
 			return platform.ErrInvalid
 		}
-		seen[material.MaterialID] = true
-		if len(material.Inputs) < 1 {
-			return platform.Reason(platform.ErrInvalid, "material_selection_required")
+		if req.SpecialistManifestID <= 0 {
+			return platform.Reason(platform.ErrInvalid, "source_worker_manifest_required")
 		}
-		total += len(material.Inputs)
-		if total > CommissionInputLimit {
+		if req.IncludeOriginals || req.LocalCheckRef != "" {
+			return platform.Reason(platform.ErrInvalid, "source_archive_options_invalid")
+		}
+		if req.TeamMode {
+			if _, err := sourceTeamProbeTargetBytes(req.ProbeURL); err != nil {
+				return err
+			}
+		}
+	} else {
+		if req.SpecialistManifestID != 0 {
 			return platform.ErrInvalid
 		}
-		inputs := map[string]bool{}
-		artifacts := map[int64]bool{}
-		for _, input := range material.Inputs {
-			switch input.Kind {
-			case "body":
-				if input.ArtifactID != 0 || input.Version != 0 || inputs["body"] {
-					return platform.ErrInvalid
-				}
-				inputs["body"] = true
-			case "artifact":
-				if input.ArtifactID <= 0 || input.Version <= 0 || artifacts[input.ArtifactID] {
-					return platform.ErrInvalid
-				}
-				artifacts[input.ArtifactID] = true
-			default:
+		if len(req.Materials) < 1 || len(req.Materials) > CommissionInputLimit {
+			return platform.ErrInvalid
+		}
+		total, seen := 0, map[int64]bool{}
+		for _, material := range req.Materials {
+			if material.MaterialID <= 0 || seen[material.MaterialID] {
 				return platform.ErrInvalid
+			}
+			seen[material.MaterialID] = true
+			if len(material.Inputs) < 1 {
+				return platform.Reason(platform.ErrInvalid, "material_selection_required")
+			}
+			total += len(material.Inputs)
+			if total > CommissionInputLimit {
+				return platform.ErrInvalid
+			}
+			inputs := map[string]bool{}
+			artifacts := map[int64]bool{}
+			for _, input := range material.Inputs {
+				switch input.Kind {
+				case "body":
+					if input.ArtifactID != 0 || input.Version != 0 || inputs["body"] {
+						return platform.ErrInvalid
+					}
+					inputs["body"] = true
+				case "artifact":
+					if input.ArtifactID <= 0 || input.Version <= 0 || artifacts[input.ArtifactID] {
+						return platform.ErrInvalid
+					}
+					artifacts[input.ArtifactID] = true
+				default:
+					return platform.ErrInvalid
+				}
 			}
 		}
 	}
@@ -679,11 +736,12 @@ func readDatabaseCeilings(ctx context.Context, tx *sql.Tx) (DatabaseCeilings, er
 
 const manifestPinColumns = `id, profile_version, profile, result_profile, digest,
 	coalesce(snapshot->>'provider',''), coalesce(snapshot->>'model',''), coalesce(snapshot->>'capability',''),
-	coalesce(capacity_sha256,'')`
+	coalesce(capacity_sha256,''), coalesce((contracts->'profile_ref'->>'version')::int, 0),
+	coalesce(snapshot->'config'->>'reasoning_effort','')`
 
 func scanManifestPin(row rowScanner) (ManifestPin, error) {
 	var pin ManifestPin
-	err := row.Scan(&pin.ID, &pin.Version, &pin.Profile, &pin.ResultProfile, &pin.Digest, &pin.Provider, &pin.Model, &pin.Capability, &pin.capacitySHA)
+	err := row.Scan(&pin.ID, &pin.Version, &pin.Profile, &pin.ResultProfile, &pin.Digest, &pin.Provider, &pin.Model, &pin.Capability, &pin.capacitySHA, &pin.PromptProfileVersion, &pin.configReasoning)
 	return pin, err
 }
 
@@ -701,7 +759,11 @@ func (s *Service) commissionCloudMode(pin ManifestPin) (mode, blocker string) {
 	if deployment.Provider != pin.Provider || deployment.Model != pin.Model || deployment.Digest() != pin.capacitySHA {
 		return "", "deployment_changed"
 	}
-	return deployment.ReasoningMode(), ""
+	effective, ok := deployment.WithReasoningEffort(pin.configReasoning)
+	if !ok {
+		return "", "deployment_changed"
+	}
+	return effective.ReasoningMode(), ""
 }
 
 func readManifestPins(ctx context.Context, tx *sql.Tx, project int64) ([]ManifestPin, error) {
@@ -982,6 +1044,7 @@ type commissionSelection struct {
 	bodies  map[int64]string
 	titles  map[string]string
 	sizes   map[string]int64
+	archive *workflow.ArtifactBinding
 }
 
 // This reader pins each selected text as one complete source. Check its
@@ -1069,7 +1132,16 @@ func (s *Service) resolveCommissionInputs(ctx context.Context, tx *sql.Tx, proje
 		selected.samples = make(map[string]bool)
 	}
 	var issue string
-	for _, material := range req.Materials {
+	materials := req.Materials
+	if req.SourceArchive != nil {
+		archive, archiveErr := s.loadCommissionSourceArchive(ctx, tx, project, *req.SourceArchive)
+		if archiveErr != nil {
+			return commissionSelection{}, archiveErr
+		}
+		selected.archive = &archive
+		materials = nil
+	}
+	for _, material := range materials {
 		var name, body string
 		if err := tx.QueryRowContext(ctx, `SELECT name, body FROM materials WHERE project_id=$1 AND id=$2`, project, material.MaterialID).
 			Scan(&name, &body); err != nil {
@@ -1163,6 +1235,45 @@ func (s *Service) resolveCommissionInputs(ctx context.Context, tx *sql.Tx, proje
 }
 
 func (s commissionSelection) sameInputs(req CommissionRequest, prior Plan) bool {
+	if req.SourceArchive != nil {
+		query := prior.sourceQuery()
+		if query == nil || len(s.corpus) != 0 || len(s.bodies) != 0 || s.archive == nil ||
+			req.TeamMode != prior.isSourceTeamCommission() || !prior.isSourceCommission() {
+			return false
+		}
+		if req.TeamMode {
+			docs, static, dynamic := req.teamWorkerIDs()
+			expected := map[string]int64{
+				commissionSourceTeamDocs:    docs,
+				commissionSourceTeamStatic:  static,
+				commissionSourceTeamDynamic: dynamic,
+			}
+			if len(prior.Specialists) != 3 {
+				return false
+			}
+			for _, specialist := range prior.Specialists {
+				id, ok := expected[specialist.Name]
+				if !ok || id <= 0 || specialist.ManifestID != id {
+					return false
+				}
+			}
+		} else if len(prior.Specialists) != 1 || prior.Specialists[0].ManifestID != req.SpecialistManifestID {
+			return false
+		}
+		if req.TeamMode {
+			target, ok := prior.sourceProbeTarget()
+			if !ok {
+				return false
+			}
+			payload, err := sourceTeamProbeTargetBytes(req.ProbeURL)
+			if err != nil || target.SHA256 != workflow.SHA256(string(payload)) {
+				return false
+			}
+		}
+		archive := query.Archive
+		return archive.ID == s.archive.ID && archive.Version == s.archive.Version &&
+			archive.SHA256 == s.archive.SHA256
+	}
 	n := len(s.corpus)
 	if !prior.isMaterialCommission() || req.IncludeOriginals != prior.IncludeOriginals ||
 		(req.LocalCheckRef != "") != prior.hasCommissionCheck() ||
@@ -1425,6 +1536,15 @@ func (s *Service) StartCommission(ctx context.Context, project int64, req Commis
 	if err != nil {
 		return CommissionResult{}, err
 	}
+	if req.SourceArchive != nil {
+		if req.TeamMode {
+			if calls < 8 || executions < 2 {
+				return CommissionResult{}, platform.Reason(platform.ErrInvalid, "source_team_budget_insufficient")
+			}
+		} else if calls < 3 || executions < 1 {
+			return CommissionResult{}, platform.Reason(platform.ErrInvalid, "source_archive_budget_insufficient")
+		}
+	}
 	goal := strings.TrimSpace(req.Goal)
 	scope := strings.TrimSpace(req.AuthorizationScope)
 	ceilings, err := readDatabaseCeilings(ctx, tx)
@@ -1450,6 +1570,31 @@ func (s *Service) StartCommission(ctx context.Context, project int64, req Commis
 	if err != nil {
 		return CommissionResult{}, err
 	}
+	var specialist *ManifestPin
+	if req.SourceArchive != nil {
+		if req.SpecialistManifestID == manifest.ID {
+			return CommissionResult{}, platform.Reason(platform.ErrInvalid, "source_worker_manifest_same")
+		}
+		worker, workerErr := readManifestPin(ctx, tx, project, req.SpecialistManifestID)
+		if workerErr != nil {
+			return CommissionResult{}, workerErr
+		}
+		allowedWorker, workerErr := commissionCapabilityAllowed(ctx, tx, project, worker.Capability)
+		if workerErr != nil {
+			return CommissionResult{}, workerErr
+		}
+		if !allowedWorker {
+			return CommissionResult{}, blockerError(blockCapabilityGrant)
+		}
+		specialist = &worker
+	}
+	var teamWorkers commissionTeamWorkerPins
+	if req.TeamMode {
+		teamWorkers, err = readCommissionTeamWorkerManifests(ctx, tx, project, manifest, *specialist, req)
+		if err != nil {
+			return CommissionResult{}, err
+		}
+	}
 	definition, err := readDefinitionPin(ctx, tx, project)
 	if err != nil {
 		return CommissionResult{}, err
@@ -1460,6 +1605,17 @@ func (s *Service) StartCommission(ctx context.Context, project int64, req Commis
 	}
 	if blocker != "" {
 		return CommissionResult{}, blockerError(blocker)
+	}
+	var probePin ToolPin
+	if req.TeamMode {
+		probe, _, probeBlocker, probeErr := s.readToolPin(ctx, tx, project, commissionSourceProbeTool)
+		if probeErr != nil {
+			return CommissionResult{}, probeErr
+		}
+		if probeBlocker != "" {
+			return CommissionResult{}, platform.Reason(platform.ErrConflict, "source_team_probe_unavailable")
+		}
+		probePin = probe
 	}
 	if _, err = agentcap.GrantEpoch(ctx, tx, project, agentcap.ModelInvokeKey); err != nil {
 		if errors.Is(err, platform.ErrForbidden) {
@@ -1535,14 +1691,32 @@ func (s *Service) StartCommission(ctx context.Context, project int64, req Commis
 	if err != nil {
 		return CommissionResult{}, err
 	}
-	plan := commissionPlan(req, goalPin, manifest, definition, tool, snapshot, corpus, calls, executions, wall)
-	if check != nil {
-		// A corrective request consumes the original call budget. Previously
-		// accepted commissions keep the plan recorded at their own creation.
-		plan.CorrectionContract = CorrectionContract
-		for _, item := range corpus {
-			if selected.samples[item.Name] {
-				plan.Tools = append(plan.Tools, sampleControl(checker, item))
+	var probeTarget workflow.ArtifactBinding
+	if req.TeamMode {
+		probeTarget, err = s.ensureCommissionProbeTarget(ctx, tx, project, brief, req.ProbeURL)
+		if err != nil {
+			return CommissionResult{}, err
+		}
+	}
+	var plan Plan
+	if selected.archive != nil {
+		if req.TeamMode {
+			plan = commissionSourceTeamPlan(req, goalPin, manifest, teamWorkers, definition, tool, *selected.archive,
+				probePin, probeTarget, snapshot, calls, executions, wall)
+		} else {
+			plan = commissionSourcePlan(req, goalPin, manifest, *specialist, definition, tool, *selected.archive,
+				snapshot, calls, executions, wall)
+		}
+	} else {
+		plan = commissionPlan(req, goalPin, manifest, definition, tool, snapshot, corpus, calls, executions, wall)
+		if check != nil {
+			// A corrective request consumes the original call budget. Previously
+			// accepted commissions keep the plan recorded at their own creation.
+			plan.CorrectionContract = CorrectionContract
+			for _, item := range corpus {
+				if selected.samples[item.Name] {
+					plan.Tools = append(plan.Tools, sampleControl(checker, item))
+				}
 			}
 		}
 	}

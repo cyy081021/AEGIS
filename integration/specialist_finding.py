@@ -25,22 +25,17 @@ TRACE = []
 
 
 def current_sources(wire):
-    marker = max((i for i, message in enumerate(wire["messages"])
-                  if MARKER in str(message.get("content", ""))), default=-1)
-    if marker < 0:
-        raise AssertionError("provider request did not carry the current research marker")
-    start = marker - 1
-    found = []
-    while start >= 0:
+    by_cit = {}
+    for message in wire["messages"]:
+        if message.get("role") != "user":
+            continue
         try:
-            item = json.loads(str(wire["messages"][start].get("content", "")))
+            item = json.loads(str(message.get("content", "")))
         except (ValueError, TypeError):
-            break
-        if not isinstance(item, dict) or not isinstance(item.get("citation_index"), int) or "content" not in item:
-            break
-        found.append(item)
-        start -= 1
-    return list(reversed(found))
+            continue
+        if isinstance(item, dict) and isinstance(item.get("citation_index"), int) and "role" in item:
+            by_cit[item["citation_index"]] = item
+    return [by_cit[k] for k in sorted(by_cit)]
 
 
 def citation_for(rows, kind, role, content_fragment=None):

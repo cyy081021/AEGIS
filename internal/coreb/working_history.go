@@ -10,6 +10,7 @@ import (
 	"strings"
 
 	"github.com/cyy081021/AEGIS/internal/agentruntime"
+	"github.com/cyy081021/AEGIS/internal/contextmanager"
 )
 
 // historySourceBlock is emitted only from stored fixed-source records, never
@@ -58,8 +59,13 @@ func projectWorkingHistoryRemap(messages []agentruntime.Message, blocks []histor
 	if len(blocks) == 0 || (len(tail.sources) == 0 && style != researchSourceAliases) {
 		return messages, identityIndexMap(messages)
 	}
+	if style == researchSourceAliases {
+		return projectResearchAppendOnly(messages, blocks, tail)
+	}
 	current := make(map[string]citation)
 	ambiguous := make(map[string]bool)
+	currentMeta := make(map[string]citation)
+	ambiguousMeta := make(map[string]bool)
 	numbers := make(map[int]bool)
 	for _, source := range tail.sources {
 		key, ok := workingSourceKey(source)
@@ -71,6 +77,15 @@ func projectWorkingHistoryRemap(messages []agentruntime.Message, blocks []histor
 			ambiguous[key] = true
 		}
 		current[key] = source
+		if style == researchSourceAliases && (source.Kind == "artifact" || source.Kind == "execution_output") &&
+			source.Representation == "metadata" && !source.Optional && source.SignedReference == nil {
+			if mkey, mok := foldedSourceIdentityKey(source); mok {
+				if _, exists := currentMeta[mkey]; exists {
+					ambiguousMeta[mkey] = true
+				}
+				currentMeta[mkey] = source
+			}
+		}
 	}
 	omit := make(map[int]bool)
 	aliases := make(map[int]string)
@@ -89,6 +104,21 @@ func projectWorkingHistoryRemap(messages []agentruntime.Message, blocks []histor
 			if ok && exists && !duplicate[old.Citation] && !ambiguous[key] && reflect.DeepEqual(old.ResolvedFixedSource, newSource.ResolvedFixedSource) {
 				mapping[strconv.Itoa(old.Citation)] = newSource.Citation
 				omit[block.start+offset] = true
+				continue
+			}
+			// In research mode, an older read artifact or probe stdout that has
+			// been folded to metadata in the current snapshot supersedes earlier
+			// full copies of that exact same source so historical turns do not
+			// re-expand it.
+			if style == researchSourceAliases && ok && !duplicate[old.Citation] &&
+				(old.Kind == "artifact" || old.Kind == "execution_output") && old.Representation == "original_excerpt" &&
+				!old.Optional && old.SignedReference == nil {
+				if mkey, mok := foldedSourceIdentityKey(old); mok {
+					if newMeta, mexists := currentMeta[mkey]; mexists && !ambiguousMeta[mkey] {
+						mapping[strconv.Itoa(old.Citation)] = newMeta.Citation
+						omit[block.start+offset] = true
+					}
+				}
 			}
 		}
 		if len(mapping) == 0 && style != researchSourceAliases {
@@ -97,10 +127,20 @@ func projectWorkingHistoryRemap(messages []agentruntime.Message, blocks []histor
 		end := block.start + len(block.sources)
 		question := messages[end].Content
 		if style == researchSourceAliases {
-			// A field the model already receives in full this turn is not history:
-			// repeating it in every earlier question buys nothing and costs bytes.
-			question = pointAtCurrentField(question, messages[len(messages)-1].Content, "available_controls")
-			question = dropDuplicatedProse(question, messages[len(messages)-1].Content)
+			// Fields the model already receives in full this turn are not history:
+			// repeating unchanged state blobs (especially append-only delegations
+			// and observations) causes O(N^2) wire growth when new items append.
+			currentMsg := messages[len(messages)-1].Content
+			question = pointAtCurrentField(question, currentMsg, "available_controls")
+			for _, field := range []string{"delegations", "observations"} {
+				question = pointAtCurrentArrayPrefix(question, currentMsg, field, 64)
+			}
+			for _, field := range []string{"questions", "assignment", "completed_controls", "verified_integrity_skill", "goal", "blackboard_working_set", "recorded_findings"} {
+				question = pointAtCurrentLargeField(question, currentMsg, field, 64)
+			}
+			// P0-1: Free-text sentence stripping (dropDuplicatedProse) is intentionally
+			// disabled here because substring matching across turns can silently delete
+			// clauses from distinct historical questions while saving negligible bytes.
 			aliases[end] = describeResearchHistory(block.sequence, mapping) + "\n" + question
 			continue
 		}
@@ -156,14 +196,39 @@ func describeResearchHistory(seq int64, mapping map[string]int) string {
 }
 
 func workingSourceKey(v citation) (string, bool) {
-	if v.Citation < 1 || v.Ordinal < 1 || v.Content == "" || v.Range == nil ||
-		v.ExcerptSHA256 != requestHash([]byte(v.Content)) {
+	if v.Citation < 1 || v.Ordinal < 1 {
+		return "", false
+	}
+	if v.Representation == "metadata" {
+		if v.Range != nil || v.Content != "" || v.ExcerptSHA256 != "" || v.OriginalSHA256 == "" {
+			return "", false
+		}
+	} else if v.Content == "" || v.Range == nil || v.ExcerptSHA256 != requestHash([]byte(v.Content)) {
 		return "", false
 	}
 	// The complete canonical resolved source includes project-local identity,
 	// pinned version/range, review, output execution and lineage. IDs alone or
 	// matching body hashes cannot establish equivalence. Ordinals are remapped.
 	data, err := json.Marshal(v.ResolvedFixedSource)
+	return string(data), err == nil
+}
+
+func foldedSourceIdentityKey(v citation) (string, bool) {
+	if (v.Kind != "artifact" && v.Kind != "execution_output") || v.ID <= 0 || v.Version <= 0 || v.OriginalSHA256 == "" || v.ByteLength < 1 {
+		return "", false
+	}
+	if v.Kind == "execution_output" && v.Output == nil {
+		return "", false
+	}
+	data, err := json.Marshal(struct {
+		Kind           string
+		ID, Version    int64
+		Origin, Role   string
+		OriginalSHA256 string
+		Name           string
+		ByteLength     int64
+		Output         *contextmanager.FixedOutputRef `json:"Output,omitempty"`
+	}{v.Kind, v.ID, v.Version, v.Origin, v.Role, v.OriginalSHA256, v.Name, v.ByteLength, v.Output})
 	return string(data), err == nil
 }
 
@@ -189,6 +254,10 @@ func sharedTaskEnding(prior, current string) (retained string, sharedBytes int) 
 // current turn's value with a pointer to it. Only exact matches are touched: a
 // historical value that differs is a state change and stays as written.
 func pointAtCurrentField(history, current, field string) string {
+	return pointAtCurrentLargeField(history, current, field, 1)
+}
+
+func pointAtCurrentLargeField(history, current, field string, minBytes int) string {
 	at := strings.Index(history, researchStateAnchor)
 	if at < 0 {
 		return history
@@ -200,7 +269,7 @@ func pointAtCurrentField(history, current, field string) string {
 	}
 	valueStart := offset + len(field) + 3
 	oldValue, ok := jsonValueAt(section, valueStart)
-	if !ok || oldValue == "" {
+	if !ok || len(oldValue) < minBytes {
 		return history
 	}
 	newValue, ok := stateMemberValue(current, field)
@@ -208,6 +277,47 @@ func pointAtCurrentField(history, current, field string) string {
 		return history
 	}
 	return history[:at] + section[:valueStart] + `"same as the current turn"` + section[valueStart+len(oldValue):]
+}
+
+// pointAtCurrentArrayPrefix replaces an append-only JSON array member in a
+// historical turn when every historical element is byte-identical to the
+// corresponding leading element in the current turn's array. The placeholder
+// records only the historical element count K (never the current total), so
+// historical bytes remain immutable across later turns (preserving KV cache
+// and exact timeline while eliminating O(N^2) re-expansion).
+func pointAtCurrentArrayPrefix(history, current, field string, minBytes int) string {
+	at := strings.Index(history, researchStateAnchor)
+	if at < 0 {
+		return history
+	}
+	section := history[at:]
+	offset := topLevelMember(section, field)
+	if offset < 0 {
+		return history
+	}
+	valueStart := offset + len(field) + 3
+	oldValue, ok := jsonValueAt(section, valueStart)
+	if !ok || len(oldValue) < minBytes || oldValue[0] != '[' {
+		return history
+	}
+	newValue, ok := stateMemberValue(current, field)
+	if !ok || len(newValue) < 2 || newValue[0] != '[' {
+		return history
+	}
+	var oldElems, newElems []json.RawMessage
+	if json.Unmarshal([]byte(oldValue), &oldElems) != nil || json.Unmarshal([]byte(newValue), &newElems) != nil {
+		return history
+	}
+	if len(oldElems) == 0 || len(oldElems) > len(newElems) {
+		return history
+	}
+	for i := range oldElems {
+		if !bytes.Equal(bytes.TrimSpace(oldElems[i]), bytes.TrimSpace(newElems[i])) {
+			return history
+		}
+	}
+	placeholder := fmt.Sprintf(`"prefix of the current turn (first %d items)"`, len(oldElems))
+	return history[:at] + section[:valueStart] + placeholder + section[valueStart+len(oldValue):]
 }
 
 // stateMemberValue reads the same member from the current turn, anchored the same

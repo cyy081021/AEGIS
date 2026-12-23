@@ -64,8 +64,12 @@ func (r *CloudReceipt) measure(provider string, raw json.RawMessage) {
 			}
 			remaining -= *u.CacheWrite
 			u.Uncached = &remaining
-		} else if provider == "deepseek" && u.Uncached != nil && *u.Uncached != remaining {
-			return
+		} else if provider == "deepseek" {
+			if u.Uncached != nil && *u.Uncached != remaining {
+				return
+			}
+		} else {
+			u.Uncached = &remaining
 		}
 	}
 	if u.Output != nil && u.Reasoning != nil && *u.Reasoning > *u.Output {

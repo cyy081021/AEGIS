@@ -50,6 +50,7 @@ type Config struct {
 	Context         string                  `json:"context"`
 	Budget          int                     `json:"budget"`
 	Workflow        string                  `json:"workflow"`
+	ReasoningEffort string                  `json:"reasoning_effort,omitempty"`
 	Parameters      map[string]any          `json:"parameters,omitempty"`
 	Components      map[string]ComponentRef `json:"components,omitempty"`
 	AssemblyVersion int                     `json:"assembly_version,omitempty"`
@@ -449,11 +450,19 @@ func IsBuiltin(name string) bool { _, ok := builtin[name]; return ok }
 func Load(ctx context.Context, tx *sql.Tx, p int64, selector Selector) (Config, int64, error) {
 	return load(ctx, tx, p, selector)
 }
+func validReasoningEffort(v string) bool {
+	switch v {
+	case "", "disabled", "low", "medium", "high", "max":
+		return true
+	default:
+		return false
+	}
+}
 func Validate(c Config) error {
 	if c.AssemblyVersion < 0 || c.AssemblyVersion > 1 {
 		return platform.ErrInvalid
 	}
-	if strings.TrimSpace(c.System) == "" || strings.TrimSpace(c.Role) == "" || strings.TrimSpace(c.Domain) == "" || strings.TrimSpace(c.Goal) == "" || strings.TrimSpace(c.Template) == "" || strings.TrimSpace(c.Context) == "" || strings.TrimSpace(c.Workflow) == "" || c.Budget < 1 || c.Budget > MaxBudget || !validProvider(c.Provider) || !validModel(c.Model) || !validCapability(c.Capability) {
+	if strings.TrimSpace(c.System) == "" || strings.TrimSpace(c.Role) == "" || strings.TrimSpace(c.Domain) == "" || strings.TrimSpace(c.Goal) == "" || strings.TrimSpace(c.Template) == "" || strings.TrimSpace(c.Context) == "" || strings.TrimSpace(c.Workflow) == "" || c.Budget < 1 || c.Budget > MaxBudget || !validProvider(c.Provider) || !validModel(c.Model) || !validCapability(c.Capability) || !validReasoningEffort(c.ReasoningEffort) {
 		return platform.ErrInvalid
 	}
 	return nil

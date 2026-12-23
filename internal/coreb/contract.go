@@ -411,6 +411,14 @@ func (s Store) createManifest(ctx context.Context, p int64, q ManifestRequest) (
 			if counter == nil || (isCloud && protocol != cloudProtocol(cloud.Protocol)) || (!isCloud && validCloudProtocol(protocol)) {
 				return Manifest{}, platform.Reason(platform.ErrInvalid, "provider_protocol_unavailable")
 			}
+			if snap.Config.ReasoningEffort != "" {
+				if !isCloud {
+					return Manifest{}, platform.Reason(platform.ErrInvalid, "reasoning_effort_incompatible")
+				}
+				if _, ok := cloud.WithReasoningEffort(snap.Config.ReasoningEffort); !ok {
+					return Manifest{}, platform.Reason(platform.ErrInvalid, "reasoning_effort_incompatible")
+				}
+			}
 			prov, ok := s.Providers[snap.Provider].(agentruntime.ContractProvider)
 			if !ok || prov.Identity() != snap.Model {
 				return Manifest{}, platform.ErrInvalid

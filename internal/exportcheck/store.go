@@ -77,8 +77,9 @@ type Service struct {
 // what the model sees; the tool is the registered local capability that runs.
 // A run that declares its own tools no longer needs a profile branch in code.
 type ToolPlan struct {
-	MaterialQuery *MaterialQueryContract     `json:"material_query,omitempty"`
-	ResponseInput *HTTPResponseInput         `json:"response_input,omitempty"`
+	MaterialQuery  *MaterialQueryContract  `json:"material_query,omitempty"`
+	HTTPExperiment *HTTPExperimentContract `json:"http_experiment,omitempty"`
+	ResponseInput  *HTTPResponseInput      `json:"response_input,omitempty"`
 	Control       string                     `json:"control"`
 	Tool          string                     `json:"tool"`
 	Version       string                     `json:"version,omitempty"`
@@ -123,10 +124,13 @@ type Plan struct {
 	ControlInputsContract   string                   `json:"control_inputs_contract,omitempty"`
 	CoordinatorControls     *[]string                `json:"coordinator_controls,omitempty"`
 	ResearchStateVersion    int                      `json:"research_state_version,omitempty"`
-	FindingsContract        string                   `json:"findings_contract,omitempty"`
-	DelegationContract      string                   `json:"delegation_contract,omitempty"`
-	CorrectionContract      string                   `json:"correction_contract,omitempty"`
-	Specialists             []SpecialistPlan         `json:"specialists,omitempty"`
+	FindingsContract           string                   `json:"findings_contract,omitempty"`
+	DelegationContract         string                   `json:"delegation_contract,omitempty"`
+	ParallelDelegationContract string                   `json:"parallel_delegation_contract,omitempty"`
+	MaxConcurrentDelegations   int                      `json:"max_concurrent_delegations,omitempty"`
+	CorrectionContract         string                   `json:"correction_contract,omitempty"`
+	Mission                    *MissionProfile          `json:"mission,omitempty"`
+	Specialists                []SpecialistPlan         `json:"specialists,omitempty"`
 	RequestKey              string                   `json:"request_key"`
 	Purpose                 string                   `json:"purpose"`
 	GoalID                  int64                    `json:"goal_id"`
@@ -227,8 +231,9 @@ func (p Plan) validateBudget() error {
 }
 
 type Action struct {
-	MaterialQuery *MaterialQueryProvenance       `json:"material_query,omitempty"`
-	ResponseInput *HTTPInputProvenance           `json:"response_input,omitempty"`
+	MaterialQuery  *MaterialQueryProvenance  `json:"material_query,omitempty"`
+	HTTPExperiment *HTTPExperimentProvenance `json:"http_experiment,omitempty"`
+	ResponseInput  *HTTPInputProvenance      `json:"response_input,omitempty"`
 	Delegation    int                            `json:"delegation,omitempty"`
 	Ordinal       int                            `json:"ordinal"`
 	InvocationID  int64                          `json:"invocation_id"`
@@ -282,8 +287,17 @@ type checkpoint struct {
 	// the sole authority for input identity, version and permitted operations.
 	InputTitles          map[string]string                 `json:"input_titles,omitempty"`
 	ModelFindings        []ModelFinding                    `json:"model_findings,omitempty"`
+	Verifications        []FindingVerification             `json:"finding_verifications,omitempty"`
 	SpecialistPins       map[string]SpecialistPin          `json:"specialist_pins,omitempty"`
 	Delegations          []Delegation                      `json:"delegations,omitempty"`
+	DeliveredDelegations int                               `json:"delivered_delegation_ordinal,omitempty"`
+	CompactionEpoch      int                               `json:"compaction_epoch,omitempty"`
+	FoldedInputActions   map[int]bool                      `json:"folded_input_actions,omitempty"`
+	FoldedStdoutActions  map[int]bool                      `json:"folded_stdout_actions,omitempty"`
+	NextBatchID          int                               `json:"next_batch_id,omitempty"`
+	ActiveBatchStack     []int                             `json:"active_batch_stack,omitempty"`
+	BlackboardFocus      string                            `json:"blackboard_focus,omitempty"`
+	BlackboardNotes      []BlackboardNote                  `json:"blackboard_notes,omitempty"`
 	GoalLabel            string                            `json:"goal_label"`
 	CurrentSnapshot      int64                             `json:"current_snapshot_id"`
 	ConversationID       int64                             `json:"conversation_id,omitempty"`
@@ -300,12 +314,15 @@ type checkpoint struct {
 	Skill                agentcap.SkillResource            `json:"skill"`
 	// Correction is the single extra turn this run was allowed, if it asked for
 	// one. It lives beside the round history so a restart cannot grant a second.
-	Correction *CorrectionRecord `json:"correction,omitempty"`
+	Correction        *CorrectionRecord  `json:"correction,omitempty"`
+	CorrectionHistory []CorrectionRecord `json:"correction_history,omitempty"`
 	// RefusalNotice is what the next message must say about a refused action.
-	// RefusalUsed records that the one corrective round has been spent, so a
-	// restart cannot hand out another.
+	// RefusalUsed / RefusalScopes record which scopes (0=coordinator, >0=delegation
+	// ordinal) have spent their single corrective refusal round, so a restart
+	// cannot hand out another.
 	RefusalNotice string `json:"refusal_notice,omitempty"`
 	RefusalUsed   bool   `json:"refusal_used,omitempty"`
+	RefusalScopes []int  `json:"refusal_scopes,omitempty"`
 	// CorrectionNotice is retained only to read older checkpoints. New runs use
 	// the frozen Correction.Request; an unbound legacy notice is never sent.
 	CorrectionNotice string `json:"correction_notice,omitempty"`
@@ -314,6 +331,7 @@ type checkpoint struct {
 type View struct {
 	BudgetView      *CommissionBudgetView `json:"budget_view,omitempty"`
 	ModelFindings   []ModelFinding        `json:"model_findings,omitempty"`
+	Verifications   []FindingVerification `json:"finding_verifications,omitempty"`
 	Delegations     []Delegation          `json:"delegations,omitempty"`
 	ContractVersion int                   `json:"contract_version"`
 	ID              int64                 `json:"id"`
@@ -341,6 +359,8 @@ type run struct {
 	// the events matters: a question admitted in this round must continue the
 	// stored sequence, or the insert would collide and be dropped.
 	ledger          *question.Ledger
+	graphs          *research.ProjectGraphs
+	slotOverride    int
 	questionSources []questionCitation
 	// deliveredKinds is every source this turn actually delivered, keyed by the
 	// citation index the model was shown. It exists to tell "you were never given
@@ -374,7 +394,7 @@ func (r run) contractVersion() int {
 
 func (r run) view() View {
 	return View{
-		ModelFindings: r.ModelFindings, Delegations: r.Delegations, ContractVersion: r.contractVersion(),
+		ModelFindings: r.ModelFindings, Verifications: r.Verifications, Delegations: r.Delegations, ContractVersion: r.contractVersion(),
 		ID: r.id, ProjectID: r.project, Revision: r.revision, State: r.state, Deadline: r.deadline, Plan: r.plan,
 		GoalLabel: r.GoalLabel, CurrentSnapshot: r.CurrentSnapshot, ConversationID: r.ConversationID,
 		Actions: r.Actions, Invocations: r.Invocations, Reason: r.Reason, SkillSHA256: r.Skill.SHA256,
@@ -426,6 +446,9 @@ func validatePlan(p Plan) error {
 	if err := p.validateSpecialists(); err != nil {
 		return err
 	}
+	if err := p.validateMission(); err != nil {
+		return err
+	}
 	if err := p.validateQuestionSources(); err != nil {
 		return err
 	}
@@ -436,6 +459,9 @@ func validatePlan(p Plan) error {
 		return err
 	}
 	if err := p.validateMaterialQueries(); err != nil {
+		return err
+	}
+	if err := p.validateHTTPExperiments(); err != nil {
 		return err
 	}
 	if err := p.validateResponseInputs(); err != nil {

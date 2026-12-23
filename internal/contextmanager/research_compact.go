@@ -49,7 +49,78 @@ func compactResearchState(full researchStateView, selected []ResearchCitation) c
 			Citation: observation.Citation, InputCitation: observation.InputCitation,
 		})
 	}
+	if full.ExperimentEvidence != nil && len(full.ExperimentEvidence.Runs) > 4 {
+		view.ExperimentEvidence = compactExperimentEvidence(full.ExperimentEvidence)
+	}
 	return view
+}
+
+// compactExperimentEvidence keeps the 4 most recent runs in full detail and
+// trims repetitive boilerplate (admitted_from, workflow_run, redundant
+// environment pins that match a retained recent run, and uncited
+// reference-only/unavailable slots without gaps) from older succeeded runs.
+// Unique older environments, verified-empty outputs (coverage=empty_verified),
+// observation citations, gaps, truncations, and active citations remain intact.
+func compactExperimentEvidence(ev *experimentEvidenceView) *experimentEvidenceView {
+	out := &experimentEvidenceView{
+		Contract:       ev.Contract,
+		Interpretation: ev.Interpretation,
+		Runs:           make([]experimentRunView, len(ev.Runs)),
+	}
+	recentCutoff := len(ev.Runs) - 4
+	recentEnvs := make([]EnvironmentPin, 0, 4)
+	for i := recentCutoff; i < len(ev.Runs); i++ {
+		if ev.Runs[i].Environment != nil {
+			recentEnvs = append(recentEnvs, *ev.Runs[i].Environment)
+		}
+	}
+	hasRecentEnv := func(env *EnvironmentPin) bool {
+		if env == nil {
+			return false
+		}
+		for _, r := range recentEnvs {
+			if r == *env {
+				return true
+			}
+		}
+		return false
+	}
+	for i, rv := range ev.Runs {
+		if i >= recentCutoff || rv.State != "succeeded" || rv.ObservationGap != "" {
+			out.Runs[i] = rv
+			continue
+		}
+		hasGapOrTruncated := false
+		for _, m := range rv.Members {
+			if m.Gap != "" || m.Truncated {
+				hasGapOrTruncated = true
+				break
+			}
+		}
+		if hasGapOrTruncated {
+			out.Runs[i] = rv
+			continue
+		}
+		trimmed := rv
+		trimmed.AdmittedFrom = nil
+		trimmed.WorkflowRun = nil
+		// P0-2: Only omit Environment when an identical EnvironmentPin is already
+		// preserved in the retained recent runs; keep unique older environments intact.
+		if hasRecentEnv(rv.Environment) {
+			trimmed.Environment = nil
+		}
+		compactMembers := make([]experimentMemberView, 0, len(rv.Members))
+		for _, m := range rv.Members {
+			// P0-3: Retain cited members AND verified-empty outputs (never drop
+			// empty_verified to look like uncollected/omitted output).
+			if m.Citation != 0 || m.Coverage == "empty_verified" || m.Gap != "" || m.Truncated {
+				compactMembers = append(compactMembers, m)
+			}
+		}
+		trimmed.Members = compactMembers
+		out.Runs[i] = trimmed
+	}
+	return out
 }
 
 func acceptanceCitation(note ResearchNote, selected []ResearchCitation) int {

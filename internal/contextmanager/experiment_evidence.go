@@ -99,7 +99,7 @@ func renderExperimentEvidence(e *ExperimentEvidence, observations []researchObse
 	if e == nil {
 		return nil, nil
 	}
-	if e.Contract != ExperimentEvidenceContract || len(e.Runs) > 16 {
+	if e.Contract != ExperimentEvidenceContract || len(e.Runs) > 128 {
 		return nil, evidenceIntegrity("unsupported_experiment_evidence")
 	}
 	view := &experimentEvidenceView{Contract: e.Contract, Runs: []experimentRunView{},

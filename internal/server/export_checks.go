@@ -43,6 +43,26 @@ func registerExportChecks(add routeAdder, s *exportcheck.Service) {
 		}
 		return s.ReadReviewBrief(r.Context(), pathID(r, "project"), id)
 	})
+	add("GET "+researchRoot+"/{check}/blackboard", http.StatusOK, func(r *http.Request) (any, error) {
+		if err := noQuery(r); err != nil {
+			return nil, err
+		}
+		id := pathID(r, "check")
+		if id <= 0 {
+			return nil, platform.ErrInvalid
+		}
+		return s.ReadBlackboard(r.Context(), pathID(r, "project"), id)
+	})
+	add("GET "+researchRoot+"/{check}/redteam-report", http.StatusOK, func(r *http.Request) (any, error) {
+		if err := noQuery(r); err != nil {
+			return nil, err
+		}
+		id := pathID(r, "check")
+		if id <= 0 {
+			return nil, platform.ErrInvalid
+		}
+		return s.ReadRedTeamReport(r.Context(), pathID(r, "project"), id)
+	})
 	add("POST "+researchRoot, http.StatusAccepted, func(r *http.Request) (any, error) {
 		var plan exportcheck.Plan
 		if err := decode(r, &plan); err != nil {

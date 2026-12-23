@@ -74,7 +74,7 @@ type HTTPInputProvenance struct {
 // A derived control can address more than one observed object. Each execution
 // needs a distinct source role in the fixed snapshot; historical roles stay put.
 func (a Action) contextRole(member string) string {
-	if a.ResponseInput != nil || a.MaterialQuery != nil {
+	if a.ResponseInput != nil || a.MaterialQuery != nil || a.HTTPExperiment != nil {
 		return a.Control + "-a" + strconv.Itoa(a.Ordinal) + "-" + member
 	}
 	return a.Control + "-" + member

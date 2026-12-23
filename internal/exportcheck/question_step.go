@@ -428,6 +428,32 @@ func (s *Service) applyResearchStep(ctx context.Context, r *run, proposal *Round
 			}
 			return nil
 		}
+		if step.Action.Tool == VerifyFindingControl {
+			active := r.activeDelegation()
+			last := r.Invocations[len(r.Invocations)-1]
+			if _, err := s.admitFindingVerification(ctx, r, active, last, step); err != nil {
+				return s.admissionError(ctx, r, err, "finding_verification")
+			}
+			return s.transition(ctx, r, "pending_model", "")
+		}
+		if step.Action.Tool == UpdateBlackboardControl {
+			if err := admitBlackboardUpdate(r, r.activeDelegation(), step.Action.Arguments); err != nil {
+				return s.admissionError(ctx, r, err, "blackboard_update")
+			}
+			return s.transition(ctx, r, "pending_model", "")
+		}
+		if step.Action.Tool == DelegateParallelControl && r.plan.parallelDelegationEnabled() {
+			parentOrd := 0
+			parentCap, parentEpoch := r.ModelCapability, r.CapabilityEpoch
+			if active := r.activeDelegation(); active != nil {
+				parentOrd = active.Ordinal
+				parentCap, parentEpoch = active.Pin.Capability, active.Pin.CapabilityEpoch
+			}
+			if _, err := r.beginParallelDelegation(parentOrd, step.Action.Arguments, step.Thought, proposal.ID, r.ConversationID, r.ConversationRevision, r.CurrentSnapshot, parentCap, parentEpoch); err != nil {
+				return s.admissionError(ctx, r, err, "specialist_admission")
+			}
+			return s.transition(ctx, r, "awaiting_model", "")
+		}
 		name := strings.TrimPrefix(step.Action.Tool, "delegate_")
 		_, isSpecialist := r.plan.specialist(name)
 		if strings.HasPrefix(step.Action.Tool, "delegate_") && isSpecialist && r.plan.DelegationContract == SpecialistDelegationContract {
@@ -436,7 +462,7 @@ func (s *Service) applyResearchStep(ctx context.Context, r *run, proposal *Round
 			}
 			return s.transition(ctx, r, "pending_model", "")
 		}
-		if r.plan.responseInput(step.Action.Tool) != nil || r.plan.materialQuery(step.Action.Tool) != nil {
+		if r.plan.responseInput(step.Action.Tool) != nil || r.plan.materialQuery(step.Action.Tool) != nil || r.plan.httpExperiment(step.Action.Tool) != nil {
 			if err := s.admitControlArguments(ctx, r, step.Action.Tool, step.Thought, "", step.Citations, nil, step.Action.Arguments); err != nil {
 				return s.admissionError(ctx, r, err, responseInputAdmissionReason(err))
 			}
@@ -447,6 +473,9 @@ func (s *Service) applyResearchStep(ctx context.Context, r *run, proposal *Round
 				if reserved, err := s.retrySampleChoice(ctx, r, proposal, raw); reserved || err != nil {
 					return err
 				}
+			}
+			if r.plan.hasParameterizedControl() || r.activeDelegation() != nil {
+				return s.admissionError(ctx, r, platform.Reason(platform.ErrInvalid, "unknown_or_fixed_control"), "control_arguments_unsupported")
 			}
 			return s.transition(ctx, r, "blocked", "control_arguments_unsupported")
 		}

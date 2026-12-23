@@ -35,6 +35,7 @@ type request struct {
 	Method               string     `json:"method"`
 	TimeoutMS            int        `json:"timeout_ms"`
 	Allow                []string   `json:"allow"`
+	Body                 string     `json:"body,omitempty"`
 	Identities           []identity `json:"identities"`
 	ResponseBodyContract string     `json:"response_body_contract,omitempty"`
 }
@@ -64,6 +65,9 @@ type observation struct {
 const (
 	maxBody              = 64 << 10
 	maxInput             = 16 << 10
+	maxRequestBody       = 4096
+	minIdentities        = 2
+	maxIdentities        = 4
 	responseBodyLimit    = 1024
 	responseBodyMaxURL   = 1024
 	responseBodyContract = "http-response-body@1"
@@ -96,24 +100,29 @@ func main() {
 		fmt.Fprintf(os.Stderr, "target %s is outside the declared scope\n", target.Host)
 		os.Exit(2)
 	}
-	if len(req.Identities) != 2 {
-		fmt.Fprint(os.Stderr, "a matrix comparison needs exactly two identities\n")
+	if len(req.Identities) < minIdentities || len(req.Identities) > maxIdentities {
+		fmt.Fprint(os.Stderr, "a matrix comparison needs between 2 and 4 identities\n")
 		os.Exit(2)
 	}
-	if req.Identities[0].Name == req.Identities[1].Name {
-		fmt.Fprint(os.Stderr, "identity names must be distinct\n")
-		os.Exit(2)
-	}
+	seenNames := make(map[string]bool, len(req.Identities))
 	for _, who := range req.Identities {
 		if !validIdentity(who) {
 			os.Exit(2)
 		}
+		if seenNames[who.Name] {
+			fmt.Fprint(os.Stderr, "identity names must be distinct\n")
+			os.Exit(2)
+		}
+		seenNames[who.Name] = true
 	}
 	method := strings.ToUpper(strings.TrimSpace(req.Method))
 	if method == "" {
 		method = http.MethodGet
 	}
-	if method != http.MethodGet && method != http.MethodHead {
+	if !allowedHTTPMethod(method) {
+		os.Exit(2)
+	}
+	if req.Body != "" && (!methodAllowsBody(method) || len(req.Body) > maxRequestBody || !utf8.ValidString(req.Body)) {
 		os.Exit(2)
 	}
 	timeout := req.TimeoutMS
@@ -130,30 +139,69 @@ func main() {
 		out.ResponseBodyContract = &contract
 	}
 	for _, who := range req.Identities {
-		out.Identities[who.Name] = attempt(client, method, target, who.Headers, req.ResponseBodyContract == responseBodyContract)
+		out.Identities[who.Name] = attempt(client, method, target, who.Headers, req.Body, req.ResponseBodyContract == responseBodyContract)
 	}
-	first := req.Identities[0].Name
-	second := req.Identities[1].Name
-	a, b := out.Identities[first], out.Identities[second]
-	out.SameStatus = a.Status == b.Status
-	out.SameBody = a.BodySHA256 == b.BodySHA256 && a.BodyBytes == b.BodyBytes
+	first := out.Identities[req.Identities[0].Name]
+	out.SameStatus = true
+	out.SameBody = true
+	allComplete := first.BodyComplete != nil && *first.BodyComplete
+	for _, who := range req.Identities[1:] {
+		cur := out.Identities[who.Name]
+		if cur.Status != first.Status {
+			out.SameStatus = false
+		}
+		if cur.BodySHA256 != first.BodySHA256 || cur.BodyBytes != first.BodyBytes {
+			out.SameBody = false
+		}
+		if cur.BodyComplete == nil || !*cur.BodyComplete {
+			allComplete = false
+		}
+	}
 	if req.ResponseBodyContract == responseBodyContract {
-		complete := a.BodyComplete != nil && *a.BodyComplete && b.BodyComplete != nil && *b.BodyComplete
-		out.SameBodyComplete = &complete
+		out.SameBodyComplete = &allComplete
 	}
 	if err := json.NewEncoder(os.Stdout).Encode(out); err != nil {
 		os.Exit(125)
 	}
 }
 
-func attempt(client *http.Client, method string, target *url.URL, headers map[string]string, includeBody bool) result {
-	req, err := http.NewRequest(method, target.String(), nil)
+func allowedHTTPMethod(method string) bool {
+	switch method {
+	case http.MethodGet, http.MethodHead, http.MethodPost, http.MethodPut, http.MethodPatch, http.MethodDelete:
+		return true
+	default:
+		return false
+	}
+}
+
+func methodAllowsBody(method string) bool {
+	switch method {
+	case http.MethodPost, http.MethodPut, http.MethodPatch, http.MethodDelete:
+		return true
+	default:
+		return false
+	}
+}
+
+func attempt(client *http.Client, method string, target *url.URL, headers map[string]string, reqBody string, includeBody bool) result {
+	var bodyReader io.Reader
+	if methodAllowsBody(method) && reqBody != "" {
+		bodyReader = strings.NewReader(reqBody)
+	}
+	req, err := http.NewRequest(method, target.String(), bodyReader)
 	if err != nil {
 		os.Exit(2)
 	}
 	req.Header.Set("User-Agent", "aegis-authz-matrix/1")
+	hasContentType := false
 	for name, value := range headers {
+		if strings.EqualFold(name, "content-type") {
+			hasContentType = true
+		}
 		req.Header.Set(name, value)
+	}
+	if methodAllowsBody(method) && reqBody != "" && !hasContentType {
+		req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
 	}
 	resp, err := client.Do(req)
 	if err != nil {
@@ -224,6 +272,9 @@ func validIdentity(who identity) bool {
 	}
 	for name, value := range who.Headers {
 		if name == "" || len(name) > 64 || len(value) > 512 {
+			return false
+		}
+		if strings.EqualFold(name, "host") || strings.EqualFold(name, "content-length") || strings.EqualFold(name, "transfer-encoding") {
 			return false
 		}
 		if !validHeaderFieldName(name) || !validHeaderFieldValue(value) {

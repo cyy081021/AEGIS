@@ -313,10 +313,11 @@ func TestExploratoryDelegationNeedsNoOpenQuestion(t *testing.T) {
 func TestExploratoryDelegationRejectsBadArguments(t *testing.T) {
 	long := strings.Repeat("长", exploreScopeLimit+1)
 	cases := map[string]map[string]json.RawMessage{
-		"empty scope":     {"explore": json.RawMessage(`"  "`)},
-		"over long scope": {"explore": json.RawMessage(`"` + long + `"`)},
-		"both arguments":  {"explore": json.RawMessage(`"x"`), "question_key": json.RawMessage(`"q-1"`)},
-		"no arguments":    {},
+		"empty scope":               {"explore": json.RawMessage(`"  "`)},
+		"over long scope":           {"explore": json.RawMessage(`"` + long + `"`)},
+		"unknown argument":          {"explore": json.RawMessage(`"x"`), "extra": json.RawMessage(`"y"`)},
+		"question with empty scope": {"question_key": json.RawMessage(`"q-export"`), "explore": json.RawMessage(`"   "`)},
+		"no arguments":              {},
 	}
 	for name, args := range cases {
 		t.Run(name, func(t *testing.T) {
@@ -328,6 +329,22 @@ func TestExploratoryDelegationRejectsBadArguments(t *testing.T) {
 				t.Fatalf("a rejected assignment was recorded")
 			}
 		})
+	}
+}
+
+func TestQuestionDelegationAcceptsFocusedExploreBrief(t *testing.T) {
+	r := delegationTestRun(t)
+	scope := "验证指定接口在不同身份下的状态码与响应体差异，优先测试弱守卫路径。"
+	args := map[string]json.RawMessage{
+		"question_key": json.RawMessage(`"q-export"`),
+		"explore":      json.RawMessage(`"` + scope + `"`),
+	}
+	if err := r.beginDelegation("reviewer", args, "verify open question"); err != nil {
+		t.Fatalf("question_key + explore mission brief rejected: %v", err)
+	}
+	brief := r.assignmentBrief()
+	if brief == nil || brief.QuestionKey != "q-export" || brief.Scope != scope {
+		t.Fatalf("unexpected combined brief: %+v", brief)
 	}
 }
 

@@ -130,10 +130,10 @@ func (d CloudDeployment) valid() bool {
 			d.Protocol == OpenAIProtocol && (d.Reasoning == "low" || d.Reasoning == "medium" || d.Reasoning == "high")
 	case "deepseek":
 		return d.Model == "deepseek-flash" && d.Endpoint == "https://api.deepseek.com/chat/completions" &&
-			d.Protocol == DeepSeekProtocol && (d.Reasoning == "" || d.Reasoning == "max")
+			d.Protocol == DeepSeekProtocol && (d.Reasoning == "" || d.Reasoning == "low" || d.Reasoning == "medium" || d.Reasoning == "high" || d.Reasoning == "max")
 	case "minimax":
 		return d.Model == "MiniMax-M4" && d.Endpoint == "https://api.minimax.cn/v1/chat/completions" &&
-			d.Protocol == MiniMaxProtocol && d.Reasoning == "max"
+			d.Protocol == MiniMaxProtocol && (d.Reasoning == "low" || d.Reasoning == "medium" || d.Reasoning == "high" || d.Reasoning == "max")
 	}
 	return false
 }
@@ -187,6 +187,57 @@ func CloudStatuses(providers Providers) []ProviderStatus {
 func (d CloudDeployment) Digest() string {
 	raw, _ := json.Marshal(d)
 	return hash(raw)
+}
+
+func reasoningRank(mode string) (int, bool) {
+	switch mode {
+	case "disabled":
+		return 0, true
+	case "low":
+		return 1, true
+	case "medium":
+		return 2, true
+	case "high":
+		return 3, true
+	case "max":
+		return 4, true
+	default:
+		return 0, false
+	}
+}
+
+// WithReasoningEffort returns an effective deployment narrowed to a manifest's
+// declared reasoning effort. A manifest may match or lower the deployment's
+// reasoning ceiling, never widen reasoning, output tokens or timeout bounds.
+func (d CloudDeployment) WithReasoningEffort(override string) (CloudDeployment, bool) {
+	if !d.valid() {
+		return CloudDeployment{}, false
+	}
+	if override == "" {
+		return d, true
+	}
+	baseRank, ok := reasoningRank(d.ReasoningMode())
+	if !ok {
+		return CloudDeployment{}, false
+	}
+	wantRank, ok := reasoningRank(override)
+	if !ok || wantRank > baseRank {
+		return CloudDeployment{}, false
+	}
+	eff := d
+	if override == "disabled" {
+		eff.Reasoning = ""
+	} else {
+		eff.Reasoning = override
+	}
+	if eff.Reasoning != "max" {
+		eff.MaxOutput = min(eff.MaxOutput, 8192)
+		eff.TimeoutSeconds = min(eff.TimeoutSeconds, StandardCloudTimeoutSeconds)
+	}
+	if !eff.valid() {
+		return CloudDeployment{}, false
+	}
+	return eff, true
 }
 
 // ReasoningMode describes the request configuration, never the amount of

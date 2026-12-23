@@ -168,3 +168,81 @@ func TestStderrCaptureGapAndLocatorRemainDistinct(t *testing.T) {
 		t.Fatalf("missing capture must not count as measured empty: %+v %v", view, err)
 	}
 }
+
+func TestExperimentEvidenceAllowsUpTo128RunsAndFoldedInputMetadata(t *testing.T) {
+	runs := make([]ExperimentContextRun, 0, 20)
+	for i := 1; i <= 20; i++ {
+		runs = append(runs, ExperimentContextRun{
+			Action:  ResearchRecordRef{Kind: "accepted_action", ID: "9/" + string(rune('a'+i-1)), Revision: 1},
+			State:   "unknown",
+			Purpose: "bounded source read",
+			Members: []ExperimentMember{{
+				ExperimentDelivery: ExperimentDelivery{ExperimentSlot: ExperimentSlot{Direction: "output", Role: "stdout"}, ContentNeed: "full_text"},
+				Missing:            "outcome_unknown",
+			}},
+		})
+	}
+	stdoutBody := `{"sha256":"abc","bytes":5}`
+	stdoutSHA := sumHex([]byte(stdoutBody))
+	obsBody := "material-read ok"
+	obsSHA := sumHex([]byte(obsBody))
+	inputSHA := sumHex([]byte("old query json payload"))
+
+	stdoutPin := FixedSourceV2{Kind: "execution_output", ID: 10, Version: 1, Origin: "explicit", Role: "material-read-a1-stdout",
+		Representation: "original_excerpt", OriginalSHA256: stdoutSHA, ExcerptSHA256: stdoutSHA, Range: &ByteRange{Start: 0, End: int64(len(stdoutBody))}}
+	obsPin := FixedSourceV2{Kind: "observation", ID: 11, Version: 1, Origin: "explicit", Role: "material-read-a1-observation",
+		Representation: "original_excerpt", OriginalSHA256: obsSHA, ExcerptSHA256: obsSHA, Range: &ByteRange{Start: 0, End: int64(len(obsBody))}}
+	foldedInputPin := FixedSourceV2{Kind: "artifact", ID: 12, Version: 1, Origin: "explicit", Role: "material-read-a1-input",
+		Representation: "metadata", OriginalSHA256: inputSHA}
+
+	execRef := ResearchRecordRef{Kind: "execution", ID: "1", Revision: 1}
+	state := ResearchState{
+		ProjectID: 8,
+		Revision:  ResearchRecordRef{Kind: "run", ID: "9", Revision: 1},
+		Observations: []ResearchObservation{{
+			Record:    ResearchRecordRef{Kind: "observation", ID: "11", Revision: 1},
+			Relation:  "unclassified",
+			Source:    stdoutPin,
+			Execution: &execRef,
+			Input:     &foldedInputPin,
+		}},
+		ExperimentEvidence: &ExperimentEvidence{Contract: ExperimentEvidenceContract, Runs: runs},
+	}
+	sources := []ResearchCitation{
+		{Index: 1, Source: ResolvedFixedSource{FixedSourceV2: stdoutPin, ByteLength: int64(len(stdoutBody)), Content: stdoutBody, Output: &FixedOutputRef{ExecutionID: 1, Role: "stdout"}}},
+		{Index: 2, Source: ResolvedFixedSource{FixedSourceV2: obsPin, ByteLength: int64(len(obsBody)), Content: obsBody}},
+		{Index: 3, Source: ResolvedFixedSource{FixedSourceV2: foldedInputPin, ByteLength: 22}},
+	}
+	raw, err := RenderResearchState(8, state, sources)
+	if err != nil {
+		t.Fatalf("20 runs + folded metadata input rejected: %v", err)
+	}
+	if !strings.Contains(string(raw), `"input_citation":3`) {
+		t.Fatalf("expected input_citation=3 in rendered state: %s", raw)
+	}
+
+	// Metadata must still be rejected for observation.Source (only Input may fold).
+	badObsState := state
+	badObsState.Observations = []ResearchObservation{{
+		Record:   ResearchRecordRef{Kind: "observation", ID: "99", Revision: 1},
+		Relation: "unclassified",
+		Source:   foldedInputPin,
+	}}
+	if _, err := RenderResearchState(8, badObsState, sources); err == nil {
+		t.Fatal("accepted metadata representation as observation source")
+	}
+
+	// Over 128 runs must still be rejected.
+	tooMany := make([]ExperimentContextRun, 129)
+	for i := range tooMany {
+		tooMany[i] = ExperimentContextRun{
+			Action:  ResearchRecordRef{Kind: "accepted_action", ID: "9/" + strings.Repeat("x", 1) + string(rune('a'+(i%26))) + string(rune('a'+((i/26)%26))), Revision: 1},
+			State:   "unknown",
+			Purpose: "overflow",
+		}
+	}
+	state.ExperimentEvidence = &ExperimentEvidence{Contract: ExperimentEvidenceContract, Runs: tooMany}
+	if _, err := RenderResearchState(8, state, sources); err == nil {
+		t.Fatal("accepted 129 experiment runs beyond cap")
+	}
+}

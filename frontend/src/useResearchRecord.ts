@@ -52,7 +52,11 @@ type Run = {
     max_executions: number;
     wall_seconds?: number;
     cost_budget?: string;
-    tools?: { control: string; tool: string; version?: string; inputs?: Binding[] }[];
+    tools?: {
+      control: string; tool: string; version?: string; inputs?: Binding[];
+      material_query?: { contract: string; archive: Binding };
+    }[];
+    specialists?: { name: string; manifest_id?: ID; manifest_version?: ID }[];
     corpus?: { name: string; artifact: Binding }[];
   };
   invocations: {

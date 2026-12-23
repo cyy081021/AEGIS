@@ -24,11 +24,13 @@ import (
 )
 
 type request struct {
-	URL                  string   `json:"url"`
-	Method               string   `json:"method"`
-	TimeoutMS            int      `json:"timeout_ms"`
-	Allow                []string `json:"allow"`
-	ResponseBodyContract string   `json:"response_body_contract,omitempty"`
+	URL                  string            `json:"url"`
+	Method               string            `json:"method"`
+	TimeoutMS            int               `json:"timeout_ms"`
+	Allow                []string          `json:"allow"`
+	Headers              map[string]string `json:"headers,omitempty"`
+	Body                 string            `json:"body,omitempty"`
+	ResponseBodyContract string            `json:"response_body_contract,omitempty"`
 }
 
 type observation struct {
@@ -52,7 +54,9 @@ const (
 	responseBodyLimit    = 1024
 	responseBodyMaxURL   = 1024
 	responseBodyContract = "http-response-body@1"
-	maxInput             = 8 << 10
+	maxInput             = 16 << 10
+	maxRequestBody       = 4096
+	maxRequestHeaders    = 8
 	headerCap            = 12
 )
 
@@ -91,7 +95,13 @@ func main() {
 	if method == "" {
 		method = http.MethodGet
 	}
-	if method != http.MethodGet && method != http.MethodHead {
+	if !allowedHTTPMethod(method) {
+		os.Exit(2)
+	}
+	if req.Body != "" && (!methodAllowsBody(method) || len(req.Body) > maxRequestBody || !utf8.ValidString(req.Body)) {
+		os.Exit(2)
+	}
+	if !validRequestHeaders(req.Headers) {
 		os.Exit(2)
 	}
 	timeout := req.TimeoutMS
@@ -104,7 +114,7 @@ func main() {
 		CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse },
 	}
 	out := observation{URL: req.URL, Method: method, Headers: map[string]string{}}
-	request, err := buildRequest(method, target)
+	request, err := buildRequest(method, target, req.Headers, req.Body)
 	if err != nil {
 		os.Exit(2)
 	}
@@ -116,7 +126,12 @@ func main() {
 	}
 	defer resp.Body.Close()
 	out.Status = resp.StatusCode
-	for _, name := range []string{"content-type", "location", "www-authenticate", "set-cookie", "x-frame-options", "content-security-policy"} {
+	for _, name := range []string{
+		"content-type", "location", "www-authenticate", "set-cookie",
+		"x-frame-options", "content-security-policy",
+		"x-wp-nonce", "cache-control", "vary",
+		"access-control-allow-origin", "access-control-allow-credentials",
+	} {
 		if len(out.Headers) >= headerCap {
 			break
 		}
@@ -176,13 +191,92 @@ func validResponseBodyContract(contract string) bool {
 	return contract == "" || contract == responseBodyContract
 }
 
-func buildRequest(method string, target *url.URL) (*http.Request, error) {
-	req, err := http.NewRequest(method, target.String(), nil)
+func allowedHTTPMethod(method string) bool {
+	switch method {
+	case http.MethodGet, http.MethodHead, http.MethodPost, http.MethodPut, http.MethodPatch, http.MethodDelete:
+		return true
+	default:
+		return false
+	}
+}
+
+func methodAllowsBody(method string) bool {
+	switch method {
+	case http.MethodPost, http.MethodPut, http.MethodPatch, http.MethodDelete:
+		return true
+	default:
+		return false
+	}
+}
+
+func buildRequest(method string, target *url.URL, headers map[string]string, body string) (*http.Request, error) {
+	var bodyReader io.Reader
+	if methodAllowsBody(method) && body != "" {
+		bodyReader = strings.NewReader(body)
+	}
+	req, err := http.NewRequest(method, target.String(), bodyReader)
 	if err != nil {
 		return nil, err
 	}
 	req.Header.Set("User-Agent", "aegis-http-probe/1")
+	hasContentType := false
+	for name, value := range headers {
+		if strings.EqualFold(name, "content-type") {
+			hasContentType = true
+		}
+		req.Header.Set(name, value)
+	}
+	if methodAllowsBody(method) && body != "" && !hasContentType {
+		req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
+	}
 	return req, nil
+}
+
+func validRequestHeaders(headers map[string]string) bool {
+	if len(headers) > maxRequestHeaders {
+		return false
+	}
+	for name, value := range headers {
+		if name == "" || len(name) > 64 || len(value) > 512 {
+			return false
+		}
+		if strings.EqualFold(name, "host") || strings.EqualFold(name, "content-length") || strings.EqualFold(name, "transfer-encoding") {
+			return false
+		}
+		if !validHeaderFieldName(name) || !validHeaderFieldValue(value) {
+			return false
+		}
+	}
+	return true
+}
+
+func validHeaderFieldName(name string) bool {
+	if name == "" {
+		return false
+	}
+	for i := 0; i < len(name); i++ {
+		c := name[i]
+		if c >= 'a' && c <= 'z' || c >= 'A' && c <= 'Z' || c >= '0' && c <= '9' {
+			continue
+		}
+		switch c {
+		case '!', '#', '$', '%', '&', '\'', '*', '+', '-', '.', '^', '_', '`', '|', '~':
+		default:
+			return false
+		}
+	}
+	return true
+}
+
+func validHeaderFieldValue(value string) bool {
+	for i := 0; i < len(value); i++ {
+		c := value[i]
+		if c == '\t' || c >= 0x20 && c != 0x7f {
+			continue
+		}
+		return false
+	}
+	return true
 }
 
 // inScope accepts an exact host:port, a bare host (any port) and a leading

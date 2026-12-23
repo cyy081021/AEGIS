@@ -50,13 +50,23 @@ func (s Store) bindResearchState(ctx context.Context, tx *sql.Tx, project int64,
 
 func (s Store) verifyResearchStateFence(ctx context.Context, tx *sql.Tx, project int64, input []byte, sourceCount int) (string, error) {
 	var messages []agentruntime.Message
-	if json.Unmarshal(input, &messages) != nil || sourceCount < 0 || len(messages) < sourceCount+2 {
+	if json.Unmarshal(input, &messages) != nil || sourceCount < 0 || len(messages) < 2 {
 		return "input_changed", nil
 	}
-	msg := messages[len(messages)-sourceCount-2]
-	// This position is immediately before the retained current sources and
-	// final question. Only the application puts a research projection here.
-	if msg.Role != "user" || !strings.HasPrefix(msg.Content, "{\"contract\":\"research-working-state@") {
+	// Check both the append-only tail position (msg[-2], immediately before the
+	// current question) and the legacy pre-source position (msg[len-sourceCount-2])
+	// so both new and historical stored invocations remain strictly fenced.
+	var msg agentruntime.Message
+	found := false
+	for _, idx := range []int{len(messages) - 2, len(messages) - sourceCount - 2} {
+		if idx >= 0 && idx < len(messages) &&
+			messages[idx].Role == "user" && strings.HasPrefix(messages[idx].Content, "{\"contract\":\"research-working-state@") {
+			msg = messages[idx]
+			found = true
+			break
+		}
+	}
+	if !found {
 		return "", nil
 	}
 	var stamp contextmanager.ResearchStateStamp

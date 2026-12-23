@@ -23,6 +23,32 @@ func note(record contextmanager.ResearchRecordRef, text string) contextmanager.R
 	return contextmanager.ResearchNote{Record: record, Text: text}
 }
 
+// withSlotResearchProjection binds a concurrent delegation slot's tailored
+// snapshot and active revision for Core-B dispatch.
+func withSlotResearchProjection(ctx context.Context, expected run, slotOrdinal int, slotSnapshot int64, blobs artifact.Store) context.Context {
+	return coreb.WithResearchStateReader(ctx, func(ctx context.Context, tx *sql.Tx, project int64, fixed contextmanager.FixedSnapshot) (contextmanager.ResearchState, error) {
+		r, err := loadResearchRun(ctx, tx, project, expected.id)
+		if err != nil {
+			return contextmanager.ResearchState{}, err
+		}
+		if project != expected.project || !r.hasActiveParallelBatch() || fixed.ID != slotSnapshot {
+			return contextmanager.ResearchState{}, platform.Reason(platform.ErrConflict,
+				fmt.Sprintf("slot_projection_guard(project=%t parallel=%t snapshot=%t)",
+					project == expected.project, r.hasActiveParallelBatch(), fixed.ID == slotSnapshot))
+		}
+		r.slotOverride = slotOrdinal
+		state, err := researchView(ctx, tx, r, fixed, r.revision, len(r.Invocations), blobs,
+			r.plan.ContextEvidence == contextmanager.ExperimentEvidenceContract)
+		state.Presentation = r.plan.ContextPresentation
+		if err == nil && r.plan.resultProfile() == agentruntime.ResearchStep {
+			state.CitationUsage = func(selected []contextmanager.ResearchCitation) (string, error) {
+				return questionCitationGuidance(r, selected)
+			}
+		}
+		return state, err
+	})
+}
+
 // withResearchProjection reads only committed B03 state under the Core-B
 // binding transaction; other services cannot select a B03 run over HTTP.
 func withResearchProjection(ctx context.Context, expected run, blobs artifact.Store) context.Context {
@@ -93,6 +119,29 @@ func ContextFence(blobs artifact.Store) coreb.ResearchStateFence {
 		if err != nil {
 			return err
 		}
+		if r.hasActiveParallelBatch() {
+			// Concurrent delegation batch: verify deadline, presentation, and
+			// that an active slot owns the stamped revision & snapshot while
+			// sibling slots progress concurrently.
+			if !time.Now().Before(r.deadline) {
+				return platform.ErrConflict
+			}
+			if stamp.Presentation != r.plan.ContextPresentation {
+				return platform.ErrConflict
+			}
+			if stamp.ExperimentEvidence != nil && stamp.ExperimentEvidence.Contract != contextmanager.ExperimentEvidenceContract {
+				return platform.ErrConflict
+			}
+			for _, d := range (&r).activeDelegations() {
+				if d.BatchID > 0 && d.SlotSnapshotID > 0 && stamp.Revision.Revision >= d.AssignedAtRevision && stamp.Revision.Revision <= r.revision {
+					if _, err := contextmanager.LoadFixed(ctx, tx, project, d.SlotSnapshotID, blobs); err != nil {
+						return err
+					}
+					return nil
+				}
+			}
+			return platform.ErrConflict
+		}
 		past := len(r.Invocations)
 		if r.state == "awaiting_model" && r.revision == stamp.Revision.Revision+1 && past > 0 &&
 			r.Invocations[past-1].Snapshot == r.CurrentSnapshot {
@@ -143,6 +192,9 @@ func capabilityNotes(r run) []contextmanager.ResearchNote {
 		inputNote := "its inputs are already bound."
 		if r.plan.materialQuery(control.name) != nil {
 			inputNote = r.plan.materialQueryBrief(control.name)
+		}
+		if r.plan.httpExperiment(control.name) != nil {
+			inputNote = r.plan.httpExperimentBrief(control.name)
 		}
 		if r.plan.responseInput(control.name) != nil {
 			// The path is not a free parameter. transfer-divided-002 spent its one
@@ -215,6 +267,13 @@ func researchView(ctx context.Context, tx *sql.Tx, r run, fixed contextmanager.F
 	}
 	for _, action := range r.Actions {
 		if action.State != "observed" || action.Observation == nil {
+			// Concurrent parallel slots may have in-flight or isolated-failed
+			// actions; skip them rather than blocking sibling or parent dispatch.
+			if action.Delegation > 0 {
+				if d := (&r).delegationByOrdinal(action.Delegation); d != nil && d.BatchID > 0 {
+					continue
+				}
+			}
 			// B03 stops before model dispatch on an interrupted/failed action.
 			return out, platform.Reason(platform.ErrConflict, "research_state_action_not_settled")
 		}
@@ -236,7 +295,8 @@ func researchView(ctx context.Context, tx *sql.Tx, r run, fixed contextmanager.F
 		var pinned *contextmanager.FixedSourceV2
 		for _, source := range fixed.TypedSources {
 			if source.Kind == "execution_output" && source.ID == obs.ArtifactID &&
-				source.Version == obs.ArtifactVersion && source.ExcerptSHA256 == obs.SHA256 &&
+				source.Version == obs.ArtifactVersion &&
+				(source.ExcerptSHA256 == obs.SHA256 || (source.Representation == "metadata" && source.OriginalSHA256 == obs.SHA256)) &&
 				source.Output != nil && source.Output.ExecutionID == action.ExecutionID {
 				exact := source.FixedSourceV2
 				pinned = &exact
@@ -246,7 +306,8 @@ func researchView(ctx context.Context, tx *sql.Tx, r run, fixed contextmanager.F
 		if pinned == nil {
 			return out, platform.ErrConflict
 		}
-		input, err := r.observedInputPin(ctx, tx, action)
+		foldInput := action.canFoldInput() && pinnedInputIsMetadata(fixed, r.plan.evidenceInputRole(action))
+		input, err := r.observedInputPin(ctx, tx, action, foldInput)
 		if err != nil {
 			return out, err
 		}
@@ -300,8 +361,12 @@ func actionEvidence(ctx context.Context, tx *sql.Tx, r run, action Action, fixed
 		}
 		policy = append(policy, rule)
 	}
+	stdoutNeed := "full_text"
+	if pinnedInputIsMetadata(fixed, action.contextRole("stdout")) {
+		stdoutNeed = "reference"
+	}
 	policy = append(policy,
-		contextmanager.ExperimentDelivery{ExperimentSlot: contextmanager.ExperimentSlot{Direction: "output", Role: "stdout"}, ContentNeed: "full_text", SourceRole: action.contextRole("stdout")},
+		contextmanager.ExperimentDelivery{ExperimentSlot: contextmanager.ExperimentSlot{Direction: "output", Role: "stdout"}, ContentNeed: stdoutNeed, SourceRole: action.contextRole("stdout")},
 		contextmanager.ExperimentDelivery{ExperimentSlot: contextmanager.ExperimentSlot{Direction: "output", Role: "stderr"}, ContentNeed: "full_text"},
 		contextmanager.ExperimentDelivery{ExperimentSlot: contextmanager.ExperimentSlot{Direction: "output", Role: "parsed"}, ContentNeed: "reference"},
 	)
@@ -311,7 +376,16 @@ func actionEvidence(ctx context.Context, tx *sql.Tx, r run, action Action, fixed
 	return contextmanager.ReadExperimentContext(ctx, tx, r.project, blobs, fixed, delivery, policy)
 }
 
-func (r run) observedInputPin(ctx context.Context, tx *sql.Tx, action Action) (*contextmanager.FixedSourceV2, error) {
+func pinnedInputIsMetadata(fixed contextmanager.FixedSnapshot, role string) bool {
+	for _, src := range fixed.TypedSources {
+		if src.Role == role {
+			return src.Representation == "metadata"
+		}
+	}
+	return false
+}
+
+func (r run) observedInputPin(ctx context.Context, tx *sql.Tx, action Action, foldMetadata bool) (*contextmanager.FixedSourceV2, error) {
 	if action.Capability == r1fixture.ToolBStructure {
 		return nil, nil
 	}
@@ -347,6 +421,10 @@ func (r run) observedInputPin(ctx context.Context, tx *sql.Tx, action Action) (*
 		if binding.Role == role && binding.ID == artifactID && binding.Version == version && binding.SHA256 == digest {
 			if length < 1 || length > contextmanager.MaxItemBytes {
 				return nil, platform.Reason(platform.ErrInvalid, "export_input_exceeds_context_bound")
+			}
+			if foldMetadata && action.canFoldInput() {
+				pin := metadataPin("artifact", artifactID, version, r.plan.evidenceInputRole(action), digest)
+				return &pin, nil
 			}
 			pin := sourcePin("artifact", artifactID, version, r.plan.evidenceInputRole(action), length, digest)
 			return &pin, nil

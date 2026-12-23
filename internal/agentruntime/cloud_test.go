@@ -158,6 +158,80 @@ func TestCloudExplicitMaxDeployments(t *testing.T) {
 	}
 }
 
+func TestCloudReasoningEffortNarrowing(t *testing.T) {
+	dsMax := CloudDeployment{"deepseek", "deepseek-flash", "https://api.deepseek.com/chat/completions", DeepSeekProtocol, "max", 65536, 16384, 240}
+	mmMax := CloudDeployment{"minimax", "MiniMax-M4", "https://api.minimax.cn/v1/chat/completions", MiniMaxProtocol, "max", 65536, 16384, 240}
+	oaHigh := solConfig()
+
+	for _, tc := range []struct {
+		name     string
+		base     CloudDeployment
+		override string
+		wantOK   bool
+		wantMode string
+		wantOut  int
+		wantSec  int
+	}{
+		{"deepseek empty keeps base", dsMax, "", true, "max", 16384, 240},
+		{"deepseek max to medium clamps bounds", dsMax, "medium", true, "medium", 8192, 100},
+		{"deepseek max to disabled", dsMax, "disabled", true, "disabled", 8192, 100},
+		{"deepseek low rejects high widening", CloudDeployment{"deepseek", "deepseek-flash", "https://api.deepseek.com/chat/completions", DeepSeekProtocol, "low", 32768, 4096, 60}, "high", false, "", 0, 0},
+		{"deepseek disabled rejects low widening", CloudDeployment{"deepseek", "deepseek-flash", "https://api.deepseek.com/chat/completions", DeepSeekProtocol, "", 32768, 4096, 60}, "low", false, "", 0, 0},
+		{"minimax max to low clamps bounds", mmMax, "low", true, "low", 8192, 100},
+		{"minimax rejects disabled", mmMax, "disabled", false, "", 0, 0},
+		{"openai high to low keeps smaller bounds", oaHigh, "low", true, "low", 1024, 2},
+		{"openai high rejects max widening", oaHigh, "max", false, "", 0, 0},
+		{"openai rejects disabled", oaHigh, "disabled", false, "", 0, 0},
+		{"unknown mode rejected", dsMax, "ultra", false, "", 0, 0},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			eff, ok := tc.base.WithReasoningEffort(tc.override)
+			if ok != tc.wantOK {
+				t.Fatalf("WithReasoningEffort(%q) ok=%v, want %v", tc.override, ok, tc.wantOK)
+			}
+			if !ok {
+				return
+			}
+			if eff.ReasoningMode() != tc.wantMode || eff.MaxOutput != tc.wantOut || eff.TimeoutSeconds != tc.wantSec {
+				t.Fatalf("got mode=%q out=%d sec=%d, want mode=%q out=%d sec=%d",
+					eff.ReasoningMode(), eff.MaxOutput, eff.TimeoutSeconds, tc.wantMode, tc.wantOut, tc.wantSec)
+			}
+		})
+	}
+
+	pin, _, _ := ResultContract(ResearchStep)
+	messages := json.RawMessage(`[{"role":"user","content":"inspect"}]`)
+	p := newCloud(&cloudConnection{CloudDeployment: dsMax, key: "synthetic-ds-key"})
+	med, ok := dsMax.WithReasoningEffort("medium")
+	if !ok {
+		t.Fatal("expected medium override")
+	}
+	wire, err := p.PrepareCloudContract(messages, pin, 1, 1, med)
+	if err != nil {
+		t.Fatalf("PrepareCloudContract(medium): %v", err)
+	}
+	var body map[string]any
+	if json.Unmarshal(wire, &body) != nil || body["reasoning_effort"] != "medium" || body["max_tokens"] != float64(8192) || body["temperature"] != nil {
+		t.Fatalf("unexpected medium wire: %s", wire)
+	}
+	disabled, ok := dsMax.WithReasoningEffort("disabled")
+	if !ok {
+		t.Fatal("expected disabled override")
+	}
+	wireDis, err := p.PrepareCloudContract(messages, pin, 1, 1, disabled)
+	if err != nil {
+		t.Fatalf("PrepareCloudContract(disabled): %v", err)
+	}
+	if !bytes.Contains(wireDis, []byte(`"thinking":{"type":"disabled"}`)) || bytes.Contains(wireDis, []byte("reasoning_effort")) {
+		t.Fatalf("unexpected disabled wire: %s", wireDis)
+	}
+	widened := dsMax
+	widened.MaxInputBytes++
+	if _, err := p.PrepareCloudContract(messages, pin, 1, 1, widened); !IsProviderInputRejected(err) {
+		t.Fatalf("widened deployment accepted: %v", err)
+	}
+}
+
 func TestCloudPreparationAndUsage(t *testing.T) {
 	d := solConfig()
 	if !d.valid() {
@@ -194,6 +268,13 @@ func TestCloudPreparationAndUsage(t *testing.T) {
 	r.measure("deepseek", json.RawMessage(`{"prompt_tokens":70,"completion_tokens":6,"prompt_cache_hit_tokens":50,"prompt_cache_miss_tokens":20}`))
 	if r.UsageState != "reported" || *r.Usage.Uncached != 20 || r.Usage.CacheWrite != nil || r.Usage.Reasoning != nil {
 		t.Fatalf("incorrect DeepSeek usage: %#v", r)
+	}
+	r = CloudReceipt{UsageState: "missing"}
+	r.measure("minimax", json.RawMessage(`{"prompt_tokens":5856,"completion_tokens":224,"prompt_tokens_details":{"cached_tokens":180},"completion_tokens_details":{"reasoning_tokens":150}}`))
+	if r.UsageState != "reported" || r.Usage == nil || r.Usage.Uncached == nil || *r.Usage.Uncached != 5676 ||
+		r.Usage.CacheHit == nil || *r.Usage.CacheHit != 180 || r.Usage.CacheWrite != nil ||
+		r.Usage.Reasoning == nil || *r.Usage.Reasoning != 150 {
+		t.Fatalf("incorrect MiniMax usage: %#v", r)
 	}
 	r = CloudReceipt{UsageState: "missing"}
 	r.measure("openai", json.RawMessage(`{"prompt_tokens":100,"completion_tokens":6,"completion_tokens_details":{"reasoning_tokens":12}}`))

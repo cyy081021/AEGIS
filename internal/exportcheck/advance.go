@@ -7,7 +7,6 @@ import (
 	"errors"
 	"fmt"
 	"log"
-	"reflect"
 	"slices"
 	"time"
 
@@ -21,7 +20,17 @@ import (
 	"github.com/cyy081021/AEGIS/internal/workflow"
 )
 
-const toolTimeout = 10 * time.Second
+const (
+	toolTimeout     = 10 * time.Second
+	httpToolTimeout = 20 * time.Second
+)
+
+func toolTimeoutFor(capability string) time.Duration {
+	if capability == "authz-matrix" || capability == "http-probe" {
+		return httpToolTimeout
+	}
+	return toolTimeout
+}
 
 // Reconcile is a bounded callback of the existing Workflow scheduler. It advances
 // a checkpoint, not a second queue. The underlying subsystems own their work.
@@ -137,6 +146,9 @@ func (s *Service) advance(ctx context.Context, r *run) error {
 			return err
 		}
 	}
+	if r.hasActiveParallelBatch() {
+		return s.advanceParallelBatch(ctx, r)
+	}
 	switch r.state {
 	case "pending_model":
 		return s.sendRound(ctx, r)
@@ -233,14 +245,20 @@ func roundMessage(r run) (string, error) {
 		Assignment          *DelegationBrief        `json:"assignment,omitempty"`
 		Delegations         []DelegationBrief       `json:"delegations,omitempty"`
 		DelegationState     string                  `json:"delegation_state,omitempty"`
+		MissionMode         string                  `json:"mission_mode,omitempty"`
+		MissionSpecialty    string                  `json:"mission_specialty,omitempty"`
+		RequireVerifier     bool                    `json:"require_verifier,omitempty"`
 		Findings            []findingBrief          `json:"recorded_findings,omitempty"`
+		WorkingSet          *ModelWorkingSetBrief   `json:"blackboard_working_set,omitempty"`
 	}{
 		r.GoalLabel, r.plan.GoalVersion, r.revision, r.plan.Tool, r.plan.Program.SHA256,
 		complete, callsRemaining, executionsRemaining, skill,
 		r.plan.resultProfile(), r.plan.QuestionSourcesContract, r.plan.ControlInputsContract, r.plan.ResearchStateVersion, controls, observationRefs(r), questionBriefsAtVersion(r.ledger, r.plan.ResearchStateVersion),
-		r.visibleSpecialists(), r.assignmentBrief(), r.completedDelegationBriefs(),
+		r.visibleSpecialists(), r.assignmentBrief(), r.completedDelegationIndexBriefs(),
 		delegationState,
+		missionModeOf(r.plan), missionSpecialtyOf(r.plan), missionRequireVerifier(r.plan),
 		r.findingBriefs(),
+		buildModelWorkingSetBrief(r, r.graphs),
 	})
 	if err != nil {
 		return "", err
@@ -265,7 +283,7 @@ func roundMessage(r run) (string, error) {
 	if r.plan.resultProfile() == agentruntime.ResearchStep {
 		repeatGuide := "Do not repeat a completed control. "
 		for _, tool := range r.plan.Tools {
-			if tool.ResponseInput != nil || tool.MaterialQuery != nil {
+			if tool.ResponseInput != nil || tool.MaterialQuery != nil || tool.HTTPExperiment != nil {
 				// Use the same execution-control rule as the v5 system prompt.
 				// Fixed-input controls remain single-use; a different derived
 				// request is not a duplicate of the previous request.
@@ -287,7 +305,7 @@ func roundMessage(r run) (string, error) {
 				break
 			}
 		}
-		delegationGuidance := materialQueryGuidance(r.plan) + findingGuidance(r) + researchRevisionGuidance(r) + controlInputsGuidance(r) + questionStateGuidance(r) + responseInputGuidance(r)
+		delegationGuidance := missionGuidance(r.plan) + verifierGuidance(r) + materialQueryGuidance(r.plan) + httpExperimentGuidance(r.plan) + findingGuidance(r) + researchRevisionGuidance(r) + controlInputsGuidance(r) + questionStateGuidance(r) + responseInputGuidance(r)
 		delegationDoor := ""
 		if r.plan.DelegationContract == SpecialistDelegationContract {
 			delegationDoor = "Check delegation_state before naming a specialist: while it is active the specialist controls are closed, and asking again is refused as delegation_not_available and ends the run. "
@@ -322,7 +340,13 @@ func roundMessage(r run) (string, error) {
 				if r.RefusalNotice != "" {
 					refusalNotice = refusalFeedback(r.RefusalNotice)
 				}
-				return refusalNotice + findingReminder + "Continue research-step@1, one payload, current citations. Use the pinned specialist catalog and available_controls; a worker finishes by returning its evidence. Fixed instructions remain in this conversation. State and constraints: " + string(data), nil
+				newDelegationReports := ""
+				if fresh := (&r).newlyCompletedDelegationBriefs(); len(fresh) > 0 {
+					if raw, merr := json.Marshal(fresh); merr == nil {
+						newDelegationReports = "Completed specialist reports since last turn: " + string(raw) + ". "
+					}
+				}
+				return refusalNotice + findingReminder + newDelegationReports + "Continue research-step@1, one payload, current citations. Use the pinned specialist catalog and available_controls; a worker finishes by returning its evidence. Fixed instructions remain in this conversation. State and constraints: " + string(data), nil
 			}
 		}
 		refusalNotice := ""
@@ -436,6 +460,14 @@ func (s *Service) sendRound(ctx context.Context, r *run) error {
 		return err
 	}
 	r.ledger = ledger
+	if r.plan.DelegationContract == SpecialistDelegationContract && len(r.Actions) > 0 {
+		if graphs, gErr := s.projectGraphsFor(ctx, r.project); gErr == nil {
+			r.graphs = graphs
+		}
+	}
+	if err := s.refreshAudienceSnapshot(ctx, r); err != nil {
+		return s.admissionError(ctx, r, err, "observation_context_rejected")
+	}
 	var content string
 	if correctionRequest != nil {
 		content = correctionRequest.Content
@@ -484,15 +516,19 @@ func (s *Service) sendRound(ctx context.Context, r *run) error {
 	if assignment := r.activeDelegation(); assignment != nil {
 		assignment.ConversationID = r.ConversationID
 		round.Delegation = assignment.Ordinal
+	} else if correctionRequest == nil {
+		r.DeliveredDelegations = r.maxCompletedDelegationOrdinal()
 	}
 	r.Invocations = append(r.Invocations, round)
 	return s.transition(ctx, r, "awaiting_model", "")
 }
 
+const maxRunRefusals = 8
+
 // retryableRefusal names the refusals an action can be repaired through: the
-// draft parsed and named a real control, but the action itself was not
-// admissible. Infrastructure and evidence-delivery boundaries are deliberately
-// absent, because a retry there would just be refused again.
+// draft parsed, but the control name or action parameters were not admissible.
+// Infrastructure and evidence-delivery boundaries are deliberately absent,
+// because a retry there would just be refused again.
 var retryableRefusal = map[string]bool{
 	"question_step_rejected":              true,
 	"finding_admission":                   true,
@@ -502,6 +538,11 @@ var retryableRefusal = map[string]bool{
 	"response_input_missing_citations":    true,
 	"response_input_source_not_delivered": true,
 	"response_input_source_mismatch":      true,
+	"control_arguments_unsupported":       true,
+	"specialist_control_not_permitted":    true,
+	"unregistered_action":                 true,
+	"blackboard_update":                   true,
+	"finding_verification":                true,
 }
 
 // refusalReason keeps the reason code, not the full error text, so the notice
@@ -526,19 +567,71 @@ func refusalFeedback(notice string) string {
 		text += "record_finding needs every source the question was raised from and every completed check's evidence to be delivered in this invocation and cited by its current source index. A question raised from an observation must cite that observation, not only the material that was read alongside it; a question raised from a material must cite that material. Source indices are per turn: the index that raised the question in an earlier turn is not the index to cite now. "
 	case "question_step_rejected: question_is_closed":
 		text += "check cannot add a result to a closed question. A new observation may justify the available reopen_question action before check; a misread existing check uses correct_question_check when available. Preserve the original statement and earlier evidence. "
+	case "finding_admission: finding_question_outcome_invalid":
+		text += "finding-assessment@2 requires question_outcome to be exactly \"supports\" (when the settled question is answered) or \"contradicts\" (when the settled question is refuted). Do not omit question_outcome or use synonyms such as \"refutes\". "
+	case "finding_admission: finding_assessment_incomplete", "finding_admission: finding_arguments_invalid":
+		text += "record_finding requires non-empty fields: question_key, question_outcome (\"supports\" or \"contradicts\"), title (<=180 chars), severity (informational/low/medium/high/critical/unknown), severity_basis (<=1200), impact (<=1200), conditions (1-8 items, each <=600), reproduction (1-8 items, each <=600), and remediation (<=1200). "
+	case "control_arguments_unsupported: unknown_or_fixed_control",
+		"specialist_control_not_permitted: control_not_in_available_controls",
+		"unregistered_action: control_not_registered":
+		text += "Use the exact control name listed in available_controls (never an underlying tool or binary name such as authz-matrix or http-probe), and pass only arguments permitted by that control's contract. "
+	case "specialist_admission: delegation_followup_budget":
+		text += "Remaining model call budget is insufficient for another specialist delegation plus follow-up; do not delegate again — call finish now summarizing all verified findings and remaining known unknowns. "
 	}
 	return text + "Choose a legal next research action supported by the delivered evidence, or finish with the unresolved limitations if none is justified. "
 }
 
-// refusalRetry turns one refused action into one corrective round. A run that
-// already spent it, or that has no call left to spend, stops as before. The
+func (p Plan) hasParameterizedControl() bool {
+	for _, t := range p.Tools {
+		if t.MaterialQuery != nil || t.HTTPExperiment != nil || t.ResponseInput != nil {
+			return true
+		}
+	}
+	return false
+}
+
+func (r run) refusalScope() int {
+	if d := r.activeDelegation(); d != nil {
+		return d.Ordinal
+	}
+	return 0
+}
+
+func (r run) refusalUsedInScope() bool {
+	if len(r.RefusalScopes) >= maxRunRefusals {
+		return true
+	}
+	scope := r.refusalScope()
+	limit := 1
+	if scope == 0 && r.plan.DelegationContract == SpecialistDelegationContract {
+		limit = 2
+	}
+	used := 0
+	for _, s := range r.RefusalScopes {
+		if s == scope {
+			used++
+		}
+	}
+	if scope == 0 && r.RefusalUsed && len(r.RefusalScopes) == 0 {
+		used = 1
+	}
+	return used >= limit
+}
+
+// refusalRetry turns one refused action per scope (coordinator or each active
+// delegation, capped by maxRunRefusals) into one corrective round. A scope that
+// already spent it, or a run with no call left to spend, stops as before. The
 // action was not applied, so nothing is undone here.
 func (s *Service) refusalRetry(ctx context.Context, r *run, boundary string, err error) (bool, error) {
-	if !retryableRefusal[boundary] || r.RefusalUsed || r.dsmlCorrectiveTurn() || !r.correctionBudgetAvailable() ||
+	if !retryableRefusal[boundary] || r.refusalUsedInScope() || r.formatCorrectiveTurn() || !r.correctionBudgetAvailable() ||
 		errors.Is(err, platform.ErrForbidden) || errors.Is(err, execution.ErrUnavailable) || errors.Is(err, sql.ErrNoRows) {
 		return false, nil
 	}
-	r.RefusalUsed = true
+	scope := r.refusalScope()
+	r.RefusalScopes = append(r.RefusalScopes, scope)
+	if scope == 0 {
+		r.RefusalUsed = true
+	}
 	r.RefusalNotice = boundary + ": " + refusalReason(err)
 	if e := s.transition(ctx, r, "pending_model", ""); e != nil {
 		return false, e
@@ -558,6 +651,9 @@ func (s *Service) admissionError(ctx context.Context, r *run, err error, boundar
 		errors.Is(err, platform.ErrForbidden) || errors.Is(err, execution.ErrUnavailable) || errors.Is(err, sql.ErrNoRows) {
 		if retried, retryErr := s.refusalRetry(ctx, r, boundary, err); retried || retryErr != nil {
 			return retryErr
+		}
+		if refusalReason(err) == "delegation_followup_budget" {
+			return s.transition(ctx, r, "budget_exhausted", "delegation_followup_budget")
 		}
 		return s.transition(ctx, r, "blocked", boundary)
 	}
@@ -685,6 +781,9 @@ func (s *Service) admitControlArguments(ctx context.Context, r *run, name, ratio
 		if r.activeDelegation() == nil && r.plan.CoordinatorControls != nil {
 			return s.transition(ctx, r, "blocked", "coordinator_control_not_permitted")
 		}
+		if r.activeDelegation() != nil {
+			return s.admissionError(ctx, r, platform.Reason(platform.ErrInvalid, "control_not_in_available_controls"), "specialist_control_not_permitted")
+		}
 		return s.transition(ctx, r, "blocked", "specialist_control_not_permitted")
 	}
 	assignmentNumber := 0
@@ -712,10 +811,13 @@ func (s *Service) admitControlArguments(ctx context.Context, r *run, name, ratio
 		}
 	}
 	if selected == nil {
+		if r.plan.hasParameterizedControl() || r.activeDelegation() != nil {
+			return s.admissionError(ctx, r, platform.Reason(platform.ErrInvalid, "control_not_registered"), "unregistered_action")
+		}
 		return s.transition(ctx, r, "blocked", "unregistered_action")
 	}
 	for _, action := range r.Actions {
-		if action.Control == name && r.plan.responseInput(name) == nil && r.plan.materialQuery(name) == nil {
+		if action.Control == name && r.plan.responseInput(name) == nil && r.plan.materialQuery(name) == nil && r.plan.httpExperiment(name) == nil {
 			return s.transition(ctx, r, "blocked", "duplicate_control")
 		}
 	}
@@ -729,11 +831,14 @@ func (s *Service) admitControlArguments(ctx context.Context, r *run, name, ratio
 		Control: name, Rationale: rationale, Hypothesis: hypothesis, References: references,
 		Conditions: conditions,
 		Inputs:     selected.inputs, State: "admitted",
-		Environment:  &ActionEnvironment{"linux/amd64", r.fixtureFence(selected.capability).Deployment, toolTimeout.Milliseconds()},
+		Environment:  &ActionEnvironment{"linux/amd64", r.fixtureFence(selected.capability).Deployment, toolTimeoutFor(selected.capability).Milliseconds()},
 		ExecutionKey: r.key("execution", len(r.Actions)+1), RetryPolicy: "new_run_only_no_unknown_replay", Admission: "accepted",
 	}
 	if r.plan.materialQuery(name) != nil {
 		return s.admitMaterialQuery(ctx, r, action, arguments)
+	}
+	if r.plan.httpExperiment(name) != nil {
+		return s.admitHTTPExperiment(ctx, r, action, arguments)
 	}
 	if r.plan.responseInput(name) != nil {
 		return s.admitResponseInput(ctx, r, action, arguments)
@@ -836,13 +941,14 @@ func (s *Service) admitExecution(ctx context.Context, r *run) error {
 	if !errors.Is(err, sql.ErrNoRows) {
 		return err
 	}
-	if time.Until(r.deadline) < toolTimeout {
+	timeout := toolTimeoutFor(a.Capability)
+	if time.Until(r.deadline) < timeout {
 		return s.transition(ctx, r, "budget_exhausted", "tool_deadline")
 	}
 	fence := r.fixtureFence(a.Capability)
 	id, err := s.Execution.StartFixture(ctx, r.project, execution.FixtureRequest{
 		Run: platform.DecimalID(a.WorkflowRunID), Tool: a.Capability, Key: r.key("execution", a.Ordinal),
-		Timeout: int(toolTimeout.Milliseconds()), Expected: &fence,
+		Timeout: int(timeout.Milliseconds()), Expected: &fence,
 		Scope: &execution.FixtureScope{Check: r.id, Revision: r.revision, Goal: r.plan.GoalID, GoalVersion: r.plan.GoalVersion,
 			Conversation: r.ConversationID, ConversationRevision: r.ConversationRevision, ModelEpoch: r.ModelEpoch,
 			CapabilityEpoch: r.CapabilityEpoch, ModelCapability: r.ModelCapability},
@@ -897,84 +1003,30 @@ func (s *Service) observe(ctx context.Context, r *run) error {
 		return err
 	}
 	a.State, a.Observation = "observed", &obs
-	seed, err := s.loadInitial(ctx, tx, r.project, r.plan)
-	if err != nil {
+	if err = syncObservationGraphTx(ctx, tx, *r, *a); err != nil {
 		return err
 	}
-	var pins []contextmanager.FixedSourceV2
-	// Put newly committed observations first. Older source numbers stay in
-	// their own historical scope and are rebound by Context when identical.
-	for i := len(r.Actions) - 1; i >= 0; i-- {
-		action := r.Actions[i]
-		o := action.Observation
-		if o == nil {
-			continue
-		}
-		pins = append(pins,
-			sourcePin("execution_output", o.ArtifactID, o.ArtifactVersion, action.contextRole("stdout"), o.ByteLength, o.SHA256),
-			sourcePin("observation", o.ObservationID, 1, action.contextRole("observation"), int64(len(o.Label)), workflow.SHA256(o.Label)),
-		)
-	}
-	for _, record := range seed.TypedSources {
-		pins = append(pins, record.FixedSourceV2)
-	}
-	for _, action := range r.Actions {
-		if action.Observation == nil {
-			continue
-		}
-		input, err := r.observedInputPin(ctx, tx, action)
-		if errors.Is(err, platform.ErrInvalid) || errors.Is(err, platform.ErrConflict) || errors.Is(err, sql.ErrNoRows) {
+	snapID, err := s.freezeRunSnapshotTx(ctx, tx, r)
+	if err != nil {
+		if errors.Is(err, sql.ErrNoRows) {
 			return s.saveAndCommit(ctx, tx, r, "blocked", "execution_input_context_unavailable")
 		}
-		if err != nil {
-			return err
-		}
-		if input != nil {
-			if r.plan.IncludeOriginals {
-				// The exact input is already in the seed. Keep each action's
-				// observation and stdout separate.
-				if !slices.ContainsFunc(seed.TypedSources, func(src contextmanager.ResolvedFixedSource) bool {
-					return reflect.DeepEqual(src.FixedSourceV2, *input)
-				}) {
-					return s.saveAndCommit(ctx, tx, r, "blocked", "execution_input_context_unavailable")
-				}
-			} else {
-				pins = append(pins, *input)
-			}
-		}
-	}
-	if r.plan.ContextStderr {
-		for _, action := range r.Actions {
-			if action.Observation == nil {
-				continue
-			}
-			stderr, err := observedStderrPin(ctx, tx, r.project, action, s.Conversation.Blobs)
-			if err != nil {
-				_ = tx.Rollback()
-				return s.admissionError(ctx, r, err, "stderr_context_rejected")
-			}
-			if stderr != nil {
-				pins = append(pins, *stderr)
-			}
-		}
-	}
-	snap, err := contextmanager.FreezeV2(ctx, tx, r.project, contextmanager.PinRequestV2{ContractVersion: 2, Sources: pins}, s.Conversation.Blobs)
-	if err != nil {
-		// A bare platform.ErrInvalid prints only "invalid input", so the cause of
-		// a refused snapshot cannot be read afterwards. Two runs were lost this
-		// way and the pin composition had to be reconstructed from the run files.
-		// Recording it changes no decision.
-		log.Printf("research run %d: observation context freeze refused with %d pins (actions=%d, declared max_executions=%d): %v", r.id, len(pins), len(r.Actions), r.plan.MaxExecutions, err)
+		log.Printf("research run %d: observation context freeze refused (actions=%d, declared max_executions=%d): %v", r.id, len(r.Actions), r.plan.MaxExecutions, err)
 		_ = tx.Rollback()
 		return s.admissionError(ctx, r, err, "observation_context_rejected")
 	}
-	r.CurrentSnapshot = snap.ID
+	r.CurrentSnapshot = snapID
 	return s.saveAndCommit(ctx, tx, r, "pending_model", "")
 }
 
 func sourcePin(kind string, id, version int64, role string, size int64, sha string) contextmanager.FixedSourceV2 {
 	return contextmanager.FixedSourceV2{Kind: kind, ID: id, Version: version, Origin: "explicit", Role: role,
 		Representation: "original_excerpt", OriginalSHA256: sha, Range: &contextmanager.ByteRange{Start: 0, End: size}, ExcerptSHA256: sha}
+}
+
+func metadataPin(kind string, id, version int64, role, sha string) contextmanager.FixedSourceV2 {
+	return contextmanager.FixedSourceV2{Kind: kind, ID: id, Version: version, Origin: "explicit", Role: role,
+		Representation: "metadata", OriginalSHA256: sha}
 }
 
 func (s *Service) saveAndCommit(ctx context.Context, tx *sql.Tx, r *run, state, reason string) error {

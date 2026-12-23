@@ -5,7 +5,7 @@ import { Badge, PageHeader, Panel, useRead, useWorkbench } from "./shared";
 import { CommissionResources } from "./CommissionResources";
 import { canReadRuns, useResearchRecord, type Binding } from "./useResearchRecord";
 import { CommissionMaterials, useAttachmentIssue } from "./CommissionMaterials";
-import { inputSizeIssue, textIssues } from "./commissionSelection";
+import { inputSizeIssue, probeUrlIssue, textIssues } from "./commissionSelection";
 import {
   commissionRequest, editCommissionDraft, localCheckNeedsReview, useCommissionDraft,
   type CommissionDraft, type LocalCheckOption,
@@ -16,11 +16,17 @@ import {
 } from "./ResearchReviewReads";
 import { researchStatus } from "./RuntimeStatus";
 import { ResearchActivity } from "./ResearchActivity";
+import { ResearchBlackboardPanel } from "./ResearchBlackboard";
 
 type ID = string | number;
 type ReadResult<T> = { data: T | null; error: string; loading: boolean; reload: () => void };
 const decimal = /^[1-9]\d*$/;
 const costPattern = /^\d{1,9}(\.\d{1,4})?$/;
+const teamRoles = [
+  { key: "docsLogic", label: "资料 Worker 配置", name: "资料 Worker" },
+  { key: "sourceStatic", label: "源码 Worker 配置", name: "源码 Worker" },
+  { key: "dynamicHttp", label: "动态 Worker 配置", name: "动态 Worker" },
+] as const;
 type Ceiling = { expected: number; actual: number; recognized: boolean; enforced: boolean };
 type ManifestPin = {
   id: ID;
@@ -32,6 +38,7 @@ type ManifestPin = {
   model?: string;
   reasoning_mode?: string;
   capability?: string;
+  prompt_profile_version?: number;
   blocker?: string;
 };
 type Presets = {
@@ -88,6 +95,19 @@ function modelLabel(m: ManifestPin) {
   if (m.blocker || !m.reasoning_mode) return name;
   if (m.reasoning_mode === "disabled") return name + " · 推理关闭";
   return name + " · 推理 " + (m.reasoning_mode === "max" ? "Max" : m.reasoning_mode);
+}
+
+function sourcePromptCompatible(m: ManifestPin) {
+  return m.prompt_profile_version === undefined ||
+    (m.prompt_profile_version >= 2 && m.prompt_profile_version <= 5);
+}
+
+function manifestOptionLabel(m: ManifestPin, forSource: boolean) {
+  const prompt = m.prompt_profile_version ? ` · 提示 v${m.prompt_profile_version}` : "";
+  const status = m.blocker
+    ? (m.blocker === "deployment_changed" ? " · 部署已变更" : " · 不可用")
+    : (forSource && !sourcePromptCompatible(m) ? " · 不兼容源码模式" : "");
+  return `${modelLabel(m)} · v${m.version}${prompt} · #${m.id}${status}`;
 }
 
 const localCheckText: Record<string, string> = {
@@ -147,9 +167,11 @@ function PresetsPanel({ presets }: { presets: ReadResult<Presets> }) {
               <ul>
                 {data.manifests.map((m) => (
                   <li key={String(m.id)}>
-                  #{m.id} v{m.version} · {modelLabel(m)} · 能力{" "}
-                    {m.capability || "未标注"} · <code>{m.digest}</code>
-                  {m.blocker && <span> · {blockerText[m.blocker] ?? "当前配置不可用"}</span>}
+                    #{m.id} v{m.version} · {modelLabel(m)}
+                    {m.prompt_profile_version ? ` · 提示 v${m.prompt_profile_version}` : ""}
+                    {m.prompt_profile_version !== undefined && !sourcePromptCompatible(m) && "（仅普通材料）"}
+                    {" "}· 能力 {m.capability || "未标注"} · <code>{m.digest}</code>
+                    {m.blocker && <span> · {blockerText[m.blocker] ?? "当前配置不可用"}</span>}
                   </li>
                 ))}
               </ul>
@@ -207,13 +229,21 @@ function CommissionForm({ presets, refreshing, refreshPresets }: {
   const { api, project, navigate, role } = useWorkbench();
   const { draft: saved, save } = useCommissionDraft();
   const draft: CommissionDraft = saved ?? {
-    goal: "", scope: "", selection: [], includeOriginals: false,
+    goal: "", scope: "", objectMode: "materials", workerManifest: "", teamMode: false, probeUrl: "",
+    selection: [], includeOriginals: false,
     manifest: presets.manifests[0] && !presets.manifests[0].blocker ? String(presets.manifests[0].id) : "",
     costBudget: "", calls: "4", executions: "2", wall: "300",
     busy: false, unconfirmed: "", error: "",
   };
   const { goal, scope, selection, includeOriginals, manifest, costBudget, calls, executions,
     wall, busy, unconfirmed, localCheck, error } = draft;
+  const objectMode = draft.objectMode ?? "materials";
+  const sourceArchive = objectMode === "source_archive";
+  const workerManifest = draft.workerManifest ?? "";
+  const teamMode = sourceArchive && Boolean(draft.teamMode);
+  const probeUrl = draft.probeUrl ?? "";
+  const teamWorkers = draft.teamWorkers ??
+    { docsLogic: workerManifest, sourceStatic: workerManifest, dynamicHttp: workerManifest };
   const edit = (patch: Partial<CommissionDraft>) => save(editCommissionDraft(draft, patch));
   const sending = useRef("");
   const canWrite = canReadRuns(role);
@@ -226,20 +256,49 @@ function CommissionForm({ presets, refreshing, refreshPresets }: {
   const sizeIssue = inputSizeIssue(selection, limits.input_bytes);
   const attachmentIssue = useAttachmentIssue(selection, canWrite && inputs <= limits.inputs && !sizeIssue && !unconfirmed);
   const selected = presets.manifests.find((m) => String(m.id) === manifest);
+  const selectedWorker = presets.manifests.find((m) => String(m.id) === workerManifest);
+  const workerOptions = presets.manifests.filter((m) => String(m.id) !== manifest);
   const configuration = JSON.stringify([
     manifest, String(selected?.version ?? ""), selected?.digest, Boolean(selected?.blocker),
     String(presets.definition?.id ?? ""), String(presets.definition?.version ?? ""),
   ]);
   const localCheckOption = presets.local_check;
-  const checkNeedsReview = localCheckNeedsReview(draft, localCheckOption, configuration);
+  const checkNeedsReview = !sourceArchive && localCheckNeedsReview(draft, localCheckOption, configuration);
 
   function validationError() {
     if (checkNeedsReview) return localCheckText.local_check_unavailable;
-    if (includeOriginals && !presets.can_include_originals) return "当前配置不支持随附原文。请取消随附或更换配置。";
+    if (includeOriginals && !sourceArchive && !presets.can_include_originals) return "当前配置不支持随附原文。请取消随附或更换配置。";
     if (sizeIssue || attachmentIssue) return sizeIssue || attachmentIssue;
     if (!goalRunes || !scopeRunes) return "请填写研究目标和授权范围。";
     if (goalRunes > limits.goal_runes || scopeRunes > limits.scope_runes) return "研究目标或授权范围超过字数上限。";
-    if (!inputs) return "请至少选择一份允许读取的资料。";
+    if (sourceArchive) {
+      if (selection.length !== 1 || selection[0].kind !== "source_archive") {
+        return "源码快照模式需要选择一个 ZIP 附件作为研究对象。";
+      }
+      if (!selected || selected.blocker) return "请选择可用的主研究配置。";
+      if (!sourcePromptCompatible(selected)) return textIssues.question_source_prompt_incompatible;
+      if (teamMode) {
+        for (const role of teamRoles) {
+          const value = teamWorkers[role.key];
+          const candidate = presets.manifests.find((m) => String(m.id) === value);
+          if (!value || !candidate || candidate.blocker) {
+            return "请为" + role.name + "选择可用的研究配置。";
+          }
+          if (!sourcePromptCompatible(candidate)) return textIssues.question_source_prompt_incompatible;
+          if (value === manifest) return "Worker 研究配置需要与主研究配置不同。";
+        }
+        const probeIssue = probeUrlIssue(probeUrl);
+        if (probeIssue) return probeIssue;
+      } else {
+        if (!workerManifest || !selectedWorker || selectedWorker.blocker) {
+          return "请选择可用的源码 Worker 研究配置。";
+        }
+        if (!sourcePromptCompatible(selectedWorker)) return textIssues.question_source_prompt_incompatible;
+        if (workerManifest === manifest) return "Worker 研究配置需要与主研究配置不同。";
+      }
+    } else {
+      if (!inputs) return "请至少选择一份允许读取的资料。";
+    }
     if (inputs > limits.inputs) return "资料数量超过上限。";
     if (costBudget !== "" && !costPattern.test(costBudget)) {
       return "金额请填写非负十进制数，整数部分最多 9 位，小数部分最多 4 位。";
@@ -247,11 +306,15 @@ function CommissionForm({ presets, refreshing, refreshPresets }: {
     if (!decimal.test(wall) || Number(wall) < 20 || Number(wall) > limits.wall_seconds) {
       return `运行时间需为 20 到 ${limits.wall_seconds} 秒之间的整数。`;
     }
-    const defaultCalls = localCheck && calls === "";
-    const defaultExecutions = localCheck && executions === "";
+    const defaultCalls = !sourceArchive && localCheck && calls === "";
+    const defaultExecutions = !sourceArchive && localCheck && executions === "";
     if ((!defaultCalls && (!decimal.test(calls) || Number(calls) > limits.max_model_calls)) ||
         (!defaultExecutions && (!decimal.test(executions) || Number(executions) > limits.max_executions))) {
       return "请在标明的范围内填写正整数次数。";
+    }
+    if (sourceArchive && Number(calls) < 3) return "源码研究至少需要 3 次模型调用和 1 次执行。";
+    if (teamMode && (Number(calls) < 8 || Number(executions) < 2)) {
+      return "三人协作团队至少需要 8 次模型调用和 2 次执行。";
     }
     if (localCheck && !defaultCalls && Number(calls) < 2) return localCheckText.local_check_budget_insufficient;
     return "";
@@ -273,6 +336,65 @@ function CommissionForm({ presets, refreshing, refreshPresets }: {
   }, [saved, save, refreshing, cannotAttachOriginals, checkNeedsReview]);
   const canSubmit = canWrite && !busy && (unconfirmed !== "" ||
     (!refreshing && presets.ready && selected && !selected.blocker && !issue));
+
+  function changeObjectMode(next: "materials" | "source_archive") {
+    if (next === objectMode) return;
+    const isSource = next === "source_archive";
+    const usable = (m: ManifestPin) => !m.blocker && (!isSource || sourcePromptCompatible(m));
+    const currentMainUsable = Boolean(selected && usable(selected));
+    const nextMain = isSource && !currentMainUsable
+      ? String(presets.manifests.find(usable)?.id ?? manifest)
+      : manifest;
+    const workerAvailable = presets.manifests.some((m) => String(m.id) === workerManifest && usable(m));
+    const candidate = presets.manifests.find((m) => String(m.id) !== nextMain && usable(m));
+    edit({
+      objectMode: next, manifest: nextMain, selection: [], includeOriginals: false, localCheck: undefined,
+      teamMode: false, probeUrl: "", teamWorkers: undefined,
+      workerManifest: isSource
+        ? (workerAvailable && workerManifest !== nextMain ? workerManifest : (candidate ? String(candidate.id) : ""))
+        : "",
+    });
+  }
+
+  function changeTeamMode(enabled: boolean) {
+    if (!enabled) {
+      edit({ teamMode: false, probeUrl: "" });
+      return;
+    }
+    const patch: Partial<CommissionDraft> = { teamMode: true, teamWorkers };
+    if (!decimal.test(calls) || Number(calls) < 8) {
+      patch.calls = String(Math.min(16, limits.max_model_calls));
+    }
+    if (!decimal.test(executions) || Number(executions) < 2) {
+      patch.executions = String(Math.min(6, limits.max_executions));
+    }
+    edit(patch);
+  }
+
+  function changeTeamWorker(key: typeof teamRoles[number]["key"], value: string) {
+    edit({ teamWorkers: { ...teamWorkers, [key]: value } });
+  }
+
+  function changeManifest(id: string) {
+    const usable = (m: ManifestPin) => !m.blocker && (!sourceArchive || sourcePromptCompatible(m));
+    const workerAvailable = presets.manifests.some((m) => String(m.id) === workerManifest && usable(m));
+    const candidate = presets.manifests.find((m) => String(m.id) !== id && usable(m));
+    const teamPatch = draft.teamWorkers
+      ? {
+        teamWorkers: Object.fromEntries(teamRoles.map((role) => {
+          const value = draft.teamWorkers?.[role.key] ?? "";
+          const chosen = presets.manifests.find((m) => String(m.id) === value && usable(m));
+          return [role.key, chosen && value !== id ? value : (candidate ? String(candidate.id) : "")];
+        })) as typeof draft.teamWorkers,
+      }
+      : {};
+    edit({
+      manifest: id, includeOriginals: false,
+      ...(sourceArchive && (workerManifest === id || !workerAvailable)
+        ? { workerManifest: candidate ? String(candidate.id) : "" } : {}),
+      ...teamPatch,
+    });
+  }
 
   async function submit(event: FormEvent) {
     event.preventDefault();
@@ -351,28 +473,49 @@ function CommissionForm({ presets, refreshing, refreshPresets }: {
             />
           </label>
           <small>
-            {scopeRunes} / {presets.limits.scope_runes} 字符。{localCheck
-              ? "授权应覆盖所选原文，以及适用资料的本机处理。"
-              : "系统只允许读取下方选定的原文。"}
+            {scopeRunes} / {presets.limits.scope_runes} 字符。{sourceArchive
+              ? "授权应覆盖对所选源码快照的只读查询；模型不执行目标代码，不访问快照以外的文件。"
+              : localCheck
+                ? "授权应覆盖所选原文，以及适用资料的本机处理。"
+                : "系统只允许读取下方选定的原文。"}
             这里填写的要求由模型理解，系统不会逐条执行文字限制。请勿选择不允许模型查看的内容。
           </small>
+
+          <fieldset className="commission-send">
+            <legend>研究对象</legend>
+            <label className="commission-tick">
+              <input type="radio" name="commission-object-mode" checked={!sourceArchive} disabled={busy}
+                onChange={() => changeObjectMode("materials")} />
+              <span>材料正文或附件</span>
+            </label>
+            <label className="commission-tick">
+              <input type="radio" name="commission-object-mode" checked={sourceArchive} disabled={busy}
+                onChange={() => changeObjectMode("source_archive")} />
+              <span>完整源码快照（ZIP 附件）</span>
+            </label>
+            <small>
+              {sourceArchive
+                ? "只读源码模式：模型按需列出、搜索和读取 ZIP 中的文件；整包不会随首轮发送。"
+                : "按需读取所选正文或附件；适合材料已明确选定的普通文档委托。"}
+            </small>
+          </fieldset>
 
           <CommissionMaterials
             selection={selection}
             onChange={(items) => edit({ selection: items, includeOriginals: false })}
-            limit={presets.limits.inputs}
+            limit={sourceArchive ? 1 : presets.limits.inputs}
             byteLimit={presets.limits.input_bytes}
             disabled={busy || !canWrite}
+            sourceArchive={sourceArchive}
           />
 
           <label>
-            模型与研究配置
-            <select value={manifest} onChange={(e) => edit({ manifest: e.target.value, includeOriginals: false })}>
+            {sourceArchive ? "主研究（协调者）配置" : "模型与研究配置"}
+            <select value={manifest} onChange={(e) => changeManifest(e.target.value)}>
               {!selected && <option disabled value={manifest}>{manifest ? "原配置已不在可选列表中" : "请选择可用配置"}</option>}
               {presets.manifests.map((m) => (
-                <option key={String(m.id)} value={String(m.id)} disabled={Boolean(m.blocker)}>
-                  {modelLabel(m)} · v{m.version} · #{m.id}
-                  {m.blocker && (m.blocker === "deployment_changed" ? " · 部署已变更" : " · 不可用")}
+                <option key={String(m.id)} value={String(m.id)} disabled={Boolean(m.blocker) || (sourceArchive && !sourcePromptCompatible(m))}>
+                  {manifestOptionLabel(m, sourceArchive)}
                 </option>
               ))}
             </select>
@@ -381,7 +524,90 @@ function CommissionForm({ presets, refreshing, refreshPresets }: {
             <p role="status">请选择已获授权的配置。系统不会自动换用其他模型。</p>
           )}
 
-          {(presets.can_include_originals || includeOriginals) && inputs > 0 && (
+          {sourceArchive && (
+            <>
+              {!teamMode && (
+                <label>
+                  源码 Worker 配置
+                  <select value={workerManifest} onChange={(e) => edit({ workerManifest: e.target.value })}>
+                    {!selectedWorker && <option disabled value={workerManifest}>
+                      {workerManifest ? "原 Worker 配置已不在可选列表中" : "请选择 Worker 配置"}
+                    </option>}
+                    {workerOptions.map((m) => (
+                      <option key={String(m.id)} value={String(m.id)} disabled={Boolean(m.blocker) || !sourcePromptCompatible(m)}>
+                        {manifestOptionLabel(m, true)}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              )}
+              {teamMode && (
+                <fieldset className="commission-send">
+                  <legend>三个角色各自使用的研究配置</legend>
+                  {teamRoles.map((role) => {
+                    const value = teamWorkers[role.key];
+                    const chosen = presets.manifests.find((m) => String(m.id) === value);
+                    return (
+                      <label key={role.key}>
+                        {role.label}
+                        <select value={value} onChange={(e) => changeTeamWorker(role.key, e.target.value)}>
+                          {!chosen && <option disabled value={value}>
+                            {value ? "原 Worker 配置已不在可选列表中" : "请选择 Worker 配置"}
+                          </option>}
+                          {workerOptions.map((m) => (
+                            <option key={String(m.id)} value={String(m.id)} disabled={Boolean(m.blocker) || !sourcePromptCompatible(m)}>
+                              {manifestOptionLabel(m, true)}
+                            </option>
+                          ))}
+                        </select>
+                      </label>
+                    );
+                  })}
+                </fieldset>
+              )}
+              {workerOptions.length === 0 && (
+                <p role="status">源码研究需要两项不同的 research-step 配置：主研究配置和 Worker 配置。请项目所有者再发布一项。</p>
+              )}
+              <small>
+                {teamMode
+                  ? "三个角色可各自选择 Worker 研究配置，也可重复使用同一配置；每个角色都要与主研究配置不同。它们各自只看到本题分配的控制子集和任务，共用本次授权、查询与预算。"
+                  : "主研究配置负责形成问题和最终判断；Worker 在同一授权、同一个源码查询工具下执行委派任务。主配置和 Worker 配置必须不同。"}
+                所需配置都需要使用兼容当前问题契约（2–5 版）的研究提示；列表中已标明各配置的提示版本与源码模式兼容性。
+              </small>
+
+              <div className="commission-send">
+                <label className="commission-tick">
+                  <input type="checkbox" checked={teamMode} disabled={busy}
+                    onChange={(event) => changeTeamMode(event.target.checked)} />
+                  <span>组建三人协作团队（资料、源码、动态 HTTP）</span>
+                </label>
+                <small>
+                  主 Agent 只保留协调和判断，由三名 Worker 分别读取资料、检查源码机制和执行一次授权 GET 探测。
+                  可使用上面为每个角色选择的研究配置。
+                </small>
+                {teamMode && (
+                  <>
+                    <label>
+                      动态验证目标（HTTP GET URL）
+                      <input
+                        type="url"
+                        required
+                        placeholder="http://127.0.0.1:8080/status"
+                        value={probeUrl}
+                        onChange={(event) => edit({ probeUrl: event.target.value })}
+                      />
+                    </label>
+                    <small>
+                      只执行固定 GET，不跟随重定向，不自行选择主机。URL 必须在你填写的授权范围内；
+                      部署和项目需要已注册、匹配并授权 http-probe 工具，否则提交时会说明缺口。
+                    </small>
+                  </>
+                )}
+              </div>
+            </>
+          )}
+
+          {!sourceArchive && (presets.can_include_originals || includeOriginals) && inputs > 0 && (
             <div className="commission-send">
               <label className="commission-tick">
                 <input type="checkbox" checked={includeOriginals} disabled={cannotAttachOriginals}
@@ -395,7 +621,7 @@ function CommissionForm({ presets, refreshing, refreshPresets }: {
             </div>
           )}
 
-          {canWrite && (localCheck || localCheckOption) && (
+          {!sourceArchive && canWrite && (localCheck || localCheckOption) && (
             <div className="commission-send">
               <label className="commission-tick">
                 <input type="checkbox" checked={Boolean(localCheck)}
@@ -456,9 +682,9 @@ function CommissionForm({ presets, refreshing, refreshPresets }: {
               />
             </label>
             <label>
-              模型调用次数上限（{localCheck ? 2 : 1} 到 {presets.limits.max_model_calls}）
+              模型调用次数上限（{sourceArchive ? 3 : localCheck ? 2 : 1} 到 {presets.limits.max_model_calls}）
               <input
-                required={!localCheck}
+                required={sourceArchive || !localCheck}
                 inputMode="numeric"
                 pattern="[1-9][0-9]*"
                 value={calls}
@@ -469,7 +695,16 @@ function CommissionForm({ presets, refreshing, refreshPresets }: {
 
         </fieldset>
         {issue && (inputs > 0 || goalRunes > 0) && <p role="status">{issue}</p>}
-        {includeOriginals ? (
+        {sourceArchive ? (
+          <div className="commission-notice" role="status">
+            <strong>{teamMode ? "完整源码快照 · 三人协作团队模式。" : "完整源码快照模式。"}</strong>
+            <p>
+              {teamMode
+                ? "主 Agent 委派三个 Worker：资料与逻辑、源码静态机制、动态 HTTP 探测。前两者通过只读 material-read 查询同一份快照，动态角色只执行已固定的 GET。三者共用授权、预算和当前任务黑板；整包不会随首轮发送。"
+                : "模型通过只读 material-read 每次列出、搜索或读取指定位置，整包不会随首轮发送。主研究配置可以委派源码 Worker；二者共用本次授权和查询工具。目标是源码证据，不执行目标代码。"}
+            </p>
+          </div>
+        ) : includeOriginals ? (
           <div className="commission-notice" role="status">
             <strong>已选择首轮发送全部选定原文。</strong>
             <p>发送原文会占用模型输入容量。若无法完整发送，系统会停止。无需逐项执行读取工具，其他限制仍然生效。</p>
@@ -622,6 +857,27 @@ function CommissionDetail({ runID }: { runID: string }) {
                 )}
               </dl>
             </details>
+            {!!run.plan.tools?.some((tool) => tool.material_query) && (
+              <section>
+                <h3>本次提交的源码对象</h3>
+                <ul>
+                  {run.plan.tools.flatMap((tool) => tool.material_query ? [tool] : []).map((tool) => (
+                    <li key={tool.control}>
+                      {tool.control} · ZIP 制品 #{tool.material_query!.archive.id} v{tool.material_query!.archive.version} ·{" "}
+                      <code>{tool.material_query!.archive.sha256}</code>
+                    </li>
+                  ))}
+                </ul>
+                {!!run.plan.specialists?.length && (
+                  <p>
+                    已固定源码 Worker 配置：{" "}
+                    {run.plan.specialists.map((item) => item.name + " #" + item.manifest_id +
+                      " v" + item.manifest_version).join("、")}
+                  </p>
+                )}
+                <small>整包不会随委托自动发送；模型通过只读 material-read 按需列出、搜索和读取。</small>
+              </section>
+            )}
             {!snapshot?.delivery && !!run.plan.corpus?.length && (
               <section>
                 <h3>本次提交的研究输入</h3>
@@ -650,6 +906,8 @@ function CommissionDetail({ runID }: { runID: string }) {
           </div>
         )}
       </Panel>
+
+      <ResearchBlackboardPanel runID={runID} />
 
       <Panel title="研究认识">
         {snapshot && (

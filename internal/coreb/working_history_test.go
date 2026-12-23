@@ -214,17 +214,18 @@ func TestResearchWorkingHistoryScopesNonIdenticalCitationsAndKeepsChineseGoal(t 
 	s = append(s, current)
 	blocks := []historySourceBlock{{start: 1, sources: []citation{first}, sequence: 1}, {start: 4, sources: []citation{other}, sequence: 3}}
 	got := projectWorkingHistory(s, blocks, historySourceBlock{start: 7, sources: next}, researchSourceAliases)
-	// The historical question is kept, except for the control list it repeats.
-	wantQ1 := pointAtCurrentField(q1.Content, current.Content, "available_controls")
-	wantQ2 := pointAtCurrentField(q2.Content, current.Content, "available_controls")
+	// Legacy shifted citations still produce explicit historical->current mapping,
+	// while historical state stays self-contained (never pointing at "same as the current turn").
+	wantQ1 := freezeHistoricalResearchQuestion(q1.Content)
+	wantQ2 := freezeHistoricalResearchQuestion(q2.Content)
 	if len(got) != len(s)-2 || !strings.HasSuffix(got[1].Content, "\n"+wantQ1) ||
 		!strings.Contains(got[1].Content, "Historical user message 1.") ||
 		!strings.Contains(got[1].Content, "Same fixed sources (historical->current): #1->#3.") ||
 		!strings.HasSuffix(got[3].Content, "\n"+wantQ2) ||
 		!strings.Contains(got[3].Content, "Historical user message 3.") ||
 		!strings.Contains(got[3].Content, "Same fixed sources (historical->current): #1->#2.") ||
-		!strings.Contains(got[1].Content, `"available_controls":"same as the current turn"`) ||
-		!strings.Contains(got[3].Content, `"available_controls":"same as the current turn"`) ||
+		strings.Contains(got[1].Content, "same as the current turn") ||
+		strings.Contains(got[3].Content, "same as the current turn") ||
 		got[2] != draft || got[4] != draft || !reflect.DeepEqual(got[5:], s[7:]) {
 		t.Fatalf("history scope or current pin changed: %v", got)
 	}
@@ -244,5 +245,252 @@ func TestDescribeResearchHistoryKeepsEmptyAndSortedSourceAttribution(t *testing.
 	want := "Historical user message 5. Source numbers here are historical. Same fixed sources (historical->current): #1->#7 #2->#4 #3->#9."
 	if got != want {
 		t.Fatalf("source aliases are not complete and stable: got %q, want %q", got, want)
+	}
+}
+
+func TestResearchWorkingHistoryOmitsOlderFullArtifactWhenFoldedToMetadata(t *testing.T) {
+	body := `{"path":"wp-includes/mod-01.php","content":"large php body"}`
+	sha := requestHash([]byte(body))
+	oldFull := citation{
+		Ordinal: 1, Citation: 1,
+		ResolvedFixedSource: contextmanager.ResolvedFixedSource{
+			FixedSourceV2: contextmanager.FixedSourceV2{
+				Kind: "artifact", ID: 42, Version: 1, Origin: "explicit",
+				Role: "read_source-a1-input", Representation: "original_excerpt",
+				OriginalSHA256: sha, ExcerptSHA256: sha,
+				Range: &contextmanager.ByteRange{Start: 0, End: int64(len(body))},
+			},
+			Name: "material-query-result", ByteLength: int64(len(body)), Content: body,
+		},
+	}
+	curMeta := citation{
+		Ordinal: 5, Citation: 5,
+		ResolvedFixedSource: contextmanager.ResolvedFixedSource{
+			FixedSourceV2: contextmanager.FixedSourceV2{
+				Kind: "artifact", ID: 42, Version: 1, Origin: "explicit",
+				Role: "read_source-a1-input", Representation: "metadata",
+				OriginalSHA256: sha,
+			},
+			Name: "material-query-result", ByteLength: int64(len(body)),
+		},
+	}
+	oldMsg := renderWorkingTestSources(t, false, "historical", oldFull)[0]
+	curMsg := renderWorkingTestSources(t, false, "current", curMeta)[0]
+	msgs := []agentruntime.Message{
+		{Role: "system", Content: "Policy."},
+		oldMsg,
+		{Role: "user", Content: "Turn 1 prompt."},
+		{Role: "assistant", Content: `{"kind":"act"}`},
+		curMsg,
+		{Role: "user", Content: "Turn 2 prompt."},
+	}
+	got := projectWorkingHistory(
+		msgs,
+		[]historySourceBlock{{start: 1, sources: []citation{oldFull}, sequence: 1}},
+		historySourceBlock{start: 4, sources: []citation{curMeta}, sequence: 2},
+		researchSourceAliases,
+	)
+	if len(got) != 5 {
+		t.Fatalf("expected old full artifact copy to be omitted after folding to metadata: len=%d", len(got))
+	}
+	if !strings.Contains(got[1].Content, "#1->#5") {
+		t.Fatalf("expected folded citation alias #1->#5, got: %s", got[1].Content)
+	}
+	for _, m := range got {
+		if strings.Contains(m.Content, "large php body") {
+			t.Fatalf("folded artifact body leaked back into working history: %s", m.Content)
+		}
+	}
+}
+
+func TestResearchWorkingHistoryOmitsOlderFullProbeStdoutWhenFoldedToMetadata(t *testing.T) {
+	body := `{"status":200,"response_body_utf8":"LARGE_AGED_PROBE_STDOUT_PAYLOAD"}`
+	sha := requestHash([]byte(body))
+	oldFull := citation{
+		Ordinal: 1, Citation: 1,
+		ResolvedFixedSource: contextmanager.ResolvedFixedSource{
+			FixedSourceV2: contextmanager.FixedSourceV2{
+				Kind: "execution_output", ID: 88, Version: 1, Origin: "explicit",
+				Role: "wp_matrix-a1-stdout", Representation: "original_excerpt",
+				OriginalSHA256: sha, ExcerptSHA256: sha,
+				Range: &contextmanager.ByteRange{Start: 0, End: int64(len(body))},
+			},
+			Name: "stdout", ByteLength: int64(len(body)), Content: body,
+			Output: &contextmanager.FixedOutputRef{ExecutionID: 101, Role: "stdout", Ordinal: 0},
+		},
+	}
+	curMeta := citation{
+		Ordinal: 7, Citation: 7,
+		ResolvedFixedSource: contextmanager.ResolvedFixedSource{
+			FixedSourceV2: contextmanager.FixedSourceV2{
+				Kind: "execution_output", ID: 88, Version: 1, Origin: "explicit",
+				Role: "wp_matrix-a1-stdout", Representation: "metadata",
+				OriginalSHA256: sha,
+			},
+			Name: "stdout", ByteLength: int64(len(body)),
+			Output: &contextmanager.FixedOutputRef{ExecutionID: 101, Role: "stdout", Ordinal: 0},
+		},
+	}
+	oldMsg := renderWorkingTestSources(t, false, "historical", oldFull)[0]
+	curMsg := renderWorkingTestSources(t, false, "current", curMeta)[0]
+	msgs := []agentruntime.Message{
+		{Role: "system", Content: "Policy."},
+		oldMsg,
+		{Role: "user", Content: "Turn 1 prompt."},
+		{Role: "assistant", Content: `{"kind":"act"}`},
+		curMsg,
+		{Role: "user", Content: "Turn 2 prompt."},
+	}
+	got := projectWorkingHistory(
+		msgs,
+		[]historySourceBlock{{start: 1, sources: []citation{oldFull}, sequence: 1}},
+		historySourceBlock{start: 4, sources: []citation{curMeta}, sequence: 2},
+		researchSourceAliases,
+	)
+	if len(got) != 5 {
+		t.Fatalf("expected old full execution_output copy to be omitted after folding: len=%d", len(got))
+	}
+	if !strings.Contains(got[1].Content, "#1->#7") {
+		t.Fatalf("expected folded stdout alias #1->#7, got: %s", got[1].Content)
+	}
+	for _, m := range got {
+		if strings.Contains(m.Content, "LARGE_AGED_PROBE_STDOUT_PAYLOAD") {
+			t.Fatalf("folded probe stdout leaked back into working history: %s", m.Content)
+		}
+	}
+
+	// Different execution ID must NOT be aliased or omitted even with identical output bytes.
+	otherExec := curMeta
+	otherExec.Output = &contextmanager.FixedOutputRef{ExecutionID: 999, Role: "stdout", Ordinal: 0}
+	msgsOther := []agentruntime.Message{
+		{Role: "system", Content: "Policy."},
+		oldMsg,
+		{Role: "user", Content: "Turn 1 prompt."},
+		{Role: "assistant", Content: `{"kind":"act"}`},
+		renderWorkingTestSources(t, false, "current", otherExec)[0],
+		{Role: "user", Content: "Turn 2 prompt."},
+	}
+	gotOther := projectWorkingHistory(
+		msgsOther,
+		[]historySourceBlock{{start: 1, sources: []citation{oldFull}, sequence: 1}},
+		historySourceBlock{start: 4, sources: []citation{otherExec}, sequence: 2},
+		researchSourceAliases,
+	)
+	if len(gotOther) != 6 {
+		t.Fatalf("distinct execution_output was erroneously omitted: len=%d", len(gotOther))
+	}
+}
+
+func TestResearchWorkingHistoryDeduplicatesUnchangedLargeStateFields(t *testing.T) {
+	d1 := `{"specialist":"docs_logic","summary":"` + strings.Repeat("detailed findings ", 20) + `"}`
+	d2 := `{"specialist":"source_static","summary":"` + strings.Repeat("static audit ", 20) + `"}`
+	changedQuestions := `[{"key":"q-1","state":"open","statement":"` + strings.Repeat("old question ", 8) + `"}]`
+	currentQuestions := `[{"key":"q-1","state":"answered","statement":"` + strings.Repeat("old question ", 8) + `"}]`
+	h1 := `Turn 1. State and constraints: {"available_controls":["read_source"],"delegations":[` + d1 + `],"questions":` + changedQuestions + `,"completed_controls":[]}`
+	h2 := `Turn 2. State and constraints: {"available_controls":["read_source"],"delegations":[` + d1 + `],"questions":` + changedQuestions + `,"completed_controls":[]}`
+	curWithOne := `Turn 3. State and constraints: {"available_controls":["read_source"],"delegations":[` + d1 + `],"questions":` + currentQuestions + `,"completed_controls":[]}`
+	curWithTwo := `Turn 3. State and constraints: {"available_controls":["read_source"],"delegations":[` + d1 + `,` + d2 + `],"questions":` + currentQuestions + `,"completed_controls":[]}`
+
+	runProj := func(cur string) []agentruntime.Message {
+		msgs := []agentruntime.Message{
+			{Role: "system", Content: "Policy."},
+			{Role: "user", Content: h1},
+			{Role: "assistant", Content: `{"kind":"act"}`},
+			{Role: "user", Content: h2},
+			{Role: "assistant", Content: `{"kind":"act"}`},
+			{Role: "user", Content: cur},
+		}
+		return projectWorkingHistory(
+			msgs,
+			[]historySourceBlock{{start: 1, sources: nil, sequence: 1}, {start: 3, sources: nil, sequence: 3}},
+			historySourceBlock{start: 5, sources: nil, sequence: 5},
+			researchSourceAliases,
+		)
+	}
+
+	got1 := runProj(curWithOne)
+	got2 := runProj(curWithTwo)
+
+	wantArchived := `"delegations":"archived_at_turn_snapshot"`
+	if !strings.Contains(got1[1].Content, wantArchived) || !strings.Contains(got2[1].Content, wantArchived) {
+		t.Fatalf("expected self-contained archived delegations marker, got1=%s got2=%s", got1[1].Content, got2[1].Content)
+	}
+	// P1 semantic independence: NEVER emit future-dependent "same as the current turn" or "prefix of the current turn".
+	for _, bad := range []string{"same as the current turn", "prefix of the current turn"} {
+		if strings.Contains(got1[1].Content, bad) || strings.Contains(got2[1].Content, bad) {
+			t.Fatalf("future-dependent placeholder %q leaked into frozen history: %s", bad, got1[1].Content)
+		}
+	}
+	// KV-cache stability: historical message bytes must remain 100% identical across
+	// append, mutation, and trimming of the current turn!
+	if got1[1].Content != got2[1].Content || got1[3].Content != got2[3].Content {
+		t.Fatalf("historical prefix bytes drifted when a new delegation appended:\ngot1=%s\ngot2=%s", got1[1].Content, got2[1].Content)
+	}
+	if strings.Contains(got2[1].Content, "detailed findings") {
+		t.Fatalf("large delegations snapshot body was not archived from history: %s", got2[1].Content)
+	}
+	if !strings.Contains(got2[1].Content, `"completed_controls":[]`) {
+		t.Fatalf("tiny empty array should stay inline instead of bloating: %s", got2[1].Content)
+	}
+
+	// Mutating or trimming the current turn MUST NOT rewrite historical turns either.
+	d1Modified := `{"specialist":"docs_logic","summary":"MODIFIED"}`
+	curModified := `Turn 3. State and constraints: {"available_controls":["read_source"],"delegations":[` + d1Modified + `,` + d2 + `],"questions":` + currentQuestions + `,"completed_controls":[]}`
+	gotMod := runProj(curModified)
+	if gotMod[1].Content != got1[1].Content || gotMod[3].Content != got1[3].Content {
+		t.Fatalf("historical bytes drifted when current turn mutated:\ngot1=%s\ngotMod=%s", got1[1].Content, gotMod[1].Content)
+	}
+	curTrimmed := `Turn 3. State and constraints: {"available_controls":["read_source"],"delegations":[` + d2 + `],"questions":` + currentQuestions + `,"completed_controls":[]}`
+	gotTrim := runProj(curTrimmed)
+	if gotTrim[1].Content != got1[1].Content || gotTrim[3].Content != got1[3].Content {
+		t.Fatalf("historical bytes drifted when current turn trimmed:\ngot1=%s\ngotTrim=%s", got1[1].Content, gotTrim[1].Content)
+	}
+}
+
+func TestP0ResearchHistoryDoesNotStripFreeTextAndDocumentDistinguishesVersions(t *testing.T) {
+	// P0-1: A long sentence shared between a historical question and the current turn
+	// must NEVER be stripped via free-text substring matching.
+	shared := "Confirm whether the subscriber account can reach the administrative configuration endpoint without a nonce."
+	h1 := "Question A asked: " + shared + " State and constraints: {\"available_controls\":[\"read_source\"]}"
+	cur := "Question B now focuses on REST routes. Note: " + shared + " State and constraints: {\"available_controls\":[\"read_source\"]}"
+	msgs := []agentruntime.Message{
+		{Role: "system", Content: "Policy."},
+		{Role: "user", Content: h1},
+		{Role: "assistant", Content: `{"kind":"act"}`},
+		{Role: "user", Content: cur},
+	}
+	got := projectWorkingHistory(msgs,
+		[]historySourceBlock{{start: 1, sources: nil, sequence: 1}},
+		historySourceBlock{start: 3, sources: nil, sequence: 3},
+		researchSourceAliases,
+	)
+	if !strings.Contains(got[1].Content, shared) {
+		t.Fatalf("P0-1 regression: historical question prose was stripped by free-text deduplication: %s", got[1].Content)
+	}
+
+	// P0-4: Identical text excerpt from two distinct document versions must remain
+	// unambiguously identifiable in the rendered document envelope.
+	excerpt := "Approvals require supervisor sign-off."
+	sha := requestHash([]byte(excerpt))
+	makeDoc := func(idx int, ver int64) citation {
+		return citation{
+			Ordinal: idx, Citation: idx,
+			ResolvedFixedSource: contextmanager.ResolvedFixedSource{
+				FixedSourceV2: contextmanager.FixedSourceV2{
+					Kind: "material", ID: 12, Version: ver, Origin: "explicit",
+					Role: "primary", Representation: "original_excerpt",
+					OriginalSHA256: sha, ExcerptSHA256: sha,
+					Range: &contextmanager.ByteRange{Start: 0, End: int64(len(excerpt))},
+				},
+				Name: "Policy Manual", Content: excerpt, ByteLength: int64(len(excerpt)),
+			},
+		}
+	}
+	rendered := renderWorkingTestSources(t, true, "current", makeDoc(1, 1), makeDoc(2, 2))
+	if len(rendered) != 2 || rendered[0].Content == rendered[1].Content {
+		t.Fatalf("P0-4 regression: distinct versions rendered identically: %+v", rendered)
+	}
+	if !strings.Contains(rendered[0].Content, `"version":1`) || !strings.Contains(rendered[1].Content, `"version":2`) {
+		t.Fatalf("P0-4 regression: document envelope missing explicit version identity: %+v", rendered)
 	}
 }
