@@ -405,7 +405,11 @@ func (p *localModel) decodeContractReply(r ContractReply, payload []byte, pin Co
 
 func validateContractResult(pin ContractPin, raw string, count int) (json.RawMessage, error) {
 	expected, _, ok := ResultContract(pin.Key)
-	if !ok || expected != pin || !validSourceCount(pin, count) || !utf8.ValidString(raw) || len(raw) > 20000 {
+	maxRaw := 20000
+	if pin.Key == ResearchStep {
+		maxRaw = stepPayloadBytes
+	}
+	if !ok || expected != pin || !validSourceCount(pin, count) || !utf8.ValidString(raw) || len(raw) > maxRaw {
 		return nil, errOutput
 	}
 	if err := uniqueKeys([]byte(raw)); err != nil {

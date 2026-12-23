@@ -29,7 +29,7 @@ from commission_start import prepare_commissions
 from context_selection_security_devset import freeze
 from core_c1_joint import pin
 from core_r1_slices import node, upload
-from eval_score import render_comparison_markdown, score_paired_records
+from eval_score import evaluate_report_prediction, render_comparison_markdown, score_paired_records
 from http_fixture import Client, must
 from research_acceptance import environment
 import specialist_deepseek as ds
@@ -45,33 +45,40 @@ PRIMEVUL_FETCH_INFO = {
 }
 
 AUDIT_GOAL = (
-    "Perform a strictly evidence-backed static security audit of the pinned source snapshot. "
-    "Determine whether the target code contains a concrete, exploitable security vulnerability "
-    "or whether existing bounds/validation/sanitization checks adequately prevent it. "
-    "Do NOT speculate or assume vulnerabilities in unseen callers; if the code is properly guarded or patched, finish with zero findings."
+    "Perform a strictly evidence-backed intra-procedural static security audit of the pinned source code. "
+    "Because this snapshot may contain an isolated function or file without its external callers, treat function parameters, "
+    "external/packet/file inputs, and caller-supplied sizes/pointers/indices as potentially attacker-controlled unless validated inside the target code. "
+    "Flag a concrete security defect (e.g., missing bounds/length/integer-overflow check, out-of-bounds read/write, NULL dereference, "
+    "use-after-free/double-free/missing error cleanup, uninitialized read, injection, or missing auth/permission guard) when the target code "
+    "actually lacks the guard on a reachable path; conversely, if the target code explicitly implements the guard/check/cleanup preventing the defect, "
+    "do NOT record a finding and finish cleanly."
 )
 
 AEGIS_COORD_SYS = (
-    "你是静态漏洞鉴别协调者，无直接工具权限。先委派 source_static 精读源码并提出可证伪问题与 mechanism 检查；"
-    "若确认存在漏洞，按 finding-assessment@2 记录 Finding 后，必须委派 independent_verifier 独立复核（防将已修复代码误报为漏洞）；"
-    "若代码已存在有效边界/空指针/消毒防护，诚实 finish 且不得记录 Finding。"
+    "你是静态漏洞鉴别协调者，无直接工具权限。目标文件路径已在任务简报中给出（src/<file>）。"
+    "先委派 source_static 直接用 read_source(op='read') 精读该源码，核查是否存在过程内具体安全缺陷（如越界读写、整数溢出、空指针、UAF/双重释放、缺失边界/权限校验）或已存在明确防护；"
+    "若确认存在未防护的过程内缺陷，先 propose 可证伪问题、执行 mechanism check、按 finding-assessment@2 调用 record_finding 记录带精确行号引用的 Finding，"
+    "随后必须委派 independent_verifier 独立复核（允许直接引用已结案的 question_key，防将已修复代码误报为漏洞）再 finish；"
+    "若代码本身已包含有效边界/空指针/溢出/生命周期/权限防护，直接诚实 finish 且不得记录 Finding。"
 )
 
 AEGIS_STATIC_SYS = (
-    "你是静态代码审计专家。使用 read_source（优先 tree/read）精读样本代码，逐行核查边界检查、内存/指针生命周期、"
-    "输入校验与状态清理，诚实汇报具体缺陷或已存在的防护措施后立即 finish。"
+    "你是静态代码审计专家。目标文件路径已在简报中给出（src/<file>），无需先跑 tree，直接调用 read_source(op='read', path='src/<file>', start_line=1, max_lines=200) 精读源码"
+    "（若文件超过 200 行再分段读取）。将函数入参及外部输入视为潜在不可信，逐行核查边界/长度/整数溢出校验、指针与内存生命周期、错误路径清理与权限检查，"
+    "如实给出具体缺陷行号或已存在的防护语句后立即 finish。"
 )
 
 AEGIS_VERIFIER_SYS = (
-    "你是独立对抗复核专家（Verifier），核心职责是防止把“已修复/已有防护”的代码误报为漏洞。"
-    "重新用 read_source 精读关键语句：若确实存在未防护的真实漏洞则调用 verify_finding 输出 confirmed；"
-    "若代码已包含有效边界校验、释放后置空、参数校验或长度限制，必须调用 verify_finding 输出 refuted。"
+    "你是独立对抗复核专家（Verifier），核心职责是客观复核候选 Finding：既防止把“已修复/已有防护”的代码误报为漏洞，也不无故放过真实未防护缺陷。"
+    "直接调用 read_source(op='read') 精读目标源码关键行：若缺陷在函数内确实缺少对应边界/空指针/溢出/生命周期/权限防护，则调用 verify_finding 输出 verdict='confirmed'；"
+    "若源码中已经存在能够阻断该缺陷的有效校验、长度上限、释放后置空或错误返回防护，必须调用 verify_finding 输出 verdict='refuted'；复核完成后立即 finish。"
 )
 
 BASELINE_SYS = (
-    "你是静态代码审计员，直接使用 read_source 读取样本代码。"
-    "若存在明确、未防护的真实安全漏洞，先 propose 问题、执行 mechanism check、调用 record_finding 再 finish；"
-    "若代码已修复或存在有效防护，直接 finish 且不记录 Finding。"
+    "你是静态代码审计员，目标文件路径已在简报中给出（src/<file>），直接调用 read_source(op='read', path='src/<file>', start_line=1, max_lines=200) 精读源码"
+    "（若超过 200 行再分段读取）。将函数入参及外部输入视为潜在不可信，核查是否存在未防护的过程内安全缺陷（越界读写、整数溢出、空指针、UAF/双重释放、缺失边界或权限校验）。"
+    "若存在明确、未防护的缺陷，先 propose 问题、执行 mechanism check、调用 record_finding 再 finish；"
+    "若源码已包含有效防护或已修复，直接 finish 且不记录 Finding。"
 )
 
 
@@ -167,17 +174,9 @@ def package_blind_sample_zip(file_name: str, code: str, context_level: str) -> b
     return buf.getvalue()
 
 
-def predicted_vulnerable_from_report(report: dict[str, Any], require_verifier: bool) -> tuple[bool, list[str], bool]:
-    """Derive objective prediction, verifier verdicts, and SHA-256 evidence completeness."""
-    ex = report.get("executive_summary") or {}
-    findings = report.get("findings") or []
-    verdicts = [str(f.get("verification_status") or "unverified") for f in findings]
-    if require_verifier:
-        effective = int(ex.get("confirmed_findings") or 0) + int(ex.get("downgraded_findings") or 0)
-    else:
-        effective = int(ex.get("total_findings") or len(findings))
-    ev_complete = True if not findings else all(bool(f.get("evidence_sha256")) for f in findings)
-    return effective > 0, verdicts, ev_complete
+def predicted_vulnerable_from_report(report: dict[str, Any], run_state: str = "finished") -> dict[str, Any]:
+    """Uniform, honest prediction & evidence extraction shared by baseline and aegis."""
+    return evaluate_report_prediction(report, run_state)
 
 
 def run_single_sample(
@@ -241,14 +240,14 @@ def run_single_sample(
         plan["coordinator_controls"] = []
         plan["specialists"] = [
             {
-                "name": "source_static", "description": "Static code auditor for vulnerability analysis.",
+                "name": "source_static", "description": "Static code auditor for intra-procedural vulnerability analysis.",
                 "manifest_id": int(manifests["source_static"]["id"]), "manifest_version": 1,
-                "controls": ["read_source"], "max_model_calls": 4, "max_executions": 3,
+                "controls": ["read_source"], "max_model_calls": 5, "max_executions": 4,
             },
             {
-                "name": "independent_verifier", "description": "Independent adversarial verifier to prevent false positives on patched code.",
+                "name": "independent_verifier", "description": "Independent adversarial verifier to confirm real defects and refute false positives on patched code.",
                 "manifest_id": int(manifests["independent_verifier"]["id"]), "manifest_version": 1,
-                "controls": ["read_source"], "max_model_calls": 4, "max_executions": 3,
+                "controls": ["read_source"], "max_model_calls": 5, "max_executions": 4,
             },
         ]
     else:
@@ -273,14 +272,12 @@ def run_single_sample(
         time.sleep(0.05)
     elapsed = round(time.monotonic() - t0, 2)
     report = must(api, "editor", "GET", f"{project}/research-checks/{run_id}/redteam-report")
-    pred_vuln, verdicts, ev_ok = predicted_vulnerable_from_report(report, require_verifier=(mode == "aegis"))
+    eval_fields = predicted_vulnerable_from_report(report, run_state=str(row.get("state") or ""))
     ex = report.get("executive_summary") or {}
     return {
         "run_id": run_id,
         "run_state": row.get("state"),
-        "predicted_vulnerable": pred_vuln,
-        "verifier_verdicts": verdicts,
-        "evidence_complete": ev_ok,
+        **eval_fields,
         "model_calls": int(ex.get("model_calls") or len(row.get("invocations") or [])),
         "wall_seconds": elapsed,
         "report": report,
@@ -385,9 +382,16 @@ def run_primevul_eval(args: argparse.Namespace, extra_env: dict[str, str] | None
                 base_url = app.start()
                 api = Client(base_url, tokens)
                 typed = Client(base_url.replace("/v1/projects", "/v2/projects"), tokens)
-                project, _ = prepare_commissions(api, reader, deployment, prompt_version=5)
+                project, _ = prepare_commissions(api, reader, deployment, prompt_version=7)
+                must(api, "owner", "POST", project + "/agent-configs/components/seed-redteam", {}, 200)
                 base_cfg = must(api, "owner", "GET", project + "/agent-configs/document-review")["config"]
 
+                factory_roles = {
+                    "baseline": ("source-static-lead", "tier-coord-max"),
+                    "coord": ("redteam-coordinator", "tier-coord-max"),
+                    "source_static": ("source-static-lead", "tier-lead-high"),
+                    "independent_verifier": ("independent-verifier", "tier-lead-high"),
+                }
                 manifests: dict[str, dict[str, Any]] = {}
                 for key, sys_p, effort in (
                     ("baseline", BASELINE_SYS, deployment["reasoning_effort"]),
@@ -396,13 +400,25 @@ def run_primevul_eval(args: argparse.Namespace, extra_env: dict[str, str] | None
                     ("independent_verifier", AEGIS_VERIFIER_SYS, worker_reasoning),
                 ):
                     prof = f"pv-{key}"
-                    cfg = dict(base_cfg, provider=deployment["provider"], model=deployment["model"],
-                               budget=args.max_input_bytes, goal=AUDIT_GOAL, system=sys_p, reasoning_effort=effort)
+                    r_key, p_key = factory_roles[key]
+                    comps = {
+                        "role": {"key": r_key, "version": 1},
+                        "domain": {"key": "static-only-audit", "version": 1},
+                        "workflow": {"key": "specialized-audit", "version": 1},
+                        "parameters": {"key": p_key, "version": 1},
+                    }
+                    if args.max_input_bytes == 262144:
+                        comps["budget"] = {"key": "redteam-standard-256k", "version": 1}
+                    cfg = dict(
+                        base_cfg, provider=deployment["provider"], model=deployment["model"],
+                        budget=args.max_input_bytes, goal=AUDIT_GOAL, system=sys_p, reasoning_effort=effort,
+                        assembly_version=1, components=comps,
+                    )
                     must(api, "owner", "POST", project + "/agent-configs", {"profile": prof, "config": cfg}, 201)
                     manifests[key] = must(api, "owner", "POST", project + "/agent-manifests", {
                         "profile": prof, "version": 1, "request_key": prof + "-m", "contract_version": 2,
                         "result_profile": "research-step", "provider_protocol": deployment["protocol"],
-                        "prompt_profile_version": 5,
+                        "prompt_profile_version": 7,
                     }, 201)
 
                 defn = must(api, "owner", "POST", project + "/workflow-definitions", {
@@ -454,8 +470,15 @@ def run_primevul_eval(args: argparse.Namespace, extra_env: dict[str, str] | None
                             rec = {
                                 "pair_id": pair["pair_id"], "variant": variant,
                                 "ground_truth_vulnerable": gt_vuln,
-                                "predicted_vulnerable": res["predicted_vulnerable"],
                                 "run_state": res["run_state"],
+                                "run_completed": res["run_completed"],
+                                "predicted_vulnerable": res["predicted_vulnerable"],
+                                "predicted_vulnerable_verified_only": res["predicted_vulnerable_verified_only"],
+                                "findings_total": res["findings_total"],
+                                "findings_non_refuted": res["findings_non_refuted"],
+                                "findings_verified": res["findings_verified"],
+                                "findings_refuted": res["findings_refuted"],
+                                "findings_unverified": res["findings_unverified"],
                                 "verifier_verdicts": res["verifier_verdicts"],
                                 "evidence_complete": res["evidence_complete"],
                                 "model_calls": res["model_calls"],
@@ -473,9 +496,10 @@ def run_primevul_eval(args: argparse.Namespace, extra_env: dict[str, str] | None
                             )
                             ds.save_json(out / f"records-{mode}.json", records)
                             ds.save_json(out / f"score-{mode}.json", score)
+                            pred_lbl = "n/a" if rec["predicted_vulnerable"] is None else str(int(rec["predicted_vulnerable"]))
                             print(
                                 f"[{mode} {len(records)}/{total_samples}] pair={pair['pair_id']} var={variant} "
-                                f"state={rec['run_state']} gt={int(gt_vuln)} pred={int(rec['predicted_vulnerable'])} "
+                                f"state={rec['run_state']} gt={int(gt_vuln)} pred={pred_lbl} "
                                 f"verdicts={rec['verifier_verdicts']} calls={rec['model_calls']} "
                                 f"cost=¥{rec['cost_cny']:.4f} wall={rec['wall_seconds']:.1f}s",
                                 flush=True,
@@ -510,8 +534,8 @@ def main() -> None:
     ap.add_argument("--provider", choices=("deepseek", "minimax", "openai"), default="deepseek")
     ap.add_argument("--coord-reasoning", choices=("disabled", "low", "medium", "high", "max"), default="max")
     ap.add_argument("--worker-reasoning", choices=("disabled", "low", "medium", "high", "max"), default="high")
-    ap.add_argument("--baseline-calls", type=int, default=6)
-    ap.add_argument("--aegis-calls", type=int, default=14)
+    ap.add_argument("--baseline-calls", type=int, default=10)
+    ap.add_argument("--aegis-calls", type=int, default=18)
     ap.add_argument("--wall", type=int, default=300)
     ap.add_argument("--max-input-bytes", type=int, default=262144)
     ap.add_argument("--out", type=Path, default=Path("/tmp/aegis-primevul-eval"))

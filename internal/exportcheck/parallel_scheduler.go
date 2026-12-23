@@ -174,10 +174,14 @@ func (s *Service) pollSlotDecision(ctx context.Context, r *run, d *Delegation) (
 		}
 		if state == "invalid_output" {
 			d.SlotConversationRevision = revision
-			if retrySlotOnce(r, d, "invalid_output: return exactly one complete valid research-step@1 JSON object") {
-				log.Printf("research run %d: parallel slot %d (%s) retrying once after invalid_output", r.id, d.Ordinal, d.Specialist)
+			diagNotice, diagSummary := s.diagnoseSlotInvalidOutput(ctx, r, d.SlotInvocationID)
+			if retrySlotOnce(r, d, diagNotice) {
+				log.Printf("research run %d: parallel slot %d (%s) retrying once after invalid_output (%s)", r.id, d.Ordinal, d.Specialist, diagSummary)
 				return true, nil
 			}
+			log.Printf("research run %d: parallel slot %d (%s) ended with invocation state %q (%s)", r.id, d.Ordinal, d.Specialist, state, diagSummary)
+			finishSlot(d, state, "", "invocation_"+state, d.SlotInvocationID, nil)
+			return true, nil
 		}
 		log.Printf("research run %d: parallel slot %d (%s) ended with invocation state %q", r.id, d.Ordinal, d.Specialist, state)
 		finishSlot(d, state, "", "invocation_"+state, d.SlotInvocationID, nil)
@@ -211,6 +215,34 @@ func (s *Service) checkSlotGrantTx(ctx context.Context, tx *sql.Tx, r run, d *De
 		return platform.Reason(platform.ErrForbidden, fmt.Sprintf("slot_%d_capability_changed", d.Ordinal))
 	}
 	return nil
+}
+
+// diagnoseSlotInvalidOutput reads the verified rejected draft (or incomplete
+// output classification) for a failed parallel slot invocation so the single
+// corrective retry tells the worker exactly which field/rule failed.
+func (s *Service) diagnoseSlotInvalidOutput(ctx context.Context, r *run, invID int64) (string, string) {
+	const fallback = "invalid_output: return exactly one complete valid research-step@1 JSON object (schema_version=1, kind, thought, and one matching payload: action.{tool,arguments} for act, top-level summary for finish)"
+	if s.DB == nil || invID <= 0 {
+		return fallback, "no_db_diag"
+	}
+	tx, err := s.DB.BeginTx(ctx, &sql.TxOptions{ReadOnly: true})
+	if err != nil {
+		return fallback, "tx_err"
+	}
+	defer tx.Rollback()
+	var sourceCount int
+	_ = tx.QueryRowContext(ctx, `SELECT source_count FROM coreb_invocations WHERE project_id=$1 AND id=$2`, r.project, invID).Scan(&sourceCount)
+	if raw, ok, err := s.Conversation.RejectedOutput(ctx, tx, r.project, invID); err == nil && ok {
+		if diag := agentruntime.DiagnoseResearchStep(raw, sourceCount); diag != nil {
+			summary := diag.Error()
+			return fmt.Sprintf("invalid_output (%s): fix that exact field and return one valid research-step@1 JSON object (action.{tool,arguments} for act; top-level summary for finish)", summary), summary
+		}
+	}
+	if _, kind, ok, err := s.Conversation.RejectedIncompleteOutput(ctx, tx, r.project, invID); err == nil && ok && kind != "" {
+		summary := "incomplete:" + kind
+		return fmt.Sprintf("invalid_output (%s): return one complete, non-empty, valid research-step@1 JSON object", summary), summary
+	}
+	return fallback, "unspecified_invalid_output"
 }
 
 // Keep unused import check clean while agentruntime is referenced in parallel_slot_exec.go.
