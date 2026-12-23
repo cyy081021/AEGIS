@@ -108,10 +108,22 @@ func TestPinsAndBudget(t *testing.T) {
 
 func TestMalformedMessagesFailBeforeNativeIO(t *testing.T) {
 	c := &Counter{}
-	for _, raw := range []string{"null", "[]", `[{"role":"user","content":null}]`, `[{"role":"tool","content":"x"}]`, `[{"role":"user","content":"x","tools":[]}]`, `[{"role":"user","content":"x"}] null`, strings.Repeat("x", maxMessagesBytes+1)} {
+	for _, raw := range []string{"null", "[]", `[{"role":"user","content":null}]`, `[{"role":"tool","content":"x"}]`, `[{"role":"user","content":"x","tools":[]}]`, `[{"role":"user","content":"x"}] null`} {
 		if _, err := c.Check(context.Background(), []byte(raw)); !errors.Is(err, ErrDeployment) {
 			t.Fatalf("invalid messages: %v", err)
 		}
+	}
+	// P0-6: Oversized envelope must classify as ErrInputTooLarge, NOT ErrDeployment (counter_unavailable).
+	if rep, err := c.Check(context.Background(), []byte(strings.Repeat("x", maxMessagesBytes+1))); !errors.Is(err, ErrInputTooLarge) || rep.InputBytes != maxMessagesBytes+1 || rep.MaxInputBytes != maxMessagesBytes {
+		t.Fatalf("oversized bytes misclassified: rep=%+v err=%v", rep, err)
+	}
+	many := make([]map[string]string, 257)
+	for i := range many {
+		many[i] = map[string]string{"role": "user", "content": "hi"}
+	}
+	manyRaw, _ := json.Marshal(many)
+	if _, err := c.Check(context.Background(), manyRaw); !errors.Is(err, ErrInputTooLarge) {
+		t.Fatalf("oversized message count misclassified: %v", err)
 	}
 }
 

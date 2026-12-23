@@ -68,7 +68,8 @@ func checkFixtureScope(ctx context.Context, q interface {
 		JOIN agent_capability_grants t ON (t.project_id,t.actor,t.capability_key)=(r.project_id,r.actor,$11)
 		JOIN agent_capabilities k ON k.capability_key=t.capability_key AND k.enabled
 		WHERE r.project_id=$1 AND r.actor=$2 AND r.id=$3 AND
-		     ((r.state='awaiting_workflow' AND r.revision=$4) OR (r.state='awaiting_execution' AND r.revision=$4+1))
+		     ((r.state='awaiting_workflow' AND r.revision=$4) OR (r.state='awaiting_execution' AND r.revision=$4+1)
+		      OR (r.state='awaiting_model' AND r.revision>=$4 AND jsonb_array_length(coalesce(r.checkpoint->'active_batch_stack','[]'::jsonb))>0))
 		     AND r.deadline>clock_timestamp() AND c.state='open' AND c.revision=$8
 		     AND n.kind='goal' AND n.archived_at IS NULL
 		     AND $6=(SELECT max(v.version) FROM graph_node_versions v WHERE v.project_id=n.project_id AND v.node_id=n.id)

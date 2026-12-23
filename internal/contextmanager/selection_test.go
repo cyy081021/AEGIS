@@ -194,3 +194,36 @@ func TestSelectContextLongHorizon60And120SegmentsStayFlatAndBounded(t *testing.T
 		t.Fatalf("T10 directory budget cap violated at 120 segments: %d > 12000", plan120.DirectoryCost)
 	}
 }
+
+func TestSelectContextNeverInflatesCostOnDowngrade(t *testing.T) {
+	cands := []SelectionCandidate{
+		// Tiny 120-byte output where metadata envelope (340B) is LARGER than full content!
+		{Key: "tiny-out-1", Kind: "execution_output", Category: "dynamic_output", FullCost: 120, MetadataCost: 340, Sequence: 1},
+		{Key: "empty-out-2", Kind: "execution_output", Category: "dynamic_output", FullCost: 0, MetadataCost: 340, Sequence: 2},
+		// Larger 4000-byte output where metadata (340B) genuinely saves space.
+		{Key: "large-out-3", Kind: "execution_output", Category: "dynamic_output", FullCost: 4000, MetadataCost: 340, Sequence: 3},
+		{Key: "large-out-4", Kind: "execution_output", Category: "dynamic_output", FullCost: 4000, MetadataCost: 340, Sequence: 4},
+		{Key: "large-out-5", Kind: "execution_output", Category: "dynamic_output", FullCost: 4000, MetadataCost: 340, Sequence: 5},
+		{Key: "large-out-6", Kind: "execution_output", Category: "dynamic_output", FullCost: 4000, MetadataCost: 340, Sequence: 6},
+	}
+	plan := SelectContext(SelectionRequest{
+		Role: RoleCoordinator,
+		Budget: SelectionBudget{
+			BudgetBasis:      BudgetBasisProfileBytesFallback,
+			Available:        9000,
+			FixedOverhead:    1000,
+			HighWatermarkPct: 85,
+			LowWatermarkPct:  65,
+		},
+		Candidates: cands,
+	})
+	if plan.ByKey["tiny-out-1"].Representation != RepFull || plan.ByKey["tiny-out-1"].Cost != 120 {
+		t.Fatalf("P0-5 regression: tiny 120B output inflated to metadata: %+v", plan.ByKey["tiny-out-1"])
+	}
+	if plan.ByKey["empty-out-2"].Representation != RepFull || plan.ByKey["empty-out-2"].Cost != 0 {
+		t.Fatalf("P0-5 regression: 0B empty output inflated to metadata: %+v", plan.ByKey["empty-out-2"])
+	}
+	if plan.ByKey["large-out-3"].Representation != RepMetadata || plan.ByKey["large-out-3"].Cost != 340 {
+		t.Fatalf("expected large aged output to fold to metadata cleanly: %+v", plan.ByKey["large-out-3"])
+	}
+}

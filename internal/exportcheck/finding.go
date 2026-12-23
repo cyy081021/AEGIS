@@ -96,8 +96,9 @@ type findingBrief struct {
 	UnderReassessment bool   `json:"under_reassessment,omitempty"`
 	QuestionKey       string `json:"question_key"`
 	Title             string `json:"title"`
-	Severity          string `json:"severity,omitempty"`
-	FindingID         int64  `json:"finding_id"`
+	Severity            string               `json:"severity,omitempty"`
+	VerificationVerdict string               `json:"verification_verdict,omitempty"`
+	FindingID           int64                `json:"finding_id"`
 	// Claim and Evidence are what a reviewer needs to judge whether the saved
 	// evidence supports the saved claim. Without them a worker assigned to check
 	// a finding could see its title and question but not what it asserts or what
@@ -118,7 +119,11 @@ type findingEvidenceRef struct {
 func (r run) findingBriefs() []findingBrief {
 	var out []findingBrief
 	for i, f := range r.ModelFindings {
-		brief := findingBrief{QuestionKey: f.Assessment.QuestionKey, Title: f.Assessment.Title, Severity: f.Assessment.Severity, FindingID: f.Record.FindingID}
+		brief := findingBrief{
+			QuestionKey: f.Assessment.QuestionKey, Title: f.Assessment.Title,
+			Severity: f.Assessment.Severity, FindingID: f.Record.FindingID,
+			VerificationVerdict: r.verificationSummaryLine(f.Record.FindingID, f.Assessment.QuestionKey),
+		}
 		brief.Claim = f.Assessment.Impact
 		for _, e := range f.Evidence {
 			brief.Evidence = append(brief.Evidence, findingEvidenceRef{Kind: e.Kind, ID: e.ID, Version: e.Version})
@@ -416,6 +421,9 @@ func (s *Service) recordModelFinding(ctx context.Context, r *run, step agentrunt
 	}
 	record, err := research.RecordAgentFindingTx(ctx, tx, current.project, current.plan.GoalID, current.plan.GoalVersion, current.id, turn.ID, public, assessment.Title, links)
 	if err != nil {
+		return err
+	}
+	if err := syncFindingGraphTx(ctx, tx, current, assessment.QuestionKey, record); err != nil {
 		return err
 	}
 	r.ModelFindings = append(r.ModelFindings, ModelFinding{Contract: current.plan.FindingsContract, Assessment: assessment, Record: record, Evidence: evidence, InvocationID: turn.ID, SnapshotID: turn.Snapshot, Question: questionBasis})

@@ -132,7 +132,7 @@ func (s Store) prepareTurn(ctx context.Context, tx *sql.Tx, p, conv, seq int64, 
 				return result, ctx.Err()
 			}
 			result.status = "prepared"
-			if err == nil || errors.Is(err, modelcapacity.ErrBudgetExceeded) {
+			if err == nil || errors.Is(err, modelcapacity.ErrBudgetExceeded) || errors.Is(err, modelcapacity.ErrInputTooLarge) {
 				data, err := json.Marshal(r)
 				if err != nil {
 					return result, err
@@ -144,6 +144,8 @@ func (s Store) prepareTurn(ctx context.Context, tx *sql.Tx, p, conv, seq int64, 
 				result.status = "counter_unavailable"
 				if errors.Is(err, modelcapacity.ErrBudgetExceeded) {
 					result.status = "budget_exceeded"
+				} else if errors.Is(err, modelcapacity.ErrInputTooLarge) {
+					result.status = "profile_byte_limit"
 				}
 			}
 		}
@@ -259,7 +261,7 @@ func (s Store) prepareTurn(ctx context.Context, tx *sql.Tx, p, conv, seq int64, 
 			if ctx.Err() != nil {
 				return result, ctx.Err()
 			}
-			if err == nil || errors.Is(err, modelcapacity.ErrBudgetExceeded) {
+			if err == nil || errors.Is(err, modelcapacity.ErrBudgetExceeded) || errors.Is(err, modelcapacity.ErrInputTooLarge) {
 				report, e := json.Marshal(r)
 				if e != nil {
 					return result, e
@@ -275,6 +277,8 @@ func (s Store) prepareTurn(ctx context.Context, tx *sql.Tx, p, conv, seq int64, 
 				result.status = "budget_exceeded"
 			case errors.Is(err, modelcapacity.ErrBudgetExceeded):
 				result.status = "budget_exceeded"
+			case errors.Is(err, modelcapacity.ErrInputTooLarge):
+				result.status = "profile_byte_limit"
 			case err != nil:
 				result.status = "counter_unavailable"
 				result.capacity = nil

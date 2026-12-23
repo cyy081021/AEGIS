@@ -27,6 +27,7 @@ const providerDSMLOutput = "provider_dsml_output"
 const providerOutputTruncated = "provider_output_truncated"
 const providerBlankOutput = "provider_blank_output"
 const providerInvalidJSON = "provider_invalid_json"
+const providerInvalidSchema = "provider_invalid_schema"
 
 // Explain only the recorded rejection and the disposition of its next
 // decision. A later failure is not evidence of the same syntax error.
@@ -48,6 +49,8 @@ func (r run) documentCorrectionNote() string {
 		problem = "公开回复为空白内容"
 	case providerInvalidJSON:
 		problem = "公开回复不是合法 JSON"
+	case providerInvalidSchema:
+		problem = "公开回复不符合 research-step 结构规范"
 	default:
 		return ""
 	}
@@ -280,6 +283,7 @@ func (s *Service) startCorrection(ctx context.Context, r *run, proposal *Round, 
 	var issue *agentruntime.OutputIssue
 	var ok bool
 	misplaced := false
+	schemaRepair := false
 	if dsml {
 		issue = &agentruntime.OutputIssue{Code: providerDSMLOutput, Field: "public_content"}
 	} else if incomplete == "truncated" {
@@ -292,12 +296,21 @@ func (s *Service) startCorrection(ctx context.Context, r *run, proposal *Round, 
 		probe, issue, ok = agentruntime.ResearchStepCorrectionProbe(raw, sourceCount)
 		if !ok || !correctableIssue(issue) {
 			name, exact := agentruntime.MisplacedActionControl(raw)
-			if !exact || proposal.Delegation != 0 || sourceCount < 1 || sourceCount > agentruntime.MaxSourceCount ||
-				!current.canReaskDocumentAction(name) {
+			if exact && proposal.Delegation == 0 && sourceCount >= 1 && sourceCount <= agentruntime.MaxSourceCount &&
+				current.canReaskDocumentAction(name) {
+				issue = &agentruntime.OutputIssue{Code: actionFieldsAtRoot, Field: "action"}
+				misplaced = true
+			} else if current.plan.DelegationContract == SpecialistDelegationContract && proposal.Delegation == 0 &&
+				len(raw) > 0 && sourceCount >= 1 && sourceCount <= agentruntime.MaxSourceCount {
+				field := "research_step"
+				if issue != nil && issue.Field != "" {
+					field = issue.Field
+				}
+				issue = &agentruntime.OutputIssue{Code: providerInvalidSchema, Field: field}
+				schemaRepair = true
+			} else {
 				return false, nil
 			}
-			issue = &agentruntime.OutputIssue{Code: actionFieldsAtRoot, Field: "action"}
-			misplaced = true
 		}
 	}
 	// Verify the original delivery and the non-expression admission rules too.
@@ -310,7 +323,7 @@ func (s *Service) startCorrection(ctx context.Context, r *run, proposal *Round, 
 		}
 		return false, err
 	}
-	if !dsml && incomplete == "" && !misplaced && probe.Kind != agentruntime.StepFinish {
+	if !dsml && incomplete == "" && !misplaced && !schemaRepair && probe.Kind != agentruntime.StepFinish {
 		probeRun := current
 		probeRun.ledger, err = loadLedger(ctx, tx, current.project, current.id)
 		if err != nil {
@@ -332,7 +345,7 @@ func (s *Service) startCorrection(ctx context.Context, r *run, proposal *Round, 
 	if misplaced && (!current.readingDocuments() || len(delivered) != sourceCount) {
 		return false, nil
 	}
-	if (dsml || incomplete != "") && (sourceCount < 1 || sourceCount > agentruntime.MaxSourceCount || len(delivered) != sourceCount) {
+	if (dsml || incomplete != "" || schemaRepair) && (sourceCount < 1 || sourceCount > agentruntime.MaxSourceCount || len(delivered) != sourceCount) {
 		return false, nil
 	}
 	current.Invocations[len(current.Invocations)-1].State = state
@@ -394,6 +407,10 @@ func (s *Service) reserveCorrectionTxDigest(ctx context.Context, tx *sql.Tx, r *
 		// Public content failed JSON syntax parsing (e.g. unescaped inner quotes
 		// or missing opening brace). Never parse or echo malformed text.
 		content = "上次公开回复不是合法 JSON（例如字符串内存在未转义双引号或缺少起止括号），已拒收并留存，没有执行任何操作。这是本作用域唯一一次纠错机会，计入既有预算。请严格转义字符串内的双引号（使用 \\\"），只返回一个紧凑、合法的 research-step JSON 对象（必须包含顶层必填字段 schema_version: 1、kind、thought 非空字符串及对应单一载荷）。\n" + content
+	case providerInvalidSchema:
+		// Public JSON failed research-step schema validation (e.g. missing field,
+		// unknown field, length bound, or out-of-range citation). One bounded repair.
+		content = "上次公开回复的 JSON 不符合 research-step 结构规范（可能存在字段缺失、多余未知字段、字数超限或引用编号越界），已拒收并留存，没有执行任何操作。这是本作用域唯一一次格式纠错机会，计入既有预算。请严格按 research-step 契约返回紧凑 JSON（顶层仅含 schema_version: 1、kind、非空 thought、可选合法 citations 与对应单一载荷）。\n" + content
 	default:
 		content += "\n\n" + correctionNotice(issue, raw)
 	}

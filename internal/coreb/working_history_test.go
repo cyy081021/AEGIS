@@ -214,17 +214,18 @@ func TestResearchWorkingHistoryScopesNonIdenticalCitationsAndKeepsChineseGoal(t 
 	s = append(s, current)
 	blocks := []historySourceBlock{{start: 1, sources: []citation{first}, sequence: 1}, {start: 4, sources: []citation{other}, sequence: 3}}
 	got := projectWorkingHistory(s, blocks, historySourceBlock{start: 7, sources: next}, researchSourceAliases)
-	// The historical question is kept, except for the control list it repeats.
-	wantQ1 := pointAtCurrentField(q1.Content, current.Content, "available_controls")
-	wantQ2 := pointAtCurrentField(q2.Content, current.Content, "available_controls")
+	// Legacy shifted citations still produce explicit historical->current mapping,
+	// while historical state stays self-contained (never pointing at "same as the current turn").
+	wantQ1 := freezeHistoricalResearchQuestion(q1.Content)
+	wantQ2 := freezeHistoricalResearchQuestion(q2.Content)
 	if len(got) != len(s)-2 || !strings.HasSuffix(got[1].Content, "\n"+wantQ1) ||
 		!strings.Contains(got[1].Content, "Historical user message 1.") ||
 		!strings.Contains(got[1].Content, "Same fixed sources (historical->current): #1->#3.") ||
 		!strings.HasSuffix(got[3].Content, "\n"+wantQ2) ||
 		!strings.Contains(got[3].Content, "Historical user message 3.") ||
 		!strings.Contains(got[3].Content, "Same fixed sources (historical->current): #1->#2.") ||
-		!strings.Contains(got[1].Content, `"available_controls":"same as the current turn"`) ||
-		!strings.Contains(got[3].Content, `"available_controls":"same as the current turn"`) ||
+		strings.Contains(got[1].Content, "same as the current turn") ||
+		strings.Contains(got[3].Content, "same as the current turn") ||
 		got[2] != draft || got[4] != draft || !reflect.DeepEqual(got[5:], s[7:]) {
 		t.Fatalf("history scope or current pin changed: %v", got)
 	}
@@ -410,37 +411,86 @@ func TestResearchWorkingHistoryDeduplicatesUnchangedLargeStateFields(t *testing.
 	got1 := runProj(curWithOne)
 	got2 := runProj(curWithTwo)
 
-	wantAlias := `"delegations":"prefix of the current turn (first 1 items)"`
-	if !strings.Contains(got1[1].Content, wantAlias) || !strings.Contains(got2[1].Content, wantAlias) {
-		t.Fatalf("expected append-only delegations prefix alias, got1=%s got2=%s", got1[1].Content, got2[1].Content)
+	wantArchived := `"delegations":"archived_at_turn_snapshot"`
+	if !strings.Contains(got1[1].Content, wantArchived) || !strings.Contains(got2[1].Content, wantArchived) {
+		t.Fatalf("expected self-contained archived delegations marker, got1=%s got2=%s", got1[1].Content, got2[1].Content)
 	}
-	// KV-cache stability: historical message bytes must be identical before and after d2 appends!
+	// P1 semantic independence: NEVER emit future-dependent "same as the current turn" or "prefix of the current turn".
+	for _, bad := range []string{"same as the current turn", "prefix of the current turn"} {
+		if strings.Contains(got1[1].Content, bad) || strings.Contains(got2[1].Content, bad) {
+			t.Fatalf("future-dependent placeholder %q leaked into frozen history: %s", bad, got1[1].Content)
+		}
+	}
+	// KV-cache stability: historical message bytes must remain 100% identical across
+	// append, mutation, and trimming of the current turn!
 	if got1[1].Content != got2[1].Content || got1[3].Content != got2[3].Content {
 		t.Fatalf("historical prefix bytes drifted when a new delegation appended:\ngot1=%s\ngot2=%s", got1[1].Content, got2[1].Content)
 	}
 	if strings.Contains(got2[1].Content, "detailed findings") {
-		t.Fatalf("prefixed delegations body was not removed from history: %s", got2[1].Content)
-	}
-	if !strings.Contains(got2[1].Content, `"state":"open"`) {
-		t.Fatalf("changed historical questions must remain verbatim: %s", got2[1].Content)
+		t.Fatalf("large delegations snapshot body was not archived from history: %s", got2[1].Content)
 	}
 	if !strings.Contains(got2[1].Content, `"completed_controls":[]`) {
 		t.Fatalf("tiny empty array should stay inline instead of bloating: %s", got2[1].Content)
 	}
 
-	// Mutated historical element (not a byte-identical prefix) must NEVER be collapsed.
+	// Mutating or trimming the current turn MUST NOT rewrite historical turns either.
 	d1Modified := `{"specialist":"docs_logic","summary":"MODIFIED"}`
 	curModified := `Turn 3. State and constraints: {"available_controls":["read_source"],"delegations":[` + d1Modified + `,` + d2 + `],"questions":` + currentQuestions + `,"completed_controls":[]}`
 	gotMod := runProj(curModified)
-	if !strings.Contains(gotMod[1].Content, "detailed findings") {
-		t.Fatalf("mutated historical delegation element was erroneously collapsed: %s", gotMod[1].Content)
+	if gotMod[1].Content != got1[1].Content || gotMod[3].Content != got1[3].Content {
+		t.Fatalf("historical bytes drifted when current turn mutated:\ngot1=%s\ngotMod=%s", got1[1].Content, gotMod[1].Content)
 	}
-
-	// T07: If current turn's array was trimmed (subset smaller than history) or reordered,
-	// history MUST NOT emit an invalid "first K items" prefix alias.
 	curTrimmed := `Turn 3. State and constraints: {"available_controls":["read_source"],"delegations":[` + d2 + `],"questions":` + currentQuestions + `,"completed_controls":[]}`
 	gotTrim := runProj(curTrimmed)
-	if strings.Contains(gotTrim[1].Content, "prefix of the current turn") {
-		t.Fatalf("invalid prefix alias emitted when current array no longer starts with historical prefix: %s", gotTrim[1].Content)
+	if gotTrim[1].Content != got1[1].Content || gotTrim[3].Content != got1[3].Content {
+		t.Fatalf("historical bytes drifted when current turn trimmed:\ngot1=%s\ngotTrim=%s", got1[1].Content, gotTrim[1].Content)
+	}
+}
+
+func TestP0ResearchHistoryDoesNotStripFreeTextAndDocumentDistinguishesVersions(t *testing.T) {
+	// P0-1: A long sentence shared between a historical question and the current turn
+	// must NEVER be stripped via free-text substring matching.
+	shared := "Confirm whether the subscriber account can reach the administrative configuration endpoint without a nonce."
+	h1 := "Question A asked: " + shared + " State and constraints: {\"available_controls\":[\"read_source\"]}"
+	cur := "Question B now focuses on REST routes. Note: " + shared + " State and constraints: {\"available_controls\":[\"read_source\"]}"
+	msgs := []agentruntime.Message{
+		{Role: "system", Content: "Policy."},
+		{Role: "user", Content: h1},
+		{Role: "assistant", Content: `{"kind":"act"}`},
+		{Role: "user", Content: cur},
+	}
+	got := projectWorkingHistory(msgs,
+		[]historySourceBlock{{start: 1, sources: nil, sequence: 1}},
+		historySourceBlock{start: 3, sources: nil, sequence: 3},
+		researchSourceAliases,
+	)
+	if !strings.Contains(got[1].Content, shared) {
+		t.Fatalf("P0-1 regression: historical question prose was stripped by free-text deduplication: %s", got[1].Content)
+	}
+
+	// P0-4: Identical text excerpt from two distinct document versions must remain
+	// unambiguously identifiable in the rendered document envelope.
+	excerpt := "Approvals require supervisor sign-off."
+	sha := requestHash([]byte(excerpt))
+	makeDoc := func(idx int, ver int64) citation {
+		return citation{
+			Ordinal: idx, Citation: idx,
+			ResolvedFixedSource: contextmanager.ResolvedFixedSource{
+				FixedSourceV2: contextmanager.FixedSourceV2{
+					Kind: "material", ID: 12, Version: ver, Origin: "explicit",
+					Role: "primary", Representation: "original_excerpt",
+					OriginalSHA256: sha, ExcerptSHA256: sha,
+					Range: &contextmanager.ByteRange{Start: 0, End: int64(len(excerpt))},
+				},
+				Name: "Policy Manual", Content: excerpt, ByteLength: int64(len(excerpt)),
+			},
+		}
+	}
+	rendered := renderWorkingTestSources(t, true, "current", makeDoc(1, 1), makeDoc(2, 2))
+	if len(rendered) != 2 || rendered[0].Content == rendered[1].Content {
+		t.Fatalf("P0-4 regression: distinct versions rendered identically: %+v", rendered)
+	}
+	if !strings.Contains(rendered[0].Content, `"version":1`) || !strings.Contains(rendered[1].Content, `"version":2`) {
+		t.Fatalf("P0-4 regression: document envelope missing explicit version identity: %+v", rendered)
 	}
 }

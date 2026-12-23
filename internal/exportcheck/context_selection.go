@@ -252,8 +252,10 @@ func (s *Service) selectAudienceFolding(ctx context.Context, tx *sql.Tx, r run) 
 		if a.HTTPExperiment != nil || a.Capability == "http-probe" || a.Capability == "authz-matrix" {
 			key := fmt.Sprintf("stdout:%d", i)
 			stdoutActionByKey[key] = i
+			// Keep exact ByteLength including 0-byte verified empty outputs so tiny
+			// or empty outputs are never inflated by metadata folding.
 			fullBytes := int(a.Observation.ByteLength)
-			if fullBytes <= 0 {
+			if fullBytes < 0 {
 				fullBytes = 2048
 			}
 			candidates = append(candidates, contextmanager.SelectionCandidate{
@@ -273,13 +275,11 @@ func (s *Service) selectAudienceFolding(ctx context.Context, tx *sql.Tx, r run) 
 	}
 
 	role := r.audienceRole()
-	budget := contextmanager.SelectionBudget{
-		BudgetBasis:      contextmanager.BudgetBasisProfileBytesFallback,
-		Available:        220000,
-		FixedOverhead:    45000,
-		HighWatermarkPct: 85,
-		LowWatermarkPct:  65,
+	estSourceBytes := 0
+	for _, c := range candidates {
+		estSourceBytes += c.FullCost
 	}
+	budget := s.resolveAudienceSelectionBudget(ctx, tx, r, estSourceBytes)
 	// Preserve exact sliding-window semantics for non-delegated single-agent runs
 	// (including specialist-capable plans where the Coordinator directly runs tools
 	// without delegating).
@@ -300,6 +300,11 @@ func (s *Service) selectAudienceFolding(ctx context.Context, tx *sql.Tx, r run) 
 	for key, idx := range inputActionByKey {
 		if item, ok := plan.ByKey[key]; ok && item.Representation != contextmanager.RepFull {
 			foldedInputs[idx] = true
+			// When a material-query result input folds to metadata, also fold its
+			// redundant material-read wrapper stdout (obs:N observation stays full).
+			if r.Actions[idx].MaterialQuery != nil {
+				foldedStdouts[idx] = true
+			}
 		}
 	}
 	for key, idx := range stdoutActionByKey {
@@ -359,20 +364,172 @@ func (s *Service) refreshAudienceSnapshot(ctx context.Context, r *run) error {
 	return nil
 }
 
+// selectEpochFolding applies step-wise high-watermark compaction for ongoing
+// conversations so already-emitted non-secret sources stay full in the cached
+// append-only prefix until projected context crosses the 75% high watermark.
+// Security invariants stay unconditional: sealed http-experiment/probe targets
+// always fold immediately at birth regardless of watermark.
+func (s *Service) selectEpochFolding(ctx context.Context, tx *sql.Tx, r *run) (foldedInputs map[int]bool, foldedStdouts map[int]bool, err error) {
+	activeDel := r.activeDelegation()
+	getSaved := func() (map[int]bool, map[int]bool) {
+		if activeDel != nil {
+			return activeDel.FoldedInputActions, activeDel.FoldedStdoutActions
+		}
+		return r.FoldedInputActions, r.FoldedStdoutActions
+	}
+	saveFolded := func(fi, fo map[int]bool, bumpEpoch bool) {
+		if activeDel != nil {
+			activeDel.FoldedInputActions = fi
+			activeDel.FoldedStdoutActions = fo
+			return
+		}
+		if bumpEpoch {
+			r.CompactionEpoch++
+		}
+		r.FoldedInputActions = fi
+		r.FoldedStdoutActions = fo
+	}
+
+	// Fresh conversations (Turn 1 of Coordinator or a newly spawned Worker)
+	// receive a role-tailored SelectContext snapshot immediately and record it
+	// as that conversation's baseline folding state.
+	if r.ConversationID == 0 || len(r.Actions) == 0 {
+		fi, fo, _, err := s.selectAudienceFolding(ctx, tx, *r)
+		if err != nil {
+			return nil, nil, err
+		}
+		saveFolded(fi, fo, false)
+		return fi, fo, nil
+	}
+
+	// Ongoing conversation: hold prior epoch's folding decisions frozen unless
+	// projected total bytes cross the 65% high watermark.
+	savedIn, savedOut := getSaved()
+	fi := make(map[int]bool, len(savedIn))
+	for k, v := range savedIn {
+		if v {
+			fi[k] = true
+		}
+	}
+	fo := make(map[int]bool, len(savedOut))
+	for k, v := range savedOut {
+		if v {
+			fo[k] = true
+		}
+	}
+
+	var ledger *question.Ledger
+	if tx != nil {
+		ledger, err = loadLedger(ctx, tx, r.project, r.id)
+		if err != nil {
+			return nil, nil, err
+		}
+	} else {
+		ledger = r.ledger
+	}
+	raisedArtifacts := map[int64]bool{}
+	if ledger != nil {
+		for _, q := range ledger.All() {
+			if q.RaisedRef != nil && q.RaisedRef.Kind == "artifact" {
+				raisedArtifacts[q.RaisedRef.ID] = true
+			}
+		}
+	}
+
+	estSourceBytes := 0
+	for i, a := range r.Actions {
+		if a.Observation == nil {
+			continue
+		}
+		// Unconditional security sealing for http-experiment & non-original probe targets.
+		if a.HTTPExperiment != nil {
+			fi[i] = true
+		} else if !r.plan.IncludeOriginals && a.ResponseInput == nil &&
+			(a.Capability == "http-probe" || a.Capability == "authz-matrix") {
+			protected := false
+			for _, in := range a.Inputs {
+				if in.Role == "target" && raisedArtifacts[in.ID] {
+					protected = true
+					break
+				}
+			}
+			if !protected {
+				fi[i] = true
+			}
+		}
+		if a.MaterialQuery != nil {
+			// Include both the target artifact and the material-read wrapper stdout + JSON pin overhead.
+			estSourceBytes += 900
+			if fi[i] {
+				estSourceBytes += 680
+			} else {
+				fullBytes := 4096
+				if tx != nil {
+					for _, in := range a.Inputs {
+						if in.Role == "target" && in.ID > 0 {
+							var sz int64
+							if scanErr := tx.QueryRowContext(ctx, `SELECT coalesce(b.byte_length,octet_length(v.content))
+								FROM artifact_versions v
+								LEFT JOIN artifact_blob_versions b ON (b.project_id,b.artifact_id,b.version)=(v.project_id,v.artifact_id,v.version)
+								WHERE v.project_id=$1 AND v.artifact_id=$2 ORDER BY v.version DESC LIMIT 1`,
+								r.project, in.ID).Scan(&sz); scanErr == nil && sz > 0 {
+								fullBytes = int(sz)
+							}
+							break
+						}
+					}
+				}
+				estSourceBytes += fullBytes
+				if a.Observation.ByteLength > 0 {
+					estSourceBytes += int(a.Observation.ByteLength)
+				}
+			}
+		}
+		if a.HTTPExperiment != nil || a.Capability == "http-probe" || a.Capability == "authz-matrix" {
+			estSourceBytes += 900
+			if fo[i] {
+				estSourceBytes += 340
+			} else if a.Observation.ByteLength > 0 {
+				estSourceBytes += int(a.Observation.ByteLength)
+			}
+		}
+	}
+
+	budget, lastWireBytes := s.resolveAudienceSelectionBudgetWithWire(ctx, tx, *r, estSourceBytes)
+	highMark := (budget.Available * 65) / 100
+	projectedTotal := max(budget.FixedOverhead+estSourceBytes, lastWireBytes)
+	if highMark > 0 && projectedTotal <= highMark {
+		return fi, fo, nil
+	}
+
+	// High-watermark crossed: trigger one step-wise compaction epoch.
+	fiCompact, foCompact, _, err := s.selectAudienceFolding(ctx, tx, *r)
+	if err != nil {
+		return nil, nil, err
+	}
+	saveFolded(fiCompact, foCompact, true)
+	return fiCompact, foCompact, nil
+}
+
 // freezeRunSnapshotTx builds and freezes a FixedSnapshot for the run's current
-// audience role and task focus using contextmanager.SelectContext.
+// audience role and task focus using step-wise epoch folding.
+// Pins are emitted in strictly ascending append-only order (seed sources first,
+// then Actions[0..n-1] chronologically) so historical citation indices never
+// shift as new actions append.
 func (s *Service) freezeRunSnapshotTx(ctx context.Context, tx *sql.Tx, r *run) (int64, error) {
 	seed, err := s.loadInitial(ctx, tx, r.project, r.plan)
 	if err != nil {
 		return 0, err
 	}
-	foldedInputs, foldedStdouts, _, err := s.selectAudienceFolding(ctx, tx, *r)
+	foldedInputs, foldedStdouts, err := s.selectEpochFolding(ctx, tx, r)
 	if err != nil {
 		return 0, err
 	}
-	var pins []contextmanager.FixedSourceV2
-	for i := len(r.Actions) - 1; i >= 0; i-- {
-		action := r.Actions[i]
+	pins := make([]contextmanager.FixedSourceV2, 0, len(seed.TypedSources)+len(r.Actions)*3)
+	for _, record := range seed.TypedSources {
+		pins = append(pins, record.FixedSourceV2)
+	}
+	for i, action := range r.Actions {
 		o := action.Observation
 		if o == nil {
 			continue
@@ -385,14 +542,6 @@ func (s *Service) freezeRunSnapshotTx(ctx context.Context, tx *sql.Tx, r *run) (
 			stdoutPin,
 			sourcePin("observation", o.ObservationID, 1, action.contextRole("observation"), int64(len(o.Label)), workflow.SHA256(o.Label)),
 		)
-	}
-	for _, record := range seed.TypedSources {
-		pins = append(pins, record.FixedSourceV2)
-	}
-	for i, action := range r.Actions {
-		if action.Observation == nil {
-			continue
-		}
 		input, err := r.observedInputPin(ctx, tx, action, foldedInputs[i])
 		if err != nil {
 			return 0, err
@@ -406,12 +555,7 @@ func (s *Service) freezeRunSnapshotTx(ctx context.Context, tx *sql.Tx, r *run) (
 				pins = append(pins, *input)
 			}
 		}
-	}
-	if r.plan.ContextStderr {
-		for _, action := range r.Actions {
-			if action.Observation == nil {
-				continue
-			}
+		if r.plan.ContextStderr {
 			stderr, err := observedStderrPin(ctx, tx, r.project, action, s.Conversation.Blobs)
 			if err != nil {
 				return 0, err

@@ -25,6 +25,9 @@ const (
 	commissionSourceTeamDocs     = "docs_logic"
 	commissionSourceTeamStatic   = "source_static"
 	commissionSourceTeamDynamic  = "dynamic_http"
+	commissionSourceTeamVerifier = "independent_verifier"
+	commissionSourceStaticMicro  = "static_micro"
+	commissionSourceDynamicMicro = "dynamic_micro"
 	commissionSourceProbeControl = "probe"
 	commissionSourceProbeTool    = "http-probe"
 	commissionSourceProbeVersion = "probe@1"
@@ -59,9 +62,12 @@ func (r CommissionRequest) teamWorkerIDs() (docs, static, dynamic int64) {
 }
 
 type commissionTeamWorkerPins struct {
-	Docs    ManifestPin
-	Static  ManifestPin
-	Dynamic ManifestPin
+	Docs         ManifestPin
+	Static       ManifestPin
+	Dynamic      ManifestPin
+	Verifier     *ManifestPin
+	StaticMicro  *ManifestPin
+	DynamicMicro *ManifestPin
 }
 
 // readCommissionTeamWorkerManifests pins and authorizes each distinct team
@@ -70,32 +76,65 @@ type commissionTeamWorkerPins struct {
 func readCommissionTeamWorkerManifests(ctx context.Context, tx *sql.Tx, project int64,
 	main ManifestPin, fallback ManifestPin, req CommissionRequest) (commissionTeamWorkerPins, error) {
 	docsID, staticID, dynamicID := req.teamWorkerIDs()
-	ids := []int64{docsID, staticID, dynamicID}
 	cache := map[int64]ManifestPin{fallback.ID: fallback}
-	pins := make([]ManifestPin, 0, len(ids))
-	for _, id := range ids {
-		pin, ok := cache[id]
-		if !ok {
-			if id == main.ID {
-				return commissionTeamWorkerPins{}, platform.Reason(platform.ErrInvalid, "source_worker_manifest_same")
-			}
-			read, err := readManifestPin(ctx, tx, project, id)
-			if err != nil {
-				return commissionTeamWorkerPins{}, err
-			}
-			allowed, err := commissionCapabilityAllowed(ctx, tx, project, read.Capability)
-			if err != nil {
-				return commissionTeamWorkerPins{}, err
-			}
-			if !allowed {
-				return commissionTeamWorkerPins{}, blockerError(blockCapabilityGrant)
-			}
-			pin = read
-			cache[id] = pin
+	resolve := func(id int64) (ManifestPin, error) {
+		if pin, ok := cache[id]; ok {
+			return pin, nil
 		}
-		pins = append(pins, pin)
+		if id == main.ID {
+			return ManifestPin{}, platform.Reason(platform.ErrInvalid, "source_worker_manifest_same")
+		}
+		read, err := readManifestPin(ctx, tx, project, id)
+		if err != nil {
+			return ManifestPin{}, err
+		}
+		allowed, err := commissionCapabilityAllowed(ctx, tx, project, read.Capability)
+		if err != nil {
+			return ManifestPin{}, err
+		}
+		if !allowed {
+			return ManifestPin{}, blockerError(blockCapabilityGrant)
+		}
+		cache[id] = read
+		return read, nil
 	}
-	return commissionTeamWorkerPins{Docs: pins[0], Static: pins[1], Dynamic: pins[2]}, nil
+	docsPin, err := resolve(docsID)
+	if err != nil {
+		return commissionTeamWorkerPins{}, err
+	}
+	staticPin, err := resolve(staticID)
+	if err != nil {
+		return commissionTeamWorkerPins{}, err
+	}
+	dynamicPin, err := resolve(dynamicID)
+	if err != nil {
+		return commissionTeamWorkerPins{}, err
+	}
+	out := commissionTeamWorkerPins{Docs: docsPin, Static: staticPin, Dynamic: dynamicPin}
+	if req.TeamWorkers != nil {
+		if req.TeamWorkers.Verifier > 0 {
+			p, err := resolve(req.TeamWorkers.Verifier)
+			if err != nil {
+				return commissionTeamWorkerPins{}, err
+			}
+			out.Verifier = &p
+		}
+		if req.TeamWorkers.StaticMicro > 0 {
+			p, err := resolve(req.TeamWorkers.StaticMicro)
+			if err != nil {
+				return commissionTeamWorkerPins{}, err
+			}
+			out.StaticMicro = &p
+		}
+		if req.TeamWorkers.DynamicMicro > 0 {
+			p, err := resolve(req.TeamWorkers.DynamicMicro)
+			if err != nil {
+				return commissionTeamWorkerPins{}, err
+			}
+			out.DynamicMicro = &p
+		}
+	}
+	return out, nil
 }
 
 // loadCommissionSourceArchive resolves the selected attachment through the
@@ -327,6 +366,7 @@ func commissionSourcePlan(req CommissionRequest, goal PinRef, manifest ManifestP
 		QuestionSourcesContract: FixedSourceQuestionsContract,
 		ResearchStateVersion:    3,
 		CorrectionContract:      CorrectionContract,
+		Mission:                 req.Mission,
 		Specialists: []SpecialistPlan{{
 			Name:            commissionSourceSpecialist,
 			Description:     "Source snapshot specialist: investigates assigned questions by reading the pinned archive through material-read and returns exact source observations, counterevidence and limits.",
@@ -363,7 +403,23 @@ func commissionSourceTeamPlan(req CommissionRequest, goal PinRef, manifest Manif
 			ManifestVersion: pin.Version, Controls: controls, MaxCalls: workerCalls,
 			MaxExecutions: workerExecutions}
 	}
-	return Plan{
+	specialists := []SpecialistPlan{
+		worker(workers.Docs, commissionSourceTeamDocs,
+			"Documentation and logic specialist: reads the pinned source snapshot for documentation, versions and stated policies, compares them with observed evidence and returns citations and limits.",
+			[]string{commissionSourceControl}),
+		worker(workers.Static, commissionSourceTeamStatic,
+			"Static source specialist: reads the pinned source snapshot to locate mechanisms, guards and call paths for the assigned question; static evidence does not prove runtime behavior.",
+			[]string{commissionSourceControl}),
+		worker(workers.Dynamic, commissionSourceTeamDynamic,
+			"Dynamic HTTP specialist: runs the one authorized GET probe target and reports actual status, body and errors. Probe results are observations, not by themselves a vulnerability judgment.",
+			[]string{commissionSourceProbeControl}),
+	}
+	if workers.Verifier != nil {
+		specialists = append(specialists, worker(*workers.Verifier, commissionSourceTeamVerifier,
+			"Independent adversarial verifier: re-checks recorded findings against source guards and live negative controls, then issues confirmed/downgraded/refuted verdicts via verify_finding.",
+			[]string{commissionSourceControl, commissionSourceProbeControl}))
+	}
+	plan := Plan{
 		RequestKey:        req.RequestKey,
 		Purpose:           strings.TrimSpace(req.Goal),
 		GoalID:            goal.ID,
@@ -406,16 +462,41 @@ func commissionSourceTeamPlan(req CommissionRequest, goal PinRef, manifest Manif
 		QuestionSourcesContract: FixedSourceQuestionsContract,
 		ResearchStateVersion:    3,
 		CorrectionContract:      CorrectionContract,
-		Specialists: []SpecialistPlan{
-			worker(workers.Docs, commissionSourceTeamDocs,
-				"Documentation and logic specialist: reads the pinned source snapshot for documentation, versions and stated policies, compares them with observed evidence and returns citations and limits.",
-				[]string{commissionSourceControl}),
-			worker(workers.Static, commissionSourceTeamStatic,
-				"Static source specialist: reads the pinned source snapshot to locate mechanisms, guards and call paths for the assigned question; static evidence does not prove runtime behavior.",
-				[]string{commissionSourceControl}),
-			worker(workers.Dynamic, commissionSourceTeamDynamic,
-				"Dynamic HTTP specialist: runs the one authorized GET probe target and reports actual status, body and errors. Probe results are observations, not by themselves a vulnerability judgment.",
-				[]string{commissionSourceProbeControl}),
-		},
+		Mission:                 req.Mission,
+		Specialists:             specialists,
 	}
+	if req.ParallelMode {
+		conc := req.MaxConcurrent
+		if conc <= 0 {
+			conc = MaxConcurrentDelegations
+		}
+		if conc > MaxConcurrentDelegations {
+			conc = MaxConcurrentDelegations
+		}
+		plan.ParallelDelegationContract = ParallelDelegationContract
+		plan.MaxConcurrentDelegations = conc
+		microCalls := min(4, workerCalls)
+		microExecs := min(3, workerExecutions)
+		if workers.StaticMicro != nil {
+			plan.Specialists[1].AllowSubDelegation = true
+			plan.Specialists[1].SubSpecialists = []string{commissionSourceStaticMicro}
+			plan.Specialists[1].MaxConcurrent = min(3, conc)
+			plan.Specialists = append(plan.Specialists, SpecialistPlan{
+				Name: commissionSourceStaticMicro, Description: "Narrow Depth-2 static micro-worker for single-slice read_source evidence.",
+				ManifestID: workers.StaticMicro.ID, ManifestVersion: workers.StaticMicro.Version,
+				Controls: []string{commissionSourceControl}, MaxCalls: microCalls, MaxExecutions: microExecs,
+			})
+		}
+		if workers.DynamicMicro != nil {
+			plan.Specialists[2].AllowSubDelegation = true
+			plan.Specialists[2].SubSpecialists = []string{commissionSourceDynamicMicro}
+			plan.Specialists[2].MaxConcurrent = min(3, conc)
+			plan.Specialists = append(plan.Specialists, SpecialistPlan{
+				Name: commissionSourceDynamicMicro, Description: "Narrow Depth-2 dynamic HTTP micro-worker for single-endpoint verification.",
+				ManifestID: workers.DynamicMicro.ID, ManifestVersion: workers.DynamicMicro.Version,
+				Controls: []string{commissionSourceProbeControl}, MaxCalls: microCalls, MaxExecutions: microExecs,
+			})
+		}
+	}
+	return plan
 }

@@ -1,0 +1,187 @@
+package exportcheck
+
+import (
+	"context"
+	"encoding/json"
+	"errors"
+	"strings"
+	"testing"
+	"time"
+
+	"github.com/cyy081021/AEGIS/internal/agentruntime"
+	"github.com/cyy081021/AEGIS/internal/platform"
+	"github.com/cyy081021/AEGIS/internal/research"
+)
+
+func TestMissionProfileValidationAndGuidance(t *testing.T) {
+	base := Plan{
+		Specialists: []SpecialistPlan{{Name: "source_static"}, {Name: "independent_verifier"}},
+	}
+	// 1. All 3 valid mission modes pass validation and produce distinct guidance.
+	for _, m := range []*MissionProfile{
+		{Mode: MissionModeVulnResearch, TargetModules: []string{"wp-content/plugins/acme"}, RequireVerifier: true},
+		{Mode: MissionModeSpecializedAudit, Specialty: "authz_idor", RequireVerifier: true},
+		{Mode: MissionModeComprehensiveRedteam, RequireVerifier: true},
+	} {
+		p := base
+		p.Mission = m
+		if err := p.validateMission(); err != nil {
+			t.Fatalf("valid mission %+v rejected: %v", m, err)
+		}
+		g := missionGuidance(p)
+		if !strings.Contains(g, m.Mode) || !strings.Contains(g, "Independent verification is required") {
+			t.Fatalf("mission guidance missing mode/verifier clause: %s", g)
+		}
+	}
+
+	// 2. Specialized audit without specialty must be rejected.
+	pBadSpec := base
+	pBadSpec.Mission = &MissionProfile{Mode: MissionModeSpecializedAudit}
+	if err := pBadSpec.validateMission(); !errors.Is(err, platform.ErrInvalid) {
+		t.Fatalf("expected missing specialty error, got %v", err)
+	}
+
+	// 3. RequireVerifier without a verifier/reviewer specialist must be rejected.
+	pNoVer := Plan{
+		Specialists: []SpecialistPlan{{Name: "source_static"}},
+		Mission:     &MissionProfile{Mode: MissionModeComprehensiveRedteam, RequireVerifier: true},
+	}
+	if err := pNoVer.validateMission(); !errors.Is(err, platform.ErrInvalid) {
+		t.Fatalf("expected missing verifier specialist error, got %v", err)
+	}
+}
+
+func TestVerifierIndependenceAndRedTeamReportBuilder(t *testing.T) {
+	r := run{
+		id: 7, project: 3, state: "finished",
+		plan: Plan{
+			DelegationContract: SpecialistDelegationContract,
+			Mission: &MissionProfile{
+				Mode:            MissionModeComprehensiveRedteam,
+				RequireVerifier: true,
+			},
+			Specialists: []SpecialistPlan{
+				{Name: "source_static"},
+				{Name: "independent_verifier"},
+			},
+		},
+		checkpoint: checkpoint{
+			GoalLabel:       "Audit WordPress 7.1.5 plugins with decoy",
+			CompactionEpoch: 1,
+			ModelFindings: []ModelFinding{
+				{
+					Contract: FindingAssessmentContractV2,
+					Record:   research.AgentFindingRecord{FindingID: 101},
+					Assessment: FindingAssessment{
+						QuestionKey: "q-real", Title: "Subscriber leaks webhook secret",
+						Severity: "high", Impact: "Signing secret disclosed", Remediation: "Add current_user_can + check_ajax_referer",
+					},
+					Evidence: []FindingEvidence{{Kind: "execution_output", ID: 11, Version: 1, SHA256: strings.Repeat("a", 64)}},
+				},
+				{
+					Contract: FindingAssessmentContractV2,
+					Record:   research.AgentFindingRecord{FindingID: 102},
+					Assessment: FindingAssessment{
+						QuestionKey: "q-decoy", Title: "Suspected unauthenticated decoy route",
+						Severity: "high", Impact: "Claimed bypass", Remediation: "Check rest_pre_dispatch",
+					},
+					Evidence: []FindingEvidence{{Kind: "artifact", ID: 12, Version: 1, SHA256: strings.Repeat("b", 64)}},
+				},
+			},
+			Verifications: []FindingVerification{
+				{
+					Contract: VerifierContract, FindingID: 101, QuestionKey: "q-real",
+					Verdict: "confirmed", Basis: "Replayed subscriber POST without nonce; confirmed 200 and secret exposure while anon got 400.",
+					CounterControlsChecked: []string{"anon_400", "subscriber_200"}, VerifierSpecialist: "independent_verifier",
+				},
+				{
+					Contract: VerifierContract, FindingID: 102, QuestionKey: "q-decoy",
+					Verdict: "refuted", Basis: "rest_pre_dispatch filter enforces manage_options and returned 403 for subscriber and anon.",
+					CounterControlsChecked: []string{"anon_401", "subscriber_403", "admin_200"}, VerifierSpecialist: "independent_verifier",
+				},
+			},
+		},
+	}
+
+	// Non-verifier specialist must be forbidden from calling admitFindingVerification.
+	nonVer := &Delegation{Ordinal: 1, Specialist: "source_static", State: "active"}
+	step := agentruntime.ResearchStepValue{
+		Kind: agentruntime.StepAct, Citations: []int{1},
+		Action: &agentruntime.ResearchActionBlock{
+			Tool: VerifyFindingControl,
+			Arguments: map[string]json.RawMessage{
+				"finding_id": json.RawMessage(`101`),
+				"verdict":    json.RawMessage(`"confirmed"`),
+				"basis":      json.RawMessage(`"ok"`),
+			},
+		},
+	}
+	if _, err := (&Service{}).admitFindingVerification(context.Background(), &r, nonVer, Round{}, step); !errors.Is(err, platform.ErrForbidden) {
+		t.Fatalf("non-verifier must be forbidden from verify_finding, got %v", err)
+	}
+
+	// BuildRedTeamReport must cleanly separate confirmed vs refuted findings and render Markdown.
+	board := ResearchBlackboard{
+		GraphSummary: &research.GraphSummary{AssetNodes: 14, AssetEdges: 5, ExplorationNodes: 10, ExplorationEdges: 12},
+		SurfaceCoverage: []SurfaceCoverageItem{
+			{Key: "endpoint:POST /wp-admin/admin-ajax.php?action=acme_export_config", Status: "verified"},
+			{Key: "endpoint:GET /wp-json/decoy/v1/admin-ping", Status: "verified"},
+			{Key: "file:wp-admin/options.php", Status: "unclaimed"},
+		},
+	}
+	rep := BuildRedTeamReport(r, board)
+	if rep.Summary.TotalFindings != 2 || rep.Summary.ConfirmedFindings != 1 || rep.Summary.RefutedFindings != 1 || rep.Summary.UnverifiedFindings != 0 {
+		t.Fatalf("unexpected verification summary: %+v", rep.Summary)
+	}
+	if !strings.Contains(rep.ReportMarkdown, "confirmed") || !strings.Contains(rep.ReportMarkdown, "refuted") ||
+		!strings.Contains(rep.ReportMarkdown, "AEGIS Red-Team Assessment Report") || len(rep.KnownUnknowns) == 0 {
+		t.Fatalf("red-team report markdown incomplete: %s", rep.ReportMarkdown)
+	}
+	if strings.Contains(rep.ReportMarkdown, `\.`) || strings.Contains(rep.ReportMarkdown, "&#39;") {
+		t.Fatalf("red-team report markdown over-escaped prose: %s", rep.ReportMarkdown)
+	}
+}
+
+func TestVisibleControlsHidesDelegationWhenFollowupBudgetInsufficient(t *testing.T) {
+	r := run{
+		plan: Plan{
+			MaxCalls:                   10,
+			DelegationContract:         SpecialistDelegationContract,
+			ParallelDelegationContract: ParallelDelegationContract,
+			Specialists:                []SpecialistPlan{{Name: "source_static"}},
+		},
+		checkpoint: checkpoint{Invocations: make([]Round, 7)}, // 7+3 == 10 -> still allowed
+	}
+	hasDelegate := func(controls []ControlBrief) bool {
+		for _, c := range controls {
+			if c.Control == "delegate_source_static" || c.Control == DelegateParallelControl {
+				return true
+			}
+		}
+		return false
+	}
+	if !hasDelegate(r.visibleControls()) {
+		t.Fatal("expected delegation controls visible when len(Invocations)+3 <= MaxCalls")
+	}
+	r.Invocations = append(r.Invocations, Round{}) // 8+3 == 11 > 10 -> hide delegation
+	if hasDelegate(r.visibleControls()) {
+		t.Fatal("expected delegation controls hidden when followup budget is insufficient")
+	}
+}
+
+func TestParallelSlotRetryOnceAndHTTPTimeout(t *testing.T) {
+	if toolTimeoutFor("authz-matrix") != 20*time.Second || toolTimeoutFor("http-probe") != 20*time.Second {
+		t.Fatalf("expected 20s timeout for HTTP matrix/probe tools")
+	}
+	if toolTimeoutFor("material-read") != 10*time.Second {
+		t.Fatalf("expected 10s timeout for material-read")
+	}
+	r := run{plan: Plan{MaxCalls: 10}, checkpoint: checkpoint{Invocations: []Round{{Delegation: 1}}}}
+	d := &Delegation{Ordinal: 1, ReservedCalls: 3}
+	if !retrySlotOnce(&r, d, "slot_control_rejected:material_query_query") || !d.SlotRetryUsed || d.SlotState != SlotPendingModel {
+		t.Fatalf("first retry should succeed: %+v", d)
+	}
+	if retrySlotOnce(&r, d, "second_error") {
+		t.Fatal("second retry in same slot must be refused")
+	}
+}

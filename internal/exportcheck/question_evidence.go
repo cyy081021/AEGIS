@@ -209,6 +209,13 @@ func evidenceLabel(ref question.EvidenceRef) string {
 // Existing result consumers call this only when writing a question or a
 // check. Source validation, authorization and the ledger write share one tx.
 func (s *Service) writeQuestionDecision(ctx context.Context, r *run, profile string, raw json.RawMessage) (question.Question, error) {
+	if len(r.Invocations) == 0 {
+		return question.Question{}, platform.ErrConflict
+	}
+	return s.writeQuestionDecisionForTurn(ctx, r, r.Invocations[len(r.Invocations)-1], r.ConversationID, false, profile, raw)
+}
+
+func (s *Service) writeQuestionDecisionForTurn(ctx context.Context, r *run, expectedTurn Round, conversationID int64, allowParallel bool, profile string, raw json.RawMessage) (question.Question, error) {
 	tx, err := s.DB.BeginTx(ctx, nil)
 	if err != nil {
 		return question.Question{}, err
@@ -218,14 +225,26 @@ func (s *Service) writeQuestionDecision(ctx context.Context, r *run, profile str
 	if err != nil {
 		return question.Question{}, err
 	}
-	if current.revision != r.revision || current.state != "awaiting_model" || len(current.Invocations) == 0 {
+	if current.state != "awaiting_model" || len(current.Invocations) == 0 {
 		return question.Question{}, platform.ErrConflict
 	}
-	turn := current.Invocations[len(current.Invocations)-1]
-	if len(r.Invocations) == 0 || turn.ID != r.Invocations[len(r.Invocations)-1].ID || turn.Snapshot != current.CurrentSnapshot {
-		return question.Question{}, platform.ErrConflict
+	turn := expectedTurn
+	if !allowParallel {
+		if current.revision != r.revision {
+			return question.Question{}, platform.ErrConflict
+		}
+		last := current.Invocations[len(current.Invocations)-1]
+		if last.ID != expectedTurn.ID || last.Snapshot != current.CurrentSnapshot {
+			return question.Question{}, platform.ErrConflict
+		}
+		turn = last
+		conversationID = current.ConversationID
+	} else {
+		// In parallel mode, use the live run actions so newly observed sibling
+		// observations are visible for evidence binding.
+		current.Actions = r.Actions
 	}
-	delivered, err := s.Conversation.DeliveredFixedCitations(ctx, tx, r.project, current.ConversationID, turn.ID, turn.Snapshot)
+	delivered, err := s.Conversation.DeliveredFixedCitations(ctx, tx, r.project, conversationID, turn.ID, turn.Snapshot)
 	if err != nil {
 		return question.Question{}, err
 	}
@@ -273,6 +292,9 @@ func (s *Service) writeQuestionDecision(ctx context.Context, r *run, profile str
 	}
 	if q.Key != "" {
 		if err = saveLedger(ctx, tx, r.project, r.id, current.ledger); err != nil {
+			return question.Question{}, err
+		}
+		if err = syncQuestionGraphTx(ctx, tx, current, q); err != nil {
 			return question.Question{}, err
 		}
 	}

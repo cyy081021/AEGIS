@@ -566,3 +566,106 @@ func (s *Service) admitHTTPExperiment(ctx context.Context, r *run, action Action
 	*r = updated
 	return nil
 }
+
+// prepareHTTPExperimentForSlot validates and materializes a sealed
+// http-experiment@1 target artifact for an active concurrent delegation slot.
+func (s *Service) prepareHTTPExperimentForSlot(ctx context.Context, r *run, slot *Delegation, turn Round, action Action, args map[string]json.RawMessage) (Action, error) {
+	toolPlan, ok := r.plan.httpExperimentTool(action.Control)
+	if !ok {
+		return Action{}, httpExperimentError("undeclared")
+	}
+	contract := *toolPlan.HTTPExperiment
+	req, canonical, err := decodeHTTPExperiment(toolPlan.Tool, contract, args)
+	if err != nil {
+		return Action{}, err
+	}
+	tx, err := s.DB.BeginTx(ctx, nil)
+	if err != nil {
+		return Action{}, err
+	}
+	defer tx.Rollback()
+	current, err := loadResearchRun(ctx, tx, r.project, r.id)
+	if err != nil {
+		return Action{}, err
+	}
+	if err = s.fenceTx(ctx, tx, current); err != nil {
+		return Action{}, err
+	}
+	var raw []byte
+	err = tx.QueryRowContext(ctx, `SELECT m.content FROM coreb_invocations i JOIN coreb_conversations c ON (c.project_id,c.id)=(i.project_id,i.conversation_id) JOIN coreb_messages m ON (m.project_id,m.conversation_id,m.seq,m.role)=(i.project_id,i.conversation_id,i.user_seq+1,'assistant') WHERE i.project_id=$1 AND i.id=$2 AND i.conversation_id=$3 AND i.state='succeeded' AND c.actor=$4 AND c.actor_generation=$5 AND i.actor_generation=$5 AND c.state='open' AND c.revision=$6 AND c.next_seq=i.user_seq+2 AND clock_timestamp()<$7 FOR SHARE OF c,i`,
+		current.project, turn.ID, slot.ConversationID, current.actor, current.epoch, slot.SlotConversationRevision, current.deadline).Scan(&raw)
+	if err != nil {
+		return Action{}, err
+	}
+	step, err := agentruntime.ValidateResearchStepRaw(raw)
+	if err != nil || step.Kind != agentruntime.StepAct || step.Action == nil || step.Action.Tool != action.Control {
+		return Action{}, httpExperimentError("receipt")
+	}
+	_, actual, err := decodeHTTPExperiment(toolPlan.Tool, contract, step.Action.Arguments)
+	if err != nil || !bytes.Equal(actual, canonical) {
+		return Action{}, httpExperimentError("receipt")
+	}
+	for _, previous := range r.Actions {
+		if previous.Control == action.Control && previous.HTTPExperiment != nil && bytes.Equal(previous.HTTPExperiment.Request, canonical) {
+			return Action{}, httpExperimentError("duplicate_request")
+		}
+	}
+	bindings := append([]workflow.ArtifactBinding{}, action.Inputs...)
+	if contract.IdentityPool != nil {
+		bindings = append(bindings, *contract.IdentityPool)
+	}
+	if err = contextmanager.VerifyArtifactBindings(ctx, tx, current.project, bindings); err != nil {
+		return Action{}, err
+	}
+	var pool sealedIdentityPool
+	var ownerMaterialID int64
+	if contract.IdentityPool != nil {
+		buf := httpBoundedBuffer{limit: httpExperimentPoolLimit}
+		meta, err := s.Conversation.Blobs.StreamToTx(ctx, tx, current.project, contract.IdentityPool.ID, contract.IdentityPool.Version, &buf)
+		if err != nil {
+			return Action{}, err
+		}
+		if meta.SHA256 != contract.IdentityPool.SHA256 || workflow.SHA256(buf.String()) != contract.IdentityPool.SHA256 {
+			return Action{}, httpExperimentError("identity_pool_changed")
+		}
+		if json.Unmarshal(buf.Bytes(), &pool) != nil || pool.Identities == nil {
+			return Action{}, httpExperimentError("identity_pool_invalid")
+		}
+		ownerMaterialID = meta.MaterialID
+	} else {
+		for _, in := range action.Inputs {
+			if in.Role == "target" {
+				if err := tx.QueryRowContext(ctx, `SELECT material_id FROM artifacts WHERE project_id=$1 AND id=$2`, current.project, in.ID).Scan(&ownerMaterialID); err != nil {
+					return Action{}, err
+				}
+				break
+			}
+		}
+	}
+	targetBytes, err := buildHTTPExperimentTarget(toolPlan.Tool, contract, req, pool)
+	if err != nil {
+		return Action{}, err
+	}
+	derived, err := artifact.RecordOutputTx(ctx, tx, current.project, ownerMaterialID, "http-experiment-target", targetBytes)
+	if err != nil {
+		return Action{}, err
+	}
+	if err = platform.Audit(ctx, tx, current.project, "artifact.derive_http_experiment", derived.ID); err != nil {
+		return Action{}, err
+	}
+	if err = tx.Commit(); err != nil {
+		return Action{}, err
+	}
+	action.Inputs = append([]workflow.ArtifactBinding(nil), action.Inputs...)
+	for i := range action.Inputs {
+		if action.Inputs[i].Role == "target" {
+			action.Inputs[i] = workflow.ArtifactBinding{Kind: "artifact", Role: "target", ID: derived.ID, Version: derived.Version, SHA256: derived.SHA256}
+		}
+	}
+	action.HTTPExperiment = &HTTPExperimentProvenance{
+		Contract:     HTTPExperimentContractName,
+		Request:      canonical,
+		TargetSHA256: derived.SHA256,
+	}
+	return action, nil
+}

@@ -161,6 +161,9 @@ type invocationAuthorityKey struct{}
 type InvocationAuthority struct {
 	Project, Member, Model, CapabilityEpoch int64
 	Actor, Capability                       string
+	// ParallelSlots is an internal-only concurrency bound for parallel-delegation@1
+	// worker pools (clamped to <= 5). Public HTTP endpoints leave it 0.
+	ParallelSlots int
 }
 
 // WithInvocationAuthority carries an internal admission fence. HTTP request
@@ -181,7 +184,7 @@ func currentEpochs(ctx context.Context, tx *sql.Tx, p int64, actor, capability s
 	var member int64
 	e = tx.QueryRowContext(ctx, `SELECT generation FROM project_member_epochs WHERE project_id=$1 AND actor=$2 AND present`, p, actor).Scan(&member)
 	if expected, ok := ctx.Value(invocationAuthorityKey{}).(InvocationAuthority); e == nil && ok &&
-		expected != (InvocationAuthority{p, member, model, cap, actor, capability}) {
+		expected != (InvocationAuthority{Project: p, Member: member, Model: model, CapabilityEpoch: cap, Actor: actor, Capability: capability, ParallelSlots: expected.ParallelSlots}) {
 		e = platform.ErrForbidden
 	}
 	return member, model, cap, e
@@ -198,7 +201,13 @@ func reserveCall(ctx context.Context, tx *sql.Tx, project int64) error {
 	FROM coreb_invocations WHERE state IN ('accepted','running')`, project).Scan(&total, &perProject); err != nil {
 		return err
 	}
-	if total >= 4 || perProject >= 2 {
+	perProjectLimit, totalLimit := 2, 4
+	if auth, ok := ctx.Value(invocationAuthorityKey{}).(InvocationAuthority); ok && auth.ParallelSlots > perProjectLimit {
+		slots := min(auth.ParallelSlots, 5)
+		perProjectLimit = slots
+		totalLimit = max(totalLimit, slots*2)
+	}
+	if total >= totalLimit || perProject >= perProjectLimit {
 		return agentruntime.ErrBusy
 	}
 	return nil

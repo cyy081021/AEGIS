@@ -69,6 +69,52 @@ ROLE_SYSTEMS = {
     ),
 }
 
+PARALLEL_COORD_ADDON = (
+    "【并发委派模式已启用】你拥有 delegate_parallel 控制项，可在单轮并行派发 2-4 个互不重叠的分片任务"
+    "（arguments: {\"tasks\":[{\"specialist\":\"docs_logic|source_static|dynamic_http\",\"slice_key\":\"唯一分片标识\",\"explore\":\"聚焦目标\",\"question_key\":\"可选\"}]}）。"
+    "例如：首轮可同时委派 docs_logic（目录/版本测绘）与 source_static（wp-content/plugins/ 弱守卫符号扫描）；"
+    "当同时存在多个独立可疑端点（如 admin-ajax 动作与 REST 路由）或需同步进行静态补证与动态复现时，优先用 delegate_parallel 并行推进以压缩总耗时，注意同一批内 slice_key 必须互不相同。"
+)
+
+PARALLEL_LEAD_ADDONS = {
+    "source_static": (
+        "【两层 Map-Reduce 已启用】如分派给你的审计范围包含 2-3 个独立模块/文件/路由，你可使用 delegate_parallel"
+        " 并行派发给子专家 static_micro（arguments: {\"tasks\":[{\"specialist\":\"static_micro\",\"slice_key\":\"唯一路径或路由\",\"explore\":\"具体核查点\"}]}），"
+        "等所有子分片返回后再综合汇总 finish；若只有单个文件则直接用 read_source 更快。"
+    ),
+    "dynamic_http": (
+        "【两层 Map-Reduce 已启用】如需要同时对 2-3 个独立端点执行活体 4 身份对照或阴性对照，你可使用 delegate_parallel"
+        " 并行派发给子专家 dynamic_micro（arguments: {\"tasks\":[{\"specialist\":\"dynamic_micro\",\"slice_key\":\"唯一端点标识\",\"explore\":\"具体探测目标与身份对照\"}]}），"
+        "等所有子分片返回后再汇总记录 check 并 finish。"
+    ),
+}
+
+MICRO_ROLE_SYSTEMS = {
+    "static_micro": (
+        "你是窄焦点静态微专家（Depth 2，不可再委派）。只针对分派给你的单个 slice_key，用 1-2 次 read_source（优先 batch/read/symbols）"
+        "精准取证后立即 finish 并附准确引用。"
+    ),
+    "dynamic_micro": (
+        "你是窄焦点动态微专家（Depth 2，不可再委派）。只针对分派给你的单个 slice_key，用 1-2 次 wp_matrix / wp_http"
+        "完成 4 身份对照或 Nonce 边界探测，必要时记录 reproduce/exclude check 后立即 finish。"
+    ),
+}
+
+VERIFIER_COORD_ADDON = (
+    "【独立对抗复核已启用】当你调用 record_finding 记录了任意候选漏洞（包括疑似弱守卫/误报边界）后，在最终 finish 之前，"
+    "必须先委派独立复核员 independent_verifier 对每个已记录的 finding_id 执行独立对抗复核（确认真实可利用或证伪误报）。"
+    "若某个可疑路由存在表面弱守卫（例如 permission_callback=__return_true）但可能受全局过滤器（如 rest_pre_dispatch）保护，"
+    "请先核实或记录待复核候选并交由 independent_verifier 通过活体 4 身份探测给出 confirmed/refuted 裁决。"
+)
+
+VERIFIER_ROLE_SYSTEM = (
+    "你是独立对抗复核专家（Verifier），职责是严格复核 Coordinator 已记录的 Finding，独立防误报、防漏证。"
+    "不要盲信既有结论！对每个待复核的 finding_id，你必须结合源码守卫（read_source，特别检查全局 hook/filter 如 rest_pre_dispatch）"
+    "与活体 4 身份对照（wp_matrix / wp_http）独立验证：若确实在低权限/匿名下可复现越权或未授权数据读取/修改，则调用 verify_finding 输出 verdict='confirmed'；"
+    "若实际被全局守卫或权限拦截（如 anon=401、subscriber/editor=403、仅 admin=200），必须诚实调用 verify_finding 输出 verdict='refuted'；"
+    "若影响级别偏高则输出 verdict='downgraded'。每次调用 verify_finding 必须附带真实已交付证据的 citations，复核完成后立即 finish。"
+)
+
 
 def upload_stream(api, project, material_id, name, filename, raw_bytes):
     qs = urllib.parse.urlencode({"material_id": str(material_id), "name": name, "filename": filename})
@@ -128,6 +174,7 @@ def run_wp_live(args):
 
     deployment = provider_deployment(args.provider, args.coord_reasoning, args.max_input_bytes)
     worker_reasoning = args.worker_reasoning or deployment["reasoning_effort"]
+    micro_reasoning = args.micro_reasoning or worker_reasoning
 
     env_key = key_env_name(args.provider)
     credential = "unused-preflight-key" if args.prepare else (os.environ.get(env_key) or "").strip()
@@ -155,6 +202,10 @@ def run_wp_live(args):
         "protocol": deployment["protocol"],
         "deployment_reasoning": deployment["reasoning_effort"] or "disabled",
         "worker_reasoning_override": worker_reasoning or "(inherit)",
+        "parallel_mode": bool(args.parallel),
+        "mission_mode": args.mission_mode or ("comprehensive_redteam" if args.with_verifier else ""),
+        "with_verifier": bool(args.with_verifier),
+        "micro_reasoning_override": (micro_reasoning or "(inherit)") if args.parallel else None,
         "wp_version": lab.get("wp_version"),
         "archive_sha256": archive_sha,
         "target_site": site_url,
@@ -213,7 +264,7 @@ def run_wp_live(args):
                     AEGIS_EXPORT_CHECK="1",
                     AEGIS_R1_FIXTURES=str(registration),
                     AEGIS_BLOB_DIR=str(blobs),
-                    AEGIS_WORKERS="1",
+                    AEGIS_WORKERS="4" if args.parallel else "1",
                 )
                 service_env = ds.child_environment(base_env, cloud, credential)
                 app = ds.BoundedLoggedService(binary, service_env, out / "service.log", "" if args.prepare else credential)
@@ -227,10 +278,13 @@ def run_wp_live(args):
                          {"tool": tool_name, "actor": "editor", "enabled": True}, 204)
 
                 base_cfg = must(api, "owner", "GET", project + "/agent-configs/document-review")["config"]
+                coord_system = COORDINATOR_SYSTEM + (("\n" + PARALLEL_COORD_ADDON) if args.parallel else "")
+                if args.with_verifier:
+                    coord_system += "\n" + VERIFIER_COORD_ADDON
                 coord_cfg = dict(
                     base_cfg,
                     provider=deployment["provider"], model=deployment["model"],
-                    budget=args.max_input_bytes, goal=MISSION, system=COORDINATOR_SYSTEM,
+                    budget=args.max_input_bytes, goal=MISSION, system=coord_system,
                     reasoning_effort=deployment["reasoning_effort"],
                 )
                 must(api, "owner", "POST", project + "/agent-configs",
@@ -245,10 +299,11 @@ def run_wp_live(args):
                 workers = {}
                 for role, prompt in ROLE_SYSTEMS.items():
                     profile = "wp-team-" + role
+                    sys_prompt = prompt + (("\n" + PARALLEL_LEAD_ADDONS[role]) if (args.parallel and role in PARALLEL_LEAD_ADDONS) else "")
                     w_cfg = dict(
                         base_cfg,
                         provider=deployment["provider"], model=deployment["model"],
-                        budget=args.max_input_bytes, goal=MISSION, system=prompt,
+                        budget=args.max_input_bytes, goal=MISSION, system=sys_prompt,
                         reasoning_effort=worker_reasoning,
                     )
                     must(api, "owner", "POST", project + "/agent-configs",
@@ -256,6 +311,38 @@ def run_wp_live(args):
                     workers[role] = must(api, "owner", "POST", project + "/agent-manifests", {
                         "profile": profile, "version": 1,
                         "request_key": f"wp-team-{role}-manifest", "contract_version": 2,
+                        "result_profile": "research-step", "provider_protocol": deployment["protocol"],
+                        "prompt_profile_version": 5,
+                    }, 201)
+                if args.parallel:
+                    for role, prompt in MICRO_ROLE_SYSTEMS.items():
+                        profile = "wp-team-" + role
+                        m_cfg = dict(
+                            base_cfg,
+                            provider=deployment["provider"], model=deployment["model"],
+                            budget=args.max_input_bytes, goal=MISSION, system=prompt,
+                            reasoning_effort=micro_reasoning,
+                        )
+                        must(api, "owner", "POST", project + "/agent-configs",
+                             {"profile": profile, "config": m_cfg}, 201)
+                        workers[role] = must(api, "owner", "POST", project + "/agent-manifests", {
+                            "profile": profile, "version": 1,
+                            "request_key": f"wp-team-{role}-manifest", "contract_version": 2,
+                            "result_profile": "research-step", "provider_protocol": deployment["protocol"],
+                            "prompt_profile_version": 5,
+                        }, 201)
+                if args.with_verifier:
+                    v_cfg = dict(
+                        base_cfg,
+                        provider=deployment["provider"], model=deployment["model"],
+                        budget=args.max_input_bytes, goal=MISSION, system=VERIFIER_ROLE_SYSTEM,
+                        reasoning_effort=worker_reasoning,
+                    )
+                    must(api, "owner", "POST", project + "/agent-configs",
+                         {"profile": "wp-team-independent_verifier", "config": v_cfg}, 201)
+                    workers["independent_verifier"] = must(api, "owner", "POST", project + "/agent-manifests", {
+                        "profile": "wp-team-independent_verifier", "version": 1,
+                        "request_key": "wp-team-independent_verifier-manifest", "contract_version": 2,
                         "result_profile": "research-step", "provider_protocol": deployment["protocol"],
                         "prompt_profile_version": 5,
                     }, 201)
@@ -393,14 +480,65 @@ def run_wp_live(args):
                             "manifest_id": int(workers["dynamic_http"]["id"]),
                             "manifest_version": int(workers["dynamic_http"]["version"]),
                             "controls": ["wp_http", "wp_matrix"],
-                            "max_model_calls": 8,
-                            "max_executions": 6,
+                            "max_model_calls": 12 if args.parallel else 8,
+                            "max_executions": 8 if args.parallel else 6,
                         },
                     ],
                 }
+                if args.parallel:
+                    plan["parallel_delegation_contract"] = "parallel-delegation@1"
+                    plan["max_concurrent_delegations"] = 4
+                    plan["specialists"][1]["max_model_calls"] = 14
+                    plan["specialists"][1]["max_executions"] = 10
+                    plan["specialists"][1]["allow_sub_delegation"] = True
+                    plan["specialists"][1]["sub_specialists"] = ["static_micro"]
+                    plan["specialists"][1]["max_concurrent"] = 3
+                    plan["specialists"][2]["allow_sub_delegation"] = True
+                    plan["specialists"][2]["sub_specialists"] = ["dynamic_micro"]
+                    plan["specialists"][2]["max_concurrent"] = 3
+                    plan["specialists"].extend([
+                        {
+                            "name": "static_micro",
+                            "description": "Narrow Depth-2 static micro-worker for single-slice read_source evidence gathering.",
+                            "manifest_id": int(workers["static_micro"]["id"]),
+                            "manifest_version": int(workers["static_micro"]["version"]),
+                            "controls": ["read_source"],
+                            "max_model_calls": 4,
+                            "max_executions": 3,
+                        },
+                        {
+                            "name": "dynamic_micro",
+                            "description": "Narrow Depth-2 dynamic HTTP micro-worker for single-endpoint wp_matrix/wp_http verification.",
+                            "manifest_id": int(workers["dynamic_micro"]["id"]),
+                            "manifest_version": int(workers["dynamic_micro"]["version"]),
+                            "controls": ["wp_http", "wp_matrix"],
+                            "max_model_calls": 4,
+                            "max_executions": 3,
+                        },
+                    ])
+                if args.with_verifier:
+                    plan["mission"] = {
+                        "mode": args.mission_mode or "comprehensive_redteam",
+                        "require_verifier": True,
+                    }
+                    plan["specialists"].append({
+                        "name": "independent_verifier",
+                        "description": "Independent adversarial verifier that audits recorded findings via read_source/wp_matrix/wp_http and issues verify_finding verdicts.",
+                        "manifest_id": int(workers["independent_verifier"]["id"]),
+                        "manifest_version": int(workers["independent_verifier"]["version"]),
+                        "controls": ["read_source", "wp_http", "wp_matrix"],
+                        "max_model_calls": 10,
+                        "max_executions": 8,
+                    })
+                elif args.mission_mode:
+                    plan["mission"] = {
+                        "mode": args.mission_mode,
+                        "require_verifier": False,
+                    }
 
                 ds.save_json(out / "frozen-plan.json", {
                     "plan_summary": {
+                        "mission": plan.get("mission"),
                         "controls": [t["control"] for t in plan["tools"]],
                         "specialists": [{k: s[k] for k in ("name", "controls", "max_model_calls", "max_executions")} for s in plan["specialists"]],
                         "budget": plan["budget"],
@@ -424,12 +562,18 @@ def run_wp_live(args):
                         worker_manifest_ids={role: int(item["id"]) for role, item in workers.items()},
                     )
                 else:
+                    t_start = time.monotonic()
                     started = must(api, "editor", "POST", project + "/research-checks", plan, 202)
                     run_id = started["id"]
                     final = wait_terminal(api, project, run_id, args.wall, out)
+                    wall_elapsed = round(time.monotonic() - t_start, 2)
                     ds.save_json(out / "run.json", final)
                     board = must(api, "editor", "GET", f"{project}/research-checks/{run_id}/blackboard")
                     ds.save_json(out / "blackboard.json", board)
+                    redteam_report = must(api, "editor", "GET", f"{project}/research-checks/{run_id}/redteam-report")
+                    ds.save_json(out / "redteam-report.json", redteam_report)
+                    if redteam_report.get("report_markdown"):
+                        (out / "redteam-report.md").write_text(redteam_report["report_markdown"], encoding="utf-8")
                     evidence = ds.collect_final(api, project, final, out)
                     raw_cp = sql(f"SELECT checkpoint::text FROM export_check_runs WHERE id={int(run_id)}")
                     checkpoint = json.loads(raw_cp)
@@ -438,17 +582,22 @@ def run_wp_live(args):
                     sql_rows = ds.sql_provider_dispatches(sql, int(project.rsplit("/", 1)[1]))
                     ds.save_json(out / "provider-ledger-sql.json", sql_rows)
                     accounting = ds.provider_accounting(sql_rows)
+                    context_metrics = summarize_context_metrics(sql_rows, checkpoint)
 
                     result.update(
                         project=project,
                         run_id=run_id,
                         run_state=final.get("state"),
                         run_reason=final.get("reason"),
+                        wall_elapsed_seconds=wall_elapsed,
                         model_calls=accounting["actual_sends"],
                         tool_executions=len(final.get("actions") or []),
                         delegations=[{"specialist": d.get("specialist"), "state": d.get("state"),
-                                      "actions": len(d.get("actions") or [])}
+                                      "depth": d.get("depth"), "batch_id": d.get("batch_id"),
+                                      "slice_key": d.get("slice_key"), "error_reason": d.get("error_reason")}
                                      for d in (final.get("delegations") or [])],
+                        graph_summary=board.get("graph_summary"),
+                        context_metrics=context_metrics,
                         questions=[{"key": q.get("key"), "state": q.get("state"),
                                     "statement": q.get("statement"),
                                     "checks": [{"check": c.get("check"), "outcome": c.get("outcome"), "worker": c.get("worker")}
@@ -456,6 +605,10 @@ def run_wp_live(args):
                                    for q in (board.get("questions") or [])],
                         disagreement_count=len(board.get("disagreements") or []),
                         findings_count=len(final.get("model_findings") or []),
+                        verifications=[{"finding_id": v.get("finding_id"), "verdict": v.get("verdict"),
+                                        "verifier_specialist": v.get("verifier_specialist"), "basis": v.get("basis")}
+                                       for v in (final.get("finding_verifications") or [])],
+                        redteam_report_summary=redteam_report.get("executive_summary"),
                         checkpoint_correction=checkpoint.get("correction"),
                         all_request_wires_valid=accounting["all_request_wires_valid"],
                         usage_complete=accounting["usage_complete_for_all_possible_sends"],
@@ -474,11 +627,74 @@ def run_wp_live(args):
     print(json.dumps({k: v for k, v in result.items() if k != "accounting"}, ensure_ascii=False, indent=2))
 
 
+def summarize_context_metrics(sql_rows: list[dict], checkpoint: dict) -> dict:
+    """Compute unified cache, wire-size, and Coordinator prefix-stability metrics."""
+    tot_in = 0
+    tot_hit = 0
+    tot_uncached = 0
+    unknown_cache = 0
+    max_wire = 0
+    prev_coord_raw: bytes | None = None
+    prev_pcts: list[float] = []
+    curr_pcts: list[float] = []
+    diverged_indices: list[int] = []
+    for row in sql_rows or []:
+        req_txt = row.get("request_body_utf8") or ""
+        req_b = req_txt.encode("utf-8")
+        if len(req_b) > max_wire:
+            max_wire = len(req_b)
+        usage = (row.get("receipt") or {}).get("usage") or {}
+        inp = int(usage.get("input_tokens") or 0)
+        hit = usage.get("cache_hit_input_tokens")
+        unc = usage.get("uncached_input_tokens")
+        tot_in += inp
+        if hit is not None:
+            tot_hit += int(hit)
+            tot_uncached += int(unc) if unc is not None else max(0, inp - int(hit))
+        else:
+            unknown_cache += 1
+        try:
+            body = json.loads(req_txt) if req_txt else {}
+            msgs = body.get("messages") or []
+        except Exception:
+            msgs = []
+        if msgs and not any("assignment" in (m.get("content") or "") and '"state":"active"' in (m.get("content") or "") for m in msgs[-1:]):
+            cur_raw = json.dumps(msgs, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+            if prev_coord_raw is not None:
+                lim = min(len(prev_coord_raw), len(cur_raw))
+                common = 0
+                while common < lim and prev_coord_raw[common] == cur_raw[common]:
+                    common += 1
+                if len(prev_coord_raw) > 0:
+                    prev_pcts.append(round(common * 100.0 / len(prev_coord_raw), 2))
+                if len(cur_raw) > 0:
+                    curr_pcts.append(round(common * 100.0 / len(cur_raw), 2))
+            prev_coord_raw = cur_raw
+    return {
+        "dispatches": len(sql_rows or []),
+        "max_wire_bytes": max_wire,
+        "total_input_tokens": tot_in,
+        "total_cache_hit_tokens": tot_hit,
+        "total_uncached_tokens": tot_uncached,
+        "unknown_cache_turns": unknown_cache,
+        "provider_cache_hit_pct": round(tot_hit * 100.0 / tot_in, 2) if tot_in > 0 else 0.0,
+        "compaction_epoch": int(checkpoint.get("compaction_epoch") or 0),
+        "coord_comparable_transitions": len(prev_pcts),
+        "coord_avg_prefix_of_prev_pct": round(sum(prev_pcts) / len(prev_pcts), 2) if prev_pcts else 0.0,
+        "coord_avg_prefix_of_curr_pct": round(sum(curr_pcts) / len(curr_pcts), 2) if curr_pcts else 0.0,
+    }
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--provider", choices=("deepseek", "minimax", "openai"), default="deepseek")
     ap.add_argument("--coord-reasoning", choices=("disabled", "low", "medium", "high", "max"), default="max")
     ap.add_argument("--worker-reasoning", choices=("disabled", "low", "medium", "high", "max"), default="max")
+    ap.add_argument("--micro-reasoning", choices=("disabled", "low", "medium", "high", "max"), default="medium")
+    ap.add_argument("--parallel", action="store_true", help="Enable Phase 3 parallel-delegation@1 and two-tier Map-Reduce (AEGIS_WORKERS=4)")
+    ap.add_argument("--mission-mode", choices=("", "vuln_research", "specialized_audit", "comprehensive_redteam"), default="",
+                    help="Phase 4 mission mode profile")
+    ap.add_argument("--with-verifier", action="store_true", help="Enable Phase 4 independent adversarial verifier role (require_verifier=true)")
     ap.add_argument("--zip", type=Path, required=True, help="Pinned WordPress 7.1.5 source-snapshot.zip (or combined fixture ZIP)")
     ap.add_argument("--allow-any-sha", action="store_true", help="Allow archive SHA-256 other than base/fixture lab SHA")
     ap.add_argument("--lab-identities", type=Path, default=ROOT / "ops/wordpress-lab/.lab-identities.json")

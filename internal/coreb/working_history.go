@@ -59,6 +59,9 @@ func projectWorkingHistoryRemap(messages []agentruntime.Message, blocks []histor
 	if len(blocks) == 0 || (len(tail.sources) == 0 && style != researchSourceAliases) {
 		return messages, identityIndexMap(messages)
 	}
+	if style == researchSourceAliases {
+		return projectResearchAppendOnly(messages, blocks, tail)
+	}
 	current := make(map[string]citation)
 	ambiguous := make(map[string]bool)
 	currentMeta := make(map[string]citation)
@@ -132,10 +135,12 @@ func projectWorkingHistoryRemap(messages []agentruntime.Message, blocks []histor
 			for _, field := range []string{"delegations", "observations"} {
 				question = pointAtCurrentArrayPrefix(question, currentMsg, field, 64)
 			}
-			for _, field := range []string{"questions", "assignment", "completed_controls", "verified_integrity_skill", "goal"} {
+			for _, field := range []string{"questions", "assignment", "completed_controls", "verified_integrity_skill", "goal", "blackboard_working_set", "recorded_findings"} {
 				question = pointAtCurrentLargeField(question, currentMsg, field, 64)
 			}
-			question = dropDuplicatedProse(question, currentMsg)
+			// P0-1: Free-text sentence stripping (dropDuplicatedProse) is intentionally
+			// disabled here because substring matching across turns can silently delete
+			// clauses from distinct historical questions while saving negligible bytes.
 			aliases[end] = describeResearchHistory(block.sequence, mapping) + "\n" + question
 			continue
 		}

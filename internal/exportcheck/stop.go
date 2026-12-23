@@ -93,6 +93,18 @@ func (s *Service) stop(ctx context.Context, r *run) error {
 			}
 		}
 	}
+	// Stop any active concurrent delegation conversations cleanly.
+	for _, d := range r.activeDelegations() {
+		if d.ConversationID == 0 || d.ConversationID == r.ConversationID {
+			continue
+		}
+		var state string
+		var revision int64
+		if err := s.DB.QueryRowContext(ctx, "SELECT state,revision FROM coreb_conversations WHERE project_id=$1 AND id=$2 AND actor=$3",
+			r.project, d.ConversationID, r.actor).Scan(&state, &revision); err == nil && state == "open" {
+			_ = s.Conversation.Stop(ctx, r.project, d.ConversationID, revision, r.key("stop_slot", d.Ordinal))
+		}
+	}
 	if len(r.Actions) > 0 {
 		last := &r.Actions[len(r.Actions)-1]
 		if err := s.stopWork(ctx, r, last); err != nil {
@@ -109,9 +121,10 @@ func (s *Service) stop(ctx context.Context, r *run) error {
 	if pending {
 		return nil
 	}
-	if d := r.activeDelegation(); d != nil {
-		d.State = "stopped"
+	for _, d := range r.activeDelegations() {
+		finishSlot(d, "stopped", "", "run_stopped", 0, nil)
 	}
+	r.ActiveBatchStack = nil
 	switch r.Reason {
 	case "wall_budget":
 		return s.transition(ctx, r, "budget_exhausted", r.Reason)

@@ -104,6 +104,9 @@ type CommissionRequest struct {
 	SourceArchive        *CommissionSourceArchive `json:"source_archive,omitempty"`
 	SpecialistManifestID int64                    `json:"specialist_manifest_id,omitempty"`
 	TeamMode             bool                     `json:"team_mode,omitempty"`
+	ParallelMode         bool                     `json:"parallel_mode,omitempty"`
+	MaxConcurrent        int                      `json:"max_concurrent,omitempty"`
+	Mission              *MissionProfile          `json:"mission,omitempty"`
 	ProbeURL             string                   `json:"probe_url,omitempty"`
 	TeamWorkers          *CommissionTeamWorkers   `json:"team_workers,omitempty"`
 	IncludeOriginals     bool                     `json:"include_originals,omitempty"`
@@ -119,6 +122,9 @@ type CommissionTeamWorkers struct {
 	DocsLogic    int64 `json:"docs_logic,omitempty"`
 	SourceStatic int64 `json:"source_static,omitempty"`
 	DynamicHTTP  int64 `json:"dynamic_http,omitempty"`
+	Verifier     int64 `json:"verifier,omitempty"`
+	StaticMicro  int64 `json:"static_micro,omitempty"`
+	DynamicMicro int64 `json:"dynamic_micro,omitempty"`
 }
 
 // PinRef identifies one fixed record a commission pinned.

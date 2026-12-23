@@ -9,6 +9,7 @@ import (
 	"errors"
 
 	"github.com/cyy081021/AEGIS/internal/agentruntime"
+	"github.com/cyy081021/AEGIS/internal/contextmanager"
 )
 
 func prepareMessages(ctx context.Context, tx *sql.Tx, p, conversation, userSeq int64, system, userData string, budget int, v2 bool, h historySelection, doc ...bool) ([]byte, string, error) {
@@ -60,7 +61,7 @@ func prepareMessages(ctx context.Context, tx *sql.Tx, p, conversation, userSeq i
 	if h.imported != nil {
 		msgs = append(msgs, *h.imported)
 	}
-	if h.researchView != "" {
+	if h.researchView != "" && h.projectWorking != researchSourceAliases {
 		msgs = append(msgs, agentruntime.Message{Role: "user", Content: h.researchView})
 	}
 	current := historySourceBlock{start: len(msgs)}
@@ -69,6 +70,12 @@ func prepareMessages(ctx context.Context, tx *sql.Tx, p, conversation, userSeq i
 		if err != nil {
 			return nil, "", err
 		}
+	}
+	if h.researchView != "" && h.projectWorking == researchSourceAliases {
+		// In append-only research timeline mode, keep the volatile research state
+		// projection at the tail immediately before the current user question so
+		// all newly added delta sources enter the stable cached prefix.
+		msgs = append(msgs, agentruntime.Message{Role: "user", Content: h.researchView})
 	}
 	var question string
 	if err = tx.QueryRowContext(ctx, `SELECT content FROM coreb_messages WHERE project_id=$1 AND conversation_id=$2 AND seq=$3 AND role='user'`, p, conversation, userSeq).Scan(&question); err != nil {
@@ -174,11 +181,51 @@ func appendHistorySources(msgs []agentruntime.Message, data string, v2, document
 			index = src.Citation
 		}
 		raw, err := json.Marshal(struct {
+			Scope          string                    `json:"source_scope"`
+			Citation       int                       `json:"citation_index,omitempty"`
+			Kind           string                    `json:"kind,omitempty"`
+			ID             int64                     `json:"id,string,omitempty"`
+			Version        int64                     `json:"version,omitempty"`
+			OriginalSHA256 string                    `json:"original_sha256,omitempty"`
+			Range          *contextmanager.ByteRange `json:"byte_range,omitempty"`
+			Title          string                    `json:"title"`
+			Content        string                    `json:"content"`
+		}{scope, index, src.Kind, src.ID, src.Version, src.OriginalSHA256, src.Range, src.Name, src.Content})
+		if err != nil {
+			return nil, err
+		}
+		msgs = append(msgs, agentruntime.Message{Role: "user", Content: string(raw)})
+	}
+	return msgs, nil
+}
+
+// appendLegacyDocumentTurnSources renders the pre-P0-4 four-field document
+// envelope strictly for verifying historical stored invocations without breaking
+// backward compatibility.
+func appendLegacyDocumentTurnSources(data string) ([]agentruntime.Message, error) {
+	var pins []citation
+	if err := json.Unmarshal([]byte(data), &pins); err != nil {
+		return nil, err
+	}
+	msgs := make([]agentruntime.Message, 0, len(pins))
+	for _, src := range pins {
+		if src.Historical != nil {
+			raw, err := json.Marshal(struct {
+				Scope string `json:"source_scope"`
+				citation
+			}{"historical_reference", src})
+			if err != nil {
+				return nil, err
+			}
+			msgs = append(msgs, agentruntime.Message{Role: "user", Content: string(raw)})
+			continue
+		}
+		raw, err := json.Marshal(struct {
 			Scope    string `json:"source_scope"`
 			Citation int    `json:"citation_index,omitempty"`
 			Title    string `json:"title"`
 			Content  string `json:"content"`
-		}{scope, index, src.Name, src.Content})
+		}{"current", src.Citation, src.Name, src.Content})
 		if err != nil {
 			return nil, err
 		}

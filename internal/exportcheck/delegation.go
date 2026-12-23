@@ -18,6 +18,14 @@ import (
 )
 
 const SpecialistDelegationContract = "specialist-delegation@1"
+const ParallelDelegationContract = "parallel-delegation@1"
+const DelegateParallelControl = "delegate_parallel"
+
+const (
+	MaxDelegationDepth       = 2
+	MaxConcurrentDelegations = 5
+	DefaultMaxConcurrent     = 4
+)
 
 // exploreScopeLimit bounds what a delegation's mission brief / explore scope may ask for.
 const exploreScopeLimit = 2000
@@ -66,13 +74,16 @@ func (s *Service) delegationSources(ctx context.Context, r run, turn Round, cita
 // SpecialistPlan selects an existing immutable Factory assembly. Its controls
 // are a subset of this run's authorized controls, not additional permissions.
 type SpecialistPlan struct {
-	Name            string   `json:"name"`
-	Description     string   `json:"description"`
-	ManifestID      int64    `json:"manifest_id"`
-	ManifestVersion int64    `json:"manifest_version"`
-	Controls        []string `json:"controls"`
-	MaxCalls        int      `json:"max_model_calls"`
-	MaxExecutions   int      `json:"max_executions"`
+	Name               string   `json:"name"`
+	Description        string   `json:"description"`
+	ManifestID         int64    `json:"manifest_id"`
+	ManifestVersion    int64    `json:"manifest_version"`
+	Controls           []string `json:"controls"`
+	MaxCalls           int      `json:"max_model_calls"`
+	MaxExecutions      int      `json:"max_executions"`
+	AllowSubDelegation bool     `json:"allow_sub_delegation,omitempty"`
+	SubSpecialists     []string `json:"sub_specialists,omitempty"`
+	MaxConcurrent      int      `json:"max_concurrent,omitempty"`
 }
 
 type SpecialistPin struct {
@@ -108,28 +119,63 @@ type Delegation struct {
 	ParentRevision        int64         `json:"parent_conversation_revision"`
 	ParentCapability      string        `json:"parent_capability"`
 	ParentCapabilityEpoch int64         `json:"parent_capability_epoch"`
+	// Phase 3 concurrent delegation & two-tier Map-Reduce fields.
+	ParentOrdinal            int    `json:"parent_ordinal,omitempty"`
+	Depth                    int    `json:"depth,omitempty"`
+	BatchID                  int    `json:"batch_id,omitempty"`
+	SliceKey                 string `json:"slice_key,omitempty"`
+	SlotState                string `json:"slot_state,omitempty"`
+	SlotSnapshotID           int64  `json:"slot_snapshot_id,omitempty"`
+	SlotConversationRevision int64  `json:"slot_conversation_revision,omitempty"`
+	SlotInvocationID         int64  `json:"slot_invocation_id,omitempty"`
+	SlotStampRevision        int64  `json:"slot_stamp_revision,omitempty"`
+	SlotActionOrdinal        int    `json:"slot_action_ordinal,omitempty"`
+	ReservedCalls            int          `json:"reserved_calls,omitempty"`
+	ReservedExecutions       int          `json:"reserved_executions,omitempty"`
+	ErrorReason              string       `json:"error_reason,omitempty"`
+	SlotRetryUsed            bool         `json:"slot_retry_used,omitempty"`
+	SlotRefusalNotice        string       `json:"slot_refusal_notice,omitempty"`
+	FoldedInputActions       map[int]bool `json:"folded_input_actions,omitempty"`
+	FoldedStdoutActions      map[int]bool `json:"folded_stdout_actions,omitempty"`
 }
 
 // DelegationBrief is the model-facing handoff. Recovery revisions and grant
 // generations stay in the authoritative ledger rather than repeated messages.
 // Evidence references remain qualified by their originating turn and snapshot.
 type DelegationBrief struct {
-	Specialist  string `json:"specialist"`
-	QuestionKey string `json:"question_key"`
+	Specialist         string               `json:"specialist"`
+	QuestionKey        string               `json:"question_key"`
 	// Scope carries the exploratory task to the worker. Without it the worker is
 	// told it owns an assignment but not what to find out.
 	Scope              string               `json:"scope,omitempty"`
 	Purpose            string               `json:"purpose"`
 	State              string               `json:"state"`
+	ErrorReason        string               `json:"error_reason,omitempty"`
 	ResultInvocationID int64                `json:"result_invocation_id,omitempty"`
 	Summary            string               `json:"summary,omitempty"`
 	Evidence           []DelegationEvidence `json:"result_sources,omitempty"`
+	Ordinal            int                  `json:"ordinal,omitempty"`
+	ParentOrdinal      int                  `json:"parent_ordinal,omitempty"`
+	Depth              int                  `json:"depth,omitempty"`
+	BatchID            int                  `json:"batch_id,omitempty"`
+	SliceKey           string               `json:"slice_key,omitempty"`
 }
 
 func (d Delegation) brief() DelegationBrief {
-	return DelegationBrief{Specialist: d.Specialist, QuestionKey: d.QuestionKey, Scope: d.Scope,
-		Purpose: d.Purpose, State: d.State, ResultInvocationID: d.ResultInvocationID,
-		Summary: d.Summary, Evidence: d.Evidence}
+	return DelegationBrief{
+		Ordinal: d.Ordinal, ParentOrdinal: d.ParentOrdinal, Depth: d.Depth, BatchID: d.BatchID, SliceKey: d.SliceKey,
+		Specialist: d.Specialist, QuestionKey: d.QuestionKey, Scope: d.Scope,
+		Purpose: d.Purpose, State: d.State, ErrorReason: d.ErrorReason, ResultInvocationID: d.ResultInvocationID,
+		Summary: d.Summary, Evidence: d.Evidence,
+	}
+}
+
+func (d Delegation) compactIndexBrief() DelegationBrief {
+	return DelegationBrief{
+		Ordinal: d.Ordinal, ParentOrdinal: d.ParentOrdinal, Depth: d.Depth, BatchID: d.BatchID, SliceKey: d.SliceKey,
+		Specialist: d.Specialist, QuestionKey: d.QuestionKey, Scope: d.Scope,
+		Purpose: d.Purpose, State: d.State, ErrorReason: d.ErrorReason, ResultInvocationID: d.ResultInvocationID,
+	}
 }
 
 func (r *run) assignmentBrief() *DelegationBrief {
@@ -148,6 +194,39 @@ func (r *run) completedDelegationBriefs() []DelegationBrief {
 		}
 	}
 	return result
+}
+
+func (r *run) newlyCompletedDelegationBriefs() []DelegationBrief {
+	if r.activeDelegation() != nil {
+		return nil
+	}
+	var result []DelegationBrief
+	for _, d := range r.Delegations {
+		if d.State != "active" && d.Ordinal > r.DeliveredDelegations {
+			result = append(result, d.brief())
+		}
+	}
+	return result
+}
+
+func (r *run) completedDelegationIndexBriefs() []DelegationBrief {
+	var result []DelegationBrief
+	for _, d := range r.Delegations {
+		if d.State != "active" {
+			result = append(result, d.compactIndexBrief())
+		}
+	}
+	return result
+}
+
+func (r *run) maxCompletedDelegationOrdinal() int {
+	maxOrd := r.DeliveredDelegations
+	for _, d := range r.Delegations {
+		if d.State != "active" && d.Ordinal > maxOrd {
+			maxOrd = d.Ordinal
+		}
+	}
+	return maxOrd
 }
 
 func (p Plan) validateSpecialists() error {
@@ -184,6 +263,19 @@ func (p Plan) validateSpecialists() error {
 		if len(sp.Controls) > 0 && sp.MaxExecutions == 0 {
 			return platform.Reason(platform.ErrInvalid, "specialist_execution_budget_missing")
 		}
+	}
+	if p.ParallelDelegationContract != "" {
+		if p.ParallelDelegationContract != ParallelDelegationContract || p.DelegationContract != SpecialistDelegationContract {
+			return platform.Reason(platform.ErrInvalid, "parallel_delegation_contract_invalid")
+		}
+		if p.MaxConcurrentDelegations < 0 || p.MaxConcurrentDelegations > MaxConcurrentDelegations {
+			return platform.Reason(platform.ErrInvalid, "parallel_delegation_concurrency_invalid")
+		}
+	} else if p.MaxConcurrentDelegations != 0 {
+		return platform.Reason(platform.ErrInvalid, "parallel_delegation_contract_invalid")
+	}
+	if err := p.validateSubDelegations(); err != nil {
+		return err
 	}
 	return nil
 }
@@ -237,8 +329,17 @@ func (r *run) remainingRoundBudget() (calls, executions int) {
 		if !ok {
 			return 0, 0
 		}
-		calls = min(calls-1, sp.MaxCalls-r.assignedCalls(assignment.Ordinal)-1)
-		executions = min(executions, sp.MaxExecutions-r.assignedExecutions(assignment.Ordinal))
+		capCalls, capExecs := sp.MaxCalls, sp.MaxExecutions
+		if assignment.BatchID > 0 {
+			if assignment.ReservedCalls > 0 && assignment.ReservedCalls < capCalls {
+				capCalls = assignment.ReservedCalls
+			}
+			if assignment.ReservedExecutions >= 0 && assignment.ReservedExecutions < capExecs {
+				capExecs = assignment.ReservedExecutions
+			}
+		}
+		calls = min(calls-1, capCalls-r.assignedCalls(assignment.Ordinal)-1)
+		executions = min(executions, capExecs-r.assignedExecutions(assignment.Ordinal))
 	}
 	return max(0, calls), max(0, executions)
 }
@@ -259,30 +360,39 @@ func pinSpecialists(ctx context.Context, tx *sql.Tx, project int64, manifests ma
 }
 
 func (r *run) activeDelegation() *Delegation {
+	if r.slotOverride > 0 {
+		if d := r.delegationByOrdinal(r.slotOverride); d != nil && d.State == "active" {
+			return d
+		}
+		return nil
+	}
 	if len(r.Delegations) == 0 {
 		return nil
 	}
-	d := &r.Delegations[len(r.Delegations)-1]
-	if d.State != "active" {
-		return nil
+	for i := len(r.Delegations) - 1; i >= 0; i-- {
+		d := &r.Delegations[i]
+		if d.State == "active" && d.BatchID == 0 {
+			return d
+		}
 	}
-	return d
+	return nil
 }
 
 // checkDelegationParent also runs inside Core-B's dispatch transaction, including
 // direct accepted-call recovery. A child's grant cannot replace its parent's
 // pinned authority when the research scheduler has not resumed yet.
 func checkDelegationParent(ctx context.Context, tx *sql.Tx, r run) error {
-	d := r.activeDelegation()
-	if d == nil {
-		return nil
-	}
-	epoch, err := agentcap.GrantEpoch(ctx, tx, r.project, d.ParentCapability)
-	if err != nil {
-		return err
-	}
-	if epoch != d.ParentCapabilityEpoch {
-		return platform.Reason(platform.ErrConflict, "specialist_parent_authority_changed")
+	for _, d := range (&r).activeDelegations() {
+		if d.ParentCapability == "" {
+			continue
+		}
+		epoch, err := agentcap.GrantEpoch(ctx, tx, r.project, d.ParentCapability)
+		if err != nil {
+			return err
+		}
+		if epoch != d.ParentCapabilityEpoch {
+			return platform.Reason(platform.ErrConflict, "specialist_parent_authority_changed")
+		}
 	}
 	return nil
 }
@@ -314,6 +424,13 @@ func (r *run) assignedExecutions(ordinal int) int {
 		}
 	}
 	return count
+}
+
+func questionAllowedForSpecialist(q question.Question, specialist string) bool {
+	if q.State == question.Open {
+		return true
+	}
+	return isVerifierSpecialistName(specialist) && (q.State == question.Answered || q.State == question.Refuted)
 }
 
 // beginDelegation is called only for a successful, current model response while
@@ -349,7 +466,7 @@ func (r *run) beginDelegation(name string, arguments map[string]json.RawMessage,
 			return platform.Reason(platform.ErrInvalid, "delegation_question_required")
 		}
 		q, ok := r.ledger.Get(key)
-		if !ok || q.State != question.Open {
+		if !ok || !questionAllowedForSpecialist(q, name) {
 			return platform.Reason(platform.ErrInvalid, "delegation_question_not_open")
 		}
 	}
@@ -366,7 +483,7 @@ func (r *run) beginDelegation(name string, arguments map[string]json.RawMessage,
 		return platform.Reason(platform.ErrConflict, "specialist_pin_missing")
 	}
 	r.Delegations = append(r.Delegations, Delegation{
-		Ordinal: len(r.Delegations) + 1, Specialist: name, QuestionKey: key, Scope: scope, Purpose: purpose,
+		Ordinal: len(r.Delegations) + 1, Depth: 1, Specialist: name, QuestionKey: key, Scope: scope, Purpose: purpose,
 		SourceInvocationID: r.Invocations[len(r.Invocations)-1].ID, AssignedAtRevision: r.revision,
 		InputSnapshotID: r.CurrentSnapshot, Pin: pin, State: "active",
 		ParentConversationID: r.ConversationID, ParentRevision: r.ConversationRevision,
@@ -433,13 +550,21 @@ func (r *run) visibleControls() []ControlBrief {
 				ControlBrief{Control: CorrectCheckControl, Tool: ResearchRevisionContract,
 					Roles: []string{"question_key", "check", "outcome", "basis", "reason"}})
 		}
-		if r.plan.DelegationContract == SpecialistDelegationContract {
+		if r.plan.DelegationContract == SpecialistDelegationContract && len(r.Invocations)+3 <= r.plan.MaxCalls {
 			for _, sp := range r.plan.Specialists {
 				// An assignment may settle an open question or explore before one
 				// exists; the declared roles have to name both.
 				controls = append(controls, ControlBrief{Control: "delegate_" + sp.Name, Tool: SpecialistDelegationContract,
 					Roles: []string{"question_key", "explore"}})
 			}
+			if r.plan.parallelDelegationEnabled() {
+				controls = append(controls, ControlBrief{Control: DelegateParallelControl, Tool: ParallelDelegationContract,
+					Roles: []string{"tasks"}})
+			}
+		}
+		if r.blackboardWriteEnabled() {
+			controls = append(controls, ControlBrief{Control: UpdateBlackboardControl, Tool: BlackboardNoteContract,
+				Roles: []string{"active_focus", "kind", "surface_key", "note"}})
 		}
 		return controls
 	}
@@ -448,6 +573,24 @@ func (r *run) visibleControls() []ControlBrief {
 		if r.controlAllowed(control.Control) {
 			filtered = append(filtered, control)
 		}
+	}
+	// Tier-1 Domain Leads with AllowSubDelegation may fan out to Depth-2 Micro-Workers.
+	// Depth-2 Micro-Workers never see delegation controls (hard Depth <= 2 cap).
+	if d := r.activeDelegation(); d != nil && d.Depth < MaxDelegationDepth && r.plan.parallelDelegationEnabled() {
+		if sp, ok := r.plan.specialist(d.Specialist); ok && sp.AllowSubDelegation {
+			filtered = append(filtered, ControlBrief{Control: DelegateParallelControl, Tool: ParallelDelegationContract,
+				Roles: []string{"tasks"}})
+		}
+	}
+	if r.verifierCanAct() {
+		filtered = append(filtered, ControlBrief{
+			Control: VerifyFindingControl, Tool: VerifierContract,
+			Roles: []string{"finding_id", "question_key", "verdict", "adjusted_severity", "basis", "counter_controls_checked"},
+		})
+	}
+	if r.blackboardWriteEnabled() {
+		filtered = append(filtered, ControlBrief{Control: UpdateBlackboardControl, Tool: BlackboardNoteContract,
+			Roles: []string{"kind", "surface_key", "note"}})
 	}
 	return filtered
 }

@@ -28,6 +28,7 @@ const maxMessagesBytes = 2 << 20
 
 var (
 	ErrBudgetExceeded = errors.New("model token budget exceeded")
+	ErrInputTooLarge  = errors.New("model input exceeds counter envelope limit")
 	ErrDeployment     = errors.New("unavailable or changed model deployment")
 )
 
@@ -272,8 +273,28 @@ func (c *Counter) Check(ctx context.Context, messagesUTF8 []byte) (Report, error
 		Role    string  `json:"role"`
 		Content *string `json:"content"`
 	}
-	if len(messagesUTF8) > maxMessagesBytes || !utf8.Valid(messagesUTF8) || decodeStrict(messagesUTF8, &messages) != nil || len(messages) == 0 || len(messages) > 256 {
+	if len(messagesUTF8) > maxMessagesBytes {
+		return Report{
+			CountMode:      "exact",
+			Model:          c.pin.Model,
+			ContractSHA256: c.digest,
+			MessagesSHA256: hash(messagesUTF8),
+			InputBytes:     len(messagesUTF8),
+			MaxInputBytes:  maxMessagesBytes,
+		}, fmt.Errorf("%w: input size %d exceeds %d bytes", ErrInputTooLarge, len(messagesUTF8), maxMessagesBytes)
+	}
+	if !utf8.Valid(messagesUTF8) || decodeStrict(messagesUTF8, &messages) != nil || len(messages) == 0 {
 		return Report{}, fmt.Errorf("%w: unsupported text-message envelope", ErrDeployment)
+	}
+	if len(messages) > 256 {
+		return Report{
+			CountMode:      "exact",
+			Model:          c.pin.Model,
+			ContractSHA256: c.digest,
+			MessagesSHA256: hash(messagesUTF8),
+			InputBytes:     len(messagesUTF8),
+			MaxInputBytes:  maxMessagesBytes,
+		}, fmt.Errorf("%w: message count %d exceeds 256", ErrInputTooLarge, len(messages))
 	}
 	for _, m := range messages {
 		if m.Content == nil || (m.Role != "system" && m.Role != "user" && m.Role != "assistant") {

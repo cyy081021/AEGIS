@@ -121,11 +121,11 @@ func TestProjectWorkingHistoryDedupesSixTurns(t *testing.T) {
 	if changed != 7 {
 		t.Fatalf("expected all seven historical turns rewritten, got %d", changed)
 	}
-	// Only the repeated control list is pointed at the current turn. The first
-	// historical message keeps its unique finding/input contract text, which is
-	// why it stays large instead of collapsing to an alias.
-	if !strings.Contains(out[1].Content, "question_outcome") || len(out[1].Content) < 10000 {
-		t.Fatalf("the first historical turn lost its unique contract text")
+	// The first historical message keeps its unique finding/input contract text
+	// verbatim (never stripped by free-text prose removal), while its volatile
+	// state snapshot members are archived cleanly.
+	if !strings.Contains(out[1].Content, "question_outcome") || len(out[1].Content) < 7000 {
+		t.Fatalf("the first historical turn lost its unique contract text (len=%d)", len(out[1].Content))
 	}
 }
 

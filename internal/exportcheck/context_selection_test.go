@@ -133,3 +133,105 @@ func TestSelectAudienceFoldingTailorsByRoleProtectsRaisedByAndSealsHTTPTargets(t
 	}
 	_ = fOut
 }
+
+func TestComputeCalibratedSelectionBudgetAdaptsToConfigAndUsage(t *testing.T) {
+	// 1. Small 64 KiB worker manifest config tightens Available below default 220 KiB.
+	small := computeCalibratedSelectionBudget(budgetCalibrationInput{
+		ConfigBudgetBytes:       65536,
+		DeploymentMaxInputBytes: 262144,
+		InvocationCount:         3,
+	})
+	if small.Available >= 65536 || small.Available <= 50000 {
+		t.Fatalf("expected 90%% safety-margined 64KiB budget, got %+v", small)
+	}
+
+	// 2. Provider usage calibration shrinks byte ceiling when context_window is tighter than byte cap.
+	tightWindow := computeCalibratedSelectionBudget(budgetCalibrationInput{
+		ConfigBudgetBytes:        393216,
+		DeploymentMaxInputBytes:  393216,
+		ContextWindowTokens:      32768,
+		MaxGenerationTokens:      4096,
+		LastWireBytes:            120000,
+		LastInputTokens:          40000, // observed 3.0 bytes/token -> (32768-4096)*3 = 86016 B * 90% = 77414 B
+		LastDeliveredSourceBytes: 30000,
+		InvocationCount:          10,
+	})
+	if tightWindow.Available >= 100000 || tightWindow.Available < 70000 {
+		t.Fatalf("expected usage-calibrated budget ~77KB, got %+v", tightWindow)
+	}
+	// Observed non-source overhead (120000 - 30000 = 90000) gets clamped to Available/2.
+	if tightWindow.FixedOverhead != tightWindow.Available/2 {
+		t.Fatalf("expected overhead clamped to Available/2 (%d), got %d", tightWindow.Available/2, tightWindow.FixedOverhead)
+	}
+}
+
+func TestSelectEpochFoldingFreezesBelowHighWatermarkAndFiresOnCrossing(t *testing.T) {
+	basePlan := Plan{
+		DelegationContract: SpecialistDelegationContract,
+		Purpose:            "Audit plugin endpoints",
+		Tools: []ToolPlan{
+			{Control: "read_source", Tool: "material-read", MaterialQuery: &MaterialQueryContract{Contract: materialQueryContract}},
+			{Control: "wp_probe", Tool: "http-probe", HTTPExperiment: &HTTPExperimentContract{Contract: "http-experiment@1"}},
+		},
+	}
+	mkActions := func(n int, stdoutBytes int64) []Action {
+		out := make([]Action, 0, n)
+		for i := 1; i <= n; i++ {
+			out = append(out, Action{
+				Ordinal:    i,
+				Control:    "wp_probe",
+				Capability: "http-probe",
+				HTTPExperiment: &HTTPExperimentProvenance{
+					Contract: "http-experiment@1",
+				},
+				Observation: &research.ExecutionObservation{
+					ObservationID: int64(i),
+					ArtifactID:    int64(200 + i),
+					ByteLength:    stdoutBytes,
+				},
+			})
+		}
+		return out
+	}
+
+	rLow := run{
+		plan: basePlan,
+		checkpoint: checkpoint{
+			ConversationID: 10,
+			Actions:        mkActions(6, 4000),
+		},
+	}
+	fi, fo, err := (&Service{}).selectEpochFolding(context.Background(), nil, &rLow)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if rLow.CompactionEpoch != 0 {
+		t.Fatalf("unexpected compaction below high watermark: epoch=%d", rLow.CompactionEpoch)
+	}
+	for i := 0; i < 6; i++ {
+		if !fi[i] {
+			t.Fatalf("security invariant violated: http-experiment target %d not sealed", i)
+		}
+		if fo[i] {
+			t.Fatalf("below high watermark, stdout %d should stay unfolded to preserve KV prefix", i)
+		}
+	}
+
+	rHigh := run{
+		plan: basePlan,
+		checkpoint: checkpoint{
+			ConversationID: 10,
+			Actions:        mkActions(40, 4000),
+		},
+	}
+	_, foHigh, err := (&Service{}).selectEpochFolding(context.Background(), nil, &rHigh)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if rHigh.CompactionEpoch != 1 {
+		t.Fatalf("expected high-watermark crossing to advance compaction_epoch to 1, got %d", rHigh.CompactionEpoch)
+	}
+	if !foHigh[0] || foHigh[39] {
+		t.Fatalf("expected oldest stdout folded and newest kept full after epoch compaction: oldest=%v newest=%v", foHigh[0], foHigh[39])
+	}
+}

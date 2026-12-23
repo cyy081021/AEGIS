@@ -47,12 +47,8 @@ def parse_state_from_wire(wire):
 
 def delivered_sources_from_wire(wire):
     messages = wire.get("messages") or []
-    last_assistant = -1
-    for i, msg in enumerate(messages):
-        if msg.get("role") == "assistant":
-            last_assistant = i
-    sources = []
-    for msg in messages[last_assistant + 1:]:
+    by_cit = {}
+    for msg in messages:
         if msg.get("role") != "user":
             continue
         text = str(msg.get("content") or "")
@@ -63,8 +59,8 @@ def delivered_sources_from_wire(wire):
         except json.JSONDecodeError:
             continue
         if isinstance(obj, dict) and "citation_index" in obj and "role" in obj:
-            sources.append(obj)
-    return sources
+            by_cit[obj["citation_index"]] = obj
+    return [by_cit[k] for k in sorted(by_cit)]
 
 
 def main():

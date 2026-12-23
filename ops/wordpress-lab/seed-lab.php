@@ -112,7 +112,10 @@ $draftPostId = ensure_lab_post('aegis-lab-draft-editor', 'AEGIS Lab Editor Draft
 require_once '/var/www/html/wp-admin/includes/plugin.php';
 $fixturePlugin = 'acme-editorial-notes/acme-editorial-notes.php';
 $fixturePath = '/var/www/html/wp-content/plugins/' . $fixturePlugin;
+$gatewayPlugin = 'acme-audit-gateway/acme-audit-gateway.php';
+$gatewayPath = '/var/www/html/wp-content/plugins/' . $gatewayPlugin;
 $fixtureActive = false;
+$gatewayActive = false;
 if ($activateFixture && file_exists($fixturePath)) {
     if (!is_plugin_active($fixturePlugin)) {
         $actErr = activate_plugin($fixturePlugin);
@@ -126,8 +129,23 @@ if ($activateFixture && file_exists($fixturePath)) {
         acme_editorial_notes_seed_defaults();
     }
     $fixtureActive = is_plugin_active($fixturePlugin);
-} elseif (is_plugin_active($fixturePlugin)) {
-    deactivate_plugins([$fixturePlugin], true);
+    if (file_exists($gatewayPath)) {
+        if (!is_plugin_active($gatewayPlugin)) {
+            $gwErr = activate_plugin($gatewayPlugin);
+            if (is_wp_error($gwErr)) {
+                fwrite(STDERR, "Failed to activate gateway plugin: " . $gwErr->get_error_message() . "\n");
+                exit(1);
+            }
+        }
+        $gatewayActive = is_plugin_active($gatewayPlugin);
+    }
+} else {
+    if (is_plugin_active($fixturePlugin)) {
+        deactivate_plugins([$fixturePlugin], true);
+    }
+    if (is_plugin_active($gatewayPlugin)) {
+        deactivate_plugins([$gatewayPlugin], true);
+    }
 }
 
 function build_identity_headers(WP_User $user): array {

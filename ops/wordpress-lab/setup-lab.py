@@ -24,6 +24,7 @@ EXPECTED_WP715_SHA256 = "ec65ce08fb647c1531e6a8c54a6952b328401f6f6ae77f948826095
 LAB_DIR = pathlib.Path(__file__).resolve().parent
 RUNTIME_DIR = LAB_DIR / ".runtime" / "wordpress"
 FIXTURE_SRC_DIR = LAB_DIR / "fixtures" / "acme-editorial-notes"
+GATEWAY_SRC_DIR = LAB_DIR / "fixtures" / "acme-audit-gateway"
 FIXTURE_ZIP_PATH = LAB_DIR / ".runtime" / "wordpress-with-fixture.zip"
 IDENTITIES_PATH = LAB_DIR / ".lab-identities.json"
 
@@ -68,27 +69,37 @@ def install_vuln_fixture(base_zip: pathlib.Path, runtime_dest: pathlib.Path, out
     plugin_file = FIXTURE_SRC_DIR / "acme-editorial-notes.php"
     if not plugin_file.is_file():
         raise RuntimeError(f"missing vuln fixture plugin source: {plugin_file}")
-    plugin_dest = runtime_dest / "wp-content" / "plugins" / "acme-editorial-notes"
-    if plugin_dest.exists():
-        shutil.rmtree(plugin_dest)
-    shutil.copytree(FIXTURE_SRC_DIR, plugin_dest)
+    plugin_dirs = [("acme-editorial-notes", FIXTURE_SRC_DIR)]
+    if (GATEWAY_SRC_DIR / "acme-audit-gateway.php").is_file():
+        plugin_dirs.append(("acme-audit-gateway", GATEWAY_SRC_DIR))
+    extra_entries: list[tuple[str, bytes]] = []
+    for slug, src_dir in plugin_dirs:
+        plugin_dest = runtime_dest / "wp-content" / "plugins" / slug
+        if plugin_dest.exists():
+            shutil.rmtree(plugin_dest)
+        shutil.copytree(src_dir, plugin_dest)
+        for p in sorted(src_dir.rglob("*")):
+            if p.is_file():
+                rel = p.relative_to(src_dir).as_posix()
+                extra_entries.append((f"wp-content/plugins/{slug}/{rel}", p.read_bytes()))
 
-    # Build an ephemeral combined ZIP (base core + fixture plugin) without modifying base_zip.
+    # Build an ephemeral combined ZIP (base core + fixture plugins) without modifying base_zip.
     out_zip.parent.mkdir(parents=True, exist_ok=True)
     with zipfile.ZipFile(base_zip, "r") as src_zf:
         names = [info.filename for info in src_zf.infolist() if not info.is_dir()]
         prefix = "wordpress/" if names and all(n.startswith("wordpress/") for n in names) else ""
-        fixture_arcname = f"{prefix}wp-content/plugins/acme-editorial-notes/acme-editorial-notes.php"
+        replace_set = {f"{prefix}{rel}" for rel, _ in extra_entries}
         with zipfile.ZipFile(out_zip, "w", compression=zipfile.ZIP_DEFLATED) as dst_zf:
             for info in src_zf.infolist():
-                if info.filename == fixture_arcname:
+                if info.filename in replace_set:
                     continue
                 dst_zf.writestr(info, src_zf.read(info.filename))
-            zi = zipfile.ZipInfo(fixture_arcname, date_time=(2026, 12, 22, 0, 0, 0))
-            zi.create_system = 3
-            zi.compress_type = zipfile.ZIP_DEFLATED
-            zi.external_attr = 0o100644 << 16
-            dst_zf.writestr(zi, plugin_file.read_bytes())
+            for rel, raw in extra_entries:
+                zi = zipfile.ZipInfo(f"{prefix}{rel}", date_time=(2026, 12, 22, 0, 0, 0))
+                zi.create_system = 3
+                zi.compress_type = zipfile.ZIP_DEFLATED
+                zi.external_attr = 0o100644 << 16
+                dst_zf.writestr(zi, raw)
     return sha256_file(out_zip)
 
 

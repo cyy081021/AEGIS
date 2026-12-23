@@ -7,7 +7,6 @@ import (
 	"errors"
 	"fmt"
 	"log"
-	"reflect"
 	"slices"
 	"time"
 
@@ -21,7 +20,17 @@ import (
 	"github.com/cyy081021/AEGIS/internal/workflow"
 )
 
-const toolTimeout = 10 * time.Second
+const (
+	toolTimeout     = 10 * time.Second
+	httpToolTimeout = 20 * time.Second
+)
+
+func toolTimeoutFor(capability string) time.Duration {
+	if capability == "authz-matrix" || capability == "http-probe" {
+		return httpToolTimeout
+	}
+	return toolTimeout
+}
 
 // Reconcile is a bounded callback of the existing Workflow scheduler. It advances
 // a checkpoint, not a second queue. The underlying subsystems own their work.
@@ -137,6 +146,9 @@ func (s *Service) advance(ctx context.Context, r *run) error {
 			return err
 		}
 	}
+	if r.hasActiveParallelBatch() {
+		return s.advanceParallelBatch(ctx, r)
+	}
 	switch r.state {
 	case "pending_model":
 		return s.sendRound(ctx, r)
@@ -233,14 +245,20 @@ func roundMessage(r run) (string, error) {
 		Assignment          *DelegationBrief        `json:"assignment,omitempty"`
 		Delegations         []DelegationBrief       `json:"delegations,omitempty"`
 		DelegationState     string                  `json:"delegation_state,omitempty"`
+		MissionMode         string                  `json:"mission_mode,omitempty"`
+		MissionSpecialty    string                  `json:"mission_specialty,omitempty"`
+		RequireVerifier     bool                    `json:"require_verifier,omitempty"`
 		Findings            []findingBrief          `json:"recorded_findings,omitempty"`
+		WorkingSet          *ModelWorkingSetBrief   `json:"blackboard_working_set,omitempty"`
 	}{
 		r.GoalLabel, r.plan.GoalVersion, r.revision, r.plan.Tool, r.plan.Program.SHA256,
 		complete, callsRemaining, executionsRemaining, skill,
 		r.plan.resultProfile(), r.plan.QuestionSourcesContract, r.plan.ControlInputsContract, r.plan.ResearchStateVersion, controls, observationRefs(r), questionBriefsAtVersion(r.ledger, r.plan.ResearchStateVersion),
-		r.visibleSpecialists(), r.assignmentBrief(), r.completedDelegationBriefs(),
+		r.visibleSpecialists(), r.assignmentBrief(), r.completedDelegationIndexBriefs(),
 		delegationState,
+		missionModeOf(r.plan), missionSpecialtyOf(r.plan), missionRequireVerifier(r.plan),
 		r.findingBriefs(),
+		buildModelWorkingSetBrief(r, r.graphs),
 	})
 	if err != nil {
 		return "", err
@@ -287,7 +305,7 @@ func roundMessage(r run) (string, error) {
 				break
 			}
 		}
-		delegationGuidance := materialQueryGuidance(r.plan) + httpExperimentGuidance(r.plan) + findingGuidance(r) + researchRevisionGuidance(r) + controlInputsGuidance(r) + questionStateGuidance(r) + responseInputGuidance(r)
+		delegationGuidance := missionGuidance(r.plan) + verifierGuidance(r) + materialQueryGuidance(r.plan) + httpExperimentGuidance(r.plan) + findingGuidance(r) + researchRevisionGuidance(r) + controlInputsGuidance(r) + questionStateGuidance(r) + responseInputGuidance(r)
 		delegationDoor := ""
 		if r.plan.DelegationContract == SpecialistDelegationContract {
 			delegationDoor = "Check delegation_state before naming a specialist: while it is active the specialist controls are closed, and asking again is refused as delegation_not_available and ends the run. "
@@ -322,7 +340,13 @@ func roundMessage(r run) (string, error) {
 				if r.RefusalNotice != "" {
 					refusalNotice = refusalFeedback(r.RefusalNotice)
 				}
-				return refusalNotice + findingReminder + "Continue research-step@1, one payload, current citations. Use the pinned specialist catalog and available_controls; a worker finishes by returning its evidence. Fixed instructions remain in this conversation. State and constraints: " + string(data), nil
+				newDelegationReports := ""
+				if fresh := (&r).newlyCompletedDelegationBriefs(); len(fresh) > 0 {
+					if raw, merr := json.Marshal(fresh); merr == nil {
+						newDelegationReports = "Completed specialist reports since last turn: " + string(raw) + ". "
+					}
+				}
+				return refusalNotice + findingReminder + newDelegationReports + "Continue research-step@1, one payload, current citations. Use the pinned specialist catalog and available_controls; a worker finishes by returning its evidence. Fixed instructions remain in this conversation. State and constraints: " + string(data), nil
 			}
 		}
 		refusalNotice := ""
@@ -436,6 +460,11 @@ func (s *Service) sendRound(ctx context.Context, r *run) error {
 		return err
 	}
 	r.ledger = ledger
+	if r.plan.DelegationContract == SpecialistDelegationContract && len(r.Actions) > 0 {
+		if graphs, gErr := s.projectGraphsFor(ctx, r.project); gErr == nil {
+			r.graphs = graphs
+		}
+	}
 	if err := s.refreshAudienceSnapshot(ctx, r); err != nil {
 		return s.admissionError(ctx, r, err, "observation_context_rejected")
 	}
@@ -487,6 +516,8 @@ func (s *Service) sendRound(ctx context.Context, r *run) error {
 	if assignment := r.activeDelegation(); assignment != nil {
 		assignment.ConversationID = r.ConversationID
 		round.Delegation = assignment.Ordinal
+	} else if correctionRequest == nil {
+		r.DeliveredDelegations = r.maxCompletedDelegationOrdinal()
 	}
 	r.Invocations = append(r.Invocations, round)
 	return s.transition(ctx, r, "awaiting_model", "")
@@ -510,6 +541,8 @@ var retryableRefusal = map[string]bool{
 	"control_arguments_unsupported":       true,
 	"specialist_control_not_permitted":    true,
 	"unregistered_action":                 true,
+	"blackboard_update":                   true,
+	"finding_verification":                true,
 }
 
 // refusalReason keeps the reason code, not the full error text, so the notice
@@ -542,6 +575,8 @@ func refusalFeedback(notice string) string {
 		"specialist_control_not_permitted: control_not_in_available_controls",
 		"unregistered_action: control_not_registered":
 		text += "Use the exact control name listed in available_controls (never an underlying tool or binary name such as authz-matrix or http-probe), and pass only arguments permitted by that control's contract. "
+	case "specialist_admission: delegation_followup_budget":
+		text += "Remaining model call budget is insufficient for another specialist delegation plus follow-up; do not delegate again — call finish now summarizing all verified findings and remaining known unknowns. "
 	}
 	return text + "Choose a legal next research action supported by the delivered evidence, or finish with the unresolved limitations if none is justified. "
 }
@@ -616,6 +651,9 @@ func (s *Service) admissionError(ctx context.Context, r *run, err error, boundar
 		errors.Is(err, platform.ErrForbidden) || errors.Is(err, execution.ErrUnavailable) || errors.Is(err, sql.ErrNoRows) {
 		if retried, retryErr := s.refusalRetry(ctx, r, boundary, err); retried || retryErr != nil {
 			return retryErr
+		}
+		if refusalReason(err) == "delegation_followup_budget" {
+			return s.transition(ctx, r, "budget_exhausted", "delegation_followup_budget")
 		}
 		return s.transition(ctx, r, "blocked", boundary)
 	}
@@ -793,7 +831,7 @@ func (s *Service) admitControlArguments(ctx context.Context, r *run, name, ratio
 		Control: name, Rationale: rationale, Hypothesis: hypothesis, References: references,
 		Conditions: conditions,
 		Inputs:     selected.inputs, State: "admitted",
-		Environment:  &ActionEnvironment{"linux/amd64", r.fixtureFence(selected.capability).Deployment, toolTimeout.Milliseconds()},
+		Environment:  &ActionEnvironment{"linux/amd64", r.fixtureFence(selected.capability).Deployment, toolTimeoutFor(selected.capability).Milliseconds()},
 		ExecutionKey: r.key("execution", len(r.Actions)+1), RetryPolicy: "new_run_only_no_unknown_replay", Admission: "accepted",
 	}
 	if r.plan.materialQuery(name) != nil {
@@ -903,13 +941,14 @@ func (s *Service) admitExecution(ctx context.Context, r *run) error {
 	if !errors.Is(err, sql.ErrNoRows) {
 		return err
 	}
-	if time.Until(r.deadline) < toolTimeout {
+	timeout := toolTimeoutFor(a.Capability)
+	if time.Until(r.deadline) < timeout {
 		return s.transition(ctx, r, "budget_exhausted", "tool_deadline")
 	}
 	fence := r.fixtureFence(a.Capability)
 	id, err := s.Execution.StartFixture(ctx, r.project, execution.FixtureRequest{
 		Run: platform.DecimalID(a.WorkflowRunID), Tool: a.Capability, Key: r.key("execution", a.Ordinal),
-		Timeout: int(toolTimeout.Milliseconds()), Expected: &fence,
+		Timeout: int(timeout.Milliseconds()), Expected: &fence,
 		Scope: &execution.FixtureScope{Check: r.id, Revision: r.revision, Goal: r.plan.GoalID, GoalVersion: r.plan.GoalVersion,
 			Conversation: r.ConversationID, ConversationRevision: r.ConversationRevision, ModelEpoch: r.ModelEpoch,
 			CapabilityEpoch: r.CapabilityEpoch, ModelCapability: r.ModelCapability},
@@ -964,86 +1003,19 @@ func (s *Service) observe(ctx context.Context, r *run) error {
 		return err
 	}
 	a.State, a.Observation = "observed", &obs
-	seed, err := s.loadInitial(ctx, tx, r.project, r.plan)
-	if err != nil {
+	if err = syncObservationGraphTx(ctx, tx, *r, *a); err != nil {
 		return err
 	}
-	var pins []contextmanager.FixedSourceV2
-	foldedInputs, foldedStdouts, _, err := s.selectAudienceFolding(ctx, tx, *r)
+	snapID, err := s.freezeRunSnapshotTx(ctx, tx, r)
 	if err != nil {
-		return err
-	}
-	// Put newly committed observations first. Older source numbers stay in
-	// their own historical scope and are rebound by Context when identical.
-	for i := len(r.Actions) - 1; i >= 0; i-- {
-		action := r.Actions[i]
-		o := action.Observation
-		if o == nil {
-			continue
-		}
-		stdoutPin := sourcePin("execution_output", o.ArtifactID, o.ArtifactVersion, action.contextRole("stdout"), o.ByteLength, o.SHA256)
-		if foldedStdouts[i] {
-			stdoutPin = metadataPin("execution_output", o.ArtifactID, o.ArtifactVersion, action.contextRole("stdout"), o.SHA256)
-		}
-		pins = append(pins,
-			stdoutPin,
-			sourcePin("observation", o.ObservationID, 1, action.contextRole("observation"), int64(len(o.Label)), workflow.SHA256(o.Label)),
-		)
-	}
-	for _, record := range seed.TypedSources {
-		pins = append(pins, record.FixedSourceV2)
-	}
-	for i, action := range r.Actions {
-		if action.Observation == nil {
-			continue
-		}
-		input, err := r.observedInputPin(ctx, tx, action, foldedInputs[i])
-		if errors.Is(err, platform.ErrInvalid) || errors.Is(err, platform.ErrConflict) || errors.Is(err, sql.ErrNoRows) {
+		if errors.Is(err, sql.ErrNoRows) {
 			return s.saveAndCommit(ctx, tx, r, "blocked", "execution_input_context_unavailable")
 		}
-		if err != nil {
-			return err
-		}
-		if input != nil {
-			if r.plan.IncludeOriginals {
-				// The exact input is already in the seed. Keep each action's
-				// observation and stdout separate.
-				if !slices.ContainsFunc(seed.TypedSources, func(src contextmanager.ResolvedFixedSource) bool {
-					return reflect.DeepEqual(src.FixedSourceV2, *input)
-				}) {
-					return s.saveAndCommit(ctx, tx, r, "blocked", "execution_input_context_unavailable")
-				}
-			} else {
-				pins = append(pins, *input)
-			}
-		}
-	}
-	if r.plan.ContextStderr {
-		for _, action := range r.Actions {
-			if action.Observation == nil {
-				continue
-			}
-			stderr, err := observedStderrPin(ctx, tx, r.project, action, s.Conversation.Blobs)
-			if err != nil {
-				_ = tx.Rollback()
-				return s.admissionError(ctx, r, err, "stderr_context_rejected")
-			}
-			if stderr != nil {
-				pins = append(pins, *stderr)
-			}
-		}
-	}
-	snap, err := contextmanager.FreezeV2(ctx, tx, r.project, contextmanager.PinRequestV2{ContractVersion: 2, Sources: pins}, s.Conversation.Blobs)
-	if err != nil {
-		// A bare platform.ErrInvalid prints only "invalid input", so the cause of
-		// a refused snapshot cannot be read afterwards. Two runs were lost this
-		// way and the pin composition had to be reconstructed from the run files.
-		// Recording it changes no decision.
-		log.Printf("research run %d: observation context freeze refused with %d pins (actions=%d, declared max_executions=%d): %v", r.id, len(pins), len(r.Actions), r.plan.MaxExecutions, err)
+		log.Printf("research run %d: observation context freeze refused (actions=%d, declared max_executions=%d): %v", r.id, len(r.Actions), r.plan.MaxExecutions, err)
 		_ = tx.Rollback()
 		return s.admissionError(ctx, r, err, "observation_context_rejected")
 	}
-	r.CurrentSnapshot = snap.ID
+	r.CurrentSnapshot = snapID
 	return s.saveAndCommit(ctx, tx, r, "pending_model", "")
 }
 

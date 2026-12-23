@@ -99,6 +99,7 @@ type originalTurn struct {
 	user, assistant, data, inputSHA, contextSHA string
 	plan                                        []byte
 	tail                                        []agentruntime.Message
+	allMessages                                 []agentruntime.Message
 	document                                    bool
 	recordedAt                                  time.Time
 	research                                    string
@@ -114,7 +115,7 @@ func readHistoryTurns(ctx context.Context, tx *sql.Tx, p, c, through int64) ([]o
         coalesce(g.grant_id,0),coalesce(encode(sha256(convert_to(imported.body,'UTF8')),'hex'),''),coalesce(octet_length(imported.body),0),
         CASE WHEN imported.body LIKE '{"contract":"history-source-selection@1"%' THEN imported.body ELSE '' END,
         i.input_sha256=encode(sha256(convert_to(i.effective_messages,'UTF8')),'hex'),
-        jsonb_path_query_array(i.effective_messages::jsonb,'$[last - $count to last]',jsonb_build_object('count',i.source_count)), m.result_profile IN ('document-review','document-feedback'),
+        jsonb_path_query_array(i.effective_messages::jsonb,'$[last - $count to last]',jsonb_build_object('count',i.source_count)), i.effective_messages, m.result_profile IN ('document-review','document-feedback'),
         i.created_at, CASE WHEN $4 AND m.result_profile IN ('export-field-check','counter-comparison') AND
              (i.effective_messages::jsonb->(-i.source_count-2))->>'role'='user'
              THEN coalesce((i.effective_messages::jsonb->(-i.source_count-2))->>'content','') ELSE '' END
@@ -137,11 +138,11 @@ func readHistoryTurns(ctx context.Context, tx *sql.Tx, p, c, through int64) ([]o
 	for rows.Next() {
 		var t originalTurn
 		var hashOK bool
-		var raw []byte
-		if err := rows.Scan(&t.seq, &t.user, &t.assistant, &t.invocation, &t.snapshot, &t.data, &t.inputSHA, &t.contextSHA, &t.plan, &t.grantID, &t.grantWireSHA, &t.grantWireBytes, &t.grantWire, &hashOK, &raw, &t.document, &t.recordedAt, &t.research); err != nil {
+		var raw, allRaw []byte
+		if err := rows.Scan(&t.seq, &t.user, &t.assistant, &t.invocation, &t.snapshot, &t.data, &t.inputSHA, &t.contextSHA, &t.plan, &t.grantID, &t.grantWireSHA, &t.grantWireBytes, &t.grantWire, &hashOK, &raw, &allRaw, &t.document, &t.recordedAt, &t.research); err != nil {
 			return nil, err
 		}
-		if !hashOK || t.seq != int64(2*len(out)+1) || json.Unmarshal(raw, &t.tail) != nil {
+		if !hashOK || t.seq != int64(2*len(out)+1) || json.Unmarshal(raw, &t.tail) != nil || json.Unmarshal(allRaw, &t.allMessages) != nil {
 			return nil, platform.ErrConflict
 		}
 		size += len(t.user) + len(t.assistant) + len(t.data) + len(t.grantWire)
@@ -189,7 +190,21 @@ func checkHistorySources(t *originalTurn, fixed contextmanager.FixedSnapshot) ([
 	}
 	msgs = append(msgs, agentruntime.Message{Role: "user", Content: t.user})
 	if !reflect.DeepEqual(msgs, t.tail) {
-		return nil, nil, platform.ErrConflict
+		matchedAlt := false
+		if t.document {
+			if legacyMsgs, lerr := appendLegacyDocumentTurnSources(t.data); lerr == nil {
+				legacyMsgs = append(legacyMsgs, agentruntime.Message{Role: "user", Content: t.user})
+				if reflect.DeepEqual(legacyMsgs, t.tail) {
+					msgs = legacyMsgs
+					matchedAlt = true
+				}
+			}
+		} else if len(t.allMessages) > 0 && verifyAppendOnlyResearchMessages(t.allMessages, msgs[:len(msgs)-1], t.user) {
+			matchedAlt = true
+		}
+		if !matchedAlt {
+			return nil, nil, platform.ErrConflict
+		}
 	}
 	t.citations = want
 	values := make([]string, 0, len(want))

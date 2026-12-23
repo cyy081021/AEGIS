@@ -56,10 +56,11 @@ func compactResearchState(full researchStateView, selected []ResearchCitation) c
 }
 
 // compactExperimentEvidence keeps the 4 most recent runs in full detail and
-// trims repetitive boilerplate (environment, admitted_from, workflow_run, and
-// uncited reference-only/empty slots without gaps) from older succeeded runs.
-// All observation citations, gaps, truncations, and active full-text citations
-// remain intact, and older <=4-run archives stay byte-identical.
+// trims repetitive boilerplate (admitted_from, workflow_run, redundant
+// environment pins that match a retained recent run, and uncited
+// reference-only/unavailable slots without gaps) from older succeeded runs.
+// Unique older environments, verified-empty outputs (coverage=empty_verified),
+// observation citations, gaps, truncations, and active citations remain intact.
 func compactExperimentEvidence(ev *experimentEvidenceView) *experimentEvidenceView {
 	out := &experimentEvidenceView{
 		Contract:       ev.Contract,
@@ -67,6 +68,23 @@ func compactExperimentEvidence(ev *experimentEvidenceView) *experimentEvidenceVi
 		Runs:           make([]experimentRunView, len(ev.Runs)),
 	}
 	recentCutoff := len(ev.Runs) - 4
+	recentEnvs := make([]EnvironmentPin, 0, 4)
+	for i := recentCutoff; i < len(ev.Runs); i++ {
+		if ev.Runs[i].Environment != nil {
+			recentEnvs = append(recentEnvs, *ev.Runs[i].Environment)
+		}
+	}
+	hasRecentEnv := func(env *EnvironmentPin) bool {
+		if env == nil {
+			return false
+		}
+		for _, r := range recentEnvs {
+			if r == *env {
+				return true
+			}
+		}
+		return false
+	}
 	for i, rv := range ev.Runs {
 		if i >= recentCutoff || rv.State != "succeeded" || rv.ObservationGap != "" {
 			out.Runs[i] = rv
@@ -86,11 +104,16 @@ func compactExperimentEvidence(ev *experimentEvidenceView) *experimentEvidenceVi
 		trimmed := rv
 		trimmed.AdmittedFrom = nil
 		trimmed.WorkflowRun = nil
-		trimmed.Environment = nil
+		// P0-2: Only omit Environment when an identical EnvironmentPin is already
+		// preserved in the retained recent runs; keep unique older environments intact.
+		if hasRecentEnv(rv.Environment) {
+			trimmed.Environment = nil
+		}
 		compactMembers := make([]experimentMemberView, 0, len(rv.Members))
 		for _, m := range rv.Members {
-			// Retain only members that carry an active current citation (e.g., stdout or operand input).
-			if m.Citation != 0 {
+			// P0-3: Retain cited members AND verified-empty outputs (never drop
+			// empty_verified to look like uncollected/omitted output).
+			if m.Citation != 0 || m.Coverage == "empty_verified" || m.Gap != "" || m.Truncated {
 				compactMembers = append(compactMembers, m)
 			}
 		}

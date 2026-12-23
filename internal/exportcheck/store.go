@@ -124,10 +124,13 @@ type Plan struct {
 	ControlInputsContract   string                   `json:"control_inputs_contract,omitempty"`
 	CoordinatorControls     *[]string                `json:"coordinator_controls,omitempty"`
 	ResearchStateVersion    int                      `json:"research_state_version,omitempty"`
-	FindingsContract        string                   `json:"findings_contract,omitempty"`
-	DelegationContract      string                   `json:"delegation_contract,omitempty"`
-	CorrectionContract      string                   `json:"correction_contract,omitempty"`
-	Specialists             []SpecialistPlan         `json:"specialists,omitempty"`
+	FindingsContract           string                   `json:"findings_contract,omitempty"`
+	DelegationContract         string                   `json:"delegation_contract,omitempty"`
+	ParallelDelegationContract string                   `json:"parallel_delegation_contract,omitempty"`
+	MaxConcurrentDelegations   int                      `json:"max_concurrent_delegations,omitempty"`
+	CorrectionContract         string                   `json:"correction_contract,omitempty"`
+	Mission                    *MissionProfile          `json:"mission,omitempty"`
+	Specialists                []SpecialistPlan         `json:"specialists,omitempty"`
 	RequestKey              string                   `json:"request_key"`
 	Purpose                 string                   `json:"purpose"`
 	GoalID                  int64                    `json:"goal_id"`
@@ -284,8 +287,17 @@ type checkpoint struct {
 	// the sole authority for input identity, version and permitted operations.
 	InputTitles          map[string]string                 `json:"input_titles,omitempty"`
 	ModelFindings        []ModelFinding                    `json:"model_findings,omitempty"`
+	Verifications        []FindingVerification             `json:"finding_verifications,omitempty"`
 	SpecialistPins       map[string]SpecialistPin          `json:"specialist_pins,omitempty"`
 	Delegations          []Delegation                      `json:"delegations,omitempty"`
+	DeliveredDelegations int                               `json:"delivered_delegation_ordinal,omitempty"`
+	CompactionEpoch      int                               `json:"compaction_epoch,omitempty"`
+	FoldedInputActions   map[int]bool                      `json:"folded_input_actions,omitempty"`
+	FoldedStdoutActions  map[int]bool                      `json:"folded_stdout_actions,omitempty"`
+	NextBatchID          int                               `json:"next_batch_id,omitempty"`
+	ActiveBatchStack     []int                             `json:"active_batch_stack,omitempty"`
+	BlackboardFocus      string                            `json:"blackboard_focus,omitempty"`
+	BlackboardNotes      []BlackboardNote                  `json:"blackboard_notes,omitempty"`
 	GoalLabel            string                            `json:"goal_label"`
 	CurrentSnapshot      int64                             `json:"current_snapshot_id"`
 	ConversationID       int64                             `json:"conversation_id,omitempty"`
@@ -319,6 +331,7 @@ type checkpoint struct {
 type View struct {
 	BudgetView      *CommissionBudgetView `json:"budget_view,omitempty"`
 	ModelFindings   []ModelFinding        `json:"model_findings,omitempty"`
+	Verifications   []FindingVerification `json:"finding_verifications,omitempty"`
 	Delegations     []Delegation          `json:"delegations,omitempty"`
 	ContractVersion int                   `json:"contract_version"`
 	ID              int64                 `json:"id"`
@@ -346,6 +359,8 @@ type run struct {
 	// the events matters: a question admitted in this round must continue the
 	// stored sequence, or the insert would collide and be dropped.
 	ledger          *question.Ledger
+	graphs          *research.ProjectGraphs
+	slotOverride    int
 	questionSources []questionCitation
 	// deliveredKinds is every source this turn actually delivered, keyed by the
 	// citation index the model was shown. It exists to tell "you were never given
@@ -379,7 +394,7 @@ func (r run) contractVersion() int {
 
 func (r run) view() View {
 	return View{
-		ModelFindings: r.ModelFindings, Delegations: r.Delegations, ContractVersion: r.contractVersion(),
+		ModelFindings: r.ModelFindings, Verifications: r.Verifications, Delegations: r.Delegations, ContractVersion: r.contractVersion(),
 		ID: r.id, ProjectID: r.project, Revision: r.revision, State: r.state, Deadline: r.deadline, Plan: r.plan,
 		GoalLabel: r.GoalLabel, CurrentSnapshot: r.CurrentSnapshot, ConversationID: r.ConversationID,
 		Actions: r.Actions, Invocations: r.Invocations, Reason: r.Reason, SkillSHA256: r.Skill.SHA256,
@@ -429,6 +444,9 @@ func validatePlan(p Plan) error {
 		return err
 	}
 	if err := p.validateSpecialists(); err != nil {
+		return err
+	}
+	if err := p.validateMission(); err != nil {
 		return err
 	}
 	if err := p.validateQuestionSources(); err != nil {

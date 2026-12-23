@@ -308,10 +308,14 @@ func SelectContext(req SelectionRequest) SelectionPlan {
 					entry.item.Representation = RepOmit
 					entry.item.Cost = 0
 					entry.item.Reason = "omitted:unrelated_optional"
-				} else {
+				} else if c.MetadataCost < c.FullCost {
 					entry.item.Representation = RepMetadata
 					entry.item.Cost = max(0, c.MetadataCost)
 					entry.item.Reason = "downgraded:unrelated_metadata"
+				} else {
+					entry.item.Representation = RepFull
+					entry.item.Cost = max(0, c.FullCost)
+					entry.item.Reason = "kept_full:metadata_not_smaller"
 				}
 			}
 		}
@@ -359,7 +363,7 @@ func SelectContext(req SelectionRequest) SelectionPlan {
 				entries[pos].item.Representation = RepOmit
 				entries[pos].item.Cost = 0
 				entries[pos].item.Reason = "omitted:outside_role_window"
-			} else {
+			} else if c.MetadataCost < c.FullCost {
 				entries[pos].item.Representation = RepMetadata
 				entries[pos].item.Cost = max(0, c.MetadataCost)
 				entries[pos].item.Reason = "metadata:outside_role_window"
@@ -393,8 +397,8 @@ func SelectContext(req SelectionRequest) SelectionPlan {
 				dirUsed += cost
 				continue
 			}
-			// First try downgrading summary -> metadata if it fits.
-			if e.item.Representation == RepSummary && !e.cand.AllowOmit {
+			// First try downgrading summary -> metadata if it strictly shrinks cost.
+			if e.item.Representation == RepSummary && !e.cand.AllowOmit && max(0, e.cand.MetadataCost) < e.item.Cost {
 				metaCost := max(0, e.cand.MetadataCost)
 				e.item.Representation = RepMetadata
 				e.item.Cost = metaCost
@@ -402,7 +406,7 @@ func SelectContext(req SelectionRequest) SelectionPlan {
 				dirUsed += metaCost
 				continue
 			}
-			if e.item.Representation == RepSummary && e.cand.AllowOmit {
+			if e.item.Representation == RepSummary && e.cand.AllowOmit && max(0, e.cand.MetadataCost) < e.item.Cost {
 				metaCost := max(0, e.cand.MetadataCost)
 				if dirUsed+metaCost <= req.Budget.MaxDirectoryCost {
 					e.item.Representation = RepMetadata
@@ -496,13 +500,13 @@ func SelectContext(req SelectionRequest) SelectionPlan {
 				e.item.Representation = RepSummary
 				e.item.Cost = e.cand.SummaryCost
 				e.item.Reason = "summary:watermark_shrink"
-			} else {
+			} else if max(0, e.cand.MetadataCost) < e.item.Cost {
 				e.item.Representation = RepMetadata
 				e.item.Cost = max(0, e.cand.MetadataCost)
 				e.item.Reason = "metadata:watermark_shrink"
 			}
 		}
-		// Pass 2: if still above target, downgrade summary -> metadata.
+		// Pass 2: if still above target, downgrade summary -> metadata only if strictly smaller.
 		for _, pos := range order {
 			if totalCost() <= target {
 				break
@@ -511,9 +515,11 @@ func SelectContext(req SelectionRequest) SelectionPlan {
 			if e.item.Representation != RepSummary {
 				continue
 			}
-			e.item.Representation = RepMetadata
-			e.item.Cost = max(0, e.cand.MetadataCost)
-			e.item.Reason = "metadata:watermark_shrink"
+			if max(0, e.cand.MetadataCost) < e.item.Cost {
+				e.item.Representation = RepMetadata
+				e.item.Cost = max(0, e.cand.MetadataCost)
+				e.item.Reason = "metadata:watermark_shrink"
+			}
 		}
 		// Pass 3: if still above target, omit AllowOmit items.
 		for _, pos := range order {

@@ -18,6 +18,28 @@ import (
 func registerAgentConfigs(add routeAdder, db *sql.DB) {
 	const root = "/v1/projects/{project}/agent-configs"
 	const components = root + "/components/{kind}/{key}"
+	add("POST "+root+"/components/seed-redteam", 200, func(r *http.Request) (any, error) {
+		p := pathID(r, "project")
+		tx, err := db.BeginTx(r.Context(), nil)
+		if err != nil {
+			return nil, err
+		}
+		defer tx.Rollback()
+		if err = platform.Authorize(r.Context(), tx, p, "owner"); err != nil {
+			return nil, err
+		}
+		items, err := agentconfig.SeedRedTeamCatalogTx(r.Context(), tx, p, platform.Actor(r.Context()))
+		if err != nil {
+			return nil, err
+		}
+		if err = platform.Audit(r.Context(), tx, p, "agent_config.seed_redteam", p); err != nil {
+			return nil, err
+		}
+		if err = tx.Commit(); err != nil {
+			return nil, err
+		}
+		return map[string]any{"contract_version": 1, "components": items}, nil
+	})
 	add("PUT "+components, 200, func(r *http.Request) (any, error) {
 		kind, key := r.PathValue("kind"), r.PathValue("key")
 		if !agentconfig.ValidComponentKind(kind) || !validProfileName(key) {
