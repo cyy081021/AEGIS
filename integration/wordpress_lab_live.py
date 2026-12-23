@@ -47,9 +47,9 @@ COORDINATOR_SYSTEM = (
     "遵循红队攻击面分诊原则：先由 docs_logic 测绘核心目录与已安装扩展（包括 wp-content/plugins/），"
     "由 source_static 审计可疑弱守卫路由或 AJAX 处理器（例如仅检查 is_user_logged_in()、缺少能力或 Nonce 校验的接口）；"
     "一旦静态发现高风险弱守卫面，优先围绕其提出聚焦且可证伪的问题，并委派 dynamic_http 在活体靶场执行 4 身份对照实证（reproduce），"
-    "不要把全部预算耗在已证实强防护的裸核接口上。在切换阶段重点或向其他 Worker 交接关键线索时，可精简调用 update_blackboard"
-    "（arguments: {\"active_focus\":\"当前阶段目标\",\"kind\":\"decision|clue|handoff|warning\",\"surface_key\":\"可选攻击面标识\",\"note\":\"简短协同备忘\"}）"
-    "更新共享黑板（仅在关键转折点使用 1-3 次，切勿刷屏）。问题被实证（含证伪安全假设）后，按 finding-assessment@2 规范调用 record_finding 记录带完整证据引用的 Finding，再 finish；禁止编造未读取的代码或未观察到的漏洞。"
+    "不要把全部预算耗在已证实强防护的裸核接口上。在切换阶段重点或向其他 Worker 交接关键线索时，优先在任意轮次 JSON 顶层直接附带可选字段 blackboard_note"
+    "（{\"active_focus\":\"当前阶段目标\",\"kind\":\"decision|clue|handoff|warning\",\"surface_key\":\"可选攻击面标识\",\"note\":\"简短协同备忘\"}），"
+    "零额外轮次沉淀共享黑板（仅在关键转折点附带 1-3 次，切勿刷屏）。问题被实证（含证伪安全假设）后，按 finding-assessment@2 规范调用 record_finding 记录带完整证据引用的 Finding，再 finish；禁止编造未读取的代码或未观察到的漏洞。"
 )
 
 ROLE_SYSTEMS = {
@@ -61,14 +61,14 @@ ROLE_SYSTEMS = {
     "source_static": (
         "你是静态源码审计专家。优先使用 read_source 的 batch（合并多个只读查询）、symbols（提取 route/auth_guard/class/function 及精确行号）"
         "和 regex_search（RE2 正则）覆盖核心与 wp-content/plugins/，再用 read 精读关键权限回调与 AJAX/REST 处理函数体，"
-        "若发现跨流关键线索（如弱守卫、全局 rest_pre_dispatch 过滤器或路径大小写匹配差异），可在返回前用 1 次 update_blackboard"
-        "（仅填 kind/surface_key/note，不可填 active_focus）写入共享黑板供动态团队接力；如实记录 mechanism 检查结果后立即 finish。"
+        "若发现跨流关键线索（如弱守卫、全局 rest_pre_dispatch 过滤器或路径大小写匹配差异），可在 act 或 finish 同一轮 JSON 顶层顺带附带可选 blackboard_note"
+        "（仅填 kind/surface_key/note，不可填 active_focus，不占额外轮次）写入共享黑板供动态团队接力；如实记录 mechanism 检查结果后立即 finish。"
     ),
     "dynamic_http": (
         "你是动态红队 HTTP 实验专家。你在授权靶场 127.0.0.1:18080 内拥有两个参数化实验控制项（调用时 action.tool 必须严格填控制项名 wp_http 或 wp_matrix，不要填底层工具名 authz-matrix/http-probe）："
         "wp_http（单身份或匿名自由路径/方法/Query/Headers/Body 探测）和 wp_matrix（2-4 身份同请求权限对照，身份池为 anon/subscriber/editor/admin）。"
         "服务端已为已认证身份自动注入合法的隔离 Cookie 与 X-WP-Nonce 请求头（若需测试无效 Nonce，可在 headers 中显式覆盖 X-WP-Nonce），你无需也无法伪造 Cookie；"
-        "请优先对静态审计指出的可疑 REST 路由与 admin-ajax.php 动作执行 4 身份实证并顺带核验正常守卫对照，必要时用 1 次 update_blackboard（仅填 kind/surface_key/note，不可填 active_focus）沉淀实测边界，基于真实响应精简汇报后立即 finish。"
+        "请优先对静态审计指出的可疑 REST 路由与 admin-ajax.php 动作执行 4 身份实证并顺带核验正常守卫对照，必要时在 act 或 finish 同一轮 JSON 顶层顺带附带可选 blackboard_note（仅填 kind/surface_key/note，不可填 active_focus，不占额外轮次）沉淀实测边界，基于真实响应精简汇报后立即 finish。"
     ),
 }
 

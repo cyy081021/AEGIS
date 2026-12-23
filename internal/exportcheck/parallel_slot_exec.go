@@ -128,6 +128,9 @@ func (s *Service) applySlotStep(ctx context.Context, r *run, d *Delegation, prop
 	}
 	proposal.State = "decided"
 	proposal.Rationale = step.Thought
+	if step.BlackboardNote != nil && !(step.Kind == agentruntime.StepAct && step.Action != nil && step.Action.Tool == UpdateBlackboardControl) {
+		applyBlackboardSidecar(r, d, step.BlackboardNote)
+	}
 
 	switch step.Kind {
 	case agentruntime.StepPropose:

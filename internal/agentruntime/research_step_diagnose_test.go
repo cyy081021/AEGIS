@@ -53,3 +53,55 @@ func TestValidateContractResultAllowsResearchStepAbove20KB(t *testing.T) {
 		t.Fatalf("expected >20KB research-step within 64KB limit to pass, got %v", err)
 	}
 }
+
+func TestResearchStepBlackboardNoteSidecarValidationAndWireSchema(t *testing.T) {
+	validAct := `{"schema_version":1,"kind":"act","thought":"fan out","action":{"tool":"delegate_parallel","arguments":{"tasks":[]}},"blackboard_note":{"active_focus":"Audit REST auth","kind":"handoff","surface_key":"endpoint:GET /wp-json/acme/v1","note":"Check case-insensitive bypass."}}`
+	step, err := ValidateResearchStepRaw(json.RawMessage(validAct))
+	if err != nil || step.BlackboardNote == nil || step.BlackboardNote.Kind != "handoff" || step.BlackboardNote.ActiveFocus != "Audit REST auth" {
+		t.Fatalf("expected valid act with blackboard_note sidecar, got step=%+v err=%v", step, err)
+	}
+	if diag := DiagnoseResearchStep(json.RawMessage(validAct), 2); diag != nil {
+		t.Fatalf("expected nil diag for valid sidecar, got %+v", diag)
+	}
+
+	validFinish := `{"schema_version":1,"kind":"finish","thought":"done","summary":"verified","citations":[1],"blackboard_note":{"note":"Left clue for coordinator"}}`
+	if _, err := ValidateResearchStepRaw(json.RawMessage(validFinish)); err != nil {
+		t.Fatalf("expected valid finish with blackboard_note sidecar, got %v", err)
+	}
+
+	badCases := []struct {
+		name     string
+		raw      string
+		wantCode string
+		wantFld  string
+	}{
+		{"empty_note", `{"schema_version":1,"kind":"finish","thought":"done","summary":"ok","blackboard_note":{}}`, "blackboard_note_empty", "blackboard_note"},
+		{"bad_kind", `{"schema_version":1,"kind":"finish","thought":"done","summary":"ok","blackboard_note":{"kind":"idea","note":"x"}}`, "enum_invalid", "blackboard_note.kind"},
+		{"note_too_long", `{"schema_version":1,"kind":"finish","thought":"done","summary":"ok","blackboard_note":{"note":"` + strings.Repeat("x", 281) + `"}}`, "blackboard_note_too_long", "blackboard_note.note"},
+		{"focus_too_long", `{"schema_version":1,"kind":"finish","thought":"done","summary":"ok","blackboard_note":{"active_focus":"` + strings.Repeat("f", 241) + `"}}`, "blackboard_focus_too_long", "blackboard_note.active_focus"},
+	}
+	for _, tc := range badCases {
+		t.Run(tc.name, func(t *testing.T) {
+			if _, err := ValidateResearchStepRaw(json.RawMessage(tc.raw)); err == nil {
+				t.Fatalf("expected rejection for %s", tc.name)
+			}
+			diag := DiagnoseResearchStep(json.RawMessage(tc.raw), 2)
+			if diag == nil || diag.Code != tc.wantCode || diag.Field != tc.wantFld {
+				t.Fatalf("got diag=%+v, want code=%q field=%q", diag, tc.wantCode, tc.wantFld)
+			}
+		})
+	}
+
+	// Frozen research_step_v1.schema.json must remain byte-immutable while
+	// validateContractResult accepts optional blackboard_note sidecars.
+	pin, frozenSchema, ok := ResultContract(ResearchStep)
+	if !ok {
+		t.Fatal("missing research-step contract")
+	}
+	if strings.Contains(string(frozenSchema), "blackboard_note") {
+		t.Fatal("frozen research_step_v1.schema.json must remain byte-immutable")
+	}
+	if _, err := validateContractResult(pin, validAct, 2); err != nil {
+		t.Fatalf("validateContractResult rejected valid act with blackboard_note sidecar: %v", err)
+	}
+}

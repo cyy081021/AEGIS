@@ -3,6 +3,7 @@ package exportcheck
 import (
 	"context"
 	"database/sql"
+	"log"
 	"strings"
 
 	"github.com/cyy081021/AEGIS/internal/platform"
@@ -35,16 +36,23 @@ func claimIdentifiers(texts ...string) []string {
 			if len(token) < minLen || len(token) > maxLen {
 				continue
 			}
-			var upper, digit bool
+			var upper, lower, digit, hasSep bool
 			for k := 0; k < len(token); k++ {
 				switch c := token[k]; {
 				case c >= 'A' && c <= 'Z':
 					upper = true
+				case c >= 'a' && c <= 'z':
+					lower = true
 				case c >= '0' && c <= '9':
 					digit = true
+				case c == '-' || c == '_':
+					hasSep = true
 				}
 			}
-			if !upper || !digit || seen[token] {
+			// Drop SCREAMING_SNAKE/hyphenated macros & standards (e.g. MAX_DRC_NAME_LEN-1,
+			// CVE-2021-38199, CWE-125_OOB) and simple arithmetic subtractions (BufferSize-1)
+			// while retaining generated resource IDs (mixed-case base62/base64url or pure hex).
+			if !upper || !digit || (hasSep && !lower) || isArithmeticSubtraction(token) || seen[token] {
 				continue
 			}
 			seen[token] = true
@@ -52,6 +60,29 @@ func claimIdentifiers(texts ...string) []string {
 		}
 	}
 	return out
+}
+
+func isArithmeticSubtraction(token string) bool {
+	idx := strings.LastIndexByte(token, '-')
+	if idx <= 0 || idx >= len(token)-1 {
+		return false
+	}
+	suffix := token[idx+1:]
+	if len(suffix) > 3 {
+		return false
+	}
+	for i := 0; i < len(suffix); i++ {
+		if suffix[i] < '0' || suffix[i] > '9' {
+			return false
+		}
+	}
+	prefix := token[:idx]
+	for i := 0; i < len(prefix); i++ {
+		if prefix[i] >= '0' && prefix[i] <= '9' {
+			return false
+		}
+	}
+	return true
 }
 
 // verifyClaimInCitedEvidence refuses a finding whose stated object appears in no
@@ -67,10 +98,12 @@ func (s *Service) verifyClaimInCitedEvidence(ctx context.Context, tx *sql.Tx, r 
 		return nil
 	}
 	var bodies strings.Builder
+	citedObs := 0
 	for _, e := range evidence {
 		if e.Kind != "observation" {
 			continue
 		}
+		citedObs++
 		for _, action := range r.Actions {
 			o := action.Observation
 			if o == nil || o.ObservationID != e.ID {
@@ -90,6 +123,7 @@ func (s *Service) verifyClaimInCitedEvidence(ctx context.Context, tx *sql.Tx, r 
 	saved := bodies.String()
 	for _, id := range ids {
 		if !strings.Contains(saved, id) {
+			log.Printf("research run %d: finding_claim_not_in_cited_evidence missing=%q cited_observations=%d", r.id, id, citedObs)
 			return platform.Reason(platform.ErrInvalid, "finding_claim_not_in_cited_evidence")
 		}
 	}

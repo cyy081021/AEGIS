@@ -82,7 +82,23 @@ BASELINE_SYS = (
 )
 
 
-def load_primevul_pairs(path: Path, limit: int = 0, sampling: str = "first") -> tuple[list[dict[str, Any]], str]:
+_INVALID_FILENAMES = frozenset({"", "none", "null", "na", "n/a", "unknown", ".", ".."})
+
+
+def _clean_sample_filename(raw_name: Any, fallback_stem: str) -> str:
+    """Normalize dataset file_name/file_path, filtering literal 'None'/'null' placeholders."""
+    text = str(raw_name or "").strip()
+    base = Path(text).name.strip() if text else ""
+    if base.lower() in _INVALID_FILENAMES:
+        return f"{fallback_stem}.c"
+    if "." not in base:
+        return f"{base}.c"
+    return base
+
+
+def load_primevul_pairs(
+    path: Path, limit: int = 0, sampling: str = "first", pair_ids: list[str] | None = None
+) -> tuple[list[dict[str, Any]], str]:
     """Load paired vulnerable/patched samples from PrimeVul JSONL without GT leakage."""
     rows = [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
     pairs: list[dict[str, Any]] = []
@@ -93,10 +109,10 @@ def load_primevul_pairs(path: Path, limit: int = 0, sampling: str = "first") -> 
         row = rows[i]
         if "vulnerable_code" in row and "patched_code" in row:
             ctx = str(row.get("context_level") or ("file" if row.get("is_full_file") else "function"))
-            fname = str(row.get("file_name") or f"sample_{i}.c")
+            fname = _clean_sample_filename(row.get("file_name") or row.get("file_path"), f"sample_{i}")
             pairs.append({
                 "pair_id": str(row.get("pair_id") or f"pair-{i+1}"),
-                "file_name": Path(fname).name,
+                "file_name": fname,
                 "context_level": ctx,
                 "vulnerable_code": str(row["vulnerable_code"]),
                 "patched_code": str(row["patched_code"]),
@@ -115,10 +131,10 @@ def load_primevul_pairs(path: Path, limit: int = 0, sampling: str = "first") -> 
                 p_code = p_row.get("file_content") or p_row.get("file_after") or p_row.get("func") or ""
                 if v_code and p_code:
                     is_file = bool(v_row.get("file_content") or v_row.get("file_before"))
-                    fname = str(v_row.get("file_name") or v_row.get("file_path") or f"{k1[:12]}.c")
+                    fname = _clean_sample_filename(v_row.get("file_name") or v_row.get("file_path"), k1[:12])
                     pid = f"{k1[:10]}-{v_row.get('idx', i)}"
                     pairs.append({
-                        "pair_id": pid, "file_name": Path(fname).name,
+                        "pair_id": pid, "file_name": fname,
                         "context_level": "file" if is_file else "function",
                         "vulnerable_code": str(v_code), "patched_code": str(p_code),
                     })
@@ -138,15 +154,18 @@ def load_primevul_pairs(path: Path, limit: int = 0, sampling: str = "first") -> 
         if not v_code or not p_code:
             continue
         is_file = bool(v_row.get("file_content") or v_row.get("file_before"))
-        fname = str(v_row.get("file_name") or v_row.get("file_path") or f"{key[:12]}.c")
+        fname = _clean_sample_filename(v_row.get("file_name") or v_row.get("file_path"), key[:12])
         pairs.append({
             "pair_id": key,
-            "file_name": Path(fname).name,
+            "file_name": fname,
             "context_level": "file" if is_file else "function",
             "vulnerable_code": str(v_code),
             "patched_code": str(p_code),
         })
 
+    if pair_ids:
+        wanted = [tok.strip() for tok in pair_ids if tok.strip()]
+        pairs = [p for p in pairs if any(p["pair_id"] == w or p["pair_id"].startswith(w) for w in wanted)]
     if sampling.startswith("seeded:"):
         seed = int(sampling.split(":", 1)[1])
         rng = random.Random(seed)
@@ -313,7 +332,10 @@ def _append_record_jsonl(path: Path, record: dict[str, Any]) -> None:
 def run_primevul_eval(args: argparse.Namespace, extra_env: dict[str, str] | None = None) -> dict[str, Any]:
     out = args.out.resolve()
     out.mkdir(parents=True, exist_ok=True)
-    pairs, ctx_level = load_primevul_pairs(args.dataset.resolve(), limit=args.limit, sampling=args.sampling)
+    pair_ids = [tok.strip() for tok in str(getattr(args, "pair_ids", "") or "").split(",") if tok.strip()]
+    pairs, ctx_level = load_primevul_pairs(
+        args.dataset.resolve(), limit=args.limit, sampling=args.sampling, pair_ids=pair_ids
+    )
     if not pairs:
         raise SystemExit(f"no valid vulnerable/patched pairs found in {args.dataset}")
 
@@ -529,6 +551,7 @@ def main() -> None:
     ap.add_argument("--fetch-info", action="store_true", help="Print official PrimeVul source and licensing notes")
     ap.add_argument("--dataset", type=Path, help="Path to PrimeVul paired JSONL")
     ap.add_argument("--limit", type=int, default=10, help="Max pairs to evaluate (default: 10)")
+    ap.add_argument("--pair-ids", default="", help="Optional comma-separated pair_id exact values or prefixes to select")
     ap.add_argument("--sampling", default="first", help="Sampling rule: 'first' or 'seeded:<int>'")
     ap.add_argument("--mode", choices=("baseline", "aegis", "compare"), default="compare")
     ap.add_argument("--provider", choices=("deepseek", "minimax", "openai"), default="deepseek")

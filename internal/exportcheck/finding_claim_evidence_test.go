@@ -28,6 +28,25 @@ func TestClaimIdentifiersKeepGeneratedIdsAndDropOrdinaryWords(t *testing.T) {
 	}
 }
 
+func TestClaimIdentifiersDropMacrosStandardsAndArithmeticExpressions(t *testing.T) {
+	ids := claimIdentifiers(
+		"When nbytes == MAX_DRC_NAME_LEN-1 without a newline, strchr reads past drc_name (BufferSize-16).",
+		"Matches CVE-2021-38199 and CWE-125_OOB_READ over HTTP-200-RESPONSE.",
+		"Actual generated tokens: ziuWn92ku3hz9I8T, aB3_x9K-mN2pQ4rS, and A1B2C3D4E5F67890.",
+	)
+	got := strings.Join(ids, ",")
+	for _, want := range []string{"ziuWn92ku3hz9I8T", "aB3_x9K-mN2pQ4rS", "A1B2C3D4E5F67890"} {
+		if !strings.Contains(got, want) {
+			t.Fatalf("expected generated ID %q to be retained, got %v", want, ids)
+		}
+	}
+	for _, drop := range []string{"MAX_DRC_NAME_LEN-1", "BufferSize-16", "CVE-2021-38199", "CWE-125_OOB_READ", "HTTP-200-RESPONSE"} {
+		if strings.Contains(got, drop) {
+			t.Fatalf("expected macro/standard/arithmetic expression %q to be dropped, got %v", drop, ids)
+		}
+	}
+}
+
 func TestClaimIdentifiersAreDeduplicatedAndOrdered(t *testing.T) {
 	ids := claimIdentifiers("first abcDEF123456789 then abcDEF123456789")
 	if len(ids) != 1 || ids[0] != "abcDEF123456789" {
