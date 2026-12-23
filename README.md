@@ -4,7 +4,7 @@ AEGIS 的产品目标是一个以研究目标驱动、默认自主推进、多�
 
 **接手项目前先读：[项目初衷、完整要求与验收标准](docs/PROJECT_PURPOSE.md)。** 该文档记录用户确认的产品意图，不宣称这些能力已经全部实现。核心要求是研究全面、有深度、证据充分；每个对象不必产生 Finding。普通研究过程默认无需人工逐步推动，正式复核和具名签收另行记录。
 
-本轮代码与证据见[引用提示修复交接](docs/development/CITATION_GUIDANCE_FIX_2026-12-02.md)；跨环境复制与版本确认见[云端接手说明](docs/CLOUD_HANDOFF.md)。
+2026-12-02 历史批次代码与证据见[引用提示修复交接](docs/development/CITATION_GUIDANCE_FIX_2026-12-02.md)；跨环境复制与版本确认见[云端接手说明](docs/CLOUD_HANDOFF.md)。
 
 实现与验证范围见[自主研究阶段状态](docs/development/AUTONOMOUS_RESEARCH_STATUS.md)及相应提交的原始验收记录。阶段状态可能落后于后续提交，需对照代码版本和实际运行证据；工程测试通过、成功调用工具和生成报告各自不能代替真实研究质量。
 
@@ -12,7 +12,18 @@ AEGIS 的产品目标是一个以研究目标驱动、默认自主推进、多�
 
 研究档案、材料、任务、会话、本机执行、双图、Finding、上下文与证据复核是现有系统的公共支撑。专业研究能力应复用这些系统，并由实际任务验证；历史上的单机档案与证据管理实现范围不能替代上述产品目标。
 
-前端实施请从[接入清单与页面契约](docs/FRONTEND_API-v0.4.1.md)开始；当前轮短验收入口为 [`integration/verify_v041.sh`](integration/verify_v041.sh)，其中包含[公开列表](integration/public_lists_v041.py)和[上下文来源投影](integration/context_contract_v041.py)用例。本机校验器和多证据复核仍沿用 v0.3.0 接口。历史背景见 [v0.4.0 会话示例](docs/AGENT_RUNTIME.md)、[v0.4.0 验收与长期测试状态](docs/VERIFICATION-v0.4.0.md)及 [v0.3.0 历史验收](docs/VERIFICATION-v0.3.0.md)。
+前端实施请从[接入清单与页面契约](docs/FRONTEND_API-v0.4.1.md)开始；该历史版本短验收入口为 [`integration/verify_v041.sh`](integration/verify_v041.sh)，其中包含[公开列表](integration/public_lists_v041.py)和[上下文来源投影](integration/context_contract_v041.py)用例。本机校验器和多证据复核仍沿用 v0.3.0 接口。历史背景见 [v0.4.0 会话示例](docs/AGENT_RUNTIME.md)、[v0.4.0 验收与长期测试状态](docs/VERIFICATION-v0.4.0.md)及 [v0.3.0 历史验收](docs/VERIFICATION-v0.3.0.md)。
+
+## 本地测试与证据（2026-12-23）
+
+完整说明见[本地测试说明与执行记录](docs/testing/LOCAL_TEST_STATUS_2026-12-23.md)，逐文件范围见[测试源码目录](docs/testing/LOCAL_TEST_CATALOG_2026-12-23.md)，文件摘要和本机归档位置见[完整清单 JSON](docs/testing/local-test-inventory-20261223.json)。
+
+本次盘点包含 **155 个 Go 测试文件、23 个前端测试文件、301 个集成脚本及辅助文件**，并索引 **33 个本机归档目录、5,829 条报告/日志/回执等文件记录**。这些数字是文件清单，**不是已通过测试的数量**。
+
+- 工程与前端记录分别列出版本、环境、首次失败、复测、跳过项及未定位的原件。12 月 23 日全仓 Go 与 Phase 1–5 的 PASS 目前为报告声明，已检查位置未找到同批原始工程日志；不据此宣称最新 HEAD 已全量通过。
+- 近期模型批次分别列出终态、调用、委派返回、成果数量、源码冻结情况和费用估算。`finished`、HTTP 成功、生成 Finding 与独立研究质量通过不同；VaultGrid 两条成果仍未独立验证。
+- 本次仅更新说明与证据索引，没有重新运行产品测试或追加模型调用。原始失败和旧评分保留，本机原始回执没有整体上传。
+- 盘点基线为本地开发提交 `54e95aa`；文档发布前 main 为 `b4ae530`。清单明确区分同版本、main 中不同版本、仅开发分支及未跟踪文件，不能将本地全部开发改动视为已经发布。
 
 ## 从哪里开始
 
