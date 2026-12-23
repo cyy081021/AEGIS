@@ -66,6 +66,41 @@ describe("source archive commission request", () => {
     expect(fallback).not.toHaveProperty("team_workers");
   });
 
+  it("serializes mission profile, parallel mode, verifier and micro-workers when enabled", () => {
+    const redteam: CommissionDraft = {
+      ...draft(),
+      teamMode: true,
+      parallelMode: true,
+      maxConcurrent: "4",
+      missionMode: "comprehensive_redteam",
+      requireVerifier: true,
+      probeUrl: "http://127.0.0.1:18080/wp-json/",
+      teamWorkers: {
+        docsLogic: "5",
+        sourceStatic: "6",
+        dynamicHttp: "7",
+        verifier: "8",
+        staticMicro: "9",
+        dynamicMicro: "10",
+      },
+    };
+    const request = commissionRequest(redteam, "team-redteam");
+    expect(parse(stringify(request))).toMatchObject({
+      team_mode: true,
+      parallel_mode: true,
+      max_concurrent: 4,
+      mission: { mode: "comprehensive_redteam", require_verifier: true },
+      team_workers: {
+        docs_logic: 5,
+        source_static: 6,
+        dynamic_http: 7,
+        verifier: 8,
+        static_micro: 9,
+        dynamic_micro: 10,
+      },
+    });
+  });
+
   it("keeps the ordinary material request shape when source mode is not selected", () => {
     const ordinary = {
       ...draft(), objectMode: "materials" as const, workerManifest: "", selection: [{
