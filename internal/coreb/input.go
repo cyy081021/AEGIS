@@ -18,6 +18,7 @@ func prepareMessages(ctx context.Context, tx *sql.Tx, p, conversation, userSeq i
 	var through int64
 	var blocks []historySourceBlock
 	var historyUsers []int
+	var compactHistoryUsers []int
 	if h.local != nil {
 		through = h.local.ThroughSeq
 		msgs = append(msgs, agentruntime.Message{Role: "user", Content: h.local.Content})
@@ -50,6 +51,13 @@ func prepareMessages(ctx context.Context, tx *sql.Tx, p, conversation, userSeq i
 		}
 		if h.compactReview && m.Role == "user" {
 			historyUsers = append(historyUsers, len(msgs))
+		}
+		if h.projectWorking == researchSourceAliases && h.historyCompactThroughSeq > 0 {
+			if m.Role == "assistant" && seq <= h.historyCompactThroughSeq+1 {
+				m.Content = compactHistoricalResearchAssistant(m.Content)
+			} else if m.Role == "user" && seq <= h.historyCompactThroughSeq {
+				compactHistoryUsers = append(compactHistoryUsers, len(msgs))
+			}
 		}
 		msgs = append(msgs, m)
 	}
@@ -93,6 +101,13 @@ func prepareMessages(ctx context.Context, tx *sql.Tx, p, conversation, userSeq i
 				}
 			}
 			historyUsers = mapped
+		}
+		if len(compactHistoryUsers) > 0 {
+			for _, index := range compactHistoryUsers {
+				if moved, ok := remap[index]; ok && moved >= 0 && moved < len(msgs) && msgs[moved].Role == "user" {
+					msgs[moved].Content = compactHistoricalResearchUser(msgs[moved].Content)
+				}
+			}
 		}
 	}
 	if h.compactReview {

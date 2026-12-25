@@ -134,9 +134,10 @@ type Delegation struct {
 	ReservedExecutions       int          `json:"reserved_executions,omitempty"`
 	ErrorReason              string       `json:"error_reason,omitempty"`
 	SlotRetryUsed            bool         `json:"slot_retry_used,omitempty"`
-	SlotRefusalNotice        string       `json:"slot_refusal_notice,omitempty"`
-	FoldedInputActions       map[int]bool `json:"folded_input_actions,omitempty"`
-	FoldedStdoutActions      map[int]bool `json:"folded_stdout_actions,omitempty"`
+	SlotRefusalNotice          string       `json:"slot_refusal_notice,omitempty"`
+	HistoryCompactedThroughSeq int64        `json:"history_compacted_through_seq,omitempty"`
+	FoldedInputActions         map[int]bool `json:"folded_input_actions,omitempty"`
+	FoldedStdoutActions        map[int]bool `json:"folded_stdout_actions,omitempty"`
 }
 
 // DelegationBrief is the model-facing handoff. Recovery revisions and grant

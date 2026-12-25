@@ -69,8 +69,13 @@ type ResearchState struct {
 	Budget             *ResearchBudget       `json:"budget"`
 	Stop               []ResearchNote        `json:"stop_conditions"`
 	Capabilities       []ResearchNote        `json:"available_capabilities"`
-	ExperimentEvidence *ExperimentEvidence   `json:"experiment_evidence,omitempty"`
-	Presentation       string                `json:"-"`
+	ExperimentEvidence *ExperimentEvidence `json:"experiment_evidence,omitempty"`
+	Presentation       string              `json:"-"`
+	// HistoryCompactedThroughSeq is an optional monotonic epoch watermark
+	// (coreb_messages.seq) owned by the run checkpoint. Historical research
+	// turns at or before this watermark undergo deterministic L3 compaction
+	// without altering source citation indices or recent turns.
+	HistoryCompactedThroughSeq int64 `json:"-"`
 	// CitationUsage is supplied by the trusted state owner. It is evaluated
 	// after source selection and is display guidance, not persisted authority.
 	CitationUsage func([]ResearchCitation) (string, error) `json:"-"`

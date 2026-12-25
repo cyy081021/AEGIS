@@ -499,6 +499,9 @@ func (s *Service) selectEpochFolding(ctx context.Context, tx *sql.Tx, r *run) (f
 	highMark := (budget.Available * 65) / 100
 	projectedTotal := max(budget.FixedOverhead+estSourceBytes, lastWireBytes)
 	if highMark > 0 && projectedTotal <= highMark {
+		if advanceHistoryCompactionWatermark(ctx, tx, r, activeDel, budget, estSourceBytes, lastWireBytes, false) && activeDel == nil {
+			r.CompactionEpoch++
+		}
 		return fi, fo, nil
 	}
 
@@ -507,8 +510,71 @@ func (s *Service) selectEpochFolding(ctx context.Context, tx *sql.Tx, r *run) (f
 	if err != nil {
 		return nil, nil, err
 	}
+	advanceHistoryCompactionWatermark(ctx, tx, r, activeDel, budget, estSourceBytes, lastWireBytes, true)
 	saveFolded(fiCompact, foCompact, true)
 	return fiCompact, foCompact, nil
+}
+
+const (
+	historyCompactKeepRecentTurns   = 8
+	historyCompactMinDeltaTurns     = 12
+	historyCompactNonSourceMinBytes = 100000
+)
+
+// advanceHistoryCompactionWatermark monotonically advances the persisted L3
+// historical-turn compaction watermark (leaving the most recent 8 turns intact)
+// only when either source compaction fired or uncompacted non-source history
+// crosses the high-watermark threshold. Between epochs the watermark stays
+// frozen so historical prefix bytes remain 100% cache-stable.
+func advanceHistoryCompactionWatermark(ctx context.Context, tx *sql.Tx, r *run, activeDel *Delegation, budget contextmanager.SelectionBudget, estSourceBytes, lastWireBytes int, sourceCompacted bool) bool {
+	if tx == nil || r == nil {
+		return false
+	}
+	convID := r.ConversationID
+	currentWatermark := r.HistoryCompactedThroughSeq
+	if activeDel != nil {
+		convID = activeDel.ConversationID
+		currentWatermark = activeDel.HistoryCompactedThroughSeq
+	}
+	if convID <= 0 {
+		return false
+	}
+	var uncompactedTurns int
+	if err := tx.QueryRowContext(ctx, `SELECT count(*) FROM coreb_messages
+		WHERE project_id=$1 AND conversation_id=$2 AND role='user' AND seq>$3`,
+		r.project, convID, currentWatermark).Scan(&uncompactedTurns); err != nil {
+		return false
+	}
+	if uncompactedTurns <= historyCompactKeepRecentTurns {
+		return false
+	}
+	observedNonSource := budget.FixedOverhead
+	if delta := lastWireBytes - estSourceBytes; delta > observedNonSource {
+		observedNonSource = delta
+	}
+	nonSourceThreshold := historyCompactNonSourceMinBytes
+	if pct := (budget.Available * 45) / 100; pct > 0 && pct < nonSourceThreshold {
+		nonSourceThreshold = pct
+	}
+	shouldAdvance := sourceCompacted ||
+		(uncompactedTurns >= historyCompactKeepRecentTurns+historyCompactMinDeltaTurns && observedNonSource >= nonSourceThreshold)
+	if !shouldAdvance {
+		return false
+	}
+	var targetSeq int64
+	err := tx.QueryRowContext(ctx, `SELECT seq FROM coreb_messages
+		WHERE project_id=$1 AND conversation_id=$2 AND role='user'
+		ORDER BY seq DESC OFFSET $3 LIMIT 1`,
+		r.project, convID, historyCompactKeepRecentTurns).Scan(&targetSeq)
+	if err != nil || targetSeq <= currentWatermark {
+		return false
+	}
+	if activeDel != nil {
+		activeDel.HistoryCompactedThroughSeq = targetSeq
+	} else {
+		r.HistoryCompactedThroughSeq = targetSeq
+	}
+	return true
 }
 
 // freezeRunSnapshotTx builds and freezes a FixedSnapshot for the run's current

@@ -212,8 +212,13 @@ func capabilityNotes(r run) []contextmanager.ResearchNote {
 func researchView(ctx context.Context, tx *sql.Tx, r run, fixed contextmanager.FixedSnapshot, revision int64, past int, blobs artifact.Store, withEvidence bool) (contextmanager.ResearchState, error) {
 	anchor := researchRef("export_check_run", r.id, revision)
 	goal := note(researchRef("goal", r.plan.GoalID, r.plan.GoalVersion), r.GoalLabel)
+	historyWatermark := r.HistoryCompactedThroughSeq
+	if activeDel := r.activeDelegation(); activeDel != nil {
+		historyWatermark = activeDel.HistoryCompactedThroughSeq
+	}
 	out := contextmanager.ResearchState{ProjectID: r.project, Revision: anchor, Goal: &goal,
-		Budget: &contextmanager.ResearchBudget{Record: anchor, Remaining: int64(r.plan.MaxCalls - past - 1), Unit: "model_calls_after_this"},
+		HistoryCompactedThroughSeq: historyWatermark,
+		Budget:                     &contextmanager.ResearchBudget{Record: anchor, Remaining: int64(r.plan.MaxCalls - past - 1), Unit: "model_calls_after_this"},
 		Stop: []contextmanager.ResearchNote{
 			note(anchor, fmt.Sprintf("Wall deadline %s; %d eligible executions remain.", r.deadline.UTC().Format(time.RFC3339), r.plan.MaxExecutions-len(r.Actions))),
 			note(anchor, "Review only the fixed controls. A model draft, successful process or workflow cannot confirm a Finding."),
