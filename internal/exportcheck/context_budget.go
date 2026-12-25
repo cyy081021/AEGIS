@@ -81,7 +81,10 @@ func computeCalibratedSelectionBudget(in budgetCalibrationInput) contextmanager.
 	if estimatedOverhead < minFixedOverheadBytes {
 		estimatedOverhead = minFixedOverheadBytes
 	}
-	if maxOverhead := available / 2; maxOverhead > 0 && estimatedOverhead > maxOverhead {
+	// Preserve real observed non-source overhead (up to 85% of available budget)
+	// so long append-only histories trigger timely source folding instead of
+	// under-reporting overhead and crossing the hard MaxInputBytes wall.
+	if maxOverhead := (available * 85) / 100; maxOverhead > 0 && estimatedOverhead > maxOverhead {
 		estimatedOverhead = maxOverhead
 	}
 

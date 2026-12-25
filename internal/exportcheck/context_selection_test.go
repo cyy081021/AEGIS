@@ -159,9 +159,10 @@ func TestComputeCalibratedSelectionBudgetAdaptsToConfigAndUsage(t *testing.T) {
 	if tightWindow.Available >= 100000 || tightWindow.Available < 70000 {
 		t.Fatalf("expected usage-calibrated budget ~77KB, got %+v", tightWindow)
 	}
-	// Observed non-source overhead (120000 - 30000 = 90000) gets clamped to Available/2.
-	if tightWindow.FixedOverhead != tightWindow.Available/2 {
-		t.Fatalf("expected overhead clamped to Available/2 (%d), got %d", tightWindow.Available/2, tightWindow.FixedOverhead)
+	// Observed non-source overhead (120000 - 30000 = 90000) gets clamped to 85% of Available.
+	wantCap := (tightWindow.Available * 85) / 100
+	if tightWindow.FixedOverhead != wantCap {
+		t.Fatalf("expected overhead clamped to 85%% of Available (%d), got %d", wantCap, tightWindow.FixedOverhead)
 	}
 }
 

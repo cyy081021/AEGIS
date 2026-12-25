@@ -5,6 +5,7 @@ import (
 	"database/sql"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"strings"
 
 	"github.com/cyy081021/AEGIS/internal/agentruntime"
@@ -181,7 +182,11 @@ func (s *Service) applySlotStep(ctx context.Context, r *run, d *Delegation, prop
 		if step.Action.Tool == VerifyFindingControl {
 			if _, vErr := s.admitFindingVerification(ctx, r, d, *proposal, step); vErr != nil {
 				reason := "finding_verification:" + refusalReason(vErr)
-				if retrySlotOnce(r, d, reason) {
+				hint := reason
+				if refusalReason(vErr) == "verify_finding_basis_invalid" {
+					hint = fmt.Sprintf("%s (basis must be non-empty and <= %d characters)", reason, maxVerifyFindingBasisRune)
+				}
+				if retrySlotOnce(r, d, hint) {
 					return nil
 				}
 				finishSlot(d, "failed", "", reason, proposal.ID, nil)

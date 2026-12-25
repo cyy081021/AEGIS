@@ -14,8 +14,9 @@ import (
 )
 
 const (
-	VerifierContract     = "finding-verification@1"
-	VerifyFindingControl = "verify_finding"
+	VerifierContract          = "finding-verification@1"
+	VerifyFindingControl      = "verify_finding"
+	maxVerifyFindingBasisRune = 2400
 )
 
 // FindingVerification records an independent verifier specialist's adversarial
@@ -154,7 +155,8 @@ func (s *Service) admitFindingVerification(ctx context.Context, r *run, d *Deleg
 	default:
 		return FindingVerification{}, platform.Reason(platform.ErrInvalid, "verify_finding_verdict_invalid")
 	}
-	if args.Basis == "" || utf8.RuneCountInString(args.Basis) > 1200 {
+	if args.Basis == "" || utf8.RuneCountInString(args.Basis) > maxVerifyFindingBasisRune {
+		log.Printf("research run %d: verify_finding basis invalid (runes=%d limit=%d)", r.id, utf8.RuneCountInString(args.Basis), maxVerifyFindingBasisRune)
 		return FindingVerification{}, platform.Reason(platform.ErrInvalid, "verify_finding_basis_invalid")
 	}
 	if args.Verdict == "downgraded" {
