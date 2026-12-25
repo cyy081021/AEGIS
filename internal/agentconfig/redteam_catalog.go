@@ -51,6 +51,7 @@ func RedTeamCatalog() []RedTeamComponentSpec {
 		{Kind: "domain", Key: "web-api-redteam", Value: jsonString("web-api-security")},
 		{Kind: "domain", Key: "wordpress-php-audit", Value: jsonString("wordpress-php-security")},
 		{Kind: "domain", Key: "static-only-audit", Value: jsonString("static-source-audit")},
+		{Kind: "domain", Key: "binary-research", Value: jsonString("binary-security")},
 		// Workflows (3 first-class mission modes)
 		{Kind: "workflow", Key: "vuln-research", Value: jsonString("vuln_research@1")},
 		{Kind: "workflow", Key: "specialized-audit", Value: jsonString("specialized_audit@1")},
@@ -68,6 +69,8 @@ func RedTeamCatalog() []RedTeamComponentSpec {
 		{Kind: "role", Key: "docs-logic-lead", Value: jsonString("docs-logic-lead"),
 			Rules: AssemblyRules{Requires: []componentgraph.Requirement{req("template", "redteam-research-step", 1)}}},
 		{Kind: "role", Key: "source-static-lead", Value: jsonString("source-static-lead"),
+			Rules: AssemblyRules{Requires: []componentgraph.Requirement{req("template", "redteam-research-step", 1)}}},
+		{Kind: "role", Key: "binary-analyst-lead", Value: jsonString("binary-analyst-lead"),
 			Rules: AssemblyRules{Requires: []componentgraph.Requirement{req("template", "redteam-research-step", 1)}}},
 		{Kind: "role", Key: "dynamic-http-lead", Value: jsonString("dynamic-http-lead"),
 			Rules: AssemblyRules{

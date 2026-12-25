@@ -156,6 +156,37 @@ func extractAssetsFromMaterialQuery(raw []byte) []extractedAsset {
 					})
 				}
 			}
+		case "elf_inspect":
+			var p, arch, nx, relro, canary string
+			var sinks []string
+			_ = json.Unmarshal(obj["path"], &p)
+			_ = json.Unmarshal(obj["machine"], &arch)
+			_ = json.Unmarshal(obj["nx"], &nx)
+			_ = json.Unmarshal(obj["relro"], &relro)
+			_ = json.Unmarshal(obj["canary"], &canary)
+			_ = json.Unmarshal(obj["dangerous_imports"], &sinks)
+			p = strings.TrimSpace(p)
+			if p != "" {
+				binKey := "binary:" + p
+				add(extractedAsset{
+					Kind:  "component",
+					Key:   binKey,
+					Label: fmt.Sprintf("ELF %s (%s, nx=%s, relro=%s, canary=%s)", p, arch, nx, relro, canary),
+				})
+				for _, s := range sinks {
+					s = strings.TrimSpace(s)
+					if s == "" {
+						continue
+					}
+					add(extractedAsset{
+						Kind:      "component",
+						Key:       "sink:" + p + ":" + s,
+						Label:     fmt.Sprintf("dangerous ELF import %s (%s)", s, p),
+						ParentKey: binKey,
+						EdgeKind:  "contains",
+					})
+				}
+			}
 		case "read":
 			var p, status, content string
 			var startLine, endLine, totalLines int
