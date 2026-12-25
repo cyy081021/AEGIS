@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"strings"
 	"testing"
 
 	"github.com/cyy081021/AEGIS/internal/agentruntime"
@@ -208,5 +209,27 @@ func TestBlackboardSidecarZeroExtraTurnPermissionsAndSlotFinish(t *testing.T) {
 	}
 	if len(r.BlackboardNotes) != 3 || r.BlackboardNotes[2].Author != "source_static" || r.BlackboardNotes[2].SurfaceKey != "route:acme_export" {
 		t.Fatalf("expected sidecar note persisted alongside delegate_parallel, got %+v", r.BlackboardNotes)
+	}
+
+	// Long sidecar note (e.g. 750 runes) is gracefully truncated to 600 runes rather than dropped.
+	longNote := strings.Repeat("检", 750)
+	if !applyBlackboardSidecar(&r, d, &agentruntime.ResearchBlackboardNoteBlock{Kind: "clue", Note: longNote}) {
+		t.Fatal("expected long sidecar note to persist with truncation")
+	}
+	last := r.BlackboardNotes[len(r.BlackboardNotes)-1].Note
+	if len([]rune(last)) != maxBlackboardNoteRunes || !strings.HasSuffix(last, "…") {
+		t.Fatalf("expected truncated 600-rune note ending in ellipsis, got %d runes", len([]rune(last)))
+	}
+
+	// Flexible verify_finding argument decoding accepts numeric strings and single-string counter_controls_checked.
+	vArgs, err := decodeVerifyFindingArgs(map[string]json.RawMessage{
+		"finding_id":               json.RawMessage(`"finding:2"`),
+		"question_key":             json.RawMessage(`"q-test"`),
+		"verdict":                  json.RawMessage(`"confirmed"`),
+		"basis":                    json.RawMessage(`"reproduced across tenants"`),
+		"counter_controls_checked": json.RawMessage(`"GET /api/v1/admin/tenant-roster -> 403"`),
+	})
+	if err != nil || vArgs.FindingID != 2 || len(vArgs.CounterControlsChecked) != 1 {
+		t.Fatalf("expected flexible verify_finding decoding to succeed, got args=%+v err=%v", vArgs, err)
 	}
 }

@@ -225,22 +225,36 @@ func (s *Service) diagnoseSlotInvalidOutput(ctx context.Context, r *run, invID i
 	if s.DB == nil || invID <= 0 {
 		return fallback, "no_db_diag"
 	}
-	tx, err := s.DB.BeginTx(ctx, &sql.TxOptions{ReadOnly: true})
+	diagCtx := ctx
+	if platform.Actor(diagCtx) == "" && r != nil && r.actor != "" {
+		diagCtx = platform.WithActor(diagCtx, r.actor)
+	}
+	// Do not mark this tx ReadOnly: platform.Authorize executes SELECT ... FOR SHARE
+	// on members, which PostgreSQL rejects with SQLSTATE 25006 in a read-only tx.
+	tx, err := s.DB.BeginTx(diagCtx, nil)
 	if err != nil {
 		return fallback, "tx_err"
 	}
 	defer tx.Rollback()
 	var sourceCount int
-	_ = tx.QueryRowContext(ctx, `SELECT source_count FROM coreb_invocations WHERE project_id=$1 AND id=$2`, r.project, invID).Scan(&sourceCount)
-	if raw, ok, err := s.Conversation.RejectedOutput(ctx, tx, r.project, invID); err == nil && ok {
+	_ = tx.QueryRowContext(diagCtx, `SELECT source_count FROM coreb_invocations WHERE project_id=$1 AND id=$2`, r.project, invID).Scan(&sourceCount)
+	raw, ok, rawErr := s.Conversation.RejectedOutput(diagCtx, tx, r.project, invID)
+	if rawErr == nil && ok {
 		if diag := agentruntime.DiagnoseResearchStep(raw, sourceCount); diag != nil {
 			summary := diag.Error()
 			return fmt.Sprintf("invalid_output (%s): fix that exact field and return one valid research-step@1 JSON object (action.{tool,arguments} for act; top-level summary for finish)", summary), summary
 		}
 	}
-	if _, kind, ok, err := s.Conversation.RejectedIncompleteOutput(ctx, tx, r.project, invID); err == nil && ok && kind != "" {
+	_, kind, incOK, incErr := s.Conversation.RejectedIncompleteOutput(diagCtx, tx, r.project, invID)
+	if incErr == nil && incOK && kind != "" {
 		summary := "incomplete:" + kind
+		if kind == "invalid_json" {
+			return "invalid_output (invalid_json): return raw JSON only with no Markdown code fences (no ```json), no commentary, and valid JSON escaping", summary
+		}
 		return fmt.Sprintf("invalid_output (%s): return one complete, non-empty, valid research-step@1 JSON object", summary), summary
+	}
+	if rawErr != nil || incErr != nil {
+		log.Printf("research run %d: diagnoseSlotInvalidOutput inv=%d rawErr=%v incErr=%v", r.id, invID, rawErr, incErr)
 	}
 	return fallback, "unspecified_invalid_output"
 }

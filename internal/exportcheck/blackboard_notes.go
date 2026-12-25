@@ -17,8 +17,8 @@ const (
 	BlackboardNoteContract  = "blackboard-working-note@1"
 	maxBlackboardNotes      = 12
 	maxBlackboardModelNotes = 8
-	maxBlackboardFocusRunes = 240
-	maxBlackboardNoteRunes  = 280
+	maxBlackboardFocusRunes = 400
+	maxBlackboardNoteRunes  = 600
 	maxBlackboardKeyRunes   = 180
 )
 
@@ -133,34 +133,40 @@ func applyBlackboardSidecar(r *run, d *Delegation, block *agentruntime.ResearchB
 	}
 	if note := strings.TrimSpace(block.Note); note != "" {
 		surfaceKey := strings.TrimSpace(block.SurfaceKey)
-		if utf8.RuneCountInString(note) <= maxBlackboardNoteRunes && utf8.RuneCountInString(surfaceKey) <= maxBlackboardKeyRunes {
-			kind := strings.ToLower(strings.TrimSpace(block.Kind))
-			if kind == "" {
-				kind = "clue"
+		if utf8.RuneCountInString(note) > maxBlackboardNoteRunes {
+			runes := []rune(note)
+			note = string(runes[:maxBlackboardNoteRunes-1]) + "…"
+		}
+		if utf8.RuneCountInString(surfaceKey) > maxBlackboardKeyRunes {
+			runes := []rune(surfaceKey)
+			surfaceKey = string(runes[:maxBlackboardKeyRunes])
+		}
+		kind := strings.ToLower(strings.TrimSpace(block.Kind))
+		if kind == "" {
+			kind = "clue"
+		}
+		switch kind {
+		case "clue", "decision", "handoff", "warning":
+			author := "coordinator"
+			if d != nil {
+				author = d.Specialist
 			}
-			switch kind {
-			case "clue", "decision", "handoff", "warning":
-				author := "coordinator"
-				if d != nil {
-					author = d.Specialist
-				}
-				nextID := 1
-				if n := len(r.BlackboardNotes); n > 0 {
-					nextID = r.BlackboardNotes[n-1].ID + 1
-				}
-				r.BlackboardNotes = append(r.BlackboardNotes, BlackboardNote{
-					ID:         nextID,
-					Author:     author,
-					Kind:       kind,
-					SurfaceKey: surfaceKey,
-					Note:       note,
-					AtRound:    len(r.Invocations),
-				})
-				if len(r.BlackboardNotes) > maxBlackboardNotes {
-					r.BlackboardNotes = append([]BlackboardNote(nil), r.BlackboardNotes[len(r.BlackboardNotes)-maxBlackboardNotes:]...)
-				}
-				updated = true
+			nextID := 1
+			if n := len(r.BlackboardNotes); n > 0 {
+				nextID = r.BlackboardNotes[n-1].ID + 1
 			}
+			r.BlackboardNotes = append(r.BlackboardNotes, BlackboardNote{
+				ID:         nextID,
+				Author:     author,
+				Kind:       kind,
+				SurfaceKey: surfaceKey,
+				Note:       note,
+				AtRound:    len(r.Invocations),
+			})
+			if len(r.BlackboardNotes) > maxBlackboardNotes {
+				r.BlackboardNotes = append([]BlackboardNote(nil), r.BlackboardNotes[len(r.BlackboardNotes)-maxBlackboardNotes:]...)
+			}
+			updated = true
 		}
 	}
 	return updated

@@ -77,8 +77,8 @@ func TestResearchStepBlackboardNoteSidecarValidationAndWireSchema(t *testing.T) 
 	}{
 		{"empty_note", `{"schema_version":1,"kind":"finish","thought":"done","summary":"ok","blackboard_note":{}}`, "blackboard_note_empty", "blackboard_note"},
 		{"bad_kind", `{"schema_version":1,"kind":"finish","thought":"done","summary":"ok","blackboard_note":{"kind":"idea","note":"x"}}`, "enum_invalid", "blackboard_note.kind"},
-		{"note_too_long", `{"schema_version":1,"kind":"finish","thought":"done","summary":"ok","blackboard_note":{"note":"` + strings.Repeat("x", 281) + `"}}`, "blackboard_note_too_long", "blackboard_note.note"},
-		{"focus_too_long", `{"schema_version":1,"kind":"finish","thought":"done","summary":"ok","blackboard_note":{"active_focus":"` + strings.Repeat("f", 241) + `"}}`, "blackboard_focus_too_long", "blackboard_note.active_focus"},
+		{"note_too_long", `{"schema_version":1,"kind":"finish","thought":"done","summary":"ok","blackboard_note":{"note":"` + strings.Repeat("x", 1201) + `"}}`, "blackboard_note_too_long", "blackboard_note.note"},
+		{"focus_too_long", `{"schema_version":1,"kind":"finish","thought":"done","summary":"ok","blackboard_note":{"active_focus":"` + strings.Repeat("f", 401) + `"}}`, "blackboard_focus_too_long", "blackboard_note.active_focus"},
 	}
 	for _, tc := range badCases {
 		t.Run(tc.name, func(t *testing.T) {

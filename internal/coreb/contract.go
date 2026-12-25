@@ -153,7 +153,7 @@ func v2ProfileAtVersion(snap agentconfig.Snapshot, key string, protocol agentrun
 			`kind="finish": put "summary" and optional "citations" (distinct positive current citation_index integers) at top level (NEVER inside a "finish" object). ` +
 			`kind="propose": use nested "proposal":{"statement":"...","raised_by":"...","checks":["..."]} (NEVER key "propose"); when fixed-source-questions@1 is enabled, raised_by may be a quoted decimal citation_index of a delivered material/artifact or an existing observations[].id. ` +
 			`kind="check": use nested "check":{"question_key":"...","check":"...","evidence":"<observations[].id>","outcome":"supports|contradicts|inconclusive","basis":"..."}. ` +
-			`Optional top-level "blackboard_note":{"kind":"clue|decision|handoff|warning","surface_key":"...","note":"<=280 chars","active_focus":"coordinator-only <=240 chars"} may accompany any kind without spending an extra turn. ` +
+			`Optional top-level "blackboard_note":{"kind":"clue|decision|handoff|warning","surface_key":"...","note":"<=600 chars","active_focus":"coordinator-only <=400 chars"} may accompany any kind without spending an extra turn. ` +
 			researchStepCheckOutcomeGuidanceV3 + researchStepLengthGuidanceV4
 	} else if key == agentruntime.ResearchStep && requestedProfileVersion == 6 {
 		// Commission profile. The legacy "act: {tool, arguments}" shorthand

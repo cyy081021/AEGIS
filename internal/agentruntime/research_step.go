@@ -41,8 +41,8 @@ const (
 	stepToolMaxRunes         = 64
 	stepCitationLimit        = 64
 	stepPayloadBytes         = 64000
-	stepBlackboardFocusLimit = 240
-	stepBlackboardNoteLimit  = 280
+	stepBlackboardFocusLimit = 400
+	stepBlackboardNoteLimit  = 1200
 	stepBlackboardKeyLimit   = 180
 )
 
