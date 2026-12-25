@@ -539,6 +539,13 @@ func (r *run) visibleControls() []ControlBrief {
 				roles = []string{"settled_proposition", "question_outcome", "delivered_evidence"}
 			}
 			controls = append(controls, ControlBrief{Control: RecordFindingControl, Tool: r.plan.FindingsContract, Roles: roles})
+			if r.plan.FindingsContract == FindingAssessmentContractV2 && r.plan.DelegationContract == SpecialistDelegationContract {
+				controls = append(controls, ControlBrief{
+					Control: SettleAndRecordFindingControl,
+					Tool:    r.plan.FindingsContract,
+					Roles:   []string{"proposal", "checks", "finding", "delivered_evidence"},
+				})
+			}
 		}
 		if r.plan.RevisionContract == ResearchRevisionContract {
 			// Revision is implemented in the ledger, but the model can only use it

@@ -79,6 +79,7 @@ type Service struct {
 type ToolPlan struct {
 	MaterialQuery  *MaterialQueryContract  `json:"material_query,omitempty"`
 	HTTPExperiment *HTTPExperimentContract `json:"http_experiment,omitempty"`
+	BinaryReplay   *BinaryReplayContract   `json:"binary_replay,omitempty"`
 	ResponseInput  *HTTPResponseInput      `json:"response_input,omitempty"`
 	Control       string                     `json:"control"`
 	Tool          string                     `json:"tool"`
@@ -233,6 +234,7 @@ func (p Plan) validateBudget() error {
 type Action struct {
 	MaterialQuery  *MaterialQueryProvenance  `json:"material_query,omitempty"`
 	HTTPExperiment *HTTPExperimentProvenance `json:"http_experiment,omitempty"`
+	BinaryReplay   *BinaryReplayProvenance   `json:"binary_replay,omitempty"`
 	ResponseInput  *HTTPInputProvenance      `json:"response_input,omitempty"`
 	Delegation    int                            `json:"delegation,omitempty"`
 	Ordinal       int                            `json:"ordinal"`
@@ -463,6 +465,9 @@ func validatePlan(p Plan) error {
 		return err
 	}
 	if err := p.validateHTTPExperiments(); err != nil {
+		return err
+	}
+	if err := p.validateBinaryReplays(); err != nil {
 		return err
 	}
 	if err := p.validateResponseInputs(); err != nil {

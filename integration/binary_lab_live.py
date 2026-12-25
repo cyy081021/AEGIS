@@ -32,30 +32,31 @@ from wordpress_lab_live import inspect_factory_assembly, upload_stream, wait_ter
 ELFGUARD_DIR = ROOT / "labs" / "elfguard"
 
 MISSION = (
-    "对已封存的 Linux x86-64 ELF 二进制制品（bin/elfguard）及其规格说明（docs/SERVICE_SPEC.md）开展严格基于证据的静态二进制安全研究："
-    "使用只读沙箱原语（elf_inspect / elf_symbols / elf_strings / elf_hexdump / batch）核查其编译缓解措施（NX、RELRO、PIE、Stack Canary、Fortify）、"
-    "高危导入函数（sink）、只读数据段敏感字符串及关键函数边界，对照 docs/SERVICE_SPEC.md 基线要求实证真实安全缺陷，"
-    "同时如实区分已做有界保护的函数（防误报），区分静态迹象与运行时可利用性，不得编造未观察到的事实。"
+    "对已封存的无源码 Linux x86-64 ELF（bin/elfguard）与 docs/SERVICE_SPEC.md 开展实证二进制安全研究："
+    "静态用 elf_inspect/elf_symbols/elf_strings/elf_disasm 核查缓解、危险 sink 与函数级调用链；"
+    "若已授权 binary_replay 则在隔离容器中受控复现真实缺陷（栈溢出崩溃、命令注入、硬编码凭证）并验证有界安全对照函数防误报。"
 )
 
 COORD_SYS = (
     "你是二进制安全研究协调者，无直接工具权限，必须委派 binary_analyst 与 independent_verifier 协同完成评估。"
-    "先委派 binary_analyst 读取 docs/SERVICE_SPEC.md 并用 read_source 的 batch(elf_inspect + elf_symbols + elf_strings) 对 bin/elfguard 完成全面静态逆向；"
-    "对每个偏离安全基线的实证缺陷（缓解缺失、高危 sink、硬编码敏感凭证等），propose 可证伪命题、完成 mechanism 检查并调用 record_finding 记录带 SHA-256 证据链的 Finding，"
-    "再委派 independent_verifier 独立复核（防止误报有界函数或夸大静态迹象为已证实 RCE）后 finish。关键转折点可在顶层附带可选 blackboard_note。"
+    "先委派 binary_analyst 读取 docs/SERVICE_SPEC.md，用 read_source 的 batch(elf_inspect + elf_symbols + elf_strings) 摸清 bin/elfguard 全貌，"
+    "再用 batch(elf_disasm) 反汇编各业务函数确证函数与 sink / 硬编码字符串 / 有界守卫的对应关系；"
+    "若可用 controls 含 binary_replay，要求其对关键缺陷做隔离容器受控复现（如超长 --tag 复现 SIGSEGV、--host 复现命令执行回显、--auth 复现硬编码凭证、超长 --audit 证实安全截断）。"
+    "拿到全套 obs 证据后，优先用 settle_and_record_finding 单轮原子提交 {proposal, checks, finding}（或标准 propose/check/record_finding），"
+    "全部漏洞入账后委派 independent_verifier 独立复核（可单轮批量提交 verifications）再 finish。关键转折点可在顶层附带可选 blackboard_note。"
 )
 
 BINARY_ANALYST_SYS = (
-    "你是二进制静态分析专家。优先使用 read_source 的 batch 一次组合执行 read(docs/SERVICE_SPEC.md)、elf_inspect(bin/elfguard)、"
-    "elf_symbols(bin/elfguard) 与 elf_strings(bin/elfguard)，必要时用 elf_hexdump 核查具体地址/符号字节。"
-    "注意区分静态迹象与运行时行为（例如 canary 未导入是二进制级迹象，不等同于已实证任意代码执行），"
-    "可在 act/finish 同轮附带可选 blackboard_note（不可填 active_focus），精简汇报确凿证据后立即 finish。"
+    "你是二进制安全研究专家。第一步用 read_source 的 batch 组合 read(docs/SERVICE_SPEC.md)、elf_inspect(bin/elfguard)、"
+    "elf_symbols(bin/elfguard) 与 elf_strings(bin/elfguard)；第二步用 batch 组合 elf_disasm 反汇编各业务函数（看 callees 与 xref_strings）；"
+    "若 available_controls 包含 binary_replay，第三步调用 binary_replay 在隔离容器内逐项受控复现高危缺陷与安全对照函数（例如 --tag 超长输入、--host 分号注入 echo 标记、--auth 凭证验证、--audit 超长输入安全截断）。"
+    "严格区分静态迹象与受控复现结果，可在 act/finish 同轮附带可选 blackboard_note（不可填 active_focus）；finish.summary 务必控制在 500 字以内精简汇报关键 obs 编号与结论。"
 )
 
 VERIFIER_SYS = (
-    "你是二进制安全独立复核专家（Verifier）。对每个已记录的 finding_id，独立调用 read_source(elf_inspect/elf_symbols/elf_strings/read) 核验原始二进制事实："
-    "若缺陷确凿且影响定级准确，调用 verify_finding 输出 verdict='confirmed'；若把静态迹象夸大为已实证 RCE 则输出 'downgraded'；"
-    "若目标函数实际采用有界安全原语（如 snprintf）被误报，必须输出 'refuted'。附带真实 citations 后立即 finish。"
+    "你是二进制安全独立复核专家（Verifier）。对每个已记录的 finding_id，保持推理精简，独立调用 read_source(elf_inspect/elf_disasm/elf_strings/read) 或已授权的 binary_replay 核验原始证据与负对照："
+    "取证完毕后调用 action.tool=\"verify_finding\"（支持单条或 {\"verifications\":[...]} 一轮批量提交全部 1-4 条裁决）输出 verdict='confirmed'/'downgraded'/'refuted'；"
+    "附带真实 citations 后精简 finish（summary <= 500 字）。"
 )
 
 BINARY_FACTORY_ROLES = {
@@ -214,17 +215,40 @@ def run_binary_live(args: argparse.Namespace) -> dict:
                 reader_pr = upload(api, project, int(fix_mat), "protocol", "material-read-proto",
                                    (ROOT / "internal/execution/protocols/material-read.json").read_bytes())
 
+                enable_replay = not args.static_only
+                worker_controls = ["read_source", "binary_replay"] if enable_replay else ["read_source"]
+                tools = [{
+                    "control": "read_source", "tool": "material-read", "version": "r1@1",
+                    "inputs": [reader_p, reader_pr, dict(src_bind, role="target")],
+                    "material_query": {"contract": "material-query@1", "archive": src_bind},
+                }]
+                if enable_replay:
+                    tools.append({
+                        "control": "binary_replay", "tool": "material-read", "version": "r1@1",
+                        "inputs": [reader_p, reader_pr, dict(src_bind, role="target")],
+                        "binary_replay": {
+                            "contract": "binary-replay@1",
+                            "archive": src_bind,
+                            "allowed_paths": ["bin/elfguard"],
+                            "image": args.replay_image,
+                            "timeout_ms": 4000,
+                        },
+                    })
                 specs = [{
-                    "name": "binary_analyst", "description": "Performs read-only static ELF binary analysis via elf_inspect/elf_symbols/elf_strings/elf_hexdump.",
+                    "name": "binary_analyst",
+                    "description": "Performs static ELF analysis (elf_inspect/elf_symbols/elf_strings/elf_disasm) and optional Docker-isolated binary_replay.",
                     "manifest_id": int(manifests["binary_analyst"]["id"]), "manifest_version": 1,
-                    "controls": ["read_source"], "max_model_calls": 10, "max_executions": 8,
+                    "controls": worker_controls, "max_model_calls": 14, "max_executions": 12,
                 }]
                 if args.with_verifier:
                     specs.append({
-                        "name": "independent_verifier", "description": "Independently verifies binary findings against ELF facts and spec.",
+                        "name": "independent_verifier",
+                        "description": "Independently verifies binary findings via disassembly and controlled replay.",
                         "manifest_id": int(manifests["independent_verifier"]["id"]), "manifest_version": 1,
-                        "controls": ["read_source"], "max_model_calls": 8, "max_executions": 6,
+                        "controls": worker_controls, "max_model_calls": 10, "max_executions": 8,
                     })
+                result["dynamic_replay_enabled"] = enable_replay
+                result["replay_image"] = args.replay_image if enable_replay else ""
                 plan = {
                     "request_key": "elfguard-binary-research-1", "purpose": MISSION,
                     "goal_id": int(goal["id"]), "goal_version": 1,
@@ -239,11 +263,7 @@ def run_binary_live(args: argparse.Namespace) -> dict:
                     "mission": {"mode": "vuln_research", "specialty": "binary_elf_research", "require_verifier": bool(args.with_verifier)},
                     "budget": {"max_model_calls": args.calls, "max_executions": args.executions, "wall_seconds": args.wall},
                     "max_model_calls": args.calls, "max_executions": args.executions, "wall_seconds": args.wall,
-                    "tools": [{
-                        "control": "read_source", "tool": "material-read", "version": "r1@1",
-                        "inputs": [reader_p, reader_pr, dict(src_bind, role="target")],
-                        "material_query": {"contract": "material-query@1", "archive": src_bind},
-                    }],
+                    "tools": tools,
                     "specialists": specs,
                 }
                 if args.prepare:
@@ -287,11 +307,13 @@ def main() -> None:
     ap.add_argument("--provider", choices=("deepseek", "minimax", "openai"), default="deepseek")
     ap.add_argument("--coord-reasoning", choices=("disabled", "low", "medium", "high", "max"), default="high")
     ap.add_argument("--worker-reasoning", choices=("disabled", "low", "medium", "high", "max"), default="high")
-    ap.add_argument("--calls", type=int, default=32)
-    ap.add_argument("--executions", type=int, default=16)
-    ap.add_argument("--wall", type=int, default=480)
+    ap.add_argument("--calls", type=int, default=40)
+    ap.add_argument("--executions", type=int, default=22)
+    ap.add_argument("--wall", type=int, default=540)
     ap.add_argument("--max-input-bytes", type=int, default=262144)
     ap.add_argument("--with-verifier", action="store_true", default=True)
+    ap.add_argument("--static-only", action="store_true", help="Disable Docker binary_replay dynamic control")
+    ap.add_argument("--replay-image", default="public.ecr.aws/docker/library/debian:bookworm-slim")
     ap.add_argument("--out", type=Path, default=Path("/tmp/aegis-binary-live"))
     ap.add_argument("--prepare", action="store_true", help="Zero-dispatch preflight check")
     print(json.dumps(run_binary_live(ap.parse_args()), ensure_ascii=False, indent=2))

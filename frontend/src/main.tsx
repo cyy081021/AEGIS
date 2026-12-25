@@ -24,7 +24,7 @@ import {
 import { ApiClient, ApiError, session } from "./api";
 import { sections, pages, projectPages } from "./navigation";
 import { WorkbenchContext, Empty, type Project, type RowPage } from "./shared";
-import { useFeed, forgetCursor } from "./events";
+import { useFeed, forgetCursor, forgetAllCursors } from "./events";
 import { Dashboard, Workspace, Timeline, System, Benchmarks } from "./overview";
 import ResearchPages from "./research";
 import ArchivePages from "./archive";
@@ -160,22 +160,28 @@ function Application() {
   const [epoch, bump] = useState(0),
     [menu, showMenu] = useState(false);
   const readGeneration = useRef(0);
+  const readAbort = useRef<AbortController | null>(null);
+  const pollTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const invalidateProjectRead = useCallback(() => {
     readGeneration.current += 1;
+    readAbort.current?.abort();
+    readAbort.current = null;
+    if (pollTimer.current !== null) {
+      clearTimeout(pollTimer.current);
+      pollTimer.current = null;
+    }
   }, []);
   const knownRoles = useRef(new Map<string, string>());
   const update = useCallback(() => bump((n) => n + 1), []);
   const clear = useCallback(() => {
-    readGeneration.current++;
+    invalidateProjectRead();
     knownRoles.current.clear();
     setProjects([]);
     setReady(false);
     identify("");
     setScopeError("");
-    Object.keys(sessionStorage)
-      .filter((k) => k.startsWith("aegis.cursor."))
-      .forEach((k) => sessionStorage.removeItem(k));
-  }, []);
+    forgetAllCursors();
+  }, [invalidateProjectRead]);
   const api = useMemo(
     () =>
       new ApiClient((status) => {
@@ -207,10 +213,13 @@ function Application() {
   }, [api]);
   const list = useCallback(async () => {
     if (!actor) return;
+    readAbort.current?.abort();
+    const ac = new AbortController();
+    readAbort.current = ac;
     const generation = ++readGeneration.current;
     try {
-      const who = await api.get<{ actor: string }>("/identity");
-      if (generation !== readGeneration.current) return;
+      const who = await api.get<{ actor: string }>("/identity", ac.signal);
+      if (ac.signal.aborted || generation !== readGeneration.current) return;
       if (who.actor !== actor) {
         clear();
         identify(who.actor);
@@ -221,11 +230,13 @@ function Application() {
       do {
         const data = await api.get<RowPage<Project>>(
           "/projects?limit=100" + (after ? "&after=" + after : ""),
+          ac.signal,
         );
+        if (ac.signal.aborted || generation !== readGeneration.current) return;
         result.push(...data.items);
         after = data.next_after == null ? "" : String(data.next_after);
-      } while (after && generation === readGeneration.current);
-      if (generation === readGeneration.current) {
+      } while (after && !ac.signal.aborted && generation === readGeneration.current);
+      if (!ac.signal.aborted && generation === readGeneration.current) {
         const nextRoles = new Map(result.map((p) => [String(p.id), p.my_role]));
         for (const [id, role] of knownRoles.current)
           if (nextRoles.get(id) !== role) forgetCursor(actor, id);
@@ -235,19 +246,36 @@ function Application() {
         setScopeError("");
       }
     } catch (e) {
-      if (generation === readGeneration.current) {
+      if (!ac.signal.aborted && generation === readGeneration.current) {
         setScopeError((e as Error).message);
+      }
+    } finally {
+      if (readAbort.current === ac) {
+        readAbort.current = null;
       }
     }
   }, [api, actor, clear]);
   useEffect(() => {
-    void list();
-    const timer = setInterval(() => void list(), 8000);
+    if (!actor) return;
+    let active = true;
+    const scheduleNext = () => {
+      if (!active) return;
+      if (pollTimer.current !== null) clearTimeout(pollTimer.current);
+      pollTimer.current = setTimeout(() => {
+        pollTimer.current = null;
+        void runCycle();
+      }, 8000);
+    };
+    const runCycle = async () => {
+      await list();
+      scheduleNext();
+    };
+    void runCycle();
     return () => {
-      clearInterval(timer);
+      active = false;
       invalidateProjectRead();
     };
-  }, [list,invalidateProjectRead]);
+  }, [actor, list, invalidateProjectRead]);
   const wanted = r.params.get("project");
   const current =
     projects.find((p) => String(p.id) === wanted) ??

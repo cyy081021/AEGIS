@@ -283,7 +283,7 @@ func roundMessage(r run) (string, error) {
 	if r.plan.resultProfile() == agentruntime.ResearchStep {
 		repeatGuide := "Do not repeat a completed control. "
 		for _, tool := range r.plan.Tools {
-			if tool.ResponseInput != nil || tool.MaterialQuery != nil || tool.HTTPExperiment != nil {
+			if tool.ResponseInput != nil || tool.MaterialQuery != nil || tool.HTTPExperiment != nil || tool.BinaryReplay != nil {
 				// Use the same execution-control rule as the v5 system prompt.
 				// Fixed-input controls remain single-use; a different derived
 				// request is not a duplicate of the previous request.
@@ -305,7 +305,7 @@ func roundMessage(r run) (string, error) {
 				break
 			}
 		}
-		delegationGuidance := missionGuidance(r.plan) + verifierGuidance(r) + materialQueryGuidance(r.plan) + httpExperimentGuidance(r.plan) + findingGuidance(r) + researchRevisionGuidance(r) + controlInputsGuidance(r) + questionStateGuidance(r) + responseInputGuidance(r)
+		delegationGuidance := missionGuidance(r.plan) + verifierGuidance(r) + materialQueryGuidance(r.plan) + httpExperimentGuidance(r.plan) + binaryReplayGuidance(r.plan) + findingGuidance(r) + researchRevisionGuidance(r) + controlInputsGuidance(r) + questionStateGuidance(r) + responseInputGuidance(r)
 		delegationDoor := ""
 		if r.plan.DelegationContract == SpecialistDelegationContract {
 			delegationDoor = "Check delegation_state before naming a specialist: while it is active the specialist controls are closed, and asking again is refused as delegation_not_available and ends the run. "
@@ -570,7 +570,11 @@ func refusalFeedback(notice string) string {
 	case "finding_admission: finding_question_outcome_invalid":
 		text += "finding-assessment@2 requires question_outcome to be exactly \"supports\" (when the settled question is answered) or \"contradicts\" (when the settled question is refuted). Do not omit question_outcome or use synonyms such as \"refutes\". "
 	case "finding_admission: finding_assessment_incomplete", "finding_admission: finding_arguments_invalid":
-		text += "record_finding requires non-empty fields: question_key, question_outcome (\"supports\" or \"contradicts\"), title (<=180 chars), severity (informational/low/medium/high/critical/unknown), severity_basis (<=1200), impact (<=1200), conditions (1-8 items, each <=600), reproduction (1-8 items, each <=600), and remediation (<=1200). "
+		text += "record_finding accepts ONLY these 9 exact keys in action.arguments (NO extra/unknown keys such as evidence, citations, cwe, summary, or location — put source indices in top-level citations): question_key, question_outcome (\"supports\" or \"contradicts\"), title (<=180 chars), severity (informational/low/medium/high/critical/unknown), severity_basis (<=1200), impact (<=1200), conditions (JSON array of 1-8 strings, each <=600), reproduction (JSON array of 1-8 strings, each <=600), and remediation (<=1200). For settle_and_record_finding, pass {\"proposal\":{...},\"checks\":[...],\"finding\":{...}}. "
+	case "finding_verification: verify_finding_tool_name_invalid":
+		text += "action.tool MUST be \"verify_finding\" (never the contract name \"finding-verification@1\"). You may verify 1 finding or batch 1-4 findings via {\"verifications\":[{...}, ...]} with top-level citations. "
+	case "finding_verification: verify_finding_arguments_invalid", "finding_verification: verify_finding_basis_invalid":
+		text += "verify_finding accepts either one verdict {finding_id, question_key, verdict (confirmed|downgraded|refuted|needs_recheck), adjusted_severity (required if downgraded), basis (<=2400 chars), counter_controls_checked} OR {\"verifications\":[...]} (1-4 verdicts) with top-level citations. "
 	case "control_arguments_unsupported: unknown_or_fixed_control",
 		"specialist_control_not_permitted: control_not_in_available_controls",
 		"unregistered_action: control_not_registered":
@@ -583,7 +587,7 @@ func refusalFeedback(notice string) string {
 
 func (p Plan) hasParameterizedControl() bool {
 	for _, t := range p.Tools {
-		if t.MaterialQuery != nil || t.HTTPExperiment != nil || t.ResponseInput != nil {
+		if t.MaterialQuery != nil || t.HTTPExperiment != nil || t.BinaryReplay != nil || t.ResponseInput != nil {
 			return true
 		}
 	}
@@ -817,7 +821,7 @@ func (s *Service) admitControlArguments(ctx context.Context, r *run, name, ratio
 		return s.transition(ctx, r, "blocked", "unregistered_action")
 	}
 	for _, action := range r.Actions {
-		if action.Control == name && r.plan.responseInput(name) == nil && r.plan.materialQuery(name) == nil && r.plan.httpExperiment(name) == nil {
+		if action.Control == name && r.plan.responseInput(name) == nil && r.plan.materialQuery(name) == nil && r.plan.httpExperiment(name) == nil && r.plan.binaryReplay(name) == nil {
 			return s.transition(ctx, r, "blocked", "duplicate_control")
 		}
 	}
@@ -839,6 +843,9 @@ func (s *Service) admitControlArguments(ctx context.Context, r *run, name, ratio
 	}
 	if r.plan.httpExperiment(name) != nil {
 		return s.admitHTTPExperiment(ctx, r, action, arguments)
+	}
+	if r.plan.binaryReplay(name) != nil {
+		return s.admitBinaryReplay(ctx, r, action, arguments)
 	}
 	if r.plan.responseInput(name) != nil {
 		return s.admitResponseInput(ctx, r, action, arguments)

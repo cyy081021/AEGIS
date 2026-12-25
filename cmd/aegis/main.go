@@ -43,11 +43,19 @@ func run() error {
 		fmt.Println(platform.Version)
 		return nil
 	}
+	if len(os.Args) == 3 && os.Args[1] == "version" && (os.Args[2] == "--json" || os.Args[2] == "--verbose") {
+		raw, err := json.MarshalIndent(platform.CurrentBuildInfo(), "", "  ")
+		if err != nil {
+			return err
+		}
+		fmt.Println(string(raw))
+		return nil
+	}
 	if len(os.Args) == 2 && os.Args[1] == "archive-mcp" {
 		return agentcap.ServeMCP(os.Stdin, os.Stdout)
 	}
 	if len(os.Args) != 2 || (os.Args[1] != "init" && os.Args[1] != "migrate" && os.Args[1] != "serve" && os.Args[1] != "blob-check") {
-		return errors.New("usage: aegis init | migrate | serve | blob-check | version")
+		return errors.New("usage: aegis init | migrate | serve | blob-check | version [--json]")
 	}
 	dsn := os.Getenv("AEGIS_DSN")
 	if dsn == "" {

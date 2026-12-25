@@ -62,6 +62,8 @@ func (s *Service) admitSlotControl(ctx context.Context, r *run, d *Delegation, p
 		action, prepErr = s.prepareMaterialQueryForSlot(ctx, r, d, *proposal, action, step.Action.Arguments)
 	case r.plan.httpExperiment(name) != nil:
 		action, prepErr = s.prepareHTTPExperimentForSlot(ctx, r, d, *proposal, action, step.Action.Arguments)
+	case r.plan.binaryReplay(name) != nil:
+		action, prepErr = s.prepareBinaryReplayForSlot(ctx, r, d, *proposal, action, step.Action.Arguments)
 	case len(step.Action.Arguments) != 0:
 		prepErr = platform.Reason(platform.ErrInvalid, "control_arguments_unsupported")
 	}

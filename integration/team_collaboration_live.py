@@ -68,8 +68,8 @@ ROLE_SYSTEMS = {
 def provider_deployment(provider, coord_reasoning, max_input_bytes):
     if provider == "deepseek":
         reasoning = coord_reasoning if coord_reasoning is not None else "max"
-        max_out = 16384 if reasoning == "max" else 8192
-        timeout = 240 if reasoning == "max" else 100
+        max_out = 16384 if reasoning in ("high", "max") else 8192
+        timeout = 240 if reasoning in ("high", "max") else 120
         return {
             "provider": "deepseek",
             "model": "deepseek-flash",

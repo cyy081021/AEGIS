@@ -77,4 +77,13 @@ func TestRedTeamCatalogRulesAndGraphGovernance(t *testing.T) {
 	if _, err := componentgraph.Resolve(binaryRoots, load); err != nil {
 		t.Fatalf("valid binary-research assembly failed: %v", err)
 	}
+
+	// 4. Conflicting assembly (binary-dynamic-lead + static-only-audit) must fail closed!
+	binConflict := []componentgraph.Ref{
+		{Identity: componentgraph.Identity{Kind: "role", Key: "binary-dynamic-lead"}, Version: 1},
+		{Identity: componentgraph.Identity{Kind: "domain", Key: "static-only-audit"}, Version: 1},
+	}
+	if _, err := componentgraph.Resolve(binConflict, load); !errors.Is(err, platform.ErrConflict) {
+		t.Fatalf("expected platform.ErrConflict for binary-dynamic-lead + static-only-audit, got %v", err)
+	}
 }

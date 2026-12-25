@@ -10,8 +10,49 @@ export interface AuditEvent {
 }
 const key = (actor: string, project: string) =>
   "aegis.cursor." + actor + "." + project;
+const memoryCursors = new Map<string, string>();
+
+export function readCursor(scope: string): string | null {
+  try {
+    const val = sessionStorage.getItem(scope);
+    if (val != null) {
+      memoryCursors.set(scope, val);
+      return val;
+    }
+  } catch {
+    // Storage disabled or denied; fall back to in-memory cursor.
+  }
+  return memoryCursors.get(scope) ?? null;
+}
+
+export function writeCursor(scope: string, value: string): void {
+  memoryCursors.set(scope, value);
+  try {
+    sessionStorage.setItem(scope, value);
+  } catch {
+    // Best-effort persistence only; never fail event polling on storage errors.
+  }
+}
+
 export function forgetCursor(actor: string, project: string) {
-  sessionStorage.removeItem(key(actor, project));
+  const scope = key(actor, project);
+  memoryCursors.delete(scope);
+  try {
+    sessionStorage.removeItem(scope);
+  } catch {
+    // Ignore storage denial during cleanup.
+  }
+}
+
+export function forgetAllCursors() {
+  memoryCursors.clear();
+  try {
+    Object.keys(sessionStorage)
+      .filter((k) => k.startsWith("aegis.cursor."))
+      .forEach((k) => sessionStorage.removeItem(k));
+  } catch {
+    // Ignore storage denial during logout/clear.
+  }
 }
 export function mergeEvents(
   old: AuditEvent[],
@@ -58,7 +99,7 @@ export function useFeed(
             base + "/head",
             signal,
           );
-          const previous = sessionStorage.getItem(scope);
+          const previous = readCursor(scope);
           const first = await api.get<RowPage<AuditEvent>>(
             base + "?sort=-id&limit=100",
             signal,
@@ -103,7 +144,7 @@ export function useFeed(
                   status: "已连接",
                 },
           );
-        sessionStorage.setItem(scope, cursor);
+        writeCursor(scope, cursor);
         delay = batch.next_after == null ? 1500 : 0;
       } catch (e) {
         if (ac.signal.aborted) return;

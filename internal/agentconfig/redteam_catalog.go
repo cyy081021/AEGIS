@@ -72,6 +72,11 @@ func RedTeamCatalog() []RedTeamComponentSpec {
 			Rules: AssemblyRules{Requires: []componentgraph.Requirement{req("template", "redteam-research-step", 1)}}},
 		{Kind: "role", Key: "binary-analyst-lead", Value: jsonString("binary-analyst-lead"),
 			Rules: AssemblyRules{Requires: []componentgraph.Requirement{req("template", "redteam-research-step", 1)}}},
+		{Kind: "role", Key: "binary-dynamic-lead", Value: jsonString("binary-dynamic-lead"),
+			Rules: AssemblyRules{
+				Requires:  []componentgraph.Requirement{req("template", "redteam-research-step", 1)},
+				Conflicts: []componentgraph.Requirement{req("domain", "static-only-audit", 1)},
+			}},
 		{Kind: "role", Key: "dynamic-http-lead", Value: jsonString("dynamic-http-lead"),
 			Rules: AssemblyRules{
 				Requires:  []componentgraph.Requirement{req("template", "redteam-research-step", 1)},

@@ -196,6 +196,9 @@ func capabilityNotes(r run) []contextmanager.ResearchNote {
 		if r.plan.httpExperiment(control.name) != nil {
 			inputNote = r.plan.httpExperimentBrief(control.name)
 		}
+		if r.plan.binaryReplay(control.name) != nil {
+			inputNote = r.plan.binaryReplayBrief(control.name)
+		}
 		if r.plan.responseInput(control.name) != nil {
 			// The path is not a free parameter. transfer-divided-002 spent its one
 			// correctable refusal trying to reach an audit surface through a

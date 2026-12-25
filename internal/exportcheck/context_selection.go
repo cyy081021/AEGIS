@@ -149,6 +149,19 @@ func actionTags(a Action) []string {
 			}
 		}
 	}
+	if a.BinaryReplay != nil && len(a.BinaryReplay.Request) > 0 {
+		var req binaryReplayArgs
+		if json.Unmarshal(a.BinaryReplay.Request, &req) == nil {
+			if req.Path != "" {
+				tags = append(tags, req.Path)
+			}
+			for _, arg := range req.Argv {
+				if strings.TrimSpace(arg) != "" && len(arg) <= 64 {
+					tags = append(tags, arg)
+				}
+			}
+		}
+	}
 	return tags
 }
 
@@ -207,7 +220,7 @@ func (s *Service) selectAudienceFolding(ctx context.Context, tx *sql.Tx, r run) 
 			if !protected {
 				foldedInputs[i] = true
 			}
-		} else if a.MaterialQuery != nil {
+		} else if a.MaterialQuery != nil || a.BinaryReplay != nil {
 			key := fmt.Sprintf("input:%d", i)
 			inputActionByKey[key] = i
 			isRaised := false
@@ -457,7 +470,7 @@ func (s *Service) selectEpochFolding(ctx context.Context, tx *sql.Tx, r *run) (f
 				fi[i] = true
 			}
 		}
-		if a.MaterialQuery != nil {
+		if a.MaterialQuery != nil || a.BinaryReplay != nil {
 			// Include both the target artifact and the material-read wrapper stdout + JSON pin overhead.
 			estSourceBytes += 900
 			if fi[i] {
