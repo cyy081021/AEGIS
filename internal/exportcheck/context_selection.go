@@ -531,7 +531,7 @@ func (s *Service) selectEpochFolding(ctx context.Context, tx *sql.Tx, r *run) (f
 const (
 	historyCompactKeepRecentTurns   = 8
 	historyCompactMinDeltaTurns     = 12
-	historyCompactNonSourceMinBytes = 100000
+	historyCompactNonSourceMinBytes = 64 << 10
 )
 
 // advanceHistoryCompactionWatermark monotonically advances the persisted L3
@@ -566,7 +566,7 @@ func advanceHistoryCompactionWatermark(ctx context.Context, tx *sql.Tx, r *run, 
 		observedNonSource = delta
 	}
 	nonSourceThreshold := historyCompactNonSourceMinBytes
-	if pct := (budget.Available * 45) / 100; pct > 0 && pct < nonSourceThreshold {
+	if pct := (budget.Available * 35) / 100; pct > 0 && pct < nonSourceThreshold {
 		nonSourceThreshold = pct
 	}
 	shouldAdvance := sourceCompacted ||

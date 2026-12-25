@@ -187,6 +187,43 @@ func extractAssetsFromMaterialQuery(raw []byte) []extractedAsset {
 					})
 				}
 			}
+		case "elf_plt_xrefs":
+			var p string
+			var entries []struct {
+				Caller      string `json:"caller"`
+				CallerRange string `json:"caller_range"`
+				Base        string `json:"base"`
+				Tag         string `json:"tag"`
+			}
+			_ = json.Unmarshal(obj["path"], &p)
+			_ = json.Unmarshal(obj["entries"], &entries)
+			p = strings.TrimSpace(p)
+			if p != "" {
+				for _, e := range entries {
+					if !strings.HasPrefix(e.Tag, "sink:") || strings.TrimSpace(e.Caller) == "" || strings.TrimSpace(e.Base) == "" {
+						continue
+					}
+					fnKey := "func:" + p + ":" + strings.TrimSpace(e.Caller)
+					lbl := fmt.Sprintf("ELF function %s (%s)", strings.TrimSpace(e.Caller), p)
+					if e.CallerRange != "" {
+						lbl = fmt.Sprintf("ELF function %s [%s] (%s)", strings.TrimSpace(e.Caller), e.CallerRange, p)
+					}
+					add(extractedAsset{
+						Kind:      "component",
+						Key:       fnKey,
+						Label:     lbl,
+						ParentKey: "binary:" + p,
+						EdgeKind:  "contains",
+					})
+					add(extractedAsset{
+						Kind:      "component",
+						Key:       "sink:" + p + ":" + strings.TrimSpace(e.Base),
+						Label:     fmt.Sprintf("dangerous ELF sink %s called by %s (%s)", strings.TrimSpace(e.Base), strings.TrimSpace(e.Caller), p),
+						ParentKey: fnKey,
+						EdgeKind:  "depends_on",
+					})
+				}
+			}
 		case "elf_disasm":
 			var p, target string
 			var callees []struct {

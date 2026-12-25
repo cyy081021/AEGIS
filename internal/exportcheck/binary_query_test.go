@@ -424,3 +424,128 @@ func TestPEAndMachOInspectStringsAndGraphSync(t *testing.T) {
 		t.Fatalf("expected material_query_not_macho, got %v", err)
 	}
 }
+
+func TestStrippedELFFunctionsAndPLTXrefs(t *testing.T) {
+	if runtime.GOOS != "linux" {
+		t.Skip("stripped ELF test requires Linux")
+	}
+	gccPath, err := exec.LookPath("gcc")
+	if err != nil {
+		t.Skip("gcc unavailable")
+	}
+	stripPath, err := exec.LookPath("strip")
+	if err != nil {
+		t.Skip("strip unavailable")
+	}
+	if _, err := exec.LookPath("readelf"); err != nil {
+		t.Skip("readelf unavailable")
+	}
+	if _, err := exec.LookPath("objdump"); err != nil {
+		t.Skip("objdump unavailable")
+	}
+	srcC := filepath.Join("..", "..", "labs", "elfguard", "elfguard.c")
+	if _, err := os.Stat(srcC); err != nil {
+		t.Skipf("elfguard fixture not found: %v", err)
+	}
+	elfOut := filepath.Join(t.TempDir(), "elfguard_stripped")
+	if out, err := exec.Command(gccPath, "-O0", "-fno-stack-protector", "-Wl,-z,relro,-z,lazy", "-o", elfOut, srcC).CombinedOutput(); err != nil {
+		t.Fatalf("gcc compile failed: %v (%s)", err, string(out))
+	}
+	if out, err := exec.Command(stripPath, "-s", elfOut).CombinedOutput(); err != nil {
+		t.Fatalf("strip -s failed: %v (%s)", err, string(out))
+	}
+	elfBytes, err := os.ReadFile(elfOut)
+	if err != nil {
+		t.Fatal(err)
+	}
+	archive, sha := buildBinaryTestZIP(t, map[string][]byte{"bin/elfguard_stripped": elfBytes})
+
+	// 1. elf_functions recovers .eh_frame FDE ranges even on stripped binary.
+	qFuncs, _, err := decodeMaterialQuery(map[string]json.RawMessage{
+		"op":   json.RawMessage(`"elf_functions"`),
+		"path": json.RawMessage(`"bin/elfguard_stripped"`),
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	outFuncs, err := querySourceArchive(context.Background(), archive, sha, qFuncs)
+	if err != nil {
+		t.Fatalf("elf_functions failed: %v", err)
+	}
+	if !strings.Contains(string(outFuncs), `"stripped":true`) || !strings.Contains(string(outFuncs), `"source":"eh_frame_fde"`) || !strings.Contains(string(outFuncs), `"sub_`) {
+		t.Fatalf("expected stripped FDE recovery in elf_functions, got %s", string(outFuncs))
+	}
+
+	// 2. elf_plt_xrefs attributes strcpy@plt and system@plt calls to stripped sub_* ranges.
+	qXrefs, _, err := decodeMaterialQuery(map[string]json.RawMessage{
+		"op":   json.RawMessage(`"elf_plt_xrefs"`),
+		"path": json.RawMessage(`"bin/elfguard_stripped"`),
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	outXrefs, err := querySourceArchive(context.Background(), archive, sha, qXrefs)
+	if err != nil {
+		t.Fatalf("elf_plt_xrefs failed: %v", err)
+	}
+	var xmap struct {
+		Stripped bool `json:"stripped"`
+		Entries  []struct {
+			Caller      string `json:"caller"`
+			CallerRange string `json:"caller_range"`
+			Base        string `json:"base"`
+			Tag         string `json:"tag"`
+		} `json:"entries"`
+	}
+	if err := json.Unmarshal(outXrefs, &xmap); err != nil {
+		t.Fatal(err)
+	}
+	if !xmap.Stripped {
+		t.Fatal("expected stripped=true")
+	}
+	var strcpyRange string
+	sawSystem := false
+	for _, e := range xmap.Entries {
+		if e.Base == "strcpy" && e.Tag == "sink:unbounded_copy" && strings.HasPrefix(e.Caller, "sub_") && e.CallerRange != "" {
+			strcpyRange = e.CallerRange
+		}
+		if e.Base == "system" && e.Tag == "sink:command_exec" && strings.HasPrefix(e.Caller, "sub_") {
+			sawSystem = true
+		}
+	}
+	if strcpyRange == "" || !sawSystem {
+		t.Fatalf("expected stripped sub_* callers for strcpy and system, got %s", string(outXrefs))
+	}
+
+	// 3. Asset Graph extraction indexes stripped func --depends_on--> sink edges.
+	assets := extractAssetsFromMaterialQuery(outXrefs)
+	hasSub, hasSink := false, false
+	for _, a := range assets {
+		if strings.HasPrefix(a.Key, "func:bin/elfguard_stripped:sub_") {
+			hasSub = true
+		}
+		if a.Key == "sink:bin/elfguard_stripped:strcpy" && a.EdgeKind == "depends_on" {
+			hasSink = true
+		}
+	}
+	if !hasSub || !hasSink {
+		t.Fatalf("expected stripped func + sink graph nodes, got %+v", assets)
+	}
+
+	// 4. Recovered FDE range feeds directly into elf_disasm without any symbol table.
+	qDis, _, err := decodeMaterialQuery(map[string]json.RawMessage{
+		"op":    json.RawMessage(`"elf_disasm"`),
+		"path":  json.RawMessage(`"bin/elfguard_stripped"`),
+		"query": json.RawMessage(`"` + strcpyRange + `"`),
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	outDis, err := querySourceArchive(context.Background(), archive, sha, qDis)
+	if err != nil {
+		t.Fatalf("elf_disasm on stripped FDE range %s failed: %v", strcpyRange, err)
+	}
+	if !strings.Contains(string(outDis), `"base":"strcpy"`) {
+		t.Fatalf("expected strcpy callee in stripped FDE disasm, got %s", string(outDis))
+	}
+}

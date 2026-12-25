@@ -167,4 +167,52 @@ func TestBinaryReplayDockerControlledExecution(t *testing.T) {
 	if auditRes["crashed"] != false || auditRes["exit_code"] != float64(0) || !strings.Contains(auditRes["stdout"].(string), "rc=-1") {
 		t.Fatalf("expected safe truncation on --audit, got %+v", auditRes)
 	}
+
+	// 5. Raw hex argv payload (argv_hex) + auxiliary read-only mount_dirs works end-to-end.
+	archiveAux, shaAux := buildBinaryTestZIP(t, map[string][]byte{
+		"bin/elfguard":     elfBytes,
+		"etc/sample.conf":  []byte("mode=edge\n"),
+	})
+	contractAux := contract
+	contractAux.Archive.SHA256 = shaAux
+	contractAux.MountDirs = []string{"etc"}
+	rawHexOut, err := executeBinaryReplay(context.Background(), archiveAux, shaAux, contractAux, binaryReplayArgs{
+		Path:    "bin/elfguard",
+		ArgvHex: []string{"2d2d61757468", "454c4647554152445f4d41494e545f544f4b454e5f323032365f39433441"}, // --auth ELFGUARD_MAINT_TOKEN_2026_9C4A
+	})
+	if err != nil {
+		t.Fatalf("argv_hex replay failed: %v", err)
+	}
+	if !strings.Contains(string(rawHexOut), `"auth=ok\n"`) || !strings.Contains(string(rawHexOut), `"mounted_aux_files":1`) {
+		t.Fatalf("unexpected argv_hex + mount_dirs result: %s", string(rawHexOut))
+	}
+
+	// 6. Optional gdb -batch crash_triage captures overwritten RBP=0x4141414141414141 and backtrace in hardened container.
+	const gdbImage = "artex-native-lab:verified-local"
+	if exec.Command(dockerPath, "image", "inspect", gdbImage).Run() == nil {
+		triageContract := contract
+		triageContract.Image = gdbImage
+		triageContract.AllowCrashTriage = true
+		triageRaw, err := executeBinaryReplay(context.Background(), archive, sha, triageContract, binaryReplayArgs{
+			Path:        "bin/elfguard",
+			Argv:        []string{"--tag", strings.Repeat("A", 120)},
+			CrashTriage: true,
+		})
+		if err != nil {
+			t.Fatalf("gdb crash_triage failed: %v", err)
+		}
+		var tm map[string]any
+		if err := json.Unmarshal(triageRaw, &tm); err != nil {
+			t.Fatal(err)
+		}
+		ct, _ := tm["crash_triage"].(map[string]any)
+		regs, _ := ct["registers"].(map[string]any)
+		if tm["crashed"] != true || tm["signal"] != "SIGSEGV" || regs["rbp"] != "0x4141414141414141" {
+			t.Fatalf("expected SIGSEGV + RBP=0x4141414141414141 in crash_triage, got %s", string(triageRaw))
+		}
+		cleanup, _ := tm["cleanup"].(map[string]any)
+		if cleanup["container_removed"] != true || cleanup["staging_removed"] != true {
+			t.Fatalf("expected verified cleanup after crash_triage, got %v", cleanup)
+		}
+	}
 }

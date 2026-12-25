@@ -295,16 +295,34 @@ func OpenStore(ctx context.Context, db *sql.DB, dir string, maxBytes, projectByt
 }
 
 type ReconcileReport struct {
-	RemovedFiles int   `json:"removed_files"`
-	RemovedBytes int64 `json:"removed_bytes"`
-	Missing      int   `json:"missing"`
-	Corrupt      int   `json:"corrupt"`
+	Mode          string   `json:"mode,omitempty"`
+	PrunableFiles int      `json:"prunable_files"`
+	PrunableBytes int64    `json:"prunable_bytes"`
+	PrunablePaths []string `json:"prunable_paths,omitempty"`
+	RemovedFiles  int      `json:"removed_files"`
+	RemovedBytes  int64    `json:"removed_bytes"`
+	Missing       int      `json:"missing"`
+	Corrupt       int      `json:"corrupt"`
+}
+
+// CheckBlobs holds the exclusive maintenance lock to verify every database-
+// referenced blob and inventory prunable temp/orphan files WITHOUT deleting any
+// file on disk.
+func (s Store) CheckBlobs(ctx context.Context) (ReconcileReport, error) {
+	return s.reconcileBlobs(ctx, false)
 }
 
 // ReconcileBlobs holds the exclusive maintenance lock while removing only
 // unreferenced files matching the managed object naming scheme and temp prefix.
 func (s Store) ReconcileBlobs(ctx context.Context) (ReconcileReport, error) {
-	var out ReconcileReport
+	return s.reconcileBlobs(ctx, true)
+}
+
+func (s Store) reconcileBlobs(ctx context.Context, prune bool) (ReconcileReport, error) {
+	out := ReconcileReport{Mode: "check_only"}
+	if prune {
+		out.Mode = "prune"
+	}
 	if s.BlobDir == "" || s.BlobStoreID == "" {
 		return out, errors.New("artifact: configured blob store required")
 	}
@@ -354,6 +372,22 @@ func (s Store) ReconcileBlobs(ctx context.Context) (ReconcileReport, error) {
 		return out, err
 	}
 	rows.Close()
+	recordPrunable := func(path string, size int64) error {
+		out.PrunableFiles++
+		out.PrunableBytes += size
+		if rel, rErr := filepath.Rel(s.BlobDir, path); rErr == nil && len(out.PrunablePaths) < 50 {
+			out.PrunablePaths = append(out.PrunablePaths, filepath.ToSlash(rel))
+		}
+		if !prune {
+			return nil
+		}
+		if err := os.Remove(path); err != nil {
+			return err
+		}
+		out.RemovedFiles++
+		out.RemovedBytes += size
+		return nil
+	}
 	err = filepath.WalkDir(s.BlobDir, func(path string, d os.DirEntry, e error) error {
 		if e != nil {
 			return e
@@ -370,12 +404,7 @@ func (s Store) ReconcileBlobs(ctx context.Context) (ReconcileReport, error) {
 			if e != nil {
 				return e
 			}
-			if e = os.Remove(path); e != nil {
-				return e
-			}
-			out.RemovedFiles++
-			out.RemovedBytes += info.Size()
-			return nil
+			return recordPrunable(path, info.Size())
 		}
 		if len(name) != 69 || !strings.HasSuffix(name, ".blob") {
 			return nil
@@ -391,12 +420,7 @@ func (s Store) ReconcileBlobs(ctx context.Context) (ReconcileReport, error) {
 		if e != nil {
 			return e
 		}
-		if e = os.Remove(path); e != nil {
-			return e
-		}
-		out.RemovedFiles++
-		out.RemovedBytes += info.Size()
-		return nil
+		return recordPrunable(path, info.Size())
 	})
 	if err != nil {
 		return out, err

@@ -54,8 +54,10 @@ func run() error {
 	if len(os.Args) == 2 && os.Args[1] == "archive-mcp" {
 		return agentcap.ServeMCP(os.Stdin, os.Stdout)
 	}
-	if len(os.Args) != 2 || (os.Args[1] != "init" && os.Args[1] != "migrate" && os.Args[1] != "serve" && os.Args[1] != "blob-check") {
-		return errors.New("usage: aegis init | migrate | serve | blob-check | version [--json]")
+	isBlobCmd := (len(os.Args) == 2 && (os.Args[1] == "blob-check" || os.Args[1] == "blob-prune")) ||
+		(len(os.Args) == 3 && os.Args[1] == "blob-check" && os.Args[2] == "--prune")
+	if !isBlobCmd && (len(os.Args) != 2 || (os.Args[1] != "init" && os.Args[1] != "migrate" && os.Args[1] != "serve")) {
+		return errors.New("usage: aegis init | migrate | serve | blob-check [--prune] | blob-prune | version [--json]")
 	}
 	dsn := os.Getenv("AEGIS_DSN")
 	if dsn == "" {
@@ -125,8 +127,14 @@ func run() error {
 	if err != nil {
 		return err
 	}
-	if os.Args[1] == "blob-check" {
-		report, err := blobs.ReconcileBlobs(ctx)
+	if os.Args[1] == "blob-check" || os.Args[1] == "blob-prune" {
+		prune := os.Args[1] == "blob-prune" || (len(os.Args) == 3 && os.Args[2] == "--prune")
+		var report artifact.ReconcileReport
+		if prune {
+			report, err = blobs.ReconcileBlobs(ctx)
+		} else {
+			report, err = blobs.CheckBlobs(ctx)
+		}
 		if err != nil {
 			return err
 		}

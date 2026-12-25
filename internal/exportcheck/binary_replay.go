@@ -48,11 +48,13 @@ var reBinaryReplayImage = regexp.MustCompile(`^[a-zA-Z0-9][a-zA-Z0-9._:/@-]{0,12
 // hardened Docker container (--network=none, --read-only, --cap-drop=ALL,
 // non-root UID 65534, strict PID/memory/CPU/timeout bounds).
 type BinaryReplayContract struct {
-	Contract     string                   `json:"contract"`
-	Archive      workflow.ArtifactBinding `json:"archive"`
-	AllowedPaths []string                 `json:"allowed_paths"`
-	Image        string                   `json:"image"`
-	TimeoutMS    int                      `json:"timeout_ms,omitempty"`
+	Contract         string                   `json:"contract"`
+	Archive          workflow.ArtifactBinding `json:"archive"`
+	AllowedPaths     []string                 `json:"allowed_paths"`
+	MountDirs        []string                 `json:"mount_dirs,omitempty"`
+	Image            string                   `json:"image"`
+	TimeoutMS        int                      `json:"timeout_ms,omitempty"`
+	AllowCrashTriage bool                     `json:"allow_crash_triage,omitempty"`
 }
 
 // BinaryReplayProvenance records the canonical model-selected replay arguments
@@ -65,9 +67,12 @@ type BinaryReplayProvenance struct {
 }
 
 type binaryReplayArgs struct {
-	Path  string   `json:"path"`
-	Argv  []string `json:"argv,omitempty"`
-	Stdin string   `json:"stdin,omitempty"`
+	Path        string   `json:"path"`
+	Argv        []string `json:"argv,omitempty"`
+	ArgvHex     []string `json:"argv_hex,omitempty"`
+	Stdin       string   `json:"stdin,omitempty"`
+	StdinHex    string   `json:"stdin_hex,omitempty"`
+	CrashTriage bool     `json:"crash_triage,omitempty"`
 }
 
 func binaryReplayError(code string) error {
@@ -122,6 +127,19 @@ func (p Plan) validateBinaryReplays() error {
 			}
 			seen[ap] = true
 		}
+		if len(c.MountDirs) > 4 {
+			return binaryReplayError("mount_dirs")
+		}
+		seenMount := map[string]bool{}
+		for _, md := range c.MountDirs {
+			clean := strings.TrimSuffix(md, "/")
+			if clean == "" || len(clean) > 256 || path.Clean(clean) != clean ||
+				strings.HasPrefix(clean, "/") || strings.HasPrefix(clean, "../") ||
+				strings.ContainsAny(clean, "\\\x00:") || seenMount[clean] {
+				return binaryReplayError("mount_dirs")
+			}
+			seenMount[clean] = true
+		}
 		if c.TimeoutMS != 0 && (c.TimeoutMS < binaryReplayMinTimeoutMS || c.TimeoutMS > binaryReplayMaxTimeoutMS) {
 			return binaryReplayError("timeout")
 		}
@@ -144,7 +162,11 @@ func (p Plan) binaryReplayBrief(name string) string {
 		return ""
 	}
 	allowed := strings.Join(c.AllowedPaths, ", ")
-	return `Authorized Docker-isolated dynamic ELF replay (--network=none, --read-only, --cap-drop=ALL, non-root; allowed paths: [` + allowed + `]). action.arguments: {"path":"exact allowed ELF path","argv":["--flag","value"],"stdin":"optional stdin"}. Up to 8 args (<=512 bytes each), stdin <=4096 bytes, hard timeout ` + fmt.Sprintf("%dms", c.effectiveTimeout().Milliseconds()) + `. Returns authority="controlled-replay", target_state (exit|crashed|timeout), exit_code, signal (e.g. SIGSEGV), bounded stdout/stderr, and container cleanup verification. Use to dynamically prove crashes, command execution, credential checks, or safe bounded handling; do not repeat identical requests.`
+	triageNote := ""
+	if c.AllowCrashTriage {
+		triageNote = ` Optional "crash_triage":true runs gdb -batch inside the isolated container to capture fault signal, RIP/RBP/RSP/RDI/RSI registers, and bt 8.`
+	}
+	return `Authorized Docker-isolated dynamic ELF replay (--network=none, --read-only, --cap-drop=ALL, non-root; allowed paths: [` + allowed + `]). action.arguments: {"path":"exact allowed ELF path","argv":["--flag","value"],"stdin":"optional stdin"} (or hex raw bytes via "argv_hex":["2d2d746167",...] / "stdin_hex":"41414141"). Up to 8 args (<=512 bytes each), stdin <=4096 bytes, hard timeout ` + fmt.Sprintf("%dms", c.effectiveTimeout().Milliseconds()) + `.` + triageNote + ` Returns authority="controlled-replay", target_state (exit|crashed|timeout), exit_code, signal (e.g. SIGSEGV), bounded stdout/stderr, and container cleanup verification. Use to dynamically prove crashes, command execution, credential checks, or safe bounded handling; do not repeat identical requests.`
 }
 
 func binaryReplayGuidance(p Plan) string {
@@ -171,7 +193,10 @@ func decodeBinaryReplay(contract BinaryReplayContract, args map[string]json.RawM
 	if !slices.Contains(contract.AllowedPaths, req.Path) {
 		return binaryReplayArgs{}, nil, binaryReplayError("path_not_allowed")
 	}
-	if len(req.Argv) > binaryReplayMaxArgs {
+	if len(req.Argv) > 0 && len(req.ArgvHex) > 0 {
+		return binaryReplayArgs{}, nil, binaryReplayError("argv_bounds")
+	}
+	if len(req.Argv) > binaryReplayMaxArgs || len(req.ArgvHex) > binaryReplayMaxArgs {
 		return binaryReplayArgs{}, nil, binaryReplayError("argv_bounds")
 	}
 	for _, a := range req.Argv {
@@ -179,8 +204,31 @@ func decodeBinaryReplay(contract BinaryReplayContract, args map[string]json.RawM
 			return binaryReplayArgs{}, nil, binaryReplayError("argv_bounds")
 		}
 	}
+	for _, h := range req.ArgvHex {
+		if len(h) > binaryReplayMaxArgBytes*2 {
+			return binaryReplayArgs{}, nil, binaryReplayError("argv_bounds")
+		}
+		b, hErr := hex.DecodeString(strings.TrimSpace(h))
+		if hErr != nil || len(b) > binaryReplayMaxArgBytes || bytes.IndexByte(b, 0) >= 0 {
+			return binaryReplayArgs{}, nil, binaryReplayError("argv_bounds")
+		}
+	}
+	if req.Stdin != "" && req.StdinHex != "" {
+		return binaryReplayArgs{}, nil, binaryReplayError("stdin_bounds")
+	}
 	if len(req.Stdin) > binaryReplayMaxStdin {
 		return binaryReplayArgs{}, nil, binaryReplayError("stdin_bounds")
+	}
+	if req.StdinHex != "" {
+		if len(req.StdinHex) > binaryReplayMaxStdin*2 {
+			return binaryReplayArgs{}, nil, binaryReplayError("stdin_bounds")
+		}
+		if b, hErr := hex.DecodeString(strings.TrimSpace(req.StdinHex)); hErr != nil || len(b) > binaryReplayMaxStdin {
+			return binaryReplayArgs{}, nil, binaryReplayError("stdin_bounds")
+		}
+	}
+	if req.CrashTriage && !contract.AllowCrashTriage {
+		return binaryReplayArgs{}, nil, binaryReplayError("crash_triage_not_allowed")
 	}
 	canonical, err := json.Marshal(req)
 	if err != nil {
@@ -300,6 +348,17 @@ func executeBinaryReplay(ctx context.Context, archiveRaw []byte, archiveSHA stri
 		_ = os.RemoveAll(stageDir)
 		return nil, err
 	}
+	mountedFiles, mountErr := stageAuxiliaryMountDirs(archiveRaw, stageDir, contract.MountDirs)
+	if mountErr != nil {
+		_ = os.RemoveAll(stageDir)
+		return nil, mountErr
+	}
+
+	resolvedArgv, resolvedStdin, resolveErr := resolveReplayPayload(req)
+	if resolveErr != nil {
+		_ = os.RemoveAll(stageDir)
+		return nil, resolveErr
+	}
 
 	cname := randomReplayContainerName()
 	timeout := contract.effectiveTimeout()
@@ -316,15 +375,21 @@ func executeBinaryReplay(ctx context.Context, archiveRaw []byte, archiveSHA stri
 		"--tmpfs", "/tmp:rw,noexec,nosuid,size=16m",
 		"-i",
 		"-v", stageDir + ":/target:ro",
-		"--entrypoint", "/target/target.elf",
-		strings.TrimSpace(contract.Image),
 	}
-	dockerArgs = append(dockerArgs, req.Argv...)
+	if req.CrashTriage {
+		dockerArgs = append(dockerArgs, "--entrypoint", "/usr/bin/gdb", strings.TrimSpace(contract.Image),
+			"-batch", "-ex", "set pagination off", "-ex", "run",
+			"-ex", "info registers rip rbp rsp rdi rsi rax rdx", "-ex", "bt 8",
+			"--args", "/target/target.elf")
+	} else {
+		dockerArgs = append(dockerArgs, "--entrypoint", "/target/target.elf", strings.TrimSpace(contract.Image))
+	}
+	dockerArgs = append(dockerArgs, resolvedArgv...)
 
 	runCtx, cancel := context.WithTimeout(ctx, timeout)
 	defer cancel()
 	cmd := exec.CommandContext(runCtx, dockerPath, dockerArgs...)
-	cmd.Stdin = strings.NewReader(req.Stdin)
+	cmd.Stdin = bytes.NewReader(resolvedStdin)
 	var stdout, stderr replayCaptureBuffer
 	stdout.limit = binaryReplayMaxStdout
 	stderr.limit = binaryReplayMaxStderr
@@ -360,7 +425,10 @@ func executeBinaryReplay(ctx context.Context, archiveRaw []byte, archiveSHA stri
 			exitCode = -1
 		}
 	}
-	// Docker returns 125 for daemon/image/invocation errors (e.g. missing image).
+	// Docker returns 125/127 for daemon/image/entrypoint errors (e.g. missing image or missing /usr/bin/gdb).
+	if !timedOut && req.CrashTriage && (exitCode == 127 || (exitCode == 125 && strings.Contains(strings.ToLower(stderr.buf.String()), "/usr/bin/gdb"))) {
+		return nil, binaryReplayError("gdb_unavailable")
+	}
 	if !timedOut && exitCode == 125 && strings.Contains(strings.ToLower(stderr.buf.String()), "docker:") {
 		return nil, binaryReplayError("container_init_failed")
 	}
@@ -368,7 +436,15 @@ func executeBinaryReplay(ctx context.Context, archiveRaw []byte, archiveSHA stri
 	targetState := "exit"
 	sigName := ""
 	crashed := false
-	if timedOut {
+	var triageInfo map[string]any
+	if req.CrashTriage {
+		triageInfo, sigName, crashed = parseGDBCrashTriage(stdout.buf.String())
+		if timedOut {
+			targetState = "timeout"
+		} else if crashed {
+			targetState = "crashed"
+		}
+	} else if timedOut {
 		targetState = "timeout"
 	} else if exitCode > 128 && exitCode <= 192 {
 		sigName, crashed = linuxSignalName(exitCode - 128)
@@ -383,22 +459,28 @@ func executeBinaryReplay(ctx context.Context, archiveRaw []byte, archiveSHA stri
 	if argvOut == nil {
 		argvOut = []string{}
 	}
+	manifestObj := map[string]any{
+		"engine":          "docker-binary-replay",
+		"image":           strings.TrimSpace(contract.Image),
+		"archive_sha256":  archiveSHA,
+		"artifact_path":   req.Path,
+		"artifact_sha256": workflow.SHA256(string(elfBytes)),
+		"isolation":       []string{"network=none", "read-only", "cap-drop=ALL", "no-new-privileges", "user=65534:65534", "pids-limit=32", "memory=128m"},
+	}
+	if mountedFiles > 0 {
+		manifestObj["mounted_aux_files"] = mountedFiles
+	}
 	payload := map[string]any{
 		"operation": "binary_replay",
 		"authority": "controlled-replay",
-		"manifest": map[string]any{
-			"engine":          "docker-binary-replay",
-			"image":           strings.TrimSpace(contract.Image),
-			"archive_sha256":  archiveSHA,
-			"artifact_path":   req.Path,
-			"artifact_sha256": workflow.SHA256(string(elfBytes)),
-			"isolation":       []string{"network=none", "read-only", "cap-drop=ALL", "no-new-privileges", "user=65534:65534", "pids-limit=32", "memory=128m"},
-		},
+		"manifest":  manifestObj,
 		"request": map[string]any{
 			"path":         req.Path,
 			"argv":         argvOut,
-			"stdin_bytes":  len(req.Stdin),
-			"stdin_sha256": workflow.SHA256(req.Stdin),
+			"argv_hex":     req.ArgvHex,
+			"stdin_bytes":  len(resolvedStdin),
+			"stdin_sha256": workflow.SHA256(string(resolvedStdin)),
+			"crash_triage": req.CrashTriage,
 		},
 		"target_state":     targetState,
 		"exit_code":        exitCode,
@@ -417,6 +499,9 @@ func executeBinaryReplay(ctx context.Context, archiveRaw []byte, archiveSHA stri
 		"limitations": []string{
 			"controlled replay proves behavior or crash under isolated container conditions (--network=none, fixed image libc), not arbitrary remote code execution or target host libc offsets",
 		},
+	}
+	if triageInfo != nil {
+		payload["crash_triage"] = triageInfo
 	}
 	out, err := json.Marshal(payload)
 	if err != nil {
