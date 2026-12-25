@@ -33,6 +33,15 @@ func (e *OutputIssue) Error() string {
 	case "enum_invalid":
 		return fmt.Sprintf("output issue: %s=%q is not one of %s", e.Field, e.Actual, strings.Join(e.Allowed, "/"))
 	default:
+		if e.Field != "" && e.Limit > 0 && e.Actual != "" {
+			return fmt.Sprintf("output issue: %s in %s (%s > %d)", e.Code, e.Field, e.Actual, e.Limit)
+		}
+		if e.Field != "" && e.Actual != "" {
+			return fmt.Sprintf("output issue: %s in %s (%s)", e.Code, e.Field, e.Actual)
+		}
+		if e.Field != "" {
+			return fmt.Sprintf("output issue: %s in %s", e.Code, e.Field)
+		}
 		return "output issue: " + e.Code
 	}
 }

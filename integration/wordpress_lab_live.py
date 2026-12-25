@@ -47,7 +47,9 @@ COORDINATOR_SYSTEM = (
     "遵循红队攻击面分诊原则：先由 docs_logic 测绘核心目录与已安装扩展（包括 wp-content/plugins/），"
     "由 source_static 审计可疑弱守卫路由或 AJAX 处理器（例如仅检查 is_user_logged_in()、缺少能力或 Nonce 校验的接口）；"
     "一旦静态发现高风险弱守卫面，优先围绕其提出聚焦且可证伪的问题，并委派 dynamic_http 在活体靶场执行 4 身份对照实证（reproduce），"
-    "不要把全部预算耗在已证实强防护的裸核接口上。问题被实证（含证伪安全假设）后，按 finding-assessment@2 规范调用 record_finding 记录带完整证据引用的 Finding，再 finish；禁止编造未读取的代码或未观察到的漏洞。"
+    "不要把全部预算耗在已证实强防护的裸核接口上。在切换阶段重点或向其他 Worker 交接关键线索时，优先在任意轮次 JSON 顶层直接附带可选字段 blackboard_note"
+    "（{\"active_focus\":\"当前阶段目标\",\"kind\":\"decision|clue|handoff|warning\",\"surface_key\":\"可选攻击面标识\",\"note\":\"简短协同备忘\"}），"
+    "零额外轮次沉淀共享黑板（仅在关键转折点附带 1-3 次，切勿刷屏）。问题被实证（含证伪安全假设）后，按 finding-assessment@2 规范调用 record_finding 记录带完整证据引用的 Finding，再 finish；禁止编造未读取的代码或未观察到的漏洞。"
 )
 
 ROLE_SYSTEMS = {
@@ -59,13 +61,14 @@ ROLE_SYSTEMS = {
     "source_static": (
         "你是静态源码审计专家。优先使用 read_source 的 batch（合并多个只读查询）、symbols（提取 route/auth_guard/class/function 及精确行号）"
         "和 regex_search（RE2 正则）覆盖核心与 wp-content/plugins/，再用 read 精读关键权限回调与 AJAX/REST 处理函数体，"
-        "如实记录 mechanism 检查结果后立即 finish。"
+        "若发现跨流关键线索（如弱守卫、全局 rest_pre_dispatch 过滤器或路径大小写匹配差异），可在 act 或 finish 同一轮 JSON 顶层顺带附带可选 blackboard_note"
+        "（仅填 kind/surface_key/note，不可填 active_focus，不占额外轮次）写入共享黑板供动态团队接力；如实记录 mechanism 检查结果后立即 finish。"
     ),
     "dynamic_http": (
         "你是动态红队 HTTP 实验专家。你在授权靶场 127.0.0.1:18080 内拥有两个参数化实验控制项（调用时 action.tool 必须严格填控制项名 wp_http 或 wp_matrix，不要填底层工具名 authz-matrix/http-probe）："
         "wp_http（单身份或匿名自由路径/方法/Query/Headers/Body 探测）和 wp_matrix（2-4 身份同请求权限对照，身份池为 anon/subscriber/editor/admin）。"
         "服务端已为已认证身份自动注入合法的隔离 Cookie 与 X-WP-Nonce 请求头（若需测试无效 Nonce，可在 headers 中显式覆盖 X-WP-Nonce），你无需也无法伪造 Cookie；"
-        "请优先对静态审计指出的可疑 REST 路由与 admin-ajax.php 动作执行 4 身份实证并顺带核验正常守卫对照，基于真实响应精简汇报后立即 finish。"
+        "请优先对静态审计指出的可疑 REST 路由与 admin-ajax.php 动作执行 4 身份实证并顺带核验正常守卫对照，必要时在 act 或 finish 同一轮 JSON 顶层顺带附带可选 blackboard_note（仅填 kind/surface_key/note，不可填 active_focus，不占额外轮次）沉淀实测边界，基于真实响应精简汇报后立即 finish。"
     ),
 }
 
@@ -102,10 +105,62 @@ MICRO_ROLE_SYSTEMS = {
 
 VERIFIER_COORD_ADDON = (
     "【独立对抗复核已启用】当你调用 record_finding 记录了任意候选漏洞（包括疑似弱守卫/误报边界）后，在最终 finish 之前，"
-    "必须先委派独立复核员 independent_verifier 对每个已记录的 finding_id 执行独立对抗复核（确认真实可利用或证伪误报）。"
+    "必须先委派独立复核员 independent_verifier 对每个已记录的 finding_id 执行独立对抗复核（确认真实可利用或证伪误报）；"
+    "independent_verifier 允许直接针对已结案（answered/refuted）的问题键发起复核委派，无需重新开题。"
     "若某个可疑路由存在表面弱守卫（例如 permission_callback=__return_true）但可能受全局过滤器（如 rest_pre_dispatch）保护，"
     "请先核实或记录待复核候选并交由 independent_verifier 通过活体 4 身份探测给出 confirmed/refuted 裁决。"
 )
+
+FACTORY_ROLE_MAP = {
+    "coordinator": ("redteam-coordinator", "tier-coord-max"),
+    "docs_logic": ("docs-logic-lead", "tier-lead-high"),
+    "source_static": ("source-static-lead", "tier-lead-high"),
+    "dynamic_http": ("dynamic-http-lead", "tier-lead-high"),
+    "static_micro": ("static-micro", "tier-micro-medium"),
+    "dynamic_micro": ("dynamic-micro", "tier-micro-medium"),
+    "independent_verifier": ("independent-verifier", "tier-lead-high"),
+}
+
+FACTORY_WORKFLOW_MAP = {
+    "vuln_research": "vuln-research",
+    "specialized_audit": "specialized-audit",
+    "comprehensive_redteam": "comprehensive-redteam",
+}
+
+
+def apply_factory_components(cfg: dict, role_name: str, mission_mode: str, max_input_bytes: int, use_factory: bool) -> dict:
+    """Attach governed Agent Factory v1 components when Factory assembly is enabled."""
+    if not use_factory:
+        return cfg
+    role_key, param_key = FACTORY_ROLE_MAP[role_name]
+    wf_key = FACTORY_WORKFLOW_MAP.get(mission_mode or "comprehensive_redteam", "comprehensive-redteam")
+    components = {
+        "role": {"key": role_key, "version": 1},
+        "domain": {"key": "wordpress-php-audit", "version": 1},
+        "workflow": {"key": wf_key, "version": 1},
+        "parameters": {"key": param_key, "version": 1},
+    }
+    if max_input_bytes == 393216:
+        components["budget"] = {"key": "redteam-deep-384k", "version": 1}
+    elif max_input_bytes == 262144:
+        components["budget"] = {"key": "redteam-standard-256k", "version": 1}
+    return dict(cfg, assembly_version=1, components=components)
+
+
+def inspect_factory_assembly(api, project: str, manifest: dict) -> dict:
+    """Query GET /agent-manifests/{id}/assembly to record verified Factory closure."""
+    view = must(api, "owner", "GET", f"{project}/agent-manifests/{int(manifest['id'])}/assembly")
+    asm = (view.get("manifest") or {}).get("effective", {}).get("assembly") or {}
+    comps = [f"{c.get('kind')}:{c.get('key')}@{c.get('version')}" for c in (asm.get("components") or [])]
+    return {
+        "manifest_id": int(manifest["id"]),
+        "profile": manifest.get("profile"),
+        "reconstruction": view.get("reconstruction"),
+        "configuration": view.get("configuration"),
+        "assembly_version": asm.get("version"),
+        "assembly_sha256": asm.get("sha256"),
+        "components": comps,
+    }
 
 VERIFIER_ROLE_SYSTEM = (
     "你是独立对抗复核专家（Verifier），职责是严格复核 Coordinator 已记录的 Finding，独立防误报、防漏证。"
@@ -272,80 +327,92 @@ def run_wp_live(args):
                 api = Client(base_url, tokens)
                 typed = Client(base_url.replace("/v1/projects", "/v2/projects"), tokens)
 
-                project, _default_manifest = prepare_commissions(api, reader, deployment, prompt_version=5)
+                project, _default_manifest = prepare_commissions(api, reader, deployment, prompt_version=7)
                 for tool_name in ("http-probe", "authz-matrix"):
                     must(api, "owner", "PUT", project + "/research-tool-grants",
                          {"tool": tool_name, "actor": "editor", "enabled": True}, 204)
+
+                factory_catalog_count = 0
+                if not args.no_factory:
+                    seeded = must(api, "owner", "POST", project + "/agent-configs/components/seed-redteam", {}, 200)
+                    factory_catalog_count = len(seeded.get("components") or [])
+                effective_mission = args.mission_mode or ("comprehensive_redteam" if args.with_verifier else "comprehensive_redteam")
+                use_factory = not args.no_factory
+                role_assemblies = {}
 
                 base_cfg = must(api, "owner", "GET", project + "/agent-configs/document-review")["config"]
                 coord_system = COORDINATOR_SYSTEM + (("\n" + PARALLEL_COORD_ADDON) if args.parallel else "")
                 if args.with_verifier:
                     coord_system += "\n" + VERIFIER_COORD_ADDON
-                coord_cfg = dict(
+                coord_cfg = apply_factory_components(dict(
                     base_cfg,
                     provider=deployment["provider"], model=deployment["model"],
                     budget=args.max_input_bytes, goal=MISSION, system=coord_system,
                     reasoning_effort=deployment["reasoning_effort"],
-                )
+                ), "coordinator", effective_mission, args.max_input_bytes, use_factory)
                 must(api, "owner", "POST", project + "/agent-configs",
                      {"profile": "wp-team-coordinator", "config": coord_cfg}, 201)
                 coord_manifest = must(api, "owner", "POST", project + "/agent-manifests", {
                     "profile": "wp-team-coordinator", "version": 1,
                     "request_key": "wp-team-coord-manifest", "contract_version": 2,
                     "result_profile": "research-step", "provider_protocol": deployment["protocol"],
-                    "prompt_profile_version": 5,
+                    "prompt_profile_version": 7,
                 }, 201)
+                role_assemblies["coordinator"] = inspect_factory_assembly(api, project, coord_manifest)
 
                 workers = {}
                 for role, prompt in ROLE_SYSTEMS.items():
                     profile = "wp-team-" + role
                     sys_prompt = prompt + (("\n" + PARALLEL_LEAD_ADDONS[role]) if (args.parallel and role in PARALLEL_LEAD_ADDONS) else "")
-                    w_cfg = dict(
+                    w_cfg = apply_factory_components(dict(
                         base_cfg,
                         provider=deployment["provider"], model=deployment["model"],
                         budget=args.max_input_bytes, goal=MISSION, system=sys_prompt,
                         reasoning_effort=worker_reasoning,
-                    )
+                    ), role, effective_mission, args.max_input_bytes, use_factory)
                     must(api, "owner", "POST", project + "/agent-configs",
                          {"profile": profile, "config": w_cfg}, 201)
                     workers[role] = must(api, "owner", "POST", project + "/agent-manifests", {
                         "profile": profile, "version": 1,
                         "request_key": f"wp-team-{role}-manifest", "contract_version": 2,
                         "result_profile": "research-step", "provider_protocol": deployment["protocol"],
-                        "prompt_profile_version": 5,
+                        "prompt_profile_version": 7,
                     }, 201)
+                    role_assemblies[role] = inspect_factory_assembly(api, project, workers[role])
                 if args.parallel:
                     for role, prompt in MICRO_ROLE_SYSTEMS.items():
                         profile = "wp-team-" + role
-                        m_cfg = dict(
+                        m_cfg = apply_factory_components(dict(
                             base_cfg,
                             provider=deployment["provider"], model=deployment["model"],
                             budget=args.max_input_bytes, goal=MISSION, system=prompt,
                             reasoning_effort=micro_reasoning,
-                        )
+                        ), role, effective_mission, args.max_input_bytes, use_factory)
                         must(api, "owner", "POST", project + "/agent-configs",
                              {"profile": profile, "config": m_cfg}, 201)
                         workers[role] = must(api, "owner", "POST", project + "/agent-manifests", {
                             "profile": profile, "version": 1,
                             "request_key": f"wp-team-{role}-manifest", "contract_version": 2,
                             "result_profile": "research-step", "provider_protocol": deployment["protocol"],
-                            "prompt_profile_version": 5,
+                            "prompt_profile_version": 7,
                         }, 201)
+                        role_assemblies[role] = inspect_factory_assembly(api, project, workers[role])
                 if args.with_verifier:
-                    v_cfg = dict(
+                    v_cfg = apply_factory_components(dict(
                         base_cfg,
                         provider=deployment["provider"], model=deployment["model"],
                         budget=args.max_input_bytes, goal=MISSION, system=VERIFIER_ROLE_SYSTEM,
                         reasoning_effort=worker_reasoning,
-                    )
+                    ), "independent_verifier", effective_mission, args.max_input_bytes, use_factory)
                     must(api, "owner", "POST", project + "/agent-configs",
                          {"profile": "wp-team-independent_verifier", "config": v_cfg}, 201)
                     workers["independent_verifier"] = must(api, "owner", "POST", project + "/agent-manifests", {
                         "profile": "wp-team-independent_verifier", "version": 1,
                         "request_key": "wp-team-independent_verifier-manifest", "contract_version": 2,
                         "result_profile": "research-step", "provider_protocol": deployment["protocol"],
-                        "prompt_profile_version": 5,
+                        "prompt_profile_version": 7,
                     }, 201)
+                    role_assemblies["independent_verifier"] = inspect_factory_assembly(api, project, workers["independent_verifier"])
 
                 definition = must(api, "owner", "POST", project + "/workflow-definitions", {
                     "contract_version": 2, "key": "wp-715-research-workflow",
@@ -543,6 +610,11 @@ def run_wp_live(args):
                         "specialists": [{k: s[k] for k in ("name", "controls", "max_model_calls", "max_executions")} for s in plan["specialists"]],
                         "budget": plan["budget"],
                     },
+                    "factory_assembly": {
+                        "enabled": use_factory,
+                        "catalog_seeded_components": factory_catalog_count,
+                        "role_assemblies": role_assemblies,
+                    },
                     "deployment": deployment,
                     "worker_reasoning_override": worker_reasoning,
                     "archive_sha256": archive_sha,
@@ -560,6 +632,8 @@ def run_wp_live(args):
                         controls=[t["control"] for t in plan["tools"]],
                         coord_manifest_id=int(coord_manifest["id"]),
                         worker_manifest_ids={role: int(item["id"]) for role, item in workers.items()},
+                        factory_catalog_count=factory_catalog_count,
+                        factory_assemblies=role_assemblies,
                     )
                 else:
                     t_start = time.monotonic()
@@ -597,6 +671,11 @@ def run_wp_live(args):
                                       "slice_key": d.get("slice_key"), "error_reason": d.get("error_reason")}
                                      for d in (final.get("delegations") or [])],
                         graph_summary=board.get("graph_summary"),
+                        factory_catalog_count=factory_catalog_count,
+                        factory_assemblies=role_assemblies,
+                        blackboard_active_focus=board.get("active_focus") or checkpoint.get("blackboard_focus") or "",
+                        blackboard_notes_count=len(board.get("shared_notes") or checkpoint.get("blackboard_notes") or []),
+                        blackboard_notes=board.get("shared_notes") or checkpoint.get("blackboard_notes") or [],
                         context_metrics=context_metrics,
                         questions=[{"key": q.get("key"), "state": q.get("state"),
                                     "statement": q.get("statement"),
@@ -703,6 +782,7 @@ def main():
     ap.add_argument("--wall", type=int, default=900)
     ap.add_argument("--max-input-bytes", type=int, default=393216)
     ap.add_argument("--out", type=Path, required=True)
+    ap.add_argument("--no-factory", action="store_true", help="Disable Agent Factory v1 red-team component catalog seeding and assembly")
     ap.add_argument("--prepare", action="store_true", help="Zero-dispatch preflight")
     run_wp_live(ap.parse_args())
 

@@ -11,6 +11,15 @@ export type LocalCheckOption = {
 // Only client-entered fields and version pins. This is never a run record
 // and never stores an original document, a credential or a server response.
 export type CommissionObjectMode = "materials" | "source_archive";
+export type RedTeamMissionMode = "" | "vuln_research" | "specialized_audit" | "comprehensive_redteam";
+export type TeamWorkersDraft = {
+  docsLogic: string;
+  sourceStatic: string;
+  dynamicHttp: string;
+  verifier?: string;
+  staticMicro?: string;
+  dynamicMicro?: string;
+};
 
 export type CommissionDraft = {
   goal: string;
@@ -18,8 +27,12 @@ export type CommissionDraft = {
   objectMode?: CommissionObjectMode;
   workerManifest?: string;
   teamMode?: boolean;
+  parallelMode?: boolean;
+  maxConcurrent?: string;
+  missionMode?: RedTeamMissionMode;
+  requireVerifier?: boolean;
   probeUrl?: string;
-  teamWorkers?: { docsLogic: string; sourceStatic: string; dynamicHttp: string };
+  teamWorkers?: TeamWorkersDraft;
   selection: SelectedInput[];
   includeOriginals: boolean;
   localCheck?: Pick<LocalCheckOption, "ref" | "label" | "program_sha256"> & {
@@ -61,6 +74,10 @@ export function commissionRequest(draft: CommissionDraft, key: string) {
   const archive = selectedSourceArchive(draft.selection);
   const teamFallback = draft.teamWorkers?.docsLogic || draft.teamWorkers?.sourceStatic || draft.teamWorkers?.dynamicHttp;
   const sourceWorkerManifest = source && draft.teamMode && teamFallback ? teamFallback : draft.workerManifest;
+  const maxConc = draft.maxConcurrent && /^[1-4]$/.test(draft.maxConcurrent) ? Number(draft.maxConcurrent) : undefined;
+  const mission = source && draft.teamMode && draft.missionMode
+    ? { mode: draft.missionMode, require_verifier: Boolean(draft.requireVerifier) }
+    : undefined;
   return {
     request_key: key,
     goal: draft.goal.trim(),
@@ -70,11 +87,16 @@ export function commissionRequest(draft: CommissionDraft, key: string) {
     ...(source && sourceWorkerManifest ? { specialist_manifest_id: BigInt(sourceWorkerManifest) } : {}),
     ...(source && draft.teamMode ? {
       team_mode: true, probe_url: (draft.probeUrl ?? "").trim(),
+      ...(draft.parallelMode ? { parallel_mode: true, ...(maxConc ? { max_concurrent: maxConc } : {}) } : {}),
+      ...(mission ? { mission } : {}),
       ...(draft.teamWorkers ? {
         team_workers: {
           docs_logic: draft.teamWorkers.docsLogic ? BigInt(draft.teamWorkers.docsLogic) : undefined,
           source_static: draft.teamWorkers.sourceStatic ? BigInt(draft.teamWorkers.sourceStatic) : undefined,
           dynamic_http: draft.teamWorkers.dynamicHttp ? BigInt(draft.teamWorkers.dynamicHttp) : undefined,
+          verifier: draft.teamWorkers.verifier ? BigInt(draft.teamWorkers.verifier) : undefined,
+          static_micro: draft.teamWorkers.staticMicro ? BigInt(draft.teamWorkers.staticMicro) : undefined,
+          dynamic_micro: draft.teamWorkers.dynamicMicro ? BigInt(draft.teamWorkers.dynamicMicro) : undefined,
         },
       } : {}),
     } : {}),

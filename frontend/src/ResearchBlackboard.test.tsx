@@ -29,6 +29,17 @@ const board = vi.hoisted(() => ({
     { observation_id: 21, control: "read_source", worker: "source_static", label: "source read" },
     { observation_id: 22, control: "probe", worker: "dynamic_http", label: "probe result" },
   ],
+  working_set: {
+    active_focus: "核实 /acme-audit/v1 大小写绕过边界",
+    recorded_findings: 1,
+    shared_notes: [
+      { id: 1, author: "source_static", kind: "handoff", surface_key: "endpoint:GET /wp-json/acme-audit/v1/diagnostics", note: "gateway-policy.php 使用大小写敏感 strpos", at_round: 6 },
+    ],
+  },
+  graph_summary: { asset_nodes: 31, asset_edges: 14, exploration_nodes: 30, exploration_edges: 56 },
+  surface_coverage: [
+    { key: "endpoint:GET /wp-json/acme-audit/v1/diagnostics", surface_type: "endpoint", status: "verified", static_seen: true, dynamic_tested: true, claimed_by: "dynamic_http" },
+  ],
 }));
 
 vi.mock("./shared", () => ({
@@ -52,5 +63,10 @@ describe("shared research blackboard panel", () => {
     expect(view).toContain("关键分歧");
     expect(view).toContain("重要证据引用（2 次实际观察）");
     expect(view).toContain("observation #21");
+    expect(view).toContain("核实 /acme-audit/v1 大小写绕过边界");
+    expect(view).toContain("共享协同笔记（双向黑板）");
+    expect(view).toContain("gateway-policy.php 使用大小写敏感 strpos");
+    expect(view).toContain("资产图谱：31 节点 / 14 边");
+    expect(view).toContain("攻击面覆盖清单（1 项）");
   });
 });

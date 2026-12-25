@@ -38,10 +38,27 @@ const (
 	// finished run. It was raised to 1200 for that, and a later run reading a
 	// twenty-five file tree needs more room than that for the same account.
 	stepSummaryLimit  = 6000
-	stepToolMaxRunes  = 64
-	stepCitationLimit = 64
-	stepPayloadBytes  = 64000
+	stepToolMaxRunes         = 64
+	stepCitationLimit        = 64
+	stepPayloadBytes         = 64000
+	stepBlackboardFocusLimit = 400
+	stepBlackboardNoteLimit  = 1200
+	stepBlackboardKeyLimit   = 180
 )
+
+// BlackboardNoteKinds are the allowed categories for optional sidecar notes.
+var BlackboardNoteKinds = []string{"clue", "decision", "handoff", "warning"}
+
+// ResearchBlackboardNoteBlock is an optional zero-extra-turn sidecar attached
+// to any research-step round (act, propose, check, or finish) so Coordinator
+// and Specialists can publish bounded working-memory clues or handoffs without
+// spending a dedicated update_blackboard turn.
+type ResearchBlackboardNoteBlock struct {
+	ActiveFocus string `json:"active_focus,omitempty"`
+	Kind        string `json:"kind,omitempty"`
+	SurfaceKey  string `json:"surface_key,omitempty"`
+	Note        string `json:"note,omitempty"`
+}
 
 // ResearchProposalBlock is the propose payload.
 type ResearchProposalBlock struct {
@@ -69,14 +86,15 @@ type ResearchActionBlock struct {
 
 // ResearchStepValue is one decoded round.
 type ResearchStepValue struct {
-	SchemaVersion int                    `json:"schema_version"`
-	Kind          string                 `json:"kind"`
-	Thought       string                 `json:"thought"`
-	Citations     []int                  `json:"citations,omitempty"`
-	Proposal      *ResearchProposalBlock `json:"proposal,omitempty"`
-	Check         *ResearchCheckBlock    `json:"check,omitempty"`
-	Action        *ResearchActionBlock   `json:"action,omitempty"`
-	Summary       string                 `json:"summary,omitempty"`
+	SchemaVersion  int                          `json:"schema_version"`
+	Kind           string                       `json:"kind"`
+	Thought        string                       `json:"thought"`
+	Citations      []int                        `json:"citations,omitempty"`
+	Proposal       *ResearchProposalBlock       `json:"proposal,omitempty"`
+	Check          *ResearchCheckBlock          `json:"check,omitempty"`
+	Action         *ResearchActionBlock         `json:"action,omitempty"`
+	Summary        string                       `json:"summary,omitempty"`
+	BlackboardNote *ResearchBlackboardNoteBlock `json:"blackboard_note,omitempty"`
 }
 
 // FirstExcessCitation reports the first reference above this turn's upper
@@ -126,6 +144,9 @@ func ValidateResearchStep(step ResearchStepValue) error {
 			return errOutput
 		}
 		seen[citation] = true
+	}
+	if err := validateBlackboardNoteBlock(step.BlackboardNote); err != nil {
+		return err
 	}
 	switch step.Kind {
 	case StepPropose:
@@ -220,6 +241,35 @@ func validateActionBlock(step ResearchStepValue) error {
 	}
 	if len(step.Action.Arguments) > 16 {
 		return errOutput
+	}
+	return nil
+}
+
+func validateBlackboardNoteBlock(block *ResearchBlackboardNoteBlock) error {
+	if block == nil {
+		return nil
+	}
+	focus := strings.TrimSpace(block.ActiveFocus)
+	note := strings.TrimSpace(block.Note)
+	surfaceKey := strings.TrimSpace(block.SurfaceKey)
+	if focus == "" && note == "" {
+		return &OutputIssue{Code: "blackboard_note_empty", Field: "blackboard_note"}
+	}
+	if n := utf8.RuneCountInString(focus); n > stepBlackboardFocusLimit {
+		return &OutputIssue{Code: "blackboard_focus_too_long", Field: "blackboard_note.active_focus", Actual: strconv.Itoa(n), Limit: stepBlackboardFocusLimit}
+	}
+	if n := utf8.RuneCountInString(note); n > stepBlackboardNoteLimit {
+		return &OutputIssue{Code: "blackboard_note_too_long", Field: "blackboard_note.note", Actual: strconv.Itoa(n), Limit: stepBlackboardNoteLimit}
+	}
+	if n := utf8.RuneCountInString(surfaceKey); n > stepBlackboardKeyLimit {
+		return &OutputIssue{Code: "blackboard_surface_key_too_long", Field: "blackboard_note.surface_key", Actual: strconv.Itoa(n), Limit: stepBlackboardKeyLimit}
+	}
+	if kind := strings.ToLower(strings.TrimSpace(block.Kind)); kind != "" {
+		switch kind {
+		case "clue", "decision", "handoff", "warning":
+		default:
+			return &OutputIssue{Code: "enum_invalid", Field: "blackboard_note.kind", Actual: block.Kind, Allowed: BlackboardNoteKinds}
+		}
 	}
 	return nil
 }

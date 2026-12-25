@@ -1,5 +1,6 @@
 import { CorePanel } from "../CoreA";
 import { ProfessionalConfigImport } from "./ProfessionalConfigImport";
+import { RedTeamFactorySeed } from "./RedTeamFactorySeed";
 import { SemanticInspector } from "../SemanticInspector";
 import { DocumentConversation } from "../DocumentConversation";
 import { InvocationInspector } from "../InvocationCapacity";
@@ -1293,6 +1294,11 @@ function PromptPage() {
           )}
         />
       </Panel>
+      {role === "owner" && (
+        <Panel title="Agent Factory 标准红队组件目录">
+          <RedTeamFactorySeed />
+        </Panel>
+      )}
       {role === "owner" && profiles.length > 0 && (
         <Panel title="导入专业配置">
           <ProfessionalConfigImport

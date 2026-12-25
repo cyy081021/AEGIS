@@ -379,6 +379,9 @@ func (s *Service) applyResearchStep(ctx context.Context, r *run, proposal *Round
 		return s.admissionError(ctx, r, loadErr, "question_ledger_load")
 	}
 	r.ledger = ledger
+	if step.BlackboardNote != nil && !(step.Kind == agentruntime.StepAct && step.Action != nil && step.Action.Tool == UpdateBlackboardControl) {
+		applyBlackboardSidecar(r, r.activeDelegation(), step.BlackboardNote)
+	}
 
 	switch step.Kind {
 	case agentruntime.StepPropose:

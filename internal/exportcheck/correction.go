@@ -265,7 +265,7 @@ func (s *Service) startCorrection(ctx context.Context, r *run, proposal *Round, 
 	if err != nil {
 		return false, err
 	}
-	raw, complete, err := coreb.RejectedOutput(ctx, tx, current.project, proposal.ID)
+	raw, complete, err := s.Conversation.RejectedOutput(ctx, tx, current.project, proposal.ID)
 	dsml := false
 	incomplete := ""
 	incompleteDigest := ""
@@ -302,11 +302,18 @@ func (s *Service) startCorrection(ctx context.Context, r *run, proposal *Round, 
 				misplaced = true
 			} else if current.plan.DelegationContract == SpecialistDelegationContract && proposal.Delegation == 0 &&
 				len(raw) > 0 && sourceCount >= 1 && sourceCount <= agentruntime.MaxSourceCount {
-				field := "research_step"
-				if issue != nil && issue.Field != "" {
-					field = issue.Field
+				diag := agentruntime.DiagnoseResearchStep(raw, sourceCount)
+				if diag != nil {
+					issue = &agentruntime.OutputIssue{
+						Code:    providerInvalidSchema,
+						Field:   diag.Field,
+						Actual:  diag.Error(),
+						Allowed: diag.Allowed,
+						Limit:   diag.Limit,
+					}
+				} else {
+					issue = &agentruntime.OutputIssue{Code: providerInvalidSchema, Field: "research_step"}
 				}
-				issue = &agentruntime.OutputIssue{Code: providerInvalidSchema, Field: field}
 				schemaRepair = true
 			} else {
 				return false, nil
@@ -410,7 +417,11 @@ func (s *Service) reserveCorrectionTxDigest(ctx context.Context, tx *sql.Tx, r *
 	case providerInvalidSchema:
 		// Public JSON failed research-step schema validation (e.g. missing field,
 		// unknown field, length bound, or out-of-range citation). One bounded repair.
-		content = "上次公开回复的 JSON 不符合 research-step 结构规范（可能存在字段缺失、多余未知字段、字数超限或引用编号越界），已拒收并留存，没有执行任何操作。这是本作用域唯一一次格式纠错机会，计入既有预算。请严格按 research-step 契约返回紧凑 JSON（顶层仅含 schema_version: 1、kind、非空 thought、可选合法 citations 与对应单一载荷）。\n" + content
+		detail := ""
+		if issue.Actual != "" {
+			detail = "具体诊断：" + issue.Actual + "。"
+		}
+		content = "上次公开回复的 JSON 不符合 research-step 结构规范（" + detail + "），已拒收并留存，没有执行任何操作。这是本作用域唯一一次格式纠错机会，计入既有预算。请按诊断修正后严格返回紧凑 JSON（顶层仅含 schema_version: 1、kind、非空 thought、可选合法 citations 与对应单一载荷；kind=\"act\" 时 tool/arguments 必须嵌套在 action 对象内，kind=\"finish\" 时 summary 必须放在顶层）。\n" + content
 	default:
 		content += "\n\n" + correctionNotice(issue, raw)
 	}

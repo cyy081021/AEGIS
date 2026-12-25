@@ -7,6 +7,7 @@ import (
 	"database/sql"
 	"encoding/hex"
 	"encoding/json"
+	"io"
 	"strings"
 	"unicode/utf8"
 
@@ -14,6 +15,12 @@ import (
 	"github.com/cyy081021/AEGIS/internal/contextmanager"
 	"github.com/cyy081021/AEGIS/internal/platform"
 )
+
+// RejectedOutput returns a verified rejected draft from either inline storage
+// or SHA-256 blob storage (for large reasoning envelopes).
+func (s Store) RejectedOutput(ctx context.Context, tx *sql.Tx, project, invocation int64) ([]byte, bool, error) {
+	return readRejectedReceiptWithBlobs(ctx, tx, project, invocation, false, s.Blobs.BlobStore)
+}
 
 // RejectedOutput returns a draft only when the invocation has a complete,
 // inline receipt whose bytes and provider envelope can be verified in place.
@@ -172,7 +179,15 @@ func readRejectedOutput(ctx context.Context, tx *sql.Tx, project, invocation int
 	return readRejectedReceipt(ctx, tx, project, invocation, false)
 }
 
+type blobReader interface {
+	ReadTo(ctx context.Context, key string, expectedBytes int64, expectedSHA []byte, dst io.Writer) error
+}
+
 func readRejectedReceipt(ctx context.Context, tx *sql.Tx, project, invocation int64, dsml bool) ([]byte, bool, error) {
+	return readRejectedReceiptWithBlobs(ctx, tx, project, invocation, dsml, nil)
+}
+
+func readRejectedReceiptWithBlobs(ctx context.Context, tx *sql.Tx, project, invocation int64, dsml bool, blobs blobReader) ([]byte, bool, error) {
 	if err := platform.Authorize(ctx, tx, project, "viewer"); err != nil {
 		return nil, false, err
 	}
@@ -207,23 +222,41 @@ func readRejectedReceipt(ctx context.Context, tx *sql.Tx, project, invocation in
 		return nil, false, err
 	}
 	var receipt, storage string
-	var finish sql.NullString
+	var finish, storageKey, signedHTTP sql.NullString
 	var bytesSeen int64
 	var digest []byte
-	var signedHTTP sql.NullString
-	err = tx.QueryRowContext(ctx, `SELECT receipt,storage,bytes_seen,sha256,model_finish,signed_http::text
+	err = tx.QueryRowContext(ctx, `SELECT receipt,storage,bytes_seen,sha256,storage_key,model_finish,signed_http::text
 		FROM corec2_invocation_outputs WHERE project_id=$1 AND invocation_id=$2`, project, invocation).Scan(
-		&receipt, &storage, &bytesSeen, &digest, &finish, &signedHTTP)
+		&receipt, &storage, &bytesSeen, &digest, &storageKey, &finish, &signedHTTP)
 	if err == sql.ErrNoRows {
 		return nil, false, nil
 	}
 	if err != nil {
 		return nil, false, err
 	}
-	if !completeRejectedReceipt(state, receipt, storage, finish.String, signedHTTP.Valid || resultUse != "", raw.Valid) {
+	if state != "invalid_output" || receipt != "complete" || finish.String != "stop" || signedHTTP.Valid || resultUse != "" || len(digest) != sha256.Size {
 		return nil, false, nil
 	}
-	content, complete, err := verifiedRejectedContent([]byte(raw.String), provider, model, []byte(frozenDeployment.String), frozenDeployment.Valid, bytesSeen, digest)
+	var envelopeBytes []byte
+	switch storage {
+	case "inline":
+		if !raw.Valid {
+			return nil, false, nil
+		}
+		envelopeBytes = []byte(raw.String)
+	case "file_sha256":
+		if blobs == nil || !storageKey.Valid || bytesSeen <= agentruntime.InlineResponseBytes || bytesSeen > agentruntime.MaxResponseBytes {
+			return nil, false, nil
+		}
+		var buf bytes.Buffer
+		if err := blobs.ReadTo(ctx, storageKey.String, bytesSeen, digest, &buf); err != nil {
+			return nil, false, nil
+		}
+		envelopeBytes = buf.Bytes()
+	default:
+		return nil, false, nil
+	}
+	content, complete, err := verifiedRejectedContent(envelopeBytes, provider, model, []byte(frozenDeployment.String), frozenDeployment.Valid, bytesSeen, digest)
 	if err != nil || !complete {
 		return nil, false, err
 	}

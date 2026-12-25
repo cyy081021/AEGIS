@@ -17,6 +17,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 import zipfile
 
+from eval_score import evaluate_report_prediction, score_paired_records
 from phase3_parallel_mapreduce import delivered_sources, parse_state
 from primevul_paired_eval import load_primevul_pairs, package_blind_sample_zip, run_primevul_eval
 from provider_runtime_b01 import FIXTURE_KEY, cloud_fixture
@@ -145,7 +146,50 @@ def build_mock_reply():
     return reply
 
 
+def verify_honest_scoring_rubric() -> None:
+    """Verify the 3 scoring rubric invariants (incomplete exclusion, 0-finding evidence=None, uniform positive rule)."""
+    # 1. Incomplete run must NEVER be scored as safe/negative or evidence-complete.
+    inc = evaluate_report_prediction({"executive_summary": {"total_findings": 0}, "findings": []}, run_state="unknown")
+    assert inc["run_completed"] is False and inc["predicted_vulnerable"] is None and inc["evidence_complete"] is None, inc
+
+    # 2. Completed ("finished") run with 0 findings must have evidence_complete=None (NOT True / 100%).
+    zero = evaluate_report_prediction({"executive_summary": {"total_findings": 0}, "findings": []}, run_state="finished")
+    assert zero["run_completed"] is True and zero["predicted_vulnerable"] is False and zero["evidence_complete"] is None, zero
+
+    # 3. Uniform non-refuted criterion: unverified finding is positive (not silently dropped); refuted finding is negative.
+    unver = evaluate_report_prediction(
+        {"executive_summary": {"total_findings": 1}, "findings": [{"verification_status": "unverified", "evidence_sha256": "abc"}]},
+        run_state="finished",
+    )
+    assert unver["predicted_vulnerable"] is True and unver["predicted_vulnerable_verified_only"] is False and unver["evidence_complete"] is True, unver
+    ref = evaluate_report_prediction(
+        {"executive_summary": {"total_findings": 1, "refuted_findings": 1}, "findings": [{"verification_status": "refuted", "evidence_sha256": "abc"}]},
+        run_state="finished",
+    )
+    assert ref["predicted_vulnerable"] is False and ref["predicted_vulnerable_verified_only"] is False, ref
+
+    # 4. Pair scorer must exclude incomplete runs from TN/FN/P-B and keep evidence_complete_rate=None when 0 findings.
+    scored = score_paired_records([
+        {"pair_id": "p1", "ground_truth_vulnerable": True, "run_state": "finished", **zero},
+        {"pair_id": "p1", "ground_truth_vulnerable": False, "run_state": "unknown", **inc},
+        {"pair_id": "p2", "ground_truth_vulnerable": True, "run_state": "finished", **unver},
+        {"pair_id": "p2", "ground_truth_vulnerable": False, "run_state": "finished", **ref},
+    ], dataset="unit", mode="aegis")
+    assert scored["completed_samples"] == 3 and scored["incomplete_samples"] == 1, scored
+    assert scored["complete_pairs"] == 1 and scored["incomplete_pairs"] == 1, scored
+    assert scored["sample_metrics"]["tp"] == 1 and scored["sample_metrics"]["tn"] == 1 and scored["sample_metrics"]["fn"] == 1, scored
+    assert scored["pair_metrics"]["p_c"] == 1 and scored["pair_metrics"]["p_b"] == 0, scored
+    assert scored["evidence_samples_with_findings"] == 2 and scored["evidence_complete_rate"] == 1.0, scored
+
+    zero_only = score_paired_records([
+        {"pair_id": "p0", "ground_truth_vulnerable": True, "run_state": "finished", **zero},
+        {"pair_id": "p0", "ground_truth_vulnerable": False, "run_state": "finished", **zero},
+    ], dataset="unit", mode="aegis")
+    assert zero_only["evidence_complete_rate"] is None and zero_only["evidence_samples_with_findings"] == 0, zero_only
+
+
 def main() -> None:
+    verify_honest_scoring_rubric()
     with TemporaryDirectory(prefix="aegis-p5-test-") as td:
         tmp = Path(td)
         ds_path = tmp / "primevul-sample.jsonl"

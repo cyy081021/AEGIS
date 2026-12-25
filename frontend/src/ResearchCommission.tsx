@@ -8,9 +8,10 @@ import { CommissionMaterials, useAttachmentIssue } from "./CommissionMaterials";
 import { inputSizeIssue, probeUrlIssue, textIssues } from "./commissionSelection";
 import {
   commissionRequest, editCommissionDraft, localCheckNeedsReview, useCommissionDraft,
-  type CommissionDraft, type LocalCheckOption,
+  type CommissionDraft, type LocalCheckOption, type RedTeamMissionMode,
 } from "./CommissionDraft";
 import { CoverageNotice } from "./CommissionDelivery";
+import { RedTeamReportPanel } from "./RedTeamReportPanel";
 import {
   AgentModelFindings, ReportDownload, ReviewDraftDetails, ReviewOutcome, ReviewQuestions,
 } from "./ResearchReviewReads";
@@ -99,7 +100,8 @@ function modelLabel(m: ManifestPin) {
 
 function sourcePromptCompatible(m: ManifestPin) {
   return m.prompt_profile_version === undefined ||
-    (m.prompt_profile_version >= 2 && m.prompt_profile_version <= 5);
+    (m.prompt_profile_version >= 2 && m.prompt_profile_version <= 5) ||
+    m.prompt_profile_version === 7;
 }
 
 function manifestOptionLabel(m: ManifestPin, forSource: boolean) {
@@ -241,6 +243,10 @@ function CommissionForm({ presets, refreshing, refreshPresets }: {
   const sourceArchive = objectMode === "source_archive";
   const workerManifest = draft.workerManifest ?? "";
   const teamMode = sourceArchive && Boolean(draft.teamMode);
+  const parallelMode = teamMode && Boolean(draft.parallelMode);
+  const maxConcurrent = draft.maxConcurrent ?? "4";
+  const missionMode: RedTeamMissionMode = draft.missionMode ?? "";
+  const requireVerifier = Boolean(draft.requireVerifier);
   const probeUrl = draft.probeUrl ?? "";
   const teamWorkers = draft.teamWorkers ??
     { docsLogic: workerManifest, sourceStatic: workerManifest, dynamicHttp: workerManifest };
@@ -572,7 +578,7 @@ function CommissionForm({ presets, refreshing, refreshPresets }: {
                 {teamMode
                   ? "三个角色可各自选择 Worker 研究配置，也可重复使用同一配置；每个角色都要与主研究配置不同。它们各自只看到本题分配的控制子集和任务，共用本次授权、查询与预算。"
                   : "主研究配置负责形成问题和最终判断；Worker 在同一授权、同一个源码查询工具下执行委派任务。主配置和 Worker 配置必须不同。"}
-                所需配置都需要使用兼容当前问题契约（2–5 版）的研究提示；列表中已标明各配置的提示版本与源码模式兼容性。
+                所需配置都需要使用兼容当前问题契约（2–5 版或 7 版）的研究提示；列表中已标明各配置的提示版本与源码模式兼容性。
               </small>
 
               <div className="commission-send">
@@ -601,6 +607,98 @@ function CommissionForm({ presets, refreshing, refreshPresets }: {
                       只执行固定 GET，不跟随重定向，不自行选择主机。URL 必须在你填写的授权范围内；
                       部署和项目需要已注册、匹配并授权 http-probe 工具，否则提交时会说明缺口。
                     </small>
+                    <fieldset className="commission-send">
+                      <legend>红队任务模式与两层并发编排（可选）</legend>
+                      <label>
+                        任务模式（Mission Profile）
+                        <select
+                          value={missionMode}
+                          onChange={(e) => edit({ missionMode: e.target.value as RedTeamMissionMode })}
+                        >
+                          <option value="">默认（不指定任务模式）</option>
+                          <option value="vuln_research">漏洞深度研究 (vuln_research)</option>
+                          <option value="specialized_audit">安全专项审计 (specialized_audit)</option>
+                          <option value="comprehensive_redteam">综合红队评估 (comprehensive_redteam)</option>
+                        </select>
+                      </label>
+                      {missionMode !== "" && (
+                        <>
+                          <label className="commission-tick">
+                            <input
+                              type="checkbox"
+                              checked={requireVerifier}
+                              onChange={(e) => edit({ requireVerifier: e.target.checked })}
+                            />
+                            <span>启用独立对抗复核员（require_verifier）</span>
+                          </label>
+                          <label>
+                            独立复核员配置（independent_verifier，可选）
+                            <select
+                              value={teamWorkers.verifier ?? ""}
+                              onChange={(e) => edit({ teamWorkers: { ...teamWorkers, verifier: e.target.value } })}
+                            >
+                              <option value="">沿用默认 Worker 配置</option>
+                              {workerOptions.map((m) => (
+                                <option key={String(m.id)} value={String(m.id)} disabled={Boolean(m.blocker) || !sourcePromptCompatible(m)}>
+                                  {manifestOptionLabel(m, true)}
+                                </option>
+                              ))}
+                            </select>
+                          </label>
+                        </>
+                      )}
+                      <label className="commission-tick">
+                        <input
+                          type="checkbox"
+                          checked={parallelMode}
+                          onChange={(e) => edit({ parallelMode: e.target.checked })}
+                        />
+                        <span>启用两层并发 Map-Reduce（parallel-delegation@1）</span>
+                      </label>
+                      {parallelMode && (
+                        <>
+                          <label>
+                            最大并发槽数（1–4）
+                            <select
+                              value={maxConcurrent}
+                              onChange={(e) => edit({ maxConcurrent: e.target.value })}
+                            >
+                              <option value="2">2</option>
+                              <option value="3">3</option>
+                              <option value="4">4（推荐）</option>
+                            </select>
+                          </label>
+                          <label>
+                            静态微专家配置（static_micro，可选）
+                            <select
+                              value={teamWorkers.staticMicro ?? ""}
+                              onChange={(e) => edit({ teamWorkers: { ...teamWorkers, staticMicro: e.target.value } })}
+                            >
+                              <option value="">沿用源码 Worker 配置</option>
+                              {workerOptions.map((m) => (
+                                <option key={String(m.id)} value={String(m.id)} disabled={Boolean(m.blocker) || !sourcePromptCompatible(m)}>
+                                  {manifestOptionLabel(m, true)}
+                                </option>
+                              ))}
+                            </select>
+                          </label>
+                          <label>
+                            动态微专家配置（dynamic_micro，可选）
+                            <select
+                              value={teamWorkers.dynamicMicro ?? ""}
+                              onChange={(e) => edit({ teamWorkers: { ...teamWorkers, dynamicMicro: e.target.value } })}
+                            >
+                              <option value="">沿用动态 Worker 配置</option>
+                              {workerOptions.map((m) => (
+                                <option key={String(m.id)} value={String(m.id)} disabled={Boolean(m.blocker) || !sourcePromptCompatible(m)}>
+                                  {manifestOptionLabel(m, true)}
+                                </option>
+                              ))}
+                            </select>
+                          </label>
+                        </>
+                      )}
+                    </fieldset>
                   </>
                 )}
               </div>
@@ -908,6 +1006,8 @@ function CommissionDetail({ runID }: { runID: string }) {
       </Panel>
 
       <ResearchBlackboardPanel runID={runID} />
+
+      <RedTeamReportPanel runID={runID} />
 
       <Panel title="研究认识">
         {snapshot && (

@@ -4,6 +4,8 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"log"
+	"strconv"
 	"strings"
 	"unicode/utf8"
 
@@ -40,6 +42,64 @@ type verifyFindingArgs struct {
 	AdjustedSeverity       string   `json:"adjusted_severity,omitempty"`
 	Basis                  string   `json:"basis"`
 	CounterControlsChecked []string `json:"counter_controls_checked,omitempty"`
+}
+
+func decodeVerifyFindingArgs(arguments map[string]json.RawMessage) (verifyFindingArgs, error) {
+	rawArgs, err := json.Marshal(arguments)
+	if err != nil {
+		return verifyFindingArgs{}, err
+	}
+	var wire struct {
+		FindingID              json.RawMessage `json:"finding_id"`
+		QuestionKey            string          `json:"question_key"`
+		Verdict                string          `json:"verdict"`
+		AdjustedSeverity       string          `json:"adjusted_severity,omitempty"`
+		Basis                  string          `json:"basis"`
+		CounterControlsChecked json.RawMessage `json:"counter_controls_checked,omitempty"`
+	}
+	if err := json.Unmarshal(rawArgs, &wire); err != nil {
+		return verifyFindingArgs{}, err
+	}
+	out := verifyFindingArgs{
+		QuestionKey:      strings.TrimSpace(wire.QuestionKey),
+		Verdict:          wire.Verdict,
+		AdjustedSeverity: wire.AdjustedSeverity,
+		Basis:            wire.Basis,
+	}
+	if len(wire.FindingID) > 0 && string(wire.FindingID) != "null" {
+		var num int64
+		if err := json.Unmarshal(wire.FindingID, &num); err == nil {
+			out.FindingID = num
+		} else {
+			var str string
+			if err2 := json.Unmarshal(wire.FindingID, &str); err2 != nil {
+				return verifyFindingArgs{}, fmt.Errorf("finding_id must be integer or numeric string: %w", err)
+			}
+			clean := strings.TrimSpace(str)
+			clean = strings.TrimPrefix(clean, "finding:")
+			clean = strings.TrimPrefix(clean, "#")
+			if parsed, err3 := strconv.ParseInt(clean, 10, 64); err3 == nil {
+				out.FindingID = parsed
+			} else if out.QuestionKey == "" {
+				return verifyFindingArgs{}, fmt.Errorf("finding_id %q is not an integer", str)
+			}
+		}
+	}
+	if len(wire.CounterControlsChecked) > 0 && string(wire.CounterControlsChecked) != "null" {
+		var list []string
+		if err := json.Unmarshal(wire.CounterControlsChecked, &list); err == nil {
+			out.CounterControlsChecked = list
+		} else {
+			var single string
+			if err2 := json.Unmarshal(wire.CounterControlsChecked, &single); err2 != nil {
+				return verifyFindingArgs{}, fmt.Errorf("counter_controls_checked must be string array: %w", err)
+			}
+			if trimmed := strings.TrimSpace(single); trimmed != "" {
+				out.CounterControlsChecked = []string{trimmed}
+			}
+		}
+	}
+	return out, nil
 }
 
 func missionModeOf(p Plan) string {
@@ -81,12 +141,9 @@ func (s *Service) admitFindingVerification(ctx context.Context, r *run, d *Deleg
 	if d == nil || !isVerifierSpecialistName(d.Specialist) {
 		return FindingVerification{}, platform.Reason(platform.ErrForbidden, "verify_finding_requires_independent_verifier")
 	}
-	rawArgs, err := json.Marshal(step.Action.Arguments)
+	args, err := decodeVerifyFindingArgs(step.Action.Arguments)
 	if err != nil {
-		return FindingVerification{}, platform.Reason(platform.ErrInvalid, "verify_finding_arguments_invalid")
-	}
-	var args verifyFindingArgs
-	if err := json.Unmarshal(rawArgs, &args); err != nil {
+		log.Printf("research run %d: verify_finding arguments invalid (%v)", r.id, err)
 		return FindingVerification{}, platform.Reason(platform.ErrInvalid, "verify_finding_arguments_invalid")
 	}
 	args.Verdict = strings.ToLower(strings.TrimSpace(args.Verdict))

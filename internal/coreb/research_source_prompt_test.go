@@ -91,7 +91,14 @@ func TestResearchSourcePromptVersionPreservesOriginalManifest(t *testing.T) {
 	if !found || !ended || err != nil || step.Action == nil || step.Action.Tool != "read_item" {
 		t.Fatalf("example is not an actual research-step action: %v", err)
 	}
-	if _, _, err := v2ProfileAtVersion(snap, agentruntime.ResearchStep, strictProtocol(), 4, 7); err == nil {
+	v7, v7Text, err := v2ProfileAtVersion(snap, agentruntime.ResearchStep, strictProtocol(), 4, 7)
+	if err != nil || v7.Profile.Version != 7 || v7.Profile.SHA256 == v6.Profile.SHA256 ||
+		v7.Result != old.Result || v7.Policy != old.Policy || v7.Protocol != old.Protocol ||
+		!strings.Contains(v7Text, `"action":{"tool":"<control>"`) || !strings.Contains(v7Text, "fixed-source-questions@1") ||
+		!strings.Contains(v7Text, `"blackboard_note"`) {
+		t.Fatalf("v7 must combine explicit wire nesting, fixed-source-questions@1, and optional blackboard_note: %v", err)
+	}
+	if _, _, err := v2ProfileAtVersion(snap, agentruntime.ResearchStep, strictProtocol(), 4, 8); err == nil {
 		t.Fatal("unknown prompt version accepted")
 	}
 }

@@ -15,6 +15,34 @@ type Question = { key: string; statement: string; state: string; raised_by?: str
 type Evidence = { observation_id: ID; control: string; worker?: string; label?: string; digest?: string };
 type Disagreement = { question_key: string; statement: string; state: string; checks?: Check[] };
 type Unresolved = { question_key: string; statement: string; state: string; pending_checks?: string[]; reason?: string };
+type SharedNote = {
+  id: number;
+  author: string;
+  kind: string;
+  surface_key?: string;
+  note: string;
+  at_round: number;
+};
+type WorkingSet = {
+  active_focus?: string;
+  recorded_findings?: number;
+  shared_notes?: SharedNote[];
+};
+type SurfaceItem = {
+  key: string;
+  surface_type: string;
+  label?: string;
+  status: string;
+  static_seen?: boolean;
+  dynamic_tested?: boolean;
+  claimed_by?: string;
+};
+type GraphSummary = {
+  asset_nodes: number;
+  asset_edges: number;
+  exploration_nodes: number;
+  exploration_edges: number;
+};
 type Blackboard = {
   contract_version: number;
   run: { state: string; revision: ID; goal_label?: string; reason?: string };
@@ -23,13 +51,20 @@ type Blackboard = {
   evidence?: Evidence[];
   disagreements?: Disagreement[];
   unresolved?: Unresolved[];
+  working_set?: WorkingSet;
+  surface_coverage?: SurfaceItem[];
+  graph_summary?: GraphSummary;
 };
 
+const noteKinds: Record<string, string> = {
+  clue: "线索", decision: "决策", handoff: "交接", warning: "警示",
+};
 const stateNames: Record<string, string> = {
   open: "未决", answered: "已支持", refuted: "已反驳", unanswerable: "缺少条件", unresolved: "预算或时间耗尽",
   idle: "空闲", active: "执行中", returned: "已返回", budget_exhausted: "预算耗尽", failed: "失败", cancelled: "已取消",
   supports: "支持", contradicts: "反驳", inconclusive: "未定",
   finished: "已完成", blocked: "已停止", pending_model: "等待模型", awaiting_model: "等待模型",
+  verified: "已验证", probed: "已动态探测", in_progress: "进行中", unclaimed: "未认领",
 };
 
 function label(value: string | undefined, fallback = "未标注") {
@@ -61,6 +96,57 @@ export function ResearchBlackboardPanel({ runID }: { runID: string }) {
             <strong>当前目标</strong>　{data.run.goal_label || "未标注目标"}　
             <Badge>{label(data.run.state)}</Badge>
           </p>
+
+          {data.working_set?.active_focus && (
+            <p>
+              <strong>当前阶段焦点</strong>　{data.working_set.active_focus}
+            </p>
+          )}
+
+          {!!data.working_set?.shared_notes?.length && (
+            <section>
+              <h3>共享协同笔记（双向黑板）</h3>
+              <ul>
+                {data.working_set.shared_notes.map((item) => (
+                  <li key={item.id}>
+                    <Badge>{noteKinds[item.kind] ?? item.kind}</Badge>{" "}
+                    <strong>{item.author}</strong>{" "}
+                    <small>· 第 {item.at_round} 轮</small>
+                    {item.surface_key && <small> · <code>{item.surface_key}</code></small>}
+                    <div>{item.note}</div>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+
+          {(data.graph_summary || Boolean(data.surface_coverage?.length)) && (
+            <section>
+              <h3>双图谱与攻击面覆盖</h3>
+              {data.graph_summary && (
+                <p>
+                  资产图谱：{data.graph_summary.asset_nodes} 节点 / {data.graph_summary.asset_edges} 边 ·{" "}
+                  探索图谱：{data.graph_summary.exploration_nodes} 节点 / {data.graph_summary.exploration_edges} 边
+                </p>
+              )}
+              {!!data.surface_coverage?.length && (
+                <details>
+                  <summary>攻击面覆盖清单（{data.surface_coverage.length} 项）</summary>
+                  <ul>
+                    {data.surface_coverage.slice(0, 25).map((item) => (
+                      <li key={item.key}>
+                        <code>{item.key}</code>{" "}
+                        <Badge>{label(item.status)}</Badge>
+                        {item.static_seen && <small> · 静态已阅</small>}
+                        {item.dynamic_tested && <small> · 动态已测</small>}
+                        {item.claimed_by && <small> · {item.claimed_by}</small>}
+                      </li>
+                    ))}
+                  </ul>
+                </details>
+              )}
+            </section>
+          )}
 
           <section>
             <h3>研究协作 Worker</h3>

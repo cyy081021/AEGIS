@@ -577,7 +577,7 @@ func boundedPreview(s string, maxRunes int) (string, bool) {
 var (
 	symRouteWP      = regexp.MustCompile(`\b(register_rest_route|add_action)\s*\(\s*['"]([^'"]+)['"]`)
 	symRouteGeneric = regexp.MustCompile(`\b(?:HandleFunc|Handle|GET|POST|PUT|PATCH|DELETE|route)\s*\(\s*['"]([^'"]+)['"]`)
-	symAuthGuard    = regexp.MustCompile(`\b(permission_callback|current_user_can|user_can|wp_verify_nonce|check_ajax_referer|check_admin_referer|is_super_admin)\b`)
+	symAuthGuard    = regexp.MustCompile(`\b(permission_callback|current_user_can|user_can|wp_verify_nonce|check_ajax_referer|check_admin_referer|is_super_admin|requireRole|requireAuth|requireTenant|checkPermission|verifyToken|verifyJWT|verifySignature|VerifyToken)\b`)
 	symClass        = regexp.MustCompile(`^\s*(?:abstract\s+|final\s+|export\s+|default\s+)?(?:class|interface|trait)\s+([A-Za-z_][A-Za-z0-9_]*)`)
 	symFuncPHPJS    = regexp.MustCompile(`^\s*(?:public\s+|protected\s+|private\s+|static\s+|final\s+|async\s+|export\s+)*function\s+&?\s*([A-Za-z_][A-Za-z0-9_]*)\s*\(`)
 	symFuncGo       = regexp.MustCompile(`^\s*func\s+(?:\([^)]+\)\s+)?([A-Za-z_][A-Za-z0-9_]*)\s*\(`)

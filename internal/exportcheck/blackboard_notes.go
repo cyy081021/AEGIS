@@ -4,9 +4,11 @@ import (
 	"bytes"
 	"encoding/json"
 	"io"
+	"log"
 	"strings"
 	"unicode/utf8"
 
+	"github.com/cyy081021/AEGIS/internal/agentruntime"
 	"github.com/cyy081021/AEGIS/internal/platform"
 )
 
@@ -15,8 +17,8 @@ const (
 	BlackboardNoteContract  = "blackboard-working-note@1"
 	maxBlackboardNotes      = 12
 	maxBlackboardModelNotes = 8
-	maxBlackboardFocusRunes = 240
-	maxBlackboardNoteRunes  = 280
+	maxBlackboardFocusRunes = 400
+	maxBlackboardNoteRunes  = 600
 	maxBlackboardKeyRunes   = 180
 )
 
@@ -109,6 +111,65 @@ func admitBlackboardUpdate(r *run, d *Delegation, arguments map[string]json.RawM
 		}
 	}
 	return nil
+}
+
+// applyBlackboardSidecar persists an optional zero-extra-turn blackboard_note
+// attached to any valid research-step round (act, propose, check, or finish).
+// It enforces the same role and length bounds as update_blackboard, ignores
+// notes when v3 blackboard writes are disabled, and refuses specialist
+// attempts to overwrite global active_focus without aborting the primary turn.
+func applyBlackboardSidecar(r *run, d *Delegation, block *agentruntime.ResearchBlackboardNoteBlock) bool {
+	if r == nil || block == nil || !r.blackboardWriteEnabled() {
+		return false
+	}
+	updated := false
+	if focus := strings.TrimSpace(block.ActiveFocus); focus != "" {
+		if d != nil {
+			log.Printf("research run %d: ignoring specialist %q sidecar active_focus (coordinator-only)", r.id, d.Specialist)
+		} else if utf8.RuneCountInString(focus) <= maxBlackboardFocusRunes {
+			r.BlackboardFocus = focus
+			updated = true
+		}
+	}
+	if note := strings.TrimSpace(block.Note); note != "" {
+		surfaceKey := strings.TrimSpace(block.SurfaceKey)
+		if utf8.RuneCountInString(note) > maxBlackboardNoteRunes {
+			runes := []rune(note)
+			note = string(runes[:maxBlackboardNoteRunes-1]) + "…"
+		}
+		if utf8.RuneCountInString(surfaceKey) > maxBlackboardKeyRunes {
+			runes := []rune(surfaceKey)
+			surfaceKey = string(runes[:maxBlackboardKeyRunes])
+		}
+		kind := strings.ToLower(strings.TrimSpace(block.Kind))
+		if kind == "" {
+			kind = "clue"
+		}
+		switch kind {
+		case "clue", "decision", "handoff", "warning":
+			author := "coordinator"
+			if d != nil {
+				author = d.Specialist
+			}
+			nextID := 1
+			if n := len(r.BlackboardNotes); n > 0 {
+				nextID = r.BlackboardNotes[n-1].ID + 1
+			}
+			r.BlackboardNotes = append(r.BlackboardNotes, BlackboardNote{
+				ID:         nextID,
+				Author:     author,
+				Kind:       kind,
+				SurfaceKey: surfaceKey,
+				Note:       note,
+				AtRound:    len(r.Invocations),
+			})
+			if len(r.BlackboardNotes) > maxBlackboardNotes {
+				r.BlackboardNotes = append([]BlackboardNote(nil), r.BlackboardNotes[len(r.BlackboardNotes)-maxBlackboardNotes:]...)
+			}
+			updated = true
+		}
+	}
+	return updated
 }
 
 func recentBlackboardNotes(notes []BlackboardNote, limit int) []BlackboardNote {

@@ -475,6 +475,9 @@ func (s Store) invoke(owner context.Context, p pending) {
 		final = "provider_error"
 	} else if callErr != nil {
 		final = failedInvocationState(callErr, dispatch.metered, providerUnavailable)
+		if final == "invalid_output" && dispatch.metered {
+			logInvalidOutputDiagnosis(p, reply, count)
+		}
 	} else if dispatch.metered {
 		if reply.PromptTokens != nil && *reply.PromptTokens != dispatch.expectedTokens {
 			final = "provider_error"
@@ -539,4 +542,40 @@ func failedInvocationState(err error, metered, providerUnavailable bool) string 
 		log.Printf("coreb: unrecognised provider outcome, recording unknown: %v", err)
 		return "unknown"
 	}
+}
+
+// logInvalidOutputDiagnosis emits one concise, secret-free diagnostic line
+// describing why a metered provider reply failed research-step@1 validation.
+func logInvalidOutputDiagnosis(p pending, reply agentruntime.ContractReply, sourceCount int) {
+	if reply.Receipt != "complete" || len(reply.Envelope) == 0 {
+		log.Printf("coreb: invalid_output project=%d invocation=%d receipt=%q finish=%q bytes=%d",
+			p.project, p.invocation, reply.Receipt, reply.ModelFinish, len(reply.Envelope))
+		return
+	}
+	var env struct {
+		Model   string `json:"model"`
+		Choices []struct {
+			Finish  string `json:"finish_reason"`
+			Message struct {
+				Content   string            `json:"content"`
+				ToolCalls []json.RawMessage `json:"tool_calls"`
+			} `json:"message"`
+		} `json:"choices"`
+	}
+	if err := json.Unmarshal(reply.Envelope, &env); err != nil || len(env.Choices) != 1 {
+		log.Printf("coreb: invalid_output project=%d invocation=%d envelope_unusable finish=%q bytes=%d",
+			p.project, p.invocation, reply.ModelFinish, len(reply.Envelope))
+		return
+	}
+	c := env.Choices[0]
+	diag := "non_stop_or_tool_calls"
+	if c.Finish == "stop" && len(c.Message.ToolCalls) == 0 {
+		if issue := agentruntime.DiagnoseResearchStep(json.RawMessage(c.Message.Content), sourceCount); issue != nil {
+			diag = issue.Error()
+		} else {
+			diag = "contract_or_model_mismatch"
+		}
+	}
+	log.Printf("coreb: invalid_output project=%d invocation=%d finish=%q tool_calls=%d content_bytes=%d diag=%s",
+		p.project, p.invocation, c.Finish, len(c.Message.ToolCalls), len(c.Message.Content), diag)
 }

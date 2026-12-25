@@ -140,7 +140,22 @@ func v2ProfileAtVersion(snap agentconfig.Snapshot, key string, protocol agentrun
 	if key == agentruntime.ExportFieldCheck {
 		task = sourceGuide + "Return an export-field-check draft with schema_version 1, judgment, hypothesis, observations, conditions, unresolved, and recommendation. Observations use text and source_indices. For recommendation supply action, brief rationale and source_indices. Allowed actions are normal_input, missing_public_id_input, request_evidence and finish. Cite only the current source records immediately before the final user message. Distinguish a process exit from an observed property. Use pending before testing and scope observed_conformance or observed_nonconformance to actual observations. If a required record is absent, use insufficient, put the exact version, sample, environment or missing constraint in unresolved, and recommend request_evidence or finish. When there are no sources, observations and source_indices must be empty. Never invent a test result, action parameter, permission or formal acceptance."
 	}
-	if key == agentruntime.ResearchStep && requestedProfileVersion == 6 {
+	if key == agentruntime.ResearchStep && requestedProfileVersion == 7 {
+		// Red-team research-step profile v7: combines explicit wire paths from v6
+		// with fixed-source-questions@1, check outcome enums, length limits, and
+		// control reuse rules from v5, without altering frozen v1-v6 bytes.
+		profileVersion = 7
+		task = sourceGuide + "Return exactly one research-step@1 JSON object and nothing else (no Markdown). " +
+			"Required top-level fields: schema_version (integer 1), kind (one of propose, check, act, finish), and thought (non-empty string). " +
+			"Each kind carries ONLY its own payload (never include extra/unknown keys or multiple payloads): " +
+			`kind="act": put tool and arguments inside the nested "action" object (NEVER at top level): {"schema_version":1,"kind":"act","thought":"...","action":{"tool":"<control>","arguments":{...}}}. ` +
+			ResearchStepControlReuseGuidanceV5 +
+			`kind="finish": put "summary" and optional "citations" (distinct positive current citation_index integers) at top level (NEVER inside a "finish" object). ` +
+			`kind="propose": use nested "proposal":{"statement":"...","raised_by":"...","checks":["..."]} (NEVER key "propose"); when fixed-source-questions@1 is enabled, raised_by may be a quoted decimal citation_index of a delivered material/artifact or an existing observations[].id. ` +
+			`kind="check": use nested "check":{"question_key":"...","check":"...","evidence":"<observations[].id>","outcome":"supports|contradicts|inconclusive","basis":"..."}. ` +
+			`Optional top-level "blackboard_note":{"kind":"clue|decision|handoff|warning","surface_key":"...","note":"<=600 chars","active_focus":"coordinator-only <=400 chars"} may accompany any kind without spending an extra turn. ` +
+			researchStepCheckOutcomeGuidanceV3 + researchStepLengthGuidanceV4
+	} else if key == agentruntime.ResearchStep && requestedProfileVersion == 6 {
 		// Commission profile. The legacy "act: {tool, arguments}" shorthand
 		// obscures which object owns those two fields. Name the actual wire
 		// paths, without prescribing a sequence or changing the result schema.
@@ -296,7 +311,7 @@ func (s Store) createManifest(ctx context.Context, p int64, q ManifestRequest) (
 		case agentruntime.DocumentFeedback:
 			maxVersion = 2
 		case agentruntime.ResearchStep:
-			maxVersion = 6
+			maxVersion = 7
 		}
 		if q.ContractVersion != 2 || q.PromptProfileVersion < 1 || q.PromptProfileVersion > maxVersion {
 			return Manifest{}, platform.Reason(platform.ErrInvalid, "unsupported_prompt_profile_version")
