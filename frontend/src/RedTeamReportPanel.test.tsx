@@ -10,6 +10,28 @@ const sampleReport: RedTeamReport = vi.hoisted(() => ({
   state: "finished",
   goal: "WordPress 7.1.5 综合红队评估",
   mission: { mode: "comprehensive_redteam", require_verifier: true },
+  status_semantics: {
+    run_state: "finished",
+    stop_reason: "model_finished",
+    evidence_status: "complete",
+    delivery_status: "complete",
+    model_verification_status: "verified",
+    formal_signoff_status: "pending_human_review",
+  },
+  observability: {
+    reported_calls: 23,
+    missing_usage_calls: 1,
+    invalid_usage_calls: 0,
+    total_input_tokens: 1200000,
+    cache_hit_input_tokens: 780000,
+    uncached_input_tokens: 420000,
+    cache_hit_rate_pct: 65.0,
+    total_output_tokens: 32000,
+    reasoning_tokens: 21000,
+    cold_start_calls: 4,
+    cold_start_miss_share_pct: 18.5,
+    compaction_epoch: 2,
+  },
   executive_summary: {
     total_findings: 2,
     confirmed_findings: 1,
@@ -79,5 +101,11 @@ describe("RedTeamReportPanel", () => {
     expect(html).toContain("observation:34@v1:9fd166f73234f7ac");
     expect(html).toContain("2 个后台路由尚未动态覆盖。");
     expect(html).toContain("导出红队报告 (.md)");
+    expect(html).toContain("完整交付");
+    expect(html).toContain("证据链完整");
+    expect(html).toContain("待人工正式签收（模型复核≠正式签收）");
+    expect(html).toContain("65.00%");
+    expect(html).toContain("18.50%");
+    expect(html).toContain("缺失用量 1 次");
   });
 });
