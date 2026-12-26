@@ -164,19 +164,27 @@ func (r run) verifierCanAct() bool {
 
 func verifierGuidance(r run) string {
 	if r.verifierCanAct() {
-		return "You are an independent adversarial verifier. Do NOT trust prior worker summaries blindly: inspect raw code/disassembly and dynamic negative-control responses, then call act with action.tool EXACTLY \"verify_finding\" (never \"finding-verification@1\"). Submit either one verdict {finding_id, question_key, verdict (confirmed|downgraded|refuted|needs_recheck), adjusted_severity (required if downgraded), basis, counter_controls_checked} OR batch 1-4 verdicts in one turn via {\"verifications\":[{...}, ...]} plus top-level citations to your delivered evidence. "
+		return "You are an independent adversarial verifier. Do NOT trust prior worker summaries blindly: verify against raw code/disassembly and negative-control responses. If the delivered fixed observations (obs:N) already contain sufficient raw code and negative-control evidence, cite them directly without re-running duplicate probes (run a fresh probe only when a critical counter-control is missing). Call act with action.tool EXACTLY \"verify_finding\" (never \"finding-verification@1\"), submitting either one verdict {finding_id, question_key, verdict (confirmed|downgraded|refuted|needs_recheck), adjusted_severity (required if downgraded), basis (keep concise <=600 chars), counter_controls_checked} OR batch 1-4 verdicts in one turn via {\"verifications\":[{...}, ...]} — ALWAYS include non-empty top-level \"citations\":[<citation_index>, ...] alongside \"action\" (never omit citations or nest inside arguments). "
 	}
-	if r.activeDelegation() == nil && missionRequireVerifier(r.plan) && len(r.ModelFindings) > 0 {
-		unverified := 0
-		for _, mf := range r.ModelFindings {
-			if r.latestVerificationFor(mf.Record.FindingID, mf.Assessment.QuestionKey) == nil {
-				unverified++
-			}
-		}
+	if r.activeDelegation() == nil && missionRequireVerifier(r.plan) {
 		remaining := r.plan.MaxCalls - len(r.Invocations)
-		reserve := max(6, 2*unverified)
-		if unverified > 0 && remaining <= reserve {
-			return fmt.Sprintf("URGENT VERIFIER BUDGET RESERVE: %d recorded finding(s) remain unverified with only %d model calls remaining. Immediately delegate to the independent verifier to batch-verify all unverified findings before finishing. ", unverified, remaining)
+		if len(r.ModelFindings) > 0 {
+			unverified := 0
+			for _, mf := range r.ModelFindings {
+				if r.latestVerificationFor(mf.Record.FindingID, mf.Assessment.QuestionKey) == nil {
+					unverified++
+				}
+			}
+			if unverified > 0 {
+				batchHint := fmt.Sprintf("VERIFIER BATCH GUIDANCE: %d recorded finding(s) await independent verification. Prefer ONE sequential delegation to the independent verifier (asking it to batch-verify all %d finding(s) via {\"verifications\":[...]} with top-level citations) rather than splitting across multiple parallel verifier slots. ", unverified, unverified)
+				reserve := max(6, 2*unverified)
+				if remaining <= reserve {
+					return fmt.Sprintf("URGENT VERIFIER BUDGET RESERVE: %d recorded finding(s) remain unverified with only %d model calls remaining. Immediately delegate once to the independent verifier to batch-verify all unverified findings before finishing. ", unverified, remaining)
+				}
+				return batchHint
+			}
+		} else if remaining <= 7 {
+			return fmt.Sprintf("VERIFIER BUDGET RESERVE NOTICE: require_verifier=true and only %d model calls remain. If evidence already proves a defect, settle_and_record_finding now so at least 3-4 calls remain for independent verification; if no defect is proven, finish cleanly. ", remaining)
 		}
 	}
 	return ""

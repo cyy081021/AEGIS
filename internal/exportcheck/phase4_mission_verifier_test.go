@@ -385,3 +385,110 @@ func TestApplySettleChecksCorroborationAndStrictPolarity(t *testing.T) {
 		t.Fatalf("expected exact full question_key guidance, got %q", fb)
 	}
 }
+
+func TestPhase13LedgerFrictionAndSlotVerifierFixes(t *testing.T) {
+	// 1. Proposal statement up to 2000 runes (matching ResearchStepLengthGuidance) is admitted by question.Admit.
+	ref := question.EvidenceRef{
+		Kind: "observation", ID: 1, Version: 1,
+		ProjectID: 1, RunID: 1, InvocationID: 1, SnapshotID: 1,
+		SHA256: strings.Repeat("c", 64), ExcerptSHA256: strings.Repeat("c", 64), Length: 16,
+	}
+	ledger := question.NewLedger()
+	stmt1200 := strings.Repeat("甲", 1200)
+	if _, err := question.Admit(ledger, question.Proposal{
+		Key: "q-long-valid", Statement: stmt1200, RaisedBy: "obs:1", RaisedRef: &ref,
+		Checks: []question.CheckKind{question.CheckMechanism},
+	}, []question.EvidenceRef{ref}); err != nil {
+		t.Fatalf("expected 1200-rune statement (<=2000) to be admitted, got %v", err)
+	}
+	if _, err := question.Admit(ledger, question.Proposal{
+		Key: "q-too-long", Statement: strings.Repeat("乙", 2001), RaisedBy: "obs:1", RaisedRef: &ref,
+		Checks: []question.CheckKind{question.CheckMechanism},
+	}, []question.EvidenceRef{ref}); err == nil {
+		t.Fatal("expected 2001-rune statement to fail closed")
+	}
+
+	// 2. Redundant nested "citations" in record_finding / settle_and_record_finding arguments is ignored
+	// while other unknown fields still fail closed.
+	withRedundantCitations := map[string]json.RawMessage{
+		"question_key":     json.RawMessage(`"q-1"`),
+		"question_outcome": json.RawMessage(`"supports"`),
+		"title":            json.RawMessage(`"Heap OOB read"`),
+		"severity":         json.RawMessage(`"high"`),
+		"severity_basis":   json.RawMessage(`"unbounded index"`),
+		"impact":           json.RawMessage(`"heap leak"`),
+		"conditions":       json.RawMessage(`["crafted input"]`),
+		"reproduction":     json.RawMessage(`["pass short block"]`),
+		"remediation":      json.RawMessage(`"check bounds"`),
+		"citations":        json.RawMessage(`[1, 2]`),
+	}
+	if _, err := decodeFindingAssessmentForContract(withRedundantCitations, FindingAssessmentContractV2); err != nil {
+		t.Fatalf("expected redundant citations in finding arguments to be ignored cleanly, got %v", err)
+	}
+	withRealUnknown := map[string]json.RawMessage{}
+	for k, v := range withRedundantCitations {
+		withRealUnknown[k] = v
+	}
+	withRealUnknown["hallucinated_key"] = json.RawMessage(`true`)
+	if _, err := decodeFindingAssessmentForContract(withRealUnknown, FindingAssessmentContractV2); err == nil {
+		t.Fatal("expected real unknown field in finding arguments to fail closed")
+	}
+	settleWithCit := map[string]json.RawMessage{
+		"proposal":  json.RawMessage(`{"statement":"s","raised_by":"obs:1","checks":["mechanism"]}`),
+		"checks":    json.RawMessage(`[{"check":"mechanism","evidence":"obs:1","outcome":"supports","basis":"b"}]`),
+		"finding":   json.RawMessage(`{"question_outcome":"supports","title":"t","severity":"high","severity_basis":"sb","impact":"i","conditions":["c"],"reproduction":["r"],"remediation":"m","citations":[1]}`),
+		"citations": json.RawMessage(`[1]`),
+	}
+	if _, err := decodeSettleAndRecordArgs(settleWithCit); err != nil {
+		t.Fatalf("expected redundant citations in settle_and_record_finding to be ignored, got %v", err)
+	}
+
+	// 3. Parallel slot format retry (SlotFormatRetryUsed) marks telemetry SlotRetryUsed=true
+	// without consuming the separate application refusal retry (SlotRefusalRetryUsed).
+	r := run{plan: Plan{MaxCalls: 10}, checkpoint: checkpoint{Invocations: []Round{{Delegation: 1}}}}
+	d := &Delegation{Ordinal: 1, ReservedCalls: 4}
+	if !retrySlotFormatOnce(&r, d, "incomplete:truncated") || !d.SlotFormatRetryUsed || !d.SlotRetryUsed || d.SlotRefusalRetryUsed {
+		t.Fatalf("expected format retry to set SlotRetryUsed=true & SlotRefusalRetryUsed=false: %+v", d)
+	}
+	if retrySlotFormatOnce(&r, d, "incomplete:truncated_again") {
+		t.Fatal("second format retry in same slot must be refused")
+	}
+	if !retrySlotOnce(&r, d, "finding_verification:verify_finding_citations_required") || !d.SlotRefusalRetryUsed {
+		t.Fatalf("expected application refusal retry still available after 1 format retry: %+v", d)
+	}
+	if retrySlotOnce(&r, d, "finding_verification:verify_finding_citations_required") {
+		t.Fatal("second application refusal retry in same slot must be refused")
+	}
+
+	// 4. Compact parallel-slot refusal notices match full refusalFeedback guidance.
+	for notice, want := range map[string]string{
+		"finding_verification:verify_finding_citations_required":        "top-level \"citations\"",
+		"question_step_rejected:proposal_statement_too_long":            "2000 Unicode characters",
+		"slot_control_rejected:material_query_arguments":                "NEVER pass end_line",
+		"response_input_admission:material_query_path_not_in_snapshot":  "exact case-sensitive archive path",
+	} {
+		got := refusalFeedback(notice)
+		if !strings.Contains(got, want) {
+			t.Fatalf("refusalFeedback(%q) missing %q: %q", notice, want, got)
+		}
+	}
+
+	// 5. Coordinator verifierGuidance advises single batch delegation and early budget reserve.
+	rBatch := run{
+		plan: Plan{MaxCalls: 30, Mission: &MissionProfile{Mode: MissionModeComprehensiveRedteam, RequireVerifier: true}},
+		checkpoint: checkpoint{
+			Invocations:   make([]Round, 10),
+			ModelFindings: []ModelFinding{{Assessment: FindingAssessment{QuestionKey: "q1"}, Record: research.AgentFindingRecord{FindingID: 1}}},
+		},
+	}
+	if g := verifierGuidance(rBatch); !strings.Contains(g, "VERIFIER BATCH GUIDANCE") {
+		t.Fatalf("expected VERIFIER BATCH GUIDANCE, got %q", g)
+	}
+	rEarlyReserve := run{
+		plan:       Plan{MaxCalls: 16, Mission: &MissionProfile{Mode: MissionModeSpecializedAudit, RequireVerifier: true}},
+		checkpoint: checkpoint{Invocations: make([]Round, 10)},
+	}
+	if g := verifierGuidance(rEarlyReserve); !strings.Contains(g, "VERIFIER BUDGET RESERVE NOTICE") {
+		t.Fatalf("expected early VERIFIER BUDGET RESERVE NOTICE, got %q", g)
+	}
+}

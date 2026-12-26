@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"log"
 	"slices"
+	"strings"
 	"time"
 
 	"github.com/cyy081021/AEGIS/internal/agentcap"
@@ -556,11 +557,30 @@ func refusalReason(err error) string {
 	return "refused"
 }
 
+func normalizeRefusalNotice(notice string) string {
+	trimmed := strings.TrimSpace(notice)
+	if idx := strings.IndexByte(trimmed, ':'); idx >= 0 {
+		prefix := strings.TrimSpace(trimmed[:idx])
+		rest := strings.TrimSpace(trimmed[idx+1:])
+		if paren := strings.Index(rest, " ("); paren > 0 {
+			rest = strings.TrimSpace(rest[:paren])
+		}
+		if prefix == "slot_control_rejected" {
+			prefix = "response_input_admission"
+		}
+		if rest == "tool_name_invalid" && prefix == "finding_verification" {
+			rest = "verify_finding_tool_name_invalid"
+		}
+		return prefix + ": " + rest
+	}
+	return trimmed
+}
+
 // Explain the rejected operation, not a replacement research conclusion. The
 // next decision must still pass the same ledger and evidence admission rules.
 func refusalFeedback(notice string) string {
 	text := "Your previous action was refused as " + notice + ". This round is your one corrective turn within the existing budget. The refused action was not accepted; inspect current questions and evidence before deciding again. "
-	switch notice {
+	switch normalizeRefusalNotice(notice) {
 	case "finding_admission: finding_question_not_supported":
 		text += "record_finding requires a settled question and a question_outcome that agrees with its recorded judgment. A question with no completed check is not settled. A question is settled as answered only when every declared check has outcome supports; a check left inconclusive keeps it open, and a completed check kind cannot be recorded again. A question with a contradicting check is refuted, and its finding takes question_outcome contradicts; refuting a safety property can demonstrate a defect. Compare the original statement, current state and bound checks. If newer evidence changes a closed judgment, use the available reopen_question action with that evidence, then check it; a misread existing check uses correct_question_check when available. Do not flip question_outcome merely to pass admission or claim the refused finding was saved. "
 	case "finding_admission: finding_evidence_not_delivered_or_cited":
@@ -569,16 +589,22 @@ func refusalFeedback(notice string) string {
 		text += "check cannot add a result to a closed question. A new observation may justify the available reopen_question action before check; a misread existing check uses correct_question_check when available. Preserve the original statement and earlier evidence. "
 	case "question_step_rejected: question_unknown":
 		text += "The supplied question_key does not match any question in the current ledger. Copy the exact full question_key verbatim from the current ledger (never truncate, abbreviate, or invent a key). "
+	case "question_step_rejected: proposal_statement_too_long":
+		text += "proposal.statement exceeded the maximum length (at most 2000 Unicode characters). Shorten proposal.statement to a concise, falsifiable 1-3 sentence claim and put detailed background in thought or rationale. "
 	case "finding_admission: finding_question_outcome_invalid":
 		text += "finding-assessment@2 requires question_outcome to be exactly \"supports\" (when the settled question is answered) or \"contradicts\" (when the settled question is refuted). Do not omit question_outcome or use synonyms such as \"refutes\". "
 	case "finding_admission: finding_assessment_incomplete", "finding_admission: finding_arguments_invalid":
-		text += "record_finding accepts ONLY these 9 exact keys in action.arguments (NO extra/unknown keys such as evidence, citations, cwe, summary, or location — put source indices in top-level citations): question_key, question_outcome (\"supports\" or \"contradicts\"), title (<=180 chars), severity (informational/low/medium/high/critical/unknown), severity_basis (<=1200), impact (<=1200), conditions (JSON array of 1-8 strings, each <=600), reproduction (JSON array of 1-8 strings, each <=600), and remediation (<=1200). For settle_and_record_finding, pass {\"proposal\":{...},\"checks\":[...],\"finding\":{...}}. "
+		text += "record_finding accepts ONLY these 9 exact keys in action.arguments (NO extra/unknown keys such as evidence, cwe, summary, or location — put source indices in top-level citations): question_key, question_outcome (\"supports\" or \"contradicts\"), title (<=180 chars), severity (informational/low/medium/high/critical/unknown), severity_basis (<=1200), impact (<=1200), conditions (JSON array of 1-8 strings, each <=600), reproduction (JSON array of 1-8 strings, each <=600), and remediation (<=1200). For settle_and_record_finding, pass {\"proposal\":{...},\"checks\":[...],\"finding\":{...}}. "
 	case "finding_verification: verify_finding_tool_name_invalid":
 		text += "action.tool MUST be \"verify_finding\" (never the contract name \"finding-verification@1\"). You may verify 1 finding or batch 1-4 findings via {\"verifications\":[{...}, ...]} with top-level citations. "
 	case "finding_verification: verify_finding_arguments_invalid", "finding_verification: verify_finding_basis_invalid":
 		text += "verify_finding accepts either one verdict {finding_id, question_key, verdict (confirmed|downgraded|refuted|needs_recheck), adjusted_severity (required if downgraded), basis (<=2400 chars), counter_controls_checked} OR {\"verifications\":[...]} (1-4 verdicts) with top-level citations. "
 	case "finding_verification: verify_finding_citations_required":
 		text += "verify_finding requires non-empty top-level \"citations\":[<citation_index>, ...] referencing delivered sources (put citations at the top level alongside \"action\", NEVER omit it or nest it inside action.arguments). "
+	case "response_input_admission: material_query_arguments":
+		text += "material-query arguments rejected: pass ONLY permitted keys for the chosen op — e.g. op=\"read\" accepts ONLY {\"op\":\"read\",\"path\":\"...\",\"start_line\":1,\"max_lines\":100} (NEVER pass end_line, line_start, or unknown keys); op=\"tree\"/\"list\" accepts {\"op\":\"tree\",\"prefix\":\"\",\"offset\":0}; op=\"search\"/\"regex_search\" accepts {\"op\":\"search\",\"prefix\":\"\",\"query\":\"...\",\"offset\":0}. "
+	case "response_input_admission: material_query_path_not_in_snapshot":
+		text += "The requested path does not exist in the pinned archive snapshot. Check the exact case-sensitive archive path (e.g. \"src/<file>\" or call {\"op\":\"tree\"} first to list valid paths). "
 	case "control_arguments_unsupported: unknown_or_fixed_control",
 		"specialist_control_not_permitted: control_not_in_available_controls",
 		"unregistered_action: control_not_registered":

@@ -182,6 +182,11 @@ func decodeFindingAssessmentForContract(args map[string]json.RawMessage, contrac
 	var out FindingAssessment
 	normalized := make(map[string]json.RawMessage, len(args))
 	for k, v := range args {
+		// Ignore a redundant "citations" key inside action.arguments/finding;
+		// authoritative evidence citations are still strictly enforced via top-level step.Citations.
+		if k == "citations" {
+			continue
+		}
 		if k == "conditions" || k == "reproduction" {
 			var single string
 			if json.Unmarshal(v, &single) == nil {

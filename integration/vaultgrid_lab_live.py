@@ -75,7 +75,7 @@ COORD_SYS = (
     "先由 docs_logic 测绘目录与 docs/ARCHITECTURE.md 安全契约，由 source_static 审计中间件与全部路由处理器权限守卫，"
     "再由 dynamic_http 在授权靶场用 4 身份（anon/member_a/member_b/admin_a）逐一实证可疑路由与对照强防御路由。"
     "在关键阶段切换或交接线索时，优先在当前轮 JSON 顶层附带可选 blackboard_note（含 active_focus/kind/surface_key/note），零额外轮次沉淀黑板。"
-    "每个实证漏洞优先使用 settle_and_record_finding 单轮原子入账（或按 finding-assessment@2 记录 Finding），并委派 independent_verifier 独立复核（可单轮批量 verify_finding）后再 finish。"
+    "每个实证漏洞优先使用 settle_and_record_finding 单轮原子入账（或按 finding-assessment@2 记录 Finding），全部入账后优先使用单次 delegate_independent_verifier 一次性批量复核全部 Finding（勿用 delegate_parallel 拆成多个 Verifier 会话），复核完成后再 finish。"
 )
 
 BASELINE_SYS = (

@@ -175,7 +175,7 @@ func (s *Service) pollSlotDecision(ctx context.Context, r *run, d *Delegation) (
 		if state == "invalid_output" {
 			d.SlotConversationRevision = revision
 			diagNotice, diagSummary := s.diagnoseSlotInvalidOutput(ctx, r, d.SlotInvocationID)
-			if retrySlotOnce(r, d, diagNotice) {
+			if retrySlotFormatOnce(r, d, diagNotice) {
 				log.Printf("research run %d: parallel slot %d (%s) retrying once after invalid_output (%s)", r.id, d.Ordinal, d.Specialist, diagSummary)
 				return true, nil
 			}

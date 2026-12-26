@@ -27,7 +27,14 @@ type settleAndRecordArgs struct {
 }
 
 func decodeSettleAndRecordArgs(args map[string]json.RawMessage) (settleAndRecordArgs, error) {
-	raw, err := json.Marshal(args)
+	cleaned := make(map[string]json.RawMessage, len(args))
+	for k, v := range args {
+		if k == "citations" {
+			continue
+		}
+		cleaned[k] = v
+	}
+	raw, err := json.Marshal(cleaned)
 	if err != nil || len(raw) > 20000 {
 		return settleAndRecordArgs{}, platform.Reason(platform.ErrInvalid, "finding_arguments_invalid")
 	}
