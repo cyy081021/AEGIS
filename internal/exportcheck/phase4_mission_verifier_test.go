@@ -303,3 +303,85 @@ func TestBinarySurfaceCoverageMapping(t *testing.T) {
 		t.Fatalf("expected untouched safe func static_seen + unclaimed, got %+v", byKey["func:bin/elfguard:format_audit_entry"])
 	}
 }
+
+func TestApplySettleChecksCorroborationAndStrictPolarity(t *testing.T) {
+	mkRef := func(id int64) question.EvidenceRef {
+		return question.EvidenceRef{
+			Kind: "observation", ID: id, Version: 1,
+			ProjectID: 1, RunID: 1, InvocationID: 1, SnapshotID: 1,
+			SHA256: strings.Repeat("b", 64), ExcerptSHA256: strings.Repeat("b", 64), Length: 32,
+		}
+	}
+	ref16 := mkRef(16)
+	ref27 := mkRef(27)
+	sources := []questionCitation{
+		{index: 12, ref: ref16},
+		{index: 15, ref: ref27},
+	}
+	mkWork := func(checks []question.CheckKind) (run, string) {
+		ledger := question.NewLedger()
+		if _, err := question.Admit(ledger, question.Proposal{
+			Key: "q-health", Statement: "GET /api/v1/health-metrics bypasses auth",
+			RaisedBy: "obs:16", RaisedRef: &ref16, Checks: checks,
+		}, []question.EvidenceRef{ref16}); err != nil {
+			t.Fatalf("question.Admit: %v", err)
+		}
+		return run{ledger: ledger, questionSources: sources}, "q-health"
+	}
+
+	// 1. Answered + corroborating supports check succeeds.
+	work, key := mkWork([]question.CheckKind{question.CheckReproduce})
+	checks := []json.RawMessage{
+		json.RawMessage(`{"check":"reproduce","evidence":"obs:27","outcome":"supports","basis":"anon gets 200"}`),
+		json.RawMessage(`{"check":"mechanism","evidence":"obs:16","outcome":"supports","basis":"HasPrefix bypasses auth"}`),
+	}
+	updated, err := applySettleChecks(work, key, checks)
+	if err != nil {
+		t.Fatalf("expected corroborating supports check to succeed, got %v", err)
+	}
+	if q, ok := updated.Get(key); !ok || q.State != question.Answered {
+		t.Fatalf("expected Answered state, got %+v", q)
+	}
+
+	// 2. Answered + conflicting contradicts check still fails closed with question_is_closed.
+	work, key = mkWork([]question.CheckKind{question.CheckReproduce})
+	badChecks := []json.RawMessage{
+		json.RawMessage(`{"check":"reproduce","evidence":"obs:27","outcome":"supports","basis":"anon gets 200"}`),
+		json.RawMessage(`{"check":"mechanism","evidence":"obs:16","outcome":"contradicts","basis":"conflict"}`),
+	}
+	if _, err := applySettleChecks(work, key, badChecks); err == nil || refusalReason(err) != "question_is_closed" {
+		t.Fatalf("expected question_is_closed for conflicting polarity on Answered, got %v", err)
+	}
+
+	// 3. Refuted + corroborating contradicts check succeeds; undelivered obs fails.
+	work, key = mkWork([]question.CheckKind{question.CheckReproduce, question.CheckMechanism})
+	refuteChecks := []json.RawMessage{
+		json.RawMessage(`{"check":"reproduce","evidence":"obs:27","outcome":"contradicts","basis":"anon gets 200"}`),
+		json.RawMessage(`{"check":"mechanism","evidence":"obs:16","outcome":"contradicts","basis":"HasPrefix bypass"}`),
+	}
+	updated, err = applySettleChecks(work, key, refuteChecks)
+	if err != nil {
+		t.Fatalf("expected corroborating contradicts check to succeed, got %v", err)
+	}
+	if q, ok := updated.Get(key); !ok || q.State != question.Refuted {
+		t.Fatalf("expected Refuted state, got %+v", q)
+	}
+	work, key = mkWork([]question.CheckKind{question.CheckReproduce})
+	undelivered := []json.RawMessage{
+		json.RawMessage(`{"check":"reproduce","evidence":"obs:27","outcome":"supports","basis":"anon gets 200"}`),
+		json.RawMessage(`{"check":"mechanism","evidence":"obs:999","outcome":"supports","basis":"forged"}`),
+	}
+	if _, err := applySettleChecks(work, key, undelivered); err == nil {
+		t.Fatal("expected undelivered observation in corroborating check to fail closed")
+	}
+
+	// 4. Invalid schema correction detail reports field/code even when Actual is empty.
+	detail := invalidSchemaCorrectionDetail(&agentruntime.OutputIssue{Code: "unknown_field", Field: "citations"})
+	if !strings.Contains(detail, "unknown_field") || !strings.Contains(detail, "citations") || !strings.Contains(detail, "顶层") {
+		t.Fatalf("unexpected invalid schema correction detail: %q", detail)
+	}
+	fb := refusalFeedback("question_step_rejected: question_unknown")
+	if !strings.Contains(fb, "exact full question_key") {
+		t.Fatalf("expected exact full question_key guidance, got %q", fb)
+	}
+}

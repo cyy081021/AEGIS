@@ -592,7 +592,8 @@ def run_juliet_eval(args: argparse.Namespace, extra_env: dict[str, str] | None =
                         acct = ds.provider_accounting(delta_rows)
                         in_tok = sum(int(((r.get("receipt") or {}).get("usage") or {}).get("input_tokens") or 0) for r in delta_rows)
                         hit_tok = sum(int(((r.get("receipt") or {}).get("usage") or {}).get("cache_hit_input_tokens") or 0) for r in delta_rows)
-                        cost_cny = float(acct.get("estimated_cost_cny_peak_from_reported_usage") or 0.0)
+                        raw_cost = acct.get("estimated_cost_cny_peak_from_reported_usage")
+                        cost_cny = float(raw_cost) if raw_cost is not None else None
                         rec = {
                             "pair_id": sample["pair_id"],
                             "cwe": sample["cwe"],
@@ -614,11 +615,12 @@ def run_juliet_eval(args: argparse.Namespace, extra_env: dict[str, str] | None =
                             fh.flush()
                         ds.save_json(reports_dir / f"{track}-{skey}.json", report)
                         pred_lbl = "n/a" if rec["predicted_vulnerable"] is None else str(int(rec["predicted_vulnerable"]))
+                        cost_lbl = "unknown" if cost_cny is None else f"¥{cost_cny:.4f}"
                         print(
                             f"[{track} {len(track_records)}/{total_track}] pair={sample['pair_id']} var={sample['variant']} "
                             f"state={rec['run_state']} gt={int(sample['ground_truth_vulnerable'])} pred={pred_lbl} "
                             f"verdicts={rec['verifier_verdicts']} calls={rec['model_calls']} "
-                            f"hit={hit_tok}/{in_tok} cost=¥{cost_cny:.4f} wall={elapsed:.1f}s",
+                            f"hit={hit_tok}/{in_tok} cost={cost_lbl} wall={elapsed:.1f}s",
                             flush=True,
                         )
 

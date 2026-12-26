@@ -100,6 +100,7 @@ def score_paired_records(
     ver_confirmed = ver_refuted = ver_downgraded = ver_unverified = 0
     ev_total = ev_complete = 0
     tot_cost = tot_wall = 0.0
+    unknown_cost_samples = 0
     tot_in = tot_hit = tot_calls = 0
     pairs: dict[str, dict[bool, bool | None]] = {}
 
@@ -161,7 +162,11 @@ def score_paired_records(
                 ver_downgraded += 1
             else:
                 ver_unverified += 1
-        tot_cost += float(rec.get("cost_cny") or 0.0)
+        raw_cost = rec.get("cost_cny")
+        if raw_cost is None and "cost_cny" in rec:
+            unknown_cost_samples += 1
+        elif raw_cost is not None:
+            tot_cost += float(raw_cost)
         tot_wall += float(rec.get("wall_seconds") or 0.0)
         tot_in += int(rec.get("input_tokens") or 0)
         tot_hit += int(rec.get("cache_hit_tokens") or 0)
@@ -227,6 +232,8 @@ def score_paired_records(
             "cache_hit_tokens": tot_hit,
             "cache_hit_rate": _safe_div(tot_hit, tot_in),
             "cost_cny": round(tot_cost, 4),
+            "cost_complete": unknown_cost_samples == 0,
+            "unknown_cost_samples": unknown_cost_samples,
             "wall_seconds": round(tot_wall, 2),
         },
     }
@@ -244,12 +251,14 @@ def render_comparison_markdown(scores: list[dict[str, Any]]) -> str:
         ev_n = int(s.get("evidence_samples_with_findings") or 0)
         ev = f"{s['evidence_complete_rate']*100:.0f}% ({ev_n})" if s.get("evidence_complete_rate") is not None else "n/a (0)"
         comp_s = s.get("completed_samples", s["sample_count"])
+        unk_c = int(res.get("unknown_cost_samples") or 0)
+        cost_str = f"{res['cost_cny']:.4f}" if unk_c == 0 else f"{res['cost_cny']:.4f}+ ({unk_c} unknown)"
         lines.append(
             f"| `{s['mode']}` | {s['dataset']} | {s['complete_pairs']}/{s.get('total_pairs', s['complete_pairs'])} ({comp_s}/{s['sample_count']}) | `{s['context_level']}` "
             f"| {pm['p_c']}/{s['complete_pairs']} ({pm['p_c_rate']*100:.1f}%) "
             f"| {pm['p_v']} | {pm['p_b']} | {pm['p_r']} "
             f"| {sm['precision']*100:.1f}% | {sm['recall']*100:.1f}% | {sm['f1']*100:.1f}% "
-            f"| {s['verifier']['refuted']} | {ev} | {res['cost_cny']:.4f} | {res['wall_seconds']:.1f} |"
+            f"| {s['verifier']['refuted']} | {ev} | {cost_str} | {res['wall_seconds']:.1f} |"
         )
     notes = sorted({
         f"- `{s['mode']}` policy=`{s.get('scoring_policy','legacy')}` sampling=`{s['sampling_rule']}` "

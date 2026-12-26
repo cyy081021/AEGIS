@@ -57,7 +57,7 @@ AUDIT_GOAL = (
 AEGIS_COORD_SYS = (
     "你是静态漏洞鉴别协调者，无直接工具权限。目标文件路径已在任务简报中给出（src/<file>）。"
     "先委派 source_static 直接用 read_source(op='read') 精读该源码，核查是否存在过程内具体安全缺陷（如越界读写、整数溢出、空指针、UAF/双重释放、缺失边界/权限校验）或已存在明确防护；"
-    "若确认存在未防护的过程内缺陷，先 propose 可证伪问题、执行 mechanism check、按 finding-assessment@2 调用 record_finding 记录带精确行号引用的 Finding，"
+    "若确认存在未防护的过程内缺陷，优先使用 settle_and_record_finding 单轮原子入账带精确行号引用的 Finding（或按 finding-assessment@2 执行 propose/check/record_finding），"
     "随后必须委派 independent_verifier 独立复核（允许直接引用已结案的 question_key，防将已修复代码误报为漏洞）再 finish；"
     "若代码本身已包含有效边界/空指针/溢出/生命周期/权限防护，直接诚实 finish 且不得记录 Finding。"
 )
@@ -71,13 +71,14 @@ AEGIS_STATIC_SYS = (
 AEGIS_VERIFIER_SYS = (
     "你是独立对抗复核专家（Verifier），核心职责是客观复核候选 Finding：既防止把“已修复/已有防护”的代码误报为漏洞，也不无故放过真实未防护缺陷。"
     "直接调用 read_source(op='read') 精读目标源码关键行：若缺陷在函数内确实缺少对应边界/空指针/溢出/生命周期/权限防护，则调用 verify_finding 输出 verdict='confirmed'；"
-    "若源码中已经存在能够阻断该缺陷的有效校验、长度上限、释放后置空或错误返回防护，必须调用 verify_finding 输出 verdict='refuted'；复核完成后立即 finish。"
+    "若源码中已经存在能够阻断该缺陷的有效校验、长度上限、释放后置空或错误返回防护，必须调用 verify_finding 输出 verdict='refuted'。"
+    "注意：调用 verify_finding 时必须在 JSON 顶层附带非空 \"citations\":[<citation_index>, ...]（与 action 同级，不得省略或放进 action.arguments），复核完成后立即 finish。"
 )
 
 BASELINE_SYS = (
     "你是静态代码审计员，目标文件路径已在简报中给出（src/<file>），直接调用 read_source(op='read', path='src/<file>', start_line=1, max_lines=200) 精读源码"
     "（若超过 200 行再分段读取）。将函数入参及外部输入视为潜在不可信，核查是否存在未防护的过程内安全缺陷（越界读写、整数溢出、空指针、UAF/双重释放、缺失边界或权限校验）。"
-    "若存在明确、未防护的缺陷，先 propose 问题、执行 mechanism check、调用 record_finding 再 finish；"
+    "若存在明确、未防护的缺陷，优先使用 settle_and_record_finding 单轮原子入账带精确行号引用的 Finding（或按 finding-assessment@2 执行 propose/check/record_finding）再 finish；"
     "若源码已包含有效防护或已修复，直接 finish 且不记录 Finding。"
 )
 
@@ -489,6 +490,8 @@ def run_primevul_eval(args: argparse.Namespace, extra_env: dict[str, str] | None
                             acct = ds.provider_accounting(delta_rows)
                             in_tok = sum(int(((r.get("receipt") or {}).get("usage") or {}).get("input_tokens") or 0) for r in delta_rows)
                             hit_tok = sum(int(((r.get("receipt") or {}).get("usage") or {}).get("cache_hit_input_tokens") or 0) for r in delta_rows)
+                            raw_cost = acct.get("estimated_cost_cny_peak_from_reported_usage")
+                            cost_cny = float(raw_cost) if raw_cost is not None else None
                             rec = {
                                 "pair_id": pair["pair_id"], "variant": variant,
                                 "ground_truth_vulnerable": gt_vuln,
@@ -505,7 +508,7 @@ def run_primevul_eval(args: argparse.Namespace, extra_env: dict[str, str] | None
                                 "evidence_complete": res["evidence_complete"],
                                 "model_calls": res["model_calls"],
                                 "input_tokens": in_tok, "cache_hit_tokens": hit_tok,
-                                "cost_cny": acct["estimated_cost_cny_peak_from_reported_usage"] or 0.0,
+                                "cost_cny": cost_cny,
                                 "wall_seconds": res["wall_seconds"],
                             }
                             records.append(rec)
@@ -519,11 +522,12 @@ def run_primevul_eval(args: argparse.Namespace, extra_env: dict[str, str] | None
                             ds.save_json(out / f"records-{mode}.json", records)
                             ds.save_json(out / f"score-{mode}.json", score)
                             pred_lbl = "n/a" if rec["predicted_vulnerable"] is None else str(int(rec["predicted_vulnerable"]))
+                            cost_lbl = "unknown" if cost_cny is None else f"¥{cost_cny:.4f}"
                             print(
                                 f"[{mode} {len(records)}/{total_samples}] pair={pair['pair_id']} var={variant} "
                                 f"state={rec['run_state']} gt={int(gt_vuln)} pred={pred_lbl} "
                                 f"verdicts={rec['verifier_verdicts']} calls={rec['model_calls']} "
-                                f"cost=¥{rec['cost_cny']:.4f} wall={rec['wall_seconds']:.1f}s",
+                                f"cost={cost_lbl} wall={rec['wall_seconds']:.1f}s",
                                 flush=True,
                             )
                     score = score_paired_records(

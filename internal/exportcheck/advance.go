@@ -567,6 +567,8 @@ func refusalFeedback(notice string) string {
 		text += "record_finding needs every source the question was raised from and every completed check's evidence to be delivered in this invocation and cited by its current source index. A question raised from an observation must cite that observation, not only the material that was read alongside it; a question raised from a material must cite that material. Source indices are per turn: the index that raised the question in an earlier turn is not the index to cite now. "
 	case "question_step_rejected: question_is_closed":
 		text += "check cannot add a result to a closed question. A new observation may justify the available reopen_question action before check; a misread existing check uses correct_question_check when available. Preserve the original statement and earlier evidence. "
+	case "question_step_rejected: question_unknown":
+		text += "The supplied question_key does not match any question in the current ledger. Copy the exact full question_key verbatim from the current ledger (never truncate, abbreviate, or invent a key). "
 	case "finding_admission: finding_question_outcome_invalid":
 		text += "finding-assessment@2 requires question_outcome to be exactly \"supports\" (when the settled question is answered) or \"contradicts\" (when the settled question is refuted). Do not omit question_outcome or use synonyms such as \"refutes\". "
 	case "finding_admission: finding_assessment_incomplete", "finding_admission: finding_arguments_invalid":
@@ -583,6 +585,10 @@ func refusalFeedback(notice string) string {
 		text += "Use the exact control name listed in available_controls (never an underlying tool or binary name such as authz-matrix or http-probe), and pass only arguments permitted by that control's contract. "
 	case "specialist_admission: delegation_followup_budget":
 		text += "Remaining model call budget is insufficient for another specialist delegation plus follow-up; do not delegate again — call finish now summarizing all verified findings and remaining known unknowns. "
+	case "specialist_admission: delegation_question_not_open":
+		text += "For exploratory delegation before a question exists in the ledger, omit question_key and provide \"explore\" instead (never invent a placeholder question_key). When delegating to investigate an existing question, copy its exact open question_key from the ledger. "
+	case "specialist_admission: parallel_delegation_arguments_invalid":
+		text += "delegate_parallel takes ONLY {\"tasks\":[{\"specialist\":\"...\",\"slice_key\":\"...\",\"explore\":\"...\"}, ...]} (or an existing ledger question_key instead of explore); no extra top-level keys inside arguments. "
 	}
 	return text + "Choose a legal next research action supported by the delivered evidence, or finish with the unresolved limitations if none is justified. "
 }
