@@ -238,7 +238,8 @@ ANALYST_SYS = (
 VERIFIER_SYS = (
     "你是独立对抗复核专家（Verifier）。独立用 read_source 反汇编核查候选 Finding："
     "若确认存在未防护危险调用或内存生命周期缺陷，调用 verify_finding 输出 verdict='confirmed'；"
-    "若目标已实施有效边界/白名单/格式串常量/释放前使用防护，必须调用 verify_finding 输出 verdict='refuted'，完成后立即 finish。"
+    "若目标已实施有效边界/白名单/格式串常量/释放前使用防护，必须调用 verify_finding 输出 verdict='refuted'。"
+    "注意：调用 verify_finding 时必须在 JSON 顶层附带非空 \"citations\":[<citation_index>, ...]（与 action 同级，不得省略或放进 action.arguments），复核完成后立即 finish。"
 )
 
 
@@ -436,7 +437,7 @@ def run_juliet_eval(args: argparse.Namespace, extra_env: dict[str, str] | None =
         cloud = tmp / "cloud.json"
         ds.save_json(cloud, {"version": 1, "providers": [deployment]})
 
-        with database(Path(pg_dir)) as (dsn, _sql, _restart):
+        with database(Path(pg_dir)) as (dsn, sql, _restart):
             binary, base_env, tokens = environment(tmp, dsn, binary)
             blobs = tmp / "blobs"
             blobs.mkdir(mode=0o700)
@@ -484,8 +485,14 @@ def run_juliet_eval(args: argparse.Namespace, extra_env: dict[str, str] | None =
                 reader_pr = upload(api, project, int(fix_mat), "protocol", "material-read-proto",
                                    (ROOT / "internal/execution/protocols/material-read.json").read_bytes())
 
+                proj_id = int(project.rsplit("/", 1)[1])
+                prev_ledger_n = len(ds.sql_provider_dispatches(sql, proj_id))
+                reports_dir = out / "reports"
+                reports_dir.mkdir(parents=True, exist_ok=True)
                 for track in tracks:
                     track_records: list[dict[str, Any]] = []
+                    jsonl_path = out / f"records-{track}.jsonl"
+                    total_track = len(prepared_samples[track])
                     for sample in prepared_samples[track]:
                         skey = sample["sample_key"]
                         brief = (
@@ -579,6 +586,13 @@ def run_juliet_eval(args: argparse.Namespace, extra_env: dict[str, str] | None =
                         report = must(api, "editor", "GET", f"{project}/research-checks/{run_id}/redteam-report")
                         ev = evaluate_report_prediction(report, run_state=str(row.get("state") or ""))
                         ex = report.get("executive_summary") or {}
+                        all_rows = ds.sql_provider_dispatches(sql, proj_id)
+                        delta_rows = all_rows[prev_ledger_n:]
+                        prev_ledger_n = len(all_rows)
+                        acct = ds.provider_accounting(delta_rows)
+                        in_tok = sum(int(((r.get("receipt") or {}).get("usage") or {}).get("input_tokens") or 0) for r in delta_rows)
+                        hit_tok = sum(int(((r.get("receipt") or {}).get("usage") or {}).get("cache_hit_input_tokens") or 0) for r in delta_rows)
+                        cost_cny = float(acct.get("estimated_cost_cny_peak_from_reported_usage") or 0.0)
                         rec = {
                             "pair_id": sample["pair_id"],
                             "cwe": sample["cwe"],
@@ -589,9 +603,24 @@ def run_juliet_eval(args: argparse.Namespace, extra_env: dict[str, str] | None =
                             "run_state": row.get("state"),
                             **ev,
                             "model_calls": int(ex.get("model_calls") or len(row.get("invocations") or [])),
+                            "input_tokens": in_tok,
+                            "cache_hit_tokens": hit_tok,
+                            "cost_cny": cost_cny,
                             "wall_seconds": elapsed,
                         }
                         track_records.append(rec)
+                        with jsonl_path.open("a", encoding="utf-8") as fh:
+                            fh.write(json.dumps(rec, ensure_ascii=False) + "\n")
+                            fh.flush()
+                        ds.save_json(reports_dir / f"{track}-{skey}.json", report)
+                        pred_lbl = "n/a" if rec["predicted_vulnerable"] is None else str(int(rec["predicted_vulnerable"]))
+                        print(
+                            f"[{track} {len(track_records)}/{total_track}] pair={sample['pair_id']} var={sample['variant']} "
+                            f"state={rec['run_state']} gt={int(sample['ground_truth_vulnerable'])} pred={pred_lbl} "
+                            f"verdicts={rec['verifier_verdicts']} calls={rec['model_calls']} "
+                            f"hit={hit_tok}/{in_tok} cost=¥{cost_cny:.4f} wall={elapsed:.1f}s",
+                            flush=True,
+                        )
 
                     (out / f"records-{track}.json").write_text(json.dumps(track_records, indent=2, ensure_ascii=False), encoding="utf-8")
                     scores.append(score_paired_records(
@@ -606,12 +635,14 @@ def run_juliet_eval(args: argparse.Namespace, extra_env: dict[str, str] | None =
 
     md = render_comparison_markdown(scores)
     (out / "comparison-report.md").write_text(md, encoding="utf-8")
+    leaked = ds.scrub_credential_from_output(out, credential)
     summary = {
         "status": "COMPLETE",
         "contract": "juliet-dual-eval@1",
         "tracks": tracks,
         "pair_count": len(pairs),
         "scores": scores,
+        "credential_leak_check": {"status": "clean" if not leaked else "leaked", "paths": leaked},
         "fetch_info": JULIET_FETCH_INFO,
     }
     (out / "summary.json").write_text(json.dumps(summary, indent=2, ensure_ascii=False), encoding="utf-8")
