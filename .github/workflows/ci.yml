@@ -69,6 +69,9 @@ jobs:
           python3 -u integration/phase4_mission_and_verifier.py
           python3 -u integration/phase5_primevul_eval_test.py
           python3 -u integration/juliet_dual_eval_test.py
+          python3 -u integration/research_acceptance.py
+          python3 -u integration/fixture_declaration_authz.py --out /tmp/b01-decl-authz
+          python3 -u integration/b01_b02_authz_evidence_negative.py
 
   frontend-verify:
     name: Frontend Vitest, Gateway & Build
