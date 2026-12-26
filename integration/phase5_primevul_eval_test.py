@@ -182,10 +182,12 @@ def verify_honest_scoring_rubric() -> None:
     assert scored["evidence_samples_with_findings"] == 2 and scored["evidence_complete_rate"] == 1.0, scored
 
     zero_only = score_paired_records([
-        {"pair_id": "p0", "ground_truth_vulnerable": True, "run_state": "finished", **zero},
-        {"pair_id": "p0", "ground_truth_vulnerable": False, "run_state": "finished", **zero},
+        {"pair_id": "p0", "ground_truth_vulnerable": True, "run_state": "finished", "cost_cny": 0.25, **zero},
+        {"pair_id": "p0", "ground_truth_vulnerable": False, "run_state": "finished", "cost_cny": None, **zero},
     ], dataset="unit", mode="aegis")
     assert zero_only["evidence_complete_rate"] is None and zero_only["evidence_samples_with_findings"] == 0, zero_only
+    assert zero_only["resources"]["cost_complete"] is False and zero_only["resources"]["unknown_cost_samples"] == 1, zero_only
+    assert zero_only["resources"]["cost_cny"] == 0.25, zero_only
 
 
 def main() -> None:
@@ -210,9 +212,9 @@ def main() -> None:
 
         with cloud_fixture(tmp, respond=build_mock_reply(), request_mode=lambda _: "phase5", provider="deepseek") as (proxy, cert, calls, _rel):
             args = argparse.Namespace(
-                dataset=ds_path, limit=1, sampling="first", mode="compare",
+                dataset=ds_path, limit=1, sampling="first", mode="ablation",
                 provider="deepseek", coord_reasoning="max", worker_reasoning="high",
-                baseline_calls=6, aegis_calls=14, wall=120, max_input_bytes=262144,
+                baseline_calls=6, aegis_lite_calls=12, aegis_calls=14, wall=120, max_input_bytes=262144,
                 out=tmp / "eval-out", prepare=False, resume=False,
             )
             env_mock = {
@@ -221,25 +223,40 @@ def main() -> None:
             }
             bundle = run_primevul_eval(args, extra_env=env_mock)
             calls_after_first = len(calls)
+            assert (tmp / "eval-out" / "records-aegis-lite.jsonl").is_file()
             assert (tmp / "eval-out" / "records-aegis.jsonl").is_file()
-            assert len(list((tmp / "eval-out" / "reports").glob("aegis-*.json"))) == 2
-            # Verify --resume skips completed samples with zero extra LLM calls and keeps baseline merged!
+            assert len(list((tmp / "eval-out" / "reports").glob("aegis-*.json"))) == 4
+            # Verify --resume skips completed samples with zero extra LLM calls and keeps all 3 ablation tracks merged!
             resume_args = argparse.Namespace(**vars(args))
             resume_args.mode = "aegis"
             resume_args.resume = True
             resumed = run_primevul_eval(resume_args, extra_env=env_mock)
             assert len(calls) == calls_after_first, (len(calls), calls_after_first)
-            assert [s["mode"] for s in resumed["scores"]] == ["baseline", "aegis"], resumed["scores"]
+            assert [s["mode"] for s in resumed["scores"]] == ["baseline", "aegis-lite", "aegis"], resumed["scores"]
 
         by_mode = {s["mode"]: s for s in bundle["scores"]}
-        base, aegis = by_mode["baseline"], by_mode["aegis"]
+        base, lite, aegis = by_mode["baseline"], by_mode["aegis-lite"], by_mode["aegis"]
         assert base["pair_metrics"]["p_v"] == 1 and base["pair_metrics"]["p_c"] == 0, base
+        assert lite["pair_metrics"]["p_c"] == 1 and lite["sample_metrics"]["f1"] == 1.0, lite
+        assert lite["verifier"]["confirmed"] == 1 and lite["verifier"]["refuted"] == 1, lite
+        assert lite["resources"]["model_calls"] < aegis["resources"]["model_calls"], (lite["resources"], aegis["resources"])
         assert aegis["pair_metrics"]["p_c"] == 1 and aegis["sample_metrics"]["f1"] == 1.0, aegis
         assert aegis["verifier"]["confirmed"] == 1 and aegis["verifier"]["refuted"] == 1, aegis
         assert aegis["evidence_complete_rate"] == 1.0, aegis
         md = (tmp / "eval-out" / "comparison-report.md").read_text(encoding="utf-8")
-        assert "P-C (Pair-Correct)" in md and "sampling=`first`" in md, md
-        print(json.dumps({"status": "PASS", "baseline": base["pair_metrics"], "aegis": aegis["pair_metrics"], "verifier": aegis["verifier"]}))
+        assert "P-C (Pair-Correct)" in md and "sampling=`first`" in md and "`aegis-lite`" in md, md
+        print(json.dumps({
+            "status": "PASS",
+            "baseline": base["pair_metrics"],
+            "aegis_lite": lite["pair_metrics"],
+            "aegis": aegis["pair_metrics"],
+            "calls": {
+                "baseline": base["resources"]["model_calls"],
+                "aegis_lite": lite["resources"]["model_calls"],
+                "aegis": aegis["resources"]["model_calls"],
+            },
+            "verifier": aegis["verifier"],
+        }))
 
 
 if __name__ == "__main__":

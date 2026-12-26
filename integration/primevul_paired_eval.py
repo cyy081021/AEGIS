@@ -1,11 +1,14 @@
 #!/usr/bin/env python3
 """Offline static vulnerability-vs-patched paired evaluation driver for AEGIS.
 
-Supports PrimeVul Paired JSONL datasets (or custom paired JSONL) under two
-apples-to-apples modes using the same provider & SQL cost ledger:
-  - baseline: single-agent Coordinator with read_source, no delegation/verifier
-  - aegis:    Coordinator + source_static + independent_verifier (require_verifier=true)
-  - compare:  runs both baseline and aegis on the exact same blind ZIP samples
+Supports PrimeVul Paired JSONL datasets (or custom paired JSONL) under three
+transparent, apples-to-apples ablation modes using the same provider & SQL cost ledger:
+  - baseline:   single-agent Coordinator with read_source, no delegation/verifier
+  - aegis-lite: Coordinator with direct read_source + on-demand independent_verifier
+                (only invoked when a candidate Finding is recorded; zero middleman overhead)
+  - aegis:      AEGIS-Full (Coordinator + source_static + independent_verifier)
+  - compare:    runs baseline + aegis on the exact same blind ZIP samples
+  - ablation:   runs all 3 tracks (baseline, aegis-lite, aegis) side by side
 
 Zero ground-truth leakage: CVE IDs, CWE labels, commit messages, and target
 labels are NEVER included in the packaged ZIP or model prompts.
@@ -80,6 +83,15 @@ BASELINE_SYS = (
     "（若超过 200 行再分段读取）。将函数入参及外部输入视为潜在不可信，核查是否存在未防护的过程内安全缺陷（越界读写、整数溢出、空指针、UAF/双重释放、缺失边界或权限校验）。"
     "若存在明确、未防护的缺陷，优先使用 settle_and_record_finding 单轮原子入账带精确行号引用的 Finding（或按 finding-assessment@2 执行 propose/check/record_finding）再 finish；"
     "若源码已包含有效防护或已修复，直接 finish 且不记录 Finding。"
+)
+
+AEGIS_LITE_SYS = (
+    "你是静态代码审计员（AEGIS-Lite 直读 + 按需独立复核模式），目标文件路径已在简报中给出（src/<file>），"
+    "直接调用 read_source(op='read', path='src/<file>', start_line=1, max_lines=200) 精读源码（若超过 200 行再分段读取）。"
+    "将函数入参及外部输入视为潜在不可信，核查是否存在未防护的过程内安全缺陷（越界读写、整数溢出、空指针、UAF/双重释放、缺失边界或权限校验）。"
+    "若确认存在未防护的过程内缺陷，优先使用 settle_and_record_finding 单轮原子入账带精确行号引用的 Finding（或按 finding-assessment@2 执行 propose/check/record_finding），"
+    "随后必须委派 independent_verifier 独立复核（防将已修复代码误报为漏洞）再 finish；"
+    "若源码本身已包含有效边界/空指针/溢出/生命周期/权限防护，直接诚实 finish 且不得记录 Finding（无需委派 Verifier）。"
 )
 
 
@@ -226,11 +238,12 @@ def run_single_sample(
     zip_art = upload(api, project, int(mat["id"]), "source_archive", "sample.zip", zip_bytes)
 
     max_execs = max(2, max_calls - 2)
+    coord_manifest_key = "coord" if mode == "aegis" else ("aegis_lite" if mode == "aegis-lite" else "baseline")
     plan: dict[str, Any] = {
         "request_key": f"pv-{mode}-{sample_key}",
         "purpose": f"Static security audit of src/{file_name} (context={context_level})."[:220],
         "goal_id": int(goal["id"]), "goal_version": 1,
-        "manifest_id": int(manifests["coord" if mode == "aegis" else "baseline"]["id"]),
+        "manifest_id": int(manifests[coord_manifest_key]["id"]),
         "manifest_version": 1,
         "definition_id": defn_id, "definition_version": 1,
         "initial_snapshot_id": int(snap["id"]),
@@ -246,7 +259,7 @@ def run_single_sample(
         "mission": {
             "mode": "specialized_audit",
             "specialty": "static_vuln_discrimination",
-            "require_verifier": mode == "aegis",
+            "require_verifier": mode in ("aegis", "aegis-lite"),
         },
         "budget": {"max_model_calls": max_calls, "max_executions": max_execs, "wall_seconds": wall_seconds},
         "max_model_calls": max_calls, "max_executions": max_execs, "wall_seconds": wall_seconds,
@@ -270,6 +283,13 @@ def run_single_sample(
                 "controls": ["read_source"], "max_model_calls": 5, "max_executions": 4,
             },
         ]
+    elif mode == "aegis-lite":
+        plan["coordinator_controls"] = ["read_source"]
+        plan["specialists"] = [{
+            "name": "independent_verifier", "description": "Independent adversarial verifier invoked on demand when a candidate Finding is recorded.",
+            "manifest_id": int(manifests["independent_verifier"]["id"]), "manifest_version": 1,
+            "controls": ["read_source"], "max_model_calls": 5, "max_executions": 4,
+        }]
     else:
         plan["coordinator_controls"] = ["read_source"]
         plan["specialists"] = [{
@@ -349,7 +369,12 @@ def run_primevul_eval(args: argparse.Namespace, extra_env: dict[str, str] | None
     if not args.prepare and not credential:
         raise SystemExit(f"missing required environment variable {env_key}")
 
-    modes = ["baseline", "aegis"] if args.mode == "compare" else [args.mode]
+    if args.mode == "compare":
+        modes = ["baseline", "aegis"]
+    elif args.mode == "ablation":
+        modes = ["baseline", "aegis-lite", "aegis"]
+    else:
+        modes = [args.mode]
     if args.prepare:
         summary = {
             "status": "PREPARED_WITHOUT_DISPATCH",
@@ -411,6 +436,7 @@ def run_primevul_eval(args: argparse.Namespace, extra_env: dict[str, str] | None
 
                 factory_roles = {
                     "baseline": ("source-static-lead", "tier-coord-max"),
+                    "aegis_lite": ("source-static-lead", "tier-coord-max"),
                     "coord": ("redteam-coordinator", "tier-coord-max"),
                     "source_static": ("source-static-lead", "tier-lead-high"),
                     "independent_verifier": ("independent-verifier", "tier-lead-high"),
@@ -418,6 +444,7 @@ def run_primevul_eval(args: argparse.Namespace, extra_env: dict[str, str] | None
                 manifests: dict[str, dict[str, Any]] = {}
                 for key, sys_p, effort in (
                     ("baseline", BASELINE_SYS, deployment["reasoning_effort"]),
+                    ("aegis_lite", AEGIS_LITE_SYS, deployment["reasoning_effort"]),
                     ("coord", AEGIS_COORD_SYS, deployment["reasoning_effort"]),
                     ("source_static", AEGIS_STATIC_SYS, worker_reasoning),
                     ("independent_verifier", AEGIS_VERIFIER_SYS, worker_reasoning),
@@ -477,11 +504,15 @@ def run_primevul_eval(args: argparse.Namespace, extra_env: dict[str, str] | None
                                 print(f"[{mode} skip] pair={pair['pair_id']} var={variant} (resumed)", flush=True)
                                 continue
                             skey = f"{idx+1}-{variant}-{pair['pair_id'][:12]}"
+                            mode_calls = (
+                                args.aegis_calls if mode == "aegis"
+                                else (getattr(args, "aegis_lite_calls", 14) if mode == "aegis-lite" else args.baseline_calls)
+                            )
                             res = run_single_sample(
                                 api, typed, project, int(defn["id"]), manifests, reader_prog, reader_proto,
                                 sample_key=skey, file_name=pair["file_name"], code=code,
                                 context_level=pair["context_level"], mode=mode,
-                                max_calls=args.aegis_calls if mode == "aegis" else args.baseline_calls,
+                                max_calls=mode_calls,
                                 wall_seconds=args.wall,
                             )
                             all_rows = ds.sql_provider_dispatches(sql, proj_id)
@@ -540,8 +571,14 @@ def run_primevul_eval(args: argparse.Namespace, extra_env: dict[str, str] | None
     finally:
         ds.stop(app)
 
-    if args.mode == "aegis" and (out / "score-baseline.json").is_file():
-        all_scores = [json.loads((out / "score-baseline.json").read_text(encoding="utf-8")), *all_scores]
+    if args.mode in ("aegis", "aegis-lite"):
+        merged_scores: list[dict[str, Any]] = []
+        for prior in ("baseline", "aegis-lite", "aegis"):
+            if prior == args.mode:
+                merged_scores.extend(all_scores)
+            elif (out / f"score-{prior}.json").is_file():
+                merged_scores.append(json.loads((out / f"score-{prior}.json").read_text(encoding="utf-8")))
+        all_scores = merged_scores
     md = render_comparison_markdown(all_scores)
     (out / "comparison-report.md").write_text(md, encoding="utf-8")
     leaked = ds.scrub_credential_from_output(out, credential) if credential != "unused-preflight-key" else []
@@ -557,11 +594,12 @@ def main() -> None:
     ap.add_argument("--limit", type=int, default=10, help="Max pairs to evaluate (default: 10)")
     ap.add_argument("--pair-ids", default="", help="Optional comma-separated pair_id exact values or prefixes to select")
     ap.add_argument("--sampling", default="first", help="Sampling rule: 'first' or 'seeded:<int>'")
-    ap.add_argument("--mode", choices=("baseline", "aegis", "compare"), default="compare")
+    ap.add_argument("--mode", choices=("baseline", "aegis-lite", "aegis", "compare", "ablation"), default="compare")
     ap.add_argument("--provider", choices=("deepseek", "minimax", "openai"), default="deepseek")
     ap.add_argument("--coord-reasoning", choices=("disabled", "low", "medium", "high", "max"), default="max")
     ap.add_argument("--worker-reasoning", choices=("disabled", "low", "medium", "high", "max"), default="high")
     ap.add_argument("--baseline-calls", type=int, default=10)
+    ap.add_argument("--aegis-lite-calls", type=int, default=14)
     ap.add_argument("--aegis-calls", type=int, default=18)
     ap.add_argument("--wall", type=int, default=300)
     ap.add_argument("--max-input-bytes", type=int, default=262144)

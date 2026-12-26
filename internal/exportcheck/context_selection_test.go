@@ -235,4 +235,70 @@ func TestSelectEpochFoldingFreezesBelowHighWatermarkAndFiresOnCrossing(t *testin
 	if !foHigh[0] || foHigh[39] {
 		t.Fatalf("expected oldest stdout folded and newest kept full after epoch compaction: oldest=%v newest=%v", foHigh[0], foHigh[39])
 	}
+	// Calling selectEpochFolding again with no further reduction must NOT
+	// spuriously re-bump CompactionEpoch (hysteresis + no-op guard).
+	prevEpoch := rHigh.CompactionEpoch
+	if _, _, err := (&Service{}).selectEpochFolding(context.Background(), nil, &rHigh); err != nil {
+		t.Fatal(err)
+	}
+	if rHigh.CompactionEpoch != prevEpoch {
+		t.Fatalf("expected no-op compaction guard to hold epoch=%d, got %d", prevEpoch, rHigh.CompactionEpoch)
+	}
+}
+
+func TestSelectEpochFoldingInheritsParentPrefixForFreshWorker(t *testing.T) {
+	basePlan := Plan{
+		DelegationContract: SpecialistDelegationContract,
+		Purpose:            "Audit VaultGrid endpoints",
+		Tools: []ToolPlan{
+			{Control: "read_source", Tool: MaterialReadTool, MaterialQuery: &MaterialQueryContract{Contract: materialQueryContract}},
+			{Control: "api_matrix", Tool: "authz-matrix", HTTPExperiment: &HTTPExperimentContract{Contract: HTTPExperimentContractName}},
+		},
+	}
+	actions := make([]Action, 0, 4)
+	for i := 1; i <= 4; i++ {
+		actions = append(actions, Action{
+			Ordinal:    i,
+			Control:    "api_matrix",
+			Capability: "authz-matrix",
+			HTTPExperiment: &HTTPExperimentProvenance{
+				Contract: HTTPExperimentContractName,
+			},
+			Observation: &research.ExecutionObservation{
+				ObservationID: int64(i),
+				ArtifactID:    int64(300 + i),
+				ByteLength:    2000,
+			},
+		})
+	}
+	r := run{
+		plan: basePlan,
+		checkpoint: checkpoint{
+			ConversationID:      1,
+			Actions:             actions,
+			FoldedInputActions:  map[int]bool{0: true, 1: true, 2: true, 3: true},
+			FoldedStdoutActions: map[int]bool{0: true},
+			Delegations: []Delegation{
+				{Ordinal: 1, Specialist: "independent_verifier", State: "active", ConversationID: 0},
+			},
+		},
+	}
+	fi, fo, err := (&Service{}).selectEpochFolding(context.Background(), nil, &r)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !fo[0] || fo[1] || fo[2] || fo[3] {
+		t.Fatalf("expected fresh worker to inherit parent stdout folding {0:true}, got %v", fo)
+	}
+	for i := 0; i < 4; i++ {
+		if !fi[i] {
+			t.Fatalf("expected http-experiment input %d sealed", i)
+		}
+	}
+	if !r.Delegations[0].FoldedStdoutActions[0] {
+		t.Fatalf("expected inherited folding persisted onto active delegation, got %+v", r.Delegations[0].FoldedStdoutActions)
+	}
+	if r.CompactionEpoch != 0 {
+		t.Fatalf("expected parent CompactionEpoch unchanged, got %d", r.CompactionEpoch)
+	}
 }
