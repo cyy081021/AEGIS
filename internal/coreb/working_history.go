@@ -16,9 +16,17 @@ import (
 // historySourceBlock is emitted only from stored fixed-source records, never
 // from JSON in a user message, an assistant draft, or the profile's rendering.
 type historySourceBlock struct {
-	start    int
-	sources  []citation
-	sequence int64
+	start       int
+	questionIdx int
+	sources     []citation
+	sequence    int64
+}
+
+func (b historySourceBlock) questionIndex() int {
+	if b.questionIdx > 0 {
+		return b.questionIdx
+	}
+	return b.start + len(b.sources)
 }
 
 type workingHistoryStyle uint8
@@ -98,7 +106,7 @@ func projectWorkingHistoryRemap(messages []agentruntime.Message, blocks []histor
 		if len(mapping) == 0 {
 			continue
 		}
-		end := block.start + len(block.sources)
+		end := block.questionIndex()
 		question := messages[end].Content
 		alias := workingHistoryAlias{HistoryToCurrent: mapping}
 		if style == exporterTaskAndDraftAliases {

@@ -87,11 +87,19 @@ type prepared struct {
 	history               *historyComparison
 	documentCountExact    bool
 	researchView          string
+	prompt                string
 	messages              []byte
 	inputHash, data, refs string
 	count                 int
 	capacity, plan        any
 	status, state         string
+}
+
+func (p prepared) effectivePrompt(fallback string) string {
+	if p.prompt != "" {
+		return p.prompt
+	}
+	return fallback
 }
 
 func (s Store) prepareTurn(ctx context.Context, tx *sql.Tx, p, conv, seq int64, m Manifest, b boundTurn) (prepared, error) {
@@ -180,6 +188,14 @@ func (s Store) prepareTurn(ctx context.Context, tx *sql.Tx, p, conv, seq int64, 
 	if b.ResearchState != nil {
 		h.projectWorking = researchSourceAliases
 	}
+	effectiveSystem := b.System
+	if b.ResearchState != nil && m.Contracts != nil &&
+		m.Contracts.Result.Key == agentruntime.ResearchStep && m.Contracts.Profile.Version >= 7 {
+		if shared, persona, ok := splitSharedResearchSystem(b.System); ok {
+			effectiveSystem = shared
+			h.rolePersona = persona
+		}
+	}
 	if b.ProgressiveFeedback {
 		h.projectWorking = exactSourceAliases
 	}
@@ -239,7 +255,8 @@ func (s Store) prepareTurn(ctx context.Context, tx *sql.Tx, p, conv, seq int64, 
 			return result, e
 		}
 		result.plan = string(planJSON)
-		result.messages, result.inputHash, e = prepareMessages(ctx, tx, p, conv, seq, b.System, result.data, 2<<20, true, working, b.Document)
+		result.prompt = effectiveSystem
+		result.messages, result.inputHash, e = prepareMessages(ctx, tx, p, conv, seq, effectiveSystem, result.data, 2<<20, true, working, b.Document)
 		if e != nil {
 			// Keep the cause. Replacing it with a bare ErrInvalid left the operator
 			// with "invalid input" and no way to tell a bad binding from a size
@@ -416,7 +433,7 @@ func (s Store) admitInvocation(ctx context.Context, tx *sql.Tx, p, conv, seq int
         project_id,conversation_id,request_key,fingerprint,user_seq,source_count,source_refs,state,context_digest,provider,model,prompt,user_data,
         effective_messages,input_sha256,actor_generation,model_generation,grant_generation,capacity,capacity_status,budget_plan,finished_at,result_use_contract)
         VALUES ($1,$2,$3,$4,$5,$6,$7::jsonb,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,NULLIF($20,''),$21,
-            CASE WHEN $8='input_rejected' THEN clock_timestamp() END,NULLIF($22,'')) RETURNING id`, p, conv, key, fp, seq, v.count, v.refs, v.state, b.Digest, b.Provider, b.Model, b.System, v.data,
+            CASE WHEN $8='input_rejected' THEN clock_timestamp() END,NULLIF($22,'')) RETURNING id`, p, conv, key, fp, seq, v.count, v.refs, v.state, b.Digest, b.Provider, b.Model, v.effectivePrompt(b.System), v.data,
 		string(v.messages), v.inputHash, actorGen, modelGen, capGen, v.capacity, v.status, v.plan, resultUse).Scan(&id)
 	if err != nil {
 		return 0, "", err
