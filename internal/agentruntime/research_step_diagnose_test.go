@@ -39,6 +39,10 @@ func TestDiagnoseResearchStepCoversCommonFailureModes(t *testing.T) {
 	if got := DiagnoseResearchStep(json.RawMessage(valid), 3); got != nil {
 		t.Fatalf("expected nil diagnosis for valid step, got %+v", got)
 	}
+	fenced := "```json\n{\"schema_version\":1,\"kind\":\"finish\",\"thought\":\"done\",\"summary\":\"ok\"}\n```"
+	if got := DiagnoseResearchStep(json.RawMessage(fenced), 3); got == nil || got.Code != "malformed_json" || got.Actual != "markdown_code_fence" {
+		t.Fatalf("expected markdown_code_fence diagnosis, got %+v", got)
+	}
 }
 
 func TestValidateContractResultAllowsResearchStepAbove20KB(t *testing.T) {

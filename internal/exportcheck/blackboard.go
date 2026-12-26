@@ -372,6 +372,14 @@ func surfaceTypeForAssetKey(key, kind string) string {
 		return "file"
 	case strings.HasPrefix(key, "dir:"):
 		return "dir"
+	case strings.HasPrefix(key, "binary:"):
+		return "binary"
+	case strings.HasPrefix(key, "func:"):
+		return "function"
+	case strings.HasPrefix(key, "sink:"):
+		return "sink"
+	case strings.HasPrefix(key, "replay:"):
+		return "replay"
 	case kind == "document" || strings.HasPrefix(key, "doc:"):
 		return "document"
 	default:
@@ -381,7 +389,26 @@ func surfaceTypeForAssetKey(key, kind string) string {
 
 func assetMatchNeedle(key string) string {
 	needle := key
-	for _, prefix := range []string{"route:", "endpoint:", "file:", "dir:", "doc:"} {
+	if strings.HasPrefix(needle, "func:") || strings.HasPrefix(needle, "sink:") {
+		// Format: func:<path>:<symbol> or sink:<path>:<symbol> -> match on symbol name.
+		if idx := strings.LastIndexByte(needle, ':'); idx >= 0 && idx+1 < len(needle) {
+			return strings.ToLower(strings.TrimSpace(needle[idx+1:]))
+		}
+	}
+	if strings.HasPrefix(needle, "replay:") {
+		// Format: replay:<path>:<state>:<exit>:<argv> -> match on CLI flag/arg or binary path.
+		parts := strings.SplitN(needle, ":", 5)
+		if len(parts) == 5 {
+			argFields := strings.Fields(parts[4])
+			if len(argFields) > 0 && len(argFields[0]) >= 4 {
+				return strings.ToLower(argFields[0])
+			}
+			if strings.TrimSpace(parts[1]) != "" {
+				return strings.ToLower(strings.TrimSpace(parts[1]))
+			}
+		}
+	}
+	for _, prefix := range []string{"route:", "endpoint:", "file:", "dir:", "doc:", "binary:"} {
 		if strings.HasPrefix(needle, prefix) {
 			needle = strings.TrimPrefix(needle, prefix)
 			break
@@ -423,12 +450,18 @@ func deriveSurfaceCoverage(r run, graphs *research.ProjectGraphs) []SurfaceCover
 		findingByQuestion[mf.Assessment.QuestionKey] = mf.Record.FindingID
 	}
 
-	// Collect dynamic endpoint needles so static routes can also see dynamic hits.
+	// Collect dynamic endpoint/replay needles so static routes & binary surfaces see dynamic hits.
 	dynamicNeedles := make([]string, 0)
 	for _, n := range graphs.AssetNodes {
-		if strings.HasPrefix(n.Key, "endpoint:") || strings.Contains(n.Label, "[dynamic:") {
+		if strings.HasPrefix(n.Key, "endpoint:") || strings.HasPrefix(n.Key, "replay:") || strings.Contains(n.Label, "[dynamic:") {
 			if nd := assetMatchNeedle(n.Key); len(nd) >= 4 {
 				dynamicNeedles = append(dynamicNeedles, nd)
+			}
+			if strings.HasPrefix(n.Key, "replay:") {
+				parts := strings.SplitN(n.Key, ":", 5)
+				if len(parts) >= 2 && len(parts[1]) >= 4 {
+					dynamicNeedles = append(dynamicNeedles, strings.ToLower(parts[1]))
+				}
 			}
 		}
 	}
@@ -443,10 +476,10 @@ func deriveSurfaceCoverage(r run, graphs *research.ProjectGraphs) []SurfaceCover
 			Label:       n.Label,
 			Status:      "unclaimed",
 		}
-		if st == "endpoint" || strings.Contains(n.Label, "[dynamic:") {
+		if st == "endpoint" || st == "replay" || strings.Contains(n.Label, "[dynamic:") {
 			item.DynamicTested = true
 		}
-		if st == "route" || st == "file" || st == "dir" || st == "document" || strings.Contains(n.Label, "[static:") {
+		if st == "route" || st == "file" || st == "dir" || st == "document" || st == "binary" || st == "function" || st == "sink" || strings.Contains(n.Label, "[static:") {
 			item.StaticSeen = true
 		}
 		if !item.DynamicTested && len(needle) >= 4 {

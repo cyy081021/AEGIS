@@ -3,6 +3,8 @@ package agentruntime
 import (
 	"bytes"
 	"encoding/json"
+	"errors"
+	"fmt"
 	"strconv"
 	"strings"
 	"unicode/utf8"
@@ -27,11 +29,11 @@ func DiagnoseResearchStep(raw json.RawMessage, sourceCount int) *OutputIssue {
 		if strings.Contains(err.Error(), "duplicate object member") {
 			return &OutputIssue{Code: "duplicate_json_key", Field: "public_content"}
 		}
-		return &OutputIssue{Code: "malformed_json", Field: "public_content"}
+		return &OutputIssue{Code: "malformed_json", Field: "public_content", Actual: describeMalformedJSON(trimmed, err)}
 	}
 	var top map[string]json.RawMessage
 	if err := json.Unmarshal(trimmed, &top); err != nil || top == nil {
-		return &OutputIssue{Code: "malformed_json", Field: "public_content"}
+		return &OutputIssue{Code: "malformed_json", Field: "public_content", Actual: describeMalformedJSON(trimmed, err)}
 	}
 	if name, ok := MisplacedActionControl(trimmed); ok {
 		return &OutputIssue{Code: "action_fields_at_root", Field: "action", Actual: name}
@@ -157,6 +159,23 @@ func diagnoseStepKind(step ResearchStepValue) *OutputIssue {
 	default:
 		return &OutputIssue{Code: "enum_invalid", Field: "kind", Actual: truncateDiag(step.Kind, 32), Allowed: []string{StepPropose, StepCheck, StepAct, StepFinish}}
 	}
+}
+
+func describeMalformedJSON(trimmed []byte, err error) string {
+	if bytes.HasPrefix(trimmed, []byte("```")) {
+		return "markdown_code_fence"
+	}
+	if len(trimmed) > 0 && trimmed[0] != '{' {
+		return "non_object_prefix"
+	}
+	var synErr *json.SyntaxError
+	if errors.As(err, &synErr) {
+		return fmt.Sprintf("syntax_error@offset=%d:%s", synErr.Offset, truncateDiag(synErr.Error(), 64))
+	}
+	if err != nil {
+		return truncateDiag(err.Error(), 64)
+	}
+	return "not_json_object"
 }
 
 func truncateDiag(s string, maxRunes int) string {

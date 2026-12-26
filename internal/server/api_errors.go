@@ -22,10 +22,11 @@ func writeAPIErrorReason(w http.ResponseWriter, status int, reason string) {
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(status)
 	_ = json.NewEncoder(w).Encode(struct {
-		Error  string `json:"error"`
-		Code   string `json:"code"`
-		Reason string `json:"reason,omitempty"`
-	}{http.StatusText(status), code, reason})
+		Error     string `json:"error"`
+		Code      string `json:"code"`
+		Reason    string `json:"reason,omitempty"`
+		RequestID string `json:"request_id,omitempty"`
+	}{http.StatusText(status), code, reason, w.Header().Get("X-Request-Id")})
 }
 
 // The standard mux owns method matching and the Allow header. Translate its

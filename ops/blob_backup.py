@@ -6,9 +6,11 @@ import json
 import os
 from pathlib import Path
 import re
+import shlex
 import shutil
 import subprocess
 import tempfile
+from urllib.parse import parse_qsl, unquote, urlparse
 import uuid
 
 LOCK = 88410302003
@@ -23,53 +25,115 @@ def program(name):
     return str(Path(os.environ["PGBIN"]) / name) if "PGBIN" in os.environ else name
 
 
-def env_for(dsn):
-    return dict(os.environ, PGDATABASE=dsn)
+def _parse_dsn_params(dsn):
+    """Parse URI or libpq keyword/value DSN into a parameter dict without logging secrets."""
+    raw = (dsn or "").strip()
+    if raw.startswith(("postgres://", "postgresql://")):
+        parsed = urlparse(raw)
+        params = {}
+        if parsed.hostname:
+            params["host"] = parsed.hostname
+        if parsed.port:
+            params["port"] = str(parsed.port)
+        if parsed.username is not None:
+            params["user"] = unquote(parsed.username)
+        if parsed.password is not None:
+            params["password"] = unquote(parsed.password)
+        db = unquote(parsed.path.lstrip("/"))
+        if db:
+            params["dbname"] = db
+        for k, v in parse_qsl(parsed.query, keep_blank_values=True):
+            params[k] = v
+        return params
+    params = {}
+    for token in shlex.split(raw):
+        if "=" in token:
+            k, v = token.split("=", 1)
+            params[k] = v
+    if not params and raw:
+        params["dbname"] = raw
+    return params
+
+
+def _escape_service_value(val):
+    return str(val).replace("\\", "\\\\").replace("\n", " ").replace("\r", " ")
+
+
+@contextmanager
+def libpq_service(dsn):
+    """Create a 0600 temporary libpq service file so DSN credentials never appear in argv."""
+    params = _parse_dsn_params(dsn)
+    with tempfile.TemporaryDirectory(prefix="aegis-pgsvc-") as svc_dir:
+        os.chmod(svc_dir, 0o700)
+        svc_file = Path(svc_dir) / "pg_service.conf"
+        lines = ["[aegis]"]
+        for k, v in params.items():
+            if not re.fullmatch(r"[A-Za-z0-9_]+", k):
+                raise ValueError(f"unsupported DSN parameter key: {k}")
+            lines.append(f"{k}={_escape_service_value(v)}")
+        svc_file.write_text("\n".join(lines) + "\n", encoding="utf-8")
+        svc_file.chmod(0o600)
+        env = dict(os.environ, PGSERVICE="aegis", PGSERVICEFILE=str(svc_file))
+        env.pop("PGDATABASE", None)
+        env.pop("PGPASSWORD", None)
+        yield "service=aegis", env
+
+
+def _sanitized_error(tool_name, returncode):
+    return RuntimeError(f"PostgreSQL client {tool_name} failed with exit code {returncode} (credentials redacted)")
 
 
 def once(dsn, sql):
-    return subprocess.check_output([program("psql"), "--dbname", dsn, "-XqAt", "-v", "ON_ERROR_STOP=1", "-c", sql],
-                                   env=env_for(dsn), text=True).strip()
+    with libpq_service(dsn) as (conn_ref, env):
+        proc = subprocess.run(
+            [program("psql"), "--dbname", conn_ref, "-XqAt", "-v", "ON_ERROR_STOP=1", "-c", sql],
+            env=env, text=True, capture_output=True,
+        )
+        if proc.returncode != 0:
+            raise _sanitized_error("psql", proc.returncode)
+        return proc.stdout.strip()
 
 
 @contextmanager
 def maintenance_lock(dsn):
     """Serialize maintenance for this database through restore commit."""
-    with subprocess.Popen([program("psql"), "--dbname", dsn, "-XqAt", "-v", "ON_ERROR_STOP=1"],
-                          env=env_for(dsn), stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True, bufsize=1) as proc:
-        try:
-            proc.stdin.write(f"SELECT pg_advisory_lock({LOCK});\n")
-            proc.stdin.flush()
-            if not proc.stdout.readline():
-                raise RuntimeError("PostgreSQL maintenance-lock session closed")
-            yield
-        finally:
-            proc.stdin.close()
-            code = proc.wait()
-            if code:
-                raise RuntimeError(f"PostgreSQL maintenance-lock session exited with {code}")
+    with libpq_service(dsn) as (conn_ref, env):
+        with subprocess.Popen([program("psql"), "--dbname", conn_ref, "-XqAt", "-v", "ON_ERROR_STOP=1"],
+                              env=env, stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True, bufsize=1) as proc:
+            try:
+                proc.stdin.write(f"SELECT pg_advisory_lock({LOCK});\n")
+                proc.stdin.flush()
+                if not proc.stdout.readline():
+                    raise RuntimeError("PostgreSQL maintenance-lock session closed")
+                yield
+            finally:
+                proc.stdin.close()
+                code = proc.wait()
+                if code:
+                    raise RuntimeError(f"PostgreSQL maintenance-lock session exited with {code}")
 
 
 @contextmanager
 def snapshot(dsn):
     # Lock before opening the repeatable-read transaction, so in-flight writers
     # commit before the database snapshot and file inventory are captured.
-    with subprocess.Popen([program("psql"), "--dbname", dsn, "-XqAt", "-v", "ON_ERROR_STOP=1"],
-                          env=env_for(dsn), stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True, bufsize=1) as proc:
-        def query(sql):
-            proc.stdin.write(sql + ";\n")
-            proc.stdin.flush()
-            line=proc.stdout.readline()
-            if not line:
-                raise RuntimeError("PostgreSQL snapshot session closed")
-            return line.strip()
-        try:
-            query(f"SELECT pg_advisory_lock({LOCK})")
-            proc.stdin.write("BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY;\n")
-            yield query
-        finally:
-            proc.stdin.close()
-            proc.wait()
+    with libpq_service(dsn) as (conn_ref, env):
+        with subprocess.Popen([program("psql"), "--dbname", conn_ref, "-XqAt", "-v", "ON_ERROR_STOP=1"],
+                              env=env, stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True, bufsize=1) as proc:
+            def query(sql):
+                proc.stdin.write(sql + ";\n")
+                proc.stdin.flush()
+                line=proc.stdout.readline()
+                if not line:
+                    raise RuntimeError("PostgreSQL snapshot session closed")
+                return line.strip()
+            try:
+                query(f"SELECT pg_advisory_lock({LOCK})")
+                proc.stdin.write("BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY;\n")
+                yield query
+            finally:
+                proc.stdin.close()
+                proc.wait()
 
 
 def object_path(root, key):
@@ -144,8 +208,13 @@ def backup(dsn, root, output):
             relation="corec2_blob_inventory" if inventory_types=="PI" else "artifact_blob_versions"
             rows=query(INVENTORY.format(relation=relation))
             keys=json.loads(rows)
-            subprocess.run([program("pg_dump"),"--dbname",dsn,"--format=custom","--snapshot",token,"--file",bundle/"db.dump"],
-                           env=env_for(dsn),check=True)
+            with libpq_service(dsn) as (conn_ref, dump_env):
+                dump_proc = subprocess.run(
+                    [program("pg_dump"), "--dbname", conn_ref, "--format=custom", "--snapshot", token, "--file", bundle / "db.dump"],
+                    env=dump_env,
+                )
+                if dump_proc.returncode != 0:
+                    raise _sanitized_error("pg_dump", dump_proc.returncode)
             checked_copy(root,blobs,keys)
             marker=blobs/MARKER
             marker.write_text(identity+"\n")
@@ -207,27 +276,28 @@ DO $$ DECLARE restored_objects jsonb; context_version integer := 0; BEGIN
         # Keep the database transaction open while publishing verified bytes.
         # EOF before COMMIT rolls back. After a lost commit reply, retain the new directory.
         ready = "verified_" + uuid.uuid4().hex
-        cmd = [program("psql"), "--dbname", dsn, "-XqAt", "-v", "ON_ERROR_STOP=1"]
-        sql_env = dict(env_for(dsn), PSQLRC=os.devnull)
-        with subprocess.Popen(cmd, cwd=temp, env=sql_env, stdin=subprocess.PIPE,
-                              stdout=subprocess.PIPE, text=True) as session:
-            try:
-                session.stdin.write("BEGIN;\n\\i restore.sql\n\\i verify.sql\n\\echo " + ready + "\n")
-                session.stdin.flush()
-                for line in session.stdout:
-                    if line.rstrip("\n") == ready:
-                        break
-                else:
-                    raise subprocess.CalledProcessError(session.wait() or 1, cmd)
-                publish(staging, target)
-                session.stdin.write("COMMIT;\n")
-                session.stdin.close()
-                session.stdout.read()
-                if session.wait():
-                    raise subprocess.CalledProcessError(session.returncode, cmd)
-            finally:
-                if not session.stdin.closed:
+        with libpq_service(dsn) as (conn_ref, svc_env):
+            cmd = [program("psql"), "--dbname", conn_ref, "-XqAt", "-v", "ON_ERROR_STOP=1"]
+            sql_env = dict(svc_env, PSQLRC=os.devnull)
+            with subprocess.Popen(cmd, cwd=temp, env=sql_env, stdin=subprocess.PIPE,
+                                  stdout=subprocess.PIPE, text=True) as session:
+                try:
+                    session.stdin.write("BEGIN;\n\\i restore.sql\n\\i verify.sql\n\\echo " + ready + "\n")
+                    session.stdin.flush()
+                    for line in session.stdout:
+                        if line.rstrip("\n") == ready:
+                            break
+                    else:
+                        raise _sanitized_error("psql", session.wait() or 1)
+                    publish(staging, target)
+                    session.stdin.write("COMMIT;\n")
                     session.stdin.close()
+                    session.stdout.read()
+                    if session.wait():
+                        raise _sanitized_error("psql", session.returncode)
+                finally:
+                    if not session.stdin.closed:
+                        session.stdin.close()
     return manifest
 
 

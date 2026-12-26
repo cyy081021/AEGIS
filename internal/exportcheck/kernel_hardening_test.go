@@ -232,4 +232,18 @@ func TestBlackboardSidecarZeroExtraTurnPermissionsAndSlotFinish(t *testing.T) {
 	if err != nil || vArgs.FindingID != 2 || len(vArgs.CounterControlsChecked) != 1 {
 		t.Fatalf("expected flexible verify_finding decoding to succeed, got args=%+v err=%v", vArgs, err)
 	}
+
+	// Long append-only history overhead (>50% of available window) must not be
+	// under-reported at 50%, otherwise source folding misses the hard 256KB wall.
+	b := computeCalibratedSelectionBudget(budgetCalibrationInput{
+		ConfigBudgetBytes:        262144,
+		DeploymentMaxInputBytes:  262144,
+		LastWireBytes:            242000,
+		LastDeliveredSourceBytes: 62000,
+		InvocationCount:          45,
+		ActionCount:              24,
+	})
+	if b.FixedOverhead < 175000 {
+		t.Fatalf("expected observed non-source overhead ~180KB preserved, got %d (available=%d)", b.FixedOverhead, b.Available)
+	}
 }

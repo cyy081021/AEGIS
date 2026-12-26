@@ -269,21 +269,8 @@ func TestFieldReplacementOnlyOnTheRejectedTurn(t *testing.T) {
 	}
 }
 
-func TestDropDuplicatedSentencesInText(t *testing.T) {
-	shared := "Save supported security findings with record_finding before finish and keep the current citations intact."
-	unique := "This turn also recorded that the second sample kept its count."
-	history := shared + " " + unique
-	got := dropDuplicatedSentencesInText(history, "prefix "+shared+" suffix")
-	if got != unique {
-		t.Fatalf("expected only the unique sentence to survive, got %q", got)
-	}
-	if dropDuplicatedSentencesInText(history, "") != history {
-		t.Fatalf("an empty current turn must leave history untouched")
-	}
-}
-
-// Measure the projection as the sender runs it: the whole turn marshalled, after
-// both the field pointer and the duplicated prose have been removed.
+// Measure the projection as the sender runs it: the whole turn marshalled under
+// append-only research history projection (free-text prose stripping removed).
 func TestProjectionPayloadAfterProseRemoval(t *testing.T) {
 	path := filepath.Join("..", "..", "work", "shared-reports-live-002", "rounds", "round-08.json")
 	body, err := os.ReadFile(path)

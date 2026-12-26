@@ -78,6 +78,12 @@ COORD_SYS = (
     "每个实证漏洞按 finding-assessment@2 记录 Finding，并委派 independent_verifier 独立复核后再 finish。"
 )
 
+BASELINE_SYS = (
+    "你是独立红队安全研究员（单 Agent 基线模式），直接拥有 read_source、api_http 与 api_matrix 工具权限（4 身份池：anon/member_a/member_b/admin_a）。"
+    "请自行阅读 docs/ARCHITECTURE.md 与 Go 源码（middleware/auth.go、handlers/handlers.go、auth/token.go、store/store.go），"
+    "对可疑路由与强防御对照路由执行动态实证；对每个实证漏洞执行 propose、check、按 finding-assessment@2 调用 record_finding 记录带证据引用的 Finding，完成后 finish。"
+)
+
 ROLE_SYS = {
     "docs_logic": (
         "你是资料与架构契约专家。使用 read_source(op='tree') 与 read_source(op='read') 精读 docs/ARCHITECTURE.md，"
@@ -156,13 +162,17 @@ def run_vaultgrid_live(args: argparse.Namespace) -> dict:
     ds.PROVIDER_TIMEOUT_SECONDS = deployment["timeout_seconds"]
     ds.provider_profile = lambda: dict(deployment)
 
+    mode = getattr(args, "mode", "aegis") or "aegis"
+    is_baseline = mode == "baseline"
     secrets_to_scrub = [] if args.prepare else [credential]
     result: dict = {
         "status": "PREPARED_WITHOUT_DISPATCH" if args.prepare else "NOT_ASSESSED",
-        "batch": "vaultgrid-go-multitenant-live@1",
+        "batch": f"vaultgrid-go-multitenant-{mode}@1",
+        "mode": mode,
         "provider": args.provider, "model": deployment["model"],
         "archive_sha256": archive_sha, "archive_files": len(LAB_SOURCE_FILES),
-        "parallel_mode": bool(args.parallel), "require_verifier": bool(args.with_verifier),
+        "parallel_mode": False if is_baseline else bool(args.parallel),
+        "require_verifier": False if is_baseline else bool(args.with_verifier),
     }
 
     app = None
@@ -224,7 +234,7 @@ def run_vaultgrid_live(args: argparse.Namespace) -> dict:
                 seed_res = must(api, "owner", "POST", project + "/agent-configs/components/seed-redteam", {}, 200)
                 base_cfg = must(api, "owner", "GET", project + "/agent-configs/document-review")["config"]
 
-                coord_sys = COORD_SYS + (" " + PARALLEL_ADDON if args.parallel else "")
+                coord_sys = BASELINE_SYS if is_baseline else (COORD_SYS + (" " + PARALLEL_ADDON if args.parallel else ""))
                 coord_cfg = vaultgrid_factory_components(
                     dict(base_cfg, provider=deployment["provider"], model=deployment["model"],
                          budget=args.max_input_bytes, goal=MISSION, system=coord_sys,
@@ -314,17 +324,18 @@ def run_vaultgrid_live(args: argparse.Namespace) -> dict:
                         "controls": ["read_source", "api_http", "api_matrix"], "max_model_calls": 10, "max_executions": 6,
                     })
                 plan = {
-                    "request_key": "vg-go-multitenant-live-1", "purpose": MISSION,
+                    "request_key": f"vg-go-multitenant-{mode}-1", "purpose": MISSION,
                     "goal_id": int(goal["id"]), "goal_version": 1,
                     "manifest_id": int(coord_m["id"]), "manifest_version": 1,
                     "definition_id": int(defn["id"]), "definition_version": 1,
                     "initial_snapshot_id": int(snap["id"]),
                     "result_profile": "research-step", "findings_contract": "finding-assessment@2",
                     "context_evidence": "experiment-evidence@1", "context_presentation": "research-view-compact@1",
-                    "control_inputs_contract": "fixed-control-inputs@1", "delegation_contract": "specialist-delegation@1",
+                    "control_inputs_contract": "fixed-control-inputs@1",
+                    "delegation_contract": "specialist-delegation@1",
                     "question_sources_contract": "fixed-source-questions@1", "research_state_version": 3,
-                    "correction_contract": "research-step-correction@1", "coordinator_controls": [],
-                    "mission": {"mode": "comprehensive_redteam", "require_verifier": bool(args.with_verifier)},
+                    "correction_contract": "research-step-correction@1",
+                    "mission": {"mode": "comprehensive_redteam", "require_verifier": False if is_baseline else bool(args.with_verifier)},
                     "budget": {"max_model_calls": args.calls, "max_executions": args.executions, "wall_seconds": args.wall},
                     "max_model_calls": args.calls, "max_executions": args.executions, "wall_seconds": args.wall,
                     "tools": [
@@ -336,11 +347,20 @@ def run_vaultgrid_live(args: argparse.Namespace) -> dict:
                         {"control": "api_matrix", "tool": "authz-matrix", "version": "probe@1",
                          "inputs": [matrix_p, http_pr, placeholder], "http_experiment": exp},
                     ],
-                    "specialists": specs,
                 }
-                if args.parallel:
-                    plan["parallel_delegation_contract"] = "parallel-delegation@1"
-                    plan["max_concurrent_delegations"] = args.max_concurrent
+                if is_baseline:
+                    plan["coordinator_controls"] = ["read_source", "api_http", "api_matrix"]
+                    plan["specialists"] = [{
+                        "name": "source_static", "description": "Unused placeholder in direct single-agent baseline mode.",
+                        "manifest_id": int(workers["source_static"]["id"]), "manifest_version": 1,
+                        "controls": ["read_source"], "max_model_calls": 2, "max_executions": 1,
+                    }]
+                else:
+                    plan["coordinator_controls"] = []
+                    plan["specialists"] = specs
+                    if args.parallel:
+                        plan["parallel_delegation_contract"] = "parallel-delegation@1"
+                        plan["max_concurrent_delegations"] = args.max_concurrent
 
                 if args.prepare:
                     result["plan_ready"] = True
@@ -390,13 +410,14 @@ def run_vaultgrid_live(args: argparse.Namespace) -> dict:
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("--mode", choices=("aegis", "baseline"), default="aegis")
     ap.add_argument("--provider", choices=("deepseek", "minimax", "openai"), default="deepseek")
     ap.add_argument("--coord-reasoning", choices=("disabled", "low", "medium", "high", "max"), default="high")
     ap.add_argument("--worker-reasoning", choices=("disabled", "low", "medium", "high", "max"), default="high")
     ap.add_argument("--calls", type=int, default=42)
     ap.add_argument("--executions", type=int, default=24)
     ap.add_argument("--wall", type=int, default=600)
-    ap.add_argument("--max-input-bytes", type=int, default=262144)
+    ap.add_argument("--max-input-bytes", type=int, default=393216)
     ap.add_argument("--parallel", action="store_true", default=True)
     ap.add_argument("--max-concurrent", type=int, default=4)
     ap.add_argument("--with-verifier", action="store_true", default=True)

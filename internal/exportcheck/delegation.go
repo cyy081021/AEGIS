@@ -134,9 +134,10 @@ type Delegation struct {
 	ReservedExecutions       int          `json:"reserved_executions,omitempty"`
 	ErrorReason              string       `json:"error_reason,omitempty"`
 	SlotRetryUsed            bool         `json:"slot_retry_used,omitempty"`
-	SlotRefusalNotice        string       `json:"slot_refusal_notice,omitempty"`
-	FoldedInputActions       map[int]bool `json:"folded_input_actions,omitempty"`
-	FoldedStdoutActions      map[int]bool `json:"folded_stdout_actions,omitempty"`
+	SlotRefusalNotice          string       `json:"slot_refusal_notice,omitempty"`
+	HistoryCompactedThroughSeq int64        `json:"history_compacted_through_seq,omitempty"`
+	FoldedInputActions         map[int]bool `json:"folded_input_actions,omitempty"`
+	FoldedStdoutActions        map[int]bool `json:"folded_stdout_actions,omitempty"`
 }
 
 // DelegationBrief is the model-facing handoff. Recovery revisions and grant
@@ -538,6 +539,13 @@ func (r *run) visibleControls() []ControlBrief {
 				roles = []string{"settled_proposition", "question_outcome", "delivered_evidence"}
 			}
 			controls = append(controls, ControlBrief{Control: RecordFindingControl, Tool: r.plan.FindingsContract, Roles: roles})
+			if r.plan.FindingsContract == FindingAssessmentContractV2 && r.plan.DelegationContract == SpecialistDelegationContract {
+				controls = append(controls, ControlBrief{
+					Control: SettleAndRecordFindingControl,
+					Tool:    r.plan.FindingsContract,
+					Roles:   []string{"proposal", "checks", "finding", "delivered_evidence"},
+				})
+			}
 		}
 		if r.plan.RevisionContract == ResearchRevisionContract {
 			// Revision is implemented in the ledger, but the model can only use it

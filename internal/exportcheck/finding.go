@@ -5,6 +5,7 @@ import (
 	"context"
 	"encoding/json"
 	"io"
+	"log"
 	"strings"
 	"unicode/utf8"
 
@@ -162,7 +163,7 @@ func (p Plan) validateFindings() error {
 		return platform.Reason(platform.ErrInvalid, "unsupported_finding_assessment")
 	}
 	for _, control := range p.controls() {
-		if control.name == RecordFindingControl {
+		if control.name == RecordFindingControl || control.name == SettleAndRecordFindingControl {
 			return platform.Reason(platform.ErrInvalid, "reserved_finding_control")
 		}
 	}
@@ -179,13 +180,29 @@ func decodeFindingAssessment(args map[string]json.RawMessage) (FindingAssessment
 
 func decodeFindingAssessmentForContract(args map[string]json.RawMessage, contract string) (FindingAssessment, error) {
 	var out FindingAssessment
-	raw, err := json.Marshal(args)
+	normalized := make(map[string]json.RawMessage, len(args))
+	for k, v := range args {
+		if k == "conditions" || k == "reproduction" {
+			var single string
+			if json.Unmarshal(v, &single) == nil {
+				if strings.TrimSpace(single) != "" {
+					if wrapped, mErr := json.Marshal([]string{single}); mErr == nil {
+						normalized[k] = wrapped
+						continue
+					}
+				}
+			}
+		}
+		normalized[k] = v
+	}
+	raw, err := json.Marshal(normalized)
 	if err != nil || len(raw) > 12000 {
 		return out, platform.ErrInvalid
 	}
 	d := json.NewDecoder(bytes.NewReader(raw))
 	d.DisallowUnknownFields()
-	if d.Decode(&out) != nil || d.Decode(new(any)) != io.EOF {
+	if decErr := d.Decode(&out); decErr != nil || d.Decode(new(any)) != io.EOF {
+		log.Printf("finding_arguments_invalid: %v", decErr)
 		return out, platform.Reason(platform.ErrInvalid, "finding_arguments_invalid")
 	}
 	if contract == FindingAssessmentContract {
@@ -442,7 +459,7 @@ func findingGuidance(r run) string {
 		origin = "source"
 	}
 	if r.plan.FindingsContract == FindingAssessmentContractV2 {
-		return "When actual evidence establishes a security issue, record it with act tool record_finding. Recording a finding does not end the research: it saves what is established so far, and any remaining budget may still be spent on objects or boundaries that no check has covered. arguments must contain question_key, question_outcome (exactly supports for an answered proposition or contradicts for a refuted proposition), title, severity (informational/low/medium/high/critical/unknown), severity_basis, impact, conditions (nonempty string array), reproduction (nonempty string array), remediation. Interpret the original proposition: refuting a safety property can demonstrate a defect; refuting a suspected defect does not demonstrate that defect. The finding must describe the issue the named question is about. When the evidence shows an issue that no question covers, propose a question for it and check it first; attaching it to an unrelated open question is refused as finding_question_not_supported. Explain what security issue the evidence actually establishes, its demonstrated conditions and impact; do not infer a vulnerability merely from a ledger state. Cite the current source indices of the " + origin + " that raised the question and every completed check. Pending checks are not successful tests. This saves an agent-assessed candidate with the proposition and fixed evidence, without waiting for human review. Do not record unresolved questions or duplicate an existing finding. "
+		return "When actual evidence establishes a security issue, record it with act tool record_finding. Recording a finding does not end the research: it saves what is established so far, and any remaining budget may still be spent on objects or boundaries that no check has covered. arguments must contain question_key, question_outcome (exactly supports for an answered proposition or contradicts for a refuted proposition), title, severity (informational/low/medium/high/critical/unknown), severity_basis, impact, conditions (nonempty string array), reproduction (nonempty string array), remediation. Interpret the original proposition: refuting a safety property can demonstrate a defect; refuting a suspected defect does not demonstrate that defect. The finding must describe the issue the named question is about. When the evidence shows an issue that no question covers, propose a question for it and check it first; attaching it to an unrelated open question is refused as finding_question_not_supported. Explain what security issue the evidence actually establishes, its demonstrated conditions and impact; do not infer a vulnerability merely from a ledger state. Cite the current source indices of the " + origin + " that raised the question and every completed check. Pending checks are not successful tests. This saves an agent-assessed candidate with the proposition and fixed evidence, without waiting for human review. Do not record unresolved questions or duplicate an existing finding. " + settleFindingGuidance(r)
 	}
 	return "When an answered question establishes a security issue, record it with act tool record_finding before finishing. arguments must contain question_key, title, severity (informational/low/medium/high/critical/unknown), severity_basis, impact, conditions (nonempty string array), reproduction (nonempty string array), remediation. Cite the current source indices of the " + origin + " that raised the question and all completed checks. Explain only demonstrated impact and conditions; tests and supporting check outcomes do not themselves prove your interpretation. This saves an agent-assessed candidate Finding with evidence, without waiting for human review. Do not record a refuted or unresolved question, or duplicate an already recorded finding. "
 }

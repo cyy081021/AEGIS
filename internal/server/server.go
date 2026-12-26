@@ -3,12 +3,16 @@ package server
 
 import (
 	"context"
+	"crypto/rand"
 	"crypto/sha256"
 	"database/sql"
+	"encoding/hex"
 	"encoding/json"
 	"errors"
 	"io"
+	"log"
 	"net/http"
+	"regexp"
 	"strconv"
 	"strings"
 	"time"
@@ -47,26 +51,44 @@ type endpoint func(*http.Request) (any, error)
 type routeAdder func(string, int, endpoint)
 
 var errSystemUnavailable = errors.New("service database unavailable")
+var reSafeRequestID = regexp.MustCompile(`^[A-Za-z0-9._-]{1,64}$`)
+
+func resolveRequestID(r *http.Request) string {
+	if r != nil {
+		if incoming := strings.TrimSpace(r.Header.Get("X-Request-Id")); reSafeRequestID.MatchString(incoming) {
+			return incoming
+		}
+	}
+	var b [8]byte
+	_, _ = rand.Read(b[:])
+	return hex.EncodeToString(b[:])
+}
 
 func New(c Catalog, jobs Workflows, events EventReader, actors Identities, db *sql.DB, manager *execution.Manager, blobs artifact.Store, archive *agentruntime.Manager, deployment Deployment, coreStores ...coreb.Store) http.Handler {
 	mux := http.NewServeMux()
 	add := func(pattern string, status int, fn endpoint) {
 		mux.HandleFunc(pattern, func(w http.ResponseWriter, r *http.Request) {
+			started := time.Now()
+			reqID := resolveRequestID(r)
+			w.Header().Set("X-Request-Id", reqID)
 			for _, key := range []string{"project", "job", "execution"} {
 				if raw := r.PathValue(key); raw != "" && pathID(r, key) <= 0 {
-					fail(w, platform.ErrInvalid)
+					failWithDiagnostic(w, r, pattern, reqID, time.Since(started), platform.ErrInvalid)
 					return
 				}
 			}
 			r.Body = http.MaxBytesReader(w, r.Body, 2<<20)
 			value, err := fn(r)
 			if err != nil {
-				fail(w, err)
+				failWithDiagnostic(w, r, pattern, reqID, time.Since(started), err)
 				return
 			}
 			w.WriteHeader(status)
 			if status != http.StatusNoContent {
-				_ = json.NewEncoder(w).Encode(value)
+				if encErr := json.NewEncoder(w).Encode(value); encErr != nil {
+					log.Printf("http_encode_error request_id=%s method=%s route=%q status=%d duration_ms=%d err_type=%T",
+						reqID, r.Method, pattern, status, time.Since(started).Milliseconds(), encErr)
+				}
 			}
 		})
 	}
@@ -261,23 +283,37 @@ func decode(r *http.Request, dst any) error {
 	}
 	return nil
 }
-func fail(w http.ResponseWriter, err error) {
-	status := 500
+func classifyHTTPError(err error) (status int, class string, safeReason string) {
+	status = 500
+	class = "internal"
 	var pg *pq.Error
 	switch {
+	case errors.Is(err, context.Canceled):
+		status = 499
+		class = "client_canceled"
+	case errors.Is(err, context.DeadlineExceeded):
+		status = 503
+		class = "timeout"
 	case errors.Is(err, platform.ErrForbidden):
 		status = 403
+		class = "forbidden"
 	case errors.Is(err, sql.ErrNoRows), errors.Is(err, workflow.ErrNotFound):
 		status = 404
+		class = "not_found"
 	case errors.Is(err, platform.ErrInvalid), errors.Is(err, agentcap.ErrUnknown), errors.Is(err, agentcap.ErrInput):
 		status = 400
+		class = "invalid"
 	case errors.Is(err, platform.ErrConflict):
 		status = 409
+		class = "conflict"
 	case errors.Is(err, execution.ErrUnavailable), errors.Is(err, agentruntime.ErrUnavailable), errors.Is(err, errSystemUnavailable):
 		status = 503
+		class = "unavailable"
 	case errors.Is(err, execution.ErrBusy), errors.Is(err, agentruntime.ErrBusy):
 		status = 429
+		class = "busy"
 	case errors.As(err, &pg):
+		class = "pg_" + string(pg.Code)
 		switch pg.Code {
 		case "23503", "23514", "22021":
 			status = 400
@@ -287,7 +323,48 @@ func fail(w http.ResponseWriter, err error) {
 	}
 	var reason interface{ SafeReason() string }
 	if status < 500 && errors.As(err, &reason) {
-		writeAPIErrorReason(w, status, reason.SafeReason())
+		safeReason = reason.SafeReason()
+	}
+	return status, class, safeReason
+}
+
+func failWithDiagnostic(w http.ResponseWriter, r *http.Request, route, reqID string, dur time.Duration, err error) {
+	status, class, safeReason := classifyHTTPError(err)
+	proj := "-"
+	if r != nil {
+		if raw := r.PathValue("project"); raw != "" && pathID(r, "project") > 0 {
+			proj = raw
+		}
+	}
+	method := "-"
+	if r != nil {
+		method = r.Method
+	}
+	reasonLog := safeReason
+	if reasonLog == "" {
+		reasonLog = "-"
+	}
+	log.Printf("http_error request_id=%s method=%s route=%q status=%d class=%s duration_ms=%d project=%s reason=%s",
+		reqID, method, route, status, class, dur.Milliseconds(), proj, reasonLog)
+	if status == 499 {
+		w.WriteHeader(http.StatusRequestTimeout)
+		return
+	}
+	if safeReason != "" {
+		writeAPIErrorReason(w, status, safeReason)
+		return
+	}
+	writeAPIError(w, status)
+}
+
+func fail(w http.ResponseWriter, err error) {
+	status, _, safeReason := classifyHTTPError(err)
+	if status == 499 {
+		w.WriteHeader(http.StatusRequestTimeout)
+		return
+	}
+	if safeReason != "" {
+		writeAPIErrorReason(w, status, safeReason)
 		return
 	}
 	writeAPIError(w, status)

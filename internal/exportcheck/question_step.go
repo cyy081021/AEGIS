@@ -431,10 +431,19 @@ func (s *Service) applyResearchStep(ctx context.Context, r *run, proposal *Round
 			}
 			return nil
 		}
+		if step.Action.Tool == SettleAndRecordFindingControl {
+			if err := s.settleAndRecordModelFinding(ctx, r, step); err != nil {
+				return s.admissionError(ctx, r, err, "finding_admission")
+			}
+			return nil
+		}
+		if step.Action.Tool == VerifierContract {
+			return s.admissionError(ctx, r, platform.Reason(platform.ErrInvalid, "verify_finding_tool_name_invalid"), "finding_verification")
+		}
 		if step.Action.Tool == VerifyFindingControl {
 			active := r.activeDelegation()
 			last := r.Invocations[len(r.Invocations)-1]
-			if _, err := s.admitFindingVerification(ctx, r, active, last, step); err != nil {
+			if _, err := s.admitFindingVerifications(ctx, r, active, last, step); err != nil {
 				return s.admissionError(ctx, r, err, "finding_verification")
 			}
 			return s.transition(ctx, r, "pending_model", "")
@@ -465,7 +474,7 @@ func (s *Service) applyResearchStep(ctx context.Context, r *run, proposal *Round
 			}
 			return s.transition(ctx, r, "pending_model", "")
 		}
-		if r.plan.responseInput(step.Action.Tool) != nil || r.plan.materialQuery(step.Action.Tool) != nil || r.plan.httpExperiment(step.Action.Tool) != nil {
+		if r.plan.responseInput(step.Action.Tool) != nil || r.plan.materialQuery(step.Action.Tool) != nil || r.plan.httpExperiment(step.Action.Tool) != nil || r.plan.binaryReplay(step.Action.Tool) != nil {
 			if err := s.admitControlArguments(ctx, r, step.Action.Tool, step.Thought, "", step.Citations, nil, step.Action.Arguments); err != nil {
 				return s.admissionError(ctx, r, err, responseInputAdmissionReason(err))
 			}

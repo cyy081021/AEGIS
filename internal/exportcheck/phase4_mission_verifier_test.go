@@ -10,6 +10,7 @@ import (
 
 	"github.com/cyy081021/AEGIS/internal/agentruntime"
 	"github.com/cyy081021/AEGIS/internal/platform"
+	"github.com/cyy081021/AEGIS/internal/question"
 	"github.com/cyy081021/AEGIS/internal/research"
 )
 
@@ -183,5 +184,122 @@ func TestParallelSlotRetryOnceAndHTTPTimeout(t *testing.T) {
 	}
 	if retrySlotOnce(&r, d, "second_error") {
 		t.Fatal("second retry in same slot must be refused")
+	}
+}
+
+func TestVerifierBatchDecodingAndConvergenceHint(t *testing.T) {
+	// 1. Batch verify_finding decodes 1..4 verdicts (including numeric-string finding_id and string counter_controls_checked).
+	batchArgs := map[string]json.RawMessage{
+		"verifications": json.RawMessage(`[
+			{"finding_id":"101","question_key":"q-1","verdict":"confirmed","basis":"Disassembly and SIGSEGV replay match.","counter_controls_checked":"short tag ok"},
+			{"finding_id":102,"question_key":"q-2","verdict":"downgraded","adjusted_severity":"medium","basis":"Hardcoded token only.","counter_controls_checked":["wrong token denied"]}
+		]`),
+	}
+	parsed, err := decodeVerifyFindingBatchArgs(batchArgs)
+	if err != nil || len(parsed) != 2 || parsed[0].FindingID != 101 || parsed[1].FindingID != 102 {
+		t.Fatalf("batch decode failed: %+v err=%v", parsed, err)
+	}
+	if len(parsed[0].CounterControlsChecked) != 1 || parsed[0].CounterControlsChecked[0] != "short tag ok" {
+		t.Fatalf("expected string counter_controls_checked normalized: %+v", parsed[0])
+	}
+
+	// Empty or >4 batch must fail closed.
+	if _, err := decodeVerifyFindingBatchArgs(map[string]json.RawMessage{"verifications": json.RawMessage(`[]`)}); err == nil {
+		t.Fatal("expected empty verifications batch to fail")
+	}
+
+	// 2. Low remaining budget with unverified findings emits Coordinator convergence warning.
+	r := run{
+		plan: Plan{
+			MaxCalls: 20,
+			Mission:  &MissionProfile{Mode: "vuln_research", RequireVerifier: true},
+		},
+		checkpoint: checkpoint{
+			Invocations: make([]Round, 15), // 5 remaining <= max(6, 2*1)
+			ModelFindings: []ModelFinding{{
+				Assessment: FindingAssessment{QuestionKey: "q-1"},
+				Record:     research.AgentFindingRecord{FindingID: 101},
+			}},
+		},
+	}
+	hint := verifierGuidance(r)
+	if !strings.Contains(hint, "URGENT VERIFIER BUDGET RESERVE") {
+		t.Fatalf("expected convergence reserve warning, got %q", hint)
+	}
+
+	// 3. settle_and_record_finding decoder rejects unknown fields and accepts valid composite payload.
+	goodSettle := map[string]json.RawMessage{
+		"proposal": json.RawMessage(`{"statement":"strcpy overflows stack","raised_by":"obs:16","checks":["reproduce"]}`),
+		"checks":   json.RawMessage(`[{"check":"reproduce","evidence":"obs:16","outcome":"supports","basis":"SIGSEGV exit 139"}]`),
+		"finding":  json.RawMessage(`{"question_outcome":"supports","title":"Stack overflow","severity":"high","severity_basis":"SIGSEGV","impact":"crash","conditions":["long --tag"],"reproduction":["--tag A*120"],"remediation":"use snprintf"}`),
+	}
+	if _, err := decodeSettleAndRecordArgs(goodSettle); err != nil {
+		t.Fatalf("valid settle_and_record_finding rejected: %v", err)
+	}
+	badSettle := map[string]json.RawMessage{"proposal": goodSettle["proposal"], "checks": goodSettle["checks"], "finding": goodSettle["finding"], "extra": json.RawMessage(`1`)}
+	if _, err := decodeSettleAndRecordArgs(badSettle); err == nil {
+		t.Fatal("expected unknown field in settle_and_record_finding to fail closed")
+	}
+}
+
+func TestBinarySurfaceCoverageMapping(t *testing.T) {
+	ledger := question.NewLedger()
+	ref := question.EvidenceRef{
+		Kind: "observation", ID: 16, Version: 1,
+		ProjectID: 1, RunID: 1, InvocationID: 1, SnapshotID: 1,
+		SHA256: strings.Repeat("a", 64), ExcerptSHA256: strings.Repeat("a", 64), Length: 10,
+	}
+	if _, err := question.Admit(ledger, question.Proposal{
+		Key: "q-tag", Statement: "bin/elfguard parse_device_tag calls strcpy on --tag and crashes",
+		RaisedBy: "obs:16", RaisedRef: &ref, Checks: []question.CheckKind{question.CheckReproduce},
+	}, []question.EvidenceRef{ref}); err != nil {
+		t.Fatalf("question.Admit failed: %v", err)
+	}
+	if _, err := ledger.Record("q-tag", question.Check{
+		Kind: question.CheckReproduce, Evidence: "obs:16", Ref: &ref, Outcome: question.Supports, Basis: "SIGSEGV",
+	}, ref); err != nil {
+		t.Fatalf("ledger.Record failed: %v", err)
+	}
+	if _, err := ledger.Close("q-tag", question.Answered, ""); err != nil {
+		t.Fatalf("ledger.Close failed: %v", err)
+	}
+
+	r := run{
+		ledger: ledger,
+		checkpoint: checkpoint{
+			ModelFindings: []ModelFinding{{
+				Assessment: FindingAssessment{QuestionKey: "q-tag"},
+				Record:     research.AgentFindingRecord{FindingID: 7},
+			}},
+		},
+	}
+	graphs := &research.ProjectGraphs{
+		AssetNodes: []research.GraphNode{
+			{Key: "binary:bin/elfguard", Kind: "component", Label: "ELF bin/elfguard"},
+			{Key: "func:bin/elfguard:parse_device_tag", Kind: "component", Label: "ELF function parse_device_tag"},
+			{Key: "sink:bin/elfguard:strcpy", Kind: "component", Label: "dangerous ELF sink strcpy"},
+			{Key: "replay:bin/elfguard:crashed:139:--tag AAAA", Kind: "component", Label: "controlled replay --tag -> SIGSEGV"},
+			{Key: "func:bin/elfguard:format_audit_entry", Kind: "component", Label: "ELF function format_audit_entry"},
+		},
+	}
+	items := deriveSurfaceCoverage(r, graphs)
+	byKey := map[string]SurfaceCoverageItem{}
+	for _, it := range items {
+		byKey[it.Key] = it
+	}
+	if byKey["binary:bin/elfguard"].SurfaceType != "binary" || !byKey["binary:bin/elfguard"].StaticSeen || !byKey["binary:bin/elfguard"].DynamicTested || byKey["binary:bin/elfguard"].Status != "verified" {
+		t.Fatalf("unexpected binary surface item: %+v", byKey["binary:bin/elfguard"])
+	}
+	if byKey["func:bin/elfguard:parse_device_tag"].Status != "verified" || byKey["func:bin/elfguard:parse_device_tag"].FindingID != 7 {
+		t.Fatalf("expected parse_device_tag verified by finding #7, got %+v", byKey["func:bin/elfguard:parse_device_tag"])
+	}
+	if byKey["sink:bin/elfguard:strcpy"].SurfaceType != "sink" || byKey["sink:bin/elfguard:strcpy"].Status != "verified" {
+		t.Fatalf("expected strcpy sink verified, got %+v", byKey["sink:bin/elfguard:strcpy"])
+	}
+	if byKey["replay:bin/elfguard:crashed:139:--tag AAAA"].SurfaceType != "replay" || !byKey["replay:bin/elfguard:crashed:139:--tag AAAA"].DynamicTested {
+		t.Fatalf("expected replay surface dynamic_tested, got %+v", byKey["replay:bin/elfguard:crashed:139:--tag AAAA"])
+	}
+	if !byKey["func:bin/elfguard:format_audit_entry"].StaticSeen || byKey["func:bin/elfguard:format_audit_entry"].Status != "unclaimed" {
+		t.Fatalf("expected untouched safe func static_seen + unclaimed, got %+v", byKey["func:bin/elfguard:format_audit_entry"])
 	}
 }

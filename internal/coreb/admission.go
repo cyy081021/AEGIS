@@ -219,6 +219,7 @@ func (s Store) prepareTurn(ctx context.Context, tx *sql.Tx, p, conv, seq int64, 
 				return result, platform.Reason(platform.ErrConflict, "research_state_sources_unavailable")
 			}
 			working.researchView = string(view)
+			working.historyCompactThroughSeq = b.ResearchState.HistoryCompactedThroughSeq
 			result.researchView = working.researchView
 		}
 		// The ledger holds source identity/lineage; the exact bytes occur in effective_messages.

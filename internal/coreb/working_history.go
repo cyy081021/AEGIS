@@ -64,8 +64,6 @@ func projectWorkingHistoryRemap(messages []agentruntime.Message, blocks []histor
 	}
 	current := make(map[string]citation)
 	ambiguous := make(map[string]bool)
-	currentMeta := make(map[string]citation)
-	ambiguousMeta := make(map[string]bool)
 	numbers := make(map[int]bool)
 	for _, source := range tail.sources {
 		key, ok := workingSourceKey(source)
@@ -77,15 +75,6 @@ func projectWorkingHistoryRemap(messages []agentruntime.Message, blocks []histor
 			ambiguous[key] = true
 		}
 		current[key] = source
-		if style == researchSourceAliases && (source.Kind == "artifact" || source.Kind == "execution_output") &&
-			source.Representation == "metadata" && !source.Optional && source.SignedReference == nil {
-			if mkey, mok := foldedSourceIdentityKey(source); mok {
-				if _, exists := currentMeta[mkey]; exists {
-					ambiguousMeta[mkey] = true
-				}
-				currentMeta[mkey] = source
-			}
-		}
 	}
 	omit := make(map[int]bool)
 	aliases := make(map[int]string)
@@ -104,46 +93,13 @@ func projectWorkingHistoryRemap(messages []agentruntime.Message, blocks []histor
 			if ok && exists && !duplicate[old.Citation] && !ambiguous[key] && reflect.DeepEqual(old.ResolvedFixedSource, newSource.ResolvedFixedSource) {
 				mapping[strconv.Itoa(old.Citation)] = newSource.Citation
 				omit[block.start+offset] = true
-				continue
-			}
-			// In research mode, an older read artifact or probe stdout that has
-			// been folded to metadata in the current snapshot supersedes earlier
-			// full copies of that exact same source so historical turns do not
-			// re-expand it.
-			if style == researchSourceAliases && ok && !duplicate[old.Citation] &&
-				(old.Kind == "artifact" || old.Kind == "execution_output") && old.Representation == "original_excerpt" &&
-				!old.Optional && old.SignedReference == nil {
-				if mkey, mok := foldedSourceIdentityKey(old); mok {
-					if newMeta, mexists := currentMeta[mkey]; mexists && !ambiguousMeta[mkey] {
-						mapping[strconv.Itoa(old.Citation)] = newMeta.Citation
-						omit[block.start+offset] = true
-					}
-				}
 			}
 		}
-		if len(mapping) == 0 && style != researchSourceAliases {
+		if len(mapping) == 0 {
 			continue
 		}
 		end := block.start + len(block.sources)
 		question := messages[end].Content
-		if style == researchSourceAliases {
-			// Fields the model already receives in full this turn are not history:
-			// repeating unchanged state blobs (especially append-only delegations
-			// and observations) causes O(N^2) wire growth when new items append.
-			currentMsg := messages[len(messages)-1].Content
-			question = pointAtCurrentField(question, currentMsg, "available_controls")
-			for _, field := range []string{"delegations", "observations"} {
-				question = pointAtCurrentArrayPrefix(question, currentMsg, field, 64)
-			}
-			for _, field := range []string{"questions", "assignment", "completed_controls", "verified_integrity_skill", "goal", "blackboard_working_set", "recorded_findings"} {
-				question = pointAtCurrentLargeField(question, currentMsg, field, 64)
-			}
-			// P0-1: Free-text sentence stripping (dropDuplicatedProse) is intentionally
-			// disabled here because substring matching across turns can silently delete
-			// clauses from distinct historical questions while saving negligible bytes.
-			aliases[end] = describeResearchHistory(block.sequence, mapping) + "\n" + question
-			continue
-		}
 		alias := workingHistoryAlias{HistoryToCurrent: mapping}
 		if style == exporterTaskAndDraftAliases {
 			question, alias.SameSuffixBytes = sharedTaskEnding(question, messages[len(messages)-1].Content)
@@ -279,47 +235,6 @@ func pointAtCurrentLargeField(history, current, field string, minBytes int) stri
 	return history[:at] + section[:valueStart] + `"same as the current turn"` + section[valueStart+len(oldValue):]
 }
 
-// pointAtCurrentArrayPrefix replaces an append-only JSON array member in a
-// historical turn when every historical element is byte-identical to the
-// corresponding leading element in the current turn's array. The placeholder
-// records only the historical element count K (never the current total), so
-// historical bytes remain immutable across later turns (preserving KV cache
-// and exact timeline while eliminating O(N^2) re-expansion).
-func pointAtCurrentArrayPrefix(history, current, field string, minBytes int) string {
-	at := strings.Index(history, researchStateAnchor)
-	if at < 0 {
-		return history
-	}
-	section := history[at:]
-	offset := topLevelMember(section, field)
-	if offset < 0 {
-		return history
-	}
-	valueStart := offset + len(field) + 3
-	oldValue, ok := jsonValueAt(section, valueStart)
-	if !ok || len(oldValue) < minBytes || oldValue[0] != '[' {
-		return history
-	}
-	newValue, ok := stateMemberValue(current, field)
-	if !ok || len(newValue) < 2 || newValue[0] != '[' {
-		return history
-	}
-	var oldElems, newElems []json.RawMessage
-	if json.Unmarshal([]byte(oldValue), &oldElems) != nil || json.Unmarshal([]byte(newValue), &newElems) != nil {
-		return history
-	}
-	if len(oldElems) == 0 || len(oldElems) > len(newElems) {
-		return history
-	}
-	for i := range oldElems {
-		if !bytes.Equal(bytes.TrimSpace(oldElems[i]), bytes.TrimSpace(newElems[i])) {
-			return history
-		}
-	}
-	placeholder := fmt.Sprintf(`"prefix of the current turn (first %d items)"`, len(oldElems))
-	return history[:at] + section[:valueStart] + placeholder + section[valueStart+len(oldValue):]
-}
-
 // stateMemberValue reads the same member from the current turn, anchored the same
 // way, so both sides are compared as the state section defines them.
 func stateMemberValue(current, field string) (string, bool) {
@@ -432,43 +347,4 @@ func topLevelMember(body, field string) int {
 		}
 	}
 	return -1
-}
-
-// dropDuplicatedSentencesInText removes sentences the current turn already carries
-// verbatim. It only ever sees prose: callers pass decoded string values, so the
-// surrounding structure is never at risk here.
-func dropDuplicatedSentencesInText(text, current string) string {
-	if text == "" || current == "" {
-		return text
-	}
-	var out strings.Builder
-	rest := text
-	for {
-		cut := strings.Index(rest, ". ")
-		if cut < 0 {
-			out.WriteString(rest)
-			break
-		}
-		sentence := rest[:cut+1]
-		rest = rest[cut+2:]
-		if len(sentence) >= 80 && strings.Contains(current, sentence) {
-			continue
-		}
-		out.WriteString(sentence)
-		out.WriteByte(' ')
-	}
-	return strings.TrimRight(out.String(), " ")
-}
-
-// dropDuplicatedProse removes prose the current turn already carries.
-//
-// Historical messages are prose with embedded JSON, so the text path is the one
-// that applies. A JSON branch also lived here: it never changed any frozen turn,
-// and it compared interface values that can hold maps or slices, which panics.
-// It is removed rather than repaired, because nothing measured depended on it.
-func dropDuplicatedProse(history, current string) string {
-	if history == "" || current == "" {
-		return history
-	}
-	return dropDuplicatedSentencesInText(history, current)
 }

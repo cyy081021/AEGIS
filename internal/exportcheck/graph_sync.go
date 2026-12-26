@@ -156,6 +156,213 @@ func extractAssetsFromMaterialQuery(raw []byte) []extractedAsset {
 					})
 				}
 			}
+		case "elf_inspect":
+			var p, arch, nx, relro, canary string
+			var sinks []string
+			_ = json.Unmarshal(obj["path"], &p)
+			_ = json.Unmarshal(obj["machine"], &arch)
+			_ = json.Unmarshal(obj["nx"], &nx)
+			_ = json.Unmarshal(obj["relro"], &relro)
+			_ = json.Unmarshal(obj["canary"], &canary)
+			_ = json.Unmarshal(obj["dangerous_imports"], &sinks)
+			p = strings.TrimSpace(p)
+			if p != "" {
+				binKey := "binary:" + p
+				add(extractedAsset{
+					Kind:  "component",
+					Key:   binKey,
+					Label: fmt.Sprintf("ELF %s (%s, nx=%s, relro=%s, canary=%s)", p, arch, nx, relro, canary),
+				})
+				for _, s := range sinks {
+					s = strings.TrimSpace(s)
+					if s == "" {
+						continue
+					}
+					add(extractedAsset{
+						Kind:      "component",
+						Key:       "sink:" + p + ":" + s,
+						Label:     fmt.Sprintf("dangerous ELF import %s (%s)", s, p),
+						ParentKey: binKey,
+						EdgeKind:  "contains",
+					})
+				}
+			}
+		case "elf_plt_xrefs":
+			var p string
+			var entries []struct {
+				Caller      string `json:"caller"`
+				CallerRange string `json:"caller_range"`
+				Base        string `json:"base"`
+				Tag         string `json:"tag"`
+			}
+			_ = json.Unmarshal(obj["path"], &p)
+			_ = json.Unmarshal(obj["entries"], &entries)
+			p = strings.TrimSpace(p)
+			if p != "" {
+				for _, e := range entries {
+					if !strings.HasPrefix(e.Tag, "sink:") || strings.TrimSpace(e.Caller) == "" || strings.TrimSpace(e.Base) == "" {
+						continue
+					}
+					fnKey := "func:" + p + ":" + strings.TrimSpace(e.Caller)
+					lbl := fmt.Sprintf("ELF function %s (%s)", strings.TrimSpace(e.Caller), p)
+					if e.CallerRange != "" {
+						lbl = fmt.Sprintf("ELF function %s [%s] (%s)", strings.TrimSpace(e.Caller), e.CallerRange, p)
+					}
+					add(extractedAsset{
+						Kind:      "component",
+						Key:       fnKey,
+						Label:     lbl,
+						ParentKey: "binary:" + p,
+						EdgeKind:  "contains",
+					})
+					add(extractedAsset{
+						Kind:      "component",
+						Key:       "sink:" + p + ":" + strings.TrimSpace(e.Base),
+						Label:     fmt.Sprintf("dangerous ELF sink %s called by %s (%s)", strings.TrimSpace(e.Base), strings.TrimSpace(e.Caller), p),
+						ParentKey: fnKey,
+						EdgeKind:  "depends_on",
+					})
+				}
+			}
+		case "elf_disasm":
+			var p, target string
+			var callees []struct {
+				Name string `json:"name"`
+				Base string `json:"base"`
+				Tag  string `json:"tag"`
+			}
+			_ = json.Unmarshal(obj["path"], &p)
+			_ = json.Unmarshal(obj["target"], &target)
+			_ = json.Unmarshal(obj["callees"], &callees)
+			p = strings.TrimSpace(p)
+			target = strings.TrimSpace(target)
+			if p != "" && target != "" {
+				fnKey := "func:" + p + ":" + target
+				add(extractedAsset{
+					Kind:      "component",
+					Key:       fnKey,
+					Label:     fmt.Sprintf("ELF function %s (%s)", target, p),
+					ParentKey: "binary:" + p,
+					EdgeKind:  "contains",
+				})
+				for _, c := range callees {
+					if !strings.HasPrefix(c.Tag, "sink:") || strings.TrimSpace(c.Base) == "" {
+						continue
+					}
+					add(extractedAsset{
+						Kind:      "component",
+						Key:       "sink:" + p + ":" + strings.TrimSpace(c.Base),
+						Label:     fmt.Sprintf("dangerous ELF sink %s called by %s (%s)", strings.TrimSpace(c.Base), target, p),
+						ParentKey: fnKey,
+						EdgeKind:  "depends_on",
+					})
+				}
+			}
+		case "pe_inspect":
+			var p, arch, peFmt string
+			var aslr, depNX, cfg, managed bool
+			var sinks []string
+			_ = json.Unmarshal(obj["path"], &p)
+			_ = json.Unmarshal(obj["machine"], &arch)
+			_ = json.Unmarshal(obj["pe_format"], &peFmt)
+			_ = json.Unmarshal(obj["aslr"], &aslr)
+			_ = json.Unmarshal(obj["dep_nx"], &depNX)
+			_ = json.Unmarshal(obj["cfg"], &cfg)
+			_ = json.Unmarshal(obj["managed_clr"], &managed)
+			_ = json.Unmarshal(obj["dangerous_imports"], &sinks)
+			p = strings.TrimSpace(p)
+			if p != "" {
+				binKey := "binary:" + p
+				add(extractedAsset{
+					Kind:  "component",
+					Key:   binKey,
+					Label: fmt.Sprintf("PE %s (%s %s, aslr=%v, dep=%v, cfg=%v, managed=%v)", p, peFmt, arch, aslr, depNX, cfg, managed),
+				})
+				for _, s := range sinks {
+					s = strings.TrimSpace(s)
+					if s == "" {
+						continue
+					}
+					add(extractedAsset{
+						Kind:      "component",
+						Key:       "sink:" + p + ":" + s,
+						Label:     fmt.Sprintf("dangerous PE import %s (%s)", s, p),
+						ParentKey: binKey,
+						EdgeKind:  "contains",
+					})
+				}
+			}
+		case "macho_inspect":
+			var p, cpu, ft string
+			var pie, nxStack, signed bool
+			var sinks []string
+			_ = json.Unmarshal(obj["path"], &p)
+			_ = json.Unmarshal(obj["cpu"], &cpu)
+			_ = json.Unmarshal(obj["file_type"], &ft)
+			_ = json.Unmarshal(obj["pie"], &pie)
+			_ = json.Unmarshal(obj["nx_stack"], &nxStack)
+			_ = json.Unmarshal(obj["code_signature_present"], &signed)
+			_ = json.Unmarshal(obj["dangerous_imports"], &sinks)
+			p = strings.TrimSpace(p)
+			if p != "" {
+				binKey := "binary:" + p
+				add(extractedAsset{
+					Kind:  "component",
+					Key:   binKey,
+					Label: fmt.Sprintf("Mach-O %s (%s %s, pie=%v, nx=%v, signed=%v)", p, cpu, ft, pie, nxStack, signed),
+				})
+				for _, s := range sinks {
+					s = strings.TrimSpace(s)
+					if s == "" {
+						continue
+					}
+					add(extractedAsset{
+						Kind:      "component",
+						Key:       "sink:" + p + ":" + s,
+						Label:     fmt.Sprintf("dangerous Mach-O import %s (%s)", s, p),
+						ParentKey: binKey,
+						EdgeKind:  "contains",
+					})
+				}
+			}
+		case "binary_replay":
+			var targetState, sig string
+			var exitCode int
+			var crashed bool
+			var manifest struct {
+				ArtifactPath string `json:"artifact_path"`
+			}
+			var req struct {
+				Argv []string `json:"argv"`
+			}
+			_ = json.Unmarshal(obj["target_state"], &targetState)
+			_ = json.Unmarshal(obj["signal"], &sig)
+			_ = json.Unmarshal(obj["exit_code"], &exitCode)
+			_ = json.Unmarshal(obj["crashed"], &crashed)
+			_ = json.Unmarshal(obj["manifest"], &manifest)
+			_ = json.Unmarshal(obj["request"], &req)
+			p := strings.TrimSpace(manifest.ArtifactPath)
+			if p != "" {
+				binKey := "binary:" + p
+				argHint := ""
+				if len(req.Argv) > 0 {
+					argHint, _ = boundedPreview(strings.Join(req.Argv, " "), 48)
+				}
+				stateDesc := fmt.Sprintf("state=%s exit=%d", targetState, exitCode)
+				if sig != "" {
+					stateDesc += " signal=" + sig
+				}
+				if crashed {
+					stateDesc += " [crashed]"
+				}
+				add(extractedAsset{
+					Kind:      "component",
+					Key:       fmt.Sprintf("replay:%s:%s:%d:%s", p, targetState, exitCode, argHint),
+					Label:     fmt.Sprintf("controlled replay %s (%s) -> %s", p, argHint, stateDesc),
+					ParentKey: binKey,
+					EdgeKind:  "documents",
+				})
+			}
 		case "read":
 			var p, status, content string
 			var startLine, endLine, totalLines int
@@ -395,8 +602,8 @@ func syncObservationGraphTx(ctx context.Context, tx *sql.Tx, r run, action Actio
 		}
 	}
 
-	// 1. Asset graph ingestion from material-query output artifact.
-	if action.MaterialQuery != nil {
+	// 1. Asset graph ingestion from material-query or binary-replay output artifact.
+	if action.MaterialQuery != nil || action.BinaryReplay != nil {
 		artID, artVer := obs.ArtifactID, obs.ArtifactVersion
 		for _, in := range action.Inputs {
 			if in.Role == "target" && in.ID > 0 && in.Version > 0 {

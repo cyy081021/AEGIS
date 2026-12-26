@@ -29,6 +29,14 @@ func TestFindingAssessmentStrictShape(t *testing.T) {
 			t.Errorf("accepted %s", tc.key)
 		}
 	}
+	// Single-string conditions/reproduction are normalized cleanly to 1-element arrays.
+	single := findingArgs()
+	single["conditions"] = json.RawMessage(`"input contains an internal note"`)
+	single["reproduction"] = json.RawMessage(`"run pinned binary with oversized --tag"`)
+	got, err := decodeFindingAssessment(single)
+	if err != nil || len(got.Conditions) != 1 || len(got.Reproduction) != 1 {
+		t.Fatalf("expected single-string normalization to succeed, got %+v err=%v", got, err)
+	}
 }
 
 func TestFindingRequiresSupportedDeliveredEvidence(t *testing.T) {
