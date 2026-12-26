@@ -430,10 +430,7 @@ func (s *Service) reserveCorrectionTxDigest(ctx context.Context, tx *sql.Tx, r *
 	case providerInvalidSchema:
 		// Public JSON failed research-step schema validation (e.g. missing field,
 		// unknown field, length bound, or out-of-range citation). One bounded repair.
-		detail := ""
-		if issue.Actual != "" {
-			detail = "具体诊断：" + issue.Actual + "。"
-		}
+		detail := invalidSchemaCorrectionDetail(issue)
 		content = "上次公开回复的 JSON 不符合 research-step 结构规范（" + detail + "），已拒收并留存，没有执行任何操作。这是本作用域唯一一次格式纠错机会，计入既有预算。请按诊断修正后严格返回紧凑 JSON（顶层仅含 schema_version: 1、kind、非空 thought、可选合法 citations 与对应单一载荷；kind=\"act\" 时 tool/arguments 必须嵌套在 action 对象内，kind=\"finish\" 时 summary 必须放在顶层）。\n" + content
 	default:
 		content += "\n\n" + correctionNotice(issue, raw)
@@ -455,6 +452,27 @@ func (s *Service) reserveCorrectionTxDigest(ctx context.Context, tx *sql.Tx, r *
 	}
 	*r = current
 	return true, nil
+}
+
+func invalidSchemaCorrectionDetail(issue *agentruntime.OutputIssue) string {
+	if issue == nil {
+		return "结构校验未通过"
+	}
+	parts := []string{}
+	if issue.Code != "" {
+		parts = append(parts, issue.Code)
+	}
+	if issue.Field != "" {
+		parts = append(parts, "字段="+issue.Field)
+	}
+	if issue.Actual != "" {
+		parts = append(parts, issue.Actual)
+	}
+	detail := "具体诊断：" + strings.Join(parts, "，")
+	if issue.Code == "unknown_field" && issue.Field == "citations" {
+		detail += "（注意：citations 必须放在 JSON 顶层与 kind/action 同级，绝不能嵌套在 action/proposal/check 内部）"
+	}
+	return detail
 }
 
 // This run owns a freshly loaded, disposable ledger. These helpers have no DB

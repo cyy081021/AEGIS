@@ -107,7 +107,8 @@ ROLE_SYS = {
 }
 
 PARALLEL_ADDON = (
-    "【并发委派模式已启用】可使用 delegate_parallel 单轮并行派发 2-4 个不重叠分片（slice_key 互不相同），"
+    "【并发委派模式已启用】可使用 delegate_parallel 单轮并行派发 2-4 个不重叠分片："
+    "arguments 仅含 {\"tasks\":[{\"specialist\":\"...\",\"slice_key\":\"...\",\"explore\":\"...\"}, ...]}（探索阶段用 explore 并省略 question_key，切勿编造不存在的 question_key），"
     "例如首轮并行委派 docs_logic 与 source_static，静态定位多条可疑路由后并行委派 dynamic_http 复现与对照核验。"
 )
 

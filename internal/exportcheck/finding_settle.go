@@ -140,40 +140,11 @@ func (s *Service) settleAndRecordModelFinding(ctx context.Context, r *run, step 
 	work.questionSources = checkSources
 
 	// 2. Record each check through the exact standard check & observation-only ledger path.
-	// If an earlier check in the same atomic batch already refuted the question
-	// (a single "contradicts" check closes the question in the ledger), accept a
-	// corroborating "contradicts" check only after validating its schema and
-	// delivered observation reference rather than failing with question_is_closed.
-	for _, rawChk := range req.Checks {
-		var chkMap map[string]any
-		if err := json.Unmarshal(rawChk, &chkMap); err != nil || chkMap == nil {
-			return platform.Reason(platform.ErrInvalid, "question_check_malformed")
-		}
-		chkMap["schema_version"] = 1
-		chkMap["question_key"] = admitted.Key
-		chkPayload, err := json.Marshal(chkMap)
-		if err != nil {
-			return err
-		}
-		if curQ, exists := work.ledger.Get(admitted.Key); exists && curQ.State == question.Refuted {
-			parsedChk, valErr := agentruntime.ValidateQuestionCheckRaw(chkPayload)
-			if valErr != nil {
-				return platform.Reason(platform.ErrInvalid, "question_check_malformed")
-			}
-			if parsedChk.Outcome != "contradicts" {
-				return platform.Reason(platform.ErrConflict, "question_is_closed")
-			}
-			if _, _, evErr := resolveQuestionCitation(work.questionSources, parsedChk.Evidence); evErr != nil {
-				return evErr
-			}
-			continue
-		}
-		_, updatedLedger, err := recordQuestionCheck(work, chkPayload)
-		if err != nil {
-			return err
-		}
-		work.ledger = updatedLedger
+	updatedLedger, err := applySettleChecks(work, admitted.Key, req.Checks)
+	if err != nil {
+		return err
 	}
+	work.ledger = updatedLedger
 
 	q, ok := work.ledger.Get(admitted.Key)
 	if !ok {
@@ -263,9 +234,52 @@ func (s *Service) settleAndRecordModelFinding(ctx context.Context, r *run, step 
 	return tx.Commit()
 }
 
+func applySettleChecks(work run, questionKey string, checks []json.RawMessage) (*question.Ledger, error) {
+	// Record each check through the standard check & observation-only ledger path.
+	// If an earlier check in the same atomic batch already settled the question
+	// (either Answered via all required "supports" checks, or Refuted via a
+	// "contradicts" check), accept a subsequent corroborating check of the SAME
+	// polarity after validating its schema and delivered observation reference,
+	// rather than rejecting with question_is_closed. Conflicting polarities
+	// still fail closed with question_is_closed.
+	for _, rawChk := range checks {
+		var chkMap map[string]any
+		if err := json.Unmarshal(rawChk, &chkMap); err != nil || chkMap == nil {
+			return nil, platform.Reason(platform.ErrInvalid, "question_check_malformed")
+		}
+		chkMap["schema_version"] = 1
+		chkMap["question_key"] = questionKey
+		chkPayload, err := json.Marshal(chkMap)
+		if err != nil {
+			return nil, err
+		}
+		if curQ, exists := work.ledger.Get(questionKey); exists && (curQ.State == question.Refuted || curQ.State == question.Answered) {
+			parsedChk, valErr := agentruntime.ValidateQuestionCheckRaw(chkPayload)
+			if valErr != nil {
+				return nil, platform.Reason(platform.ErrInvalid, "question_check_malformed")
+			}
+			corroborates := (curQ.State == question.Refuted && parsedChk.Outcome == "contradicts") ||
+				(curQ.State == question.Answered && parsedChk.Outcome == "supports")
+			if !corroborates {
+				return nil, platform.Reason(platform.ErrConflict, "question_is_closed")
+			}
+			if _, _, evErr := resolveQuestionCitation(work.questionSources, parsedChk.Evidence); evErr != nil {
+				return nil, evErr
+			}
+			continue
+		}
+		_, updatedLedger, err := recordQuestionCheck(work, chkPayload)
+		if err != nil {
+			return nil, err
+		}
+		work.ledger = updatedLedger
+	}
+	return work.ledger, nil
+}
+
 func settleFindingGuidance(r run) string {
 	if r.plan.FindingsContract != FindingAssessmentContractV2 || r.plan.DelegationContract != SpecialistDelegationContract || r.activeDelegation() != nil {
 		return ""
 	}
-	return "FAST ATOMIC RECORDING: When all observations (obs:N) needed to prove a finding are already delivered in this turn, you may use act tool \"settle_and_record_finding\" instead of 4 separate propose/check/record_finding turns. Arguments: {\"proposal\":{\"statement\":\"...\",\"raised_by\":\"obs:N\",\"checks\":[\"reproduce\",\"mechanism\"]},\"checks\":[{\"check\":\"reproduce\",\"evidence\":\"obs:N\",\"outcome\":\"supports\",\"basis\":\"...\"},...],\"finding\":{\"question_outcome\":\"supports\",\"title\":\"...\",\"severity\":\"high\",\"severity_basis\":\"...\",\"impact\":\"...\",\"conditions\":[\"...\"],\"reproduction\":[\"...\"],\"remediation\":\"...\"}} plus top-level citations to every referenced observation/material (NEVER put \"citations\" inside proposal/checks/finding). Keep each field concise (<=300 chars) so the JSON stays compact and balanced. All ledger, evidence-citation, and claim-grounding checks apply identically in one atomic transaction. "
+	return "FAST ATOMIC RECORDING: When all observations (obs:N) needed to prove a finding are already delivered in this turn, you may use act tool \"settle_and_record_finding\" instead of 4 separate propose/check/record_finding turns. Arguments: {\"proposal\":{\"statement\":\"...\",\"raised_by\":\"obs:N\",\"checks\":[\"reproduce\",\"mechanism\"]},\"checks\":[{\"check\":\"reproduce\",\"evidence\":\"obs:N\",\"outcome\":\"supports\",\"basis\":\"...\"},...],\"finding\":{\"question_outcome\":\"supports\",\"title\":\"...\",\"severity\":\"high\",\"severity_basis\":\"...\",\"impact\":\"...\",\"conditions\":[\"...\"],\"reproduction\":[\"...\"],\"remediation\":\"...\"}} plus top-level citations to every referenced observation/material (NEVER put \"citations\" inside action, proposal, checks, or finding). Keep each field concise (<=300 chars) so the JSON stays compact and balanced. All ledger, evidence-citation, and claim-grounding checks apply identically in one atomic transaction. "
 }
