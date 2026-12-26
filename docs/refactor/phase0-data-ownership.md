@@ -63,3 +63,34 @@
 
 - 用户原有业务数据库的约束、升级路径与历史读回仍未核实（本批只在隔离新库验证）。
 - 未在用户业务库上执行任何写入或迁移。
+
+---
+
+## 增量复核与测试覆盖基线（2026-12-26，基线 `main@3d1a62d3` / Schema 18）
+
+> 保留上方 2026-12-09 历史记录，以下仅追加 Phase 1–10 新增机制的权威归属与 A02 工程测试覆盖矩阵。
+
+### 1. Phase 1–10 新增机制权威归属（无平行存储）
+
+| 新增机制 | 权威存储与写入者 | 约束核查结论 |
+|---|---|---|
+| 共享黑板（`ResearchBlackboard` + `blackboard_notes`） | 读视图派生自 `export_check_runs`、`r1_questions`、`graph_nodes`/`graph_edges`；有界临时备注随 checkpoint 存于 `export_check_runs`（`internal/exportcheck/blackboard*.go`） | 未新建第二套图谱或黑板表；备注不可替代证据或授权。 |
+| 双图谱自动同步（Web/源码/ELF/PE/Mach-O/Replay） | `internal/exportcheck/graph_sync.go` 调用既有 `research.EnsureGraphNodeTx` / `EnsureGraphEdgeTx` | 仅使用既有 `GraphAsset`（`depends_on`/`contains`/`documents`）与 `GraphExploration` 权威表。 |
+| 原子入账（`settle_and_record_finding`） | `internal/exportcheck/finding_settle.go` 在单事务内串联既有 `admitQuestion` + `recordQuestionCheck` + `RecordAgentFindingTx` | 与三步路径共用同一问题账本与反幻觉证据校验，零降标。 |
+| 独立对抗复核（`verify_finding` / `finding-verification@1`） | `internal/exportcheck/verifier.go` 经 `research.ReviseAgentFindingTx` 写入模型复核裁定 | Coordinator/非 Verifier 调用返 `ErrForbidden`；模型 `confirmed` 独立于人工正式签收。 |
+| 受控二进制重放（`binary-replay@1` + `crash_triage`） | `internal/exportcheck/binary_replay*.go` 在隔离容器执行后经 `artifact.RecordOutputTx` 写入派生制品与 SHA-256 | 仅限显式声明的 `AllowedPaths`；输出以 `authority="controlled-replay"` 入账，无执行绕权。 |
+| L3 历史压缩水位 & 跨角色共享前缀 | `HistoryCompactedThroughSeq` 随 `checkpoint` / `Delegation` 持久化；`splitSharedResearchSystem` 在 `internal/coreb/input.go` & `admission.go` 拆分 `prompt` 与 `[role_persona]` | 不修改原始 `coreb_messages`；`invoke.go` 仍严格校验 `messages[0].Content == coreb_invocations.prompt`；`v1..v6` 零字节变动。 |
+
+### 2. A02 CI 与自动化测试覆盖矩阵
+
+| CI 作业 / 类别 | 实际执行命令与覆盖范围 | 状态（`main@3d1a62d3` 后） |
+|---|---|---|
+| **Go Vet & Full Race Tests** | `go vet ./...` + `go test -race -count=1 ./...`（覆盖全部 **20/20** 含测试 Go 包：`agentcap`, `agentconfig`, `agentruntime`, `artifact`, `bootstrap`, `catalog`, `checktool`, `componentgraph`, `contextmanager`, `coreb`, `execution`, `exportcheck`, `modelcapacity`, `platform`, `question`, `r1fixture`, `research`, `server`, `workflow`, `labs/vaultgrid/internal/handlers`） | 已接入 CI |
+| **PostgreSQL Integration & E2E** | 隔离临时 PostgreSQL 16 集群上执行 8 套端到端回归：`migration.py`（v1→v18 升级/DDL 失败回滚/独立备份恢复）、`core_b_revocation.py`（派发期撤权与恢复）、`phase1_redteam_primitives.py`、`phase2_blackboard_and_graph.py`、`phase3_parallel_mapreduce.py`、`phase4_mission_and_verifier.py`、`phase5_primevul_eval_test.py`、`juliet_dual_eval_test.py`（双构建盲测 + 跨角色共享前缀） | 已接入 CI |
+| **Frontend Vitest, Gateway & Build** | `npm test`（23 个 Vitest 文件 / 157 用例）、`node --test gateway.test.mjs`（6 用例）、`npm run build`（`tsc --noEmit && vite build`） | 已接入 CI |
+| **Ops Backup Redaction** | `python3 -m unittest discover -s ops -p "test_*.py" -v`（`PGSERVICEFILE` 0600 与凭据脱敏） | 已接入 CI |
+
+**明确列为 CI 外（未在 GitHub Actions 自动执行）的范围**：
+- 11 个带 `//go:build integration` 的定点 Go 测试文件（依赖外部预置 `AEGIS_FIXTURE_DSN` / `AEGIS_FIXTURE_PROJECT` / `AEGIS_FIXTURE_RUN` 夹具）；
+- Docker 隔离二进制重放实测（`TestBinaryReplayDockerControlledExecution` 在无预拉镜像环境自动 `t.Skip`，需本地预置 `debian:bookworm-slim` / `artex-native-lab:verified-local`）；
+- 付费云模型真实评测（PrimeVul / VaultGrid / ElfGuard / Juliet 实弹）与 2h/4h 长稳运行（独立手动执行并归档，不与确定性 CI 混淆）。

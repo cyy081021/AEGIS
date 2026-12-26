@@ -11,7 +11,7 @@ permissions:
 
 jobs:
   go-verify:
-    name: Go Vet & Race Tests
+    name: Go Vet & Full Race Tests
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -25,18 +25,47 @@ jobs:
           go version
       - name: Go vet
         run: go vet ./...
-      - name: Go unit & race tests (DB-independent core suites)
+      - name: Go unit & race tests (all 20 DB-independent packages)
+        run: go test -race -count=1 ./...
+
+  postgres-integration:
+    name: PostgreSQL Integration & E2E
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: true
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install PostgreSQL binaries & binutils
         run: |
-          go test -race -count=1 \
-            ./internal/platform \
-            ./internal/agentconfig \
-            ./internal/agentruntime \
-            ./internal/componentgraph \
-            ./internal/contextmanager \
-            ./internal/coreb \
-            ./internal/exportcheck \
-            ./internal/server \
-            ./labs/vaultgrid/...
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq postgresql binutils gcc
+          PG_BIN="$(dirname "$(find /usr/lib/postgresql -name initdb -type f | sort -V | tail -n1)")"
+          echo "PG_BIN=$PG_BIN"
+          echo "$PG_BIN" >> "$GITHUB_PATH"
+      - name: Record environment provenance
+        run: |
+          echo "GIT_SHA=$(git rev-parse HEAD)"
+          go version
+          python3 --version
+          postgres --version
+          gcc --version | head -n1
+      - name: Run deterministic PostgreSQL migration, revocation, and E2E suites
+        env:
+          AEGIS_SKIP_GIT_STAMP: "1"
+        run: |
+          python3 -u integration/migration.py
+          python3 -u integration/core_b_revocation.py
+          python3 -u integration/phase1_redteam_primitives.py
+          python3 -u integration/phase2_blackboard_and_graph.py
+          python3 -u integration/phase3_parallel_mapreduce.py
+          python3 -u integration/phase4_mission_and_verifier.py
+          python3 -u integration/phase5_primevul_eval_test.py
+          python3 -u integration/juliet_dual_eval_test.py
 
   frontend-verify:
     name: Frontend Vitest, Gateway & Build

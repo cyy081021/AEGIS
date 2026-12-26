@@ -119,6 +119,34 @@ python3 integration/benchmark_report.py
 
 ## Core-C.0 联调的测量边界
 
+---
+
+## E01 · 科研评测统一契约（2026-12-26 冻结版 `eval-score@1`）
+
+> 适用范围：静态配对鉴别评测（PrimeVul Paired、NIST Juliet 1.3 双构建 `source / elf-symbolic / elf-stripped`）及同模型架构对照/消融评测（E02）。本节补充统一统计口径，不替换上方既有平台与子系统微基准规范。
+
+### 1. 强制评分不变量（`uniform_non_refuted_completed_only@1`）
+
+由 [integration/eval_score.py](../integration/eval_score.py) 强制执行，所有配对评测必须满足：
+
+1. **未完成样本绝不计为阴性（Safe/TN/FN/P-B）**：仅终态属于 `{"finished", "completed"}` 的运行进入分类分母；`blocked / failed / timeout / unknown` 单独计入 `incomplete_samples`、`incomplete_states` 与 `completion_rate`，禁止用中断样本抬高 TN 或压低误报率。
+2. **零成果报告绝不计为“100% 证据完整”**：无 Finding 的已完成运行返回 `evidence_complete = None`；`evidence_complete_rate` 仅在 `evidence_samples_with_findings > 0` 时计算并强制披露分母 `(n)`，无成果时报告 `n/a (0)`。
+3. **双模式采用一致正例判定口径**：`baseline` 与 `aegis` 主口径均以 `findings_non_refuted > 0`（总入账数减去被 Verifier 主动 `refuted` 数）判正，防止未复核 Finding 被静默丢弃为安全；严格复核口径（`verified_only`：`confirmed + downgraded > 0`）作为独立并列指标输出，不得替代主口径。
+4. **零真值泄密与样本披露**：打包盲测快照严禁包含 CVE/CWE 编号、提交说明、`bad/good/vulnerable/patched` 命名或原始标注；任何报告必须显式披露 `dataset`、样本对数 `N`、`sampling_rule`、`context_level / track`、Git SHA、资源与成本（来自 SQL Provider 账本，未知值不得置零）、`credential_leak_check` 状态；当 `complete_pairs < 50` 时自动附带小样本烟测警示（禁止外推通用检出率）。
+5. **首次结果与失败样本保留**：严禁删除失败/阻塞样本或事后放宽评分标准来制造通过结论；修补后重跑必须以独立运行目录归档并与首次结果并列呈现。
+
+### 2. E02 同模型架构对照与消融分组契约
+
+后续开展架构收益分析时，必须在**冻结样本集、同一基础模型与推理档位、同一预算上限、同一 `eval-score@1` 评分器**条件下并列记录：
+
+| 对照组 | 评价变量 | 必须输出的独立指标 |
+|---|---|---|
+| `Baseline` | 单 Agent + 直接工具（无委派/无黑板/无 Verifier） | 完成率、`P-C / P-V / P-B / P-R`、`Precision / Recall / F1 / FPR`、`verified_only` 指标、`Evidence% (n)`、SQL Token/缓存命中率/费用/耗时、失败原因分布 |
+| `AEGIS-NoVerifier` | 多角色委派 + 上下文/黑板/图谱（关闭独立复核） | 同上（剥离多角色分工与图谱/黑板相对单 Agent 的独立贡献） |
+| `AEGIS-Full` | 完整协作 + 独立对抗 Verifier（`require_verifier=true`） | 同上 + Verifier `confirmed / refuted / downgraded / unverified` 分布（量化独立复核对误报压降与成本的净影响） |
+
+**声明边界**：工程测试通过（L2）与受控/小样本实弹通过（L3）不得宣称为通用真实软件检出率（L4）；独立模型复核 `confirmed` 永远不等同于具名人工正式签收。
+
 本次复核显式来源、网络接收端消息、数据库恢复、浏览器交互及历史回归。G0–G8 保留原冻结策略及测量。单份手册的本地模型输入与输出可复算；回答质量的总体分母、无答案题及版本冲突将由 C.3 的独立协议采集。[阶段证据](VERIFICATION-CORE-C0.md) · [分期评测](core/CORE_C_IMPLEMENTATION_PLAN.md)
 
 ## Core-C.2 配对信息保留
