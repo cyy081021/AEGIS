@@ -575,6 +575,8 @@ func refusalFeedback(notice string) string {
 		text += "action.tool MUST be \"verify_finding\" (never the contract name \"finding-verification@1\"). You may verify 1 finding or batch 1-4 findings via {\"verifications\":[{...}, ...]} with top-level citations. "
 	case "finding_verification: verify_finding_arguments_invalid", "finding_verification: verify_finding_basis_invalid":
 		text += "verify_finding accepts either one verdict {finding_id, question_key, verdict (confirmed|downgraded|refuted|needs_recheck), adjusted_severity (required if downgraded), basis (<=2400 chars), counter_controls_checked} OR {\"verifications\":[...]} (1-4 verdicts) with top-level citations. "
+	case "finding_verification: verify_finding_citations_required":
+		text += "verify_finding requires non-empty top-level \"citations\":[<citation_index>, ...] referencing delivered sources (put citations at the top level alongside \"action\", NEVER omit it or nest it inside action.arguments). "
 	case "control_arguments_unsupported: unknown_or_fixed_control",
 		"specialist_control_not_permitted: control_not_in_available_controls",
 		"unregistered_action: control_not_registered":

@@ -10,6 +10,7 @@ import (
 	"github.com/cyy081021/AEGIS/internal/agentcap"
 	"github.com/cyy081021/AEGIS/internal/agentruntime"
 	"github.com/cyy081021/AEGIS/internal/platform"
+	"github.com/cyy081021/AEGIS/internal/question"
 	"github.com/cyy081021/AEGIS/internal/research"
 )
 
@@ -139,6 +140,10 @@ func (s *Service) settleAndRecordModelFinding(ctx context.Context, r *run, step 
 	work.questionSources = checkSources
 
 	// 2. Record each check through the exact standard check & observation-only ledger path.
+	// If an earlier check in the same atomic batch already refuted the question
+	// (a single "contradicts" check closes the question in the ledger), accept a
+	// corroborating "contradicts" check only after validating its schema and
+	// delivered observation reference rather than failing with question_is_closed.
 	for _, rawChk := range req.Checks {
 		var chkMap map[string]any
 		if err := json.Unmarshal(rawChk, &chkMap); err != nil || chkMap == nil {
@@ -149,6 +154,19 @@ func (s *Service) settleAndRecordModelFinding(ctx context.Context, r *run, step 
 		chkPayload, err := json.Marshal(chkMap)
 		if err != nil {
 			return err
+		}
+		if curQ, exists := work.ledger.Get(admitted.Key); exists && curQ.State == question.Refuted {
+			parsedChk, valErr := agentruntime.ValidateQuestionCheckRaw(chkPayload)
+			if valErr != nil {
+				return platform.Reason(platform.ErrInvalid, "question_check_malformed")
+			}
+			if parsedChk.Outcome != "contradicts" {
+				return platform.Reason(platform.ErrConflict, "question_is_closed")
+			}
+			if _, _, evErr := resolveQuestionCitation(work.questionSources, parsedChk.Evidence); evErr != nil {
+				return evErr
+			}
+			continue
 		}
 		_, updatedLedger, err := recordQuestionCheck(work, chkPayload)
 		if err != nil {
