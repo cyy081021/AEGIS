@@ -379,9 +379,9 @@ func (s *Service) refreshAudienceSnapshot(ctx context.Context, r *run) error {
 
 // selectEpochFolding applies step-wise high-watermark compaction for ongoing
 // conversations so already-emitted non-secret sources stay full in the cached
-// append-only prefix until projected context crosses the 80% high watermark
-// (providing a 15% hysteresis band above the 65% low watermark to prevent
-// turn-by-turn compaction thrashing).
+// append-only prefix until projected context crosses the 68% high watermark
+// (providing a 16% hysteresis band above the 52% low watermark so compaction
+// folds decisively once and avoids turn-by-turn prefix thrashing).
 // Newly spawned workers inherit the Coordinator's current folding state as
 // their Turn-1 baseline so their fixed-source prefix stays byte-for-byte
 // identical to the parent's warm KV cache.
@@ -421,7 +421,7 @@ func (s *Service) selectEpochFolding(ctx context.Context, tx *sql.Tx, r *run) (f
 
 	// Ongoing conversation (or newly spawned worker inheriting from a warm parent):
 	// hold prior epoch's folding decisions frozen unless projected total bytes
-	// cross the 80% high watermark.
+	// cross the 68% high watermark.
 	savedIn, savedOut := getSaved()
 	inheritedParent := false
 	if activeDel != nil && activeDel.ConversationID == 0 && len(savedIn) == 0 && len(savedOut) == 0 {
@@ -520,7 +520,7 @@ func (s *Service) selectEpochFolding(ctx context.Context, tx *sql.Tx, r *run) (f
 	}
 
 	budget, lastWireBytes := s.resolveAudienceSelectionBudgetWithWire(ctx, tx, *r, estSourceBytes)
-	highMark := (budget.Available * 80) / 100
+	highMark := (budget.Available * 68) / 100
 	projectedTotal := max(budget.FixedOverhead+estSourceBytes, lastWireBytes)
 	if highMark > 0 && projectedTotal <= highMark {
 		if inheritedParent {

@@ -93,7 +93,7 @@ func computeCalibratedSelectionBudget(in budgetCalibrationInput) contextmanager.
 		Available:        available,
 		FixedOverhead:    estimatedOverhead,
 		HighWatermarkPct: 85,
-		LowWatermarkPct:  65,
+		LowWatermarkPct:  52,
 	}
 }
 
