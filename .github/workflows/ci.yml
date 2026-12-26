@@ -72,6 +72,7 @@ jobs:
           python3 -u integration/research_acceptance.py
           python3 -u integration/fixture_declaration_authz.py --out /tmp/b01-decl-authz
           python3 -u integration/b01_b02_authz_evidence_negative.py
+          python3 -u integration/oss_cve_blind_eval_test.py
 
   frontend-verify:
     name: Frontend Vitest, Gateway & Build
