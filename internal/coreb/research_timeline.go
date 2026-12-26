@@ -114,7 +114,7 @@ func projectResearchAppendOnly(messages []agentruntime.Message, blocks []history
 			}
 		}
 
-		end := block.start + len(block.sources)
+		end := block.questionIndex()
 		frozen := freezeHistoricalResearchQuestion(messages[end].Content)
 		if len(shifted) > 0 {
 			aliases[end] = describeResearchHistory(block.sequence, shifted) + "\n" + frozen

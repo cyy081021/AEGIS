@@ -25,6 +25,7 @@ type historySelection struct {
 	measureReviewTokens      bool
 	researchView             string
 	historyCompactThroughSeq int64
+	rolePersona              string
 }
 
 func (s Store) selectHistory(ctx context.Context, tx *sql.Tx, p, c, seq int64, b boundTurn) (historySelection, error) {
@@ -82,7 +83,7 @@ func (s Store) compareHistory(ctx context.Context, tx *sql.Tx, p, c, seq int64, 
 	h.local = nil
 	// Both arms use the *same selected fixed bytes*, including shortened optional
 	// sources and import; only the representation of the successful prefix differs.
-	raw, hash, err := prepareMessages(ctx, tx, p, c, seq, b.System, v.data, 2*maxHistoryBytes, true, h, b.Document)
+	raw, hash, err := prepareMessages(ctx, tx, p, c, seq, v.effectivePrompt(b.System), v.data, 2*maxHistoryBytes, true, h, b.Document)
 	if err != nil {
 		return nil, err
 	}

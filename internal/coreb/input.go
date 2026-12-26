@@ -7,10 +7,33 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"errors"
+	"strings"
 
 	"github.com/cyy081021/AEGIS/internal/agentruntime"
 	"github.com/cyy081021/AEGIS/internal/contextmanager"
 )
+
+// splitSharedResearchSystem separates a research-step v7+ system prompt into
+// its role-invariant contract prefix (policy + task) and its role-specific
+// persona block ("Role: ...\nDomain: ...\nGoal: ...\n<System>").
+// Keeping the role-invariant contract in messages[0] and placing the role
+// persona immediately after Turn 1's shared fixed sources lets Coordinator,
+// parallel Workers, and independent Verifier share a byte-identical KV cache
+// prefix across both the contract and all shared Turn 1 sources/observations.
+func splitSharedResearchSystem(system string) (shared, persona string, ok bool) {
+	idx := strings.Index(system, "\nRole: ")
+	if idx <= 0 {
+		return system, "", false
+	}
+	shared = system[:idx]
+	persona = strings.TrimPrefix(system[idx:], "\n")
+	if strings.TrimSpace(persona) == "" {
+		return system, "", false
+	}
+	return shared, persona, true
+}
+
+const rolePersonaPrefix = "[role_persona]\n"
 
 func prepareMessages(ctx context.Context, tx *sql.Tx, p, conversation, userSeq int64, system, userData string, budget int, v2 bool, h historySelection, doc ...bool) ([]byte, string, error) {
 	document := len(doc) > 0 && doc[0]
@@ -19,6 +42,7 @@ func prepareMessages(ctx context.Context, tx *sql.Tx, p, conversation, userSeq i
 	var blocks []historySourceBlock
 	var historyUsers []int
 	var compactHistoryUsers []int
+	personaInserted := false
 	if h.local != nil {
 		through = h.local.ThroughSeq
 		msgs = append(msgs, agentruntime.Message{Role: "user", Content: h.local.Content})
@@ -37,17 +61,26 @@ func prepareMessages(ctx context.Context, tx *sql.Tx, p, conversation, userSeq i
 			rows.Close()
 			return nil, "", err
 		}
+		var block *historySourceBlock
 		if sourceData != "" {
 			// Historical citation numbers resolve against that turn's fixed source list.
-			block := historySourceBlock{sequence: seq}
-			msgs, err = appendHistorySources(msgs, sourceData, v2, document, "historical", h.projectWorking != noWorkingHistory, &block)
+			b := historySourceBlock{sequence: seq}
+			msgs, err = appendHistorySources(msgs, sourceData, v2, document, "historical", h.projectWorking != noWorkingHistory, &b)
 			if err != nil {
 				rows.Close()
 				return nil, "", err
 			}
-			if len(block.sources) > 0 {
-				blocks = append(blocks, block)
+			if len(b.sources) > 0 {
+				blocks = append(blocks, b)
+				block = &blocks[len(blocks)-1]
 			}
+		}
+		if m.Role == "user" && h.rolePersona != "" && !personaInserted {
+			msgs = append(msgs, agentruntime.Message{Role: "user", Content: rolePersonaPrefix + h.rolePersona})
+			personaInserted = true
+		}
+		if block != nil {
+			block.questionIdx = len(msgs)
 		}
 		if h.compactReview && m.Role == "user" {
 			historyUsers = append(historyUsers, len(msgs))
@@ -78,6 +111,10 @@ func prepareMessages(ctx context.Context, tx *sql.Tx, p, conversation, userSeq i
 		if err != nil {
 			return nil, "", err
 		}
+	}
+	if h.rolePersona != "" && !personaInserted {
+		msgs = append(msgs, agentruntime.Message{Role: "user", Content: rolePersonaPrefix + h.rolePersona})
+		personaInserted = true
 	}
 	if h.researchView != "" && h.projectWorking == researchSourceAliases {
 		// In append-only research timeline mode, keep the volatile research state
