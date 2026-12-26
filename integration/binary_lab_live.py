@@ -48,8 +48,9 @@ COORD_SYS = (
 
 BINARY_ANALYST_SYS = (
     "你是二进制安全研究专家。第一步用 read_source 的 batch 组合 read(docs/SERVICE_SPEC.md)、elf_inspect(bin/elfguard)、"
-    "elf_symbols(bin/elfguard) 与 elf_strings(bin/elfguard)；第二步用 batch 组合 elf_disasm 反汇编各业务函数（看 callees 与 xref_strings）；"
-    "若 available_controls 包含 binary_replay，第三步调用 binary_replay 在隔离容器内逐项受控复现高危缺陷与安全对照函数（例如 --tag 超长输入、--host 分号注入 echo 标记、--auth 凭证验证、--audit 超长输入安全截断）。"
+    "elf_functions(bin/elfguard)、elf_plt_xrefs(bin/elfguard) 与 elf_strings(bin/elfguard)（即便二进制被 strip 也能定位全部函数区间与 @plt sink 调用链）；"
+    "第二步用 batch 组合 elf_disasm 反汇编关键函数区间（看 callees 与 xref_strings）；"
+    "若 available_controls 包含 binary_replay，第三步调用 binary_replay 在隔离容器内受控复现高危缺陷与安全对照函数（若支持 crash_triage，对 SIGSEGV 崩溃开启 crash_triage:true 抓取 RIP/RBP/RSP 与 bt）。"
     "严格区分静态迹象与受控复现结果，可在 act/finish 同轮附带可选 blackboard_note（不可填 active_focus）；finish.summary 务必控制在 500 字以内精简汇报关键 obs 编号与结论。"
 )
 
@@ -81,7 +82,7 @@ def binary_factory_components(cfg: dict, role_name: str, max_input_bytes: int) -
     return dict(cfg, assembly_version=1, components=comps)
 
 
-def compile_and_package_elfguard(tmp: Path) -> tuple[bytes, str, str]:
+def compile_and_package_elfguard(tmp: Path, strip_binary: bool = False) -> tuple[bytes, str, str]:
     """Compile elfguard.c with gcc into a real x86-64 ELF and build a blind ZIP (no C source)."""
     src_c = ELFGUARD_DIR / "elfguard.c"
     spec_md = ELFGUARD_DIR / "docs" / "SERVICE_SPEC.md"
@@ -92,6 +93,8 @@ def compile_and_package_elfguard(tmp: Path) -> tuple[bytes, str, str]:
         ["gcc", "-O0", "-fno-stack-protector", "-Wl,-z,relro,-z,lazy", "-o", str(elf_out), str(src_c)],
         cwd=ELFGUARD_DIR,
     )
+    if strip_binary:
+        run(["strip", "-s", str(elf_out)], cwd=ELFGUARD_DIR)
     elf_bytes = elf_out.read_bytes()
     elf_sha = hashlib.sha256(elf_bytes).hexdigest()
     buf = io.BytesIO()
@@ -133,9 +136,11 @@ def run_binary_live(args: argparse.Namespace) -> dict:
         with tempfile.TemporaryDirectory(prefix="aegis-bin-pg-", dir="/tmp") as pg_dir, \
              tempfile.TemporaryDirectory(prefix="aegis-bin-app-", dir="/tmp") as app_dir:
             tmp = Path(app_dir)
-            zip_bytes, archive_sha, elf_sha = compile_and_package_elfguard(tmp)
+            zip_bytes, archive_sha, elf_sha = compile_and_package_elfguard(tmp, strip_binary=bool(args.strip))
             result["archive_sha256"] = archive_sha
             result["elf_sha256"] = elf_sha
+            result["stripped_binary"] = bool(args.strip)
+            result["crash_triage_enabled"] = bool(args.crash_triage)
 
             binary, reader = tmp / "aegis", tmp / "material-read"
             build_env = {k: os.environ[k] for k in
@@ -223,16 +228,19 @@ def run_binary_live(args: argparse.Namespace) -> dict:
                     "material_query": {"contract": "material-query@1", "archive": src_bind},
                 }]
                 if enable_replay:
+                    replay_contract = {
+                        "contract": "binary-replay@1",
+                        "archive": src_bind,
+                        "allowed_paths": ["bin/elfguard"],
+                        "image": args.replay_image,
+                        "timeout_ms": 4000,
+                    }
+                    if args.crash_triage:
+                        replay_contract["allow_crash_triage"] = True
                     tools.append({
                         "control": "binary_replay", "tool": "material-read", "version": "r1@1",
                         "inputs": [reader_p, reader_pr, dict(src_bind, role="target")],
-                        "binary_replay": {
-                            "contract": "binary-replay@1",
-                            "archive": src_bind,
-                            "allowed_paths": ["bin/elfguard"],
-                            "image": args.replay_image,
-                            "timeout_ms": 4000,
-                        },
+                        "binary_replay": replay_contract,
                     })
                 specs = [{
                     "name": "binary_analyst",
@@ -313,6 +321,8 @@ def main() -> None:
     ap.add_argument("--max-input-bytes", type=int, default=262144)
     ap.add_argument("--with-verifier", action="store_true", default=True)
     ap.add_argument("--static-only", action="store_true", help="Disable Docker binary_replay dynamic control")
+    ap.add_argument("--strip", action="store_true", help="Run strip -s on compiled ELF to test symbolless analysis")
+    ap.add_argument("--crash-triage", action="store_true", help="Enable gdb -batch crash_triage in binary_replay")
     ap.add_argument("--replay-image", default="public.ecr.aws/docker/library/debian:bookworm-slim")
     ap.add_argument("--out", type=Path, default=Path("/tmp/aegis-binary-live"))
     ap.add_argument("--prepare", action="store_true", help="Zero-dispatch preflight check")

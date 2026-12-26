@@ -77,6 +77,20 @@ func TestBinaryReplayContractValidationAndFailClosed(t *testing.T) {
 	}); err == nil || refusalReason(err) != "binary_replay_argv_bounds" {
 		t.Fatalf("expected binary_replay_argv_bounds, got %v", err)
 	}
+
+	// Decode accepts larger overflow test payloads up to 2048 bytes and rejects >2048 bytes.
+	if _, _, err := decodeBinaryReplay(*good, map[string]json.RawMessage{
+		"path": json.RawMessage(`"bin/elfguard"`),
+		"argv": json.RawMessage(`["--audit","` + strings.Repeat("B", 1024) + `"]`),
+	}); err != nil {
+		t.Fatalf("expected 1024-byte argv to pass, got %v", err)
+	}
+	if _, _, err := decodeBinaryReplay(*good, map[string]json.RawMessage{
+		"path": json.RawMessage(`"bin/elfguard"`),
+		"argv": json.RawMessage(`["--audit","` + strings.Repeat("B", binaryReplayMaxArgBytes+1) + `"]`),
+	}); err == nil || refusalReason(err) != "binary_replay_argv_bounds" {
+		t.Fatalf("expected binary_replay_argv_bounds for >2048 bytes, got %v", err)
+	}
 }
 
 func TestBinaryReplayDockerControlledExecution(t *testing.T) {

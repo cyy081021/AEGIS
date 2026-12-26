@@ -180,6 +180,11 @@ func correctionNotice(issue *agentruntime.OutputIssue, rejected []byte) string {
 		b.WriteString(strconv.Itoa(issue.Limit))
 		b.WriteString("\n")
 	}
+	if issue.Code == "unknown_field" && issue.Field == "citations" {
+		b.WriteString("Hint: \"citations\" MUST be placed at the top level of the JSON object (sibling of \"kind\" and \"action\"), never inside \"action\", \"proposal\", or \"check\".\n")
+	} else if issue.Code == providerInvalidJSON {
+		b.WriteString("Hint: ensure every opening '{' and '[' has a matching closing '}' and ']', keep field strings concise, and emit no text before or after the single JSON object.\n")
+	}
 	if len(rejected) > 0 {
 		body := string(rejected)
 		if utf8.RuneCountInString(body) > correctionRejectedLimit {
@@ -197,20 +202,28 @@ func correctionNotice(issue *agentruntime.OutputIssue, rejected []byte) string {
 // (coordinator + specialist delegations) in a single run. Each individual scope
 // (delegation ordinal, with 0 = coordinator) still gets at most one correction,
 // preventing any single role from entering a retry loop.
-const maxRunCorrections = 8
+const maxRunCorrections = 12
 
 // correctionAvailableForScope reports whether the active scope (0 = coordinator,
-// >0 = delegation ordinal) has not yet spent its one correction and the run has
-// not exceeded maxRunCorrections or has a pending unconsumed correction.
+// >0 = delegation ordinal) has not yet spent its correction allowance and the
+// run has not exceeded maxRunCorrections or has a pending unconsumed correction.
+// Single-agent runs and each specialist delegation get 1 correction; a
+// multi-phase team coordinator spanning many rounds gets up to 5 corrections
+// within the same overall maxRunCorrections=12 cap.
 func (r run) correctionAvailableForScope(delegation int) bool {
 	if r.pendingCorrection() {
 		return false
 	}
+	scopeLimit := 1
+	if delegation == 0 && r.plan.DelegationContract == SpecialistDelegationContract {
+		scopeLimit = 5
+	}
 	used := len(r.CorrectionHistory)
+	scopeUsed := 0
 	if r.Correction != nil {
 		used++
 		if r.Correction.Delegation == delegation {
-			return false
+			scopeUsed++
 		}
 	}
 	if used >= maxRunCorrections {
@@ -218,10 +231,10 @@ func (r run) correctionAvailableForScope(delegation int) bool {
 	}
 	for _, past := range r.CorrectionHistory {
 		if past.Delegation == delegation {
-			return false
+			scopeUsed++
 		}
 	}
-	return true
+	return scopeUsed < scopeLimit
 }
 
 // startCorrection reserves one new request under the run and authorization
