@@ -25,11 +25,28 @@ func (r *run) slotRunView(d *Delegation) run {
 }
 
 // retrySlotOnce grants a parallel slot at most one bounded in-slot corrective
-// turn for recoverable format/argument/question refusals without failing siblings.
+// turn for recoverable argument/question/verification refusals without failing siblings.
 func retrySlotOnce(r *run, d *Delegation, notice string) bool {
-	if d.SlotRetryUsed || r.assignedCalls(d.Ordinal) >= d.ReservedCalls || len(r.Invocations) >= r.plan.MaxCalls {
+	refusalUsed := d.SlotRefusalRetryUsed || (d.SlotRetryUsed && !d.SlotFormatRetryUsed)
+	if refusalUsed || r.assignedCalls(d.Ordinal) >= d.ReservedCalls || len(r.Invocations) >= r.plan.MaxCalls {
 		return false
 	}
+	d.SlotRefusalRetryUsed = true
+	d.SlotRetryUsed = true
+	d.SlotRefusalNotice = notice
+	d.SlotState = SlotPendingModel
+	return true
+}
+
+// retrySlotFormatOnce grants a parallel slot at most one bounded in-slot
+// recovery turn for provider format/truncation invalid_output without
+// consuming the slot's separate application refusal retry (SlotRefusalRetryUsed),
+// while still marking SlotRetryUsed=true for public telemetry compatibility.
+func retrySlotFormatOnce(r *run, d *Delegation, notice string) bool {
+	if d.SlotFormatRetryUsed || r.assignedCalls(d.Ordinal) >= d.ReservedCalls || len(r.Invocations) >= r.plan.MaxCalls {
+		return false
+	}
+	d.SlotFormatRetryUsed = true
 	d.SlotRetryUsed = true
 	d.SlotRefusalNotice = notice
 	d.SlotState = SlotPendingModel

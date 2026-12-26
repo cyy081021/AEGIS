@@ -20,7 +20,7 @@ type Proposal struct {
 }
 
 const (
-	maxStatementRunes = 400
+	maxStatementRunes = 2000
 	maxLenses         = 3
 	maxChecks         = 5
 )
