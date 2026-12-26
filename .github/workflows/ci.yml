@@ -42,10 +42,11 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Install PostgreSQL binaries & binutils
+      - name: Install PostgreSQL binaries, binutils & Python test deps
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y -qq postgresql binutils gcc
+          python3 -m pip install --quiet jsonschema
           PG_BIN="$(dirname "$(find /usr/lib/postgresql -name initdb -type f | sort -V | tail -n1)")"
           echo "PG_BIN=$PG_BIN"
           echo "$PG_BIN" >> "$GITHUB_PATH"
