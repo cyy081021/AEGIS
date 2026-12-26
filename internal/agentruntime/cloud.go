@@ -117,7 +117,7 @@ func ConfigureCloud(ps Providers, configPath string, env func(string) string) er
 
 func (d CloudDeployment) valid() bool {
 	maxOutput, maxSeconds := 8192, StandardCloudTimeoutSeconds
-	if d.Reasoning == "max" {
+	if d.Reasoning == "max" || (d.Provider == "deepseek" && d.Reasoning == "high") {
 		maxOutput, maxSeconds = 16384, 240
 	}
 	if d.MaxInputBytes < 1024 || d.MaxInputBytes > maxCloudDeploymentInputBytes || d.MaxOutput < 128 || d.MaxOutput > maxOutput ||
@@ -230,7 +230,7 @@ func (d CloudDeployment) WithReasoningEffort(override string) (CloudDeployment, 
 	} else {
 		eff.Reasoning = override
 	}
-	if eff.Reasoning != "max" {
+	if eff.Reasoning != "max" && !(eff.Provider == "deepseek" && eff.Reasoning == "high") {
 		eff.MaxOutput = min(eff.MaxOutput, 8192)
 		eff.TimeoutSeconds = min(eff.TimeoutSeconds, StandardCloudTimeoutSeconds)
 	}

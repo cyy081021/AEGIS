@@ -31,7 +31,7 @@ const (
 	BinaryReplayContractName = "binary-replay@1"
 
 	binaryReplayMaxArgs      = 8
-	binaryReplayMaxArgBytes  = 512
+	binaryReplayMaxArgBytes  = 2048
 	binaryReplayMaxStdin     = 4096
 	binaryReplayMaxStdout    = 8192
 	binaryReplayMaxStderr    = 4096
@@ -166,7 +166,7 @@ func (p Plan) binaryReplayBrief(name string) string {
 	if c.AllowCrashTriage {
 		triageNote = ` Optional "crash_triage":true runs gdb -batch inside the isolated container to capture fault signal, RIP/RBP/RSP/RDI/RSI registers, and bt 8.`
 	}
-	return `Authorized Docker-isolated dynamic ELF replay (--network=none, --read-only, --cap-drop=ALL, non-root; allowed paths: [` + allowed + `]). action.arguments: {"path":"exact allowed ELF path","argv":["--flag","value"],"stdin":"optional stdin"} (or hex raw bytes via "argv_hex":["2d2d746167",...] / "stdin_hex":"41414141"). Up to 8 args (<=512 bytes each), stdin <=4096 bytes, hard timeout ` + fmt.Sprintf("%dms", c.effectiveTimeout().Milliseconds()) + `.` + triageNote + ` Returns authority="controlled-replay", target_state (exit|crashed|timeout), exit_code, signal (e.g. SIGSEGV), bounded stdout/stderr, and container cleanup verification. Use to dynamically prove crashes, command execution, credential checks, or safe bounded handling; do not repeat identical requests.`
+	return `Authorized Docker-isolated dynamic ELF replay (--network=none, --read-only, --cap-drop=ALL, non-root; allowed paths: [` + allowed + `]). action.arguments: {"path":"exact allowed ELF path","argv":["--flag","value"],"stdin":"optional stdin"} (or hex raw bytes via "argv_hex":["2d2d746167",...] / "stdin_hex":"41414141"). Up to 8 args (<=2048 bytes each), stdin <=4096 bytes, hard timeout ` + fmt.Sprintf("%dms", c.effectiveTimeout().Milliseconds()) + `.` + triageNote + ` Returns authority="controlled-replay", target_state (exit|crashed|timeout), exit_code, signal (e.g. SIGSEGV), bounded stdout/stderr, and container cleanup verification. Use to dynamically prove crashes, command execution, credential checks, or safe bounded handling; do not repeat identical requests.`
 }
 
 func binaryReplayGuidance(p Plan) string {
@@ -181,7 +181,7 @@ func binaryReplayGuidance(p Plan) string {
 
 func decodeBinaryReplay(contract BinaryReplayContract, args map[string]json.RawMessage) (binaryReplayArgs, json.RawMessage, error) {
 	raw, err := json.Marshal(args)
-	if err != nil || len(raw) > 8192 {
+	if err != nil || len(raw) > 36864 {
 		return binaryReplayArgs{}, nil, binaryReplayError("arguments")
 	}
 	var req binaryReplayArgs

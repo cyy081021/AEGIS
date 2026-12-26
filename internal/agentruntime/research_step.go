@@ -60,6 +60,19 @@ type ResearchBlackboardNoteBlock struct {
 	Note        string `json:"note,omitempty"`
 }
 
+// UnmarshalJSON decodes the optional blackboard_note sidecar while ignoring
+// unknown cosmetic keys so an extra sidecar property never aborts a valid
+// research-step round (top-level and core payloads stay DisallowUnknownFields).
+func (b *ResearchBlackboardNoteBlock) UnmarshalJSON(data []byte) error {
+	type alias ResearchBlackboardNoteBlock
+	var dec alias
+	if err := json.Unmarshal(data, &dec); err != nil {
+		return err
+	}
+	*b = ResearchBlackboardNoteBlock(dec)
+	return nil
+}
+
 // ResearchProposalBlock is the propose payload.
 type ResearchProposalBlock struct {
 	Statement string   `json:"statement"`
