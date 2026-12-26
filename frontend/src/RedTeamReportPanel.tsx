@@ -6,6 +6,32 @@ type MissionProfile = {
   require_verifier?: boolean;
 };
 
+type StatusSemantics = {
+  run_state: string;
+  stop_reason?: string;
+  evidence_status: string;
+  delivery_status: string;
+  model_verification_status: string;
+  formal_signoff_status: string;
+};
+
+type ObservabilitySummary = {
+  reported_calls: number;
+  missing_usage_calls: number;
+  invalid_usage_calls: number;
+  total_input_tokens?: number | null;
+  cache_hit_input_tokens?: number | null;
+  uncached_input_tokens?: number | null;
+  cache_hit_rate_pct?: number | null;
+  total_output_tokens?: number | null;
+  reasoning_tokens?: number | null;
+  cold_start_calls: number;
+  cold_start_input_tokens?: number | null;
+  cold_start_cache_hit_tokens?: number | null;
+  cold_start_miss_share_pct?: number | null;
+  compaction_epoch: number;
+};
+
 type ExecutiveSummary = {
   total_findings: number;
   confirmed_findings: number;
@@ -54,6 +80,8 @@ export type RedTeamReport = {
   reason?: string;
   goal: string;
   mission?: MissionProfile;
+  status_semantics?: StatusSemantics;
+  observability?: ObservabilitySummary | null;
   executive_summary: ExecutiveSummary;
   attack_surface: SurfaceSummary;
   findings: FindingEntry[];
@@ -75,6 +103,29 @@ const verdictLabels: Record<string, string> = {
   unverified: "待独立复核 (unverified)",
 };
 
+const evidenceLabels: Record<string, string> = {
+  complete: "证据链完整",
+  partial: "证据链部分缺失",
+  none_recorded: "无入账成果（不计证据完整）",
+  unknown: "证据状态未知",
+};
+
+const deliveryLabels: Record<string, string> = {
+  complete: "完整交付",
+  partial_with_findings: "部分交付（含已入账成果）",
+  partial_no_findings: "部分交付（无入账成果）",
+  in_progress: "运行中",
+};
+
+const signoffLabels: Record<string, string> = {
+  pending_human_review: "待人工正式签收（模型复核≠正式签收）",
+  not_applicable: "无待签收成果",
+};
+
+function fmtNum(v: number | null | undefined): string {
+  return typeof v === "number" ? v.toLocaleString("en-US") : "未知";
+}
+
 function downloadMarkdown(runID: string, markdown: string) {
   const blob = new Blob([markdown], { type: "text/markdown;charset=utf-8" });
   const url = URL.createObjectURL(blob);
@@ -92,6 +143,8 @@ export function RedTeamReportPanel({ runID }: { runID: string }) {
     : null;
   const report = useRead<RedTeamReport>(path, "private");
   const data = report.data;
+  const sem = data?.status_semantics;
+  const obs = data?.observability;
 
   return (
     <Panel
@@ -115,6 +168,14 @@ export function RedTeamReportPanel({ runID }: { runID: string }) {
       </div>
       {data && (
         <div className="stack">
+          {sem && (
+            <p className="commission-notice" role="status">
+              <Badge>运行态: {sem.run_state}{sem.stop_reason ? ` (${sem.stop_reason})` : ""}</Badge>{" "}
+              <Badge>交付态: {deliveryLabels[sem.delivery_status] ?? sem.delivery_status}</Badge>{" "}
+              <Badge>证据态: {evidenceLabels[sem.evidence_status] ?? sem.evidence_status}</Badge>{" "}
+              <Badge>签收态: {signoffLabels[sem.formal_signoff_status] ?? sem.formal_signoff_status}</Badge>
+            </p>
+          )}
           <p>
             {data.mission?.mode && <Badge>{missionLabels[data.mission.mode] ?? data.mission.mode}</Badge>}{" "}
             {data.mission?.require_verifier && <Badge>强制独立复核</Badge>}{" "}
@@ -128,6 +189,16 @@ export function RedTeamReportPanel({ runID }: { runID: string }) {
             执行 {data.executive_summary.tool_executions} 次 ·
             压缩纪元 {data.executive_summary.compaction_epoch}
           </p>
+          {obs && (
+            <p>
+              <strong>SQL 账本可观测性</strong>：已回报用量 {obs.reported_calls} 次
+              {obs.missing_usage_calls > 0 ? `（缺失用量 ${obs.missing_usage_calls} 次）` : ""}
+              {obs.invalid_usage_calls > 0 ? `（无效用量 ${obs.invalid_usage_calls} 次）` : ""} ·{" "}
+              缓存命中率 <strong>{typeof obs.cache_hit_rate_pct === "number" ? `${obs.cache_hit_rate_pct.toFixed(2)}%` : "未知"}</strong> ·{" "}
+              冷启动未命中占比 {typeof obs.cold_start_miss_share_pct === "number" ? `${obs.cold_start_miss_share_pct.toFixed(2)}%` : "未知"}（{obs.cold_start_calls} 次冷启动）·{" "}
+              输入 {fmtNum(obs.total_input_tokens)} / 推理 {fmtNum(obs.reasoning_tokens)} tokens
+            </p>
+          )}
 
           {data.findings.length === 0 ? (
             <p>当前报告尚未记录安全发现。</p>

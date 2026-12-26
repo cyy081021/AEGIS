@@ -2,8 +2,12 @@ package exportcheck
 
 import (
 	"context"
+	"encoding/json"
 	"fmt"
+	"math"
 	"strings"
+
+	"github.com/cyy081021/AEGIS/internal/agentruntime"
 )
 
 const RedTeamReportContract = "aegis-redteam-report@1"
@@ -11,18 +15,53 @@ const RedTeamReportContract = "aegis-redteam-report@1"
 // RedTeamReport is the structured + Markdown deliverable for AEGIS Phase 4
 // red-team research, specialized audit, and comprehensive assessment runs.
 type RedTeamReport struct {
-	Contract          string                    `json:"contract"`
-	RunID             int64                     `json:"run_id"`
-	ProjectID         int64                     `json:"project_id"`
-	State             string                    `json:"state"`
-	Reason            string                    `json:"reason,omitempty"`
-	Goal              string                    `json:"goal"`
-	Mission           *MissionProfile           `json:"mission,omitempty"`
-	Summary           RedTeamExecutiveSummary   `json:"executive_summary"`
-	AttackSurface     RedTeamSurfaceSummary     `json:"attack_surface"`
-	Findings          []RedTeamFindingEntry     `json:"findings"`
-	KnownUnknowns     []string                  `json:"known_unknowns"`
-	ReportMarkdown    string                    `json:"report_markdown"`
+	Contract        string                   `json:"contract"`
+	RunID           int64                    `json:"run_id"`
+	ProjectID       int64                    `json:"project_id"`
+	State           string                   `json:"state"`
+	Reason          string                   `json:"reason,omitempty"`
+	Goal            string                   `json:"goal"`
+	Mission         *MissionProfile          `json:"mission,omitempty"`
+	StatusSemantics RedTeamStatusSemantics   `json:"status_semantics"`
+	Observability   *RedTeamObservability    `json:"observability,omitempty"`
+	Summary         RedTeamExecutiveSummary  `json:"executive_summary"`
+	AttackSurface   RedTeamSurfaceSummary    `json:"attack_surface"`
+	Findings        []RedTeamFindingEntry    `json:"findings"`
+	KnownUnknowns   []string                 `json:"known_unknowns"`
+	ReportMarkdown  string                   `json:"report_markdown"`
+}
+
+// RedTeamStatusSemantics separates execution state, evidence completeness,
+// deliverable completeness, automated model verification, and formal human
+// signoff into independent status lines (INV-07 / A03 / B03).
+type RedTeamStatusSemantics struct {
+	RunState          string `json:"run_state"`
+	StopReason        string `json:"stop_reason,omitempty"`
+	EvidenceStatus    string `json:"evidence_status"`
+	DeliveryStatus    string `json:"delivery_status"`
+	ModelVerification string `json:"model_verification_status"`
+	FormalSignoff     string `json:"formal_signoff_status"`
+}
+
+// RedTeamObservability summarizes provider-ledger token usage, KV cache hit
+// rates, cold-start miss share, and compaction epoch directly from persisted
+// provider receipts. Unknown or missing usage is counted explicitly and never
+// coerced to zero.
+type RedTeamObservability struct {
+	ReportedCalls           int      `json:"reported_calls"`
+	MissingUsageCalls       int      `json:"missing_usage_calls"`
+	InvalidUsageCalls       int      `json:"invalid_usage_calls"`
+	TotalInputTokens        *int64   `json:"total_input_tokens,omitempty"`
+	CacheHitInputTokens     *int64   `json:"cache_hit_input_tokens,omitempty"`
+	UncachedInputTokens     *int64   `json:"uncached_input_tokens,omitempty"`
+	CacheHitRatePct         *float64 `json:"cache_hit_rate_pct,omitempty"`
+	TotalOutputTokens       *int64   `json:"total_output_tokens,omitempty"`
+	ReasoningTokens         *int64   `json:"reasoning_tokens,omitempty"`
+	ColdStartCalls          int      `json:"cold_start_calls"`
+	ColdStartInputTokens    *int64   `json:"cold_start_input_tokens,omitempty"`
+	ColdStartCacheHitTokens *int64   `json:"cold_start_cache_hit_tokens,omitempty"`
+	ColdStartMissSharePct   *float64 `json:"cold_start_miss_share_pct,omitempty"`
+	CompactionEpoch         int      `json:"compaction_epoch"`
 }
 
 type RedTeamExecutiveSummary struct {
@@ -49,25 +88,26 @@ type RedTeamSurfaceSummary struct {
 }
 
 type RedTeamFindingEntry struct {
-	FindingID           int64                `json:"finding_id"`
-	QuestionKey         string               `json:"question_key"`
-	Title               string               `json:"title"`
-	OriginalSeverity    string               `json:"original_severity"`
-	EffectiveSeverity   string               `json:"effective_severity"`
-	VerificationStatus  string               `json:"verification_status"`
-	VerifierSpecialist  string               `json:"verifier_specialist,omitempty"`
-	VerifierBasis       string               `json:"verifier_basis,omitempty"`
-	CounterControls     []string             `json:"counter_controls_checked,omitempty"`
-	Impact              string               `json:"impact"`
-	Conditions          []string             `json:"conditions"`
-	Reproduction        []string             `json:"reproduction"`
-	Remediation         string               `json:"remediation"`
-	EvidenceSHA256      []string             `json:"evidence_sha256"`
+	FindingID          int64    `json:"finding_id"`
+	QuestionKey        string   `json:"question_key"`
+	Title              string   `json:"title"`
+	OriginalSeverity   string   `json:"original_severity"`
+	EffectiveSeverity  string   `json:"effective_severity"`
+	VerificationStatus string   `json:"verification_status"`
+	VerifierSpecialist string   `json:"verifier_specialist,omitempty"`
+	VerifierBasis      string   `json:"verifier_basis,omitempty"`
+	CounterControls    []string `json:"counter_controls_checked,omitempty"`
+	Impact             string   `json:"impact"`
+	Conditions         []string `json:"conditions"`
+	Reproduction       []string `json:"reproduction"`
+	Remediation        string   `json:"remediation"`
+	EvidenceSHA256     []string `json:"evidence_sha256"`
 }
 
 // ReadRedTeamReport assembles an authorized structured Red-Team Assessment
 // Report combining persisted findings, independent verifier verdicts, dual
-// graph attack-surface coverage, and explicit known unknowns.
+// graph attack-surface coverage, explicit known unknowns, four independent
+// status lines, and SQL-ledger provider observability.
 func (s *Service) ReadRedTeamReport(ctx context.Context, project, id int64) (RedTeamReport, error) {
 	board, err := s.ReadBlackboard(ctx, project, id)
 	if err != nil {
@@ -76,6 +116,11 @@ func (s *Service) ReadRedTeamReport(ctx context.Context, project, id int64) (Red
 	r, err := s.loadRunForRead(ctx, project, id)
 	if err != nil {
 		return RedTeamReport{}, err
+	}
+	// Hydrate persisted invocation receipts through the single authoritative
+	// Service.Read projection when authorized for this actor.
+	if view, readErr := s.Read(ctx, project, id); readErr == nil && len(view.Invocations) == len(r.Invocations) {
+		r.Invocations = view.Invocations
 	}
 	return BuildRedTeamReport(r, board), nil
 }
@@ -91,6 +136,178 @@ func (s *Service) loadRunForRead(ctx context.Context, project, id int64) (run, e
 		return run{}, err
 	}
 	return r, nil
+}
+
+func roundPct(num, den int64) *float64 {
+	if den <= 0 {
+		return nil
+	}
+	v := math.Round(float64(num)*10000.0/float64(den)) / 100.0
+	return &v
+}
+
+func addOptInt64(dst **int64, val *int64) {
+	if val == nil {
+		return
+	}
+	if *dst == nil {
+		*dst = new(int64)
+	}
+	**dst += *val
+}
+
+func buildRedTeamObservability(r run) *RedTeamObservability {
+	if len(r.Invocations) == 0 {
+		return nil
+	}
+	obs := &RedTeamObservability{CompactionEpoch: r.CompactionEpoch}
+	seenConv := make(map[int64]bool)
+	var totalUncached int64
+	var hasTotalUncached bool
+	var coldUncached int64
+	var hasColdUncached bool
+
+	for _, round := range r.Invocations {
+		convID := round.conversation(r.ConversationID)
+		isCold := false
+		if convID > 0 && !seenConv[convID] {
+			seenConv[convID] = true
+			isCold = true
+			obs.ColdStartCalls++
+		}
+		if len(round.Receipt) == 0 || string(round.Receipt) == "null" {
+			obs.MissingUsageCalls++
+			continue
+		}
+		var receipt agentruntime.CloudReceipt
+		if json.Unmarshal(round.Receipt, &receipt) != nil {
+			obs.InvalidUsageCalls++
+			continue
+		}
+		switch receipt.UsageState {
+		case "reported":
+			if receipt.Usage == nil || (receipt.Usage.Input == nil && receipt.Usage.Output == nil) {
+				obs.InvalidUsageCalls++
+				continue
+			}
+			obs.ReportedCalls++
+			u := receipt.Usage
+			addOptInt64(&obs.TotalInputTokens, u.Input)
+			addOptInt64(&obs.CacheHitInputTokens, u.CacheHit)
+			addOptInt64(&obs.UncachedInputTokens, u.Uncached)
+			addOptInt64(&obs.TotalOutputTokens, u.Output)
+			addOptInt64(&obs.ReasoningTokens, u.Reasoning)
+			var roundUncached *int64
+			if u.Uncached != nil {
+				v := *u.Uncached
+				roundUncached = &v
+			} else if u.Input != nil && u.CacheHit != nil && *u.Input >= *u.CacheHit {
+				v := *u.Input - *u.CacheHit
+				roundUncached = &v
+			}
+			if roundUncached != nil {
+				totalUncached += *roundUncached
+				hasTotalUncached = true
+			}
+			if isCold {
+				addOptInt64(&obs.ColdStartInputTokens, u.Input)
+				addOptInt64(&obs.ColdStartCacheHitTokens, u.CacheHit)
+				if roundUncached != nil {
+					coldUncached += *roundUncached
+					hasColdUncached = true
+				}
+			}
+		case "", "missing":
+			obs.MissingUsageCalls++
+		default:
+			obs.InvalidUsageCalls++
+		}
+	}
+	if obs.TotalInputTokens != nil && obs.CacheHitInputTokens != nil && *obs.TotalInputTokens > 0 {
+		obs.CacheHitRatePct = roundPct(*obs.CacheHitInputTokens, *obs.TotalInputTokens)
+	}
+	if hasTotalUncached && hasColdUncached && totalUncached > 0 {
+		obs.ColdStartMissSharePct = roundPct(coldUncached, totalUncached)
+	}
+	return obs
+}
+
+func isActiveRunState(state string) bool {
+	switch state {
+	case "created", "queued", "running", "awaiting_model", "pending_work":
+		return true
+	default:
+		return false
+	}
+}
+
+func deriveRedTeamStatusSemantics(r run, rep RedTeamReport) RedTeamStatusSemantics {
+	sem := RedTeamStatusSemantics{
+		RunState:   rep.State,
+		StopReason: rep.Reason,
+	}
+
+	// 1. Evidence status (0-finding reports NEVER emit "complete").
+	if len(rep.Findings) == 0 {
+		if rep.State == "finished" {
+			sem.EvidenceStatus = "none_recorded"
+		} else {
+			sem.EvidenceStatus = "unknown"
+		}
+	} else {
+		allWithSHA := true
+		for _, f := range rep.Findings {
+			if len(f.EvidenceSHA256) == 0 {
+				allWithSHA = false
+				break
+			}
+		}
+		if allWithSHA {
+			sem.EvidenceStatus = "complete"
+		} else {
+			sem.EvidenceStatus = "partial"
+		}
+	}
+
+	// 2. Automated model verification status (independent from formal human signoff).
+	if len(rep.Findings) == 0 {
+		sem.ModelVerification = "not_applicable"
+	} else if rep.Summary.UnverifiedFindings == 0 {
+		sem.ModelVerification = "verified"
+	} else if rep.Summary.ConfirmedFindings+rep.Summary.DowngradedFindings+rep.Summary.RefutedFindings > 0 {
+		sem.ModelVerification = "partial"
+	} else {
+		sem.ModelVerification = "unverified"
+	}
+
+	// 3. Formal human signoff status (automated Verifier NEVER grants formal signoff).
+	if len(rep.Findings) == 0 {
+		sem.FormalSignoff = "not_applicable"
+	} else {
+		sem.FormalSignoff = "pending_human_review"
+	}
+
+	// 4. Deliverable completeness status (preserves partial findings on blocked/interrupted runs).
+	switch {
+	case isActiveRunState(rep.State):
+		sem.DeliveryStatus = "in_progress"
+	case rep.State == "finished":
+		mandatoryPending := missionRequireVerifier(r.plan) && rep.Summary.UnverifiedFindings > 0
+		if !mandatoryPending && rep.Summary.OpenQuestions == 0 {
+			sem.DeliveryStatus = "complete"
+		} else if len(rep.Findings) > 0 {
+			sem.DeliveryStatus = "partial_with_findings"
+		} else {
+			sem.DeliveryStatus = "partial_no_findings"
+		}
+	default:
+		if len(rep.Findings) > 0 {
+			sem.DeliveryStatus = "partial_with_findings"
+		} else {
+			sem.DeliveryStatus = "partial_no_findings"
+		}
+	}
+	return sem
 }
 
 // BuildRedTeamReport is a pure deterministic builder so unit tests and the HTTP
@@ -189,6 +406,8 @@ func BuildRedTeamReport(r run, board ResearchBlackboard) RedTeamReport {
 		rep.Findings = append(rep.Findings, entry)
 	}
 
+	rep.StatusSemantics = deriveRedTeamStatusSemantics(r, rep)
+	rep.Observability = buildRedTeamObservability(r)
 	rep.ReportMarkdown = renderRedTeamReportMarkdown(rep)
 	return rep
 }
@@ -207,6 +426,9 @@ func renderRedTeamReportMarkdown(rep RedTeamReport) string {
 		fmt.Fprintf(&b, " (`%s`)", rep.Reason)
 	}
 	b.WriteString("\n")
+	fmt.Fprintf(&b, "- **Status Semantics**: run=`%s`, evidence=`%s`, delivery=`%s`, model_verification=`%s`, formal_signoff=`%s`\n",
+		rep.StatusSemantics.RunState, rep.StatusSemantics.EvidenceStatus, rep.StatusSemantics.DeliveryStatus,
+		rep.StatusSemantics.ModelVerification, rep.StatusSemantics.FormalSignoff)
 	if rep.Mission != nil {
 		fmt.Fprintf(&b, "- **Mission Mode**: `%s`", rep.Mission.Mode)
 		if rep.Mission.Specialty != "" {
@@ -222,8 +444,23 @@ func renderRedTeamReportMarkdown(rep RedTeamReport) string {
 		rep.Summary.RefutedFindings, rep.Summary.UnverifiedFindings)
 	fmt.Fprintf(&b, "- Questions: `%d settled`, `%d open`, `%d disagreements`\n",
 		rep.Summary.SettledQuestions, rep.Summary.OpenQuestions, rep.Summary.Disagreements)
-	fmt.Fprintf(&b, "- Execution: `%d model calls`, `%d tool executions`, `%d compaction epochs`\n\n",
+	fmt.Fprintf(&b, "- Execution: `%d model calls`, `%d tool executions`, `%d compaction epochs`\n",
 		rep.Summary.ModelCalls, rep.Summary.ToolExecutions, rep.Summary.CompactionEpoch)
+	if obs := rep.Observability; obs != nil {
+		var parts []string
+		parts = append(parts, fmt.Sprintf("reported=%d, missing_usage=%d", obs.ReportedCalls, obs.MissingUsageCalls))
+		if obs.CacheHitRatePct != nil {
+			parts = append(parts, fmt.Sprintf("cache_hit=%.2f%%", *obs.CacheHitRatePct))
+		}
+		if obs.ColdStartMissSharePct != nil {
+			parts = append(parts, fmt.Sprintf("cold_start_miss_share=%.2f%% (%d cold starts)", *obs.ColdStartMissSharePct, obs.ColdStartCalls))
+		}
+		if obs.ReasoningTokens != nil {
+			parts = append(parts, fmt.Sprintf("reasoning_tokens=%d", *obs.ReasoningTokens))
+		}
+		fmt.Fprintf(&b, "- Provider Observability: `%s`\n", strings.Join(parts, "; "))
+	}
+	b.WriteString("\n")
 
 	b.WriteString("## 2. Attack-Surface Coverage\n\n")
 	fmt.Fprintf(&b, "- Asset Graph: `%d nodes`, `%d edges` | Exploration Graph: `%d nodes`, `%d edges`\n",
