@@ -379,9 +379,14 @@ func (s *Service) refreshAudienceSnapshot(ctx context.Context, r *run) error {
 
 // selectEpochFolding applies step-wise high-watermark compaction for ongoing
 // conversations so already-emitted non-secret sources stay full in the cached
-// append-only prefix until projected context crosses the 75% high watermark.
+// append-only prefix until projected context crosses the 68% high watermark
+// (providing a 16% hysteresis band above the 52% low watermark so compaction
+// folds decisively once and avoids turn-by-turn prefix thrashing).
+// Newly spawned workers inherit the Coordinator's current folding state as
+// their Turn-1 baseline so their fixed-source prefix stays byte-for-byte
+// identical to the parent's warm KV cache.
 // Security invariants stay unconditional: sealed http-experiment/probe targets
-// always fold immediately at birth regardless of watermark.
+// always fold immediately at birth regardless of watermark or inherited state.
 func (s *Service) selectEpochFolding(ctx context.Context, tx *sql.Tx, r *run) (foldedInputs map[int]bool, foldedStdouts map[int]bool, err error) {
 	activeDel := r.activeDelegation()
 	getSaved := func() (map[int]bool, map[int]bool) {
@@ -403,9 +408,8 @@ func (s *Service) selectEpochFolding(ctx context.Context, tx *sql.Tx, r *run) (f
 		r.FoldedStdoutActions = fo
 	}
 
-	// Fresh conversations (Turn 1 of Coordinator or a newly spawned Worker)
-	// receive a role-tailored SelectContext snapshot immediately and record it
-	// as that conversation's baseline folding state.
+	// Run Turn 1 (no Coordinator conversation or no actions yet): compute an
+	// initial baseline folding snapshot immediately.
 	if r.ConversationID == 0 || len(r.Actions) == 0 {
 		fi, fo, _, err := s.selectAudienceFolding(ctx, tx, *r)
 		if err != nil {
@@ -415,9 +419,16 @@ func (s *Service) selectEpochFolding(ctx context.Context, tx *sql.Tx, r *run) (f
 		return fi, fo, nil
 	}
 
-	// Ongoing conversation: hold prior epoch's folding decisions frozen unless
-	// projected total bytes cross the 65% high watermark.
+	// Ongoing conversation (or newly spawned worker inheriting from a warm parent):
+	// hold prior epoch's folding decisions frozen unless projected total bytes
+	// cross the 68% high watermark.
 	savedIn, savedOut := getSaved()
+	inheritedParent := false
+	if activeDel != nil && activeDel.ConversationID == 0 && len(savedIn) == 0 && len(savedOut) == 0 {
+		savedIn = r.FoldedInputActions
+		savedOut = r.FoldedStdoutActions
+		inheritedParent = true
+	}
 	fi := make(map[int]bool, len(savedIn))
 	for k, v := range savedIn {
 		if v {
@@ -509,9 +520,12 @@ func (s *Service) selectEpochFolding(ctx context.Context, tx *sql.Tx, r *run) (f
 	}
 
 	budget, lastWireBytes := s.resolveAudienceSelectionBudgetWithWire(ctx, tx, *r, estSourceBytes)
-	highMark := (budget.Available * 65) / 100
+	highMark := (budget.Available * 68) / 100
 	projectedTotal := max(budget.FixedOverhead+estSourceBytes, lastWireBytes)
 	if highMark > 0 && projectedTotal <= highMark {
+		if inheritedParent {
+			saveFolded(fi, fo, false)
+		}
 		if advanceHistoryCompactionWatermark(ctx, tx, r, activeDel, budget, estSourceBytes, lastWireBytes, false) && activeDel == nil {
 			r.CompactionEpoch++
 		}
@@ -523,9 +537,24 @@ func (s *Service) selectEpochFolding(ctx context.Context, tx *sql.Tx, r *run) (f
 	if err != nil {
 		return nil, nil, err
 	}
-	advanceHistoryCompactionWatermark(ctx, tx, r, activeDel, budget, estSourceBytes, lastWireBytes, true)
-	saveFolded(fiCompact, foCompact, true)
+	foldingChanged := !boolMapEqual(fi, fiCompact) || !boolMapEqual(fo, foCompact)
+	historyAdvanced := advanceHistoryCompactionWatermark(ctx, tx, r, activeDel, budget, estSourceBytes, lastWireBytes, foldingChanged)
+	saveFolded(fiCompact, foCompact, foldingChanged || historyAdvanced)
 	return fiCompact, foCompact, nil
+}
+
+func boolMapEqual(a, b map[int]bool) bool {
+	for k, v := range a {
+		if v && !b[k] {
+			return false
+		}
+	}
+	for k, v := range b {
+		if v && !a[k] {
+			return false
+		}
+	}
+	return true
 }
 
 const (
