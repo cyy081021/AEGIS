@@ -141,4 +141,24 @@ func TestHTTPExperimentDecodeAndSealedIdentityInjection(t *testing.T) {
 	if err != nil || qReq.Query != "context=edit" {
 		t.Fatalf("leading ? normalization failed: %+v %v", qReq, err)
 	}
+
+	// Realistic sealed JWT > 512 bytes (e.g. 700 bytes) must be accepted for sealed identities.
+	longJWT := "eyJhbGciOiJIUzI1NiJ9." + strings.Repeat("a", 650) + ".sig1234567890"
+	jwtPool := sealedIdentityPool{Identities: map[string]map[string]string{
+		"anon":       {},
+		"subscriber": {"X-Auth": longJWT},
+	}}
+	var jwtArgs map[string]json.RawMessage
+	_ = json.Unmarshal([]byte(`{"method":"GET","path":"/api/settings","identities":["anon","subscriber"]}`), &jwtArgs)
+	jwtReq, _, err := decodeHTTPExperiment("authz-matrix", c, jwtArgs)
+	if err != nil {
+		t.Fatalf("valid jwt authz-matrix decode failed: %v", err)
+	}
+	jwtTarget, err := buildHTTPExperimentTarget("authz-matrix", c, jwtReq, jwtPool)
+	if err != nil {
+		t.Fatalf("sealed 700-byte JWT was rejected: %v", err)
+	}
+	if !strings.Contains(string(jwtTarget), longJWT) {
+		t.Fatalf("sealed JWT missing from derived target")
+	}
 }

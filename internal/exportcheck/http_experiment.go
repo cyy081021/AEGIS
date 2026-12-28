@@ -260,7 +260,7 @@ func validExperimentHeaderName(name string) bool {
 }
 
 func validExperimentHeaderValue(value string) bool {
-	if len(value) > 512 {
+	if len(value) > 1024 {
 		return false
 	}
 	for i := 0; i < len(value); i++ {
@@ -423,7 +423,7 @@ func buildHTTPExperimentTarget(tool string, contract HTTPExperimentContract, req
 			payload["body"] = req.Body
 		}
 		out, err := json.Marshal(payload)
-		if err != nil || len(out) > 16<<10 {
+		if err != nil || len(out) > 64<<10 {
 			return nil, httpExperimentError("target_bound")
 		}
 		return out, nil
@@ -447,7 +447,7 @@ func buildHTTPExperimentTarget(tool string, contract HTTPExperimentContract, req
 		payload["body"] = req.Body
 	}
 	out, err := json.Marshal(payload)
-	if err != nil || len(out) > 16<<10 {
+	if err != nil || len(out) > 64<<10 {
 		return nil, httpExperimentError("target_bound")
 	}
 	return out, nil

@@ -54,7 +54,7 @@ const (
 	responseBodyLimit    = 1024
 	responseBodyMaxURL   = 1024
 	responseBodyContract = "http-response-body@1"
-	maxInput             = 16 << 10
+	maxInput             = 64 << 10
 	maxRequestBody       = 4096
 	maxRequestHeaders    = 8
 	headerCap            = 12
@@ -237,7 +237,7 @@ func validRequestHeaders(headers map[string]string) bool {
 		return false
 	}
 	for name, value := range headers {
-		if name == "" || len(name) > 64 || len(value) > 512 {
+		if name == "" || len(name) > 64 || len(value) > 8192 {
 			return false
 		}
 		if strings.EqualFold(name, "host") || strings.EqualFold(name, "content-length") || strings.EqualFold(name, "transfer-encoding") {

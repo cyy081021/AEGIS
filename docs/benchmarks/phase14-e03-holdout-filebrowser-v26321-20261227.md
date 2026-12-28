@@ -88,3 +88,59 @@ This single real-world exam paid for itself immediately by uncovering **three co
 2. **Tighten output/summary discipline & dynamic budget reservation**: reserve a dedicated execution slice for `dynamic_http` (so static exploration cannot starve live probing) and clarify control names (`api_matrix`, not `authz-matrix`) + summary <=6000-byte guidance in the generic prompt/contract.
 3. **Address evaluation scoring fairness** separately on `primevul_paired_eval.py` / `eval_score.py` (do not count incomplete/empty runs as negative or "evidence complete", enforce identical verification requirements across AEGIS and baseline).
 4. **Preserve `filebrowser v2.63.21` as an un-tuned benchmark reference** and add a *second* distinct open-source holdout target for future regression validation once the infrastructure bugs above are fixed.
+
+## 6. Matched Single-Agent Baseline & 3-Way Attribution (Model vs Multi-Agent vs Shared Harness)
+
+To separate **model capability** from **multi-agent orchestration overhead** and **shared harness bugs**, a matched single-agent closed-book control (`--mode baseline`, archive `axis3-e03-holdout-filebrowser-v26321-baseline-01`) was executed against the exact same `filebrowser v2.63.21` source ZIP (`zip_sha256: 15a88815...`), loopback target setup, 4 sealed identities, DeepSeek model (`deepseek-flash`, `coord=high`), and budget (`calls=65`, `executions=36`, `wall=900s`, `max_input_bytes=393216`) without modifying AEGIS Go/SQL runtime code.
+
+### Side-by-Side Comparison
+
+| Metric | Multi-Agent `aegis` (`-01`) | Single-Agent `baseline` (`-baseline-01`) |
+| --- | --- | --- |
+| Terminal State (`reason`) | `finished` (`model_finished`) | **`blocked` (`response_input_admission`)** |
+| Status Semantics | `evidence=none_recorded`, `delivery=complete` | `evidence=unknown`, `delivery=partial_no_findings` |
+| Wall Time | `293.49s` | `51.57s` |
+| Model Calls / Tool Execs | `59` / `35` (`33` `read_source`, `2` failed `api_matrix`) | `12` / `7` (`7` `read_source`, `0` HTTP) |
+| Compaction Epochs | `3` | `0` |
+| KV Cache Hit Rate (Cold Starts) | `40.01%` (`12` cold starts, `20.19%` miss share) | **`63.81%`** (`1` cold start, `7.33%` miss share) |
+| Estimated Peak Cost (CNY) | `¥5.35` (`$0.801786`) | `¥0.34` (`$0.050725`) |
+| Recorded Findings | `0` | `0` (blocked before reaching most handlers) |
+| Live HTTP Succeeded | **`0`** (`2/2` `api_matrix` `execution_failed`) | **`0`** (blocked before HTTP phase) |
+| Credential Leak Check | `clean` | `clean` |
+
+### Empirical Proof: Shared Harness Bug Blocking Live HTTP
+
+During baseline login, exact JWT byte lengths returned by `filebrowser v2.63.21` (`http/auth.go:221-255` embeds the full `userInfo` struct in the HS256 JWT) were measured without printing token contents:
+
+- `admin`: **`601` bytes**
+- `editor_user`: **`613` bytes**
+- `viewer_user`: **`619` bytes**
+
+Both `internal/r1fixture/testdata/authz_matrix.go:277` and `internal/r1fixture/testdata/http_probe.go:239` (plus `internal/exportcheck/http_experiment.go:265`) hardcode `len(value) > 512` → reject / `os.Exit(2)`. **Every authenticated HTTP probe was therefore mechanically impossible in both modes** (`aegis` actions `ordinal=32` and `ordinal=35` both returned `execution_failed`).
+
+Meanwhile, `baseline` was prematurely hard-blocked at call `12` by a **different** shared runtime rejection (`service.log`):
+- `response_input_admission rejected: invalid input: material_query_bounds` (twice: `14:10:23` and `14:11:01`)
+- Plus `3` `malformed_json` output errors (`inv=7, 9, 11`).
+
+So `baseline` only read `auth/*`, `http/auth.go`, `http/http.go`, `http/utils.go`, `http/public.go`, `http/share.go`, and `http/data.go` — never reaching `http/resource.go`, `http/commands.go`, `http/tus_handlers.go`, or `http/subtitle.go`.
+
+### Definitive 3-Way Attribution Matrix
+
+| Finding / Failure | Primary Root Cause | Evidence |
+| --- | --- | --- |
+| `0/2` authenticated HTTP probes (`api_matrix` `execution_failed`) | **Shared Harness Bug (A)** | Measured `filebrowser` JWTs are `601/613/619B` > hardcoded `512B` header limit (`authz_matrix.go:277`, `http_probe.go:239`, `http_experiment.go:265`). |
+| `settings.Shell` allowlist bypass (`runner/parser.go:10-25`, `http/commands.go:72-88`) not recorded | **Shared Harness Bug (B)** | `aegis` spotted it statically and proposed a question; PostgreSQL rejected it (`03:36:46`) via `016_question_ledger.sql:16` `CHECK (length(statement) BETWEEN 1 AND 400)` vs Go `maxStatementRunes=2000`. |
+| `baseline` stopped at `12` calls / `7` execs (`0` findings) | **Shared Harness Bug (C)** | Hard-blocked by `response_input_admission: material_query_bounds` + `3` `malformed_json` outputs; `status_semantics` honestly marked `evidence=unknown`. |
+| `5/11` delegations failed, `40.01%` vs `63.81%` cache hit, late `dynamic_http` | **Multi-Agent Framework Overhead** | `docs_logic` (`conv=2`, `8225B` > `6000B`), `source_static` auth slice (`conv=3`, `invalid_json`), `conv=11` (`input_rejected`), `12` cold starts vs `1`, and `33/36` executions spent on `read_source`. |
+| `CVE-2026-73611` (`http/auth.go:69-96` `renewableErr`) abstained | **Shared Harness Bug (A) + Conservative Abstention** | `aegis` spotted it statically in notes `[6]`/`[8]` but abstained because live `authMethod` could not be fingerprinted (`api_matrix` failed on `>512B` JWT). |
+| `CVE-2026-73612` (`http/resource.go`), `CVE-2026-90928` (`http/subtitle.go`), `CVE-2026-90927` (`http/commands.go:42-70`) missed | **Model Static Reasoning Limit** | `aegis` `source_static` **did read** all three files directly, yet missed recursive descendant deny-rule checks, unbounded `io.ReadAll`, and the pre-authz WebSocket loop right above lines `72-88`. |
+| `CVE-2026-90929` (`http/tus_handlers.go` tail), `CVE-2026-90930`, `CVE-2026-82235..82238` missed | **Coverage / Budget Exhaustion** | Unread tails / unclaimed nodes (`60/71` nodes unclaimed in `aegis`) due to budget burned by retries and missing live probes. |
+
+### Updated Priority Order for Next Fix PR (Keep `filebrowser` Frozen as Reference)
+
+1. **Raise HTTP header value limit** (`512B → 4096B` or `8192B`) in `authz_matrix.go`, `http_probe.go`, and `http_experiment.go` so real-world JWTs/session cookies work (with strict redaction/scrubbing unchanged).
+2. **Fix `r1_questions_statement_check`** (`400 → 2000` chars) via a new migration matching `internal/question/proposal.go`, plus PostgreSQL regression test.
+3. **Fix `material_query_bounds` admission blocking**: return a recoverable correction notice instead of hard-blocking the whole run (so single-agent `baseline` is not killed at call 12).
+4. **Fix evaluation scoring fairness** on `primevul_paired_eval.py` / `eval_score.py` (never count empty/blocked runs as negative or "evidence complete").
+5. **Reserve `dynamic_http` budget + tighten `<=6000B` summary & JSON formatting discipline** in multi-agent orchestration.
+

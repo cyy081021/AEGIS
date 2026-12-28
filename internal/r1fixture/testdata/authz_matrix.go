@@ -64,7 +64,7 @@ type observation struct {
 
 const (
 	maxBody              = 64 << 10
-	maxInput             = 16 << 10
+	maxInput             = 64 << 10
 	maxRequestBody       = 4096
 	minIdentities        = 2
 	maxIdentities        = 4
@@ -271,7 +271,7 @@ func validIdentity(who identity) bool {
 		return false
 	}
 	for name, value := range who.Headers {
-		if name == "" || len(name) > 64 || len(value) > 512 {
+		if name == "" || len(name) > 64 || len(value) > 8192 {
 			return false
 		}
 		if strings.EqualFold(name, "host") || strings.EqualFold(name, "content-length") || strings.EqualFold(name, "transfer-encoding") {

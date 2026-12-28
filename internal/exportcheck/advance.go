@@ -603,6 +603,8 @@ func refusalFeedback(notice string) string {
 		text += "verify_finding requires non-empty top-level \"citations\":[<citation_index>, ...] referencing delivered sources (put citations at the top level alongside \"action\", NEVER omit it or nest it inside action.arguments). "
 	case "response_input_admission: material_query_arguments":
 		text += "material-query arguments rejected: pass ONLY permitted keys for the chosen op — e.g. op=\"read\" accepts ONLY {\"op\":\"read\",\"path\":\"...\",\"start_line\":1,\"max_lines\":100} (NEVER pass end_line, line_start, or unknown keys); op=\"tree\"/\"list\" accepts {\"op\":\"tree\",\"prefix\":\"\",\"offset\":0}; op=\"search\"/\"regex_search\" accepts {\"op\":\"search\",\"prefix\":\"\",\"query\":\"...\",\"offset\":0}. "
+	case "response_input_admission: material_query_bounds":
+		text += "material-query bounds exceeded: keep start_line >= 1, offset >= 0, max_lines <= 200, path/prefix <= 512 bytes, and batch between 2 and 6 queries. "
 	case "response_input_admission: material_query_path_not_in_snapshot":
 		text += "The requested path does not exist in the pinned archive snapshot. Check the exact case-sensitive archive path (e.g. \"src/<file>\" or call {\"op\":\"tree\"} first to list valid paths). "
 	case "control_arguments_unsupported: unknown_or_fixed_control",

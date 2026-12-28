@@ -193,12 +193,17 @@ func TestMaterialQueryReadWiderBoundStaysWithinJSONCap(t *testing.T) {
 }
 
 func TestMaterialQueryArgumentBoundary(t *testing.T) {
-	for _, raw := range []string{`{"op":"read","path":"a","command":"whoami"}`, `{"op":"search","query":""}`, `{"op":"read","path":"a","max_lines":201}`, `{"op":"list","path":"a"}`, `{"op":"tree","path":"a"}`, `{"op":"tree","query":"foo"}`} {
+	for _, raw := range []string{`{"op":"read","path":"a","command":"whoami"}`, `{"op":"search","query":""}`, `{"op":"read","path":"a","max_lines":2001}`, `{"op":"read","path":"a","max_lines":-1}`, `{"op":"list","path":"a"}`, `{"op":"tree","path":"a"}`, `{"op":"tree","query":"foo"}`} {
 		var args map[string]json.RawMessage
 		json.Unmarshal([]byte(raw), &args)
 		if _, _, e := decodeMaterialQuery(args); e == nil {
 			t.Fatal(raw)
 		}
+	}
+	var clampArgs map[string]json.RawMessage
+	json.Unmarshal([]byte(`{"op":"read","path":"a","max_lines":250}`), &clampArgs)
+	if q, _, err := decodeMaterialQuery(clampArgs); err != nil || q.MaxLines != 200 {
+		t.Fatalf("expected max_lines=250 to clamp to 200, got %+v %v", q, err)
 	}
 	var good map[string]json.RawMessage
 	json.Unmarshal([]byte(`{"op":"tree","prefix":"wp-includes/","offset":0}`), &good)
