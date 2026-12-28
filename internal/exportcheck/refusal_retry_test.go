@@ -17,7 +17,7 @@ import (
 func TestOnlyRepairableRefusalsEarnTheCorrectiveRound(t *testing.T) {
 	for _, boundary := range []string{"question_step_rejected", "finding_admission",
 		"specialist_admission", "research_revision_admission", "response_input_source_mismatch",
-		"coordinator_control_not_permitted"} {
+		"coordinator_control_not_permitted", "duplicate_control"} {
 		if !retryableRefusal[boundary] {
 			t.Fatalf("%s should be repairable", boundary)
 		}
@@ -162,5 +162,9 @@ func TestRefusalScopeAllowsPerDelegationAndEnforcesRunCeiling(t *testing.T) {
 	fbCoord := refusalFeedback("coordinator_control_not_permitted: coordinator_control_not_permitted")
 	if !strings.Contains(fbCoord, "delegate_dynamic_http") || !strings.Contains(fbCoord, "specialist") {
 		t.Fatalf("expected coordinator delegation recovery guidance, got: %s", fbCoord)
+	}
+	fbDup := refusalFeedback("duplicate_control: duplicate_control")
+	if !strings.Contains(fbDup, "already executed") || !strings.Contains(fbDup, "do not repeat") {
+		t.Fatalf("expected duplicate control recovery guidance, got: %s", fbDup)
 	}
 }
