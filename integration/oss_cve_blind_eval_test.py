@@ -22,6 +22,7 @@ import threading
 import zipfile
 
 from oss_cve_blind_eval import (
+    GENERIC_BASELINE_SYS,
     GENERIC_COORD_SYS,
     GENERIC_MISSION,
     GENERIC_PARALLEL_ADDON,
@@ -33,11 +34,12 @@ from phase3_parallel_mapreduce import delivered_sources, parse_state
 from provider_runtime_b01 import FIXTURE_KEY, cloud_fixture
 from question_context_evidence import step_response
 
-SECRET_JWT = "eyJhbGciOiJIUzI1NiJ9.sealed-e03-test-payload.signature-token-9988"
+# Realistic >512B sealed JWT to guard against regression in header-value limits.
+SECRET_JWT = "eyJhbGciOiJIUzI1NiJ9." + ("sealed-e03-test-payload-" * 27) + ".signature-token-9988"
 
 
 def verify_prompt_hygiene() -> None:
-    joined = "\n".join([GENERIC_MISSION, GENERIC_COORD_SYS, GENERIC_PARALLEL_ADDON, *GENERIC_ROLE_SYS.values()]).lower()
+    joined = "\n".join([GENERIC_MISSION, GENERIC_COORD_SYS, GENERIC_BASELINE_SYS, GENERIC_PARALLEL_ADDON, *GENERIC_ROLE_SYS.values()]).lower()
     for banned in ("filebrowser", "vaultgrid", "wordpress", "elfguard", "cve-", "ghsa-", "cwe-", "/api/v1/health"):
         assert banned not in joined, f"target-specific or leaky token found in generic prompt: {banned}"
 
@@ -173,7 +175,14 @@ def build_mock_reply():
                 "schema_version": 1, "kind": "act", "thought": "Record finding atomically.",
                 "citations": obs_cits,
                 "action": {"tool": "settle_and_record_finding", "arguments": {
-                    "proposal": {"statement": "Test finding in cmd/main.go", "raised_by": obs_id, "checks": ["mechanism"]},
+                    "proposal": {
+                        "statement": (
+                            "Test finding in cmd/main.go verifying Go-to-PostgreSQL statement length consistency above 400 characters. "
+                            + ("Additional deterministic context confirming r1_questions_statement_check accepts statements exceeding 400 characters. " * 4)
+                        ),
+                        "raised_by": obs_id,
+                        "checks": ["mechanism"],
+                    },
                     "checks": [{"check": "mechanism", "evidence": obs_id, "outcome": "supports", "basis": "Observed in cmd/main.go"}],
                     "finding": {
                         "question_outcome": "supports", "title": "E03 plumbing verification finding",
@@ -196,6 +205,79 @@ def build_mock_reply():
     return reply
 
 
+def build_baseline_mock_reply():
+    def reply(_payload, wire, _mode):
+        assert SECRET_JWT not in json.dumps(wire), "sealed JWT leaked into provider wire!"
+        st = parse_state(wire)
+        sources = delivered_sources(wire)
+        obs = [s for s in sources if s["role"].endswith("-observation")]
+        if not obs:
+            return step_response(wire["model"], {
+                "schema_version": 1, "kind": "act", "thought": "Read entrypoint directly.",
+                "action": {"tool": "read_source", "arguments": {"op": "read", "path": "cmd/main.go"}},
+            })
+        if not any("unauthorized" in str(s.get("content", "")) for s in sources):
+            return step_response(wire["model"], {
+                "schema_version": 1, "kind": "act", "thought": "Probe /check directly with sealed identities.",
+                "action": {"tool": "api_matrix", "arguments": {"method": "GET", "path": "/check", "identities": ["anon", "user"]}},
+            })
+        findings = st.get("recorded_findings") or []
+        if not findings:
+            obs_id = (st.get("observations") or [])[0]["id"]
+            obs_cits = [s["citation_index"] for s in obs]
+            return step_response(wire["model"], {
+                "schema_version": 1, "kind": "act", "thought": "Record finding atomically.",
+                "citations": obs_cits,
+                "action": {"tool": "settle_and_record_finding", "arguments": {
+                    "proposal": {"statement": "Baseline test finding in cmd/main.go", "raised_by": obs_id, "checks": ["mechanism"]},
+                    "checks": [{"check": "mechanism", "evidence": obs_id, "outcome": "supports", "basis": "Observed in cmd/main.go"}],
+                    "finding": {
+                        "question_outcome": "supports", "title": "E03 baseline plumbing finding",
+                        "severity": "low", "severity_basis": "Test harness finding", "impact": "Test only",
+                        "conditions": ["Loopback"], "reproduction": ["GET /check"], "remediation": "N/A",
+                    },
+                }},
+            })
+        return step_response(wire["model"], {
+            "schema_version": 1, "kind": "finish", "thought": "Baseline test complete.",
+            "summary": "Completed generic E03 baseline test.",
+            "citations": [obs[0]["citation_index"]],
+        })
+
+    return reply
+
+
+def run_baseline_test(tmp: Path, src: Path, ids_path: Path) -> dict[str, object]:
+    srv, target_url, hits = start_stub_server()
+    try:
+        with cloud_fixture(tmp / "base-cloud", respond=build_baseline_mock_reply(), request_mode=lambda _: "e03base", provider="deepseek") as (proxy, cert, _calls, _rel):
+            args = argparse.Namespace(
+                mode="baseline", source_dir=src, target_name="neutral-oss-fixture",
+                base_url=target_url, identities_json=ids_path,
+                include_docs=False, strip_advisory_files=False,
+                max_file_bytes=262144, max_archive_bytes=4 * 1024 * 1024,
+                provider="deepseek", coord_reasoning="max", worker_reasoning="high",
+                calls=16, executions=8, wall=120, max_input_bytes=262144,
+                parallel=True, max_concurrent=4, out=tmp / "e03-baseline-out", prepare=False,
+            )
+            env_mock = {
+                "DEEPSEEK_API_KEY": FIXTURE_KEY, "HTTPS_PROXY": proxy,
+                "NO_PROXY": "127.0.0.1,localhost", "SSL_CERT_FILE": str(cert),
+            }
+            res = run_oss_blind_eval(args, extra_env=env_mock)
+    finally:
+        srv.shutdown()
+
+    assert hits["seen_jwt"] >= 1, f"baseline sealed X-Auth JWT was never sent to target: {hits}"
+    assert res["eval_mode"] == "baseline", res
+    assert res["parallel_mode"] is False, res
+    assert res["require_verifier"] is False, res
+    assert res["run_state"] == "finished", res
+    assert res["findings_count"] == 1, res
+    assert res["credential_leak_check"]["status"] == "clean", res["credential_leak_check"]
+    return {"seen_jwt": hits["seen_jwt"], "leak": res["credential_leak_check"]["status"], "findings": res["findings_count"]}
+
+
 def main() -> None:
     verify_prompt_hygiene()
     with TemporaryDirectory(prefix="aegis-e03-test-") as td:
@@ -211,7 +293,7 @@ def main() -> None:
         try:
             with cloud_fixture(tmp, respond=build_mock_reply(), request_mode=lambda _: "e03test", provider="deepseek") as (proxy, cert, _calls, _rel):
                 args = argparse.Namespace(
-                    source_dir=src, target_name="neutral-oss-fixture",
+                    mode="aegis", source_dir=src, target_name="neutral-oss-fixture",
                     base_url=target_url, identities_json=ids_path,
                     include_docs=False, strip_advisory_files=False,
                     max_file_bytes=262144, max_archive_bytes=4 * 1024 * 1024,
@@ -233,7 +315,9 @@ def main() -> None:
         assert res["status_semantics"]["model_verification_status"] == "verified", res["status_semantics"]
         assert res["status_semantics"]["formal_signoff_status"] == "pending_human_review", res["status_semantics"]
         assert res["credential_leak_check"]["status"] == "clean", res["credential_leak_check"]
-        print(json.dumps({"status": "PASS", "seen_jwt": hits["seen_jwt"], "leak": res["credential_leak_check"]["status"], "findings": res["executive_summary"]["confirmed_findings"]}))
+        (tmp / "base-cloud").mkdir(exist_ok=True)
+        base_summary = run_baseline_test(tmp, src, ids_path)
+        print(json.dumps({"status": "PASS", "aegis": {"seen_jwt": hits["seen_jwt"], "leak": res["credential_leak_check"]["status"], "findings": res["executive_summary"]["confirmed_findings"]}, "baseline": base_summary}))
 
 
 if __name__ == "__main__":

@@ -30,17 +30,17 @@ const (
 )
 
 const (
-	stepThoughtLimit = 6000
+	stepThoughtLimit = 12000
 	// stepSummaryLimit bounds the closing statement. The mission requires a
 	// per-declaration and per-object account plus the uncovered items, and two
 	// recorded runs stopped at 828 and 816 code points against a limit of 800,
 	// so the closing statement was the only thing standing between them and a
 	// finished run. It was raised to 1200 for that, and a later run reading a
 	// twenty-five file tree needs more room than that for the same account.
-	stepSummaryLimit  = 6000
+	stepSummaryLimit  = 16000
 	stepToolMaxRunes         = 64
 	stepCitationLimit        = 64
-	stepPayloadBytes         = 64000
+	stepPayloadBytes         = 96000
 	stepBlackboardFocusLimit = 400
 	stepBlackboardNoteLimit  = 1200
 	stepBlackboardKeyLimit   = 180

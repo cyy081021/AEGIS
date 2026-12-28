@@ -59,11 +59,19 @@ GENERIC_MISSION = (
 GENERIC_COORD_SYS = (
     "你是通用盲态安全研究协调者，无直接工具权限，必须委派专家协同完成评估。"
     "先通过 docs_logic 测绘目录结构、构建入口与架构/权限说明，通过 source_static 审计认证、鉴权、"
-    "路径/资源隔离、命令或输入处理等高风险边界；若提供了授权活体靶场，再委派 dynamic_http 用服务端封存的多身份池"
-    "对可疑路径与对照防御项做实证。"
+    "路径/资源隔离、命令或输入处理等高风险边界；若提供了授权活体靶场，务必在执行预算仍充裕时提前委派 dynamic_http"
+    "用服务端封存的多身份池对可疑路径与对照防御项做实证（切勿将执行预算全部耗尽在静态读取上）。"
     "切换阶段或沉淀关键线索时，可在当前轮 JSON 顶层附带可选 blackboard_note（含 active_focus/kind/surface_key/note）。"
     "每个实证缺陷优先使用 settle_and_record_finding 单轮原子入账；有 1–4 条待复核 Finding 时，"
     "优先单次委派 independent_verifier 批量复核（切勿拆成多个复核会话），并在收到复核结果后诚实 finish（列明未覆盖项与边界）。"
+)
+
+GENERIC_BASELINE_SYS = (
+    "你是独立盲态安全研究员（单 Agent 基线模式），直接拥有 read_source 工具权限"
+    "（若提供了授权活体靶场，同时拥有 api_http 与 api_matrix，认证凭据由服务端封存并自动注入）。"
+    "请自行测绘目录结构、入口与安全契约，交叉审计认证与会话管理、权限与访问控制边界、"
+    "文件路径与资源隔离、外部输入/命令与状态变更处理；若提供了授权活体靶场，再针对可疑端点与对照强防御端点做可复现验证。"
+    "每个实证缺陷优先使用 settle_and_record_finding 单轮原子入账，诚实列明未覆盖项与未知边界后立即 finish。"
 )
 
 GENERIC_PARALLEL_ADDON = (
@@ -84,7 +92,8 @@ GENERIC_ROLE_SYS = {
         "给出精确文件路径、行号与代码机制，必要时附带可选 blackboard_note，完成后立即 finish。"
     ),
     "dynamic_http": (
-        "你是授权活体靶场动态安全实验专家。在已授权回环目标上拥有 api_http（单身份探测）与 api_matrix（多身份对照），"
+        "你是授权活体靶场动态安全实验专家。在已授权回环目标上拥有控制名 api_http（单身份探测）与 api_matrix（多身份对照）"
+        "（必须填写控制名 api_http 或 api_matrix，切勿填写底层程序名如 authz-matrix 或 http-probe），"
         "认证凭据由服务端封存并自动注入。请针对静态定位到的可疑端点与对照强防御端点执行可复现验证，"
         "区分真实缺陷与正常受限行为，必要时附带可选 blackboard_note，基于真实响应立即 finish。"
     ),
@@ -294,16 +303,20 @@ def run_oss_blind_eval(args: argparse.Namespace, extra_env: dict[str, str] | Non
     if not args.prepare:
         secrets_to_scrub.append(credential)
 
+    eval_mode = getattr(args, "mode", "aegis")
+    is_baseline = eval_mode == "baseline"
+
     result: dict[str, Any] = {
         "status": "PREPARED_WITHOUT_DISPATCH" if args.prepare else "NOT_ASSESSED",
         "contract": "e03-oss-blind-eval@1",
+        "eval_mode": eval_mode,
         "target_name": args.target_name,
         "mode": "static+dynamic" if has_live else "static_only",
         "provider": args.provider,
         "model": deployment["model"],
         "archive": archive_meta,
-        "parallel_mode": bool(args.parallel),
-        "require_verifier": True,
+        "parallel_mode": (not is_baseline) and bool(args.parallel),
+        "require_verifier": not is_baseline,
         "identity_names": [w["name"] for w in ids_list],
     }
     if args.prepare:
@@ -377,7 +390,9 @@ def run_oss_blind_eval(args: argparse.Namespace, extra_env: dict[str, str] | Non
                 seed_res = must(api, "owner", "POST", project + "/agent-configs/components/seed-redteam", {}, 200)
                 base_cfg = must(api, "owner", "GET", project + "/agent-configs/document-review")["config"]
 
-                coord_sys = GENERIC_COORD_SYS + (" " + GENERIC_PARALLEL_ADDON if args.parallel else "")
+                coord_sys = GENERIC_BASELINE_SYS if is_baseline else (
+                    GENERIC_COORD_SYS + (" " + GENERIC_PARALLEL_ADDON if args.parallel else "")
+                )
                 coord_cfg = _factory_components(
                     dict(base_cfg, provider=deployment["provider"], model=deployment["model"],
                          budget=args.max_input_bytes, goal=GENERIC_MISSION, system=coord_sys,
@@ -391,7 +406,9 @@ def run_oss_blind_eval(args: argparse.Namespace, extra_env: dict[str, str] | Non
                     "provider_protocol": deployment["protocol"], "prompt_profile_version": 7,
                 }, 201)
 
-                roles = ["docs_logic", "source_static"] + (["dynamic_http"] if has_live else []) + ["independent_verifier"]
+                roles = (["source_static"] if is_baseline else (
+                    ["docs_logic", "source_static"] + (["dynamic_http"] if has_live else []) + ["independent_verifier"]
+                ))
                 workers: dict[str, dict[str, Any]] = {}
                 assemblies: dict[str, Any] = {"coordinator": inspect_factory_assembly(api, project, coord_m)}
                 for name in roles:
@@ -472,28 +489,40 @@ def run_oss_blind_eval(args: argparse.Namespace, extra_env: dict[str, str] | Non
                     verifier_controls = ["read_source", "api_http", "api_matrix"]
 
                 call_cap = max(1, args.calls - 2)
-                specs = [
-                    {"name": "docs_logic", "description": "Maps repository layout, entrypoints, and security docs.",
-                     "manifest_id": int(workers["docs_logic"]["id"]), "manifest_version": 1,
-                     "controls": ["read_source"], "max_model_calls": min(8, call_cap), "max_executions": min(6, args.executions)},
-                    {"name": "source_static", "description": "Audits auth, authz, path, and input-handling code.",
-                     "manifest_id": int(workers["source_static"]["id"]), "manifest_version": 1,
-                     "controls": ["read_source"], "max_model_calls": min(14, call_cap), "max_executions": min(10, args.executions)},
-                ]
-                if has_live:
+                if is_baseline:
+                    specs = [{
+                        "name": "source_static",
+                        "description": "Unused placeholder in direct single-agent baseline mode.",
+                        "manifest_id": int(workers["source_static"]["id"]), "manifest_version": 1,
+                        "controls": ["read_source"],
+                        "max_model_calls": min(2, call_cap),
+                        "max_executions": min(1, args.executions),
+                    }]
+                    coord_controls = ["read_source", "api_http", "api_matrix"] if has_live else ["read_source"]
+                else:
+                    specs = [
+                        {"name": "docs_logic", "description": "Maps repository layout, entrypoints, and security docs.",
+                         "manifest_id": int(workers["docs_logic"]["id"]), "manifest_version": 1,
+                         "controls": ["read_source"], "max_model_calls": min(8, call_cap), "max_executions": min(6, args.executions)},
+                        {"name": "source_static", "description": "Audits auth, authz, path, and input-handling code.",
+                         "manifest_id": int(workers["source_static"]["id"]), "manifest_version": 1,
+                         "controls": ["read_source"], "max_model_calls": min(14, call_cap), "max_executions": min(10, args.executions)},
+                    ]
+                    if has_live:
+                        specs.append({
+                            "name": "dynamic_http", "description": "Tests candidate endpoints and controls on loopback target.",
+                            "manifest_id": int(workers["dynamic_http"]["id"]), "manifest_version": 1,
+                            "controls": ["api_http", "api_matrix"], "max_model_calls": min(14, call_cap), "max_executions": min(10, args.executions),
+                        })
                     specs.append({
-                        "name": "dynamic_http", "description": "Tests candidate endpoints and controls on loopback target.",
-                        "manifest_id": int(workers["dynamic_http"]["id"]), "manifest_version": 1,
-                        "controls": ["api_http", "api_matrix"], "max_model_calls": min(14, call_cap), "max_executions": min(10, args.executions),
+                        "name": "independent_verifier", "description": "Independently verifies or refutes recorded findings.",
+                        "manifest_id": int(workers["independent_verifier"]["id"]), "manifest_version": 1,
+                        "controls": verifier_controls, "max_model_calls": min(12, call_cap), "max_executions": min(8, args.executions),
                     })
-                specs.append({
-                    "name": "independent_verifier", "description": "Independently verifies or refutes recorded findings.",
-                    "manifest_id": int(workers["independent_verifier"]["id"]), "manifest_version": 1,
-                    "controls": verifier_controls, "max_model_calls": min(12, call_cap), "max_executions": min(8, args.executions),
-                })
+                    coord_controls = []
 
                 plan: dict[str, Any] = {
-                    "request_key": f"e03-{args.target_name}-1"[:100],
+                    "request_key": f"e03-{args.target_name}-{eval_mode}-1"[:100],
                     "purpose": f"Blind security audit of {args.target_name}."[:220],
                     "goal_id": int(goal["id"]), "goal_version": 1,
                     "manifest_id": int(coord_m["id"]), "manifest_version": 1,
@@ -505,14 +534,14 @@ def run_oss_blind_eval(args: argparse.Namespace, extra_env: dict[str, str] | Non
                     "delegation_contract": "specialist-delegation@1",
                     "question_sources_contract": "fixed-source-questions@1", "research_state_version": 3,
                     "correction_contract": "research-step-correction@1",
-                    "mission": {"mode": "comprehensive_redteam", "require_verifier": True},
+                    "mission": {"mode": "comprehensive_redteam", "require_verifier": not is_baseline},
                     "budget": {"max_model_calls": args.calls, "max_executions": args.executions, "wall_seconds": args.wall},
                     "max_model_calls": args.calls, "max_executions": args.executions, "wall_seconds": args.wall,
-                    "coordinator_controls": [],
+                    "coordinator_controls": coord_controls,
                     "specialists": specs,
                     "tools": tools,
                 }
-                if args.parallel:
+                if args.parallel and not is_baseline:
                     plan["parallel_delegation_contract"] = "parallel-delegation@1"
                     plan["max_concurrent_delegations"] = args.max_concurrent
 
@@ -571,6 +600,7 @@ def main() -> None:
     ap.add_argument("--executions", type=int, default=36)
     ap.add_argument("--wall", type=int, default=900)
     ap.add_argument("--max-input-bytes", type=int, default=393216)
+    ap.add_argument("--mode", choices=("aegis", "baseline"), default="aegis", help="Evaluation mode: multi-agent aegis or single-agent baseline")
     ap.add_argument("--parallel", action="store_true", default=True)
     ap.add_argument("--max-concurrent", type=int, default=4)
     ap.add_argument("--out", type=Path, required=True)

@@ -239,6 +239,9 @@ func decodeMaterialQueryDepth(args map[string]json.RawMessage, depth int) (mater
 			return q, nil, queryError("arguments")
 		}
 	}
+	if q.Op == "read" && q.MaxLines > 200 && q.MaxLines <= 2000 {
+		q.MaxLines = 200
+	}
 	if len(q.Path) > 512 || len(q.Prefix) > 512 || q.Offset < 0 || q.Offset > 1000000 || q.StartLine < 0 || q.StartLine > 10000000 || q.MaxLines < 0 || q.MaxLines > 200 {
 		return q, nil, queryError("bounds")
 	}
