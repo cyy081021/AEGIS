@@ -16,7 +16,8 @@ import (
 // round; nothing about admission is relaxed.
 func TestOnlyRepairableRefusalsEarnTheCorrectiveRound(t *testing.T) {
 	for _, boundary := range []string{"question_step_rejected", "finding_admission",
-		"specialist_admission", "research_revision_admission", "response_input_source_mismatch"} {
+		"specialist_admission", "research_revision_admission", "response_input_source_mismatch",
+		"coordinator_control_not_permitted"} {
 		if !retryableRefusal[boundary] {
 			t.Fatalf("%s should be repairable", boundary)
 		}
@@ -157,5 +158,9 @@ func TestRefusalScopeAllowsPerDelegationAndEnforcesRunCeiling(t *testing.T) {
 	fbOutcome := refusalFeedback("finding_admission: finding_question_outcome_invalid")
 	if !strings.Contains(fbOutcome, "supports") || !strings.Contains(fbOutcome, "contradicts") {
 		t.Fatalf("expected finding outcome recovery guidance, got: %s", fbOutcome)
+	}
+	fbCoord := refusalFeedback("coordinator_control_not_permitted: coordinator_control_not_permitted")
+	if !strings.Contains(fbCoord, "delegate_dynamic_http") || !strings.Contains(fbCoord, "specialist") {
+		t.Fatalf("expected coordinator delegation recovery guidance, got: %s", fbCoord)
 	}
 }

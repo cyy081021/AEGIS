@@ -540,6 +540,7 @@ var retryableRefusal = map[string]bool{
 	"response_input_source_not_delivered": true,
 	"response_input_source_mismatch":      true,
 	"control_arguments_unsupported":       true,
+	"coordinator_control_not_permitted":   true,
 	"specialist_control_not_permitted":    true,
 	"unregistered_action":                 true,
 	"blackboard_update":                   true,
@@ -607,6 +608,9 @@ func refusalFeedback(notice string) string {
 		text += "material-query bounds exceeded: keep start_line >= 1, offset >= 0, max_lines <= 200, path/prefix <= 512 bytes, and batch between 2 and 6 queries. "
 	case "response_input_admission: material_query_path_not_in_snapshot":
 		text += "The requested path does not exist in the pinned archive snapshot. Check the exact case-sensitive archive path (e.g. \"src/<file>\" or call {\"op\":\"tree\"} first to list valid paths). "
+	case "coordinator_control_not_permitted: coordinator_control_not_permitted",
+		"coordinator_control_not_permitted: control_not_in_available_controls":
+		text += "Coordinator cannot invoke execution controls directly; delegate to the appropriate specialist (e.g. delegate_dynamic_http, delegate_source_static, delegate_docs_logic, delegate_independent_verifier, or delegate_parallel), settle/record findings, or finish. "
 	case "control_arguments_unsupported: unknown_or_fixed_control",
 		"specialist_control_not_permitted: control_not_in_available_controls",
 		"unregistered_action: control_not_registered":
@@ -819,7 +823,7 @@ func (s *Service) admitControl(ctx context.Context, r *run, name, rationale, hyp
 func (s *Service) admitControlArguments(ctx context.Context, r *run, name, rationale, hypothesis string, references []int, conditions []string, arguments map[string]json.RawMessage) error {
 	if !r.controlAllowed(name) {
 		if r.activeDelegation() == nil && r.plan.CoordinatorControls != nil {
-			return s.transition(ctx, r, "blocked", "coordinator_control_not_permitted")
+			return s.admissionError(ctx, r, platform.Reason(platform.ErrInvalid, "coordinator_control_not_permitted"), "coordinator_control_not_permitted")
 		}
 		if r.activeDelegation() != nil {
 			return s.admissionError(ctx, r, platform.Reason(platform.ErrInvalid, "control_not_in_available_controls"), "specialist_control_not_permitted")
