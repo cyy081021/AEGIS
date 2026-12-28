@@ -542,6 +542,7 @@ var retryableRefusal = map[string]bool{
 	"control_arguments_unsupported":       true,
 	"coordinator_control_not_permitted":   true,
 	"specialist_control_not_permitted":    true,
+	"duplicate_control":                   true,
 	"unregistered_action":                 true,
 	"blackboard_update":                   true,
 	"finding_verification":                true,
@@ -611,6 +612,8 @@ func refusalFeedback(notice string) string {
 	case "coordinator_control_not_permitted: coordinator_control_not_permitted",
 		"coordinator_control_not_permitted: control_not_in_available_controls":
 		text += "Coordinator cannot invoke execution controls directly; delegate to the appropriate specialist (e.g. delegate_dynamic_http, delegate_source_static, delegate_docs_logic, delegate_independent_verifier, or delegate_parallel), settle/record findings, or finish. "
+	case "duplicate_control: duplicate_control":
+		text += "That fixed non-parameterized control was already executed; do not repeat it — choose a different control, settle/record findings, or finish. "
 	case "control_arguments_unsupported: unknown_or_fixed_control",
 		"specialist_control_not_permitted: control_not_in_available_controls",
 		"unregistered_action: control_not_registered":
@@ -828,7 +831,7 @@ func (s *Service) admitControlArguments(ctx context.Context, r *run, name, ratio
 		if r.activeDelegation() != nil {
 			return s.admissionError(ctx, r, platform.Reason(platform.ErrInvalid, "control_not_in_available_controls"), "specialist_control_not_permitted")
 		}
-		return s.transition(ctx, r, "blocked", "specialist_control_not_permitted")
+		return s.admissionError(ctx, r, platform.Reason(platform.ErrInvalid, "control_not_in_available_controls"), "specialist_control_not_permitted")
 	}
 	assignmentNumber := 0
 	if assignment := r.activeDelegation(); assignment != nil {
@@ -862,6 +865,9 @@ func (s *Service) admitControlArguments(ctx context.Context, r *run, name, ratio
 	}
 	for _, action := range r.Actions {
 		if action.Control == name && r.plan.responseInput(name) == nil && r.plan.materialQuery(name) == nil && r.plan.httpExperiment(name) == nil && r.plan.binaryReplay(name) == nil {
+			if r.plan.hasParameterizedControl() || r.plan.DelegationContract == SpecialistDelegationContract {
+				return s.admissionError(ctx, r, platform.Reason(platform.ErrConflict, "duplicate_control"), "duplicate_control")
+			}
 			return s.transition(ctx, r, "blocked", "duplicate_control")
 		}
 	}

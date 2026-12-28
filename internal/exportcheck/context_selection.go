@@ -245,6 +245,9 @@ func (s *Service) selectAudienceFolding(ctx context.Context, tx *sql.Tx, r run) 
 					fullBytes = int(sz)
 				}
 			}
+			if a.MaterialQuery != nil && a.Observation.ByteLength > 0 {
+				fullBytes += int(a.Observation.ByteLength)
+			}
 			tags := actionTags(a)
 			if targetID > 0 {
 				tags = append(tags, fmt.Sprintf("artifact:%d", targetID))

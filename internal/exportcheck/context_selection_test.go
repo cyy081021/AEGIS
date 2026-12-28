@@ -302,3 +302,49 @@ func TestSelectEpochFoldingInheritsParentPrefixForFreshWorker(t *testing.T) {
 		t.Fatalf("expected parent CompactionEpoch unchanged, got %d", r.CompactionEpoch)
 	}
 }
+
+func TestSelectAudienceFoldingCountsMaterialQueryStdoutBytes(t *testing.T) {
+	// Single-agent baseline run with 8 material_query reads whose wrapper stdout
+	// is 26 KiB each: counting Observation.ByteLength ensures older reads fold
+	// before crossing the calibrated byte budget (preventing profile_byte_limit).
+	actions := make([]Action, 0, 8)
+	for i := 1; i <= 8; i++ {
+		actions = append(actions, Action{
+			Ordinal:    i,
+			Control:    "read_source",
+			Capability: MaterialReadTool,
+			Inputs: []workflow.ArtifactBinding{
+				{Kind: "artifact", Role: "target", ID: int64(500 + i), Version: 1, SHA256: strings.Repeat("a", 64)},
+			},
+			MaterialQuery: &MaterialQueryProvenance{Query: json.RawMessage(`{"op":"read","path":"pkg/file.go"}`)},
+			Observation: &research.ExecutionObservation{
+				ObservationID: int64(i),
+				ArtifactID:    int64(600 + i),
+				ByteLength:    26000,
+				SHA256:        strings.Repeat("b", 64),
+			},
+		})
+	}
+	r := run{
+		plan: Plan{
+			DelegationContract: SpecialistDelegationContract,
+			Purpose:            "Single-agent static audit",
+			Tools:              []ToolPlan{{Control: "read_source", Tool: MaterialReadTool, MaterialQuery: &MaterialQueryContract{Contract: materialQueryContract}}},
+		},
+		checkpoint: checkpoint{Actions: actions},
+	}
+	fIn, fOut, plan, err := (&Service{}).selectAudienceFolding(context.Background(), nil, r)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var newestCost int
+	if it, ok := plan.ByKey["input:7"]; ok {
+		newestCost = it.Cost
+	}
+	if newestCost < 34000 {
+		t.Fatalf("expected input:7 Cost to include 26KB stdout (>=34000), got %d", newestCost)
+	}
+	if !fIn[0] || !fOut[0] {
+		t.Fatalf("expected oldest large material_query action to fold under default budget: fIn=%v fOut=%v", fIn, fOut)
+	}
+}

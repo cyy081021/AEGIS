@@ -3,9 +3,9 @@ package platform
 import "runtime/debug"
 
 // Version identifies the binary. The public HTTP major version changes independently.
-const Version = "0.4.1-core-a"
+const Version = "1.0.0"
 const APIVersion = "v1"
-const BaseSchemaVersion = 18
+const BaseSchemaVersion = 19
 
 // Build-time overrides (optional via -ldflags "-X github.com/cyy081021/AEGIS/internal/platform.BuildCommit=...")
 var (

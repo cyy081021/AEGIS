@@ -60,7 +60,7 @@ def exercise(tmp, dsn, sql):
             return must(platform, "viewer", "GET", path)
         assert get("/identity") == {"actor": "viewer"}
         status = get("/system/status")
-        assert status == {"api_version": "v1", "service_version": "0.4.1-core-a",
+        assert status == {"api_version": "v1", "service_version": "1.0.0",
                           "schema_version": EXPECTED_CURRENT_SCHEMA, "database": "ready", "deployment": "single_host",
                           "v040_endurance": "deferred"}
         auth = {"Authorization": "Bearer " + tokens["viewer"]}
